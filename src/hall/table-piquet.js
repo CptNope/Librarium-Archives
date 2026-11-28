@@ -1,19 +1,20 @@
-// Piquet is played at the playing-cards exhibit, with a 32-card French pack.
+// Piquet is played at the playing-cards exhibit, with a 32-card French pack. Online, the table is laid out from
+// the local player's seat (ME()): their hand, discards and tricks are the near ones.
 const PIQUET_P = {
   camW: 1.2,
   intro() { return 'The Scribe deals first. ' + this.prompt(); },
   prompt() {
     const G = GAMES.piquet, first = G.stage === 'play' && G.tricks[0] + G.tricks[1] === 0 && G.declNote;
-    return (first ? G.declNote + ' ' : '') + G.prompt0();
+    return (first ? G.declNote + ' ' : '') + G.prompt0();  // the prompt is for whoever is to move, either seat
   },
   setup(ex) { ex.group.userData.display.forEach(m => { m.visible = false; }); this.ex = ex; this.redeal(); },
   leave(ex) { ex.group.userData.display.forEach(m => { m.visible = true; }); (this.cards || []).forEach(m => ex.group.remove(m)); this.cards = []; },
   y: () => GAMES.piquet.surface + 0.001,
   card(c) { let m = this.mesh.get(c); if (!m) { m = crCard(c); this.ex.group.add(m); this.cards.push(m); this.mesh.set(c, m); } return m; },
-  handSpot(pl, i, n) { return V3((i - (n - 1) / 2) * (pl ? 0.042 : 0.06), this.y() + i * 0.0004, pl ? -0.28 : 0.28); },
+  handSpot(pl, i, n) { const far = pl !== ME(); return V3((i - (n - 1) / 2) * (far ? 0.042 : 0.06), this.y() + i * 0.0004, far ? -0.28 : 0.28); },
   talonSpot: k => V3(-0.5, GAMES.piquet.surface + 0.001 + k * 0.0018, 0),
-  discardSpot(pl, k) { return V3(-0.36, this.y() + k * 0.0018, pl ? -0.1 : 0.1); },
-  pileSpot(pl, k) { return V3(0.44 + (k % 6) * 0.012, this.y() + k * 0.0018, pl ? -0.1 : 0.1); },
+  discardSpot(pl, k) { return V3(-0.36, this.y() + k * 0.0018, pl !== ME() ? -0.1 : 0.1); },
+  pileSpot(pl, k) { return V3(0.44 + (k % 6) * 0.012, this.y() + k * 0.0018, pl !== ME() ? -0.1 : 0.1); },
   redeal() {
     const G = GAMES.piquet;
     (this.cards || []).forEach(m => this.ex.group.remove(m));
@@ -32,13 +33,13 @@ const PIQUET_P = {
     const G = GAMES.piquet, h = G.hands[pl], jobs = [];
     h.forEach((c, i) => {
       const m = this.card(c), to = this.handSpot(pl, i, h.length);
-      if (pl === 0 && G.marked.includes(c)) { to.z -= 0.035; to.y += 0.006; } // a marked card is lifted toward the discard
-      m.rotation.set(0, pl ? Math.PI : 0, pl ? Math.PI : 0);
+      if (pl === ME() && G.marked.includes(c)) { to.z -= 0.035; to.y += 0.006; } // a marked card is lifted toward the discard
+      const far = pl !== ME(); m.rotation.set(0, far ? Math.PI : 0, far ? Math.PI : 0);
       if (instant) m.position.copy(to); else jobs.push(hop(m, to, 0.18, 0.006));
     });
     return Promise.all(jobs);
   },
-  meshesFor(m) { return (m.kind === 'mark' || m.kind === 'play') && m.pl === 0 ? [this.mesh.get(m.c)] : []; },
+  meshesFor(m) { return (m.kind === 'mark' || m.kind === 'play') && m.pl === ME() ? [this.mesh.get(m.c)] : []; },
   ringFor: () => null,
   fromFor: () => null,
   async play(m) {
@@ -47,7 +48,7 @@ const PIQUET_P = {
     for (const e of res.events || []) {
       if (tok !== play.token) return res;
       if (e.type === 'deal') { this.redeal(); continue; }
-      if (e.type === 'mark') { await this.layHand(0); continue; }
+      if (e.type === 'mark') { await this.layHand(G.toMove); continue; }
       if (e.type === 'exchange') {
         sfx.card();
         await Promise.all(e.out.map(c => { const mc = this.card(c); mc.rotation.set(0, Math.PI / 2, Math.PI); return hop(mc, this.discardSpot(e.pl, this.dis[e.pl]++), 0.3, 0.03); }));
@@ -56,8 +57,8 @@ const PIQUET_P = {
       }
       if (e.type === 'play') {
         const mc = this.card(e.c); sfx.card();
-        if (e.pl === 1) tween(0.3, k => { mc.rotation.z = Math.PI * (1 - k); });
-        await hop(mc, V3(before ? 0.04 : -0.04, this.y() + 0.003 + before * 0.0006, e.pl ? -0.07 : 0.07), 0.3, 0.05);
+        if (e.pl !== ME()) tween(0.3, k => { mc.rotation.z = Math.PI * (1 - k); }); // from the hidden hand, turned up
+        await hop(mc, V3(before ? 0.04 : -0.04, this.y() + 0.003 + before * 0.0006, e.pl !== ME() ? -0.07 : 0.07), 0.3, 0.05);
         mc.rotation.set(0, (Math.random() - 0.5) * 0.2, 0);
         await this.layHand(e.pl);
       }

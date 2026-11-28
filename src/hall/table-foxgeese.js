@@ -1,7 +1,8 @@
 const FOXGEESE_P = {
   camW: 1.0,
   intro() { return 'You are the fox, in the centre. The geese move first.'; },
-  prompt: () => 'Choose a ring to move the fox. A ring beyond a goose is a jump.',
+  // Online, the second player has the geese (ME() is 1).
+  prompt: () => (ME() === 1 ? 'Choose a goose, then a ring to move it: forward or sideways, never back.' : 'Choose a ring to move the fox. A ring beyond a goose is a jump.'),
   setup(ex) {
     const G = GAMES.foxgeese;
     if (!ex.pieces) ex.pieces = { fox: foxPiece(), geese: Array.from({ length: G.GEESE }, () => goosePiece()) };

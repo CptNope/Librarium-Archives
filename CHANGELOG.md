@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.47.0: Seven more tables online
+
+Online play now reaches 60 tables.
+
+- **Fox and Geese.** One player is the fox, the other the thirteen geese. In a Games Desk room the one who suggests the game is the fox; the geese move first.
+- **Six more card tables, each hand on its own device:** **Cassino**, **Conquian**, **Piquet**, **Koi-koi**, **Tarocchi** and **Dominoes**. As at Gin, Écarté and Scopa, the server deals, and every card (or tile) the other player may not see comes to your page as a back.
+  - **Cassino:** the card you pick before choosing what it does stays secret until you play it.
+  - **Piquet:** the talon, each player's discards and the cards marked to exchange stay hidden. The declarations are made aloud, as at the table.
+  - **Koi-koi:** both players are asked which of two cards to take, and whether to stop or call koi-koi. Until now only the first seat was asked, and the Scribe decided for itself.
+  - **Dominoes:** only the drawer is told which tile came from the boneyard. Online, a player who draws goes on to play, whichever seat they sit in (until now, the second seat's turn ended after drawing).
+- Rejoining partway through a game now lays out a Dominoes line and a Tarocchi trick and its piles, where before only the hands were laid out.
+- Tests: the hidden-card check plays every one of these tables out four times, with no card a player hasn't seen ever reaching them. A new browser test joins each new card table as the second player and checks that only your own cards are faces.
+
 ## 0.46.0: Readable cards, which way to look, and Scopa online
 
 - **Looking around turns the way you drag.** Drag right to look right, drag up to look up. Until now, dragging pulled the hall the other way, like moving a photo. If you prefer that, the **?** button in the hall now opens **Help and settings**, with the choice **Turns the way you drag** or **Pulls the hall**. Your browser remembers it, and the same panel still takes you to How to explore the hall.

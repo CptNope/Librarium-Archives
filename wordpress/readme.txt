@@ -60,6 +60,9 @@ Online play is off unless you set the shortcode's online attribute (or the widge
 
 == Changelog ==
 
+= 0.47.0 =
+* Seven more tables online: Fox and Geese, Cassino, Conquian, Piquet, Koi-koi, Tarocchi and Dominoes.
+
 = 0.46.0 =
 * Looking around turns the way you drag, with a setting to switch back; the French number cards show their pips; larger card indices and a closer view at the card tables; Scopa online.
 

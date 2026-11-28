@@ -88,14 +88,14 @@
       if (o.into < 0) return `Meld ${cqList(cqSort(o.cards.concat(this.centre)))}`;
       return `Add ${cqList(cqSort(o.cards.concat(this.centre)))} to ${cqList(cqSort(this.melds[pl][o.into]))}`.replace('Add the ', 'Add the ');
     },
-    prompt0() {
+    prompt0(p = 0) { // p: the seat it is for (online, either)
       const c = this.centre === null ? '' : cqName(this.centre);
       switch (this.stage) {
         case 'next': return this.notes.join(' ') + (this.decided ? ' Press See the result.' : ' Press Next hand when you are ready.');
         case 'lay': return 'Lay off any card that fits one of your melds, or discard a card: click it.';
         default:
-          if (this.forced(0)) return `The ${c} fits one of your melds by itself, so you must take it.`;
-          if (!this.options(0).length) return `The centre card is the ${c}. You cannot use it: ${this.fresh ? 'pass it to the Scribe' : 'turn it down and turn up a new card'}.`;
+          if (this.forced(p)) return `The ${c} fits one of your melds by itself, so you must take it.`;
+          if (!this.options(p).length) return `The centre card is the ${c}. You cannot use it: ${this.fresh ? 'pass it to the Scribe' : 'turn it down and turn up a new card'}.`;
           return `The centre card is the ${c}. Meld it with cards from your hand, or ${this.fresh ? 'pass it' : 'turn it down'}.`;
       }
     },
