@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.48.1: The second seat at the card tables
+
+Found playing Scopa online on two phones.
+
+- **Your hand is in front of you.** The second player's view was turned round to the far side, as at a board game, but a card table already lays each player's own hand on the near side. So the second player saw their hand from across the table. The view now stays on the near side at all thirteen online card tables. Board games still turn round.
+- **Both players read the end of a hand, once.** The host read the scores twice: once in the last move's note, and again in the prompt to deal the next hand. The second player saw them only briefly before "Waiting for your friend…" replaced them. Now the other player's move stays above the waiting line or your own prompt, and a message never repeats what the note before it said.
+- Tests:
+  - the browser tests check that the second player's view is from their own hand's side at every card table;
+  - a new test plays a Scopa hand to its end from each seat;
+  - a unit test keeps the page's lists of online tables and card tables the same as the server's.
+
 ## 0.48.0: Every two-player card table online
 
 Online play now reaches 64 tables, and every two-player card table is among them.

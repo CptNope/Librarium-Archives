@@ -53,6 +53,17 @@ function stateOf(g) {
   return out;
 }
 
+// The page's lists (src/hall/23b-online.js) agree with the server's: the tables it offers online are the ones the
+// server plays, and the tables it lays out from each player's own seat (keeping the second seat's view on the
+// near side) are the card tables, whose hands the server keeps apart.
+test('the page offers the tables the server plays, and lays out the card tables from each seat', async () => {
+  const { readFileSync } = await import('node:fs');
+  const src = readFileSync(new URL('../src/hall/23b-online.js', import.meta.url), 'utf8');
+  const list = name => { const m = src.match(new RegExp(`const ${name} = new Set\\(\\[([^\\]]*)\\]\\)`)); assert.ok(m, name); return new Set([...m[1].matchAll(/'([a-z0-9]+)'/g)].map(x => x[1])); };
+  assert.deepEqual([...list('ONLINE_GAMES')].sort(), [...ONLINE].sort());
+  assert.deepEqual([...list('SEAT_LAID')].sort(), Object.keys(VIEWS_).sort());
+});
+
 test('the referee refuses tables that cannot be played online', () => {
   assert.throws(() => new Referee(R, 'patience', {}), /cannot be played online/);
   assert.throws(() => new Referee(R, 'landlord', {}), /cannot be played online/);

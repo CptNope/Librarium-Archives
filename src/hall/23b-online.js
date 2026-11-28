@@ -14,6 +14,9 @@
 const ONLINE_GAMES = new Set(['go', 'morris', 'oware', 'brandubh', 'shatranj', 'draughts', 'reversi', 'dotsboxes', 'halma', 'alquerque', 'xiangqi', 'mutorere', 'konane', 'fanorona', 'chess', 'shogi', 'bao', 'hex', 'gomoku', 'tablut', 'makruk', 'kalah', 'morabaraba', 'janggi', 'chaturanga', 'seega', 'baghchal', 'latrunculi', 'rithmo', 'jungle', 'lewischess', 'courier', 'idraughts', 'hnefatafl', 'foxgeese',
   'ur', 'senet', 'tables', 'goose', 'snakes', 'yut', 'pachisi', 'ludo', 'tab', 'hounds', 'patolli', 'mansion', 'lifegame', 'nard', 'xii', 'hazard',
   'gin', 'ecarte', 'scopa', 'cassino', 'conquian', 'piquet', 'dominoes', 'koikoi', 'tarocchi', 'cribbage', 'primero', 'bezique', 'pinochle']);
+// The tables laid out from the seat at this screen (ME()): each player's own hand is always the near one, so
+// the second player's view stays on the near side, where a board game's turns round to the far side.
+const SEAT_LAID = new Set(['gin', 'ecarte', 'scopa', 'cassino', 'conquian', 'piquet', 'dominoes', 'koikoi', 'tarocchi', 'cribbage', 'primero', 'bezique', 'pinochle']);
 // The seat at this screen: 0 against the Scribe, or online the seat this player took. A card table shows this
 // seat's hand face up, and the other face down (online, as card backs: the page is never sent those cards).
 const ME = () => (play.online ? play.online.seat : 0);
@@ -338,20 +341,29 @@ function onlineTurnFrom(snap, first) {
   onlineTurn({ seat: snap.cur, phase: snap.phase, moves: snap.moves, canPass: snap.canPass, note: '', first });
 }
 function seatWho(seat) { return seat === play.online.seat ? 'You' : 'Your friend'; }
+// The last move's note, then what to do now, without saying anything twice: at the end of a hand the note
+// already tells the scores, and the prompt for "Next hand" begins with the same scores.
+function mergeText(a, b) {
+  a = a.trim(); b = b.trim();
+  if (!a || a.includes(b)) return a || b;
+  if (!b || b.includes(a)) return b;
+  for (let k = Math.min(a.length, b.length); k >= 20; k--) if (a.endsWith(b.slice(0, k))) return a + b.slice(k);
+  return a + ' ' + b;
+}
 function onlineTurn(e) {
   const g = play.game, P = play.P, me = play.online.seat;
   play.cur = e.seat; updateScore();
   const note = (net.lastNote ? net.lastNote + ' ' : '') + (e.note ? forSeat(e.note) + ' ' : ''); net.lastNote = '';
-  const hello = !e.first ? '' : play.online.hello != null ? play.online.hello : me === 0 ? 'Your friend has joined. ' : 'You have joined your friend\'s table, in the far seat. ';
+  const hello = !e.first ? '' : play.online.hello != null ? play.online.hello : me === 0 ? 'Your friend has joined. ' : SEAT_LAID.has(g.id) ? 'You have joined your friend\'s table: your hand is the near one. ' : 'You have joined your friend\'s table, in the far seat. ';
   if (e.seat !== me) {
     play.phase = 'remote'; play.moves = []; clearHighlights();
     $('#lm-choices').hidden = true; $('#lm-throwBtn').disabled = true; $('#lm-passBtn').disabled = true;
-    setMsg('Your friend\'s turn', hello + note + (e.phase === 'throw' ? 'Your friend is about to throw.' : 'Waiting for your friend to move…'), true);
+    setMsg('Your friend\'s turn', hello + mergeText(note, e.phase === 'throw' ? 'Your friend is about to throw.' : 'Waiting for your friend to move…'), true);
     return;
   }
   if (e.phase === 'throw') {
     play.phase = 'throw'; $('#lm-throwBtn').disabled = false;
-    setMsg('Your turn', hello + note + asFriend(e.prompt || P.prompt()), true);
+    setMsg('Your turn', hello + mergeText(note, asFriend(e.prompt || P.prompt())), true);
     $('#lm-throwBtn').focus({ preventScroll: true });
     return;
   }
@@ -359,7 +371,7 @@ function onlineTurn(e) {
   let say;
   if (net.lastRoll && g.dice) { say = net.lastRoll + ' ' + (P.choosePrompt ? P.choosePrompt(moves) : `Choose a glowing piece${moves.length === 1 ? ' (only one can move)' : ''}.`); net.lastRoll = ''; }
   else say = asFriend(e.prompt || P.prompt()); // written for this player's seat (P.prompt reads ME())
-  offer(moves, hello + note + say, true);
+  offer(moves, hello + mergeText(note, say), true);
   if (e.canPass) $('#lm-passBtn').disabled = false;
 }
 async function onlineEvent(e) {
@@ -380,7 +392,7 @@ async function onlineEvent(e) {
     await wait(1500); return;
   }
   if (e.type === 'skip') { setMsg(e.seat === me ? 'Your turn' : 'Your friend\'s turn', forSeat(e.note), true); await wait(1600); return; }
-  if (e.type === 'over') { finish(e.result); return; }
+  if (e.type === 'over') { net.lastNote = ''; finish(e.result); return; }
   if (e.type !== 'move') return;
   // A move: play it on this page's copy of the game, from the server's state just before it, then take the
   // server's state after it (they agree; if ever they do not, the table is laid out again from the server's).
@@ -400,7 +412,9 @@ async function onlineEvent(e) {
   sfx.move(g, e.move, res);
   if (!sameAsServer(g, e.state)) { Object.assign(g, R.unpackState(e.state)); P.setup(play.ex); }
   updateScore();
-  if (e.note && remote) { setMsg('Your friend\'s turn', forSeat(e.note), true); await wait(readTime(e.note)); }
+  // The other player's note stays with the next message too (their move, or the end of a hand's scores, then
+  // what to do or that the other player is to move), so it isn't lost when the turn message replaces it.
+  if (e.note && remote) { net.lastNote = forSeat(e.note); setMsg('Your friend\'s turn', net.lastNote, true); await wait(readTime(e.note)); }
   else if (e.note) { net.lastNote = forSeat(e.note); setMsg('Your turn', net.lastNote, true); }
 }
 // Does this page's game match the server's? Only the fields the server keeps: the page's engine also holds
