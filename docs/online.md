@@ -2,7 +2,7 @@
 
 Two people can play a table together from two phones or computers. One opens a room, at the **Games Desk** by the entrance or at a table, and the other joins it with the room's six-letter code or a link. The game itself is kept on a small server on Cloudflare's free plan. The server throws the dice, checks every move against the rules, and sends each player the game as they may see it.
 
-Online play is offered at 60 tables: the 50 that already seat two people at one screen (the board games, such as chess, go, draughts, shogi and the tafl games, and the race games, such as Ur, Senet, Tables and Pachisi); **Fox and Geese**, where one player takes the fox and the other the geese; and nine tables where each hand stays on its own device: **Gin Rummy**, **Écarté**, **Scopa**, **Cassino**, **Conquian**, **Piquet**, **Koi-koi**, **Tarocchi** and **Dominoes**. More card tables follow (see [What comes next](#what-comes-next)).
+Online play is offered at 64 tables: the 50 that already seat two people at one screen (the board games, such as chess, go, draughts, shogi and the tafl games, and the race games, such as Ur, Senet, Tables and Pachisi); **Fox and Geese**, where one player takes the fox and the other the geese; and thirteen tables where each hand stays on its own device: **Gin Rummy**, **Écarté**, **Scopa**, **Cassino**, **Conquian**, **Piquet**, **Koi-koi**, **Tarocchi**, **Dominoes**, **Cribbage**, **Primero**, **Bézique** and **Pinochle**. That is every two-player card table; the four-seat ones follow (see [What comes next](#what-comes-next)).
 
 ## For visitors
 
@@ -91,6 +91,9 @@ Every state and move a player is sent is that seat's view (`snapshotFor` and `ev
 - **Hidden cards in moves.** A card a move names that the seat may not see, such as a face-down discard, is sent as its back.
 - **Notes.** Where the rules' note names a card drawn blind ("You draw from the stock: the seven of clubs"), the other player gets the public note instead ("…draw from the stock.").
 - **Prompts.** These are written on the page from that seat's own hand, never on the server.
+- **Rules that would need the other hand.** Online, the page plays each move itself, so the rules must reach the same state from what that seat can see. Two tables were changed for it:
+  - Cribbage keeps each player's two for the crib apart (`laid`) until the show, so each player still sees their own two; and a player who cannot play says **Go** themselves, where against the Scribe the go is said for them.
+  - Bézique and Pinochle keep a hand of backs in number order (`sortHand`), as the server sorts it.
 
 Each card table lists, in `VIEWS` in `server/referee.mjs`, where its cards can be, which places are hidden from whom and when (Gin shows both hands after a knock), and every other field of its state as public. The tests play every card table out at random and fail if any field is unlisted, or if a seat is ever sent a card it has not seen, by value, by back, in a move, or by name in any text.
 
@@ -139,7 +142,9 @@ Everything here is on Cloudflare's **free** Workers plan, which needs no card an
    | Build command | (empty) |
    | Deploy command | `npx wrangler deploy` |
 
-   Cloudflare deploys it, and again on every push to `main`. The free plan includes 3,000 build minutes a month ([Workers Builds limits](https://developers.cloudflare.com/workers/ci-cd/builds/limits-and-pricing/)); a deploy takes about a minute. The first time, the dashboard asks you to choose your `workers.dev` subdomain. The server's address is then `https://librarium-online.<your-subdomain>.workers.dev`, and `/health` there answers `{"ok":true}`.
+   Cloudflare deploys it, and again on every push to `main`. The free plan includes 3,000 build minutes a month ([Workers Builds limits](https://developers.cloudflare.com/workers/ci-cd/builds/limits-and-pricing/)); a deploy takes about a minute. The first time, the dashboard asks you to choose your `workers.dev` subdomain. The server's address is then `https://librarium-online.<your-subdomain>.workers.dev`, and `/health` there answers `{"ok":true, "games": [...]}`, with every table it plays online.
+
+   **Check the deploy after each merge.** If `/health` doesn't list the newest tables (or has no `games` at all), the server is older than the site. Opening a room at those tables then fails with "The game server is older than this page…". In the Cloudflare dashboard, open **Workers & Pages → librarium-online → Deployments**, and **Settings → Builds** to see whether builds from `main` run. Reconnect the repository there, or deploy from your computer (the next step).
 3. **Or deploy from your computer** instead (Node 20 or later): `cd server`, `npm install`, `npx wrangler login`, `npx wrangler deploy`.
 4. **Point the hall at it.**
    - The website: the `<meta name="librarium-online">` tag in `index.html` (set to `https://librarium-online.jca2016satx.workers.dev`). The single-file build leaves it out, as an artifact can't reach other sites.
@@ -162,15 +167,9 @@ Figures from Cloudflare's [Durable Objects pricing](https://developers.cloudflar
 | --- | --- |
 | `npm test` (`tests/online.test.mjs`) | The referee, in Node: every online table played out at random by two players, packed and unpacked along the way as a sleeping room would be; moves out of turn or not offered refused; and the page's own copy landing on the server's state after every move. At the card tables: every field listed, and no seat ever sent a card it has not seen |
 | `npm run test:online` | Starts a local server (`wrangler dev`, after `npm install` in `server/`) and plays whole games through it with two WebSocket players: rooms, seats, a refused move, a dropped connection rejoined with its token, a third player turned away, a code that was never opened, and Play again; then a Games Desk room: no game until one is accepted, a suggestion declined and the next accepted, the one who suggested it moving first, a game saved (sealed, to the saver alone), a changed file refused, and the file carried on in a new room with each player back in their seat |
-| `npm run test:online -- --e2e` | The same, then the hall in Chromium against a WebSocket player: as host at chess (opening the room from the Opponent row), and as guest at Ur (joining by link, the camera across the table, the notes turned round, its own throws, and a reload back into the same seat); and at the card tables, joining gin in the second seat and opening Écarté as host, with the other hand and the stock only ever backs; the Games Desk (a suggestion accepted, a sealed save, the table left and come back to, and the file carried on in a new room); and saved games against the Scribe (chess) and at one screen (Ur) going to a file and coming back |
+| `npm run test:online -- --e2e` | The same, then the hall in Chromium against a WebSocket player: as host at chess (opening the room from the Opponent row), and as guest at Ur (joining by link, the camera across the table, the notes turned round, its own throws, and a reload back into the same seat); and at the card tables, joining gin, Scopa and ten more in the second seat and opening Écarté as host, with the other hand and the stock only ever backs; the Games Desk (a suggestion accepted, a sealed save, the table left and come back to, and the file carried on in a new room); and saved games against the Scribe (chess) and at one screen (Ur) going to a file and coming back |
 
 ## What comes next
 
-- **More card tables.** The two-player card tables still to come are Cribbage, Bézique, Pinochle and Primero. Each needs three things:
-  - a `VIEWS` entry;
-  - a public note wherever its notes name a hidden card;
-  - its table drawn from either seat.
-
-  Cribbage also needs its rules changed: they make the Scribe's crib discard by themselves. Bézique and Pinochle use two packs, so their backs need telling apart copy by copy.
 - **Four-seat tables.** Bridge, Spades, Hearts, Whist and Euchre need rooms with more seats.
 - **Matchmaking.** Rooms are private: there's no list of open rooms or of people waiting.

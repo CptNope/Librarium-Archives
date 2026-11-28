@@ -57,13 +57,14 @@
     who(p) { return p === 0 ? 'You' : 'The Scribe'; },
     owe(p) { return this.inRound[1 - p] - this.inRound[p]; },
     put(p, n) { const a = Math.min(n, this.purse[p]); this.purse[p] -= a; this.pot += a; this.inRound[p] += a; return a; },
-    prompt0() {
+    // What the player in seat "me" is told (online, the second seat reads its own hand and the first seat's vies).
+    prompt0(me = 0) {
       switch (this.stage) {
         case 'next': return this.notes.join(' ') + (this.decided ? ' Press See the result.' : ' Press Next hand when you are ready.');
         case 'swap': return `You may discard up to two cards and draw as many: click them, then exchange.${this.marked.length ? ` (${this.marked.length} marked)` : ''}`;
         default: {
-          const o = this.owe(0), now = prValue(this.hands[0]);
-          const hand = this.hands[0].length === 4 ? ` You hold ${PR_TYPE_NAME[now.type]} of ${now.pts}.` : '';
+          const o = this.owe(me), now = prValue(this.hands[me]);
+          const hand = this.hands[me].length === 4 ? ` You hold ${PR_TYPE_NAME[now.type]} of ${now.pts}.` : '';
           return (o > 0 ? `The Scribe has vied ${o}. See it, vie again, or fold.` : 'Vie, or pass.') + hand;
         }
       }
@@ -104,8 +105,10 @@
         this.swapped[s] = true; this.marked = [];
         events.push({ type: 'swap', seat: s, out, got });
         const note = s === 0 ? (out.length ? `You discard ${out.length} and draw the ${got.map(prName).join(' and the ')}.` : 'You keep your hand.') : (out.length ? `The Scribe exchanges ${out.length === 1 ? 'one card' : 'two cards'}.` : 'The Scribe keeps its hand.');
+        // publicNote: what the other player is told online, without the cards drawn.
+        const publicNote = out.length ? `${this.who(s)} ${s ? 'exchanges' : 'exchange'} ${out.length === 1 ? 'one card' : 'two cards'}.` : `${this.who(s)} ${s ? 'keeps its' : 'keep your'} hand.`;
         if (!this.swapped[1 - s]) this.toMove = 1 - s; else this.startRound('bet2');
-        return { note, events };
+        return { note, publicNote, events };
       }
       let note = '';
       if (m.kind === 'fold') { this.acted[s] = true; return this.endHand(1 - s, `${this.who(s)} ${s ? 'folds' : 'fold'}.`, events); }
