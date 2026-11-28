@@ -7,8 +7,10 @@
   const tcRank = c => (c < 56 ? (c % 14) + 1 : c < 77 ? c - 55 : 0);
   // Card points: kings 5, queens 4, knights 3, jacks 2, and 5 for the three great trumps (I, XXI and the Fool).
   const tcPts = c => (c === 56 || c === 76 || c === TC_FOOL ? 5 : c < 56 && (c % 14) + 1 > 10 ? (c % 14) + 1 - 9 : 0);
+  const TC_NAMES = ['coins', 'cups', 'swords', 'batons'], TC_RANKS = ['', 'ace', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'jack', 'knight', 'queen', 'king'];
+  const tcName = c => (c === TC_FOOL ? 'the Fool' : c >= 56 ? `trump ${c - 55}` : `${TC_RANKS[tcRank(c)]} of ${TC_NAMES[tcSuit(c)]}`);
   const TAROCCHI = {
-    id: 'tarocchi', name: 'Tarocchi', dice: false, first: 0, FOOL: TC_FOOL, suit: tcSuit, rank: tcRank, points: tcPts,
+    id: 'tarocchi', name: 'Tarocchi', dice: false, first: 0, FOOL: TC_FOOL, suit: tcSuit, rank: tcRank, points: tcPts, cardName: tcName,
     followPrompt: 'You won the trick, so you lead the next card.',
     rules: [
       'Each player holds thirteen cards. You lead the first trick; whoever wins a trick leads the next.',

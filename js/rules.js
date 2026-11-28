@@ -986,7 +986,11 @@
     ],
     source: 'Koi-koi as commonly played in Japan, after the rules on Wikipedia. Four of a month or four pairs dealt to a player score 6 at once; the same on the table means a redeal.',
     get followPrompt() { return this.need === 'koi' ? 'You have a new yaku. Stop and score, or call koi-koi and play on?' : 'Two cards of that month are on the table: choose one to take.'; },
-    init() { this.total = [0, 0]; this.month = 0; this.oya = 0; this.over = null; this.deal(); },
+    init() {
+      this.total = [0, 0]; this.month = 0; this.oya = 0; this.over = null;
+      this.human = [true, false]; // seats a person plays, asked for the choices the Scribe makes by itself (online, both)
+      this.deal();
+    },
     deal() {
       for (let tries = 0; tries < 50; tries++) {
         const d = Array.from({ length: 48 }, (_, i) => i); for (let i = 47; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [d[i], d[j]] = [d[j], d[i]]; }
@@ -1040,7 +1044,7 @@
         this.hands[pl].splice(this.hands[pl].indexOf(m.c), 1);
         this.capture(pl, m.c, m.take, events);
         const d = this.pile.shift(); events.push({ type: 'drawn', pl, c: d });
-        if (this.matches(d).length === 2 && pl === 0) { this.pendingDraw = d; this.need = 'draw'; return { note: `You turn up the ${hfName(d)}.`, events, followUp: this.legal(pl) }; }
+        if (this.matches(d).length === 2 && this.human[pl]) { this.pendingDraw = d; this.need = 'draw'; return { note: `${pl ? 'The Scribe turns' : 'You turn'} up the ${hfName(d)}.`, events, followUp: this.legal(pl) }; }
         const two = this.matches(d); this.capture(pl, d, two.length === 2 ? two.reduce((x, y) => (hfValue(y) > hfValue(x) ? y : x)) : two[0], events);
       } else if (m.kind === 'draw') { this.capture(pl, m.c, m.take, events); this.pendingDraw = null; }
       return this.afterTurn(pl, events, notes);
@@ -1051,7 +1055,7 @@
         this.lastPts[pl] = pts;
         const names = hfYaku(this.won[pl]).map(y => y[0]).join('; ');
         notes.push(`${pl ? 'The Scribe has' : 'You have'} ${names}.`);
-        if (pl === 0) { this.need = 'koi'; return { note: notes.join(' '), events, followUp: this.legal(0) }; }
+        if (this.human[pl]) { this.need = 'koi'; return { note: notes.join(' '), events, followUp: this.legal(pl) }; }
         if (this.aiStop()) { const s = this.scoreNow(1); this.endMonth(1, s, notes.concat([`The Scribe stops and scores ${s}.`])); return { note: this.notes.join(' '), events: events.concat([{ type: 'end' }]) }; }
         this.koi[1] = true; notes.push('The Scribe calls koi-koi!');
       }
@@ -2973,7 +2977,7 @@
    * boneyard is shuffled at the deal and drawn from the end. */
   const DM_T = []; for (let a = 0; a <= 6; a++) for (let b = a; b <= 6; b++) DM_T.push([a, b]);
   const DOMINOES = {
-    id: 'dominoes', name: 'Dominoes', dice: false, first: 0, TILES: DM_T,
+    id: 'dominoes', name: 'Dominoes', dice: false, first: 0, TILES: DM_T, cardName: t => `${DM_T[t][0]}–${DM_T[t][1]}`,
     followPrompt: 'Play a glowing tile, or draw again.',
     rules: [
       'Each of you has seven tiles; the other fourteen lie face down in the boneyard. You lead first, with any tile.',
@@ -2987,6 +2991,7 @@
       for (let k = 27; k > 0; k--) { const j = (Math.random() * (k + 1)) | 0; [t[k], t[j]] = [t[j], t[k]]; }
       this.hands = [t.slice(0, 7), t.slice(7, 14)]; this.yard = t.slice(14);
       this.line = []; this.ends = null; this.passes = 0; this.out = -1; this.ply = 0;
+      this.lead = 0; // where the first tile sits in the line: how many were played to its left
       this.lacks = [new Set(), new Set()]; // numbers a player has shown they hold none of
     },
     pips(pl) { return this.hands[pl].reduce((a, t) => a + DM_T[t][0] + DM_T[t][1], 0); },
@@ -3009,8 +3014,9 @@
       if (m.kind === 'draw') {
         const t = this.yard.pop(); this.hands[pl].push(t);
         if (this.ends) { this.lacks[pl].add(this.ends[0]); this.lacks[pl].add(this.ends[1]); }
-        const r = { note: pl === 0 ? `You draw the ${DM_T[t][0]}–${DM_T[t][1]}.` : 'The Scribe draws a tile.', drew: t };
-        if (pl === 0) r.followUp = this.legal(0);
+        // Only the drawer is told the tile; online, the other player hears only that a tile was drawn.
+        const r = { note: pl === 0 ? `You draw the ${DM_T[t][0]}–${DM_T[t][1]}.` : 'The Scribe draws a tile.', publicNote: pl === 0 ? 'You draw a tile.' : 'The Scribe draws a tile.', drew: t };
+        r.followUp = this.legal(pl); // the drawer goes on: play the tile, or draw again
         return r;
       }
       if (m.kind === 'pass') {
@@ -3020,7 +3026,7 @@
       const [a, b] = DM_T[m.t]; this.hands[pl].splice(this.hands[pl].indexOf(m.t), 1); this.passes = 0; this.ply++;
       let placed;
       if (!this.ends) { placed = { t: m.t, l: a, r: b }; this.line.push(placed); this.ends = [a, b]; }
-      else if (m.side === 0) { const v = this.ends[0], o = a === v ? b : a; placed = { t: m.t, l: o, r: v }; this.line.unshift(placed); this.ends[0] = o; }
+      else if (m.side === 0) { const v = this.ends[0], o = a === v ? b : a; placed = { t: m.t, l: o, r: v }; this.line.unshift(placed); this.ends[0] = o; this.lead++; }
       else { const v = this.ends[1], o = a === v ? b : a; placed = { t: m.t, l: v, r: o }; this.line.push(placed); this.ends[1] = o; }
       if (!this.hands[pl].length) this.out = pl;
       return { note: this.out === pl ? `${who} ${pl === 0 ? 'play' : 'plays'} the last tile: domino!` : '', placed, side: m.side };
@@ -4764,8 +4770,10 @@
   const tcRank = c => (c < 56 ? (c % 14) + 1 : c < 77 ? c - 55 : 0);
   // Card points: kings 5, queens 4, knights 3, jacks 2, and 5 for the three great trumps (I, XXI and the Fool).
   const tcPts = c => (c === 56 || c === 76 || c === TC_FOOL ? 5 : c < 56 && (c % 14) + 1 > 10 ? (c % 14) + 1 - 9 : 0);
+  const TC_NAMES = ['coins', 'cups', 'swords', 'batons'], TC_RANKS = ['', 'ace', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'jack', 'knight', 'queen', 'king'];
+  const tcName = c => (c === TC_FOOL ? 'the Fool' : c >= 56 ? `trump ${c - 55}` : `${TC_RANKS[tcRank(c)]} of ${TC_NAMES[tcSuit(c)]}`);
   const TAROCCHI = {
-    id: 'tarocchi', name: 'Tarocchi', dice: false, first: 0, FOOL: TC_FOOL, suit: tcSuit, rank: tcRank, points: tcPts,
+    id: 'tarocchi', name: 'Tarocchi', dice: false, first: 0, FOOL: TC_FOOL, suit: tcSuit, rank: tcRank, points: tcPts, cardName: tcName,
     followPrompt: 'You won the trick, so you lead the next card.',
     rules: [
       'Each player holds thirteen cards. You lead the first trick; whoever wins a trick leads the next.',
@@ -7138,13 +7146,13 @@
     init() { this.total = [0, 0]; this.deals = 0; this.dealer = 1; this.over = null; this.deal(); },
     deal() {
       const d = PQ_DECK.slice(); for (let i = d.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [d[i], d[j]] = [d[j], d[i]]; }
-      const sort = h => h.sort((a, b) => pqSuit(a) - pqSuit(b) || pqPow(a) - pqPow(b));
-      this.hands = [sort(d.slice(0, 12)), sort(d.slice(12, 24))]; this.talon = d.slice(24);
+      this.hands = [this.sortHand(d.slice(0, 12)), this.sortHand(d.slice(12, 24))]; this.talon = d.slice(24);
       this.elder = 1 - this.dealer; this.deals++;
       this.stage = 'exchange'; this.toMove = this.elder; this.taken = 0; this.marked = []; this.discards = [[], []];
       this.score = [0, 0]; this.declScore = [0, 0]; this.trick = []; this.tricks = [0, 0]; this.played = []; this.notes = []; this.declNote = '';
       this.void = [[false, false, false, false], [false, false, false, false]]; this.piqueOpen = true; this.lastTrick = null;
     },
+    sortHand(h) { return h.sort((a, b) => pqSuit(a) - pqSuit(b) || pqPow(a) - pqPow(b)); }, // by suit, then rank
     get limit() { return +this.variant; },
     declareHand: pqDeclare,
     who(pl) { return pl === 0 ? 'You' : 'The Scribe'; },
@@ -7189,10 +7197,10 @@
       if (m.kind === 'exchange') {
         const n = m.cards.length, h = this.hands[pl];
         for (const c of m.cards) { h.splice(h.indexOf(c), 1); this.discards[pl].push(c); }
-        const drawn = this.talon.splice(0, n); h.push(...drawn); h.sort((a, b) => pqSuit(a) - pqSuit(b) || pqPow(a) - pqPow(b));
+        const drawn = this.talon.splice(0, n); h.push(...drawn); this.sortHand(h);
         this.marked = [];
         const events = [{ type: 'exchange', pl, out: m.cards, drawn }];
-        let note = `${this.who(pl)} ${Y ? 'exchange' : 'exchanges'} ${n} card${n > 1 ? 's' : ''}.`;
+        let note = `${this.who(pl)} ${Y ? 'exchange' : 'exchanges'} ${n} card${n > 1 ? 's' : ''}.`; // the cards are named to nobody: they are face down
         if (pl === this.elder) { this.toMove = 1 - pl; return { note, events }; }
         note += ' ' + this.declare(); this.stage = 'play'; this.toMove = this.elder;
         return { note, events };
@@ -8801,14 +8809,14 @@
       if (o.into < 0) return `Meld ${cqList(cqSort(o.cards.concat(this.centre)))}`;
       return `Add ${cqList(cqSort(o.cards.concat(this.centre)))} to ${cqList(cqSort(this.melds[pl][o.into]))}`.replace('Add the ', 'Add the ');
     },
-    prompt0() {
+    prompt0(p = 0) { // p: the seat it is for (online, either)
       const c = this.centre === null ? '' : cqName(this.centre);
       switch (this.stage) {
         case 'next': return this.notes.join(' ') + (this.decided ? ' Press See the result.' : ' Press Next hand when you are ready.');
         case 'lay': return 'Lay off any card that fits one of your melds, or discard a card: click it.';
         default:
-          if (this.forced(0)) return `The ${c} fits one of your melds by itself, so you must take it.`;
-          if (!this.options(0).length) return `The centre card is the ${c}. You cannot use it: ${this.fresh ? 'pass it to the Scribe' : 'turn it down and turn up a new card'}.`;
+          if (this.forced(p)) return `The ${c} fits one of your melds by itself, so you must take it.`;
+          if (!this.options(p).length) return `The centre card is the ${c}. You cannot use it: ${this.fresh ? 'pass it to the Scribe' : 'turn it down and turn up a new card'}.`;
           return `The centre card is the ${c}. Meld it with cards from your hand, or ${this.fresh ? 'pass it' : 'turn it down'}.`;
       }
     },
@@ -8982,10 +8990,10 @@
       if (!this.owns(pl)) out.push({ pl, kind: 'trail', card: c, label: `Trail the ${caShort(c)}` });
       return out;
     },
-    prompt0() {
+    prompt0(p = 0) { // p: the seat it is for (online, either)
       if (this.stage === 'next') return this.notes.join(' ') + (this.decided ? ' Press See the result.' : ' Press Next deal when you are ready.');
       if (this.stage === 'how') return `What will the ${caName(this.picked)} do?`;
-      return this.owns(0) ? 'You own a build, so you may not trail: take, build or raise. Pick a card.' : 'Pick a card to play: to take, to build or to trail.';
+      return this.owns(p) ? 'You own a build, so you may not trail: take, build or raise. Pick a card.' : 'Pick a card to play: to take, to build or to trail.';
     },
     legal(pl) {
       if (this.over) return [];

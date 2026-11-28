@@ -54,7 +54,11 @@
     ],
     source: 'Koi-koi as commonly played in Japan, after the rules on Wikipedia. Four of a month or four pairs dealt to a player score 6 at once; the same on the table means a redeal.',
     get followPrompt() { return this.need === 'koi' ? 'You have a new yaku. Stop and score, or call koi-koi and play on?' : 'Two cards of that month are on the table: choose one to take.'; },
-    init() { this.total = [0, 0]; this.month = 0; this.oya = 0; this.over = null; this.deal(); },
+    init() {
+      this.total = [0, 0]; this.month = 0; this.oya = 0; this.over = null;
+      this.human = [true, false]; // seats a person plays, asked for the choices the Scribe makes by itself (online, both)
+      this.deal();
+    },
     deal() {
       for (let tries = 0; tries < 50; tries++) {
         const d = Array.from({ length: 48 }, (_, i) => i); for (let i = 47; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [d[i], d[j]] = [d[j], d[i]]; }
@@ -108,7 +112,7 @@
         this.hands[pl].splice(this.hands[pl].indexOf(m.c), 1);
         this.capture(pl, m.c, m.take, events);
         const d = this.pile.shift(); events.push({ type: 'drawn', pl, c: d });
-        if (this.matches(d).length === 2 && pl === 0) { this.pendingDraw = d; this.need = 'draw'; return { note: `You turn up the ${hfName(d)}.`, events, followUp: this.legal(pl) }; }
+        if (this.matches(d).length === 2 && this.human[pl]) { this.pendingDraw = d; this.need = 'draw'; return { note: `${pl ? 'The Scribe turns' : 'You turn'} up the ${hfName(d)}.`, events, followUp: this.legal(pl) }; }
         const two = this.matches(d); this.capture(pl, d, two.length === 2 ? two.reduce((x, y) => (hfValue(y) > hfValue(x) ? y : x)) : two[0], events);
       } else if (m.kind === 'draw') { this.capture(pl, m.c, m.take, events); this.pendingDraw = null; }
       return this.afterTurn(pl, events, notes);
@@ -119,7 +123,7 @@
         this.lastPts[pl] = pts;
         const names = hfYaku(this.won[pl]).map(y => y[0]).join('; ');
         notes.push(`${pl ? 'The Scribe has' : 'You have'} ${names}.`);
-        if (pl === 0) { this.need = 'koi'; return { note: notes.join(' '), events, followUp: this.legal(0) }; }
+        if (this.human[pl]) { this.need = 'koi'; return { note: notes.join(' '), events, followUp: this.legal(pl) }; }
         if (this.aiStop()) { const s = this.scoreNow(1); this.endMonth(1, s, notes.concat([`The Scribe stops and scores ${s}.`])); return { note: this.notes.join(' '), events: events.concat([{ type: 'end' }]) }; }
         this.koi[1] = true; notes.push('The Scribe calls koi-koi!');
       }

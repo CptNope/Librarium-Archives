@@ -1,21 +1,22 @@
 // Cassino: four cards in each hand, the table's cards and builds between, the rest of the pack at the side,
 // and each player's takings in a pile on their right. A build is a little fan of its cards, labelled by a ring.
+// Online, the table is laid out from the local player's seat (ME()): their hand is the near one, face up.
 const CASSINO_P = {
   camW: 1.15,
   intro() { const G = GAMES.cassino; return (G.toMove === 0 ? 'The Scribe deals; you play first. ' : 'You deal; the Scribe plays first. ') + this.prompt(); },
-  prompt() { return GAMES.cassino.prompt0(); },
-  choosePrompt() { return GAMES.cassino.prompt0(); },
+  prompt() { return GAMES.cassino.prompt0(ME()); },
+  choosePrompt() { return GAMES.cassino.prompt0(ME()); },
   setup(ex) { ex.group.userData.display.forEach(m => { m.visible = false; }); this.ex = ex; this.redeal(); },
   leave(ex) { ex.group.userData.display.forEach(m => { m.visible = true; }); (this.cards || []).forEach(m => ex.group.remove(m)); this.cards = []; },
   y: () => GAMES.cassino.surface + 0.001,
   card(c) { let m = this.mesh.get(c); if (!m) { m = crCard(c); m.scale.set(1.15, 1, 1.15); this.ex.group.add(m); this.cards.push(m); this.mesh.set(c, m); } m.visible = true; return m; },
-  handSpot(pl, i, n) { return V3((i - (n - 1) / 2) * (pl ? 0.06 : 0.1), this.y() + i * 0.0004, pl ? -0.3 : 0.3); },
+  handSpot(pl, i, n) { const far = pl !== ME(); return V3((i - (n - 1) / 2) * (far ? 0.06 : 0.1), this.y() + i * 0.0004, far ? -0.3 : 0.3); },
   itemSpot(i, n) { // up to six to a row, then a second row
     const per = n > 6 ? Math.ceil(n / 2) : n, row = i < per ? 0 : 1, k = row ? i - per : i, cnt = row ? n - per : per;
     return V3((k - (cnt - 1) / 2) * 0.1, this.y(), n > 6 ? (row ? 0.08 : -0.08) : 0);
   },
   packSpot: k => V3(-0.5, GAMES.cassino.surface + 0.001 + k * 0.0012, 0),
-  pileSpot(pl, k) { return V3(0.47, this.y() + k * 0.0012, pl ? -0.16 : 0.16); },
+  pileSpot(pl, k) { return V3(0.47, this.y() + k * 0.0012, pl !== ME() ? -0.16 : 0.16); },
   down(m) { m.rotation.set(0, Math.PI / 2, Math.PI); },
   redeal() {
     const G = GAMES.cassino;
@@ -37,14 +38,14 @@ const CASSINO_P = {
     const G = GAMES.cassino, h = G.hands[pl];
     return Promise.all(h.map((c, i) => {
       const m = this.card(c), to = this.handSpot(pl, i, h.length);
-      if (pl === 0 && G.stage === 'how' && G.picked === c) { to.z -= 0.045; to.y += 0.008; } // the card being played, lifted
-      m.rotation.set(0, pl ? Math.PI : 0, pl ? Math.PI : 0);
+      if (pl === ME() && G.stage === 'how' && G.picked === c) { to.z -= 0.045; to.y += 0.008; } // the card being played, lifted
+      const far = pl !== ME(); m.rotation.set(0, far ? Math.PI : 0, far ? Math.PI : 0);
       if (instant) { m.position.copy(to); return null; }
       return hop(m, to, 0.22, 0.008);
     }));
   },
   // A card with one play is played by clicking it; a card with several is picked, and its plays offered as buttons.
-  meshesFor(m) { return m.pl === 0 && !m.label && m.card !== undefined && ['pick', 'take', 'build', 'multi', 'trail'].includes(m.kind) ? [this.mesh.get(m.card)] : []; },
+  meshesFor(m) { return m.pl === ME() && !m.label && m.card !== undefined && ['pick', 'take', 'build', 'multi', 'trail'].includes(m.kind) ? [this.mesh.get(m.card)] : []; },
   ringFor: () => null,
   fromFor: () => null,
   async play(m) {
@@ -53,10 +54,10 @@ const CASSINO_P = {
     for (const e of res.events || []) {
       if (tok !== play.token) return res;
       if (e.type === 'deal') { this.redeal(); continue; }
-      if (e.type === 'pick') { await this.layHand(0); continue; }
+      if (e.type === 'pick') { await this.layHand(ME()); continue; }
       if (e.type === 'take') {
         const mc = this.card(e.card); sfx.card();
-        if (e.pl === 1) tween(0.3, k => { mc.rotation.z = Math.PI * (1 - k); });
+        if (e.pl !== ME()) tween(0.3, k => { mc.rotation.z = Math.PI * (1 - k); }); // from the hidden hand, turned up
         const over = this.card(e.cards[0]).position.clone(); over.y += 0.006;
         await hop(mc, over, 0.3, 0.04); mc.rotation.set(0, 0, 0);
         await wait(e.sweep ? 700 : 350); if (tok !== play.token) return res;
@@ -66,7 +67,7 @@ const CASSINO_P = {
       }
       if (e.type === 'build' || e.type === 'trail') {
         const mc = this.card(e.card); sfx.card();
-        if (e.pl === 1) tween(0.3, k => { mc.rotation.z = Math.PI * (1 - k); });
+        if (e.pl !== ME()) tween(0.3, k => { mc.rotation.z = Math.PI * (1 - k); }); // from the hidden hand, turned up
         await this.layTable(); await this.layHand(e.pl);
         continue;
       }

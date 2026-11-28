@@ -198,6 +198,30 @@ test('online cards: join a Scopa room as guest; the host\'s hand and the stock a
   assert.deepEqual(page.errors, []);
 });
 
+// The newer card tables, each joined as guest: only this seat's own cards (or tiles) are faces, a few turns go
+// by on both sides, and the page neither errs nor speaks of the Scribe.
+for (const id of ['cassino', 'conquian', 'piquet', 'dominoes', 'koikoi', 'tarocchi']) {
+  test(`online cards: join a ${id} room as guest; the other hand is only ever backs here`, { timeout: LONG * 3 }, async t => {
+    t.after(closeAll);
+    const r = await fetch(ONLINE + '/rooms', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ game: id }) }).then(x => x.json());
+    const f = friend(r.code, r.token);
+    const page = await newPage(`${base}/index.html?debug&join=${r.code}`);
+    await waitOn(page, id => { const P = window.__archives.play; return P.online && P.game.id === id && ['choose', 'remote'].includes(P.phase); }, id, { polling: 500, timeout: LONG });
+    for (let k = 0; k < 4; k++) {
+      const h = await page.evaluate(() => { const G = window.__archives.play.game; return { mine: G.hands[1].slice(), theirs: G.hands[0].slice() }; });
+      assert.ok(h.mine.every(c => c >= 0), `${id}: your own cards are faces`);
+      assert.ok(h.theirs.every(c => c < 0), `${id}: the other hand is only backs`);
+      await waitOn(page, () => { const P = window.__archives.play; return P.phase === 'choose' && P.cur === P.online.seat || P.phase === 'over'; }, null, { polling: 500, timeout: LONG });
+      if (await page.evaluate(() => window.__archives.play.phase === 'over')) break;
+      await page.evaluate(() => { const A = window.__archives, P = A.play; A.choose(P.moves[(Math.random() * P.moves.length) | 0]); });
+      await page.waitForTimeout(2500);
+    }
+    assert.ok(!(await page.evaluate(() => document.getElementById('lm-msg').textContent)).includes('Scribe'), `${id}: no Scribe in an online game`);
+    f.close();
+    assert.deepEqual(page.errors, []);
+  });
+}
+
 test('online cards: open an Écarté room as host; the guest\'s hand and the talon are only ever card backs here', { timeout: LONG * 3 }, async t => {
   t.after(closeAll);
   const page = await newPage(`${base}/index.html?debug`);

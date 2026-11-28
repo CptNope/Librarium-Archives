@@ -4,7 +4,7 @@
    * boneyard is shuffled at the deal and drawn from the end. */
   const DM_T = []; for (let a = 0; a <= 6; a++) for (let b = a; b <= 6; b++) DM_T.push([a, b]);
   const DOMINOES = {
-    id: 'dominoes', name: 'Dominoes', dice: false, first: 0, TILES: DM_T,
+    id: 'dominoes', name: 'Dominoes', dice: false, first: 0, TILES: DM_T, cardName: t => `${DM_T[t][0]}–${DM_T[t][1]}`,
     followPrompt: 'Play a glowing tile, or draw again.',
     rules: [
       'Each of you has seven tiles; the other fourteen lie face down in the boneyard. You lead first, with any tile.',
@@ -18,6 +18,7 @@
       for (let k = 27; k > 0; k--) { const j = (Math.random() * (k + 1)) | 0; [t[k], t[j]] = [t[j], t[k]]; }
       this.hands = [t.slice(0, 7), t.slice(7, 14)]; this.yard = t.slice(14);
       this.line = []; this.ends = null; this.passes = 0; this.out = -1; this.ply = 0;
+      this.lead = 0; // where the first tile sits in the line: how many were played to its left
       this.lacks = [new Set(), new Set()]; // numbers a player has shown they hold none of
     },
     pips(pl) { return this.hands[pl].reduce((a, t) => a + DM_T[t][0] + DM_T[t][1], 0); },
@@ -40,8 +41,9 @@
       if (m.kind === 'draw') {
         const t = this.yard.pop(); this.hands[pl].push(t);
         if (this.ends) { this.lacks[pl].add(this.ends[0]); this.lacks[pl].add(this.ends[1]); }
-        const r = { note: pl === 0 ? `You draw the ${DM_T[t][0]}–${DM_T[t][1]}.` : 'The Scribe draws a tile.', drew: t };
-        if (pl === 0) r.followUp = this.legal(0);
+        // Only the drawer is told the tile; online, the other player hears only that a tile was drawn.
+        const r = { note: pl === 0 ? `You draw the ${DM_T[t][0]}–${DM_T[t][1]}.` : 'The Scribe draws a tile.', publicNote: pl === 0 ? 'You draw a tile.' : 'The Scribe draws a tile.', drew: t };
+        r.followUp = this.legal(pl); // the drawer goes on: play the tile, or draw again
         return r;
       }
       if (m.kind === 'pass') {
@@ -51,7 +53,7 @@
       const [a, b] = DM_T[m.t]; this.hands[pl].splice(this.hands[pl].indexOf(m.t), 1); this.passes = 0; this.ply++;
       let placed;
       if (!this.ends) { placed = { t: m.t, l: a, r: b }; this.line.push(placed); this.ends = [a, b]; }
-      else if (m.side === 0) { const v = this.ends[0], o = a === v ? b : a; placed = { t: m.t, l: o, r: v }; this.line.unshift(placed); this.ends[0] = o; }
+      else if (m.side === 0) { const v = this.ends[0], o = a === v ? b : a; placed = { t: m.t, l: o, r: v }; this.line.unshift(placed); this.ends[0] = o; this.lead++; }
       else { const v = this.ends[1], o = a === v ? b : a; placed = { t: m.t, l: v, r: o }; this.line.push(placed); this.ends[1] = o; }
       if (!this.hands[pl].length) this.out = pl;
       return { note: this.out === pl ? `${who} ${pl === 0 ? 'play' : 'plays'} the last tile: domino!` : '', placed, side: m.side };

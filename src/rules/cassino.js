@@ -69,10 +69,10 @@
       if (!this.owns(pl)) out.push({ pl, kind: 'trail', card: c, label: `Trail the ${caShort(c)}` });
       return out;
     },
-    prompt0() {
+    prompt0(p = 0) { // p: the seat it is for (online, either)
       if (this.stage === 'next') return this.notes.join(' ') + (this.decided ? ' Press See the result.' : ' Press Next deal when you are ready.');
       if (this.stage === 'how') return `What will the ${caName(this.picked)} do?`;
-      return this.owns(0) ? 'You own a build, so you may not trail: take, build or raise. Pick a card.' : 'Pick a card to play: to take, to build or to trail.';
+      return this.owns(p) ? 'You own a build, so you may not trail: take, build or raise. Pick a card.' : 'Pick a card to play: to take, to build or to trail.';
     },
     legal(pl) {
       if (this.over) return [];

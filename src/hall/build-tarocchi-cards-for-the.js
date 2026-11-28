@@ -53,6 +53,8 @@ function tcFace(c) {
   tcFaceCache.set(c, map); return map;
 }
 function tcCard(c) {
+  // A card the player may not see (online, a negative number): the back on both sides.
+  if (c < 0) { const m = new THREE.Mesh(tcGeo, [tcEdgeMat, tcEdgeMat, tcBackMat, tcBackMat, tcEdgeMat, tcEdgeMat]); m.userData.mats = []; return m; }
   const face = new THREE.MeshStandardMaterial({ map: tcFace(c), roughness: 0.55 });
   const m = new THREE.Mesh(tcGeo, [tcEdgeMat, tcEdgeMat, face, tcBackMat, tcEdgeMat, tcEdgeMat]);
   m.userData.mats = [face]; // only this card's face glows, not the backs it shares with others

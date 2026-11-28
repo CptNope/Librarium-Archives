@@ -2560,6 +2560,8 @@ function tcFace(c) {
   tcFaceCache.set(c, map); return map;
 }
 function tcCard(c) {
+  // A card the player may not see (online, a negative number): the back on both sides.
+  if (c < 0) { const m = new THREE.Mesh(tcGeo, [tcEdgeMat, tcEdgeMat, tcBackMat, tcBackMat, tcEdgeMat, tcEdgeMat]); m.userData.mats = []; return m; }
   const face = new THREE.MeshStandardMaterial({ map: tcFace(c), roughness: 0.55 });
   const m = new THREE.Mesh(tcGeo, [tcEdgeMat, tcEdgeMat, face, tcBackMat, tcEdgeMat, tcEdgeMat]);
   m.userData.mats = [face]; // only this card's face glows, not the backs it shares with others
@@ -5516,7 +5518,11 @@ function hfFace(c) {
 const hfGeo = new THREE.BoxGeometry(HF_W, 0.0016, HF_H);
 const hfBackMat = new THREE.MeshStandardMaterial({ roughness: 0.6, map: cardTex((g, w, h) => { g.fillStyle = '#1a1210'; g.fillRect(0, 0, w, h); g.fillStyle = '#8a1a12'; g.fillRect(12, 12, w - 24, h - 24); }, 64, 104) });
 const hfEdgeMat = new THREE.MeshStandardMaterial({ color: 0x1a1210, roughness: 0.6 });
-function hfCard(c) { const face = new THREE.MeshStandardMaterial({ map: hfFace(c), roughness: 0.55 }); const m = new THREE.Mesh(hfGeo, [hfEdgeMat, hfEdgeMat, face, hfBackMat, hfEdgeMat, hfEdgeMat]); m.userData.mats = [face]; m.userData.c = c; return m; }
+// A card the player may not see (online, a negative number): the back on both sides.
+function hfCard(c) {
+  if (c < 0) { const m = new THREE.Mesh(hfGeo, [hfEdgeMat, hfEdgeMat, hfBackMat, hfBackMat, hfEdgeMat, hfEdgeMat]); m.userData.mats = []; m.userData.c = c; return m; }
+  const face = new THREE.MeshStandardMaterial({ map: hfFace(c), roughness: 0.55 }); const m = new THREE.Mesh(hfGeo, [hfEdgeMat, hfEdgeMat, face, hfBackMat, hfEdgeMat, hfEdgeMat]); m.userData.mats = [face]; m.userData.c = c; return m; }
+// Online, the table is laid out from the local player's seat (ME()): their hand and takings are the near ones.
 const KOIKOI_P = {
   camW: 1.1,
   intro() { return 'You deal the first month and play first. ' + this.prompt(); },
@@ -5531,11 +5537,11 @@ const KOIKOI_P = {
   leave(ex) { ex.group.userData.display.forEach(m => { m.visible = true; }); (this.cards || []).forEach(m => ex.group.remove(m)); this.cards = []; },
   y: () => GAMES.koikoi.surface + 0.001,
   card(c) { let m = this.mesh.get(c); if (!m) { m = hfCard(c); this.ex.group.add(m); this.cards.push(m); this.mesh.set(c, m); } return m; },
-  handSpot(pl, i, n) { return V3((i - (n - 1) / 2) * (pl ? 0.036 : 0.062), this.y() + i * 0.0003, pl ? -0.31 : 0.31); },
+  handSpot(pl, i, n) { const far = pl !== ME(); return V3((i - (n - 1) / 2) * (far ? 0.036 : 0.062), this.y() + i * 0.0003, far ? -0.31 : 0.31); },
   fieldSpot(i) { return V3(-0.2 + (i % 8) * 0.062, this.y() + ((i / 16) | 0) * 0.002, (i % 16) < 8 ? -0.07 : 0.045); },
   pileSpot: k => V3(-0.45, GAMES.koikoi.surface + 0.001 + k * 0.0012, -0.01),
   // Captured cards lie in four small fans by kind: brights, animals, ribbons, chaff.
-  wonSpot(pl, c, k) { const g = 'barkk'.indexOf(window.LibrariumRules.koikoi.kind(c)[0]); return V3(0.3 + g * 0.05 + Math.min(k, 10) * 0.007, this.y() + k * 0.0004, pl ? -0.17 : 0.18); },
+  wonSpot(pl, c, k) { const g = 'barkk'.indexOf(window.LibrariumRules.koikoi.kind(c)[0]); return V3(0.3 + g * 0.05 + Math.min(k, 10) * 0.007, this.y() + k * 0.0004, pl !== ME() ? -0.17 : 0.18); },
   redeal() {
     const G = GAMES.koikoi;
     (this.cards || []).forEach(m => this.ex.group.remove(m));
@@ -5545,7 +5551,8 @@ const KOIKOI_P = {
   },
   layHand(pl, instant) {
     const G = GAMES.koikoi, h = G.hands[pl], jobs = [];
-    h.forEach((c, i) => { const m = this.card(c), to = this.handSpot(pl, i, h.length); m.rotation.set(0, pl ? Math.PI : 0, pl ? Math.PI : 0); if (instant) m.position.copy(to); else jobs.push(hop(m, to, 0.2, 0.01)); });
+    const far = pl !== ME();
+    h.forEach((c, i) => { const m = this.card(c), to = this.handSpot(pl, i, h.length); m.rotation.set(0, far ? Math.PI : 0, far ? Math.PI : 0); if (instant) m.position.copy(to); else jobs.push(hop(m, to, 0.2, 0.01)); });
     return Promise.all(jobs);
   },
   layField(instant) {
@@ -5560,10 +5567,10 @@ const KOIKOI_P = {
     }
     return Promise.all(jobs);
   },
-  meshesFor(m) { return m.kind === 'play' && m.pl === 0 ? [this.mesh.get(m.c)] : []; },
+  meshesFor(m) { return m.kind === 'play' && m.pl === ME() ? [this.mesh.get(m.c)] : []; },
   ringFor(m) {
     if (m.kind === 'draw') return this.mesh.get(m.take).position.clone();
-    if (m.kind !== 'play' || m.pl !== 0) return null;
+    if (m.kind !== 'play' || m.pl !== ME()) return null;
     return m.take !== null && m.take !== undefined ? this.mesh.get(m.take).position.clone() : this.fieldSpot(GAMES.koikoi.field.length);
   },
   ringScale: 0.55,
@@ -5688,7 +5695,8 @@ const SHATRANJ_P = {
 const FOXGEESE_P = {
   camW: 1.0,
   intro() { return 'You are the fox, in the centre. The geese move first.'; },
-  prompt: () => 'Choose a ring to move the fox. A ring beyond a goose is a jump.',
+  // Online, the second player has the geese (ME() is 1).
+  prompt: () => (ME() === 1 ? 'Choose a goose, then a ring to move it: forward or sideways, never back.' : 'Choose a ring to move the fox. A ring beyond a goose is a jump.'),
   setup(ex) {
     const G = GAMES.foxgeese;
     if (!ex.pieces) ex.pieces = { fox: foxPiece(), geese: Array.from({ length: G.GEESE }, () => goosePiece()) };
@@ -5870,6 +5878,8 @@ const SNAKES = Object.assign(R.snakes, {
   score() { return [['You', 'square ' + this.pos[0][0]], ['Scribe', 'square ' + this.pos[1][0]], '· land on 100 to win']; },
   winText: pl => (pl === 0 ? 'You reached 100, liberation, first.' : 'The Scribe reached 100 first.'),
 });
+// Online, the table is laid out from the local player's seat (ME()): their hand and pile are the near ones. A
+// game picked up part way (a lost connection) lays out the trick on the table and the piles as well.
 const TAROCCHI_P = {
   camW: 1.18,
   intro() { return 'You lead the first trick. ' + this.prompt(); },
@@ -5880,7 +5890,10 @@ const TAROCCHI_P = {
     (ex.pieces || []).forEach(m => { ex.group.remove(m); });
     ex.pieces = [];
     this.ex = ex; this.mesh = new Map(); this.trick = []; this.pile = [0, 0];
-    for (const pl of [0, 1]) for (const c of G.hands[pl]) { const m = tcCard(c); ex.group.add(m); ex.pieces.push(m); this.mesh.set(c, m); }
+    const add = c => { const m = tcCard(c); ex.group.add(m); ex.pieces.push(m); this.mesh.set(c, m); return m; };
+    for (const pl of [0, 1]) for (const c of G.hands[pl]) add(c);
+    for (const t of G.trick) { const m = add(t.card); m.position.copy(this.trickSpot(t.pl)); this.trick.push({ pl: t.pl, card: t.card }); }
+    for (const pl of [0, 1]) for (const c of G.won[pl]) { const m = add(c); m.rotation.set(0, 0, Math.PI); m.position.copy(this.pileSpot(pl, this.pile[pl]++)); }
     this.layout(0, true); this.layout(1, true);
   },
   leave(ex) {
@@ -5888,18 +5901,18 @@ const TAROCCHI_P = {
     d.display.forEach(m => { m.visible = true; }); d.baize.visible = false;
     (ex.pieces || []).forEach(m => { m.visible = false; });
   },
-  handSpot(pl, i, n) { return V3((i - (n - 1) / 2) * 0.074, GAMES.tarocchi.surface + 0.001 + i * 0.0002, pl ? -0.205 : 0.205); },
-  trickSpot(pl) { return V3(pl ? 0.045 : -0.045, GAMES.tarocchi.surface + 0.004, pl ? -0.035 : 0.035); },
-  pileSpot(pl, k) { return V3(0.5, GAMES.tarocchi.surface + 0.002 + k * 0.0017, pl ? -0.16 : 0.16); },
+  handSpot(pl, i, n) { return V3((i - (n - 1) / 2) * 0.074, GAMES.tarocchi.surface + 0.001 + i * 0.0002, pl !== ME() ? -0.205 : 0.205); },
+  trickSpot(pl) { const far = pl !== ME(); return V3(far ? 0.045 : -0.045, GAMES.tarocchi.surface + 0.004, far ? -0.035 : 0.035); },
+  pileSpot(pl, k) { return V3(0.5, GAMES.tarocchi.surface + 0.002 + k * 0.0017, pl !== ME() ? -0.16 : 0.16); },
   layout(pl, instant) {
     const hand = GAMES.tarocchi.hands[pl];
     hand.forEach((c, i) => {
       const m = this.mesh.get(c), to = this.handSpot(pl, i, hand.length);
-      m.rotation.set(0, 0, pl ? Math.PI : 0); // the Scribe's cards lie face down
+      m.rotation.set(0, 0, pl !== ME() ? Math.PI : 0); // the other player's cards lie face down
       if (instant) m.position.copy(to); else hop(m, to, 0.25, 0.01);
     });
   },
-  meshesFor(m) { return [this.mesh.get(m.card)]; },
+  meshesFor(m) { return m.pl === ME() ? [this.mesh.get(m.card)] : []; },
   ringFor: () => null,
   fromFor: () => null,
   async play(m) {
@@ -5907,7 +5920,7 @@ const TAROCCHI_P = {
     const res = G.apply(m);
     this.trick.push({ pl: m.pl, card: m.card });
     sfx.card();
-    if (m.pl === 1) tween(0.3, k => { mesh.rotation.z = Math.PI * (1 - k); });
+    if (m.pl !== ME()) tween(0.3, k => { mesh.rotation.z = Math.PI * (1 - k); }); // from the hidden hand, turned up
     await hop(mesh, this.trickSpot(m.pl), 0.32, 0.06);
     if (tok !== play.token) return res;
     this.layout(m.pl, false);
@@ -6461,13 +6474,15 @@ const GOMOKU_P = {
   },
   score: () => { const G = GAMES.gomoku; return [['Stones', G.ply], ['Points left', 225 - G.ply], '']; },
 };
+// Online, the table is laid out from the local player's seat (ME()): their tiles stand facing them, near. A tile
+// the other player holds, or one still in the boneyard, comes as a back (a negative number): a blank tile.
 const DOMINOES_P = {
   camW: 1.2, ringScale: 0.55,
   intro() { return 'You lead first, with any tile. ' + this.prompt(); },
   prompt() {
     const G = GAMES.dominoes;
     if (!G.ends) return 'Click any tile in your hand to lead.';
-    const ms = G.legal(0);
+    const ms = G.legal(ME());
     if (ms[0] && ms[0].kind === 'draw') return `Open ends: ${G.ends[0]} and ${G.ends[1]}. Nothing in your hand fits, so draw from the boneyard.`;
     if (ms[0] && ms[0].kind === 'pass') return `Open ends: ${G.ends[0]} and ${G.ends[1]}. Nothing fits and only two tiles are left in the boneyard, so you pass.`;
     return `Open ends: ${G.ends[0]} and ${G.ends[1]}. Click a glowing tile to play it; if it fits both ends, pick the ring.`;
@@ -6485,31 +6500,47 @@ const DOMINOES_P = {
     const G = GAMES.dominoes;
     ex.group.userData.display.forEach(m => { m.visible = false; });
     if (!ex.tiles) ex.tiles = Array.from({ length: 28 }, (_, t) => { const m = dmTile(t); ex.group.add(m); return m; });
-    this.ex = ex; this.left = 0;
-    ex.tiles.forEach(m => { m.visible = true; m.rotation.set(0, 0, 0); });
-    G.yard.forEach((t, k) => { const m = ex.tiles[t]; m.rotation.set(Math.PI, Math.PI / 2, 0); m.position.copy(this.yardPos(k)); });
+    if (!ex.backs) ex.backs = new Map();
+    this.ex = ex; this.left = G.lead || 0;
+    ex.tiles.forEach(m => { m.visible = false; m.rotation.set(0, 0, 0); });
+    ex.backs.forEach(m => { m.visible = false; });
+    G.yard.forEach((t, k) => { const m = this.tile(t); m.rotation.set(Math.PI, Math.PI / 2, 0); m.position.copy(this.yardPos(k)); });
+    G.line.forEach((p, i) => { const k = i - this.left, m = this.tile(p.t); m.position.copy(this.linePos(k)); m.rotation.set(0, this.turn(k, p, p.t), 0); }); // a game picked up part way
     this.layHands(false);
   },
-  leave(ex) { ex.group.userData.display.forEach(m => { m.visible = true; }); (ex.tiles || []).forEach(m => { m.visible = false; }); },
+  // The mesh for a tile: its own, or for a back, a blank tile of its own.
+  tile(t) {
+    const ex = this.ex;
+    if (t >= 0) { ex.tiles[t].visible = true; return ex.tiles[t]; }
+    let m = ex.backs.get(t); if (!m) { m = dmTile(0); ex.group.add(m); ex.backs.set(t, m); }
+    m.visible = true; return m;
+  },
+  // Which way round a tile lies in the line at place k, so the half that joins it faces back along the line.
+  turn(k, p, t) {
+    const a = this.arm(k), [lo] = GAMES.dominoes.TILES[t];
+    const inner = k === 0 ? p.l : k > 0 ? p.l : p.r, outer = k === 0 ? p.r : k > 0 ? p.r : p.l;
+    return (a.dir > 0 ? inner : outer) === lo ? 0 : Math.PI;
+  },
+  leave(ex) { ex.group.userData.display.forEach(m => { m.visible = true; }); (ex.tiles || []).forEach(m => { m.visible = false; }); (ex.backs || new Map()).forEach(m => { m.visible = false; }); },
   yardPos(k) { return V3(0.49 + (k % 2) * (DM_Wd + 0.008), GAMES.dominoes.surface + DM_H / 2, -0.25 + ((k / 2) | 0) * (DM_L + 0.006)); },
   handPos(pl, k, n) {
     const per = 13, row = (k / per) | 0, kk = k % per, m = Math.min(n - row * per, per), sp = DM_L + 0.005;
-    return V3(-0.04 + (kk - (m - 1) / 2) * sp, GAMES.dominoes.surface + DM_Wd / 2, (pl === 0 ? 1 : -1) * (0.36 - row * 0.055));
+    return V3(-0.04 + (kk - (m - 1) / 2) * sp, GAMES.dominoes.surface + DM_Wd / 2, (pl === ME() ? 1 : -1) * (0.36 - row * 0.055));
   },
   async layHands(animate) {
     const G = GAMES.dominoes, jobs = [];
     for (const pl of [0, 1]) {
       const h = G.hands[pl].slice().sort((x, y) => x - y);
       h.forEach((t, k) => {
-        const m = this.ex.tiles[t], to = this.handPos(pl, k, h.length);
-        m.rotation.set(pl === 0 ? Math.PI / 2 - 0.35 : -Math.PI / 2 + 0.35, 0, 0);
+        const m = this.tile(t), to = this.handPos(pl, k, h.length);
+        m.rotation.set(pl === ME() ? Math.PI / 2 - 0.35 : -Math.PI / 2 + 0.35, 0, 0);
         if (animate) jobs.push(hop(m, to, 0.25, 0.02)); else m.position.copy(to);
       });
     }
     await Promise.all(jobs);
   },
   linePos(k) { const a = this.arm(k); return V3(a.x, GAMES.dominoes.surface + DM_H / 2, a.z); },
-  meshesFor(m) { return m.kind === 'play' ? [this.ex.tiles[m.t]] : []; },
+  meshesFor(m) { return m.kind === 'play' ? [this.tile(m.t)] : []; },
   ringFor(m) {
     if (m.kind !== 'play') return null;
     const G = GAMES.dominoes;
@@ -6522,18 +6553,14 @@ const DOMINOES_P = {
     const k = m.kind === 'play' ? (!G.ends ? 0 : m.side === 0 ? -(this.left + 1) : G.line.length - this.left) : null;
     const res = G.apply(m);
     if (m.kind === 'draw') {
-      const tile = this.ex.tiles[res.drew];
-      tile.rotation.set(m.pl === 0 ? Math.PI / 2 - 0.35 : -Math.PI / 2 + 0.35, 0, 0);
+      const tile = this.tile(res.drew);
+      tile.rotation.set(m.pl === ME() ? Math.PI / 2 - 0.35 : -Math.PI / 2 + 0.35, 0, 0);
       await this.layHands(true);
       return res;
     }
     if (m.kind !== 'play') return res;
     if (m.side === 0 && k !== 0) this.left++;
-    const tile = this.ex.tiles[m.t], a = this.arm(k), [lo] = G.TILES[m.t];
-    // Turn the tile so the half that joins the line faces back along it.
-    const pl = res.placed, inner = k === 0 ? pl.l : k > 0 ? pl.l : pl.r, outer = k === 0 ? pl.r : k > 0 ? pl.r : pl.l;
-    const atMinusX = a.dir > 0 ? inner : outer;
-    const rotY = atMinusX === lo ? 0 : Math.PI;
+    const tile = this.tile(m.t), rotY = this.turn(k, res.placed, m.t); // the half that joins the line faces back along it
     const from = tile.rotation.clone(), to = this.linePos(k);
     const p0 = tile.position.clone();
     await tween(0.35, e => {
@@ -7373,22 +7400,23 @@ const HAZARD_P = {
   },
   score: () => { const G = GAMES.hazard; return [['You', G.purse[0]], ['Scribe', G.purse[1]], `shillings · main ${Math.min(G.rounds + 1, G.ROUNDS)} of ${G.ROUNDS}`]; },
 };
-// Piquet is played at the playing-cards exhibit, with a 32-card French pack.
+// Piquet is played at the playing-cards exhibit, with a 32-card French pack. Online, the table is laid out from
+// the local player's seat (ME()): their hand, discards and tricks are the near ones.
 const PIQUET_P = {
   camW: 1.2,
   intro() { return 'The Scribe deals first. ' + this.prompt(); },
   prompt() {
     const G = GAMES.piquet, first = G.stage === 'play' && G.tricks[0] + G.tricks[1] === 0 && G.declNote;
-    return (first ? G.declNote + ' ' : '') + G.prompt0();
+    return (first ? G.declNote + ' ' : '') + G.prompt0();  // the prompt is for whoever is to move, either seat
   },
   setup(ex) { ex.group.userData.display.forEach(m => { m.visible = false; }); this.ex = ex; this.redeal(); },
   leave(ex) { ex.group.userData.display.forEach(m => { m.visible = true; }); (this.cards || []).forEach(m => ex.group.remove(m)); this.cards = []; },
   y: () => GAMES.piquet.surface + 0.001,
   card(c) { let m = this.mesh.get(c); if (!m) { m = crCard(c); this.ex.group.add(m); this.cards.push(m); this.mesh.set(c, m); } return m; },
-  handSpot(pl, i, n) { return V3((i - (n - 1) / 2) * (pl ? 0.042 : 0.06), this.y() + i * 0.0004, pl ? -0.28 : 0.28); },
+  handSpot(pl, i, n) { const far = pl !== ME(); return V3((i - (n - 1) / 2) * (far ? 0.042 : 0.06), this.y() + i * 0.0004, far ? -0.28 : 0.28); },
   talonSpot: k => V3(-0.5, GAMES.piquet.surface + 0.001 + k * 0.0018, 0),
-  discardSpot(pl, k) { return V3(-0.36, this.y() + k * 0.0018, pl ? -0.1 : 0.1); },
-  pileSpot(pl, k) { return V3(0.44 + (k % 6) * 0.012, this.y() + k * 0.0018, pl ? -0.1 : 0.1); },
+  discardSpot(pl, k) { return V3(-0.36, this.y() + k * 0.0018, pl !== ME() ? -0.1 : 0.1); },
+  pileSpot(pl, k) { return V3(0.44 + (k % 6) * 0.012, this.y() + k * 0.0018, pl !== ME() ? -0.1 : 0.1); },
   redeal() {
     const G = GAMES.piquet;
     (this.cards || []).forEach(m => this.ex.group.remove(m));
@@ -7407,13 +7435,13 @@ const PIQUET_P = {
     const G = GAMES.piquet, h = G.hands[pl], jobs = [];
     h.forEach((c, i) => {
       const m = this.card(c), to = this.handSpot(pl, i, h.length);
-      if (pl === 0 && G.marked.includes(c)) { to.z -= 0.035; to.y += 0.006; } // a marked card is lifted toward the discard
-      m.rotation.set(0, pl ? Math.PI : 0, pl ? Math.PI : 0);
+      if (pl === ME() && G.marked.includes(c)) { to.z -= 0.035; to.y += 0.006; } // a marked card is lifted toward the discard
+      const far = pl !== ME(); m.rotation.set(0, far ? Math.PI : 0, far ? Math.PI : 0);
       if (instant) m.position.copy(to); else jobs.push(hop(m, to, 0.18, 0.006));
     });
     return Promise.all(jobs);
   },
-  meshesFor(m) { return (m.kind === 'mark' || m.kind === 'play') && m.pl === 0 ? [this.mesh.get(m.c)] : []; },
+  meshesFor(m) { return (m.kind === 'mark' || m.kind === 'play') && m.pl === ME() ? [this.mesh.get(m.c)] : []; },
   ringFor: () => null,
   fromFor: () => null,
   async play(m) {
@@ -7422,7 +7450,7 @@ const PIQUET_P = {
     for (const e of res.events || []) {
       if (tok !== play.token) return res;
       if (e.type === 'deal') { this.redeal(); continue; }
-      if (e.type === 'mark') { await this.layHand(0); continue; }
+      if (e.type === 'mark') { await this.layHand(G.toMove); continue; }
       if (e.type === 'exchange') {
         sfx.card();
         await Promise.all(e.out.map(c => { const mc = this.card(c); mc.rotation.set(0, Math.PI / 2, Math.PI); return hop(mc, this.discardSpot(e.pl, this.dis[e.pl]++), 0.3, 0.03); }));
@@ -7431,8 +7459,8 @@ const PIQUET_P = {
       }
       if (e.type === 'play') {
         const mc = this.card(e.c); sfx.card();
-        if (e.pl === 1) tween(0.3, k => { mc.rotation.z = Math.PI * (1 - k); });
-        await hop(mc, V3(before ? 0.04 : -0.04, this.y() + 0.003 + before * 0.0006, e.pl ? -0.07 : 0.07), 0.3, 0.05);
+        if (e.pl !== ME()) tween(0.3, k => { mc.rotation.z = Math.PI * (1 - k); }); // from the hidden hand, turned up
+        await hop(mc, V3(before ? 0.04 : -0.04, this.y() + 0.003 + before * 0.0006, e.pl !== ME() ? -0.07 : 0.07), 0.3, 0.05);
         mc.rotation.set(0, (Math.random() - 0.5) * 0.2, 0);
         await this.layHand(e.pl);
       }
@@ -8203,21 +8231,22 @@ const OMBRE_P = {
 };
 // Conquian: your hand near you and the Scribe's across the table, each player's melds laid out in front of
 // them, the stock on the right, the cards turned down beside it, and the centre card face up in the middle.
+// Online, the table is laid out from the local player's seat (ME()): their hand and melds are the near ones.
 const CONQUIAN_P = {
   camW: 1.15,
   intro() { const G = GAMES.conquian; return (G.toMove === 0 ? 'The Scribe deals; you see the first card. ' : 'You deal; the Scribe sees the first card. ') + this.prompt(); },
-  prompt() { return GAMES.conquian.prompt0(); },
-  choosePrompt() { return GAMES.conquian.prompt0(); },
+  prompt() { return GAMES.conquian.prompt0(ME()); },
+  choosePrompt() { return GAMES.conquian.prompt0(ME()); },
   setup(ex) { ex.group.userData.display.forEach(m => { m.visible = false; }); this.ex = ex; this.redeal(); },
   leave(ex) { ex.group.userData.display.forEach(m => { m.visible = true; }); (this.cards || []).forEach(m => ex.group.remove(m)); this.cards = []; },
   y: () => GAMES.conquian.surface + 0.001,
   card(c) { let m = this.mesh.get(c); if (!m) { m = crCard(c); m.scale.set(1.1, 1, 1.1); this.ex.group.add(m); this.cards.push(m); this.mesh.set(c, m); } m.visible = true; return m; },
-  handSpot(pl, i, n) { return V3((i - (n - 1) / 2) * (pl ? 0.042 : 0.064), this.y() + i * 0.0004, pl ? -0.34 : 0.34); },
+  handSpot(pl, i, n) { const far = pl !== ME(); return V3((i - (n - 1) / 2) * (far ? 0.042 : 0.064), this.y() + i * 0.0004, far ? -0.34 : 0.34); },
   // Melds in a row across the table, each a fan of overlapping cards.
   meldSpot(pl, mi, j) {
     const G = GAMES.conquian, ms = G.melds[pl], widths = ms.map(m => 0.09 + (m.length - 1) * 0.03), total = widths.reduce((a, b) => a + b, 0) + (ms.length - 1) * 0.03;
     let x = -total / 2; for (let k = 0; k < mi; k++) x += widths[k] + 0.03;
-    return V3(x + 0.045 + j * 0.03, this.y() + j * 0.0005, pl ? -0.14 : 0.14);
+    return V3(x + 0.045 + j * 0.03, this.y() + j * 0.0005, pl !== ME() ? -0.14 : 0.14);
   },
   centreSpot() { return V3(0, this.y() + 0.004, 0); },
   stockSpot(k) { return V3(0.5, this.y() + k * 0.0014, 0); },
@@ -8234,14 +8263,15 @@ const CONQUIAN_P = {
   },
   layHand(pl, instant) {
     const G = GAMES.conquian, h = G.hands[pl];
-    return Promise.all(h.map((c, i) => { const m = this.card(c), to = this.handSpot(pl, i, h.length); m.rotation.set(0, pl ? Math.PI : 0, pl ? Math.PI : 0); if (instant) { m.position.copy(to); return null; } return hop(m, to, 0.22, 0.008); }));
+    const far = pl !== ME();
+    return Promise.all(h.map((c, i) => { const m = this.card(c), to = this.handSpot(pl, i, h.length); m.rotation.set(0, far ? Math.PI : 0, far ? Math.PI : 0); if (instant) { m.position.copy(to); return null; } return hop(m, to, 0.22, 0.008); }));
   },
   layMelds(pl, instant) {
     const G = GAMES.conquian, jobs = [];
     G.melds[pl].forEach((ms, mi) => ms.forEach((c, j) => { const m = this.card(c), to = this.meldSpot(pl, mi, j); m.rotation.set(0, 0, 0); if (instant) m.position.copy(to); else jobs.push(hop(m, to, 0.25, 0.02)); }));
     return Promise.all(jobs);
   },
-  meshesFor(m) { return m.kind === 'discard' && m.pl === 0 ? [this.mesh.get(m.card)] : []; },
+  meshesFor(m) { return m.kind === 'discard' && m.pl === ME() ? [this.mesh.get(m.card)] : []; },
   ringFor: () => null,
   fromFor: () => null,
   async play(m) {
@@ -8252,13 +8282,13 @@ const CONQUIAN_P = {
       if (e.type === 'deal') { this.redeal(); continue; }
       if (e.type === 'meld' || e.type === 'lay') {
         sfx.card();
-        if (e.pl === 1) (e.cards || [e.card]).forEach(c => { const mc = this.card(c); tween(0.3, k => { mc.rotation.z = Math.PI * (1 - k); }); });
+        if (e.pl !== ME()) (e.cards || [e.card]).forEach(c => { const mc = this.card(c); tween(0.3, k => { mc.rotation.z = Math.PI * (1 - k); }); });
         await this.layMelds(e.pl); await this.layHand(e.pl);
         continue;
       }
       if (e.type === 'discard') {
         const mc = this.card(e.card); sfx.card();
-        if (e.pl === 1) tween(0.3, k => { mc.rotation.z = Math.PI * (1 - k); });
+        if (e.pl !== ME()) tween(0.3, k => { mc.rotation.z = Math.PI * (1 - k); }); // from the hidden hand, turned up
         await hop(mc, this.centreSpot(), 0.3, 0.04); mc.rotation.set(0, 0.08, 0);
         await this.layHand(e.pl);
         continue;
@@ -8276,22 +8306,23 @@ const CONQUIAN_P = {
 };
 // Cassino: four cards in each hand, the table's cards and builds between, the rest of the pack at the side,
 // and each player's takings in a pile on their right. A build is a little fan of its cards, labelled by a ring.
+// Online, the table is laid out from the local player's seat (ME()): their hand is the near one, face up.
 const CASSINO_P = {
   camW: 1.15,
   intro() { const G = GAMES.cassino; return (G.toMove === 0 ? 'The Scribe deals; you play first. ' : 'You deal; the Scribe plays first. ') + this.prompt(); },
-  prompt() { return GAMES.cassino.prompt0(); },
-  choosePrompt() { return GAMES.cassino.prompt0(); },
+  prompt() { return GAMES.cassino.prompt0(ME()); },
+  choosePrompt() { return GAMES.cassino.prompt0(ME()); },
   setup(ex) { ex.group.userData.display.forEach(m => { m.visible = false; }); this.ex = ex; this.redeal(); },
   leave(ex) { ex.group.userData.display.forEach(m => { m.visible = true; }); (this.cards || []).forEach(m => ex.group.remove(m)); this.cards = []; },
   y: () => GAMES.cassino.surface + 0.001,
   card(c) { let m = this.mesh.get(c); if (!m) { m = crCard(c); m.scale.set(1.15, 1, 1.15); this.ex.group.add(m); this.cards.push(m); this.mesh.set(c, m); } m.visible = true; return m; },
-  handSpot(pl, i, n) { return V3((i - (n - 1) / 2) * (pl ? 0.06 : 0.1), this.y() + i * 0.0004, pl ? -0.3 : 0.3); },
+  handSpot(pl, i, n) { const far = pl !== ME(); return V3((i - (n - 1) / 2) * (far ? 0.06 : 0.1), this.y() + i * 0.0004, far ? -0.3 : 0.3); },
   itemSpot(i, n) { // up to six to a row, then a second row
     const per = n > 6 ? Math.ceil(n / 2) : n, row = i < per ? 0 : 1, k = row ? i - per : i, cnt = row ? n - per : per;
     return V3((k - (cnt - 1) / 2) * 0.1, this.y(), n > 6 ? (row ? 0.08 : -0.08) : 0);
   },
   packSpot: k => V3(-0.5, GAMES.cassino.surface + 0.001 + k * 0.0012, 0),
-  pileSpot(pl, k) { return V3(0.47, this.y() + k * 0.0012, pl ? -0.16 : 0.16); },
+  pileSpot(pl, k) { return V3(0.47, this.y() + k * 0.0012, pl !== ME() ? -0.16 : 0.16); },
   down(m) { m.rotation.set(0, Math.PI / 2, Math.PI); },
   redeal() {
     const G = GAMES.cassino;
@@ -8313,14 +8344,14 @@ const CASSINO_P = {
     const G = GAMES.cassino, h = G.hands[pl];
     return Promise.all(h.map((c, i) => {
       const m = this.card(c), to = this.handSpot(pl, i, h.length);
-      if (pl === 0 && G.stage === 'how' && G.picked === c) { to.z -= 0.045; to.y += 0.008; } // the card being played, lifted
-      m.rotation.set(0, pl ? Math.PI : 0, pl ? Math.PI : 0);
+      if (pl === ME() && G.stage === 'how' && G.picked === c) { to.z -= 0.045; to.y += 0.008; } // the card being played, lifted
+      const far = pl !== ME(); m.rotation.set(0, far ? Math.PI : 0, far ? Math.PI : 0);
       if (instant) { m.position.copy(to); return null; }
       return hop(m, to, 0.22, 0.008);
     }));
   },
   // A card with one play is played by clicking it; a card with several is picked, and its plays offered as buttons.
-  meshesFor(m) { return m.pl === 0 && !m.label && m.card !== undefined && ['pick', 'take', 'build', 'multi', 'trail'].includes(m.kind) ? [this.mesh.get(m.card)] : []; },
+  meshesFor(m) { return m.pl === ME() && !m.label && m.card !== undefined && ['pick', 'take', 'build', 'multi', 'trail'].includes(m.kind) ? [this.mesh.get(m.card)] : []; },
   ringFor: () => null,
   fromFor: () => null,
   async play(m) {
@@ -8329,10 +8360,10 @@ const CASSINO_P = {
     for (const e of res.events || []) {
       if (tok !== play.token) return res;
       if (e.type === 'deal') { this.redeal(); continue; }
-      if (e.type === 'pick') { await this.layHand(0); continue; }
+      if (e.type === 'pick') { await this.layHand(ME()); continue; }
       if (e.type === 'take') {
         const mc = this.card(e.card); sfx.card();
-        if (e.pl === 1) tween(0.3, k => { mc.rotation.z = Math.PI * (1 - k); });
+        if (e.pl !== ME()) tween(0.3, k => { mc.rotation.z = Math.PI * (1 - k); }); // from the hidden hand, turned up
         const over = this.card(e.cards[0]).position.clone(); over.y += 0.006;
         await hop(mc, over, 0.3, 0.04); mc.rotation.set(0, 0, 0);
         await wait(e.sweep ? 700 : 350); if (tok !== play.token) return res;
@@ -8342,7 +8373,7 @@ const CASSINO_P = {
       }
       if (e.type === 'build' || e.type === 'trail') {
         const mc = this.card(e.card); sfx.card();
-        if (e.pl === 1) tween(0.3, k => { mc.rotation.z = Math.PI * (1 - k); });
+        if (e.pl !== ME()) tween(0.3, k => { mc.rotation.z = Math.PI * (1 - k); }); // from the hidden hand, turned up
         await this.layTable(); await this.layHand(e.pl);
         continue;
       }
@@ -11159,9 +11190,9 @@ function clearHighlights() {
  * (?join=CODE). Each seat has a token, kept in this browser, so a dropped connection or a reload comes back to
  * the same seat. */
 // The tables the server will play: the same list as server/referee.mjs (a test keeps the two in step).
-const ONLINE_GAMES = new Set(['go', 'morris', 'oware', 'brandubh', 'shatranj', 'draughts', 'reversi', 'dotsboxes', 'halma', 'alquerque', 'xiangqi', 'mutorere', 'konane', 'fanorona', 'chess', 'shogi', 'bao', 'hex', 'gomoku', 'tablut', 'makruk', 'kalah', 'morabaraba', 'janggi', 'chaturanga', 'seega', 'baghchal', 'latrunculi', 'rithmo', 'jungle', 'lewischess', 'courier', 'idraughts', 'hnefatafl',
+const ONLINE_GAMES = new Set(['go', 'morris', 'oware', 'brandubh', 'shatranj', 'draughts', 'reversi', 'dotsboxes', 'halma', 'alquerque', 'xiangqi', 'mutorere', 'konane', 'fanorona', 'chess', 'shogi', 'bao', 'hex', 'gomoku', 'tablut', 'makruk', 'kalah', 'morabaraba', 'janggi', 'chaturanga', 'seega', 'baghchal', 'latrunculi', 'rithmo', 'jungle', 'lewischess', 'courier', 'idraughts', 'hnefatafl', 'foxgeese',
   'ur', 'senet', 'tables', 'goose', 'snakes', 'yut', 'pachisi', 'ludo', 'tab', 'hounds', 'patolli', 'mansion', 'lifegame', 'nard', 'xii', 'hazard',
-  'gin', 'ecarte', 'scopa']);
+  'gin', 'ecarte', 'scopa', 'cassino', 'conquian', 'piquet', 'dominoes', 'koikoi', 'tarocchi']);
 // The seat at this screen: 0 against the Scribe, or online the seat this player took. A card table shows this
 // seat's hand face up, and the other face down (online, as card backs: the page is never sent those cards).
 const ME = () => (play.online ? play.online.seat : 0);

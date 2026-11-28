@@ -41,13 +41,13 @@
     init() { this.total = [0, 0]; this.deals = 0; this.dealer = 1; this.over = null; this.deal(); },
     deal() {
       const d = PQ_DECK.slice(); for (let i = d.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [d[i], d[j]] = [d[j], d[i]]; }
-      const sort = h => h.sort((a, b) => pqSuit(a) - pqSuit(b) || pqPow(a) - pqPow(b));
-      this.hands = [sort(d.slice(0, 12)), sort(d.slice(12, 24))]; this.talon = d.slice(24);
+      this.hands = [this.sortHand(d.slice(0, 12)), this.sortHand(d.slice(12, 24))]; this.talon = d.slice(24);
       this.elder = 1 - this.dealer; this.deals++;
       this.stage = 'exchange'; this.toMove = this.elder; this.taken = 0; this.marked = []; this.discards = [[], []];
       this.score = [0, 0]; this.declScore = [0, 0]; this.trick = []; this.tricks = [0, 0]; this.played = []; this.notes = []; this.declNote = '';
       this.void = [[false, false, false, false], [false, false, false, false]]; this.piqueOpen = true; this.lastTrick = null;
     },
+    sortHand(h) { return h.sort((a, b) => pqSuit(a) - pqSuit(b) || pqPow(a) - pqPow(b)); }, // by suit, then rank
     get limit() { return +this.variant; },
     declareHand: pqDeclare,
     who(pl) { return pl === 0 ? 'You' : 'The Scribe'; },
@@ -92,10 +92,10 @@
       if (m.kind === 'exchange') {
         const n = m.cards.length, h = this.hands[pl];
         for (const c of m.cards) { h.splice(h.indexOf(c), 1); this.discards[pl].push(c); }
-        const drawn = this.talon.splice(0, n); h.push(...drawn); h.sort((a, b) => pqSuit(a) - pqSuit(b) || pqPow(a) - pqPow(b));
+        const drawn = this.talon.splice(0, n); h.push(...drawn); this.sortHand(h);
         this.marked = [];
         const events = [{ type: 'exchange', pl, out: m.cards, drawn }];
-        let note = `${this.who(pl)} ${Y ? 'exchange' : 'exchanges'} ${n} card${n > 1 ? 's' : ''}.`;
+        let note = `${this.who(pl)} ${Y ? 'exchange' : 'exchanges'} ${n} card${n > 1 ? 's' : ''}.`; // the cards are named to nobody: they are face down
         if (pl === this.elder) { this.toMove = 1 - pl; return { note, events }; }
         note += ' ' + this.declare(); this.stage = 'play'; this.toMove = this.elder;
         return { note, events };

@@ -121,9 +121,11 @@ test('card tables: no card a seat has not seen ever reaches it, and its page kee
         look(seat, raw);
         const secret = cardsAt(raw, spec.hidden(seat, raw)).filter(v => v >= 0 && !seen[seat].has(v));
         const text = JSON.stringify(msg);
+        // A name shared with a card the seat may see (Koi-koi has three "paulownia chaff") says nothing.
+        const open = new Set([...seen[seat]].map(name));
         for (const v of secret) {
           const nm = name(v);
-          if (nm && !nm.startsWith(' ')) assert.ok(!text.includes(nm), `${id}: seat ${seat} was sent "${nm}", which it may not see`);
+          if (nm && !nm.startsWith(' ') && !open.has(nm)) assert.ok(!text.includes(nm), `${id}: seat ${seat} was sent "${nm}", which it may not see`);
         }
         const st = msg.state || msg.snap?.state;
         if (st) { const shown = new Set(cardsAt(st, spec.cards(st)).filter(v => v >= 0)); for (const v of secret) assert.ok(!shown.has(v), `${id}: seat ${seat} was sent card ${v} face up`); }

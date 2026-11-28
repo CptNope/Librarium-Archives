@@ -12,10 +12,10 @@
 
 // The tables two people can play online: those that seat two at one screen, and the card tables that have a
 // view (VIEWS, below) keeping each player's hidden cards from the other.
-export const ONLINE = new Set(['go', 'morris', 'oware', 'brandubh', 'shatranj', 'draughts', 'reversi', 'dotsboxes', 'halma', 'alquerque', 'xiangqi', 'mutorere', 'konane', 'fanorona', 'chess', 'shogi', 'bao', 'hex', 'gomoku', 'tablut', 'makruk', 'kalah', 'morabaraba', 'janggi', 'chaturanga', 'seega', 'baghchal', 'latrunculi', 'rithmo', 'jungle', 'lewischess', 'courier', 'idraughts', 'hnefatafl',
+export const ONLINE = new Set(['go', 'morris', 'oware', 'brandubh', 'shatranj', 'draughts', 'reversi', 'dotsboxes', 'halma', 'alquerque', 'xiangqi', 'mutorere', 'konane', 'fanorona', 'chess', 'shogi', 'bao', 'hex', 'gomoku', 'tablut', 'makruk', 'kalah', 'morabaraba', 'janggi', 'chaturanga', 'seega', 'baghchal', 'latrunculi', 'rithmo', 'jungle', 'lewischess', 'courier', 'idraughts', 'hnefatafl', 'foxgeese',
   'ur', 'senet', 'tables', 'goose', 'snakes', 'yut', 'pachisi', 'ludo', 'tab', 'hounds', 'patolli', 'mansion', 'lifegame', 'nard', 'xii', 'hazard',
   // Card tables, each with a view below that keeps the other hand and the stock face down.
-  'gin', 'ecarte', 'scopa']);
+  'gin', 'ecarte', 'scopa', 'cassino', 'conquian', 'piquet', 'dominoes', 'koikoi', 'tarocchi']);
 
 // A table's settings as a page sends them (the host's variant and on-off rules), kept to plain, short values.
 export function cleanSettings(body) {
@@ -289,6 +289,69 @@ export const VIEWS = {
     sortHidden: ['hands'], sort: (G, h) => { const t = Object.create(G); t.hands = [h]; t.sortAll(); },
     public: ['variant', 'score', 'dealer', 'handNo', 'over', 'decided', 'notes', 'elder', 'turnUp', 'trump', 'proposals', 'vulnerable', 'exchanged', 'trick', 'tricks', 'played', 'lastTrick', 'kingSaid', 'dealNote', 'stage', 'toMove'],
     moveCards: ['card', 'cards'],
+  },
+  // Cassino: the hands, the pack, and the card a player has picked but not yet played are secret; the table's
+  // cards and builds, and the taken piles, were all face up. The hands are kept sorted by rank.
+  cassino: {
+    deck: FRENCH,
+    epoch: st => st.deals,
+    cards: st => [['hands', 0], ['hands', 1], ['pack'], ['piles', 0], ['piles', 1], ['picked'], ...(st.table || []).map((t, i) => ['table', i, 'cards'])],
+    hidden: (seat, st) => [['pack'], ['hands', 1 - seat]].concat(st.toMove === seat ? [] : [['picked']]),
+    sortHidden: ['hands'], sort: (G, h) => h.sort((a, b) => (a % 13) - (b % 13) || a - b),
+    public: ['variant', 'total', 'over', 'decided', 'dealer', 'deals', 'notes', 'table', 'sweeps', 'lastTaker', 'nid', 'toMove', 'stage'],
+    moveCards: ['card'],
+  },
+  // Conquian: the hands and the stock are secret. The centre card, the melds and the cards turned down were all
+  // seen face up by both. The hands are kept sorted.
+  conquian: {
+    deck: [0, 1, 2, 3].flatMap(su => [0, 1, 2, 3, 4, 5, 6, 10, 11, 12].map(rk => su * 13 + rk)),
+    epoch: st => st.hand,
+    cards: st => [['hands', 0], ['hands', 1], ['stock'], ['dead'], ['centre'], ...[0, 1].flatMap(pl => ((st.melds || [])[pl] || []).map((m, i) => ['melds', pl, i]))],
+    hidden: seat => [['stock'], ['hands', 1 - seat]],
+    sortHidden: ['hands'], sort: (G, h) => { const t = Object.create(G); t.hands = [h]; t.sortAll(); },
+    public: ['variant', 'target', 'wins', 'over', 'decided', 'dealer', 'hand', 'notes', 'melds', 'toMove', 'fresh', 'from', 'stage'],
+    moveCards: ['card', 'cards'],
+  },
+  // Piquet (the 32-card pack): the talon, each hand and each player's discards are secret, and the cards a
+  // player has marked to exchange, from the other. The declarations are made aloud, as at the table.
+  piquet: {
+    deck: [0, 1, 2, 3].flatMap(su => [0, 6, 7, 8, 9, 10, 11, 12].map(rk => su * 13 + rk)),
+    epoch: st => st.deals,
+    cards: st => [['hands', 0], ['hands', 1], ['talon'], ['discards', 0], ['discards', 1], ['marked'], ['played'], ...(st.trick || []).map((t, i) => ['trick', i, 'c']), ...(st.lastTrick ? [['lastTrick', 'cards']] : [])],
+    hidden: (seat, st) => [['talon'], ['hands', 1 - seat], ['discards', 1 - seat]].concat(st.toMove === seat ? [] : [['marked']]),
+    sortHidden: ['hands'], sort: (G, h) => G.sortHand(h),
+    public: ['variant', 'total', 'deals', 'dealer', 'over', 'decided', 'elder', 'stage', 'toMove', 'taken', 'score', 'declScore', 'trick', 'tricks', 'notes', 'declNote', 'void', 'piqueOpen', 'lastTrick'],
+    moveCards: ['c', 'cards'],
+  },
+  // Dominoes (the double-six set): each hand and the boneyard are secret; the line is face up.
+  dominoes: {
+    deck: Array.from({ length: 28 }, (_, i) => i),
+    epoch: () => 0,
+    cards: st => [['hands', 0], ['hands', 1], ['yard'], ...(st.line || []).map((p, i) => ['line', i, 't'])],
+    hidden: seat => [['yard'], ['hands', 1 - seat]],
+    public: ['line', 'ends', 'passes', 'out', 'ply', 'lead', 'lacks'],
+    moveCards: ['t'],
+  },
+  // Koi-koi (the 48 hanafuda): each hand and the draw pile are secret. The field, the card turned up and the
+  // cards each player has taken are face up. The hands are kept in order.
+  koikoi: {
+    deck: Array.from({ length: 48 }, (_, i) => i),
+    epoch: st => st.month,
+    cards: () => [['hands', 0], ['hands', 1], ['field'], ['pile'], ['won', 0], ['won', 1], ['pendingDraw']],
+    hidden: seat => [['pile'], ['hands', 1 - seat]],
+    sortHidden: ['hands'], sort: (G, h) => h.sort((a, b) => a - b),
+    public: ['variant', 'total', 'month', 'oya', 'over', 'koi', 'lastPts', 'toMove', 'need', 'notes', 'human'],
+    moveCards: ['c', 'take'],
+  },
+  // Tarocchi (the 78-card tarot, 26 of them dealt): each hand is secret; every card played is face up.
+  tarocchi: {
+    deck: Array.from({ length: 78 }, (_, i) => i),
+    epoch: () => 0,
+    cards: st => [['hands', 0], ['hands', 1], ['won', 0], ['won', 1], ['played'], ...(st.trick || []).map((t, i) => ['trick', i, 'card'])],
+    hidden: seat => [['hands', 1 - seat]],
+    sortHidden: ['hands'], sort: (G, h) => h.sort((a, b) => a - b),
+    public: ['trick', 'leader', 'toMove', 'tricks', 'void'],
+    moveCards: ['card'],
   },
   // Scopa (the 40-card Italian pack). Every card is played face up, so only the stock and each hand are secret.
   // The taken piles are public: every card in them was face up on the table when it was taken.
