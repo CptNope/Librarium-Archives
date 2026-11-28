@@ -60,6 +60,9 @@ Online play is off unless you set the shortcode's online attribute (or the widge
 
 == Changelog ==
 
+= 0.48.1 =
+* Online card tables: the second player's own hand is in front of them, and both players read the scores at the end of a hand, once.
+
 = 0.48.0 =
 * Cribbage, Primero, Bézique and Pinochle online: every two-player card table can now be played with a friend. The page says so when the online server is older than the site.
 

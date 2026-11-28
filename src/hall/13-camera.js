@@ -44,7 +44,9 @@ function flyToPlay(stop, dur = 1.4) {
   const elev = THREE.MathUtils.degToRad(P.camElev || 58); // a long board is seen from higher up
   let dist = (W / 2) / Math.tan(hf) * 1.06;
   dist = Math.max(dist, (P.camD || 0.62) * near[1] / Math.tan(vf) * 1.1);
-  const far = play.online && play.online.seat === 1 && play.ex === stop ? -1 : 1; // online, the second player sits across the table
+  // Online, the second player sits across a board; a card table is laid out from each player's own seat, so
+  // their view stays on the near side (SEAT_LAID, 23b-online.js).
+  const far = play.online && play.online.seat === 1 && play.ex === stop && !SEAT_LAID.has(stop.game) ? -1 : 1;
   // A card table's view is aimed a little toward the player's own side, so their hand clears the message at
   // the foot of the screen (there is room to spare above the far hand).
   const center = V3(0, TOP + 0.05, 0.02 + (g.userData.cardTable ? CARD_TABLE_TOWARD * far : 0));

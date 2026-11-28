@@ -36,9 +36,9 @@ const closeAll = async () => { for (const p of opened.splice(0)) await p.close()
 // The other player: plays at random on its turns, and keeps the last state the server sent.
 function friend(code, token) {
   const ws = new WebSocket(`${WS}/rooms/${code}` + (token ? `?token=${encodeURIComponent(token)}` : ''));
-  const f = { seat: null, me: null, cur: 0, phase: '', moves: [], over: null, state: null, sent: 0, auto: true, inbox: [] };
+  const f = { seat: null, me: null, cur: 0, phase: '', moves: [], over: null, state: null, sent: 0, auto: true, hold: null, inbox: [] }; // hold(state): when to stop and wait
   const act = () => {
-    if (!f.auto || f.phase !== 'throw' && f.phase !== 'choose' || f.cur !== f.me) return;
+    if (!f.auto || f.phase !== 'throw' && f.phase !== 'choose' || f.cur !== f.me || f.hold && f.state && f.hold(f.state)) return;
     const msg = f.phase === 'throw' ? { t: 'throw' } : f.moves.length ? { t: 'choose', i: (Math.random() * f.moves.length) | 0 } : { t: 'pass' };
     f.phase = 'sent'; setTimeout(() => { ws.send(JSON.stringify(msg)); f.sent++; }, 700);
   };
@@ -185,18 +185,58 @@ test('online cards: join a Scopa room as guest; the host\'s hand and the stock a
   const page = await newPage(`${base}/index.html?debug&join=${r.code}`);
   await waitOn(page, () => { const P = window.__archives.play; return P.online && P.game.id === 'scopa' && ['choose', 'remote'].includes(P.phase); }, null, { polling: 500, timeout: LONG });
   for (let k = 0; k < 6; k++) {
-    const h = await page.evaluate(() => { const A = window.__archives, G = A.play.game, P = A.play.P; return { mine: G.hands[1].slice(), theirs: G.hands[0].slice(), stock: G.stock.slice(), near: G.hands[1].every(c => { const m = P.mesh.get(c); return m && m.position.z > 0 && Math.abs(m.rotation.z) < 0.01; }) }; });
+    const h = await page.evaluate(() => { const A = window.__archives, G = A.play.game, P = A.play.P; return { mine: G.hands[1].slice(), theirs: G.hands[0].slice(), stock: G.stock.slice(), near: G.hands[1].every(c => { const m = P.mesh.get(c); return m && m.position.z > 0 && Math.abs(m.rotation.z) < 0.01; }), view: A.play.ex.group.worldToLocal(A.camera.position.clone()).z }; });
     assert.ok(h.mine.every(c => c >= 0) && h.theirs.every(c => c < 0) && h.stock.every(c => c < 0), 'only your own cards are faces');
-    assert.ok(h.near, 'your hand is the near one, face up');
+    assert.ok(h.near, 'your hand is laid on the near side, face up');
+    assert.ok(h.view > 0, 'and the view is from that side: a card table does not turn round for the second seat');
     await waitOn(page, () => { const P = window.__archives.play; return P.phase === 'choose' && P.cur === P.online.seat || P.phase === 'over'; }, null, { polling: 500, timeout: LONG });
     if (await page.evaluate(() => window.__archives.play.phase === 'over')) break;
     await page.evaluate(() => { const A = window.__archives, P = A.play; A.choose(P.moves[(Math.random() * P.moves.length) | 0]); });
     await page.waitForTimeout(2500);
   }
   assert.ok(!(await page.evaluate(() => document.getElementById('lm-msg').textContent)).includes('Scribe'));
+  await page.screenshot({ path: join(OUT, 'online-scopa-guest.png'), clip: { x: 0, y: 0, width: 760, height: 520 }, timeout: LONG, animations: 'disabled' });
   f.close();
   assert.deepEqual(page.errors, []);
 });
+
+// The end of a hand, from each seat: the host (who deals the next hand) reads the scores once, not twice, and the
+// guest reads them too, above "Waiting for your friend", instead of losing them when the waiting message comes.
+for (const seat of [0, 1]) {
+  test(`online cards: at the end of a Scopa hand, the ${seat ? 'guest' : 'host'} reads the scores once`, { timeout: LONG * 4 }, async t => {
+    t.after(closeAll);
+    let page, f;
+    if (seat === 1) {
+      const r = await fetch(ONLINE + '/rooms', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ game: 'scopa' }) }).then(x => x.json());
+      f = friend(r.code, r.token); f.hold = st => st.stage === 'next'; // the host stops before dealing the next hand
+      page = await newPage(`${base}/index.html?debug&join=${r.code}`);
+    } else {
+      page = await newPage(`${base}/index.html?debug`);
+      await page.evaluate(() => { const A = window.__archives, ex = A.STOPS.find(s => s.game === 'scopa'); A.jump(ex.id); A.startGame(ex); });
+      await waitOn(page, () => window.__archives.play.phase === 'choose', null, { polling: 500, timeout: LONG });
+      await page.evaluate(() => document.getElementById('lm-onlineBtn').click());
+      await page.evaluate(() => document.getElementById('lm-onOpen').click());
+      await waitOn(page, () => /^[A-Z2-9]{6}$/.test(document.getElementById('lm-onCodeShow').textContent), null, { polling: 500, timeout: LONG });
+      f = friend(await page.evaluate(() => document.getElementById('lm-onCodeShow').textContent));
+    }
+    await waitOn(page, () => { const P = window.__archives.play; return P.online && P.game.id === 'scopa' && ['choose', 'remote'].includes(P.phase); }, null, { polling: 500, timeout: LONG });
+    // Play this page's cards until the hand is over (36 cards, about 18 of them from this page).
+    for (let k = 0; k < 40; k++) {
+      await waitOn(page, () => { const P = window.__archives.play; return P.game.stage === 'next' && ['choose', 'remote'].includes(P.phase) || P.phase === 'choose' && P.cur === P.online.seat || P.phase === 'over'; }, null, { polling: 400, timeout: LONG });
+      if (await page.evaluate(() => window.__archives.play.game.stage === 'next' || window.__archives.play.phase === 'over')) break;
+      await page.evaluate(() => { const A = window.__archives, P = A.play; A.choose(P.moves[(Math.random() * P.moves.length) | 0]); });
+      await page.waitForTimeout(300);
+    }
+    await page.waitForTimeout(seat ? 9000 : 1500); // the guest first reads the friend's move alone, for a while
+    const msg = await page.evaluate(() => document.getElementById('lm-msg').textContent);
+    const times = msg.split('This hand:').length - 1;
+    assert.equal(times, 1, `the scores appear once: ${msg}`);
+    if (seat) assert.match(msg, /Waiting for your friend/);
+    else assert.match(msg, /Press Next hand|Press See the result/);
+    f.close();
+    assert.deepEqual(page.errors, []);
+  });
+}
 
 // The newer card tables, each joined as guest: only this seat's own cards (or tiles) are faces, a few turns go
 // by on both sides, and the page neither errs nor speaks of the Scribe.
@@ -208,9 +248,10 @@ for (const id of ['cassino', 'conquian', 'piquet', 'dominoes', 'koikoi', 'tarocc
     const page = await newPage(`${base}/index.html?debug&join=${r.code}`);
     await waitOn(page, id => { const P = window.__archives.play; return P.online && P.game.id === id && ['choose', 'remote'].includes(P.phase); }, id, { polling: 500, timeout: LONG });
     for (let k = 0; k < 4; k++) {
-      const h = await page.evaluate(() => { const G = window.__archives.play.game; return { mine: G.hands[1].slice(), theirs: G.hands[0].slice(), shown: !!G.shown }; }); // Primero turns both hands up at the showdown
+      const h = await page.evaluate(() => { const G = window.__archives.play.game; return { mine: G.hands[1].slice(), theirs: G.hands[0].slice(), shown: !!G.shown, view: window.__archives.play.ex.group.worldToLocal(window.__archives.camera.position.clone()).z }; }); // Primero turns both hands up at the showdown
       assert.ok(h.mine.every(c => c >= 0), `${id}: your own cards are faces`);
       assert.ok(h.shown || h.theirs.every(c => c < 0), `${id}: the other hand is only backs`);
+      assert.ok(h.view > 0, `${id}: the view is from your own hand's side`);
       await waitOn(page, () => { const P = window.__archives.play; return P.phase === 'choose' && P.cur === P.online.seat || P.phase === 'over'; }, null, { polling: 500, timeout: LONG });
       if (await page.evaluate(() => window.__archives.play.phase === 'over')) break;
       await page.evaluate(() => { const A = window.__archives, P = A.play; A.choose(P.moves[(Math.random() * P.moves.length) | 0]); });
