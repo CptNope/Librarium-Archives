@@ -39,7 +39,8 @@
       if (bzPow(this.turnUp) === BZ_7) { this.score[this.dealer] += 10; this.dixNote = `The turn-up is the seven of ${BZ_SUIT[this.trump]}: 10 to ${this.dealer ? 'the Scribe' : 'you'}.`; }
       else this.dixNote = '';
     },
-    sortHand(pl) { const t = this.trump; this.hands[pl].sort((a, b) => ((bzSuit(a) === t) - (bzSuit(b) === t)) || bzSuit(a) - bzSuit(b) || bzPow(a) - bzPow(b) || a - b); },
+    // Online, a hand this seat cannot see holds backs (negative numbers), which are kept in number order, as the server sends them.
+    sortHand(pl) { const t = this.trump; this.hands[pl].sort((a, b) => (a < 0 || b < 0 ? a - b : ((bzSuit(a) === t) - (bzSuit(b) === t)) || bzSuit(a) - bzSuit(b) || bzPow(a) - bzPow(b) || a - b)); },
     who(pl) { return pl === 0 ? 'You' : 'The Scribe'; },
     get limit() { return this.variant === 'deal' ? 0 : 1000; },
     prompt0() {

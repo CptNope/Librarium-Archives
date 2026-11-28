@@ -7516,13 +7516,18 @@ const KALAH_P = {
   },
   score: () => { const G = GAMES.kalah; return [['You', G.p[6]], ['Scribe', G.p[13]], 'in store']; },
 };
+// Online, the table is laid out from the local player's seat (ME()): their hand, their cards in play and (when
+// they deal) the crib are the near ones. A game picked up part way lays out the cards played, the starter and
+// the pegs where they stand.
 const CRIBBAGE_P = {
   camW: 1.2,
   intro() { return 'The Scribe deals first, so the crib is its. ' + this.prompt(); },
   prompt() {
     const G = GAMES.cribbage, t = G.need.type;
-    if (t === 'discard') return `Lay ${6 - G.hands[0].length === 0 ? 'two cards' : 'one more card'} aside for ${G.dealer === 0 ? 'your' : 'the Scribe\'s'} crib: click ${6 - G.hands[0].length === 0 ? 'them' : 'it'}.`;
+    const me = ME(), two = G.hands[me].length === 6;
+    if (t === 'discard') return `Lay ${two ? 'two cards' : 'one more card'} aside for ${G.dealer === me ? 'your' : 'the Scribe\'s'} crib: click ${two ? 'them' : 'it'}.`;
     if (t === 'next') return (G.lastShow ? G.lastShow.map(x => x.text).join(' ') + ' ' : '') + 'Press Next deal when you are ready.';
+    if (G.legal(me).some(m => m.kind === 'go')) return `The count is ${G.count}, and no card of yours keeps it to 31: press Go.`;
     return `The count is ${G.count}. Click a card to play.`;
   },
   setup(ex) {
@@ -7531,6 +7536,8 @@ const CRIBBAGE_P = {
     this.ex = ex; this.pegAt = [[0, 0], [0, 0]];
     ex.group.userData.pegs.forEach((pp, pl) => pp.forEach((pg, k) => { const h = crHole(pl, 0); pg.position.set(h.x + (k ? 0.006 : -0.006), ex.group.userData.pegY, h.z); }));
     this.redeal(true);
+    // The pegs where the score stands (a game carried on, or picked up again online).
+    for (const pl of [0, 1]) { const s = G.score[pl]; if (!s) continue; this.pegAt[pl] = [0, s]; const h = crHole(pl, s >= G.target ? 61 : s), pg = ex.group.userData.pegs[pl][1]; pg.position.set(h.x, ex.group.userData.pegY, h.z); }
   },
   leave(ex) {
     ex.group.userData.display.forEach(m => { m.visible = true; });
@@ -7539,9 +7546,9 @@ const CRIBBAGE_P = {
   },
   y: () => GAMES.cribbage.surface + 0.001,
   card(c) { let m = this.mesh.get(c); if (!m) { m = crCard(c); this.ex.group.add(m); this.cards.push(m); this.mesh.set(c, m); } return m; },
-  handSpot(pl, i, n) { return V3(0.06 + (i - (n - 1) / 2) * 0.07, this.y() + i * 0.0003, pl ? -0.32 : 0.32); },
-  playSpot(pl, k) { return V3(-0.17 + k * 0.05, this.y() + 0.002 + k * 0.0003, pl ? -0.1 : 0.1); },
-  cribSpot(k) { const G = GAMES.cribbage; return V3(0.42 + k * 0.004, this.y() + 0.003 + k * 0.0016, G.dealer ? -0.2 : 0.2); },
+  handSpot(pl, i, n) { return V3(0.06 + (i - (n - 1) / 2) * 0.07, this.y() + i * 0.0003, pl !== ME() ? -0.32 : 0.32); },
+  playSpot(pl, k) { return V3(-0.17 + k * 0.05, this.y() + 0.002 + k * 0.0003, pl !== ME() ? -0.1 : 0.1); },
+  cribSpot(k) { const G = GAMES.cribbage; return V3(0.42 + k * 0.004, this.y() + 0.003 + k * 0.0016, G.dealer !== ME() ? -0.2 : 0.2); },
   deckSpot: () => V3(0.42, GAMES.cribbage.surface + 0.012, 0),
   redeal(instant) {
     const G = GAMES.cribbage;
@@ -7550,12 +7557,16 @@ const CRIBBAGE_P = {
     this.deck = new THREE.Mesh(new THREE.BoxGeometry(CR_W, 0.02, CR_H), [tcEdgeMat, tcEdgeMat, crBackMat, crBackMat, tcEdgeMat, tcEdgeMat]);
     this.deck.position.copy(this.deckSpot()); this.ex.group.add(this.deck); this.cards.push(this.deck);
     for (const pl of [0, 1]) this.layHand(pl, true);
-    G.crib.forEach((c, k) => { const m = this.card(c); m.rotation.set(0, 0, Math.PI); m.position.copy(this.cribSpot(k)); });
+    G.laid[0].concat(G.laid[1]).forEach((c, k) => { const m = this.card(c); m.rotation.set(0, 0, Math.PI); m.position.copy(this.cribSpot(k)); });
+    G.crib.forEach((c, k) => { const m = this.card(c); m.rotation.set(0, 0, 0); m.position.set(0.3 + k * 0.05, this.y() + 0.002 + k * 0.0003, G.dealer !== ME() ? -0.2 : 0.2); }); // the show: the crib spread out
+    // Cards already played this deal (face up while their count is live), and the starter on the deck.
+    for (const pl of [0, 1]) G.played[pl].forEach(c => { const m = this.card(c); m.position.copy(this.playSpot(pl, this.inPlay[pl]++)); m.rotation.set(0, 0, G.seq.includes(c) || G.need.type === 'next' ? 0 : Math.PI); });
+    if (G.starter >= 0 || G.starter < -1) { const m = this.card(G.starter); m.rotation.set(0, 0, 0); m.position.copy(this.deckSpot()); m.position.y += 0.012; }
     return instant ? Promise.resolve() : wait(200);
   },
   layHand(pl, instant) {
     const G = GAMES.cribbage, h = G.hands[pl].slice().sort((a, b) => G.rank(a) - G.rank(b) || G.suit(a) - G.suit(b)), jobs = [];
-    h.forEach((c, i) => { const m = this.card(c), to = this.handSpot(pl, i, h.length); m.rotation.set(0, 0, pl ? Math.PI : 0); if (instant) m.position.copy(to); else jobs.push(hop(m, to, 0.22, 0.01)); });
+    h.forEach((c, i) => { const m = this.card(c), to = this.handSpot(pl, i, h.length); m.rotation.set(0, 0, pl !== ME() ? Math.PI : 0); if (instant) m.position.copy(to); else jobs.push(hop(m, to, 0.22, 0.01)); });
     return Promise.all(jobs);
   },
   movePegs() { // the back peg leapfrogs the front one to the new score
@@ -7569,25 +7580,25 @@ const CRIBBAGE_P = {
     }
     return Promise.all(jobs);
   },
-  meshesFor(m) { return m.c !== undefined ? [this.mesh.get(m.c)] : []; },
+  meshesFor(m) { return m.c !== undefined && m.pl === ME() ? [this.mesh.get(m.c)] : []; },
   ringFor: () => null,
   fromFor: () => null,
   async play(m) {
     const G = GAMES.cribbage, tok = play.token, res = G.apply(m);
     for (const e of res.events) {
       if (tok !== play.token) return res;
-      if (e.type === 'crib') { const mc = this.card(e.c); sfx.card(); tween(0.25, k => { mc.rotation.z = Math.PI * k; }); await hop(mc, this.cribSpot(G.crib.indexOf(e.c)), 0.3, 0.05); await this.layHand(e.pl); }
+      if (e.type === 'crib') { const mc = this.card(e.c); sfx.card(); tween(0.25, k => { mc.rotation.z = Math.PI * k; }); await hop(mc, this.cribSpot(G.laid[0].concat(G.laid[1]).indexOf(e.c)), 0.3, 0.05); await this.layHand(e.pl); }
       else if (e.type === 'starter') { const mc = this.card(e.c); mc.rotation.set(0, 0, Math.PI); mc.position.copy(this.deckSpot()); mc.position.y += 0.012; await tween(0.35, k => { mc.rotation.z = Math.PI * (1 - k); mc.position.y = this.deckSpot().y + 0.012 + Math.sin(k * Math.PI) * 0.04; }); }
       else if (e.type === 'play') {
         const mc = this.card(e.c); sfx.card();
-        if (e.pl === 1) tween(0.3, k => { mc.rotation.z = Math.PI * (1 - k); });
+        if (e.pl !== ME()) tween(0.3, k => { mc.rotation.z = Math.PI * (1 - k); }); // from the hidden hand, turned up
         await hop(mc, this.playSpot(e.pl, this.inPlay[e.pl]++), 0.3, 0.05); await this.layHand(e.pl);
       }
       else if (e.type === 'reset') { await wait(500); const live = this.cards.filter(x => x.userData.c !== undefined && G.played.some(a => a.includes(x.userData.c)) && x.rotation.z === 0 && x.position.y < this.y() + 0.01 && Math.abs(x.position.z) < 0.15); live.forEach(x => tween(0.3, k => { x.rotation.z = Math.PI * k; })); }
       else if (e.type === 'show') {
         // Every played card turns face up again, and the crib is spread out.
         this.cards.forEach(x => { if (x.userData.c !== undefined && G.played.some(a => a.includes(x.userData.c))) x.rotation.z = 0; });
-        G.crib.forEach((c, k) => { const mc = this.card(c); mc.rotation.z = 0; hop(mc, V3(0.3 + k * 0.05, this.y() + 0.002 + k * 0.0003, G.dealer ? -0.2 : 0.2), 0.4, 0.04); });
+        G.crib.forEach((c, k) => { const mc = this.card(c); mc.rotation.z = 0; hop(mc, V3(0.3 + k * 0.05, this.y() + 0.002 + k * 0.0003, G.dealer !== ME() ? -0.2 : 0.2), 0.4, 0.04); });
       }
       else if (e.type === 'deal') { await this.redeal(false); }
       await this.movePegs();
@@ -8468,12 +8479,14 @@ const PINOCHLE_P = {
   setup(ex) { ex.group.userData.display.forEach(m => { m.visible = false; }); this.ex = ex; this.redeal(); },
   leave(ex) { ex.group.userData.display.forEach(m => { m.visible = true; }); (this.cards || []).forEach(m => ex.group.remove(m)); this.cards = []; },
   y: () => GAMES.pinochle.surface + 0.001,
-  card(b) { let m = this.mesh.get(b); if (!m) { m = crCard(GAMES.pinochle.face(b), b); this.ex.group.add(m); this.cards.push(m); this.mesh.set(b, m); } return m; },
-  handSpot(pl, i, n) { return V3((i - (n - 1) / 2) * (pl ? 0.04 : 0.058), this.y() + i * 0.0004, pl ? -0.31 : 0.31); },
-  meldSpot(pl, i, n) { return V3((i - (n - 1) / 2) * Math.min(0.058, 0.62 / Math.max(1, n)) + 0.02, this.y() + i * 0.0004, pl ? -0.17 : 0.17); },
+  // A back (online, a card this seat may not see) stays a back: its number is not a card's.
+  card(b) { let m = this.mesh.get(b); if (!m) { m = crCard(b < 0 ? b : GAMES.pinochle.face(b), b); this.ex.group.add(m); this.cards.push(m); this.mesh.set(b, m); } return m; },
+  // Online, the table is laid out from the local seat (ME()): its hand and melds are the near ones.
+  handSpot(pl, i, n) { const far = pl !== ME(); return V3((i - (n - 1) / 2) * (far ? 0.04 : 0.058), this.y() + i * 0.0004, far ? -0.31 : 0.31); },
+  meldSpot(pl, i, n) { return V3((i - (n - 1) / 2) * Math.min(0.058, 0.62 / Math.max(1, n)) + 0.02, this.y() + i * 0.0004, pl !== ME() ? -0.17 : 0.17); },
   stockSpot: k => V3(-0.52, GAMES.pinochle.surface + 0.001 + k * 0.0012, -0.02),
   turnSpot() { return V3(-0.47, this.y() - 0.0005, 0.02); },
-  pileSpot(pl, k) { return V3(0.5, this.y() + k * 0.0012, pl ? -0.08 : 0.08); },
+  pileSpot(pl, k) { return V3(0.5, this.y() + k * 0.0012, pl !== ME() ? -0.08 : 0.08); },
   down(m) { m.rotation.set(0, Math.PI / 2, Math.PI); },
   redeal() {
     const G = GAMES.pinochle;
@@ -8489,17 +8502,17 @@ const PINOCHLE_P = {
     const G = GAMES.pinochle; if (G.turnUp === null) return;
     const m = this.card(G.turnUp); m.rotation.set(0, Math.PI / 2, 0); m.position.copy(this.turnSpot());
   },
-  trickSpot(pl, j) { return V3(j ? 0.04 : -0.04, this.y() + 0.003 + j * 0.0006, pl ? -0.04 : 0.06); },
+  trickSpot(pl, j) { return V3(j ? 0.04 : -0.04, this.y() + 0.003 + j * 0.0006, pl !== ME() ? -0.04 : 0.06); },
   layAll(instant) { return Promise.all([this.layHand(0, instant), this.layHand(1, instant), this.layMelds(0, instant), this.layMelds(1, instant)]); },
   layHand(pl, instant) {
     const G = GAMES.pinochle, h = G.hands[pl];
-    return Promise.all(h.map((b, i) => { const m = this.card(b), to = this.handSpot(pl, i, h.length); m.rotation.set(0, pl ? Math.PI : 0, pl ? Math.PI : 0); if (instant) { m.position.copy(to); return null; } return hop(m, to, 0.22, 0.008); }));
+    return Promise.all(h.map((b, i) => { const m = this.card(b), to = this.handSpot(pl, i, h.length), far = pl !== ME(); m.rotation.set(0, far ? Math.PI : 0, far ? Math.PI : 0); if (instant) { m.position.copy(to); return null; } return hop(m, to, 0.22, 0.008); }));
   },
   layMelds(pl, instant) {
     const G = GAMES.pinochle, h = G.melds[pl];
-    return Promise.all(h.map((b, i) => { const m = this.card(b), to = this.meldSpot(pl, i, h.length); m.rotation.set(0, pl ? Math.PI : 0, 0); if (instant) { m.position.copy(to); return null; } return hop(m, to, 0.25, 0.02); }));
+    return Promise.all(h.map((b, i) => { const m = this.card(b), to = this.meldSpot(pl, i, h.length); m.rotation.set(0, pl !== ME() ? Math.PI : 0, 0); if (instant) { m.position.copy(to); return null; } return hop(m, to, 0.25, 0.02); }));
   },
-  meshesFor(m) { return m.kind === 'play' && m.pl === 0 ? [this.mesh.get(m.c)] : []; },
+  meshesFor(m) { return m.kind === 'play' && m.pl === ME() ? [this.mesh.get(m.c)] : []; },
   ringFor: () => null,
   fromFor: () => null,
   async play(m) {
@@ -8510,7 +8523,7 @@ const PINOCHLE_P = {
       if (e.type === 'deal') { this.redeal(); continue; }
       if (e.type === 'play') {
         const mc = this.card(e.c); sfx.card();
-        if (e.pl === 1 && !e.fromMeld) tween(0.3, k => { mc.rotation.z = Math.PI * (1 - k); });
+        if (e.pl !== ME() && !e.fromMeld) tween(0.3, k => { mc.rotation.z = Math.PI * (1 - k); });
         await hop(mc, this.trickSpot(e.pl, before), 0.3, 0.05);
         mc.rotation.set(0, (Math.random() - 0.5) * 0.2, 0);
         await (e.fromMeld ? this.layMelds(e.pl) : this.layHand(e.pl));
@@ -8628,19 +8641,20 @@ const SKAT_P = {
 const PRIMERO_P = {
   camW: 1.1,
   intro() { const G = GAMES.primero; return `${G.dealer ? 'The Scribe deals' : 'You deal'}; both put a counter in the pot. ` + this.prompt(); },
-  prompt() { return GAMES.primero.prompt0(); },
-  choosePrompt() { return GAMES.primero.prompt0(); },
+  prompt() { return GAMES.primero.prompt0(ME()); },
+  choosePrompt() { return GAMES.primero.prompt0(ME()); },
   setup(ex) { ex.group.userData.display.forEach(m => { m.visible = false; }); this.ex = ex; this.chips = chipSet(ex.group, 120); this.redeal(); },
   leave(ex) { ex.group.userData.display.forEach(m => { m.visible = true; }); (this.cards || []).forEach(m => ex.group.remove(m)); this.cards = []; if (this.chips) ex.group.remove(this.chips); this.chips = null; },
   y: () => GAMES.primero.surface + 0.001,
   card(c) { let m = this.mesh.get(c); if (!m) { m = crCard(c); m.scale.set(1.15, 1, 1.15); this.ex.group.add(m); this.cards.push(m); this.mesh.set(c, m); } m.visible = true; return m; },
-  handSpot(pl, i, n) { return V3((i - (n - 1) / 2) * (pl ? 0.07 : 0.085), this.y() + i * 0.0004, pl ? -0.28 : 0.3); },
+  // Online, the table is laid out from the local seat (ME()): its hand and purse are the near ones.
+  handSpot(pl, i, n) { const far = pl !== ME(); return V3((i - (n - 1) / 2) * (far ? 0.07 : 0.085), this.y() + i * 0.0004, far ? -0.28 : 0.3); },
   stockSpot: k => V3(-0.44, GAMES.primero.surface + 0.001 + k * 0.0012, 0),
   discardSpot(k) { return V3(0.44, this.y() + k * 0.0012, -0.02 + k * 0.004); },
   down(m) { m.rotation.set(0, Math.PI / 2, Math.PI); },
   counters() {
     const G = GAMES.primero, y = G.surface + 0.001;
-    this.chips.userData.lay([...chipStacks(-0.03, -0.03, G.pot, 4), ...chipStacks(0.3, 0.17, G.purse[0], 0), ...chipStacks(-0.38, -0.2, G.purse[1], 1)], y);
+    this.chips.userData.lay([...chipStacks(-0.03, -0.03, G.pot, 4), ...chipStacks(0.3, 0.17, G.purse[ME()], 0), ...chipStacks(-0.38, -0.2, G.purse[1 - ME()], 1)], y);
   },
   redeal() {
     const G = GAMES.primero;
@@ -8651,16 +8665,16 @@ const PRIMERO_P = {
     this.layHand(0, true); this.layHand(1, true); this.counters();
   },
   layHand(pl, instant) {
-    const G = GAMES.primero, h = G.hands[pl], open = pl === 0 || G.shown;
+    const G = GAMES.primero, h = G.hands[pl], me = ME(), far = pl !== me, open = !far || G.shown;
     return Promise.all(h.map((c, i) => {
       const m = this.card(c), to = this.handSpot(pl, i, h.length);
-      if (pl === 0 && G.stage === 'swap' && G.toMove === 0 && G.marked.includes(c)) { to.z -= 0.04; to.y += 0.006; } // marked to discard
-      m.rotation.set(0, pl ? Math.PI : 0, open ? 0 : Math.PI);
+      if (!far && G.stage === 'swap' && G.toMove === me && G.marked.includes(c)) { to.z -= 0.04; to.y += 0.006; } // marked to discard
+      m.rotation.set(0, far ? Math.PI : 0, open ? 0 : Math.PI);
       if (instant) { m.position.copy(to); return null; }
       return hop(m, to, 0.22, 0.01);
     }));
   },
-  meshesFor(m) { return m.kind === 'mark' && m.pl === 0 ? [this.mesh.get(m.card)] : []; },
+  meshesFor(m) { return m.kind === 'mark' && m.pl === ME() ? [this.mesh.get(m.card)] : []; },
   ringFor: () => null,
   fromFor: () => null,
   async play(m) {
@@ -8669,7 +8683,7 @@ const PRIMERO_P = {
     for (const e of res.events || []) {
       if (tok !== play.token) return res;
       if (e.type === 'deal') { this.redeal(); sfx.card(); continue; }
-      if (e.type === 'mark') { if (G.toMove === 0) await this.layHand(0); continue; }
+      if (e.type === 'mark') { if (G.toMove === ME()) await this.layHand(ME()); continue; }
       if (e.type === 'chips') { sfx.card(); this.counters(); continue; }
       if (e.type === 'deal2') { sfx.card(); await this.layHand(G.eldest); await this.layHand(G.dealer); continue; }
       if (e.type === 'swap') {
@@ -8678,7 +8692,7 @@ const PRIMERO_P = {
         await this.layHand(e.seat);
         continue;
       }
-      if (e.type === 'show') { const h = G.hands[1].map(c => this.card(c)); await Promise.all(h.map(mc => tween(0.35, k => { mc.rotation.z = Math.PI * (1 - k); }))); await this.layHand(1, true); continue; }
+      if (e.type === 'show') { const far = 1 - ME(), h = G.hands[far].map(c => this.card(c)); await Promise.all(h.map(mc => tween(0.35, k => { mc.rotation.z = Math.PI * (1 - k); }))); await this.layHand(far, true); continue; }
       if (e.type === 'pot') { await wait(500); if (tok !== play.token) return res; this.counters(); }
     }
     return res;
@@ -9171,12 +9185,14 @@ const BEZIQUE_P = {
   setup(ex) { ex.group.userData.display.forEach(m => { m.visible = false; }); this.ex = ex; this.redeal(); },
   leave(ex) { ex.group.userData.display.forEach(m => { m.visible = true; }); (this.cards || []).forEach(m => ex.group.remove(m)); this.cards = []; },
   y: () => GAMES.bezique.surface + 0.001,
-  card(b) { let m = this.mesh.get(b); if (!m) { m = crCard(GAMES.bezique.face(b), b); this.ex.group.add(m); this.cards.push(m); this.mesh.set(b, m); } return m; },
-  handSpot(pl, i, n) { return V3((i - (n - 1) / 2) * (pl ? 0.045 : 0.066), this.y() + i * 0.0004, pl ? -0.31 : 0.31); },
-  meldSpot(pl, i, n) { return V3((i - (n - 1) / 2) * 0.058 + 0.02, this.y() + i * 0.0004, pl ? -0.17 : 0.17); },
+  // A back (online, a card this seat may not see) stays a back: its number is not a card's.
+  card(b) { let m = this.mesh.get(b); if (!m) { m = crCard(b < 0 ? b : GAMES.bezique.face(b), b); this.ex.group.add(m); this.cards.push(m); this.mesh.set(b, m); } return m; },
+  // Online, the table is laid out from the local seat (ME()): its hand and melds are the near ones.
+  handSpot(pl, i, n) { const far = pl !== ME(); return V3((i - (n - 1) / 2) * (far ? 0.045 : 0.066), this.y() + i * 0.0004, far ? -0.31 : 0.31); },
+  meldSpot(pl, i, n) { return V3((i - (n - 1) / 2) * 0.058 + 0.02, this.y() + i * 0.0004, pl !== ME() ? -0.17 : 0.17); },
   stockSpot: k => V3(-0.52, GAMES.bezique.surface + 0.001 + k * 0.0012, -0.02),
   turnSpot() { return V3(-0.47, this.y() - 0.0005, 0.02); },
-  pileSpot(pl, k) { return V3(0.5, this.y() + k * 0.0012, pl ? -0.08 : 0.08); },
+  pileSpot(pl, k) { return V3(0.5, this.y() + k * 0.0012, pl !== ME() ? -0.08 : 0.08); },
   down(m) { m.rotation.set(0, Math.PI / 2, Math.PI); },
   redeal() {
     const G = GAMES.bezique;
@@ -9192,17 +9208,17 @@ const BEZIQUE_P = {
     const G = GAMES.bezique; if (G.turnUp === null) return;
     const m = this.card(G.turnUp); m.rotation.set(0, Math.PI / 2, 0); m.position.copy(this.turnSpot());
   },
-  trickSpot(pl, j) { return V3(j ? 0.04 : -0.04, this.y() + 0.003 + j * 0.0006, pl ? -0.04 : 0.06); },
+  trickSpot(pl, j) { return V3(j ? 0.04 : -0.04, this.y() + 0.003 + j * 0.0006, pl !== ME() ? -0.04 : 0.06); },
   layAll(instant) { return Promise.all([this.layHand(0, instant), this.layHand(1, instant), this.layMelds(0, instant), this.layMelds(1, instant)]); },
   layHand(pl, instant) {
     const G = GAMES.bezique, h = G.hands[pl];
-    return Promise.all(h.map((b, i) => { const m = this.card(b), to = this.handSpot(pl, i, h.length); m.rotation.set(0, pl ? Math.PI : 0, pl ? Math.PI : 0); if (instant) { m.position.copy(to); return null; } return hop(m, to, 0.22, 0.008); }));
+    return Promise.all(h.map((b, i) => { const m = this.card(b), to = this.handSpot(pl, i, h.length), far = pl !== ME(); m.rotation.set(0, far ? Math.PI : 0, far ? Math.PI : 0); if (instant) { m.position.copy(to); return null; } return hop(m, to, 0.22, 0.008); }));
   },
   layMelds(pl, instant) {
     const G = GAMES.bezique, h = G.melds[pl];
-    return Promise.all(h.map((b, i) => { const m = this.card(b), to = this.meldSpot(pl, i, h.length); m.rotation.set(0, pl ? Math.PI : 0, 0); if (instant) { m.position.copy(to); return null; } return hop(m, to, 0.25, 0.02); }));
+    return Promise.all(h.map((b, i) => { const m = this.card(b), to = this.meldSpot(pl, i, h.length); m.rotation.set(0, pl !== ME() ? Math.PI : 0, 0); if (instant) { m.position.copy(to); return null; } return hop(m, to, 0.25, 0.02); }));
   },
-  meshesFor(m) { return m.kind === 'play' && m.pl === 0 ? [this.mesh.get(m.c)] : []; },
+  meshesFor(m) { return m.kind === 'play' && m.pl === ME() ? [this.mesh.get(m.c)] : []; },
   ringFor: () => null,
   fromFor: () => null,
   async play(m) {
@@ -9213,7 +9229,7 @@ const BEZIQUE_P = {
       if (e.type === 'deal') { this.redeal(); continue; }
       if (e.type === 'play') {
         const mc = this.card(e.c); sfx.card();
-        if (e.pl === 1 && !e.fromMeld) tween(0.3, k => { mc.rotation.z = Math.PI * (1 - k); });
+        if (e.pl !== ME() && !e.fromMeld) tween(0.3, k => { mc.rotation.z = Math.PI * (1 - k); });
         await hop(mc, this.trickSpot(e.pl, before), 0.3, 0.05);
         mc.rotation.set(0, (Math.random() - 0.5) * 0.2, 0);
         await (e.fromMeld ? this.layMelds(e.pl) : this.layHand(e.pl));
@@ -11192,7 +11208,7 @@ function clearHighlights() {
 // The tables the server will play: the same list as server/referee.mjs (a test keeps the two in step).
 const ONLINE_GAMES = new Set(['go', 'morris', 'oware', 'brandubh', 'shatranj', 'draughts', 'reversi', 'dotsboxes', 'halma', 'alquerque', 'xiangqi', 'mutorere', 'konane', 'fanorona', 'chess', 'shogi', 'bao', 'hex', 'gomoku', 'tablut', 'makruk', 'kalah', 'morabaraba', 'janggi', 'chaturanga', 'seega', 'baghchal', 'latrunculi', 'rithmo', 'jungle', 'lewischess', 'courier', 'idraughts', 'hnefatafl', 'foxgeese',
   'ur', 'senet', 'tables', 'goose', 'snakes', 'yut', 'pachisi', 'ludo', 'tab', 'hounds', 'patolli', 'mansion', 'lifegame', 'nard', 'xii', 'hazard',
-  'gin', 'ecarte', 'scopa', 'cassino', 'conquian', 'piquet', 'dominoes', 'koikoi', 'tarocchi']);
+  'gin', 'ecarte', 'scopa', 'cassino', 'conquian', 'piquet', 'dominoes', 'koikoi', 'tarocchi', 'cribbage', 'primero', 'bezique', 'pinochle']);
 // The seat at this screen: 0 against the Scribe, or online the seat this player took. A card table shows this
 // seat's hand face up, and the other face down (online, as card backs: the page is never sent those cards).
 const ME = () => (play.online ? play.online.seat : 0);
@@ -11392,6 +11408,9 @@ async function onlineOpenRoom() {
   try {
     const r = await fetch(onlineServer() + '/rooms', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
     const d = await r.json().catch(() => ({}));
+    // A server older than this page refuses the tables (or the Games Desk rooms) it was not yet taught: say so,
+    // rather than seem to say this table can never be played online.
+    if (r.status === 400 && /cannot be played online/.test(d.error || '')) throw new Error(`The game server is older than this page and doesn't offer ${g ? gameName(g.id) : 'Games Desk rooms'} yet. Whoever runs it needs to deploy it again (see docs/online.md); until then, the older tables, such as Chess and Kalah, can be played online.`);
     if (!r.ok) throw new Error(d.error || (r.status === 429 || r.status >= 500 ? 'The game server is busy. Try again in a little while.' : 'Could not open a room.'));
     rememberRoom(d.code, { token: d.token, seat: 0, game: d.game });
     Object.assign(net, { lobby: !!d.lobby, game: d.game, proposal: null, playing: false, friend: false });

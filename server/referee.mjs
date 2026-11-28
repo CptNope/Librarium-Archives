@@ -15,7 +15,7 @@
 export const ONLINE = new Set(['go', 'morris', 'oware', 'brandubh', 'shatranj', 'draughts', 'reversi', 'dotsboxes', 'halma', 'alquerque', 'xiangqi', 'mutorere', 'konane', 'fanorona', 'chess', 'shogi', 'bao', 'hex', 'gomoku', 'tablut', 'makruk', 'kalah', 'morabaraba', 'janggi', 'chaturanga', 'seega', 'baghchal', 'latrunculi', 'rithmo', 'jungle', 'lewischess', 'courier', 'idraughts', 'hnefatafl', 'foxgeese',
   'ur', 'senet', 'tables', 'goose', 'snakes', 'yut', 'pachisi', 'ludo', 'tab', 'hounds', 'patolli', 'mansion', 'lifegame', 'nard', 'xii', 'hazard',
   // Card tables, each with a view below that keeps the other hand and the stock face down.
-  'gin', 'ecarte', 'scopa', 'cassino', 'conquian', 'piquet', 'dominoes', 'koikoi', 'tarocchi']);
+  'gin', 'ecarte', 'scopa', 'cassino', 'conquian', 'piquet', 'dominoes', 'koikoi', 'tarocchi', 'cribbage', 'primero', 'bezique', 'pinochle']);
 
 // A table's settings as a page sends them (the host's variant and on-off rules), kept to plain, short values.
 export function cleanSettings(body) {
@@ -353,6 +353,17 @@ export const VIEWS = {
     public: ['trick', 'leader', 'toMove', 'tricks', 'void'],
     moveCards: ['card'],
   },
+  // Cribbage: each hand, the undealt deck and the two the other player has laid away for the crib are secret
+  // (the rules keep each player's two apart, as "laid", until the show makes them the crib, face up). The
+  // cards played and the starter are face up; the starter is a card of the deck shown.
+  cribbage: {
+    deck: FRENCH,
+    epoch: st => st.deals,
+    cards: st => [['hands', 0], ['hands', 1], ['deck'], ['laid', 0], ['laid', 1], ['crib'], ['starter'], ['seq'], ['played', 0], ['played', 1], ...(st.kept ? [['kept', 0], ['kept', 1]] : []), ...(st.lastShow || []).map((x, i) => ['lastShow', i, 'cards'])],
+    hidden: seat => [['hands', 1 - seat], ['laid', 1 - seat], ['deck']],
+    public: ['variant', 'target', 'score', 'dealer', 'over', 'deals', 'lastShow', 'kept', 'count', 'lastPlayer', 'resets', 'need', 'human', 'gone'],
+    moveCards: ['c'],
+  },
   // Scopa (the 40-card Italian pack). Every card is played face up, so only the stock and each hand are secret.
   // The taken piles are public: every card in them was face up on the table when it was taken.
   scopa: {
@@ -362,5 +373,37 @@ export const VIEWS = {
     hidden: (seat) => [['stock'], ['hands', 1 - seat]],
     public: ['variant', 'total', 'hands0', 'dealer', 'over', 'decided', 'scope', 'lastTaker', 'toMove', 'stage', 'notes', 'score'],
     moveCards: ['c', 'take'],
+  },
+  // Primero: the stock, the other hand, the cards it has marked to change and the cards it has changed away
+  // are secret; at the showdown both hands are turned up (the discards stay face down).
+  primero: {
+    deck: ITALIAN, // its forty, numbered as Scopa's
+    epoch: st => st.handNo,
+    cards: () => [['hands', 0], ['hands', 1], ['stock'], ['marked'], ['discards', 0], ['discards', 1]],
+    hidden: (seat, st) => [['stock'], ['discards', 1 - seat]].concat(st.toMove === seat ? [] : [['marked']], st.shown ? [] : [['hands', 1 - seat]]),
+    public: ['variant', 'purse', 'handNo', 'dealer', 'eldest', 'over', 'decided', 'notes', 'pot', 'swapped', 'shown', 'vies', 'stage', 'inRound', 'acted', 'raises', 'rest', 'toMove'],
+    moveCards: ['card', 'cards'],
+  },
+  // Bézique: two packs, numbered 0-63 (the second pack's cards have bit 32), so no two cards share a number.
+  // The stock and the other hand are secret; melds lie face up and every card played is seen, so the tricks
+  // taken, the cards played and the turn-up are open. A back is kept in number order in the hand.
+  bezique: {
+    deck: Array.from({ length: 64 }, (_, i) => i),
+    epoch: st => st.deals,
+    cards: st => [['hands', 0], ['hands', 1], ['stock'], ['turnUp'], ['melds', 0], ['melds', 1], ['won', 0], ['won', 1], ['played'], ...st.trick.map((x, i) => ['trick', i, 'c']), ...(st.lastTrick ? [['lastTrick', 'cards']] : [])],
+    hidden: seat => [['stock'], ['hands', 1 - seat]],
+    public: ['variant', 'total', 'deals', 'dealer', 'over', 'decided', 'used', 'score', 'trick', 'lastTrick', 'closed', 'stage', 'toMove', 'notes', 'log', 'dixNote', 'trump'],
+    sortHidden: ['hands'], sort: (G, h) => h.sort((a, b) => a - b),
+    moveCards: ['c', 'cards'],
+  },
+  // Pinochle: Bézique's engine with a 48-card pack, each card's two copies numbered apart (0-47), and the same view.
+  pinochle: {
+    deck: Array.from({ length: 48 }, (_, i) => i),
+    epoch: st => st.deals,
+    cards: st => [['hands', 0], ['hands', 1], ['stock'], ['turnUp'], ['melds', 0], ['melds', 1], ['won', 0], ['won', 1], ['played'], ...st.trick.map((x, i) => ['trick', i, 'c']), ...(st.lastTrick ? [['lastTrick', 'cards']] : [])],
+    hidden: seat => [['stock'], ['hands', 1 - seat]],
+    public: ['variant', 'total', 'deals', 'dealer', 'over', 'decided', 'used', 'score', 'trick', 'lastTrick', 'closed', 'stage', 'toMove', 'notes', 'log', 'dixNote', 'trump', 'dixDone'],
+    sortHidden: ['hands'], sort: (G, h) => h.sort((a, b) => a - b),
+    moveCards: ['c', 'cards'],
   },
 };

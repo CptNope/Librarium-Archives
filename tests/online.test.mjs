@@ -54,7 +54,7 @@ function stateOf(g) {
 }
 
 test('the referee refuses tables that cannot be played online', () => {
-  assert.throws(() => new Referee(R, 'cribbage', {}), /cannot be played online/);
+  assert.throws(() => new Referee(R, 'patience', {}), /cannot be played online/);
   assert.throws(() => new Referee(R, 'landlord', {}), /cannot be played online/);
 });
 

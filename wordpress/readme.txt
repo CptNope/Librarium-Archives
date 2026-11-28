@@ -60,6 +60,9 @@ Online play is off unless you set the shortcode's online attribute (or the widge
 
 == Changelog ==
 
+= 0.48.0 =
+* Cribbage, Primero, Bézique and Pinochle online: every two-player card table can now be played with a friend. The page says so when the online server is older than the site.
+
 = 0.47.0 =
 * Seven more tables online: Fox and Geese, Cassino, Conquian, Piquet, Koi-koi, Tarocchi and Dominoes.
 

@@ -100,11 +100,12 @@ async function playGame(game) {
 
 const health = await fetch(`${BASE}/health`).then(r => r.json());
 assert.equal(health.ok, true);
+assert.ok(health.games.includes('chess') && health.games.includes('pinochle'), 'the server lists the tables it plays online');
 // A code nobody opened.
 const ghost = client(`${WS}/rooms/ZZZZZZ`); await ghost.opened;
 assert.equal((await ghost.next(m => m.t === 'gone')).t, 'gone');
 // A table that cannot be played online.
-assert.equal((await fetch(`${BASE}/rooms`, { method: 'POST', body: JSON.stringify({ game: 'cribbage' }) })).status, 400);
+assert.equal((await fetch(`${BASE}/rooms`, { method: 'POST', body: JSON.stringify({ game: 'patience' }) })).status, 400);
 for (const g of GAMES) console.log(`${g}: played through the server in ${await playGame(g)} actions`);
 
 // A room from the Games Desk: no game until one is suggested and accepted; the one who suggests moves first;

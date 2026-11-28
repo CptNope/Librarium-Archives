@@ -39,7 +39,8 @@
       this.melds = [[], []]; this.used = {}; this.won = [[], []]; this.score = [0, 0]; this.trick = []; this.lastTrick = null; this.dixDone = false;
       this.closed = false; this.stage = 'play'; this.toMove = leader; this.played = []; this.notes = []; this.deals++; this.log = []; this.dixNote = '';
     },
-    sortHand(pl) { const t = this.trump; this.hands[pl].sort((a, b) => ((pnSuit(a) === t) - (pnSuit(b) === t)) || pnSuit(a) - pnSuit(b) || pnPow(a) - pnPow(b) || a - b); },
+    // Online, a hand this seat cannot see holds backs (negative numbers), which are kept in number order, as the server sends them.
+    sortHand(pl) { const t = this.trump; this.hands[pl].sort((a, b) => (a < 0 || b < 0 ? a - b : ((pnSuit(a) === t) - (pnSuit(b) === t)) || pnSuit(a) - pnSuit(b) || pnPow(a) - pnPow(b) || a - b)); },
     who(pl) { return pl === 0 ? 'You' : 'The Scribe'; },
     get limit() { return this.variant === 'deal' ? 0 : 1000; },
     prompt0() {

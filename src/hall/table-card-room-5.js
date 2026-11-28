@@ -3,19 +3,20 @@
 const PRIMERO_P = {
   camW: 1.1,
   intro() { const G = GAMES.primero; return `${G.dealer ? 'The Scribe deals' : 'You deal'}; both put a counter in the pot. ` + this.prompt(); },
-  prompt() { return GAMES.primero.prompt0(); },
-  choosePrompt() { return GAMES.primero.prompt0(); },
+  prompt() { return GAMES.primero.prompt0(ME()); },
+  choosePrompt() { return GAMES.primero.prompt0(ME()); },
   setup(ex) { ex.group.userData.display.forEach(m => { m.visible = false; }); this.ex = ex; this.chips = chipSet(ex.group, 120); this.redeal(); },
   leave(ex) { ex.group.userData.display.forEach(m => { m.visible = true; }); (this.cards || []).forEach(m => ex.group.remove(m)); this.cards = []; if (this.chips) ex.group.remove(this.chips); this.chips = null; },
   y: () => GAMES.primero.surface + 0.001,
   card(c) { let m = this.mesh.get(c); if (!m) { m = crCard(c); m.scale.set(1.15, 1, 1.15); this.ex.group.add(m); this.cards.push(m); this.mesh.set(c, m); } m.visible = true; return m; },
-  handSpot(pl, i, n) { return V3((i - (n - 1) / 2) * (pl ? 0.07 : 0.085), this.y() + i * 0.0004, pl ? -0.28 : 0.3); },
+  // Online, the table is laid out from the local seat (ME()): its hand and purse are the near ones.
+  handSpot(pl, i, n) { const far = pl !== ME(); return V3((i - (n - 1) / 2) * (far ? 0.07 : 0.085), this.y() + i * 0.0004, far ? -0.28 : 0.3); },
   stockSpot: k => V3(-0.44, GAMES.primero.surface + 0.001 + k * 0.0012, 0),
   discardSpot(k) { return V3(0.44, this.y() + k * 0.0012, -0.02 + k * 0.004); },
   down(m) { m.rotation.set(0, Math.PI / 2, Math.PI); },
   counters() {
     const G = GAMES.primero, y = G.surface + 0.001;
-    this.chips.userData.lay([...chipStacks(-0.03, -0.03, G.pot, 4), ...chipStacks(0.3, 0.17, G.purse[0], 0), ...chipStacks(-0.38, -0.2, G.purse[1], 1)], y);
+    this.chips.userData.lay([...chipStacks(-0.03, -0.03, G.pot, 4), ...chipStacks(0.3, 0.17, G.purse[ME()], 0), ...chipStacks(-0.38, -0.2, G.purse[1 - ME()], 1)], y);
   },
   redeal() {
     const G = GAMES.primero;
@@ -26,16 +27,16 @@ const PRIMERO_P = {
     this.layHand(0, true); this.layHand(1, true); this.counters();
   },
   layHand(pl, instant) {
-    const G = GAMES.primero, h = G.hands[pl], open = pl === 0 || G.shown;
+    const G = GAMES.primero, h = G.hands[pl], me = ME(), far = pl !== me, open = !far || G.shown;
     return Promise.all(h.map((c, i) => {
       const m = this.card(c), to = this.handSpot(pl, i, h.length);
-      if (pl === 0 && G.stage === 'swap' && G.toMove === 0 && G.marked.includes(c)) { to.z -= 0.04; to.y += 0.006; } // marked to discard
-      m.rotation.set(0, pl ? Math.PI : 0, open ? 0 : Math.PI);
+      if (!far && G.stage === 'swap' && G.toMove === me && G.marked.includes(c)) { to.z -= 0.04; to.y += 0.006; } // marked to discard
+      m.rotation.set(0, far ? Math.PI : 0, open ? 0 : Math.PI);
       if (instant) { m.position.copy(to); return null; }
       return hop(m, to, 0.22, 0.01);
     }));
   },
-  meshesFor(m) { return m.kind === 'mark' && m.pl === 0 ? [this.mesh.get(m.card)] : []; },
+  meshesFor(m) { return m.kind === 'mark' && m.pl === ME() ? [this.mesh.get(m.card)] : []; },
   ringFor: () => null,
   fromFor: () => null,
   async play(m) {
@@ -44,7 +45,7 @@ const PRIMERO_P = {
     for (const e of res.events || []) {
       if (tok !== play.token) return res;
       if (e.type === 'deal') { this.redeal(); sfx.card(); continue; }
-      if (e.type === 'mark') { if (G.toMove === 0) await this.layHand(0); continue; }
+      if (e.type === 'mark') { if (G.toMove === ME()) await this.layHand(ME()); continue; }
       if (e.type === 'chips') { sfx.card(); this.counters(); continue; }
       if (e.type === 'deal2') { sfx.card(); await this.layHand(G.eldest); await this.layHand(G.dealer); continue; }
       if (e.type === 'swap') {
@@ -53,7 +54,7 @@ const PRIMERO_P = {
         await this.layHand(e.seat);
         continue;
       }
-      if (e.type === 'show') { const h = G.hands[1].map(c => this.card(c)); await Promise.all(h.map(mc => tween(0.35, k => { mc.rotation.z = Math.PI * (1 - k); }))); await this.layHand(1, true); continue; }
+      if (e.type === 'show') { const far = 1 - ME(), h = G.hands[far].map(c => this.card(c)); await Promise.all(h.map(mc => tween(0.35, k => { mc.rotation.z = Math.PI * (1 - k); }))); await this.layHand(far, true); continue; }
       if (e.type === 'pot') { await wait(500); if (tok !== play.token) return res; this.counters(); }
     }
     return res;

@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.48.0: Every two-player card table online
+
+Online play now reaches 64 tables, and every two-player card table is among them.
+
+- **Four more card tables, each hand on its own device:** **Cribbage**, **Primero**, **Bézique** and **Pinochle**. As at the others, the server deals, and every card the other player may not see comes to your page as a back.
+  - **Cribbage:** both players lay their own two cards for the crib, and each sees only their own two until the show. A player who can't play without passing 31 presses **Go**: online, the page can't tell whether the other player can still play. Against the Scribe the go is still said for you.
+  - **Primero:** the cards you mark to exchange, and the ones you change away, stay hidden; the other player is told only how many you changed. Both hands turn up at the showdown.
+  - **Bézique and Pinochle:** the two packs are told apart card by card, so a back always stands for one card. Melds lie face up, as at the table.
+- **Cribbage keeps its crib apart until the show.** Each player's two now lie in their own place (`laid`), and become the crib when it is counted.
+- **When the online server is out of date,** opening a room at a newer table says so: "The game server is older than this page…", rather than that the table can't be played online. The server's `/health` now lists the tables it plays.
+- Tests: the hidden-card check plays each of the four tables out four times, with no card a player hasn't seen ever reaching them, and the page keeping in step after 87–93% of moves. The browser test joins each one as the second player.
+
 ## 0.47.0: Seven more tables online
 
 Online play now reaches 60 tables.
