@@ -112,7 +112,12 @@ function netConnect(code, token) {
   ws.addEventListener('message', e => {
     if (e.data === 'pong') return;
     let msg; try { msg = JSON.parse(e.data); } catch (err) { return; }
-    net.queue = net.queue.then(() => onlineMessage(msg)).catch(() => {});
+    // A message this page could not play out leaves the table between states: say so, and take the game afresh
+    // from the server (the page rejoins its seat, and a rejoin is sent the whole game).
+    net.queue = net.queue.then(() => onlineMessage(msg)).catch(err => {
+      console.error('[online] could not play a message:', err && err.stack ? err.stack : err);
+      if (net.ws === ws) try { ws.close(4001, 'resync'); } catch (e) { /* closed */ }
+    });
   });
   ws.addEventListener('close', ev => {
     clearInterval(net.ping);

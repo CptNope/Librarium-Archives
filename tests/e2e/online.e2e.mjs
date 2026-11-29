@@ -72,6 +72,7 @@ async function newPage(url) {
   opened.push(page);
   page.errors = [];
   page.on('pageerror', e => page.errors.push(String(e).slice(0, 300)));
+  page.on('console', m => { if (m.type() === 'error' && m.text().startsWith('[online]')) page.errors.push(m.text().slice(0, 600)); });
   if (existsSync(join(ROOT, 'vendor/three.min.js'))) await page.route('**/three.min.js', r => r.fulfill({ path: join(ROOT, 'vendor/three.min.js'), contentType: 'text/javascript' }));
   await page.route(/fonts\.(googleapis|gstatic)\.com/, r => r.fulfill({ status: 200, contentType: 'text/css', body: '' }));
   await page.goto(url, { timeout: LONG, waitUntil: 'domcontentloaded' });
@@ -83,7 +84,7 @@ async function waitOn(page, fn, arg, opts) {
   try { return await page.waitForFunction(fn, arg, opts); }
   catch (e) {
     const where = await page.evaluate(() => { const P = window.__archives && window.__archives.play; return JSON.stringify({ phase: P && P.phase, online: P && P.online && P.online.seat, panel: !document.getElementById('lm-online').hidden, err: document.getElementById('lm-onErr').textContent, status: document.getElementById('lm-onStatus').textContent, msg: document.getElementById('lm-msg').textContent }); }).catch(() => 'unknown');
-    throw new Error(e.message.split('\n')[0] + ' — the page: ' + where);
+    throw new Error(e.message.split('\n')[0] + ' — the page: ' + where + (page.errors && page.errors.length ? ' — its errors: ' + page.errors.join(' | ') : ''));
   }
 }
 const state = page => page.evaluate(() => { const P = window.__archives.play; return { phase: P.phase, cur: P.cur, seat: P.online && P.online.seat, code: P.online && P.online.code, msg: document.getElementById('lm-msg').textContent }; });
@@ -162,13 +163,13 @@ test('online cards: join a gin room in the second seat; the other hand and the s
   // What this page holds: its own ten cards, face values; the host's hand and the stock, backs (negative) only.
   const hands = () => page.evaluate(() => { const G = window.__archives.play.game; return { mine: G.hands[1].slice(), theirs: G.hands[0].slice(), stock: G.stock.slice(), up: G.hands[1].map(c => { const m = window.__archives.play.P.mesh.get(c); return m && Math.abs(m.rotation.z) < 0.01; }) }; });
   for (let k = 0; k < 6; k++) {
+    // Our move when it is our turn (read then, when no move is being played); then the friend's.
+    await waitOn(page, () => { const P = window.__archives.play; return P.phase === 'choose' && P.cur === P.online.seat; }, null, { polling: 500, timeout: LONG });
     const h = await hands();
     assert.ok(h.mine.length >= 10 && h.mine.every(c => c >= 0), 'your own cards, face values');
     assert.ok(h.theirs.every(c => c < 0), 'the host\'s cards: backs only');
     assert.ok(h.stock.every(c => c < 0), 'the stock: backs only');
     assert.ok(h.up.every(Boolean), 'your own hand is face up on your side');
-    // Our move when it is our turn; then the friend's.
-    await waitOn(page, () => { const P = window.__archives.play; return P.phase === 'choose' && P.cur === P.online.seat; }, null, { polling: 500, timeout: LONG });
     await page.evaluate(() => { const A = window.__archives, P = A.play; A.choose(P.moves[(Math.random() * P.moves.length) | 0]); });
     await page.waitForTimeout(2500);
   }
@@ -185,12 +186,13 @@ test('online cards: join a Scopa room as guest; the host\'s hand and the stock a
   const page = await newPage(`${base}/index.html?debug&join=${r.code}`);
   await waitOn(page, () => { const P = window.__archives.play; return P.online && P.game.id === 'scopa' && ['choose', 'remote'].includes(P.phase); }, null, { polling: 500, timeout: LONG });
   for (let k = 0; k < 6; k++) {
+    // Read at your own turn, when no move is being played (a card on its way is not yet in its place).
+    await waitOn(page, () => { const P = window.__archives.play; return P.phase === 'choose' && P.cur === P.online.seat || P.phase === 'over'; }, null, { polling: 500, timeout: LONG });
+    if (await page.evaluate(() => window.__archives.play.phase === 'over')) break;
     const h = await page.evaluate(() => { const A = window.__archives, G = A.play.game, P = A.play.P; return { mine: G.hands[1].slice(), theirs: G.hands[0].slice(), stock: G.stock.slice(), near: G.hands[1].every(c => { const m = P.mesh.get(c); return m && m.position.z > 0 && Math.abs(m.rotation.z) < 0.01; }), view: A.play.ex.group.worldToLocal(A.camera.position.clone()).z }; });
     assert.ok(h.mine.every(c => c >= 0) && h.theirs.every(c => c < 0) && h.stock.every(c => c < 0), 'only your own cards are faces');
     assert.ok(h.near, 'your hand is laid on the near side, face up');
     assert.ok(h.view > 0, 'and the view is from that side: a card table does not turn round for the second seat');
-    await waitOn(page, () => { const P = window.__archives.play; return P.phase === 'choose' && P.cur === P.online.seat || P.phase === 'over'; }, null, { polling: 500, timeout: LONG });
-    if (await page.evaluate(() => window.__archives.play.phase === 'over')) break;
     await page.evaluate(() => { const A = window.__archives, P = A.play; A.choose(P.moves[(Math.random() * P.moves.length) | 0]); });
     await page.waitForTimeout(2500);
   }
