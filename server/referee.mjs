@@ -23,7 +23,7 @@ export const ONLINE = new Set(['go', 'morris', 'oware', 'brandubh', 'shatranj', 
   // Card tables, each with a view below that keeps the other hand and the stock face down.
   'gin', 'ecarte', 'scopa', 'cassino', 'conquian', 'piquet', 'dominoes', 'koikoi', 'tarocchi', 'cribbage', 'primero', 'bezique', 'pinochle',
   // Tables for three or four: the people the host chose, and the Scribe in the other seats.
-  'hearts', 'spades', 'whist', 'euchre', 'bridge', 'karnoffel', 'madiao', 'popejoan', 'skat', 'ombre']);
+  'hearts', 'spades', 'whist', 'euchre', 'bridge', 'karnoffel', 'madiao', 'popejoan', 'skat', 'ombre', 'chaturaji', 'fourseasons']);
 
 // A table's settings as a page sends them (the host's variant and on-off rules; at a table for three or four,
 // how many people play and whether two friends are partners), kept to plain, short values.
@@ -115,7 +115,7 @@ export class Referee {
     if (g.ended && g.ended()) return this.over(g.final(), ev);
     if (g.skipTurn) {
       const why = g.skipTurn(pl);
-      if (why) { ev.push({ type: 'skip', seat: pl, note: why }); return this.begin(1 - pl, ev, depth + 1); }
+      if (why) { ev.push({ type: 'skip', seat: pl, note: why }); if (g.ended && g.ended()) return this.over(g.final(), ev); return this.begin(this.people ? g.passTurn() : 1 - pl, ev, depth + 1); }
     }
     if (this.people && !this.people[pl]) return this.scribe(pl, ev);
     this.turns++;
@@ -186,6 +186,17 @@ export class Referee {
     const g = this.g;
     if ((this.chain = (this.chain || 0) + 1) > 400) return this.over({ winner: -1, title: 'The game stops', text: 'The Scribe could not finish its turns.' }, ev);
     this.cur = pl; this.turns++;
+    if (g.dice) { // throw for it, as for a person, and then plan with what the dice allow
+      const r = fair(() => g.roll()), moves = g.legal(pl, r.value, r);
+      this.roll = plain(r); ev.push({ type: 'roll', seat: pl, roll: this.roll });
+      if (!moves.length) { ev.push({ type: 'nomove', seat: pl, roll: this.roll }); return this.begin(g.passTurn(), ev); }
+      const plan = fair(() => asScribe(this.R, () => g.aiPlan(pl, moves)));
+      let last = plan[plan.length - 1];
+      for (const m of plan) this.applyMove(pl, Object.assign({}, m, { pl }), true, ev);
+      if (g.done(pl)) return this.over(g.final ? g.final() : { winner: pl, text: '' }, ev);
+      if (last && g.extra(last, r.value)) return this.scribe(pl, ev);
+      return this.begin(g.passTurn(), ev);
+    }
     const plan = fair(() => asScribe(this.R, () => g.aiPlan(pl)));
     if (!plan || !plan.length) throw new Error(`the Scribe has no move for seat ${pl}`);
     let res = {};

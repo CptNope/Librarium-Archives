@@ -14,7 +14,7 @@
 const ONLINE_GAMES = new Set(['go', 'morris', 'oware', 'brandubh', 'shatranj', 'draughts', 'reversi', 'dotsboxes', 'halma', 'alquerque', 'xiangqi', 'mutorere', 'konane', 'fanorona', 'chess', 'shogi', 'bao', 'hex', 'gomoku', 'tablut', 'makruk', 'kalah', 'morabaraba', 'janggi', 'chaturanga', 'seega', 'baghchal', 'latrunculi', 'rithmo', 'jungle', 'lewischess', 'courier', 'idraughts', 'hnefatafl', 'foxgeese',
   'ur', 'senet', 'tables', 'goose', 'snakes', 'yut', 'pachisi', 'ludo', 'tab', 'hounds', 'patolli', 'mansion', 'lifegame', 'nard', 'xii', 'hazard',
   'gin', 'ecarte', 'scopa', 'cassino', 'conquian', 'piquet', 'dominoes', 'koikoi', 'tarocchi', 'cribbage', 'primero', 'bezique', 'pinochle',
-  'hearts', 'spades', 'whist', 'euchre', 'bridge', 'karnoffel', 'madiao', 'popejoan', 'skat', 'ombre']);
+  'hearts', 'spades', 'whist', 'euchre', 'bridge', 'karnoffel', 'madiao', 'popejoan', 'skat', 'ombre', 'chaturaji', 'fourseasons']);
 // The tables laid out from the seat at this screen (ME()): each player's own hand is always the near one, so
 // the second player's view stays on the near side, where a board game's turns round to the far side.
 const SEAT_LAID = new Set(['gin', 'ecarte', 'scopa', 'cassino', 'conquian', 'piquet', 'dominoes', 'koikoi', 'tarocchi', 'cribbage', 'primero', 'bezique', 'pinochle', 'hearts', 'spades', 'whist', 'euchre', 'bridge', 'karnoffel', 'madiao', 'popejoan', 'skat', 'ombre']);
@@ -393,7 +393,7 @@ function onlineTurnFrom(snap, first) {
   if (snap.phase === 'over') return;
   onlineTurn({ seat: snap.cur, phase: snap.phase, moves: snap.moves, canPass: snap.canPass, note: '', first });
 }
-function seatWho(seat) { return seat === play.online.seat ? 'You' : 'Your friend'; }
+function seatWho(seat) { return seat === play.online.seat ? 'You' : seatName(seat); }
 // The last move's note, then what to do now, without saying anything twice: at the end of a hand the note
 // already tells the scores, and the prompt for "Next hand" begins with the same scores.
 function mergeText(a, b) {
@@ -439,15 +439,15 @@ async function onlineEvent(e) {
     if (!(await showRoll(e.roll))) return;
     play.roll = e.roll;
     const text = `${seatWho(e.seat)} threw ${rollText(g, e.roll)}.`;
-    if (e.seat === me) net.lastRoll = text; else setMsg('Your friend\'s turn', text, true);
+    if (e.seat === me) net.lastRoll = text; else setMsg(`${seatName(e.seat)}'s turn`, text, true);
     return;
   }
   if (e.type === 'nomove') {
     net.lastRoll = '';
-    setMsg(e.seat === me ? 'Your turn' : 'Your friend\'s turn', `${seatWho(e.seat)} threw ${rollText(g, e.roll)}, and no piece can move. The turn passes.`, true);
+    setMsg(e.seat === me ? 'Your turn' : `${seatName(e.seat)}'s turn`, `${seatWho(e.seat)} threw ${rollText(g, e.roll)}, and no piece can move. The turn passes.`, true);
     await wait(1500); return;
   }
-  if (e.type === 'skip') { setMsg(e.seat === me ? 'Your turn' : 'Your friend\'s turn', forSeat(e.note), true); await wait(1600); return; }
+  if (e.type === 'skip') { setMsg(e.seat === me ? 'Your turn' : `${seatName(e.seat)}'s turn`, forSeat(e.note), true); await wait(1600); return; }
   if (e.type === 'over') { net.lastNote = ''; finish(e.result); return; }
   if (e.type !== 'move') return;
   // A move: play it on this page's copy of the game, from the server's state just before it, then take the

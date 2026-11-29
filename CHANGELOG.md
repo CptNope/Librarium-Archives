@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.51.0: Boards for four, online
+
+**Chaturaji** and **Four Seasons Chess** can be played online by two, three or four people, with the Scribe moving any army left over. That makes 76 online tables.
+
+- **Each player at their own side of the board.** The camera turns to each player's army: Chaturaji's armies go round clockwise, and Four Seasons' corners each sit by their player's left hand. The score bar lists your own army first.
+- **Dice.** At Chaturaji each person throws their own two dice. The Scribe throws for its armies on the server, and its throws are shown to everyone.
+- **Out, and the end.**
+  - A person whose king (Chaturaji) or army (Four Seasons) is lost is out, and the others play on.
+  - The last army standing wins.
+  - If no person is left in the game, it ends at once, on points or on strength, rather than leaving the Scribe to play on alone.
+  - A person with no move at Four Seasons is stalemated, and their army leaves the board, as the rules say.
+- **Under the hood:**
+  - the referee now throws the dice for the Scribe's seats;
+  - a skipped turn at a table for more passes to the next seat, not "the other" one;
+  - a board's presenter may say where each seat sits (`seatYaw`).
+- **Tests:**
+  - **Referee:** both boards played out with two, three and four people. The page landed on the server's state after every move.
+  - **Server test:** plays each through the Worker.
+  - **Browser test:** joins each across the board, checking the view and, at Chaturaji, throwing its own dice.
+
 ## 0.50.0: Every card table for three or four, online
 
 Karnöffel, Ma Diao and Pope Joan (for four) and Skat and Ombre (for three) join Bridge, Spades, Hearts, Whist and Euchre online. That is every card table for more than two players, and 74 online tables in all.

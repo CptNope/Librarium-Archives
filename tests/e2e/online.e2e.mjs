@@ -302,6 +302,36 @@ for (const [id, [seatWant, placeWant]] of Object.entries(MULTI_SEATS)) {
   });
 }
 
+// Boards for four: a friend opens a room for two (the Scribe plays the other two armies); this page joins as the
+// army across the board (seat 2), and looks at the board from its own side. At Chaturaji it throws its own dice.
+for (const id of ['chaturaji', 'fourseasons']) {
+  test(`online, a board for four: join a ${id} room for two, across the board`, { timeout: LONG * 3 }, async t => {
+    t.after(closeAll);
+    const r = await fetch(ONLINE + '/rooms', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ game: id, players: 2 }) }).then(x => x.json());
+    assert.equal(r.players, 2);
+    const f = friend(r.code, r.token);
+    const page = await newPage(`${base}/index.html?debug&join=${r.code}`);
+    await waitOn(page, id => { const P = window.__archives.play; return P.online && P.game.id === id && ['choose', 'remote', 'throw'].includes(P.phase); }, id, { polling: 500, timeout: LONG });
+    const s = await page.evaluate(() => { const A = window.__archives; return { me: A.play.online.seat, hello: A.play.online.seatedAs || '', view: A.play.ex.group.worldToLocal(A.camera.position.clone()).z }; });
+    assert.equal(s.me, 2, `${id}: the army across the board`);
+    assert.match(s.hello, id === 'chaturaji' ? /You sit Red/ : /You sit White/, `${id}: told where you sit`);
+    assert.ok(s.view < 0, `${id}: the view is from your own side of the board, across from the host`);
+    for (let k = 0; k < 3; k++) {
+      await waitOn(page, () => { const P = window.__archives.play; return (P.phase === 'choose' || P.phase === 'throw') && P.cur === P.online.seat || P.phase === 'over'; }, null, { polling: 500, timeout: LONG });
+      if (await page.evaluate(() => window.__archives.play.phase === 'over')) break;
+      if (await page.evaluate(() => window.__archives.play.phase === 'throw')) {
+        await page.evaluate(() => document.getElementById('lm-throwBtn').click());
+        await waitOn(page, () => { const P = window.__archives.play; return P.phase === 'choose' || P.phase === 'remote' || P.phase === 'over'; }, null, { polling: 300, timeout: LONG });
+        if (await page.evaluate(() => window.__archives.play.phase !== 'choose')) continue;
+      }
+      await page.evaluate(() => { const A = window.__archives, P = A.play; const ms = P.moves.filter(m => !m.pass); A.choose(ms.length ? ms[(Math.random() * ms.length) | 0] : P.moves[0]); });
+      await page.waitForTimeout(2500);
+    }
+    f.close();
+    assert.deepEqual(page.errors, []);
+  });
+}
+
 test('online cards: open an Écarté room as host; the guest\'s hand and the talon are only ever card backs here', { timeout: LONG * 3 }, async t => {
   t.after(closeAll);
   const page = await newPage(`${base}/index.html?debug`);

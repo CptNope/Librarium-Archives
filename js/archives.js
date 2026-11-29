@@ -6719,6 +6719,8 @@ const MAKRUK_P = {
 };
 const CHATURAJI_P = {
   camW: 1.25,
+  // Online, each player looks from their own army's side: seats go round clockwise, Black on Yellow's left.
+  seatYaw: s => -s * Math.PI / 2,
   intro() { return 'You are yellow, nearest you. Black sits on your left, Red across, Green on your right, and play goes to your left. Throw the dice.'; },
   prompt() { return `Round ${GAMES.chaturaji.round} of ${GAMES.chaturaji.ROUNDS}. Throw the dice.`; },
   choosePrompt: moves => `Pick a glowing piece, then its ring${moves.some(m => m.pass) ? ', or press Skip' : ''}.`,
@@ -6761,7 +6763,9 @@ const CHATURAJI_P = {
   },
   scores() {
     const G = GAMES.chaturaji;
-    return [['You', G.score[0]], ...[1, 2, 3].map(s => [G.SEATS[s] + (G.alive[s] ? '' : ' (out)'), G.score[s]]), `round ${Math.min(G.round, G.ROUNDS)}/${G.ROUNDS}`];
+    const n = s => (G.people ? G.SEATS[s] + (s === ME() ? ' (you)' : '') : s ? G.SEATS[s] : 'You') + (G.alive[s] ? '' : ' (out)');
+    const order = [0, 1, 2, 3].map(k => (k + ME()) % 4); // your own army first
+    return [...order.map(s => [n(s), G.score[s]]), `round ${Math.min(G.round, G.ROUNDS)}/${G.ROUNDS}`];
   },
   score() { const L = this.scores(); return [L[0], L[1], L.slice(2).map(x => Array.isArray(x) ? x.join(' ') : x).join(' · ')]; },
 };
@@ -6889,6 +6893,8 @@ const BAGHCHAL_P = {
 
 const FOURSEASONS_P = {
   camW: 1.15, ringScale: 0.78,
+  // Online, each player looks from their own corner's side, with that corner by their left hand.
+  seatYaw: s => s * Math.PI / 2,
   intro() { return 'You are Red, summer, in the corner by your left hand. Green moves first; then you, Black and White, each for itself.'; },
   prompt() { return 'Pick a piece, then a ring.'; },
   setup(ex) {
@@ -6929,7 +6935,9 @@ const FOURSEASONS_P = {
   },
   scores() {
     const G = GAMES.fourseasons;
-    return [['You', G.alive[0] ? G.material(0) : 'out'], ...[1, 2, 3].map(s => [G.SEATS[s], G.alive[s] ? G.material(s) : 'out']), `round ${Math.min(G.round, G.ROUNDS)}/${G.ROUNDS}`];
+    const n = s => (G.people ? G.SEATS[s] + (s === ME() ? ' (you)' : '') : s ? G.SEATS[s] : 'You');
+    const order = [0, 1, 2, 3].map(k => (k + ME()) % 4); // your own army first
+    return [...order.map(s => [n(s), G.alive[s] ? G.material(s) : 'out']), `round ${Math.min(G.round, G.ROUNDS)}/${G.ROUNDS}`];
   },
   score() { const L = this.scores(); return [L[0], L[1], L.slice(2).map(x => Array.isArray(x) ? x.join(' ') : x).join(' · ')]; },
 };
@@ -9331,15 +9339,17 @@ function flyToPlay(stop, dur = 1.4) {
   const elev = THREE.MathUtils.degToRad(P.camElev || 58); // a long board is seen from higher up
   let dist = (W / 2) / Math.tan(hf) * 1.06;
   dist = Math.max(dist, (P.camD || 0.62) * near[1] / Math.tan(vf) * 1.1);
-  // Online, the second player sits across a board; a card table is laid out from each player's own seat, so
-  // their view stays on the near side (SEAT_LAID, 23b-online.js).
-  const far = play.online && play.online.seat === 1 && play.ex === stop && !SEAT_LAID.has(stop.game) ? -1 : 1;
+  // Online, the second player sits across a board, and at a board for four each player sits at their own side
+  // (P.seatYaw); a card table is laid out from each player's own seat, so their view stays on the near side
+  // (SEAT_LAID, 23b-online.js).
+  const mine = play.online && play.ex === stop && !SEAT_LAID.has(stop.game) ? play.online.seat : 0;
+  const yaw = !mine ? 0 : P.seatYaw ? P.seatYaw(mine) : Math.PI, up = V3(0, 1, 0);
   // A card table's view is aimed a little toward the player's own side, so their hand clears the message at
   // the foot of the screen (there is room to spare above the far hand).
-  const center = V3(0, TOP + 0.05, 0.02 + (g.userData.cardTable ? CARD_TABLE_TOWARD * far : 0));
-  const pos = center.clone().add(V3(0, Math.sin(elev) * dist, far * Math.cos(elev) * dist));
+  const center = V3(0, TOP + 0.05, 0.02 + (g.userData.cardTable ? CARD_TABLE_TOWARD : 0));
+  const pos = center.clone().add(V3(0, Math.sin(elev) * dist, Math.cos(elev) * dist).applyAxisAngle(up, yaw));
   play.camDist = dist;
-  return flyTo(g.localToWorld(pos), g.localToWorld(center.clone().add(V3(0, 0, -0.03 * far))), dur);
+  return flyTo(g.localToWorld(pos), g.localToWorld(center.clone().add(V3(0, 0, -0.03).applyAxisAngle(up, yaw))), dur);
 }
 
 /* ---------------------------------------------------- visitor progress
@@ -11237,7 +11247,7 @@ function clearHighlights() {
 const ONLINE_GAMES = new Set(['go', 'morris', 'oware', 'brandubh', 'shatranj', 'draughts', 'reversi', 'dotsboxes', 'halma', 'alquerque', 'xiangqi', 'mutorere', 'konane', 'fanorona', 'chess', 'shogi', 'bao', 'hex', 'gomoku', 'tablut', 'makruk', 'kalah', 'morabaraba', 'janggi', 'chaturanga', 'seega', 'baghchal', 'latrunculi', 'rithmo', 'jungle', 'lewischess', 'courier', 'idraughts', 'hnefatafl', 'foxgeese',
   'ur', 'senet', 'tables', 'goose', 'snakes', 'yut', 'pachisi', 'ludo', 'tab', 'hounds', 'patolli', 'mansion', 'lifegame', 'nard', 'xii', 'hazard',
   'gin', 'ecarte', 'scopa', 'cassino', 'conquian', 'piquet', 'dominoes', 'koikoi', 'tarocchi', 'cribbage', 'primero', 'bezique', 'pinochle',
-  'hearts', 'spades', 'whist', 'euchre', 'bridge', 'karnoffel', 'madiao', 'popejoan', 'skat', 'ombre']);
+  'hearts', 'spades', 'whist', 'euchre', 'bridge', 'karnoffel', 'madiao', 'popejoan', 'skat', 'ombre', 'chaturaji', 'fourseasons']);
 // The tables laid out from the seat at this screen (ME()): each player's own hand is always the near one, so
 // the second player's view stays on the near side, where a board game's turns round to the far side.
 const SEAT_LAID = new Set(['gin', 'ecarte', 'scopa', 'cassino', 'conquian', 'piquet', 'dominoes', 'koikoi', 'tarocchi', 'cribbage', 'primero', 'bezique', 'pinochle', 'hearts', 'spades', 'whist', 'euchre', 'bridge', 'karnoffel', 'madiao', 'popejoan', 'skat', 'ombre']);
@@ -11616,7 +11626,7 @@ function onlineTurnFrom(snap, first) {
   if (snap.phase === 'over') return;
   onlineTurn({ seat: snap.cur, phase: snap.phase, moves: snap.moves, canPass: snap.canPass, note: '', first });
 }
-function seatWho(seat) { return seat === play.online.seat ? 'You' : 'Your friend'; }
+function seatWho(seat) { return seat === play.online.seat ? 'You' : seatName(seat); }
 // The last move's note, then what to do now, without saying anything twice: at the end of a hand the note
 // already tells the scores, and the prompt for "Next hand" begins with the same scores.
 function mergeText(a, b) {
@@ -11662,15 +11672,15 @@ async function onlineEvent(e) {
     if (!(await showRoll(e.roll))) return;
     play.roll = e.roll;
     const text = `${seatWho(e.seat)} threw ${rollText(g, e.roll)}.`;
-    if (e.seat === me) net.lastRoll = text; else setMsg('Your friend\'s turn', text, true);
+    if (e.seat === me) net.lastRoll = text; else setMsg(`${seatName(e.seat)}'s turn`, text, true);
     return;
   }
   if (e.type === 'nomove') {
     net.lastRoll = '';
-    setMsg(e.seat === me ? 'Your turn' : 'Your friend\'s turn', `${seatWho(e.seat)} threw ${rollText(g, e.roll)}, and no piece can move. The turn passes.`, true);
+    setMsg(e.seat === me ? 'Your turn' : `${seatName(e.seat)}'s turn`, `${seatWho(e.seat)} threw ${rollText(g, e.roll)}, and no piece can move. The turn passes.`, true);
     await wait(1500); return;
   }
-  if (e.type === 'skip') { setMsg(e.seat === me ? 'Your turn' : 'Your friend\'s turn', forSeat(e.note), true); await wait(1600); return; }
+  if (e.type === 'skip') { setMsg(e.seat === me ? 'Your turn' : `${seatName(e.seat)}'s turn`, forSeat(e.note), true); await wait(1600); return; }
   if (e.type === 'over') { net.lastNote = ''; finish(e.result); return; }
   if (e.type !== 'move') return;
   // A move: play it on this page's copy of the game, from the server's state just before it, then take the
