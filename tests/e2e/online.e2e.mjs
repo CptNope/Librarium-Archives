@@ -263,22 +263,26 @@ for (const id of ['cassino', 'conquian', 'piquet', 'dominoes', 'koikoi', 'tarocc
   });
 }
 
-// Tables for four: a friend opens a room for two people as partners (the Scribe in the other two seats); this page
-// joins and sits across the table from them, in seat 2. Its own hand is in front of it, face up; every other
-// hand is backs; the Scribe's seats move by themselves on the server.
-for (const id of ['spades', 'hearts', 'whist', 'euchre', 'bridge']) {
-  test(`online, four seats: join a ${id} room for two as the friend across the table`, { timeout: LONG * 3 }, async t => {
+// Tables for three or four: a friend opens a room for two people, as partners where the game has them (the Scribe
+// in the other seats); this page joins, across the table at a table for four (seat 2), on the left at one for
+// three (seat 1). Its own hand is in front of it, face up; every other hand is backs (at Karnöffel, partners'
+// hands are open to each other); the Scribe's seats move by themselves on the server.
+const MULTI_SEATS = { spades: [2, 'North'], hearts: [2, 'North'], whist: [2, 'North'], euchre: [2, 'North'], bridge: [2, 'North'], karnoffel: [2, 'North'], madiao: [2, 'North'], popejoan: [2, 'North'], skat: [1, 'West'], ombre: [1, 'East'] };
+for (const [id, [seatWant, placeWant]] of Object.entries(MULTI_SEATS)) {
+  test(`online, ${seatWant === 2 ? 'four' : 'three'} seats: join a ${id} room for two as the friend ${seatWant === 2 ? 'across the table' : 'beside you'}`, { timeout: LONG * 3 }, async t => {
     t.after(closeAll);
     const r = await fetch(ONLINE + '/rooms', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ game: id, players: 2, partners: true }) }).then(x => x.json());
     assert.equal(r.players, 2);
     const f = friend(r.code, r.token);
     const page = await newPage(`${base}/index.html?debug&join=${r.code}`);
     await waitOn(page, id => { const P = window.__archives.play; return P.online && P.game.id === id && ['choose', 'remote'].includes(P.phase); }, id, { polling: 500, timeout: LONG });
-    const hello = await page.evaluate(() => document.getElementById('lm-msg').textContent);
-    assert.match(hello, /You sit North/, `${id}: told where you sit`);
+    // Where you sit heads the messages until your first turn (read here from what the page said, as the first
+    // turn may already have come and gone).
+    const hello = await page.evaluate(() => window.__archives.play.online.seatedAs || '');
+    assert.ok(hello.includes(`You sit ${placeWant}`), `${id}: told where you sit (${hello.slice(0, 120)})`);
     for (let k = 0; k < 4; k++) {
-      const h = await page.evaluate(() => { const A = window.__archives, G = A.play.game, me = A.play.online.seat; return { me, mine: G.hands[me].slice(), theirs: [0, 1, 2, 3].filter(s => s !== me && !(G.dummyShown && s === G.dummy) && !(G.need === 'next')).flatMap(s => G.hands[s]), view: A.play.ex.group.worldToLocal(A.camera.position.clone()).z, near: G.hands[me].every(c => { const m = A.play.P.mesh.get(c); return m && m.position.z > 0.2; }) }; });
-      assert.equal(h.me, 2, `${id}: the friend across the table, as partner`);
+      const h = await page.evaluate(id => { const A = window.__archives, G = A.play.game, me = A.play.online.seat; return { me, mine: G.hands[me].slice(), theirs: [0, 1, 2, 3].filter(s => s < G.hands.length && s !== me && !(G.dummyShown && s === G.dummy) && !(id === 'karnoffel' && (s & 1) === (me & 1)) && !(G.need === 'next')).flatMap(s => G.hands[s]), view: A.play.ex.group.worldToLocal(A.camera.position.clone()).z, near: G.hands[me].every(c => { const m = A.play.P.mesh.get(c); return m && m.position.z > 0.2; }) }; }, id);
+      assert.equal(h.me, seatWant, `${id}: the seat for the second person`);
       assert.ok(h.mine.every(c => c >= 0), `${id}: your own cards are faces`);
       assert.ok(h.theirs.every(c => c < 0), `${id}: every other hand is backs`);
       assert.ok(h.near, `${id}: your hand is in front of you`);

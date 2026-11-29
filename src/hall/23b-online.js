@@ -14,10 +14,10 @@
 const ONLINE_GAMES = new Set(['go', 'morris', 'oware', 'brandubh', 'shatranj', 'draughts', 'reversi', 'dotsboxes', 'halma', 'alquerque', 'xiangqi', 'mutorere', 'konane', 'fanorona', 'chess', 'shogi', 'bao', 'hex', 'gomoku', 'tablut', 'makruk', 'kalah', 'morabaraba', 'janggi', 'chaturanga', 'seega', 'baghchal', 'latrunculi', 'rithmo', 'jungle', 'lewischess', 'courier', 'idraughts', 'hnefatafl', 'foxgeese',
   'ur', 'senet', 'tables', 'goose', 'snakes', 'yut', 'pachisi', 'ludo', 'tab', 'hounds', 'patolli', 'mansion', 'lifegame', 'nard', 'xii', 'hazard',
   'gin', 'ecarte', 'scopa', 'cassino', 'conquian', 'piquet', 'dominoes', 'koikoi', 'tarocchi', 'cribbage', 'primero', 'bezique', 'pinochle',
-  'hearts', 'spades', 'whist', 'euchre', 'bridge']);
+  'hearts', 'spades', 'whist', 'euchre', 'bridge', 'karnoffel', 'madiao', 'popejoan', 'skat', 'ombre']);
 // The tables laid out from the seat at this screen (ME()): each player's own hand is always the near one, so
 // the second player's view stays on the near side, where a board game's turns round to the far side.
-const SEAT_LAID = new Set(['gin', 'ecarte', 'scopa', 'cassino', 'conquian', 'piquet', 'dominoes', 'koikoi', 'tarocchi', 'cribbage', 'primero', 'bezique', 'pinochle', 'hearts', 'spades', 'whist', 'euchre', 'bridge']);
+const SEAT_LAID = new Set(['gin', 'ecarte', 'scopa', 'cassino', 'conquian', 'piquet', 'dominoes', 'koikoi', 'tarocchi', 'cribbage', 'primero', 'bezique', 'pinochle', 'hearts', 'spades', 'whist', 'euchre', 'bridge', 'karnoffel', 'madiao', 'popejoan', 'skat', 'ombre']);
 // The seat at this screen: 0 against the Scribe, or online the seat this player took. A card table shows this
 // seat's hand face up, and the other face down (online, as card backs: the page is never sent those cards).
 const ME = () => (play.online ? play.online.seat : 0);
@@ -27,7 +27,7 @@ const MULTI = () => !!(play.online && play.game && play.game.people);
 // seats, with this player's side marked.
 function sideLabels(G, local) { if (!G.people) return local; const my = ME() & 1; return [0, 1].map(t => (t ? 'East–West' : 'North–South') + (t === my ? ' (you)' : '')); }
 // Each seat's name for the score bar, online marking this player's own.
-function seatLabels(G, local) { if (!G.people) return local; return [0, 1, 2, 3].map(s => G.who(s) + (s === ME() ? ' (you)' : '')); }
+function seatLabels(G, local) { if (!G.people) return local; return local.map((x, s) => G.who(s) + (s === ME() ? ' (you)' : '')); }
 // Where a seat sits, said to the player at this screen, at the start of a game for three or four.
 function multiHello(G) {
   const me = ME(), seats = play.online.people || [], scribes = [0, 1, 2, 3].filter(s => s < (G.seats || 4) && !seats.includes(s)).map(s => G.who(s));
@@ -384,7 +384,7 @@ function onlineSeated() {
   const snap = play.online.snap;
   // At a table for three or four, where you sit stays at the head of the messages until your first turn: the
   // Scribe's seats may move first, and their notes would push it away.
-  if (MULTI()) play.online.greet = (play.online.hello || '') + multiHello(play.game);
+  if (MULTI()) play.online.greet = play.online.seatedAs = (play.online.hello || '') + multiHello(play.game);
   updateScore();
   if (snap.phase === 'over' && snap.result) { finish(snap.result); return; }
   onlineTurnFrom(snap, true);

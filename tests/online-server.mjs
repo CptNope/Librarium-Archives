@@ -111,7 +111,7 @@ for (const g of GAMES) console.log(`${g}: played through the server in ${await p
 // A table for three or four: the host chooses how many people play; the game begins only once they have all
 // joined, each in the seat the server gives them, and the Scribe plays the other seats on the server, so only a
 // person is ever asked to move. One more person is turned away.
-async function multiRoom(game, players, partners, maxActions) {
+async function multiRoom(game, players, partners, maxActions, seats) {
   const r = await fetch(`${BASE}/rooms`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ game, players, partners }) });
   assert.equal(r.status, 200, `opening a ${game} room for ${players}`);
   const room = await r.json(); assert.equal(room.players, players);
@@ -127,7 +127,7 @@ async function multiRoom(game, players, partners, maxActions) {
   const T = P.map(() => tracker()), you = [];
   for (let k = 0; k < players; k++) { const s = await P[k].next(m => m.t === 'snapshot'); assert.equal(s.fresh, true); T[k].take(s); you[k] = s.snap.you; }
   assert.equal(new Set(you).size, players, 'each person has a seat of their own');
-  if (players === 2 && game !== 'hearts') assert.deepEqual(you.slice().sort(), partners === false ? [0, 1] : [0, 2], 'two friends sit as partners, or side by side as opponents');
+  if (seats) assert.deepEqual(you.slice().sort(), seats, `${game}: the people's seats`); // partners across, opponents side by side
   let actions = 0;
   while (T[0].phase !== 'over' && actions < maxActions) {
     actions++;
@@ -139,8 +139,9 @@ async function multiRoom(game, players, partners, maxActions) {
   for (const c of P.concat(extra)) try { c.ws.close(); } catch (e) { /* closed */ }
   return { actions, over: T[0].phase === 'over' };
 }
-for (const [game, players, partners, max] of [['whist', 4, undefined, 3000], ['euchre', 2, false, 3000], ['spades', 2, true, 400], ['hearts', 3, undefined, 300], ['bridge', 2, true, 300]]) {
-  const { actions, over } = await multiRoom(game, players, partners, max);
+for (const [game, players, partners, max, seats] of [['whist', 4, undefined, 3000, [0, 1, 2, 3]], ['euchre', 2, false, 3000, [0, 1]], ['spades', 2, true, 400, [0, 2]], ['hearts', 3, undefined, 300, [0, 1, 2]], ['bridge', 2, true, 300, [0, 2]],
+  ['karnoffel', 2, true, 3000, [0, 2]], ['madiao', 4, undefined, 300, [0, 1, 2, 3]], ['popejoan', 2, undefined, 300, [0, 2]], ['skat', 3, undefined, 300, [0, 1, 2]], ['ombre', 2, undefined, 300, [0, 1]]]) {
+  const { actions, over } = await multiRoom(game, players, partners, max, seats);
   console.log(`${game} with ${players} people${partners === undefined ? '' : partners ? ' (partners)' : ' (opponents)'}: ${over ? 'played through' : 'played'} in ${actions} actions`);
 }
 
