@@ -60,6 +60,9 @@ Online play is off unless you set the shortcode's online attribute (or the widge
 
 == Changelog ==
 
+= 0.49.0 =
+* Tables for four online: Bridge, Spades, Hearts, Whist and Euchre with two, three or four people, and the Scribe in any seat left over.
+
 = 0.48.1 =
 * Online card tables: the second player's own hand is in front of them, and both players read the scores at the end of a hand, once.
 

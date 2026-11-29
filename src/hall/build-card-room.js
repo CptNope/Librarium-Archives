@@ -132,7 +132,7 @@ function buildEuchre(group) {
   const put = (c, x, z, ry, down) => { const m = crCard(c, c, 'french'); m.position.set(x, y + 0.001 + shown.length * 0.0002, z); m.rotation.set(0, ry, down ? Math.PI : 0); group.add(m); shown.push(m); return m; };
   [52, 1 * 13 + 10, 2 * 13 + 10].forEach((c, i) => put(c, (i - 1) * 0.085, 0.02, (i - 1) * -0.12)); // Joker, jack of hearts, jack of diamonds
   [1 * 13 + 0, 1 * 13 + 12, 3 * 13 + 0, 0 * 13 + 9, 1 * 13 + 8].forEach((c, i) => put(c, (i - 2) * 0.07, 0.29, 0));
-  for (let s = 1; s < 4; s++) for (let i = 0; i < 5; i++) { const at = wsHandSpot(s, i, 5, y); put(0, at.x, at.z, WS_YAW[s], true); }
+  for (let s = 1; s < 4; s++) for (let i = 0; i < 5; i++) { const at = wsHandSpot(s, i, 5, y); put(0, at.x, at.z, wsYaw(s), true); }
   for (let k = 0; k < 3; k++) put(0, -0.3, -0.02, Math.PI / 2, true);
   group.userData.display = shown;
   return y;
@@ -228,7 +228,7 @@ function buildKarnoffel(group) {
   const y = cardTable(group, ['#3a2a1c', '#33241a', '#43301f', '#2c2016']), shown = [];
   const put = (c, x, z, ry, down) => { const m = crCard(c, c, 'german'); m.position.set(x, y + 0.001 + shown.length * 0.0002, z); m.rotation.set(0, ry, down ? Math.PI : 0); group.add(m); shown.push(m); return m; };
   [13 + 10, 13 + 6, 13 + 5, 13 + 1].forEach((c, i) => put(c, (i - 1.5) * 0.11, 0.02, (i - 1.5) * -0.06));
-  for (let s = 0; s < 4; s++) for (let i = 0; i < 5; i++) { const at = wsHandSpot(s, i, 5, y); put(s === 0 && i === 0 ? 26 + 2 : 0, at.x, at.z, WS_YAW[s], !(s === 0 && i === 0)); }
+  for (let s = 0; s < 4; s++) for (let i = 0; i < 5; i++) { const at = wsHandSpot(s, i, 5, y); put(s === 0 && i === 0 ? 26 + 2 : 0, at.x, at.z, wsYaw(s), !(s === 0 && i === 0)); }
   group.userData.display = shown;
   return y;
 }
@@ -311,8 +311,8 @@ function buildPinochle(group) {
 function buildHearts(group) {
   const y = cardTable(group, ['#5a1e2a', '#4c1824', '#662632', '#42141e'], 1.1, 0.96), shown = [];
   const put = (c, at, ry, down) => { const m = crCard(c, c, 'french'); m.position.copy(at); m.position.y += shown.length * 0.0002; m.rotation.set(0, ry, down ? Math.PI : 0); group.add(m); shown.push(m); return m; };
-  for (let s = 0; s < 4; s++) for (let i = 0; i < 9; i++) put(0, wsHandSpot(s, i, 9, y + 0.001), WS_YAW[s], true);
-  [13 + 9, 11, 13 + 4, 13 + 12].forEach((c, s) => put(c, wsTrickSpot(s, y + 0.001 + s * 0.0004), WS_YAW[s] + (s - 1.5) * 0.12, false));
+  for (let s = 0; s < 4; s++) for (let i = 0; i < 9; i++) put(0, wsHandSpot(s, i, 9, y + 0.001), wsYaw(s), true);
+  [13 + 9, 11, 13 + 4, 13 + 12].forEach((c, s) => put(c, wsTrickSpot(s, y + 0.001 + s * 0.0004), wsYaw(s) + (s - 1.5) * 0.12, false));
   group.userData.display = shown;
   return y;
 }

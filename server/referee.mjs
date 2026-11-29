@@ -1,4 +1,4 @@
-/* The referee: one game between two people, run on the server exactly as the hall runs a table.
+/* The referee: one game between two people (or three or four), run on the server exactly as the hall runs a table.
  *
  * The hall's turn loop (src/hall/23-learning-the-game.js: beginTurn, humanThrow, choose) is written for the
  * page, with its waits and animations. This is the same loop with neither: it decides whose turn it is, rolls
@@ -8,20 +8,41 @@
  * the server's cryptographic random numbers, never from either player.
  *
  * A referee can be packed to plain JSON after every action and unpacked later, so a room that has gone to
- * sleep wakes with its game exactly where it was. */
+ * sleep wakes with its game exactly where it was.
+ *
+ * Tables for three or four (an engine with seats: 3 or 4): the host chooses how many people play (settings.players)
+ * and, at a partnership game, whether a friend sits as partner or opponent (settings.partners). Those seats are
+ * the people's (people); the Scribe plays every other seat here on the server, at once, and its moves go to the
+ * players as moves like any other. The engine is told which seats are people (g.people) before the deal, and then
+ * numbers its seats as they are (0 to 3) rather than as "you" and "the Scribe". */
 
 // The tables two people can play online: those that seat two at one screen, and the card tables that have a
 // view (VIEWS, below) keeping each player's hidden cards from the other.
 export const ONLINE = new Set(['go', 'morris', 'oware', 'brandubh', 'shatranj', 'draughts', 'reversi', 'dotsboxes', 'halma', 'alquerque', 'xiangqi', 'mutorere', 'konane', 'fanorona', 'chess', 'shogi', 'bao', 'hex', 'gomoku', 'tablut', 'makruk', 'kalah', 'morabaraba', 'janggi', 'chaturanga', 'seega', 'baghchal', 'latrunculi', 'rithmo', 'jungle', 'lewischess', 'courier', 'idraughts', 'hnefatafl', 'foxgeese',
   'ur', 'senet', 'tables', 'goose', 'snakes', 'yut', 'pachisi', 'ludo', 'tab', 'hounds', 'patolli', 'mansion', 'lifegame', 'nard', 'xii', 'hazard',
   // Card tables, each with a view below that keeps the other hand and the stock face down.
-  'gin', 'ecarte', 'scopa', 'cassino', 'conquian', 'piquet', 'dominoes', 'koikoi', 'tarocchi', 'cribbage', 'primero', 'bezique', 'pinochle']);
+  'gin', 'ecarte', 'scopa', 'cassino', 'conquian', 'piquet', 'dominoes', 'koikoi', 'tarocchi', 'cribbage', 'primero', 'bezique', 'pinochle',
+  // Tables for three or four: the people the host chose, and the Scribe in the other seats.
+  'hearts', 'spades', 'whist', 'euchre', 'bridge']);
 
-// A table's settings as a page sends them (the host's variant and on-off rules), kept to plain, short values.
+// A table's settings as a page sends them (the host's variant and on-off rules; at a table for three or four,
+// how many people play and whether two friends are partners), kept to plain, short values.
 export function cleanSettings(body) {
   const settings = { variant: body && typeof body.variant === 'string' ? body.variant.slice(0, 20) : null, toggles: {} };
   if (body && body.toggles && typeof body.toggles === 'object') for (const [k, v] of Object.entries(body.toggles).slice(0, 12)) settings.toggles[String(k).slice(0, 30)] = !!v;
+  if (body && Number.isInteger(body.players) && body.players >= 2 && body.players <= 4) settings.players = body.players;
+  if (body && typeof body.partners === 'boolean') settings.partners = body.partners;
   return settings;
+}
+/* Which seats the people take at a table of n seats. Two people at a partnership game sit across from each other
+ * as partners (0 and 2), or side by side as opponents (0 and 1); at a game for each alone, two sit across. Three
+ * take the first three seats; four, all. The host is always seat 0, and deals the next hand. */
+export function peopleSeats(n, players, partners, partnership) {
+  if (n <= 2) return [0, 1];
+  const h = Math.max(2, Math.min(n, players | 0 || 2));
+  if (h === n) return Array.from({ length: n }, (_, i) => i);
+  if (h === 2 && n === 4) return partnership && !partners ? [0, 1] : [0, 2];
+  return Array.from({ length: h }, (_, i) => i);
 }
 
 // Fair dice and shuffles: the engines call Math.random, so while the referee is working it answers from
@@ -44,6 +65,9 @@ function engineState(R, g) {
 const plain = v => JSON.parse(JSON.stringify(v === undefined ? null : v));
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
+// The Scribe on the server plays at the middle level, whatever level a player has chosen in their own hall.
+function asScribe(R, fn) { const was = R.level(); R.setLevel('fair'); try { return fn(); } finally { R.setLevel(was); } }
+
 function makeEngine(R, id, settings) {
   const g = Object.create(R[id]);
   g.surface = 0;
@@ -57,7 +81,14 @@ export class Referee {
   constructor(R, id, settings = {}) {
     if (!ONLINE.has(id) || !R[id]) throw new Error(`${id} cannot be played online`);
     this.R = R; this.id = id; this.settings = { variant: settings.variant ?? null, toggles: settings.toggles || {} };
+    if (settings.players) this.settings.players = settings.players;
+    if (settings.partners !== undefined) this.settings.partners = settings.partners;
     this.g = makeEngine(R, id, this.settings);
+    this.n = this.g.seats || 2;
+    // The seats people play (game seats); at a table for three or four, the rest are the Scribe's.
+    this.seats = peopleSeats(this.n, this.settings.players, this.settings.partners, !!this.g.partnership);
+    if (this.n > 2) this.settings.players = this.seats.length;
+    this.people = this.n > 2 ? Array.from({ length: this.n }, (_, s) => this.seats.includes(s)) : null;
     this.phase = 'idle'; this.cur = 0; this.moves = []; this.roll = null; this.result = null; this.turns = 0;
     this.aliases = {}; // card backs: for each deal, a random number for every card (see aliasFor)
   }
@@ -67,6 +98,7 @@ export class Referee {
   // Start the game: the first player's turn. Returns the events.
   start() {
     const g = this.g, ev = [];
+    if (this.people) g.people = this.people.slice(); // before the deal: the engine numbers its seats as they are
     fair(() => g.init());
     if (g.human) g.human = [true, true];
     this.settings.variant = g.variant ?? this.settings.variant;
@@ -85,6 +117,7 @@ export class Referee {
       const why = g.skipTurn(pl);
       if (why) { ev.push({ type: 'skip', seat: pl, note: why }); return this.begin(1 - pl, ev, depth + 1); }
     }
+    if (this.people && !this.people[pl]) return this.scribe(pl, ev);
     this.turns++;
     if (g.dice) {
       const pre = g.preThrow ? g.preThrow(pl) : null;
@@ -139,12 +172,35 @@ export class Referee {
     return this.play(seat, m, false);
   }
 
+  // Apply one move, and say so.
+  applyMove(seat, m, auto, ev) {
+    const g = this.g, before = this.state(); // the turn's own bookkeeping (skips, cached plays) happens before the move
+    const res = fair(() => g.apply(Object.assign({}, m))) || {};
+    ev.push({ type: 'move', seat, move: plain(m), auto: !!auto, note: res.note || '', publicNote: res.publicNote, before, state: this.state() });
+    return res;
+  }
+  /* A seat the Scribe plays, at a table for three or four: it plans and plays at once, and the game goes on to
+   * the next seat, until a person is to move (or the game is over). The chain is counted, so a game that never
+   * came back to a person would stop rather than run on. */
+  scribe(pl, ev) {
+    const g = this.g;
+    if ((this.chain = (this.chain || 0) + 1) > 400) return this.over({ winner: -1, title: 'The game stops', text: 'The Scribe could not finish its turns.' }, ev);
+    this.cur = pl; this.turns++;
+    const plan = fair(() => asScribe(this.R, () => g.aiPlan(pl)));
+    if (!plan || !plan.length) throw new Error(`the Scribe has no move for seat ${pl}`);
+    let res = {};
+    for (const m of plan) res = this.applyMove(pl, Object.assign({}, m, { pl }), true, ev);
+    if (g.ended && g.ended()) return this.over(g.final(), ev);
+    if (res.followUp && res.followUp.length) return this.scribe(pl, ev);
+    return this.begin(g.passTurn(), ev);
+  }
+
   // Apply a move and decide what comes next (choose).
   play(seat, m, auto) {
-    const g = this.g, ev = [], before = this.state(); // the turn's own bookkeeping (skips, cached plays) happens before the move
-    const res = fair(() => g.apply(Object.assign({}, m))) || {};
+    const g = this.g, ev = [];
+    this.chain = 0;
+    const res = this.applyMove(seat, m, auto, ev);
     const followUp = res.followUp && res.followUp.length ? res.followUp : null;
-    ev.push({ type: 'move', seat, move: m, auto: !!auto, note: res.note || '', publicNote: res.publicNote, before, state: this.state() });
     if (followUp) { this.offer(followUp, ev, '', VIEWS[this.id] ? '' : g.followPrompt || ''); return ev; } // the move's own note came with it; a card table's page writes its own prompt, from its own hand
     if (m.pre && res.thenThrow) { this.phase = 'throw'; this.moves = []; ev.push({ type: 'turn', seat, phase: 'throw', prompt: 'Now throw the dice.' }); return ev; }
     if (g.dice) {
@@ -157,7 +213,7 @@ export class Referee {
 
   // Everything a player needs to pick the game up where it is: on joining, and after a lost connection.
   snapshot() {
-    return { id: this.id, settings: this.settings, phase: this.phase, cur: this.cur, moves: this.moves, roll: this.roll, result: this.result, canPass: !!this.g.canPass, state: this.state() };
+    return { id: this.id, settings: this.settings, phase: this.phase, cur: this.cur, moves: this.moves, roll: this.roll, result: this.result, canPass: !!this.g.canPass, seats: this.n, people: this.seats, state: this.state() };
   }
   /* What one seat is sent. At a table with a view (VIEWS), every card the seat may not see is replaced by its
    * back: a negative number, the same for that card throughout one deal and drawn afresh, at random, for the
@@ -188,6 +244,12 @@ export class Referee {
         // order of the cards, the backs would tell where each card sits in the suits.
         if (spec.sortHidden && spec.sortHidden.includes(pathKey(path).replace(/\.\d+$/, ''))) spec.sort(this.R[this.id], arr);
       } else if (typeof arr === 'number') setPath(out, path, hideCard(arr, alias, reveal));
+    }
+    // Places this seat is not even shown as backs (blank): a record of who passed what to whom, say, which would
+    // tell a back's card once the card is played.
+    for (const path of spec.blank ? spec.blank(seat, st) : []) {
+      const arr = getPath(out, path);
+      if (Array.isArray(arr)) setPath(out, path, arr.map(() => null)); else if (arr != null) setPath(out, path, null);
     }
     return out;
   }
@@ -226,6 +288,7 @@ export class Referee {
   static unpack(R, d) {
     const ref = new Referee(R, d.id, d.settings);
     const g = ref.g;
+    if (ref.people) g.people = ref.people.slice();
     fair(() => g.init());
     if (g.human) g.human = [true, true];
     Object.assign(g, R.unpackState(d.state));
@@ -242,6 +305,7 @@ export class Referee {
  *   epoch     a number that changes with every deal: card backs are drawn afresh for each
  *   cards     every place a card can be, as paths into the state (each an array of cards, or one card)
  *   hidden    the places this seat may not see, as it stands (some open at the end of a hand)
+ *   blank     places this seat is sent empty, not even as backs (optional; see Hearts)
  *   public    the state's other fields, each checked to hold nothing hidden (see the notes on each)
  *   moveCards the fields of a move that name cards
  *   sortHidden, sort   places the rules keep sorted (hands), and the rules' own sort for them
@@ -256,7 +320,7 @@ function hideCard(v, alias, reveal) {
   return alias[v] ?? -999;
 }
 const pathKey = p => p.join('.');
-function visiblePaths(spec, seat, st) { const hid = new Set(spec.hidden(seat, st).map(pathKey)); return spec.cards(st).filter(p => !hid.has(pathKey(p))); }
+function visiblePaths(spec, seat, st) { const hid = new Set(spec.hidden(seat, st).concat(spec.blank ? spec.blank(seat, st) : []).map(pathKey)); return spec.cards(st).filter(p => !hid.has(pathKey(p))); }
 function cardCounts(st, paths) {
   const n = new Map(), add = v => { if (typeof v === 'number' && v >= 0) n.set(v, (n.get(v) || 0) + 1); };
   for (const p of paths) { const x = getPath(st, p); if (Array.isArray(x)) x.forEach(add); else add(x); }
@@ -405,5 +469,66 @@ export const VIEWS = {
     public: ['variant', 'total', 'deals', 'dealer', 'over', 'decided', 'used', 'score', 'trick', 'lastTrick', 'closed', 'stage', 'toMove', 'notes', 'log', 'dixNote', 'trump', 'dixDone'],
     sortHidden: ['hands'], sort: (G, h) => h.sort((a, b) => a - b),
     moveCards: ['c', 'cards'],
+  },
+  // Hearts, for three or four people (the Scribe plays any other seats). Each hand is its owner's; while a person
+  // chooses three cards to pass, the cards they have marked are theirs alone. Who passed which cards to whom is
+  // known only to the passer (picks) and the receiver (received), so the others are sent those places empty:
+  // as backs, they would tell which card a back is once it is played. Every card played is seen, so the tricks
+  // taken are open.
+  hearts: {
+    deck: FRENCH,
+    epoch: st => st.handNo,
+    cards: st => [0, 1, 2, 3].flatMap(s => [['hands', s], ['taken', s], ['picks', s], ['received', s]]).concat([['marked'], ['played']], st.trick.map((t, i) => ['trick', i, 'card']), st.lastTrick ? [['lastTrick', 'cards']] : []),
+    hidden: (seat, st) => [0, 1, 2, 3].filter(s => s !== seat).map(s => ['hands', s]).concat(st.toMove === seat ? [] : [['marked']]),
+    blank: (seat, st) => [0, 1, 2, 3].filter(s => s !== seat).flatMap(s => [['picks', s], ['received', s]]),
+    public: ['variant', 'score', 'over', 'decided', 'handNo', 'notes', 'pass', 'trick', 'lastTrick', 'nTricks', 'broken', 'void', 'need', 'toMove', 'leader', 'people', 'seat'],
+    sortHidden: ['hands'], sort: (G, h) => h.sort((a, b) => a - b),
+    moveCards: ['card', 'cards'],
+  },
+  // Spades: each hand is its owner's; the bids, the tricks and every card played are open.
+  spades: {
+    deck: FRENCH,
+    epoch: st => st.handNo,
+    cards: st => [0, 1, 2, 3].map(s => ['hands', s]).concat([['played']], st.trick.map((t, i) => ['trick', i, 'card']), st.lastTrick ? [['lastTrick', 'cards']] : []),
+    hidden: (seat) => [0, 1, 2, 3].filter(s => s !== seat).map(s => ['hands', s]),
+    public: ['variant', 'score', 'bags', 'dealer', 'handNo', 'over', 'decided', 'notes', 'bids', 'taken', 'trick', 'lastTrick', 'broken', 'nTricks', 'void', 'need', 'toMove', 'people', 'seat'],
+    sortHidden: ['hands'], sort: (G, h) => h.sort((a, b) => a - b),
+    moveCards: ['card'],
+  },
+  // Whist: each hand is its owner's; the turned trump is seen by all (it joins the dealer's hand once the dealer
+  // plays). How many honours each side holds is told only at the end of the hand, as it is claimed then.
+  whist: {
+    deck: FRENCH,
+    epoch: st => st.hand,
+    cards: st => [0, 1, 2, 3].map(s => ['hands', s]).concat([['played'], ['turnUp']], st.trick.map((t, i) => ['trick', i, 'card']), st.lastTrick ? [['lastTrick', 'cards']] : []),
+    hidden: (seat) => [0, 1, 2, 3].filter(s => s !== seat).map(s => ['hands', s]),
+    blank: (seat, st) => (st.need === 'next' || st.over ? [] : [['honours']]),
+    public: ['score', 'over', 'dealer', 'hand', 'seat', 'notes', 'trump', 'upShown', 'trick', 'tricks', 'lastTrick', 'void', 'need', 'toMove', 'start', 'honours', 'people'],
+    sortHidden: ['hands'], sort: (G, h) => h.sort((a, b) => a - b),
+    moveCards: ['card'],
+  },
+  // Euchre: each hand is its owner's, and the kitty is never seen; the card the dealer buries after taking the
+  // turned card is the dealer's alone. The turned card is seen by all.
+  euchre: {
+    deck: Array.from({ length: 53 }, (_, i) => i), // the French deck's numbers, and the Joker (52)
+    epoch: st => st.hand,
+    cards: st => [0, 1, 2, 3].map(s => ['hands', s]).concat([['kitty'], ['up'], ['buried'], ['played']], st.trick.map((t, i) => ['trick', i, 'card']), st.lastTrick ? [['lastTrick', 'cards']] : []),
+    hidden: (seat, st) => [0, 1, 2, 3].filter(s => s !== seat).map(s => ['hands', s]).concat([['kitty']], seat === st.dealer ? [] : [['buried']]),
+    public: ['variant', 'score', 'over', 'decided', 'dealer', 'hand', 'notes', 'upSuit', 'trump', 'maker', 'alone', 'out', 'trick', 'tricks', 'lastTrick', 'void', 'need', 'toMove', 'round', 'people', 'seat'],
+    sortHidden: ['hands'], sort: (G, h) => h.sort((a, b) => a - b),
+    moveCards: ['card'],
+  },
+  // Contract bridge: each hand is its owner's until the opening lead, when the dummy's is laid face up for all.
+  // The hands as dealt (dealt, for honours and the Scribe's bidding) are each seat's own, and the others are sent
+  // them empty. The auction and every card played are open.
+  bridge: {
+    deck: FRENCH,
+    epoch: st => st.deals,
+    cards: st => [0, 1, 2, 3].flatMap(s => [['hands', s], ['dealt', s]]).concat([['played']], st.trick.map((t, i) => ['trick', i, 'card']), st.lastTrick ? [['lastTrick', 'cards']] : []),
+    hidden: (seat, st) => [0, 1, 2, 3].filter(s => s !== seat && !(st.dummyShown && s === st.dummy)).map(s => ['hands', s]),
+    blank: (seat) => [0, 1, 2, 3].filter(s => s !== seat).map(s => ['dealt', s]),
+    public: ['variant', 'total', 'below', 'games', 'vulnerable', 'dealNo', 'deals', 'dealer', 'over', 'decided', 'notes', 'history', 'calls', 'last', 'doubled', 'contract', 'declarer', 'dummy', 'trick', 'tricks', 'nTricks', 'lastTrick', 'dummyShown', 'void', 'need', 'toMove', 'people', 'seat'],
+    sortHidden: ['hands'], sort: (G, h) => h.sort((a, b) => a - b),
+    moveCards: ['card'],
   },
 };

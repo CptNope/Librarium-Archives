@@ -263,6 +263,38 @@ for (const id of ['cassino', 'conquian', 'piquet', 'dominoes', 'koikoi', 'tarocc
   });
 }
 
+// Tables for four: a friend opens a room for two people as partners (the Scribe in the other two seats); this page
+// joins and sits across the table from them, in seat 2. Its own hand is in front of it, face up; every other
+// hand is backs; the Scribe's seats move by themselves on the server.
+for (const id of ['spades', 'hearts', 'whist', 'euchre', 'bridge']) {
+  test(`online, four seats: join a ${id} room for two as the friend across the table`, { timeout: LONG * 3 }, async t => {
+    t.after(closeAll);
+    const r = await fetch(ONLINE + '/rooms', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ game: id, players: 2, partners: true }) }).then(x => x.json());
+    assert.equal(r.players, 2);
+    const f = friend(r.code, r.token);
+    const page = await newPage(`${base}/index.html?debug&join=${r.code}`);
+    await waitOn(page, id => { const P = window.__archives.play; return P.online && P.game.id === id && ['choose', 'remote'].includes(P.phase); }, id, { polling: 500, timeout: LONG });
+    const hello = await page.evaluate(() => document.getElementById('lm-msg').textContent);
+    assert.match(hello, /You sit North/, `${id}: told where you sit`);
+    for (let k = 0; k < 4; k++) {
+      const h = await page.evaluate(() => { const A = window.__archives, G = A.play.game, me = A.play.online.seat; return { me, mine: G.hands[me].slice(), theirs: [0, 1, 2, 3].filter(s => s !== me && !(G.dummyShown && s === G.dummy) && !(G.need === 'next')).flatMap(s => G.hands[s]), view: A.play.ex.group.worldToLocal(A.camera.position.clone()).z, near: G.hands[me].every(c => { const m = A.play.P.mesh.get(c); return m && m.position.z > 0.2; }) }; });
+      assert.equal(h.me, 2, `${id}: the friend across the table, as partner`);
+      assert.ok(h.mine.every(c => c >= 0), `${id}: your own cards are faces`);
+      assert.ok(h.theirs.every(c => c < 0), `${id}: every other hand is backs`);
+      assert.ok(h.near, `${id}: your hand is in front of you`);
+      assert.ok(h.view > 0, `${id}: the view is from your own side of the table`);
+      // At Bridge this seat may be the dummy, which South then plays: nothing to do for thirteen tricks.
+      await waitOn(page, () => { const P = window.__archives.play, G = P.game; return P.phase === 'choose' && P.cur === P.online.seat || P.phase === 'over' || G.need === 'play' && G.dummy === P.online.seat; }, null, { polling: 500, timeout: LONG });
+      if (await page.evaluate(() => { const P = window.__archives.play; return P.phase === 'over' || P.game.need === 'play' && P.game.dummy === P.online.seat; })) break;
+      await page.evaluate(() => { const A = window.__archives, P = A.play; const ms = P.moves.filter(m => m.kind !== 'level' && m.kind !== 'back'); A.choose(ms.length ? ms[(Math.random() * ms.length) | 0] : P.moves[0]); });
+      await page.waitForTimeout(2500);
+    }
+    if (id === 'spades') await page.screenshot({ path: join(OUT, 'online-spades-north.png'), clip: { x: 0, y: 0, width: 760, height: 520 }, timeout: LONG, animations: 'disabled' });
+    f.close();
+    assert.deepEqual(page.errors, []);
+  });
+}
+
 test('online cards: open an Écarté room as host; the guest\'s hand and the talon are only ever card backs here', { timeout: LONG * 3 }, async t => {
   t.after(closeAll);
   const page = await newPage(`${base}/index.html?debug`);

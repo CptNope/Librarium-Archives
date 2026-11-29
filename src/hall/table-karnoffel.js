@@ -24,14 +24,14 @@ const KARNOFFEL_P = {
       const k = this.piles[side]++, to = this.pileSpot(side, k);
       done.slice(t * 4, t * 4 + 4).forEach((c, j) => { const m = this.card(c); m.position.set(to.x, to.y + j * 0.0004, to.z); this.down(m); });
     }
-    G.trick.forEach((t, j) => { const m = this.card(t.card); m.position.copy(wsTrickSpot(t.seat, this.y() + 0.002 + j * 0.0005)); m.rotation.set(0, WS_YAW[t.seat], 0); });
+    G.trick.forEach((t, j) => { const m = this.card(t.card); m.position.copy(wsTrickSpot(t.seat, this.y() + 0.002 + j * 0.0005)); m.rotation.set(0, wsYaw(t.seat), 0); });
   },
   layHand(seat, instant) {
     const G = GAMES.karnoffel, h = G.hands[seat], jobs = [], open = seat === 0 || seat === 2;
     h.forEach((c, i) => {
       const m = this.card(c), to = wsHandSpot(seat, i, h.length, this.y());
       // North's cards face you, so they read the right way up from your seat.
-      m.rotation.set(0, seat === 2 ? 0 : WS_YAW[seat], open ? 0 : Math.PI);
+      m.rotation.set(0, seat === 2 ? 0 : wsYaw(seat), open ? 0 : Math.PI);
       if (instant) m.position.copy(to); else jobs.push(hop(m, to, 0.2, 0.008));
     });
     return Promise.all(jobs);
@@ -50,7 +50,7 @@ const KARNOFFEL_P = {
         sfx.card();
         if (flip) tween(0.3, k => { mc.rotation.z = Math.PI * (1 - k); });
         await hop(mc, at, 0.3, 0.05);
-        mc.rotation.set(0, WS_YAW[e.seat] + (Math.random() - 0.5) * 0.2, 0);
+        mc.rotation.set(0, wsYaw(e.seat) + (Math.random() - 0.5) * 0.2, 0);
         await this.layHand(e.seat);
       }
       if (e.type === 'trick') {

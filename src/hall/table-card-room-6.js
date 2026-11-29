@@ -165,16 +165,16 @@ const GIN_P = {
 function fourHandsPresenter(id, opts) {
   return Object.assign({
     camW: 1.25,
-    prompt() { return GAMES[id].prompt0(); },
-    choosePrompt() { return GAMES[id].prompt0(); },
+    prompt() { return GAMES[id].prompt0(ME()); },
+    choosePrompt() { return GAMES[id].prompt0(ME()); },
     setup(ex) { ex.group.userData.display.forEach(m => { m.visible = false; }); this.ex = ex; this.redeal(); },
     leave(ex) { ex.group.userData.display.forEach(m => { m.visible = true; }); (this.cards || []).forEach(m => ex.group.remove(m)); this.cards = []; },
     y: () => GAMES[id].surface + 0.001,
     card(c) { let m = this.mesh.get(c); if (!m) { m = crCard(c); this.ex.group.add(m); this.cards.push(m); this.mesh.set(c, m); } return m; },
-    pileSpot(side, k) { return V3(0.22 + (k % 7) * 0.016, this.y() + 0.001 + k * 0.0018, side ? -0.25 : 0.25); },
-    faceUp(seat) { return seat === 0; },
+    pileSpot(side, k) { return V3(0.22 + (k % 7) * 0.016, this.y() + 0.001 + k * 0.0018, side !== (ME() & 1) ? -0.25 : 0.25); },
+    faceUp(seat) { return seat === ME(); },
     handSpot(seat, i, n) { return wsHandSpot(seat, i, n, this.y()); },
-    handYaw(seat) { return WS_YAW[seat]; },
+    handYaw(seat) { return wsYaw(seat); },
     redeal() {
       const G = GAMES[id];
       (this.cards || []).forEach(m => this.ex.group.remove(m));
@@ -183,7 +183,7 @@ function fourHandsPresenter(id, opts) {
       const done = G.played.slice(0, G.played.length - G.trick.length);
       const taken = this.sideTricks(G); let won = [0, 0];
       for (let t = 0; t * 4 < done.length; t++) { const side = won[0] < taken[0] ? 0 : 1; won[side]++; const k = this.piles[side]++, to = this.pileSpot(side, k); done.slice(t * 4, t * 4 + 4).forEach((c, j) => { const m = this.card(c); m.position.set(to.x, to.y + j * 0.0004, to.z); m.rotation.set(0, Math.PI / 2, Math.PI); }); }
-      G.trick.forEach((t, j) => { const m = this.card(t.card); m.position.copy(wsTrickSpot(t.seat, this.y() + 0.002 + j * 0.0005)); m.rotation.set(0, WS_YAW[t.seat], 0); });
+      G.trick.forEach((t, j) => { const m = this.card(t.card); m.position.copy(wsTrickSpot(t.seat, this.y() + 0.002 + j * 0.0005)); m.rotation.set(0, wsYaw(t.seat), 0); });
     },
     layHand(seat, instant) {
       const G = GAMES[id], h = G.hands[seat], jobs = [];
@@ -194,7 +194,7 @@ function fourHandsPresenter(id, opts) {
       });
       return Promise.all(jobs);
     },
-    meshesFor(m) { return m.kind === 'play' && m.pl === 0 ? [this.mesh.get(m.card)] : []; },
+    meshesFor(m) { return m.kind === 'play' && m.pl === ME() ? [this.mesh.get(m.card)] : []; },
     ringFor: () => null,
     fromFor: () => null,
     async play(m) {
@@ -209,7 +209,7 @@ function fourHandsPresenter(id, opts) {
           sfx.card();
           if (flip) tween(0.3, k => { mc.rotation.z = Math.PI * (1 - k); });
           await hop(mc, at, 0.3, 0.05);
-          mc.rotation.set(0, WS_YAW[e.seat] + (Math.random() - 0.5) * 0.2, 0);
+          mc.rotation.set(0, wsYaw(e.seat) + (Math.random() - 0.5) * 0.2, 0);
           await this.layHand(e.seat);
         }
         if (e.type === 'trick') {
@@ -225,24 +225,28 @@ function fourHandsPresenter(id, opts) {
   }, opts);
 }
 const SPADES_P = fourHandsPresenter('spades', {
-  intro() { const G = GAMES.spades; return `You sit South with North, your partner. ${G.dealer ? G.SEATS[G.dealer] + ' deals' : 'You deal'}. ` + this.prompt(); },
+  intro() { const G = GAMES.spades; return `You sit South with North, your partner. ${G.who(G.dealer)} ${G.v(G.dealer, 'deal', 'deals')}. ` + this.prompt(); },
   sideTricks: G => [G.taken[0] + G.taken[2], G.taken[1] + G.taken[3]],
   score() {
     const G = GAMES.spades, b = s => (G.bids[s] === null ? '–' : G.bids[s] === 0 ? 'nil' : G.bids[s]);
-    return [['You and North', G.score[0]], ['West and East', G.score[1]], `to ${G.limit} · bids ${b(0)}+${b(2)} v ${b(1)}+${b(3)} · tricks ${G.taken[0] + G.taken[2]}–${G.taken[1] + G.taken[3]} · bags ${G.bags[0]}–${G.bags[1]}`];
+    const [l0, l1] = sideLabels(G, ['You and North', 'West and East']);
+    return [[l0, G.score[0]], [l1, G.score[1]], `to ${G.limit} · bids ${b(0)}+${b(2)} v ${b(1)}+${b(3)} · tricks ${G.taken[0] + G.taken[2]}–${G.taken[1] + G.taken[3]} · bags ${G.bags[0]}–${G.bags[1]}`];
   },
 });
 const BRIDGE_P = fourHandsPresenter('bridge', {
-  intro() { const G = GAMES.bridge; return `You sit South, with North as your partner. ${G.dealer ? G.SEATS[G.dealer] + ' deals' : 'You deal'}. ` + this.prompt(); },
+  intro() { const G = GAMES.bridge; return `You sit South, with North as your partner. ${G.who(G.dealer)} ${G.v(G.dealer, 'deal', 'deals')}. ` + this.prompt(); },
   sideTricks: G => G.tricks,
-  // Face up: your own hand; North's whenever your side has the contract; and the dummy once the first card is led.
-  faceUp(seat) { const G = GAMES.bridge; return seat === 0 || (G.need === 'play' && G.declarer >= 0 && (G.declarer & 1) === 0 && seat === 2) || (G.dummyShown && seat === G.dummy) || (G.need === 'next' && G.nTricks === 13); },
-  handSpot(seat, i, n) { const G = GAMES.bridge; return G.dummyShown && seat === G.dummy && seat !== 0 ? bridgeDummySpot(seat, i, n, this.y()) : wsHandSpot(seat, i, n, this.y()); },
-  handYaw(seat) { const G = GAMES.bridge; return seat === 2 && this.faceUp(2) ? 0 : WS_YAW[seat]; },
+  // Face up: your own hand; North's whenever your side has the contract (against the Scribe, who lets you see the
+  // dummy you play from the start; online, the dummy shows when the first card is led, as at a real table); the
+  // dummy once the first card is led; and every hand at the end of a deal.
+  faceUp(seat) { const G = GAMES.bridge; return seat === ME() || (!G.people && G.need === 'play' && G.declarer >= 0 && (G.declarer & 1) === 0 && seat === 2) || (G.dummyShown && seat === G.dummy) || (G.need === 'next' && G.nTricks === 13); },
+  handSpot(seat, i, n) { const G = GAMES.bridge; return G.dummyShown && seat === G.dummy && seat !== ME() ? bridgeDummySpot(seat, i, n, this.y()) : wsHandSpot(seat, i, n, this.y()); },
+  handYaw(seat) { return wsRel(seat) === 2 && this.faceUp(seat) ? wsYaw(ME()) : wsYaw(seat); },
   score() {
     const G = GAMES.bridge, f = n => n.toLocaleString('en-GB');
-    const c = G.contract ? `${G.bidName(G.contract.bid)}${G.doubled === 2 ? 'XX' : G.doubled === 1 ? 'X' : ''} by ${G.declarer === 0 ? 'you' : G.SEATS[G.declarer]}` : 'the auction';
+    const c = G.contract ? `${G.bidName(G.contract.bid)}${G.doubled === 2 ? 'XX' : G.doubled === 1 ? 'X' : ''} by ${G.declarer === ME() ? 'you' : G.who(G.declarer)}` : 'the auction';
     const v = G.variant === 'chicago' ? `deal ${G.dealNo} of 4` : `games ${G.games[0]}–${G.games[1]}`;
-    return [['You and North', f(G.total[0])], ['West and East', f(G.total[1])], `${v} · ${c} · tricks ${G.tricks[0]}–${G.tricks[1]}`];
+    const [l0, l1] = sideLabels(G, ['You and North', 'West and East']);
+    return [[l0, f(G.total[0])], [l1, f(G.total[1])], `${v} · ${c} · tricks ${G.tricks[0]}–${G.tricks[1]}`];
   },
 });

@@ -12,8 +12,8 @@
   const htPoints = c => (c === HT_QS ? 13 : htSuit(c) === HT_H ? 1 : 0);
   const HT_PASS = ['left', 'right', 'across', 'none'];
   const HEARTS = {
-    id: 'hearts', name: 'Hearts', dice: false, cardName: htName,
-    get first() { return this.toMove === undefined || this.toMove === 0 ? 0 : 1; }, // a Scribe may open the bidding, or hold the two of clubs
+    id: 'hearts', name: 'Hearts', dice: false, cardName: htName, seats: 4,
+    get first() { return this.people ? this.toMove : this.toMove === undefined || this.toMove === 0 ? 0 : 1; }, // a Scribe may open the bidding, or hold the two of clubs
     SEATS: HT_SEAT, SUITS: HT_SUIT,
     variants: [{ id: '100', label: 'To 100' }, { id: '50', label: 'To 50' }], variant: '100', variantLabel: 'Game',
     setVariant(id) { this.variant = id === '50' ? '50' : '100'; },
@@ -39,8 +39,11 @@
       this.sortAll();
       if (this.pass === 'none') this.startPlay(); else { this.need = 'pass'; this.toMove = 0; }
     },
-    sortAll() { this.hands.forEach(h => h.sort((a, b) => [3, 2, 0, 1].indexOf(htSuit(a)) - [3, 2, 0, 1].indexOf(htSuit(b)) || htPow(a) - htPow(b))); },
-    who(s) { return s === 0 ? 'You' : HT_SEAT[s]; },
+    // Online, a hand this seat cannot see holds backs (negative numbers), kept in number order as the server sends them.
+    sortAll() { this.hands.forEach(h => h.sort((a, b) => (a < 0 || b < 0 ? a - b : [3, 2, 0, 1].indexOf(htSuit(a)) - [3, 2, 0, 1].indexOf(htSuit(b)) || htPow(a) - htPow(b)))); },
+    who(s) { return isYou(this, s) ? 'You' : this.people ? COMPASS[s] : HT_SEAT[s]; },
+    // A verb after who(s): "You take", "West takes".
+    v(s, verb, verbs) { return isYou(this, s) ? verb : verbs; },
     target(s) { return this.pass === 'left' ? (s + 1) % 4 : this.pass === 'right' ? (s + 3) % 4 : (s + 2) % 4; },
     startPlay() {
       this.need = 'play'; this.toMove = this.hands.findIndex(h => h.includes(HT_2C)); this.leader = this.toMove;
@@ -59,24 +62,26 @@
       if (this.nTricks === 0) { const clean = h.filter(c => !htPoints(c)); if (clean.length) return clean; }
       return h.slice();
     },
-    prompt0() {
+    // What the player in seat "me" is told (online, each seat reads its own).
+    prompt0(me = 0) {
+      const got = this.people && this.nTricks === 0 && !this.trick.length && this.need === 'play' && (this.received[me] || []).length ? `You received the ${this.received[me].map(htName).join(', the ')}. ` : '';
       switch (this.need) {
-        case 'pass': return `Pass three cards ${this.pass === 'across' ? 'across, to North' : `to the ${this.pass}, to ${this.pass === 'left' ? 'West' : 'East'}`}: click three cards, then pass them${this.marked.length ? ` (${this.marked.length} marked)` : ''}.`;
+        case 'pass': return `Pass three cards ${this.pass === 'across' ? 'across' : `to the ${this.pass}`}, to ${this.people ? COMPASS[this.target(me)] : HT_SEAT[this.target(me)]}: click three cards, then pass them${this.marked.length ? ` (${this.marked.length} marked)` : ''}.`;
         case 'next': return this.notes.join(' ') + (this.decided ? ' Press See the result.' : ' Press Next hand when you are ready.');
         default: {
-          if (!this.trick.length) return this.nTricks === 0 ? 'You hold the two of clubs: lead it.' : `Lead any card${this.broken ? '' : ', but not a heart: hearts are not broken yet'}.`;
-          const led = htSuit(this.trick[0].card), can = this.hands[0].some(c => htSuit(c) === led);
-          return can ? `Follow with a ${HT_SUIT[led].slice(0, -1)}.` : `You have no ${HT_SUIT[led]}: play any card${this.nTricks === 0 ? ' except a heart or the queen of spades' : ''}.`;
+          if (!this.trick.length) return got + (this.nTricks === 0 ? 'You hold the two of clubs: lead it.' : `Lead any card${this.broken ? '' : ', but not a heart: hearts are not broken yet'}.`);
+          const led = htSuit(this.trick[0].card), can = this.hands[me].some(c => htSuit(c) === led);
+          return got + (can ? `Follow with a ${HT_SUIT[led].slice(0, -1)}.` : `You have no ${HT_SUIT[led]}: play any card${this.nTricks === 0 ? ' except a heart or the queen of spades' : ''}.`);
         }
       }
     },
     legal(pl) {
       if (this.over) return [];
       if (this.need === 'next') return pl === 0 ? [{ pl, kind: 'next', label: this.decided ? 'See the result' : 'Next hand' }] : [];
-      const s = this.toMove; if ((s === 0) !== (pl === 0)) return [];
+      const s = this.toMove; if (!seatPlays(this, s, pl)) return [];
       if (this.need === 'pass') {
-        const out = this.hands[0].filter(c => this.marked.includes(c) || this.marked.length < 3).map(card => ({ pl, seat: 0, kind: 'mark', card }));
-        if (this.marked.length === 3) out.push({ pl, seat: 0, kind: 'pass', cards: this.marked.slice(), label: 'Pass these three' });
+        const out = this.hands[s].filter(c => this.marked.includes(c) || this.marked.length < 3).map(card => ({ pl, seat: s, kind: 'mark', card }));
+        if (this.marked.length === 3) out.push({ pl, seat: s, kind: 'pass', cards: this.marked.slice(), label: 'Pass these three' });
         return out;
       }
       return this.legalCards(s).map(card => ({ pl, seat: s, kind: 'play', card }));
@@ -90,12 +95,16 @@
       }
       if (m.kind === 'mark') { const i = this.marked.indexOf(m.card); if (i >= 0) this.marked.splice(i, 1); else this.marked.push(m.card); events.push({ type: 'mark' }); return { note: '', events }; }
       if (m.kind === 'pass') {
-        // The Scribes choose theirs, and all four pass at once.
-        this.picks[0] = m.cards.slice();
-        for (let k = 1; k < 4; k++) this.picks[k] = this.passChoice(k);
+        // Each person chooses in turn (online, the next person still to choose is asked); then the Scribes
+        // choose theirs, and all four pass at once.
+        this.picks[s] = m.cards.slice(); this.marked = [];
+        const next = this.people ? [0, 1, 2, 3].find(k => this.people[k] && !this.picks[k]) : undefined;
+        if (next !== undefined) { this.toMove = next; return { note: `${this.who(s)} ${this.v(s, 'choose', 'chooses')} three cards to pass.`, events: [{ type: 'mark' }] }; }
+        for (let k = 0; k < 4; k++) if (!this.picks[k]) this.picks[k] = this.passChoice(k);
         for (let k = 0; k < 4; k++) { const t = this.target(k); this.picks[k].forEach(c => { this.hands[k].splice(this.hands[k].indexOf(c), 1); this.hands[t].push(c); }); this.received[t] = this.picks[k].slice(); }
         this.marked = []; this.sortAll(); this.startPlay();
         events.push({ type: 'passed' });
+        if (this.people) return { note: 'The cards are passed.', events }; // each reads what they received in their own prompt
         return { note: `You pass three cards and receive the ${this.received[0].map(htName).join(', the ')}.`, events };
       }
       const hand = this.hands[s]; hand.splice(hand.indexOf(m.card), 1);
@@ -103,30 +112,32 @@
       this.trick.push({ seat: s, card: m.card }); this.played.push(m.card);
       let note = '';
       if (htSuit(m.card) === HT_H && !this.broken) { this.broken = true; note = 'Hearts are broken.'; }
-      if (m.card === HT_QS) note = `${this.who(s)} ${s ? 'plays' : 'play'} the queen of spades!`;
+      if (m.card === HT_QS) note = `${this.who(s)} ${this.v(s, 'play', 'plays')} the queen of spades!`;
       events.push({ type: 'play', seat: s, card: m.card });
       if (this.trick.length < 4) { this.toMove = (s + 1) % 4; return { note, events }; }
       const w = this.best().seat, cards = this.trick.map(t => t.card), pts = cards.reduce((t, c) => t + htPoints(c), 0);
       this.taken[w].push(...cards); this.nTricks++; this.lastTrick = { cards, winner: w };
       this.trick = []; this.toMove = w;
       events.push({ type: 'trick', winner: w });
-      const notes = [`${this.who(w)} ${w ? 'takes' : 'take'} the trick${pts ? `, and ${pts} point${pts > 1 ? 's' : ''}` : ''}.`];
+      const notes = [`${this.who(w)} ${this.v(w, 'take', 'takes')} the trick${pts ? `, and ${pts} point${pts > 1 ? 's' : ''}` : ''}.`];
       if (this.nTricks === 13) this.endHand(notes);
       return { note: (note ? note + ' ' : '') + notes.join(' '), events };
     },
     endHand(notes) {
       const pts = this.taken.map(cs => cs.reduce((t, c) => t + htPoints(c), 0)), moon = pts.indexOf(26);
-      if (moon >= 0) { for (let k = 0; k < 4; k++) if (k !== moon) this.score[k] += 26; notes.push(`${this.who(moon)} ${moon ? 'shoots' : 'shoot'} the moon: everyone else takes 26!`); }
-      else { pts.forEach((p, k) => { this.score[k] += p; }); notes.push(`This hand: you ${pts[0]}, West ${pts[1]}, North ${pts[2]}, East ${pts[3]}.`); }
-      notes.push(`Scores: you ${this.score[0]}, West ${this.score[1]}, North ${this.score[2]}, East ${this.score[3]}.`);
+      const all = list => [0, 1, 2, 3].map(k => `${k === 0 && !this.people ? 'you' : this.who(k)} ${list[k]}`).join(', ');
+      if (moon >= 0) { for (let k = 0; k < 4; k++) if (k !== moon) this.score[k] += 26; notes.push(`${this.who(moon)} ${this.v(moon, 'shoot', 'shoots')} the moon: everyone else takes 26!`); }
+      else { pts.forEach((p, k) => { this.score[k] += p; }); notes.push(`This hand: ${all(pts)}.`); }
+      notes.push(`Scores: ${all(this.score)}.`);
       if (Math.max(...this.score) >= this.limit) {
         const lo = Math.min(...this.score), winners = [0, 1, 2, 3].filter(k => this.score[k] === lo);
-        if (winners.length === 1) this.decided = { winner: winners[0] === 0 ? 0 : 1, title: winners[0] === 0 ? 'You win, with the lowest score' : `${HT_SEAT[winners[0]]} wins, with the lowest score`, text: `Final scores: you ${this.score[0]}, West ${this.score[1]}, North ${this.score[2]}, East ${this.score[3]}.` };
+        // seats: the winning seats, for the players online, where "you" is each of them in turn.
+        if (winners.length === 1) this.decided = { winner: winners[0] === 0 ? 0 : 1, seats: winners, title: isYou(this, winners[0]) ? 'You win, with the lowest score' : `${this.who(winners[0])} wins, with the lowest score`, text: `Final scores: ${all(this.score)}.` };
         else notes.push('The lowest scores are level: another hand.');
       }
       this.notes = notes.slice(); this.need = 'next'; this.toMove = 0;
     },
-    passTurn() { if (this.over) return 0; this.seat = this.toMove; return this.seat === 0 ? 0 : 1; },
+    passTurn() { if (this.over) return 0; this.seat = this.toMove; return this.people ? this.seat : this.seat === 0 ? 0 : 1; },
     get scribeName() { return HT_SEAT[this.seat] || 'The Scribe'; },
     ended() { return !!this.over; },
     final() { return this.over; },

@@ -1,8 +1,10 @@
 # Online play
 
-Two people can play a table together from two phones or computers. One opens a room, at the **Games Desk** by the entrance or at a table, and the other joins it with the room's six-letter code or a link. The game itself is kept on a small server on Cloudflare's free plan. The server throws the dice, checks every move against the rules, and sends each player the game as they may see it.
+Two people (or, at a table for four, up to four) can play a table together from their own phones or computers. One opens a room, at the **Games Desk** by the entrance or at a table, and the other joins it with the room's six-letter code or a link. The game itself is kept on a small server on Cloudflare's free plan. The server throws the dice, checks every move against the rules, and sends each player the game as they may see it.
 
-Online play is offered at 64 tables: the 50 that already seat two people at one screen (the board games, such as chess, go, draughts, shogi and the tafl games, and the race games, such as Ur, Senet, Tables and Pachisi); **Fox and Geese**, where one player takes the fox and the other the geese; and thirteen tables where each hand stays on its own device: **Gin Rummy**, **Écarté**, **Scopa**, **Cassino**, **Conquian**, **Piquet**, **Koi-koi**, **Tarocchi**, **Dominoes**, **Cribbage**, **Primero**, **Bézique** and **Pinochle**. That is every two-player card table; the four-seat ones follow (see [What comes next](#what-comes-next)).
+Online play is offered at 69 tables: the 50 that already seat two people at one screen (the board games, such as chess, go, draughts, shogi and the tafl games, and the race games, such as Ur, Senet, Tables and Pachisi); **Fox and Geese**, where one player takes the fox and the other the geese; and thirteen tables where each hand stays on its own device: **Gin Rummy**, **Écarté**, **Scopa**, **Cassino**, **Conquian**, **Piquet**, **Koi-koi**, **Tarocchi**, **Dominoes**, **Cribbage**, **Primero**, **Bézique** and **Pinochle**. That is every two-player card table.
+
+Five tables for four are online too: **Contract Bridge**, **Spades**, **Hearts**, **Whist** and **Euchre**. Two, three or four people play, and the Scribe plays any seat left over, on the server (see [Tables for four](#tables-for-four)). The three-player card tables and the four-seat board games follow (see [What comes next](#what-comes-next)).
 
 ## For visitors
 
@@ -54,6 +56,27 @@ An online game's file is **sealed**: the server compresses the whole game, both 
 - **Variants.** The room plays the host's variant and rules (board size, the swap rule and so on), whatever the guest had chosen at their own table.
 - **Closing.** A room is cleared a day after it was last used.
 
+### Tables for four
+
+At Bridge, Spades, Hearts, Whist and Euchre, the online panel asks **who plays** before you open the room:
+
+| Choice | Seats |
+| --- | --- |
+| 2 people, as partners (the default at a partnership game) | You sit South and your friend North, across the table; the Scribe plays West and East |
+| 2 people, as opponents | You sit South and your friend West; the Scribe partners each of you |
+| 2 people at Hearts | South and North, each for themselves; the Scribe plays West and East |
+| 3 people | South, West and North; the Scribe plays East |
+| 4 people | Every seat is a person |
+
+- **The game begins when everyone has joined.** Send the code or the link to each friend. The panel counts who is in ("2 of 4 players have joined"), and a fifth person is told the room is full.
+- **Your hand is always the near one.** The table turns so each player sits at the near side, with the others where they really sit: partner across, left and right opponents to the sides.
+- **Seats have names.** The messages name every seat by its place, South, West, North or East, because everyone reads the same words. Each player is told where they sit when the game begins ("You sit North. South, across the table, is your partner. The Scribe plays West and East."). The score bar marks your own side or seat "(you)".
+- **The Scribe plays at once.** A seat it plays moves straight away, on the server, at its middle level (fair), whatever level anyone has set in their own hall. Only a person is ever asked to move, and nobody sees the Scribe's cards.
+- **Hearts:** each person chooses their three cards to pass in turn, and the cards go across when everyone has chosen. Each player reads the cards they received in their own prompt.
+- **Bridge:** declarer plays the dummy's cards, whether the dummy is a person or the Scribe. The dummy is laid face up for everyone at the opening lead, as at a real table.
+- **The host deals.** The host (South) presses **Next hand** between hands.
+- **At the Games Desk,** a room seats two. Suggesting a table for four there asks whether your friend sits as partner or opponent, and the Scribe takes the other two seats. A saved game for three or four people carries on from a room at its table instead.
+
 ## How it works
 
 ```mermaid
@@ -77,10 +100,11 @@ sequenceDiagram
 ```
 
 - **The Worker** (`server/worker.mjs`) opens rooms and passes each WebSocket to its room. A room's code names its Durable Object.
-- **Room seats and game seats.** In a Games Desk room, the one who suggests a game takes the game's first seat, and a saved game puts each player back in the seat they had, so the game's seats can be the room's the other way round (`flip`). Every message about the game is in the game's seats, and `snapshot.you` tells each page its own.
+- **Room seats and game seats.** The host is room seat 0, and the friends who join take the next seats in turn. Each room seat has a game seat (`meta.seatMap`). At a table for four, the people's game seats come from the host's choice (`peopleSeats` in the referee: partners across, opponents side by side). In a Games Desk room, the one who suggests a game takes the game's first seat for people, and a saved game puts each player back in the seat they had. Every message about the game is in the game's seats, and `snapshot.you` tells each page its own (`snapshot.people` lists every person's seat).
 - **The seal's key** is the `SAVE_KEY` secret if one is set (32 random bytes, base64: `npx wrangler secret put SAVE_KEY`), or else a key the server makes for itself the first time and keeps in a Durable Object named `__keys`. Either way there is nothing to set up. A key set later makes earlier files unreadable, so set it before people save, or not at all.
 - **The room** (`server/room.mjs`) is one Durable Object per game. It holds the seats' tokens and the referee, and saves the referee to its storage after every action. It uses the WebSocket hibernation API, so a room whose players are thinking costs nothing, and a bare `ping` is answered without waking it.
 - **The referee** (`server/referee.mjs`) runs the game as the hall's turn loop does (`beginTurn`, `humanThrow` and `choose` in `src/hall/23-learning-the-game.js`), with a second person instead of the Scribe. It loads the same `js/rules.js` as the page, gives each room an engine of its own, and has the engines draw their random numbers from `crypto.getRandomValues`.
+- **Tables for three or four.** An engine with `seats: 4` is told before the deal which seats are people (`g.people`). It then numbers seats as they are (a move's `pl` is its seat, not 0 for "you" and 1 for "the Scribe"), and names them by place in every note. When the turn comes to a seat nobody plays, the referee asks the engine's own Scribe for its plan (`aiPlan`) at the fair level and plays it there and then (`scribe`), before any person is asked again. The Scribe's moves reach the players as moves like any other.
 - **The page** (`src/hall/23b-online.js`) shows the table. For each move the server reports, it sets its own copy of the game to the server's state just before the move, plays the move with the table's own animation, and then checks its copy against the server's state after it. If the two ever differ, it takes the server's and lays the table out again. In the tests, every move of every online table lands on the server's state.
 
 ### What a player is sent
@@ -91,6 +115,7 @@ Every state and move a player is sent is that seat's view (`snapshotFor` and `ev
 - **Hidden hands are sorted by their backs.** In the cards' own order, the place a card was played from would tell where the others sit in the suits.
 - **A move brings cards into view.** When the other player plays a card, or lays their hand down at a knock, the state sent as "before" the move already shows those cards. The page can then play the move on its own copy, and lands on the "after" state.
 - **Hidden cards in moves.** A card a move names that the seat may not see, such as a face-down discard, is sent as its back.
+- **Some places are sent empty.** Hearts records who passed which cards to whom, and Bridge keeps the hands as dealt. As backs, these would give a card away once it is played from the hand, so a seat that shouldn't know is sent them empty (`blank` in `VIEWS`). Whist tells how many honours each side holds only at the end of the hand.
 - **Notes.** Where the rules' note names a card drawn blind ("You draw from the stock: the seven of clubs"), the other player gets the public note instead ("…draw from the stock.").
 - **Prompts.** These are written on the page from that seat's own hand, never on the server.
 - **Rules that would need the other hand.** Online, the page plays each move itself, so the rules must reach the same state from what that seat can see. Two tables were changed for it:
@@ -120,14 +145,14 @@ On the page, a card back is drawn as a card with a back on both sides (`crCard` 
 
 | From the server | Meaning |
 | --- | --- |
-| `welcome` | Your seat and its token, the game and the host's settings, whether this is a Games Desk room (`lobby`), whether your friend is here, and the suggestion on the table |
+| `welcome` | Your seat and its token, the game and the host's settings, whether this is a Games Desk room (`lobby`), whether your friend is here, and the suggestion on the table; and the room's roster: `players` (its seats for people), `joined`, and who is `here` |
 | `snapshot` | The whole game as you may see it: on starting, on Play again or a suggestion accepted (`fresh`), a saved game carried on (`resumed`), and on coming back. `snap.you` is your seat in this game |
 | `proposal` | The suggestion on the table (or none), and who `declined` or `withdrew` the last |
 | `saved` | Your saved game: the sealed text, with the game, your seat and when |
 | `events` | What happened, in order: `roll`, `move` (with the state before and after), `turn` (whose, and your moves if yours), `skip`, `nomove`, `over` |
-| `presence`, `left` | Your friend's connection dropped or came back, or they left |
+| `presence`, `left` | Someone's connection dropped or came back, or they left: their room `seat`, their `gameSeat` once a game is on, and the roster |
 | `error` | A move out of turn or not offered: refused, and a fresh `snapshot` follows |
-| `full`, `gone`, `replaced` | The room has two players already; there is no such room; this seat was opened in another tab |
+| `full`, `gone`, `replaced` | Every seat in the room is taken; there is no such room; this seat was opened in another tab |
 
 ## Setting up the server
 
@@ -167,11 +192,11 @@ Figures from Cloudflare's [Durable Objects pricing](https://developers.cloudflar
 
 | Command | What it checks |
 | --- | --- |
-| `npm test` (`tests/online.test.mjs`) | The referee, in Node: every online table played out at random by two players, packed and unpacked along the way as a sleeping room would be; moves out of turn or not offered refused; and the page's own copy landing on the server's state after every move. At the card tables: every field listed, and no seat ever sent a card it has not seen |
-| `npm run test:online` | Starts a local server (`wrangler dev`, after `npm install` in `server/`) and plays whole games through it with two WebSocket players: rooms, seats, a refused move, a dropped connection rejoined with its token, a third player turned away, a code that was never opened, and Play again; then a Games Desk room: no game until one is accepted, a suggestion declined and the next accepted, the one who suggested it moving first, a game saved (sealed, to the saver alone), a changed file refused, and the file carried on in a new room with each player back in their seat |
-| `npm run test:online -- --e2e` | The same, then the hall in Chromium against a WebSocket player: as host at chess (opening the room from the Opponent row), and as guest at Ur (joining by link, the camera across the table, the notes turned round, its own throws, and a reload back into the same seat); and at the card tables, joining gin, Scopa and ten more in the second seat and opening Écarté as host, with the other hand and the stock only ever backs and the view from your own hand's side; the end of a Scopa hand from each seat, with the scores read once; the Games Desk (a suggestion accepted, a sealed save, the table left and come back to, and the file carried on in a new room); and saved games against the Scribe (chess) and at one screen (Ur) going to a file and coming back |
+| `npm test` (`tests/online.test.mjs`) | The referee, in Node: every online table played out at random by two players, packed and unpacked along the way as a sleeping room would be; moves out of turn or not offered refused; and the page's own copy landing on the server's state after every move. At the card tables: every field listed, and no seat ever sent a card it has not seen. Each table for four is played with two people as partners, two as opponents, three, and four, and only a person is ever asked to move |
+| `npm run test:online` | Starts a local server (`wrangler dev`, after `npm install` in `server/`) and plays whole games through it with two WebSocket players: rooms, seats, a refused move, a dropped connection rejoined with its token, a third player turned away, a code that was never opened, and Play again; tables for four with two, three and four people (no game until all have joined, a fifth turned away, the Scribe's seats never asked to move); then a Games Desk room: no game until one is accepted, a suggestion declined and the next accepted, the one who suggested it moving first, a game saved (sealed, to the saver alone), a changed file refused, and the file carried on in a new room with each player back in their seat |
+| `npm run test:online -- --e2e` | The same, then the hall in Chromium against a WebSocket player: as host at chess (opening the room from the Opponent row), and as guest at Ur (joining by link, the camera across the table, the notes turned round, its own throws, and a reload back into the same seat); and at the card tables, joining gin, Scopa and ten more in the second seat and opening Écarté as host, with the other hand and the stock only ever backs and the view from your own hand's side; the end of a Scopa hand from each seat, with the scores read once; the five tables for four, joined as the partner across the table, with that hand in front of you and every other hand backs; the Games Desk (a suggestion accepted, a sealed save, the table left and come back to, and the file carried on in a new room); and saved games against the Scribe (chess) and at one screen (Ur) going to a file and coming back |
 
 ## What comes next
 
-- **Four-seat tables.** Bridge, Spades, Hearts, Whist and Euchre need rooms with more seats.
+- **More tables for three or four.** The rooms, the Scribe on the server and the seat-by-seat views are in place. Still to come: the three-player card tables (Skat, Ombre, Karnöffel, Madiao, Pope Joan) and the four-seat board games (Chaturaji, Four Seasons Chess, Pachisi for four, Mahjong). Each needs its rules to name seats by place when `people` is set, a `VIEWS` entry, and its table laid out from `ME()`.
 - **Matchmaking.** Rooms are private: there's no list of open rooms or of people waiting.
