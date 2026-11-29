@@ -23,7 +23,7 @@ export const ONLINE = new Set(['go', 'morris', 'oware', 'brandubh', 'shatranj', 
   // Card tables, each with a view below that keeps the other hand and the stock face down.
   'gin', 'ecarte', 'scopa', 'cassino', 'conquian', 'piquet', 'dominoes', 'koikoi', 'tarocchi', 'cribbage', 'primero', 'bezique', 'pinochle',
   // Tables for three or four: the people the host chose, and the Scribe in the other seats.
-  'hearts', 'spades', 'whist', 'euchre', 'bridge', 'karnoffel', 'madiao', 'popejoan', 'skat', 'ombre', 'chaturaji', 'fourseasons']);
+  'hearts', 'spades', 'whist', 'euchre', 'bridge', 'karnoffel', 'madiao', 'popejoan', 'skat', 'ombre', 'chaturaji', 'fourseasons', 'mahjong']);
 
 // A table's settings as a page sends them (the host's variant and on-off rules; at a table for three or four,
 // how many people play and whether two friends are partners), kept to plain, short values.
@@ -99,6 +99,7 @@ export class Referee {
   start() {
     const g = this.g, ev = [];
     if (this.people) g.people = this.people.slice(); // before the deal: the engine numbers its seats as they are
+    if ('online' in g) g.online = true; // an engine that plays differently online (Bézique's meld after every trick won)
     fair(() => g.init());
     if (g.human) g.human = [true, true];
     this.settings.variant = g.variant ?? this.settings.variant;
@@ -126,7 +127,10 @@ export class Referee {
       ev.push({ type: 'turn', seat: pl, phase: 'throw' });
       return;
     }
-    return this.offer(g.legal(pl), ev);
+    const moves = g.legal(pl);
+    // A move the rules make for the player (auto: a draw from the wall, say) is played at once.
+    if (moves.length === 1 && moves[0].auto && depth < 8) { ev.push(...this.play(pl, plain(moves[0]), true, depth + 1)); return; }
+    return this.offer(moves, ev);
   }
   // note: what just happened, in the rules' words; prompt: what to do now, addressed to the player choosing.
   offer(moves, ev, note, prompt) {
@@ -207,9 +211,9 @@ export class Referee {
   }
 
   // Apply a move and decide what comes next (choose).
-  play(seat, m, auto) {
+  play(seat, m, auto, depth = 0) {
     const g = this.g, ev = [];
-    this.chain = 0;
+    if (!depth) this.chain = 0;
     const res = this.applyMove(seat, m, auto, ev);
     const followUp = res.followUp && res.followUp.length ? res.followUp : null;
     if (followUp) { this.offer(followUp, ev, '', VIEWS[this.id] ? '' : g.followPrompt || ''); return ev; } // the move's own note came with it; a card table's page writes its own prompt, from its own hand
@@ -218,7 +222,7 @@ export class Referee {
       if (g.done(seat)) { this.over(g.final ? g.final() : { winner: seat, text: g.winText ? g.winText(seat) : '' }, ev); return ev; }
       if (this.roll && g.extra(m, this.roll.value)) { this.phase = 'throw'; this.moves = []; ev.push({ type: 'turn', seat, phase: 'throw', note: g.extraNote || '' }); return ev; }
     }
-    this.begin(g.passTurn ? g.passTurn() : 1 - seat, ev);
+    this.begin(g.passTurn ? g.passTurn() : 1 - seat, ev, depth);
     return ev;
   }
 
@@ -468,7 +472,7 @@ export const VIEWS = {
     epoch: st => st.deals,
     cards: st => [['hands', 0], ['hands', 1], ['stock'], ['turnUp'], ['melds', 0], ['melds', 1], ['won', 0], ['won', 1], ['played'], ...st.trick.map((x, i) => ['trick', i, 'c']), ...(st.lastTrick ? [['lastTrick', 'cards']] : [])],
     hidden: seat => [['stock'], ['hands', 1 - seat]],
-    public: ['variant', 'total', 'deals', 'dealer', 'over', 'decided', 'used', 'score', 'trick', 'lastTrick', 'closed', 'stage', 'toMove', 'notes', 'log', 'dixNote', 'trump'],
+    public: ['variant', 'total', 'deals', 'dealer', 'over', 'decided', 'used', 'score', 'trick', 'lastTrick', 'closed', 'stage', 'toMove', 'notes', 'log', 'dixNote', 'trump', 'online'],
     sortHidden: ['hands'], sort: (G, h) => h.sort((a, b) => a - b),
     moveCards: ['c', 'cards'],
   },
@@ -478,7 +482,7 @@ export const VIEWS = {
     epoch: st => st.deals,
     cards: st => [['hands', 0], ['hands', 1], ['stock'], ['turnUp'], ['melds', 0], ['melds', 1], ['won', 0], ['won', 1], ['played'], ...st.trick.map((x, i) => ['trick', i, 'c']), ...(st.lastTrick ? [['lastTrick', 'cards']] : [])],
     hidden: seat => [['stock'], ['hands', 1 - seat]],
-    public: ['variant', 'total', 'deals', 'dealer', 'over', 'decided', 'used', 'score', 'trick', 'lastTrick', 'closed', 'stage', 'toMove', 'notes', 'log', 'dixNote', 'trump', 'dixDone'],
+    public: ['variant', 'total', 'deals', 'dealer', 'over', 'decided', 'used', 'score', 'trick', 'lastTrick', 'closed', 'stage', 'toMove', 'notes', 'log', 'dixNote', 'trump', 'dixDone', 'online'],
     sortHidden: ['hands'], sort: (G, h) => h.sort((a, b) => a - b),
     moveCards: ['c', 'cards'],
   },
@@ -610,5 +614,16 @@ export const VIEWS = {
     public: ['variant', 'bank', 'over', 'decided', 'dealer', 'deals', 'notes', 'trump', 'ombre', 'bid', 'passed', 'trick', 'tricks', 'lastTrick', 'nTricks', 'forehand', 'toMove', 'need', 'exchangers', 'plan', 'shuffles', 'washed', 'people', 'seat'],
     sortHidden: ['hands'], sort: (G, h) => h.sort((a, b) => a - b),
     moveCards: ['card', 'cards'],
+  },
+  // Mahjong, for two to four people (the Scribe plays any other seats). Each hand is its owner's, and the wall
+  // is never seen; discards and melds lie face up. When someone goes out, every hand is shown.
+  mahjong: {
+    deck: Array.from({ length: 136 }, (_, i) => i),
+    epoch: () => 0,
+    cards: st => [['wall']].concat([0, 1, 2, 3].flatMap(s => [['hands', s], ['discards', s]].concat(st.melds[s].map((m, i) => ['melds', s, i, 'tiles'])))),
+    hidden: (seat, st) => [['wall']].concat(st.winner !== null ? [] : [0, 1, 2, 3].filter(s => s !== seat).map(s => ['hands', s])),
+    public: ['melds', 'discards', 'need', 'winner', 'how', 'people'],
+    sortHidden: ['hands'], sort: (G, h) => h.sort((a, b) => a - b),
+    moveCards: ['tile', 'use'],
   },
 };

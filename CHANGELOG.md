@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.52.0: Mahjong, online
+
+**Mahjong** can be played online by two, three or four people, with the Scribe playing any seat left over. That makes 77 online tables, and every table for more than two players is now online.
+
+- **Each player at the front of the table.** The table turns so your own tiles stand at the near edge. The seats keep their wind names, and the felt shows where each player sits.
+- **What stays secret.** Your tiles are yours alone, and nobody sees the wall. Discards and melds are face up, and every hand is shown when someone goes out.
+- **Claims, in turn.** A claim on a discard is asked in order of precedence, one seat at a time: a win first (the nearest seat first), then a pung or kong, then a chow. The first seat to claim takes the tile. A seat with claims at two levels in a row is asked once, with every option it has.
+- **Draws are made for you.** The referee now plays at once any move the rules make for a person (`auto`), such as a draw from the wall.
+- **Tests:**
+  - **Referee:** Mahjong is played out with two people (partners and opponents), three and four. No seat was ever sent a tile it had not seen, and the page landed on the server's state after every move.
+  - **Server test:** plays it through the Worker with three people.
+  - **Browser test:** joins as West and checks that your tiles stand in front of you and every other hand is backs.
+
 ## 0.51.0: Boards for four, online
 
 **Chaturaji** and **Four Seasons Chess** can be played online by two, three or four people, with the Scribe moving any army left over. That makes 76 online tables.
