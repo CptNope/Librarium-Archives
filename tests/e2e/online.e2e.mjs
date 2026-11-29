@@ -284,14 +284,17 @@ for (const [id, [seatWant, placeWant]] of Object.entries(MULTI_SEATS)) {
     const hello = await page.evaluate(() => window.__archives.play.online.seatedAs || '');
     assert.ok(hello.includes(`You sit ${placeWant}`), `${id}: told where you sit (${hello.slice(0, 120)})`);
     for (let k = 0; k < 4; k++) {
+      // Read the hands at your own turn: while another seat's move plays, its card is shown in that hand
+      // (the move's "before"), as it is about to be played.
+      // At Bridge this seat may be the dummy, which South then plays: nothing to do for thirteen tricks.
+      await waitOn(page, () => { const P = window.__archives.play, G = P.game; return P.phase === 'choose' && P.cur === P.online.seat || P.phase === 'over' || G.need === 'play' && G.dummy === P.online.seat && P.phase !== 'anim'; }, null, { polling: 500, timeout: LONG });
+      if (await page.evaluate(() => window.__archives.play.phase === 'over')) break;
       const h = await page.evaluate(id => { const A = window.__archives, G = A.play.game, me = A.play.online.seat; return { me, mine: G.hands[me].slice(), theirs: [0, 1, 2, 3].filter(s => s < G.hands.length && s !== me && !(G.dummyShown && s === G.dummy) && !(id === 'karnoffel' && (s & 1) === (me & 1)) && !(G.need === 'next')).flatMap(s => G.hands[s]), view: A.play.ex.group.worldToLocal(A.camera.position.clone()).z, near: G.hands[me].every(c => { const m = A.play.P.mesh.get(c); return m && m.position.z > 0.2; }) }; }, id);
       assert.equal(h.me, seatWant, `${id}: the seat for the second person`);
       assert.ok(h.mine.every(c => c >= 0), `${id}: your own cards are faces`);
       assert.ok(h.theirs.every(c => c < 0), `${id}: every other hand is backs`);
       assert.ok(h.near, `${id}: your hand is in front of you`);
       assert.ok(h.view > 0, `${id}: the view is from your own side of the table`);
-      // At Bridge this seat may be the dummy, which South then plays: nothing to do for thirteen tricks.
-      await waitOn(page, () => { const P = window.__archives.play, G = P.game; return P.phase === 'choose' && P.cur === P.online.seat || P.phase === 'over' || G.need === 'play' && G.dummy === P.online.seat; }, null, { polling: 500, timeout: LONG });
       if (await page.evaluate(() => { const P = window.__archives.play; return P.phase === 'over' || P.game.need === 'play' && P.game.dummy === P.online.seat; })) break;
       await page.evaluate(() => { const A = window.__archives, P = A.play; const ms = P.moves.filter(m => m.kind !== 'level' && m.kind !== 'back'); A.choose(ms.length ? ms[(Math.random() * ms.length) | 0] : P.moves[0]); });
       await page.waitForTimeout(2500);
