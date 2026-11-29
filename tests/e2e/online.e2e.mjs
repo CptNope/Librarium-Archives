@@ -248,6 +248,9 @@ for (const id of ['cassino', 'conquian', 'piquet', 'dominoes', 'koikoi', 'tarocc
     const page = await newPage(`${base}/index.html?debug&join=${r.code}`);
     await waitOn(page, id => { const P = window.__archives.play; return P.online && P.game.id === id && ['choose', 'remote'].includes(P.phase); }, id, { polling: 500, timeout: LONG });
     for (let k = 0; k < 4; k++) {
+      // Look between moves, not while one is being played: a move the page cannot finish alone (at Bézique and
+      // Pinochle, whether the other player melds before the draw) is laid out again from the server's state.
+      await waitOn(page, () => ['choose', 'remote', 'over'].includes(window.__archives.play.phase), null, { polling: 200, timeout: LONG });
       const h = await page.evaluate(() => { const G = window.__archives.play.game; return { mine: G.hands[1].slice(), theirs: G.hands[0].slice(), shown: !!G.shown, view: window.__archives.play.ex.group.worldToLocal(window.__archives.camera.position.clone()).z }; }); // Primero turns both hands up at the showdown
       assert.ok(h.mine.every(c => c >= 0), `${id}: your own cards are faces`);
       assert.ok(h.shown || h.theirs.every(c => c < 0), `${id}: the other hand is only backs`);
