@@ -21,6 +21,13 @@
   // Gentle play sometimes just picks any legal move.
   const wander = moves => (LEVEL.name === 'gentle' && Math.random() < 0.45 ? moves[(Math.random() * moves.length) | 0] : null);
   const DICE_P = [1, 4, 6, 4, 1].map(v => v / 16);
+  /* Tables for three or four. Against the Scribe at one screen, a move's pl is 0 for you and 1 for every seat the
+   * Scribe plays, and the rules name seat 0 "you". Online, the server tells the engine which seats people play
+   * (g.people, one flag a seat) before the deal: then pl is the seat itself, and the rules name every seat by its
+   * place at the table (South, West…), as several people read the same words. */
+  const seatPlays = (g, s, pl) => (g.people ? s === pl : (s === 0) === (pl === 0));
+  const isYou = (g, s) => !g.people && s === 0;
+  const COMPASS = ['South', 'West', 'North', 'East'];
   const UR = {
     id: 'ur', name: 'The Royal Game of Ur', N: 7, sides: ['shell', 'lapis'],
     rules: [

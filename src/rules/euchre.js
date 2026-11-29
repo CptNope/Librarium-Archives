@@ -14,7 +14,8 @@
   const euName = c => (c === EU_JOKER ? 'Joker' : `${EU_RANK[euRank(c)]} of ${EU_SUIT[euRaw(c)]}`);
   const EU_ORDER = { 0: 6, 12: 5, 11: 4, 10: 3, 9: 2, 8: 1 }; // ace, king, queen, jack, ten, nine
   const EUCHRE = {
-    id: 'euchre', name: 'Euchre', dice: false, first: 0, target: 10, cardName: euName,
+    id: 'euchre', name: 'Euchre', dice: false, target: 10, cardName: euName, seats: 4, partnership: true,
+    get first() { return this.people ? this.toMove : 0; },
     SEATS: EU_SEAT, SIDES: EU_SIDE, SUITS: EU_SUIT,
     variants: [{ id: 'joker', label: 'With the Joker' }, { id: 'plain', label: '24 cards' }], variant: 'joker', variantLabel: 'Pack',
     setVariant(id) { this.variant = id === 'plain' ? 'plain' : 'joker'; },
@@ -42,7 +43,9 @@
       else { this.need = 'order1'; this.toMove = (this.dealer + 1) % 4; }
       this.sortAll();
     },
-    who(s) { return s === 0 ? 'You' : EU_SEAT[s]; },
+    who(s) { return isYou(this, s) ? 'You' : this.people ? COMPASS[s] : EU_SEAT[s]; },
+    v(s, verb, verbs) { return isYou(this, s) ? verb : verbs; },
+    sideName(t) { return this.people ? ['North and South', 'East and West'][t] : EU_SIDE[t]; },
     side: s => s & 1,
     // The suit a card belongs to now: the Joker and the left bower are trumps.
     suitOf(c, T = this.trump) { if (c === EU_JOKER) return T; if (T >= 0 && euRank(c) === EU_J && euRaw(c) === euMate(T)) return T; return euRaw(c); },
@@ -51,25 +54,27 @@
       if (T >= 0 && euRank(c) === EU_J) { if (euRaw(c) === T) return 90; if (euRaw(c) === euMate(T)) return 80; }
       return (this.suitOf(c, T) === T ? 50 : 0) + EU_ORDER[euRank(c)];
     },
-    sortAll() { const T = this.trump; this.hands.forEach(h => h.sort((a, b) => ((this.suitOf(a, T) === T) - (this.suitOf(b, T) === T)) || (this.suitOf(a, T) - this.suitOf(b, T)) || this.power(a, T) - this.power(b, T))); },
+    // Online, a hand this seat cannot see holds backs (negative numbers), kept in number order as the server sends them.
+    sortAll() { const T = this.trump; this.hands.forEach(h => h.sort((a, b) => (a < 0 || b < 0) ? a - b : ((this.suitOf(a, T) === T) - (this.suitOf(b, T) === T)) || (this.suitOf(a, T) - this.suitOf(b, T)) || this.power(a, T) - this.power(b, T))); },
     beats(a, b) { const T = this.trump, sa = this.suitOf(a), sb = this.suitOf(b); if (sa === sb) return this.power(a) > this.power(b); return sa === T; },
     best() { let b = this.trick[0]; for (const t of this.trick) if (this.beats(t.card, b.card)) b = t; return b; },
     ledSuit() { return this.trick.length ? this.suitOf(this.trick[0].card) : -1; },
     legalCards(hand) { const led = this.ledSuit(); if (led < 0) return hand.slice(); const f = hand.filter(c => this.suitOf(c) === led); return f.length ? f : hand.slice(); },
     nextSeat(s) { let n = (s + 1) % 4; if (n === this.out) n = (n + 1) % 4; return n; },
     get active() { return this.out >= 0 ? 3 : 4; },
-    prompt0() {
-      const up = euName(this.up), T = EU_SUIT[this.trump];
+    // What the player in seat "me" is told (online, each seat reads its own).
+    prompt0(me = 0) {
+      const up = euName(this.up), T = EU_SUIT[this.trump], mate = this.people ? COMPASS[(me + 2) % 4] : 'North';
       switch (this.need) {
         case 'order1': return this.toMove === this.dealer ? `The ${up} is turned up. You deal: pick it up to make ${EU_SUIT[this.upSuit]} trumps, or turn it down.` : `The ${up} is turned up. Order it up to make ${EU_SUIT[this.upSuit]} trumps (the dealer takes the card), or pass.`;
         case 'order2': return `Everyone passed on ${EU_SUIT[this.upSuit]}. Name another suit as trumps, or pass.`;
         case 'joker': return 'The Joker is turned up, so your side makes trumps: name the suit. You take the Joker into your hand.';
-        case 'alone': return `${T[0].toUpperCase() + T.slice(1)} are trumps, made by you. Play with North, or alone for 4 points if you take all five tricks?`;
+        case 'alone': return `${T[0].toUpperCase() + T.slice(1)} are trumps, made by you. Play with ${mate}, or alone for 4 points if you take all five tricks?`;
         case 'discard': return `${T[0].toUpperCase() + T.slice(1)} are trumps. You took the turned card: choose a card to discard.`;
         case 'next': return this.notes.join(' ') + (this.decided ? ' Press See the result.' : ' Press Next deal when you are ready.');
         default: {
           if (!this.trick.length) return `${T[0].toUpperCase() + T.slice(1)} are trumps. Lead any card.`;
-          const led = this.ledSuit(), has = this.hands[0].some(c => this.suitOf(c) === led);
+          const led = this.ledSuit(), has = this.hands[me].some(c => this.suitOf(c) === led);
           return has ? `${T[0].toUpperCase() + T.slice(1)} are trumps. Follow with a ${led === this.trump ? 'trump' : EU_SUIT[led].slice(0, -1)}${led === this.trump ? ' (the bowers and the Joker count)' : ''}.` : `You cannot follow: play any card. ${T[0].toUpperCase() + T.slice(1)} are trumps.`;
         }
       }
@@ -77,13 +82,13 @@
     legal(pl) {
       if (this.over) return [];
       if (this.need === 'next') return pl === 0 ? [{ pl, kind: 'next', label: this.decided ? 'See the result' : 'Next deal' }] : [];
-      const s = this.toMove; if ((s === 0) !== (pl === 0)) return [];
-      const dealer = s === this.dealer;
+      const s = this.toMove; if (!seatPlays(this, s, pl)) return [];
+      const dealer = s === this.dealer, mate = this.people ? COMPASS[(s + 2) % 4] : 'North';
       switch (this.need) {
         case 'order1': return [{ pl, seat: s, kind: 'order', label: dealer ? 'Pick it up' : 'Order it up' }, { pl, seat: s, kind: 'pass', label: dealer ? 'Turn it down' : 'Pass' }];
         case 'order2': return EU_SUIT.map((n, su) => ({ pl, seat: s, kind: 'name', suit: su, label: n[0].toUpperCase() + n.slice(1) })).filter(m => m.suit !== this.upSuit).concat([{ pl, seat: s, kind: 'pass', label: 'Pass' }]);
         case 'joker': return EU_SUIT.map((n, su) => ({ pl, seat: s, kind: 'name', suit: su, label: n[0].toUpperCase() + n.slice(1) }));
-        case 'alone': return [{ pl, seat: s, kind: 'alone', on: false, label: 'Play with North' }, { pl, seat: s, kind: 'alone', on: true, label: 'Play alone' }];
+        case 'alone': return [{ pl, seat: s, kind: 'alone', on: false, label: `Play with ${mate}` }, { pl, seat: s, kind: 'alone', on: true, label: 'Play alone' }];
         case 'discard': return this.hands[s].map(card => ({ pl, seat: s, kind: 'discard', card }));
         default: return this.legalCards(this.hands[s]).map(card => ({ pl, seat: s, kind: 'play', card }));
       }
@@ -96,11 +101,11 @@
     },
     startPlay() { this.need = 'play'; this.toMove = this.nextSeat(this.dealer); if (this.alone >= 0 && this.out === this.toMove) this.toMove = this.nextSeat(this.toMove); },
     apply(m) {
-      const s = m.seat, events = [], Y = s === 0;
+      const s = m.seat, events = [], Y = isYou(this, s);
       if (m.kind === 'next') {
         if (this.decided) { this.over = this.decided; return { note: '' }; }
         this.dealer = (this.dealer + 1) % 4; this.deal();
-        return { note: `${this.who(this.dealer)} ${this.dealer ? 'deals' : 'deal'}, and the ${euName(this.up)} is turned up.`, events: [{ type: 'deal' }] };
+        return { note: `${this.who(this.dealer)} ${this.v(this.dealer, 'deal', 'deals')}, and the ${euName(this.up)} is turned up.`, events: [{ type: 'deal' }] };
       }
       if (m.kind === 'pass') {
         events.push({ type: 'pass', seat: s });
@@ -119,7 +124,7 @@
       if (m.kind === 'alone') {
         if (m.on) { this.alone = s; this.out = (s + 2) % 4; events.push({ type: 'alone', seat: s, out: this.out }); }
         // Trumps made in the first round (or on the Joker): the dealer takes the turned card, unless the dealer is the partner sitting out.
-        const note = m.on ? `${this.who(s)} ${Y ? 'play' : 'plays'} alone; ${this.who(this.out).replace('You', 'you')} ${this.out === 0 ? 'sit' : 'sits'} this one out.` : '';
+        const note = m.on ? `${this.who(s)} ${Y ? 'play' : 'plays'} alone; ${this.who(this.out).replace('You', 'you')} ${this.v(this.out, 'sit', 'sits')} this one out.` : '';
         if (this.round === 1 && this.dealer !== this.out) {
           this.hands[this.dealer].push(this.up); this.sortAll();
           events.push({ type: 'pickup', seat: this.dealer, card: this.up });
@@ -144,21 +149,21 @@
       this.tricks[w & 1]++; this.lastTrick = { cards: this.trick.map(t => t.card), winner: w };
       this.trick = []; this.toMove = w;
       events.push({ type: 'trick', winner: w });
-      const notes = [`${this.who(w)} ${w ? 'takes' : 'take'} the trick.`];
+      const notes = [`${this.who(w)} ${this.v(w, 'take', 'takes')} the trick.`];
       if (this.tricks[0] + this.tricks[1] === 5) this.endHand(notes);
       return { note: notes.join(' '), events };
     },
     endHand(notes) {
       const ms = this.maker & 1, mt = this.tricks[ms], alone = this.alone >= 0;
       let side, pts;
-      if (mt >= 3) { side = ms; pts = mt === 5 ? (alone ? 4 : 2) : 1; notes.push(`${EU_SIDE[ms]} made trumps and took ${mt}${mt === 5 ? ', a march' + (alone ? ' alone' : '') : ''}: ${pts} point${pts > 1 ? 's' : ''}.`); }
-      else { side = 1 - ms; pts = 2; notes.push(`${EU_SIDE[ms]} made trumps but took only ${mt}: euchred! ${EU_SIDE[side]} score 2.`); }
+      if (mt >= 3) { side = ms; pts = mt === 5 ? (alone ? 4 : 2) : 1; notes.push(`${this.sideName(ms)} made trumps and took ${mt}${mt === 5 ? ', a march' + (alone ? ' alone' : '') : ''}: ${pts} point${pts > 1 ? 's' : ''}.`); }
+      else { side = 1 - ms; pts = 2; notes.push(`${this.sideName(ms)} made trumps but took only ${mt}: euchred! ${this.sideName(side)} score 2.`); }
       this.score[side] += pts;
       notes.push(`Score: ${this.score[0]} to ${this.score[1]}.`);
-      if (this.score[side] >= this.target) this.decided = { winner: side, title: side ? 'West and East win' : 'You and North win', text: `${this.score[0]} to ${this.score[1]}, after ${this.hand} deal${this.hand > 1 ? 's' : ''}.` };
+      if (this.score[side] >= this.target) this.decided = { winner: side, seats: side ? [1, 3] : [0, 2], title: this.people ? `${this.sideName(side)} win` : side ? 'West and East win' : 'You and North win', text: `${this.score[0]} to ${this.score[1]}, after ${this.hand} deal${this.hand > 1 ? 's' : ''}.` };
       this.notes = notes.slice(); this.need = 'next'; this.toMove = 0;
     },
-    passTurn() { if (this.over) return 0; this.seat = this.toMove; return this.seat === 0 ? 0 : 1; },
+    passTurn() { if (this.over) return 0; this.seat = this.toMove; return this.people ? this.seat : this.seat === 0 ? 0 : 1; },
     get scribeName() { return this.seat === 2 ? 'North, your partner' : EU_SEAT[this.seat]; },
     ended() { return !!this.over; },
     final() { return this.over; },

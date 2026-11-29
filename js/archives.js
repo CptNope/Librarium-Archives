@@ -1327,15 +1327,19 @@ function buildTab(group) {
 }
 
 /* --- Wing IV: Whist, four hands round a baize card table */
-// Seats clockwise from you: 0 South (near), 1 West (left), 2 North (far), 3 East (right).
+// Seats clockwise from you: 0 South (near), 1 West (left), 2 North (far), 3 East (right). Online, the table turns
+// so that the seat at this screen (ME()) is the near one: every place below is laid out from that seat.
 const WS_YAW = [0, -Math.PI / 2, Math.PI, Math.PI / 2];
+const wsRel = seat => (seat - ME() + 4) % 4;
+const wsYaw = seat => WS_YAW[wsRel(seat)];
 function wsHandSpot(seat, i, n, y) {
+  seat = wsRel(seat);
   if (seat === 0) return V3((i - (n - 1) / 2) * 0.058, y + i * 0.0004, 0.36);
   const t = (i - (n - 1) / 2) * 0.036;
   if (seat === 2) return V3(-t, y + i * 0.0004, -0.36);
   return seat === 1 ? V3(-0.44, y + i * 0.0004, t) : V3(0.44, y + i * 0.0004, -t);
 }
-function wsTrickSpot(seat, y) { return [V3(0, y, 0.1), V3(-0.1, y, 0), V3(0, y, -0.1), V3(0.1, y, 0)][seat]; }
+function wsTrickSpot(seat, y) { return [V3(0, y, 0.1), V3(-0.1, y, 0), V3(0, y, -0.1), V3(0.1, y, 0)][wsRel(seat)]; }
 function buildWhist(group) {
   const W = 1.1, D = 0.96;
   const table = new THREE.Mesh(new THREE.BoxGeometry(W, 0.03, D), new THREE.MeshStandardMaterial({ color: 0x4a2a16, roughness: 0.5 }));
@@ -1349,9 +1353,9 @@ function buildWhist(group) {
   // Display: four hands dealt face down, and a trick of four cards in the middle.
   for (let s = 0; s < 4; s++) for (let i = 0; i < 12; i++) {
     const m = crCard(s * 13 + i), at = wsHandSpot(s, i, 12, y + 0.001);
-    m.position.copy(at); m.rotation.set(0, WS_YAW[s], Math.PI); group.add(m); shown.push(m);
+    m.position.copy(at); m.rotation.set(0, wsYaw(s), Math.PI); group.add(m); shown.push(m);
   }
-  [26 + 12, 26 + 0, 26 + 10, 13 + 4].forEach((c, s) => { const m = crCard(c); m.position.copy(wsTrickSpot(s, y + 0.001 + s * 0.0004)); m.rotation.set(0, WS_YAW[s] + (s - 1.5) * 0.12, 0); group.add(m); shown.push(m); });
+  [26 + 12, 26 + 0, 26 + 10, 13 + 4].forEach((c, s) => { const m = crCard(c); m.position.copy(wsTrickSpot(s, y + 0.001 + s * 0.0004)); m.rotation.set(0, wsYaw(s) + (s - 1.5) * 0.12, 0); group.add(m); shown.push(m); });
   group.userData.display = shown;
   return y;
 }
@@ -2005,7 +2009,7 @@ function buildEuchre(group) {
   const put = (c, x, z, ry, down) => { const m = crCard(c, c, 'french'); m.position.set(x, y + 0.001 + shown.length * 0.0002, z); m.rotation.set(0, ry, down ? Math.PI : 0); group.add(m); shown.push(m); return m; };
   [52, 1 * 13 + 10, 2 * 13 + 10].forEach((c, i) => put(c, (i - 1) * 0.085, 0.02, (i - 1) * -0.12)); // Joker, jack of hearts, jack of diamonds
   [1 * 13 + 0, 1 * 13 + 12, 3 * 13 + 0, 0 * 13 + 9, 1 * 13 + 8].forEach((c, i) => put(c, (i - 2) * 0.07, 0.29, 0));
-  for (let s = 1; s < 4; s++) for (let i = 0; i < 5; i++) { const at = wsHandSpot(s, i, 5, y); put(0, at.x, at.z, WS_YAW[s], true); }
+  for (let s = 1; s < 4; s++) for (let i = 0; i < 5; i++) { const at = wsHandSpot(s, i, 5, y); put(0, at.x, at.z, wsYaw(s), true); }
   for (let k = 0; k < 3; k++) put(0, -0.3, -0.02, Math.PI / 2, true);
   group.userData.display = shown;
   return y;
@@ -2101,7 +2105,7 @@ function buildKarnoffel(group) {
   const y = cardTable(group, ['#3a2a1c', '#33241a', '#43301f', '#2c2016']), shown = [];
   const put = (c, x, z, ry, down) => { const m = crCard(c, c, 'german'); m.position.set(x, y + 0.001 + shown.length * 0.0002, z); m.rotation.set(0, ry, down ? Math.PI : 0); group.add(m); shown.push(m); return m; };
   [13 + 10, 13 + 6, 13 + 5, 13 + 1].forEach((c, i) => put(c, (i - 1.5) * 0.11, 0.02, (i - 1.5) * -0.06));
-  for (let s = 0; s < 4; s++) for (let i = 0; i < 5; i++) { const at = wsHandSpot(s, i, 5, y); put(s === 0 && i === 0 ? 26 + 2 : 0, at.x, at.z, WS_YAW[s], !(s === 0 && i === 0)); }
+  for (let s = 0; s < 4; s++) for (let i = 0; i < 5; i++) { const at = wsHandSpot(s, i, 5, y); put(s === 0 && i === 0 ? 26 + 2 : 0, at.x, at.z, wsYaw(s), !(s === 0 && i === 0)); }
   group.userData.display = shown;
   return y;
 }
@@ -2184,8 +2188,8 @@ function buildPinochle(group) {
 function buildHearts(group) {
   const y = cardTable(group, ['#5a1e2a', '#4c1824', '#662632', '#42141e'], 1.1, 0.96), shown = [];
   const put = (c, at, ry, down) => { const m = crCard(c, c, 'french'); m.position.copy(at); m.position.y += shown.length * 0.0002; m.rotation.set(0, ry, down ? Math.PI : 0); group.add(m); shown.push(m); return m; };
-  for (let s = 0; s < 4; s++) for (let i = 0; i < 9; i++) put(0, wsHandSpot(s, i, 9, y + 0.001), WS_YAW[s], true);
-  [13 + 9, 11, 13 + 4, 13 + 12].forEach((c, s) => put(c, wsTrickSpot(s, y + 0.001 + s * 0.0004), WS_YAW[s] + (s - 1.5) * 0.12, false));
+  for (let s = 0; s < 4; s++) for (let i = 0; i < 9; i++) put(0, wsHandSpot(s, i, 9, y + 0.001), wsYaw(s), true);
+  [13 + 9, 11, 13 + 4, 13 + 12].forEach((c, s) => put(c, wsTrickSpot(s, y + 0.001 + s * 0.0004), wsYaw(s) + (s - 1.5) * 0.12, false));
   group.userData.display = shown;
   return y;
 }
@@ -2338,7 +2342,7 @@ function buildMadiao(group) {
   const put = (c, at, ry, down) => { const m = mdCard(c); m.position.copy(at); m.position.y += shown.length * 0.0002; m.rotation.set(0, ry, down ? Math.PI : 0); group.add(m); shown.push(m); return m; };
   // The four top cards face up: Zero Cash, 9 Strings, 9 Myriads, Myriad Myriads; and the Hundred Myriads.
   [10, 19, 28, 39, 37].forEach((c, i) => put(c, V3((i - 2) * 0.05, y + 0.001, 0.02), (i - 2) * -0.05, false));
-  for (let s = 0; s < 4; s++) for (let i = 0; i < 8; i++) put(0, mdHandSpot(s, i, 8, y + 0.001), WS_YAW[s], true);
+  for (let s = 0; s < 4; s++) for (let i = 0; i < 8; i++) put(0, mdHandSpot(s, i, 8, y + 0.001), wsYaw(s), true);
   for (let k = 0; k < 8; k++) put(0, V3(0.4, y + 0.001 + k * 0.0016, -0.34), 0.3, true);
   const tok = mdBankerToken(); tok.position.copy(mdBankerSpot(0, y + 0.003)); group.add(tok); shown.push(tok);
   group.userData.display = shown;
@@ -2380,7 +2384,7 @@ function buildPopejoan(group) {
   const y = cardTable(group, ['#3a2a48', '#33243f', '#433052', '#2c1f38'], 1.1, 0.96), shown = [];
   const by = buildPjBoard(group, y); group.userData.boardY = by;
   const put = (c, at, ry, down) => { const m = crCard(c, c, 'french'); m.position.copy(at); m.position.y += shown.length * 0.0002; m.rotation.set(0, ry, down ? Math.PI : 0); group.add(m); shown.push(m); return m; };
-  for (let s = 0; s < 4; s++) for (let i = 0; i < 8; i++) put(0, wsHandSpot(s, i, 8, y + 0.001), WS_YAW[s], true);
+  for (let s = 0; s < 4; s++) for (let i = 0; i < 8; i++) put(0, wsHandSpot(s, i, 8, y + 0.001), wsYaw(s), true);
   put(2 * 13 + 8, V3(-0.4, y + 0.003, -0.36), 0.2, false); // the Pope, turned up
   for (let k = 0; k < 6; k++) put(0, V3(-0.46, y + 0.001 + k * 0.0016, -0.36), 0.1, true);
   const chips = chipSet(group, 60), dress = [6, 2, 2, 1, 1, 1, 1, 1];
@@ -2485,14 +2489,14 @@ function buildGin(group) {
 function buildSpades(group) {
   const y = cardTable(group, ['#24243a', '#1f1f33', '#2c2c46', '#1a1a2c'], 1.1, 0.96), shown = [];
   const put = (c, at, ry, down) => { const m = crCard(c, c, 'french'); m.position.copy(at); m.position.y += shown.length * 0.0002; m.rotation.set(0, ry, down ? Math.PI : 0); group.add(m); shown.push(m); return m; };
-  for (let s = 0; s < 4; s++) for (let i = 0; i < 10; i++) put(0, wsHandSpot(s, i, 10, y + 0.001), WS_YAW[s], true);
-  [13 + 12, 13 + 4, 0, 13 + 9].forEach((c, s) => put(c, wsTrickSpot(s, y + 0.001 + s * 0.0004), WS_YAW[s] + (s - 1.5) * 0.1, false));
+  for (let s = 0; s < 4; s++) for (let i = 0; i < 10; i++) put(0, wsHandSpot(s, i, 10, y + 0.001), wsYaw(s), true);
+  [13 + 12, 13 + 4, 0, 13 + 9].forEach((c, s) => put(c, wsTrickSpot(s, y + 0.001 + s * 0.0004), wsYaw(s) + (s - 1.5) * 0.1, false));
   group.userData.display = shown;
   return y;
 }
 function bridgeDummySpot(seat, i, n, y) { // dummy laid out face up, a little nearer the middle than a hand
-  const p = wsHandSpot(seat, i, n, y);
-  if (seat === 2) p.z += 0.05; else if (seat === 0) p.z -= 0.05; else p.x += seat === 1 ? 0.05 : -0.05;
+  const p = wsHandSpot(seat, i, n, y), r = wsRel(seat); // laid out from the seat at this screen (online)
+  if (r === 2) p.z += 0.05; else if (r === 0) p.z -= 0.05; else p.x += r === 1 ? 0.05 : -0.05;
   return p;
 }
 function buildBridge(group) {
@@ -2500,8 +2504,8 @@ function buildBridge(group) {
   const put = (c, at, ry, down) => { const m = crCard(c, c, 'french'); m.position.copy(at); m.position.y += shown.length * 0.0002; m.rotation.set(0, ry, down ? Math.PI : 0); group.add(m); shown.push(m); return m; };
   const dummy = [0, 12, 11, 4, 13 + 12, 13 + 3, 26 + 0, 26 + 10, 26 + 6, 39 + 11, 39 + 8, 39 + 2, 39 + 1];
   dummy.forEach((c, i) => put(c, bridgeDummySpot(2, i, 13, y + 0.001), 0, false));
-  for (const s of [0, 1, 3]) for (let i = 0; i < (s === 1 ? 12 : 13); i++) put(0, wsHandSpot(s, i, s === 1 ? 12 : 13, y + 0.001), WS_YAW[s], true);
-  put(13 + 10, wsTrickSpot(1, y + 0.002), WS_YAW[1], false); // West's opening lead
+  for (const s of [0, 1, 3]) for (let i = 0; i < (s === 1 ? 12 : 13); i++) put(0, wsHandSpot(s, i, s === 1 ? 12 : 13, y + 0.001), wsYaw(s), true);
+  put(13 + 10, wsTrickSpot(1, y + 0.002), wsYaw(1), false); // West's opening lead
   group.userData.display = shown;
   return y;
 }
@@ -7156,11 +7160,11 @@ const WHIST_P = {
   camW: 1.25,
   intro() { return 'You sit South, nearest you. North, across the table, is your partner; West and East play against you. ' + this.prompt(); },
   prompt() {
-    const G = GAMES.whist, T = G.SUITS[G.trump];
+    const G = GAMES.whist, T = G.SUITS[G.trump], me = ME();
     if (G.need === 'next') return (G.notes.length ? G.notes.slice(1).join(' ') + ' ' : '') + 'Press Next deal when you are ready.';
     if (!G.trick.length) return `${T[0].toUpperCase() + T.slice(1)} are trumps. Lead any card.`;
     const led = G.SUITS[G.suit(G.trick[0].card)];
-    return G.hands[0].some(c => G.suit(c) === G.suit(G.trick[0].card)) ? `${T[0].toUpperCase() + T.slice(1)} are trumps. Follow with a ${led.slice(0, -1)}.` : `You have no ${led}: play any card. ${T[0].toUpperCase() + T.slice(1)} are trumps.`;
+    return G.hands[me].some(c => G.suit(c) === G.suit(G.trick[0].card)) ? `${T[0].toUpperCase() + T.slice(1)} are trumps. Follow with a ${led.slice(0, -1)}.` : `You have no ${led}: play any card. ${T[0].toUpperCase() + T.slice(1)} are trumps.`;
   },
   setup(ex) {
     ex.group.userData.display.forEach(m => { m.visible = false; });
@@ -7170,7 +7174,7 @@ const WHIST_P = {
   y: () => GAMES.whist.surface + 0.001,
   card(c) { let m = this.mesh.get(c); if (!m) { m = crCard(c); this.ex.group.add(m); this.cards.push(m); this.mesh.set(c, m); } return m; },
   // Tricks won stack face down on the right: your side's nearer you, theirs further away.
-  pileSpot(side, k) { return V3(0.22 + (k % 7) * 0.016, this.y() + 0.001 + k * 0.0018, side ? -0.25 : 0.25); },
+  pileSpot(side, k) { return V3(0.22 + (k % 7) * 0.016, this.y() + 0.001 + k * 0.0018, side !== (ME() & 1) ? -0.25 : 0.25); },
   redeal() {
     const G = GAMES.whist;
     (this.cards || []).forEach(m => this.ex.group.remove(m));
@@ -7187,13 +7191,13 @@ const WHIST_P = {
     const G = GAMES.whist, h = G.hands[seat], jobs = [];
     h.forEach((c, i) => {
       const m = this.card(c), to = wsHandSpot(seat, i, h.length, this.y());
-      const up = seat === 0 || (G.upShown && c === G.turnUp); // the turned trump stays face up until the dealer plays
-      m.rotation.set(0, WS_YAW[seat], up ? 0 : Math.PI);
+      const up = seat === ME() || (G.upShown && c === G.turnUp); // the turned trump stays face up until the dealer plays
+      m.rotation.set(0, wsYaw(seat), up ? 0 : Math.PI);
       if (instant) m.position.copy(to); else jobs.push(hop(m, to, 0.2, 0.008));
     });
     return Promise.all(jobs);
   },
-  meshesFor(m) { return m.kind === 'play' && m.seat === 0 ? [this.mesh.get(m.card)] : []; },
+  meshesFor(m) { return m.kind === 'play' && m.seat === ME() ? [this.mesh.get(m.card)] : []; },
   ringFor: () => null,
   fromFor: () => null,
   async play(m) {
@@ -7207,7 +7211,7 @@ const WHIST_P = {
         sfx.card();
         if (flip) tween(0.3, k => { mc.rotation.z = Math.PI * (1 - k); });
         await hop(mc, at, 0.3, 0.05);
-        mc.rotation.set(0, WS_YAW[e.seat] + (Math.random() - 0.5) * 0.2, 0);
+        mc.rotation.set(0, wsYaw(e.seat) + (Math.random() - 0.5) * 0.2, 0);
         await this.layHand(e.seat);
       }
       if (e.type === 'trick') {
@@ -7222,7 +7226,8 @@ const WHIST_P = {
   },
   score() {
     const G = GAMES.whist, T = G.SUITS[G.trump];
-    return [['You and North', G.score[0]], ['West and East', G.score[1]], `of 5 · tricks ${G.tricks[0]}–${G.tricks[1]} · ${T} trumps`];
+    const [a, b] = sideLabels(G, ['You and North', 'West and East']);
+    return [[a, G.score[0]], [b, G.score[1]], `of 5 · tricks ${G.tricks[0]}–${G.tricks[1]} · ${T} trumps`];
   },
 };
 const RITHMO_P = {
@@ -7931,14 +7936,14 @@ const SCOPA_P = {
 // turned card lies face up beside the undealt cards; the dealer takes it, or it is turned down.
 const EUCHRE_P = {
   camW: 1.15,
-  intro() { const G = GAMES.euchre; return `You sit South; North, across the table, is your partner. ${G.who(G.dealer)} ${G.dealer ? 'deals' : 'deal'}. ` + this.prompt(); },
-  prompt() { return GAMES.euchre.prompt0(); },
-  choosePrompt() { return GAMES.euchre.prompt0(); },
+  intro() { const G = GAMES.euchre; return `You sit South; North, across the table, is your partner. ${G.who(G.dealer)} ${G.v(G.dealer, 'deal', 'deals')}. ` + this.prompt(); },
+  prompt() { return GAMES.euchre.prompt0(ME()); },
+  choosePrompt() { return GAMES.euchre.prompt0(ME()); },
   setup(ex) { ex.group.userData.display.forEach(m => { m.visible = false; }); this.ex = ex; this.redeal(); },
   leave(ex) { ex.group.userData.display.forEach(m => { m.visible = true; }); (this.cards || []).forEach(m => ex.group.remove(m)); this.cards = []; },
   y: () => GAMES.euchre.surface + 0.001,
   card(c) { let m = this.mesh.get(c); if (!m) { m = crCard(c); this.ex.group.add(m); this.cards.push(m); this.mesh.set(c, m); } return m; },
-  pileSpot(side, k) { return V3(0.24 + (k % 5) * 0.016, this.y() + 0.001 + k * 0.0018, side ? -0.25 : 0.25); },
+  pileSpot(side, k) { return V3(0.24 + (k % 5) * 0.016, this.y() + 0.001 + k * 0.0018, side !== (ME() & 1) ? -0.25 : 0.25); },
   kittySpot(k) { return V3(-0.3, this.y() + k * 0.0016, -0.02); },
   upSpot() { return V3(-0.2, this.y() + 0.002, -0.02); },
   down(m) { m.rotation.set(0, Math.PI / 2, Math.PI); },
@@ -7948,7 +7953,9 @@ const EUCHRE_P = {
     this.cards = []; this.mesh = new Map(); this.piles = [0, 0];
     G.kitty.forEach((c, k) => { const m = this.card(c); this.down(m); m.position.copy(this.kittySpot(k)); });
     if (G.buried !== null) { const m = this.card(G.buried); this.down(m); m.position.copy(this.kittySpot(G.kitty.length)); }
-    if (!G.hands.some(h => h.includes(G.up))) { // the turned card is still on the table (face down once turned down)
+    // The turned card is still on the table (face down once turned down), unless the dealer took it up. Online the
+    // dealer's hand may be backs here, so this goes by the rules' own record, not by looking for the card.
+    if (G.trump < 0 || G.round !== 1 || G.need === 'alone' || G.dealer === G.out) {
       const m = this.card(G.up); m.position.copy(this.upSpot()); m.rotation.set(0, 0, G.need === 'order1' || G.need === 'joker' ? 0 : Math.PI);
     }
     for (let s = 0; s < 4; s++) this.layHand(s, true);
@@ -7957,18 +7964,18 @@ const EUCHRE_P = {
       const side = t < G.tricks[0] ? 0 : 1, k = this.piles[side]++, to = this.pileSpot(side, k);
       done.slice(t * per, t * per + per).forEach((c, j) => { const m = this.card(c); m.position.set(to.x, to.y + j * 0.0004, to.z); this.down(m); });
     }
-    G.trick.forEach((t, j) => { const m = this.card(t.card); m.position.copy(wsTrickSpot(t.seat, this.y() + 0.002 + j * 0.0005)); m.rotation.set(0, WS_YAW[t.seat], 0); });
+    G.trick.forEach((t, j) => { const m = this.card(t.card); m.position.copy(wsTrickSpot(t.seat, this.y() + 0.002 + j * 0.0005)); m.rotation.set(0, wsYaw(t.seat), 0); });
   },
   layHand(seat, instant) {
     const G = GAMES.euchre, h = G.hands[seat], jobs = [];
     h.forEach((c, i) => {
       const m = this.card(c), to = wsHandSpot(seat, i, h.length, this.y());
-      m.rotation.set(0, WS_YAW[seat], seat === 0 && G.out !== 0 ? 0 : Math.PI);
+      m.rotation.set(0, wsYaw(seat), seat === ME() && G.out !== ME() ? 0 : Math.PI);
       if (instant) m.position.copy(to); else jobs.push(hop(m, to, 0.2, 0.008));
     });
     return Promise.all(jobs);
   },
-  meshesFor(m) { return (m.kind === 'play' || m.kind === 'discard') && m.seat === 0 ? [this.mesh.get(m.card)] : []; },
+  meshesFor(m) { return (m.kind === 'play' || m.kind === 'discard') && m.seat === ME() ? [this.mesh.get(m.card)] : []; },
   ringFor: () => null,
   fromFor: () => null,
   async play(m) {
@@ -7986,7 +7993,7 @@ const EUCHRE_P = {
         sfx.card();
         if (flip) tween(0.3, k => { mc.rotation.z = Math.PI * (1 - k); });
         await hop(mc, at, 0.3, 0.05);
-        mc.rotation.set(0, WS_YAW[e.seat] + (Math.random() - 0.5) * 0.2, 0);
+        mc.rotation.set(0, wsYaw(e.seat) + (Math.random() - 0.5) * 0.2, 0);
         await this.layHand(e.seat);
       }
       if (e.type === 'trick') {
@@ -8001,7 +8008,8 @@ const EUCHRE_P = {
   },
   score() {
     const G = GAMES.euchre, T = G.trump >= 0 ? asPack(G.SUITS[G.trump]) + ' trumps' : 'making trumps';
-    return [['You and North', G.score[0]], ['West and East', G.score[1]], `to 10 · tricks ${G.tricks[0]}–${G.tricks[1]} · ${T}`];
+    const [a, b] = sideLabels(G, ['You and North', 'West and East']);
+    return [[a, G.score[0]], [b, G.score[1]], `to 10 · tricks ${G.tricks[0]}–${G.tricks[1]} · ${T}`];
   },
 };
 // Patience: the stock and waste top left, the four foundations top right, the seven columns fanned towards you.
@@ -8114,14 +8122,14 @@ const KARNOFFEL_P = {
       const k = this.piles[side]++, to = this.pileSpot(side, k);
       done.slice(t * 4, t * 4 + 4).forEach((c, j) => { const m = this.card(c); m.position.set(to.x, to.y + j * 0.0004, to.z); this.down(m); });
     }
-    G.trick.forEach((t, j) => { const m = this.card(t.card); m.position.copy(wsTrickSpot(t.seat, this.y() + 0.002 + j * 0.0005)); m.rotation.set(0, WS_YAW[t.seat], 0); });
+    G.trick.forEach((t, j) => { const m = this.card(t.card); m.position.copy(wsTrickSpot(t.seat, this.y() + 0.002 + j * 0.0005)); m.rotation.set(0, wsYaw(t.seat), 0); });
   },
   layHand(seat, instant) {
     const G = GAMES.karnoffel, h = G.hands[seat], jobs = [], open = seat === 0 || seat === 2;
     h.forEach((c, i) => {
       const m = this.card(c), to = wsHandSpot(seat, i, h.length, this.y());
       // North's cards face you, so they read the right way up from your seat.
-      m.rotation.set(0, seat === 2 ? 0 : WS_YAW[seat], open ? 0 : Math.PI);
+      m.rotation.set(0, seat === 2 ? 0 : wsYaw(seat), open ? 0 : Math.PI);
       if (instant) m.position.copy(to); else jobs.push(hop(m, to, 0.2, 0.008));
     });
     return Promise.all(jobs);
@@ -8140,7 +8148,7 @@ const KARNOFFEL_P = {
         sfx.card();
         if (flip) tween(0.3, k => { mc.rotation.z = Math.PI * (1 - k); });
         await hop(mc, at, 0.3, 0.05);
-        mc.rotation.set(0, WS_YAW[e.seat] + (Math.random() - 0.5) * 0.2, 0);
+        mc.rotation.set(0, wsYaw(e.seat) + (Math.random() - 0.5) * 0.2, 0);
         await this.layHand(e.seat);
       }
       if (e.type === 'trick') {
@@ -8408,13 +8416,13 @@ const CASSINO_P = {
 const HEARTS_P = {
   camW: 1.15,
   intro() { return 'Four players, each for themselves: you, West, North and East. ' + this.prompt(); },
-  prompt() { return GAMES.hearts.prompt0(); },
-  choosePrompt() { return GAMES.hearts.prompt0(); },
+  prompt() { return GAMES.hearts.prompt0(ME()); },
+  choosePrompt() { return GAMES.hearts.prompt0(ME()); },
   setup(ex) { ex.group.userData.display.forEach(m => { m.visible = false; }); this.ex = ex; this.redeal(); },
   leave(ex) { ex.group.userData.display.forEach(m => { m.visible = true; }); (this.cards || []).forEach(m => ex.group.remove(m)); this.cards = []; },
   y: () => GAMES.hearts.surface + 0.001,
   card(c) { let m = this.mesh.get(c); if (!m) { m = crCard(c); this.ex.group.add(m); this.cards.push(m); this.mesh.set(c, m); } return m; },
-  pileSpot(seat, k) { const a = WS_YAW[seat], r = 0.27, t = 0.3; return V3(r * Math.sin(a) + t * Math.cos(a), this.y() + 0.001 + k * 0.0018, r * Math.cos(a) - t * Math.sin(a)); },
+  pileSpot(seat, k) { const a = wsYaw(seat), r = 0.27, t = 0.3; return V3(r * Math.sin(a) + t * Math.cos(a), this.y() + 0.001 + k * 0.0018, r * Math.cos(a) - t * Math.sin(a)); },
   down(m) { m.rotation.set(0, Math.PI / 2, Math.PI); },
   redeal() {
     const G = GAMES.hearts;
@@ -8423,19 +8431,19 @@ const HEARTS_P = {
     for (let s = 0; s < 4; s++) this.layHand(s, true);
     // A resumed game: each player's taken cards go back on their pile.
     G.taken.forEach((cs, s) => cs.forEach(c => { const m = this.card(c), to = this.pileSpot(s, this.piles[s]++ / 4); m.position.copy(to); this.down(m); }));
-    G.trick.forEach((t, j) => { const m = this.card(t.card); m.position.copy(wsTrickSpot(t.seat, this.y() + 0.002 + j * 0.0005)); m.rotation.set(0, WS_YAW[t.seat], 0); });
+    G.trick.forEach((t, j) => { const m = this.card(t.card); m.position.copy(wsTrickSpot(t.seat, this.y() + 0.002 + j * 0.0005)); m.rotation.set(0, wsYaw(t.seat), 0); });
   },
   layHand(seat, instant) {
     const G = GAMES.hearts, h = G.hands[seat], jobs = [];
     h.forEach((c, i) => {
       const m = this.card(c), to = wsHandSpot(seat, i, h.length, this.y());
-      if (seat === 0 && G.need === 'pass' && G.marked.includes(c)) { to.z -= 0.035; to.y += 0.006; } // marked to pass
-      m.rotation.set(0, WS_YAW[seat], seat === 0 ? 0 : Math.PI);
+      if (seat === ME() && G.need === 'pass' && G.toMove === ME() && G.marked.includes(c)) { to.z -= 0.035; to.y += 0.006; } // marked to pass
+      m.rotation.set(0, wsYaw(seat), seat === ME() ? 0 : Math.PI);
       if (instant) m.position.copy(to); else jobs.push(hop(m, to, 0.2, 0.008));
     });
     return Promise.all(jobs);
   },
-  meshesFor(m) { return (m.kind === 'play' || m.kind === 'mark') && m.seat === 0 ? [this.mesh.get(m.card)] : []; },
+  meshesFor(m) { return (m.kind === 'play' || m.kind === 'mark') && m.seat === ME() ? [this.mesh.get(m.card)] : []; },
   ringFor: () => null,
   fromFor: () => null,
   async play(m) {
@@ -8444,14 +8452,14 @@ const HEARTS_P = {
     for (const e of res.events || []) {
       if (tok !== play.token) return res;
       if (e.type === 'deal') { this.redeal(); continue; }
-      if (e.type === 'mark') { await this.layHand(0); continue; }
+      if (e.type === 'mark') { await this.layHand(ME()); continue; }
       if (e.type === 'passed') { sfx.card(); await Promise.all([0, 1, 2, 3].map(s => this.layHand(s))); continue; }
       if (e.type === 'play') {
         const mc = this.card(e.card), flip = mc.rotation.z !== 0, at = wsTrickSpot(e.seat, this.y() + 0.002 + before * 0.0005);
         sfx.card();
         if (flip) tween(0.3, k => { mc.rotation.z = Math.PI * (1 - k); });
         await hop(mc, at, 0.3, 0.05);
-        mc.rotation.set(0, WS_YAW[e.seat] + (Math.random() - 0.5) * 0.2, 0);
+        mc.rotation.set(0, wsYaw(e.seat) + (Math.random() - 0.5) * 0.2, 0);
         await this.layHand(e.seat);
       }
       if (e.type === 'trick') {
@@ -8466,7 +8474,8 @@ const HEARTS_P = {
   },
   score() {
     const G = GAMES.hearts, pts = G.taken.map(cs => cs.reduce((t, c) => t + (c === 11 ? 13 : ((c / 13) | 0) === 1 ? 1 : 0), 0));
-    return [['You', G.score[0]], ['West', G.score[1]], ['North', G.score[2]], ['East', G.score[3]], `to ${G.limit}, lowest wins · this hand ${pts.join('–')}${G.broken ? ' · hearts broken' : ''}`];
+    const n = seatLabels(G, ['You', 'West', 'North', 'East']);
+    return [[n[0], G.score[0]], [n[1], G.score[1]], [n[2], G.score[2]], [n[3], G.score[3]], `to ${G.limit}, lowest wins · this hand ${pts.join('–')}${G.broken ? ' · hearts broken' : ''}`];
   },
 };
 // Pinochle: laid out as Bézique, its parent. Each hand of twelve, the melds laid face up in front of it, the stock with the
@@ -8714,7 +8723,7 @@ const MADIAO_P = {
   leave(ex) { ex.group.userData.display.forEach(m => { m.visible = true; }); (this.cards || []).forEach(m => ex.group.remove(m)); this.cards = []; if (this.token) ex.group.remove(this.token); this.token = null; },
   y: () => GAMES.madiao.surface + 0.001,
   card(c) { let m = this.mesh.get(c); if (!m) { m = mdCard(c); this.ex.group.add(m); this.cards.push(m); this.mesh.set(c, m); } return m; },
-  pileSpot(seat, k) { const a = WS_YAW[seat], r = 0.27, t = 0.3; return V3(r * Math.sin(a) + t * Math.cos(a), this.y() + 0.001 + k * 0.0018, r * Math.cos(a) - t * Math.sin(a)); },
+  pileSpot(seat, k) { const a = wsYaw(seat), r = 0.27, t = 0.3; return V3(r * Math.sin(a) + t * Math.cos(a), this.y() + 0.001 + k * 0.0018, r * Math.cos(a) - t * Math.sin(a)); },
   stockSpot: k => V3(0.42, GAMES.madiao.surface + 0.001 + k * 0.0016, -0.36),
   down(m, yaw = 0.3) { m.rotation.set(0, yaw, Math.PI); },
   redeal() {
@@ -8723,16 +8732,16 @@ const MADIAO_P = {
     this.cards = []; this.mesh = new Map(); this.piles = [0, 0, 0, 0];
     G.stock.forEach((c, k) => { const m = this.card(c); this.down(m); m.position.copy(this.stockSpot(k)); });
     for (let s = 0; s < 4; s++) this.layHand(s, true);
-    G.won.forEach((ws, s) => ws.forEach(w => w.cards.forEach(c => { const m = this.card(c); m.position.copy(this.pileSpot(s, this.piles[s]++ / 4)); this.down(m, WS_YAW[s]); })));
-    G.trick.forEach((t, j) => { const m = this.card(t.card); m.position.copy(this.trickAt(t, j)); m.rotation.set(0, WS_YAW[t.seat], t.up ? 0 : Math.PI); });
+    G.won.forEach((ws, s) => ws.forEach(w => w.cards.forEach(c => { const m = this.card(c); m.position.copy(this.pileSpot(s, this.piles[s]++ / 4)); this.down(m, wsYaw(s)); })));
+    G.trick.forEach((t, j) => { const m = this.card(t.card); m.position.copy(this.trickAt(t, j)); m.rotation.set(0, wsYaw(t.seat), t.up ? 0 : Math.PI); });
     this.token.position.copy(mdBankerSpot(G.banker, G.surface + 0.004));
   },
-  trickAt(t, j) { const p = mdTrickSpot(t.seat, this.y() + 0.002 + j * 0.0005); if (!t.up) { const a = WS_YAW[t.seat]; p.x += 0.05 * Math.cos(a); p.z -= 0.05 * Math.sin(a); } return p; },
+  trickAt(t, j) { const p = mdTrickSpot(t.seat, this.y() + 0.002 + j * 0.0005); if (!t.up) { const a = wsYaw(t.seat); p.x += 0.05 * Math.cos(a); p.z -= 0.05 * Math.sin(a); } return p; },
   layHand(seat, instant) {
     const G = GAMES.madiao, h = G.hands[seat], jobs = [];
     h.forEach((c, i) => {
       const m = this.card(c), to = mdHandSpot(seat, i, h.length, this.y());
-      m.rotation.set(0, WS_YAW[seat], seat === 0 ? 0 : Math.PI);
+      m.rotation.set(0, wsYaw(seat), seat === 0 ? 0 : Math.PI);
       if (instant) m.position.copy(to); else jobs.push(hop(m, to, 0.2, 0.008));
     });
     return Promise.all(jobs);
@@ -8752,7 +8761,7 @@ const MADIAO_P = {
         const from = mc.rotation.z, to = e.up ? 0 : Math.PI;
         if (from !== to) tween(0.3, k => { mc.rotation.z = from + (to - from) * k; });
         await hop(mc, at, 0.3, 0.05);
-        mc.rotation.set(0, WS_YAW[e.seat] + (Math.random() - 0.5) * 0.15, to);
+        mc.rotation.set(0, wsYaw(e.seat) + (Math.random() - 0.5) * 0.15, to);
         await this.layHand(e.seat);
       }
       if (e.type === 'trick') {
@@ -8760,7 +8769,7 @@ const MADIAO_P = {
         const k = this.piles[e.winner]++, to = this.pileSpot(e.winner, k);
         const cards = G.lastTrick.cards.map(c => this.card(c));
         await Promise.all(cards.map((mc, j) => { const z0 = mc.rotation.z; tween(0.3, t => { mc.rotation.z = z0 + (Math.PI - z0) * t; }); return hop(mc, V3(to.x, to.y + j * 0.0004, to.z), 0.35, 0.03); }));
-        cards.forEach(mc => this.down(mc, WS_YAW[e.winner]));
+        cards.forEach(mc => this.down(mc, wsYaw(e.winner)));
       }
     }
     return res;
@@ -8785,8 +8794,8 @@ const POPEJOAN_P = {
   deadSpot: k => V3(-0.46, GAMES.popejoan.surface + 0.001 + k * 0.0016, -0.36),
   turnSpot() { return V3(-0.38, this.y() + 0.003, -0.36); },
   // Played cards: a short overlapping row in front of each player, between the hand and the board.
-  playedSpot(seat, k) { const a = WS_YAW[seat], r = 0.235, t = -0.12 + k * 0.024; return V3(r * Math.sin(a) + t * Math.cos(a), this.y() + 0.001 + k * 0.0004, r * Math.cos(a) - t * Math.sin(a)); },
-  purseSpot(seat) { const a = WS_YAW[seat], r = 0.3, t = -0.36; return V3(r * Math.sin(a) + t * Math.cos(a), 0, r * Math.cos(a) - t * Math.sin(a)); },
+  playedSpot(seat, k) { const a = wsYaw(seat), r = 0.235, t = -0.12 + k * 0.024; return V3(r * Math.sin(a) + t * Math.cos(a), this.y() + 0.001 + k * 0.0004, r * Math.cos(a) - t * Math.sin(a)); },
+  purseSpot(seat) { const a = wsYaw(seat), r = 0.3, t = -0.36; return V3(r * Math.sin(a) + t * Math.cos(a), 0, r * Math.cos(a) - t * Math.sin(a)); },
   counters() {
     const G = GAMES.popejoan, y = G.surface + 0.001, by = this.ex.group.userData.boardY;
     const purses = [0, 1, 2, 3].flatMap(s => { const p = this.purseSpot(s); return chipStacks(p.x - 0.03, p.z - 0.012, G.purse[s], s === 0 ? 0 : 1, 0.03).map(st => Object.assign(st, { y })); });
@@ -8805,14 +8814,14 @@ const POPEJOAN_P = {
     const t = this.card(G.turnUp); t.position.copy(this.turnSpot()); t.rotation.set(0, 0.2, 0);
     for (let s = 0; s < 4; s++) this.layHand(s, true);
     // A resumed deal: the played cards go back before their players.
-    (G.playedBy || []).forEach(p => { const m = this.card(p.card); m.position.copy(this.playedSpot(p.seat, this.nPlayed[p.seat]++)); m.rotation.set(0, WS_YAW[p.seat], 0); });
+    (G.playedBy || []).forEach(p => { const m = this.card(p.card); m.position.copy(this.playedSpot(p.seat, this.nPlayed[p.seat]++)); m.rotation.set(0, wsYaw(p.seat), 0); });
     this.counters();
   },
   layHand(seat, instant) {
     const G = GAMES.popejoan, h = G.hands[seat], jobs = [];
     h.forEach((c, i) => {
       const m = this.card(c), to = wsHandSpot(seat, i, h.length, this.y());
-      m.rotation.set(0, WS_YAW[seat], seat === 0 ? 0 : Math.PI);
+      m.rotation.set(0, wsYaw(seat), seat === 0 ? 0 : Math.PI);
       if (instant) m.position.copy(to); else jobs.push(hop(m, to, 0.18, 0.008));
     });
     return Promise.all(jobs);
@@ -8831,7 +8840,7 @@ const POPEJOAN_P = {
         sfx.card();
         if (flip) tween(0.25, k => { mc.rotation.z = Math.PI * (1 - k); });
         await hop(mc, this.playedSpot(e.seat, this.nPlayed[e.seat]++), 0.26, 0.04);
-        mc.rotation.set(0, WS_YAW[e.seat], 0);
+        mc.rotation.set(0, wsYaw(e.seat), 0);
         await wait(140); if (tok !== play.token) return res;
       }
       if (e.type === 'win' || e.type === 'out') { this.counters(); await wait(350); if (tok !== play.token) return res; }
@@ -9094,16 +9103,16 @@ const GIN_P = {
 function fourHandsPresenter(id, opts) {
   return Object.assign({
     camW: 1.25,
-    prompt() { return GAMES[id].prompt0(); },
-    choosePrompt() { return GAMES[id].prompt0(); },
+    prompt() { return GAMES[id].prompt0(ME()); },
+    choosePrompt() { return GAMES[id].prompt0(ME()); },
     setup(ex) { ex.group.userData.display.forEach(m => { m.visible = false; }); this.ex = ex; this.redeal(); },
     leave(ex) { ex.group.userData.display.forEach(m => { m.visible = true; }); (this.cards || []).forEach(m => ex.group.remove(m)); this.cards = []; },
     y: () => GAMES[id].surface + 0.001,
     card(c) { let m = this.mesh.get(c); if (!m) { m = crCard(c); this.ex.group.add(m); this.cards.push(m); this.mesh.set(c, m); } return m; },
-    pileSpot(side, k) { return V3(0.22 + (k % 7) * 0.016, this.y() + 0.001 + k * 0.0018, side ? -0.25 : 0.25); },
-    faceUp(seat) { return seat === 0; },
+    pileSpot(side, k) { return V3(0.22 + (k % 7) * 0.016, this.y() + 0.001 + k * 0.0018, side !== (ME() & 1) ? -0.25 : 0.25); },
+    faceUp(seat) { return seat === ME(); },
     handSpot(seat, i, n) { return wsHandSpot(seat, i, n, this.y()); },
-    handYaw(seat) { return WS_YAW[seat]; },
+    handYaw(seat) { return wsYaw(seat); },
     redeal() {
       const G = GAMES[id];
       (this.cards || []).forEach(m => this.ex.group.remove(m));
@@ -9112,7 +9121,7 @@ function fourHandsPresenter(id, opts) {
       const done = G.played.slice(0, G.played.length - G.trick.length);
       const taken = this.sideTricks(G); let won = [0, 0];
       for (let t = 0; t * 4 < done.length; t++) { const side = won[0] < taken[0] ? 0 : 1; won[side]++; const k = this.piles[side]++, to = this.pileSpot(side, k); done.slice(t * 4, t * 4 + 4).forEach((c, j) => { const m = this.card(c); m.position.set(to.x, to.y + j * 0.0004, to.z); m.rotation.set(0, Math.PI / 2, Math.PI); }); }
-      G.trick.forEach((t, j) => { const m = this.card(t.card); m.position.copy(wsTrickSpot(t.seat, this.y() + 0.002 + j * 0.0005)); m.rotation.set(0, WS_YAW[t.seat], 0); });
+      G.trick.forEach((t, j) => { const m = this.card(t.card); m.position.copy(wsTrickSpot(t.seat, this.y() + 0.002 + j * 0.0005)); m.rotation.set(0, wsYaw(t.seat), 0); });
     },
     layHand(seat, instant) {
       const G = GAMES[id], h = G.hands[seat], jobs = [];
@@ -9123,7 +9132,7 @@ function fourHandsPresenter(id, opts) {
       });
       return Promise.all(jobs);
     },
-    meshesFor(m) { return m.kind === 'play' && m.pl === 0 ? [this.mesh.get(m.card)] : []; },
+    meshesFor(m) { return m.kind === 'play' && m.pl === ME() ? [this.mesh.get(m.card)] : []; },
     ringFor: () => null,
     fromFor: () => null,
     async play(m) {
@@ -9138,7 +9147,7 @@ function fourHandsPresenter(id, opts) {
           sfx.card();
           if (flip) tween(0.3, k => { mc.rotation.z = Math.PI * (1 - k); });
           await hop(mc, at, 0.3, 0.05);
-          mc.rotation.set(0, WS_YAW[e.seat] + (Math.random() - 0.5) * 0.2, 0);
+          mc.rotation.set(0, wsYaw(e.seat) + (Math.random() - 0.5) * 0.2, 0);
           await this.layHand(e.seat);
         }
         if (e.type === 'trick') {
@@ -9154,25 +9163,29 @@ function fourHandsPresenter(id, opts) {
   }, opts);
 }
 const SPADES_P = fourHandsPresenter('spades', {
-  intro() { const G = GAMES.spades; return `You sit South with North, your partner. ${G.dealer ? G.SEATS[G.dealer] + ' deals' : 'You deal'}. ` + this.prompt(); },
+  intro() { const G = GAMES.spades; return `You sit South with North, your partner. ${G.who(G.dealer)} ${G.v(G.dealer, 'deal', 'deals')}. ` + this.prompt(); },
   sideTricks: G => [G.taken[0] + G.taken[2], G.taken[1] + G.taken[3]],
   score() {
     const G = GAMES.spades, b = s => (G.bids[s] === null ? '–' : G.bids[s] === 0 ? 'nil' : G.bids[s]);
-    return [['You and North', G.score[0]], ['West and East', G.score[1]], `to ${G.limit} · bids ${b(0)}+${b(2)} v ${b(1)}+${b(3)} · tricks ${G.taken[0] + G.taken[2]}–${G.taken[1] + G.taken[3]} · bags ${G.bags[0]}–${G.bags[1]}`];
+    const [l0, l1] = sideLabels(G, ['You and North', 'West and East']);
+    return [[l0, G.score[0]], [l1, G.score[1]], `to ${G.limit} · bids ${b(0)}+${b(2)} v ${b(1)}+${b(3)} · tricks ${G.taken[0] + G.taken[2]}–${G.taken[1] + G.taken[3]} · bags ${G.bags[0]}–${G.bags[1]}`];
   },
 });
 const BRIDGE_P = fourHandsPresenter('bridge', {
-  intro() { const G = GAMES.bridge; return `You sit South, with North as your partner. ${G.dealer ? G.SEATS[G.dealer] + ' deals' : 'You deal'}. ` + this.prompt(); },
+  intro() { const G = GAMES.bridge; return `You sit South, with North as your partner. ${G.who(G.dealer)} ${G.v(G.dealer, 'deal', 'deals')}. ` + this.prompt(); },
   sideTricks: G => G.tricks,
-  // Face up: your own hand; North's whenever your side has the contract; and the dummy once the first card is led.
-  faceUp(seat) { const G = GAMES.bridge; return seat === 0 || (G.need === 'play' && G.declarer >= 0 && (G.declarer & 1) === 0 && seat === 2) || (G.dummyShown && seat === G.dummy) || (G.need === 'next' && G.nTricks === 13); },
-  handSpot(seat, i, n) { const G = GAMES.bridge; return G.dummyShown && seat === G.dummy && seat !== 0 ? bridgeDummySpot(seat, i, n, this.y()) : wsHandSpot(seat, i, n, this.y()); },
-  handYaw(seat) { const G = GAMES.bridge; return seat === 2 && this.faceUp(2) ? 0 : WS_YAW[seat]; },
+  // Face up: your own hand; North's whenever your side has the contract (against the Scribe, who lets you see the
+  // dummy you play from the start; online, the dummy shows when the first card is led, as at a real table); the
+  // dummy once the first card is led; and every hand at the end of a deal.
+  faceUp(seat) { const G = GAMES.bridge; return seat === ME() || (!G.people && G.need === 'play' && G.declarer >= 0 && (G.declarer & 1) === 0 && seat === 2) || (G.dummyShown && seat === G.dummy) || (G.need === 'next' && G.nTricks === 13); },
+  handSpot(seat, i, n) { const G = GAMES.bridge; return G.dummyShown && seat === G.dummy && seat !== ME() ? bridgeDummySpot(seat, i, n, this.y()) : wsHandSpot(seat, i, n, this.y()); },
+  handYaw(seat) { return wsRel(seat) === 2 && this.faceUp(seat) ? wsYaw(ME()) : wsYaw(seat); },
   score() {
     const G = GAMES.bridge, f = n => n.toLocaleString('en-GB');
-    const c = G.contract ? `${G.bidName(G.contract.bid)}${G.doubled === 2 ? 'XX' : G.doubled === 1 ? 'X' : ''} by ${G.declarer === 0 ? 'you' : G.SEATS[G.declarer]}` : 'the auction';
+    const c = G.contract ? `${G.bidName(G.contract.bid)}${G.doubled === 2 ? 'XX' : G.doubled === 1 ? 'X' : ''} by ${G.declarer === ME() ? 'you' : G.who(G.declarer)}` : 'the auction';
     const v = G.variant === 'chicago' ? `deal ${G.dealNo} of 4` : `games ${G.games[0]}–${G.games[1]}`;
-    return [['You and North', f(G.total[0])], ['West and East', f(G.total[1])], `${v} · ${c} · tricks ${G.tricks[0]}–${G.tricks[1]}`];
+    const [l0, l1] = sideLabels(G, ['You and North', 'West and East']);
+    return [[l0, f(G.total[0])], [l1, f(G.total[1])], `${v} · ${c} · tricks ${G.tricks[0]}–${G.tricks[1]}`];
   },
 });
 // Bézique: two packs on one table. Each hand of eight, the melds laid face up in front of it, the stock with the
@@ -11070,6 +11083,11 @@ const scribe = (() => {
 })();
 function finish(res) {
   play.phase = 'over'; clearHighlights();
+  // Online at a table for three or four, the result names the winning seats: "you" is whoever reads it.
+  if (play.online && res.seats && play.game.people) {
+    const won = res.seats.includes(ME());
+    res = Object.assign({}, res, { winner: won ? 0 : res.seats.length ? 1 : -1, title: won ? 'You win' : res.title, text: won ? `${res.title}. ${res.text}` : res.text });
+  }
   sfx.end(res.winner);
   const g = play.game, P = play.P;
   if (P.onFinish) P.onFinish(res);
@@ -11210,13 +11228,27 @@ function clearHighlights() {
 // The tables the server will play: the same list as server/referee.mjs (a test keeps the two in step).
 const ONLINE_GAMES = new Set(['go', 'morris', 'oware', 'brandubh', 'shatranj', 'draughts', 'reversi', 'dotsboxes', 'halma', 'alquerque', 'xiangqi', 'mutorere', 'konane', 'fanorona', 'chess', 'shogi', 'bao', 'hex', 'gomoku', 'tablut', 'makruk', 'kalah', 'morabaraba', 'janggi', 'chaturanga', 'seega', 'baghchal', 'latrunculi', 'rithmo', 'jungle', 'lewischess', 'courier', 'idraughts', 'hnefatafl', 'foxgeese',
   'ur', 'senet', 'tables', 'goose', 'snakes', 'yut', 'pachisi', 'ludo', 'tab', 'hounds', 'patolli', 'mansion', 'lifegame', 'nard', 'xii', 'hazard',
-  'gin', 'ecarte', 'scopa', 'cassino', 'conquian', 'piquet', 'dominoes', 'koikoi', 'tarocchi', 'cribbage', 'primero', 'bezique', 'pinochle']);
+  'gin', 'ecarte', 'scopa', 'cassino', 'conquian', 'piquet', 'dominoes', 'koikoi', 'tarocchi', 'cribbage', 'primero', 'bezique', 'pinochle',
+  'hearts', 'spades', 'whist', 'euchre', 'bridge']);
 // The tables laid out from the seat at this screen (ME()): each player's own hand is always the near one, so
 // the second player's view stays on the near side, where a board game's turns round to the far side.
-const SEAT_LAID = new Set(['gin', 'ecarte', 'scopa', 'cassino', 'conquian', 'piquet', 'dominoes', 'koikoi', 'tarocchi', 'cribbage', 'primero', 'bezique', 'pinochle']);
+const SEAT_LAID = new Set(['gin', 'ecarte', 'scopa', 'cassino', 'conquian', 'piquet', 'dominoes', 'koikoi', 'tarocchi', 'cribbage', 'primero', 'bezique', 'pinochle', 'hearts', 'spades', 'whist', 'euchre', 'bridge']);
 // The seat at this screen: 0 against the Scribe, or online the seat this player took. A card table shows this
 // seat's hand face up, and the other face down (online, as card backs: the page is never sent those cards).
 const ME = () => (play.online ? play.online.seat : 0);
+// A table for three or four played online (the rules then name seats by their places: South, West…).
+const MULTI = () => !!(play.online && play.game && play.game.people);
+// The two sides at a partnership table, for the score bar: "You and North" against the Scribe; online, by their
+// seats, with this player's side marked.
+function sideLabels(G, local) { if (!G.people) return local; const my = ME() & 1; return [0, 1].map(t => (t ? 'East–West' : 'North–South') + (t === my ? ' (you)' : '')); }
+// Each seat's name for the score bar, online marking this player's own.
+function seatLabels(G, local) { if (!G.people) return local; return [0, 1, 2, 3].map(s => G.who(s) + (s === ME() ? ' (you)' : '')); }
+// Where a seat sits, said to the player at this screen, at the start of a game for three or four.
+function multiHello(G) {
+  const me = ME(), seats = play.online.people || [], scribes = [0, 1, 2, 3].filter(s => s < (G.seats || 4) && !seats.includes(s)).map(s => G.who(s));
+  const mate = G.partnership ? ` ${G.who((me + 2) % 4)}, across the table, is your partner${seats.includes((me + 2) % 4) ? '' : ' (the Scribe)'}.` : '';
+  return `You sit ${G.who(me)}.${mate}${scribes.length ? ` The Scribe plays ${scribes.join(' and ')}.` : ' Every seat is a person.'} `;
+}
 const onlineServer = () => { // data-online on #lm-app (WordPress), or the site's <meta name="librarium-online">
   const meta = document.querySelector('meta[name="librarium-online"]');
   const s = (root.dataset.online || (meta && meta.content) || '').trim().replace(/\/+$/, ''); return /^https?:\/\/[^\s"'<>]+$/.test(s) ? s : ''; };
@@ -11265,12 +11297,16 @@ function asGuest(t) {
   return s.replace(/[\u0001\u0002][PpSsNRr]/g, k => swap[k] || k);
 }
 // Any rules text, as the player at this screen should read it.
-const forSeat = t => (play.online && play.online.seat === 1 && mode === 'play' && t ? asGuest(t) : asFriend(t));
+// At a table for three or four online, the rules already name every seat by its place (South, West…), so their
+// words stand as they are for every player.
+const forSeat = t => (MULTI() ? t : play.online && play.online.seat === 1 && mode === 'play' && t ? asGuest(t) : asFriend(t));
+// Who a seat is, to the player at this screen: "Your friend" at a table for two, its place at one for more.
+const seatName = s => (MULTI() ? play.game.who(s) : 'Your friend');
 const seatLabel = pl => (play.online ? (pl === play.online.seat ? 'You' : 'Friend') : pl === 0 ? 'You' : asFriend('Scribe'));
 
 /* The connection. One room at a time; events from the server are handled in order, each waiting for the last
  * to finish moving its pieces. */
-const net = { ws: null, code: null, token: null, seat: 0, game: null, settings: null, queue: Promise.resolve(), friend: false, retries: 0, closing: false, ping: 0, pendingGame: null, lastRoll: '', lastNote: '',
+const net = { ws: null, code: null, token: null, seat: 0, game: null, settings: null, players: 2, joined: 1, queue: Promise.resolve(), friend: false, retries: 0, closing: false, ping: 0, pendingGame: null, lastRoll: '', lastNote: '',
   lobby: false, friendJoined: false, playing: false, proposal: null, wantTable: false, pendingSave: null, lastCode: null }; // lobby: a desk room, where the players choose games together
 function netSend(msg) { if (net.ws && net.ws.readyState === 1) { net.ws.send(JSON.stringify(msg)); return true; } onlineStatus('Not connected. Trying again…'); return false; }
 function rememberRoom(code, d) {
@@ -11361,6 +11397,7 @@ function fillPick() {
 }
 function fillVariant() {
   const g = GAMES[$('#lm-onPick').value], sel = $('#lm-onVariant'); sel.innerHTML = '';
+  $('#lm-onSugPartners').hidden = !(g && g.partnership); // a desk room seats two: at a partnership game, as partners or opponents
   sel.hidden = !g || !g.variants;
   if (!g || !g.variants) return;
   const mine = (store.variants || {})[g.id] || g.variant;
@@ -11372,9 +11409,10 @@ function renderDesk() {
   if ($('#lm-onWait').hidden === inRoom) onlineView(inRoom ? 'wait' : 'start'); // a change of view clears the last error
   $('#lm-onStart').hidden = inRoom || !server;
   $('#lm-onIntro').textContent = !server ? 'Online play is not switched on for this copy of the Archives. Saved games still carry on here.'
-    : inRoom ? (net.lobby ? 'Suggest a game, or answer your friend\'s suggestion. You can save a game at any time and carry it on later.' : `This room is for ${gameName(net.game)}. The game begins when your friend joins.`)
+    : inRoom ? (net.lobby ? 'Suggest a game, or answer your friend\'s suggestion. You can save a game at any time and carry it on later.' : `This room is for ${gameName(net.game)}. The game begins when ${net.players > 2 ? 'everyone has joined' : 'your friend joins'}.`)
     : g ? `Play ${g.name} with a friend on another phone or computer. Open a room for it, or join your friend's.` : 'Play any two-player table with a friend on another phone or computer.';
   $('#lm-onOpen').textContent = g ? `Open a room for ${g.name}` : 'Open a room';
+  renderSeats(g, !inRoom && server);
   const back = lastRoom();
   let rejoin = $('#lm-onRejoin');
   if (!inRoom && server && back) {
@@ -11405,11 +11443,29 @@ function renderDesk() {
   if (net.lobby) fillPick();
   $('#lm-onLeaveRoom').hidden = false;
 }
+/* A table for three or four: the host chooses how many people play (the Scribe takes the other seats) and, with
+ * two people at a partnership game, whether the friend sits as partner or opponent. */
+function renderSeats(g, show) {
+  const box = $('#lm-onSeats'), n = g && g.seats ? g.seats : 2;
+  box.hidden = !show || n <= 2;
+  if (box.hidden) return;
+  const sel = $('#lm-onPlayers'), want = +sel.value || 2;
+  if (sel.dataset.game !== g.id) {
+    sel.innerHTML = ''; sel.dataset.game = g.id;
+    for (let k = 2; k <= n; k++) { const o = document.createElement('option'); o.value = k; o.textContent = k === n ? `${k} people` : `${k} people, the Scribe in ${n - k === 1 ? 'one seat' : `${n - k} seats`}`; sel.appendChild(o); }
+    sel.value = String(Math.min(want, n));
+  }
+  const two = +sel.value === 2, pair = !!g.partnership;
+  $('#lm-onPartners').hidden = !(two && pair);
+  $('#lm-onSeatsNote').textContent = +sel.value === n ? `Send the code to ${n - 1} friends. The game begins when everyone has joined.`
+    : `Send the code to ${+sel.value === 2 ? 'a friend' : `${+sel.value - 1} friends`}. The Scribe plays the other ${n - +sel.value === 1 ? 'seat' : 'seats'}, on the server.`;
+}
 async function onlineOpenRoom() {
   const g = GAMES[net.pendingGame];
   const btn = $('#lm-onOpen'); btn.disabled = true;
   const body = {};
   if (g) { const toggles = {}; for (const t of g.toggles || []) toggles[t.id] = toggleOn(g, t); Object.assign(body, { game: g.id, variant: g.variant ?? null, toggles }); }
+  if (g && g.seats > 2) { body.players = +$('#lm-onPlayers').value || 2; if (g.partnership) body.partners = $('#lm-onPartners').value === '1'; }
   try {
     const r = await fetch(onlineServer() + '/rooms', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
     const d = await r.json().catch(() => ({}));
@@ -11418,7 +11474,7 @@ async function onlineOpenRoom() {
     if (r.status === 400 && /cannot be played online/.test(d.error || '')) throw new Error(`The game server is older than this page and doesn't offer ${g ? gameName(g.id) : 'Games Desk rooms'} yet. Whoever runs it needs to deploy it again (see docs/online.md); until then, the older tables, such as Chess and Kalah, can be played online.`);
     if (!r.ok) throw new Error(d.error || (r.status === 429 || r.status >= 500 ? 'The game server is busy. Try again in a little while.' : 'Could not open a room.'));
     rememberRoom(d.code, { token: d.token, seat: 0, game: d.game });
-    Object.assign(net, { lobby: !!d.lobby, game: d.game, proposal: null, playing: false, friend: false });
+    Object.assign(net, { lobby: !!d.lobby, game: d.game, proposal: null, playing: false, friend: false, players: d.players || 2, joined: 1, friendJoined: false });
     netConnect(d.code, d.token);
     renderDesk();
     $('#lm-onStatus').textContent = 'Waiting for your friend to join…';
@@ -11441,14 +11497,21 @@ function onlineLeaveRoom() {
 }
 function joinLink(code) { const u = new URL(location.href); u.hash = ''; u.searchParams.set('join', code); return u.href; }
 function friendStatus() {
+  if (net.players > 2) { // a table for three or four: who has joined, and who is still to come
+    if (!net.friendJoined) return `${net.joined} of ${net.players} players have joined. The game begins when everyone is here; send the others the code or the link.`;
+    return net.friend ? `All ${net.players} players are here.` : 'Someone is away just now. They can come back with the code or the link.';
+  }
   if (!net.friendJoined) return net.seat === 0 ? 'Waiting for your friend to join…' : 'Joining…';
   return net.friend ? 'Your friend is here.' : 'Your friend is away just now. They can come back with the code or the link.';
 }
+// The room's roster, as the server sends it with the welcome and each coming and going.
+function takeRoster(msg) { if (msg.players) Object.assign(net, { players: msg.players, joined: msg.joined || net.joined }); if (msg.here) net.friend = msg.here.some((h, i) => h && i !== net.seat); }
 
 async function onlineMessage(msg) {
   switch (msg.t) {
     case 'welcome':
-      Object.assign(net, { seat: msg.seat, token: msg.token, game: msg.game, settings: msg.settings, friend: msg.opponent, lobby: !!msg.lobby, friendJoined: !!msg.friendJoined || msg.seat === 1, playing: !!msg.playing, proposal: msg.proposal || null, lastCode: msg.code });
+      Object.assign(net, { seat: msg.seat, token: msg.token, game: msg.game, settings: msg.settings, friend: msg.opponent, lobby: !!msg.lobby, friendJoined: !!msg.friendJoined || (msg.seat === 1 && !(msg.players > 2)), playing: !!msg.playing, proposal: msg.proposal || null, lastCode: msg.code });
+      takeRoster(msg);
       rememberRoom(msg.code, { token: msg.token, seat: msg.seat, game: msg.game });
       if (net.pendingSave && net.lobby) { netSend({ t: 'propose', save: net.pendingSave }); net.pendingSave = null; }
       $('#lm-onStatus').textContent = friendStatus();
@@ -11459,17 +11522,22 @@ async function onlineMessage(msg) {
     case 'events':
       for (const e of msg.events) { if (e.type === 'over') net.playing = false; await onlineEvent(e); }
       return;
-    case 'presence':
-      net.friend = msg.online; if (msg.online) net.friendJoined = true;
+    case 'presence': {
+      net.friend = msg.online; if (msg.online && !(msg.players > 2)) net.friendJoined = true;
+      takeRoster(msg); if (msg.players > 2) net.friendJoined = msg.joined >= msg.players;
       $('#lm-onStatus').textContent = friendStatus();
       if (!onlinePanel.hidden) renderDesk();
-      if (play.online && mode === 'play') { renderVariants(play.game); if (play.phase !== 'over') setMsg('Online', msg.online ? 'Your friend is back.' : 'Your friend\'s connection dropped. The game waits for them.', true); }
+      const who = msg.gameSeat != null && play.online && mode === 'play' ? seatName(msg.gameSeat) : 'Your friend';
+      if (play.online && mode === 'play') { renderVariants(play.game); if (play.phase !== 'over') setMsg('Online', msg.online ? `${who} is back.` : `${who}'s connection dropped. The game waits for them.`, true); }
       return;
-    case 'left':
-      net.friend = false;
-      $('#lm-onStatus').textContent = 'Your friend has left the room. It stays open for a day if they come back.';
-      if (play.online && mode === 'play') { renderVariants(play.game); setMsg('Online', 'Your friend has left the table. Leave when you are ready; the room stays open for a day if they come back.', true); }
+    }
+    case 'left': {
+      net.friend = net.players > 2 && !!(msg.here || []).some((h, i) => h && i !== net.seat && i !== msg.seat);
+      const who = msg.gameSeat != null && play.online && mode === 'play' ? seatName(msg.gameSeat) : 'Your friend';
+      $('#lm-onStatus').textContent = `${who} has left the room. It stays open for a day if they come back.`;
+      if (play.online && mode === 'play') { renderVariants(play.game); setMsg('Online', `${who} has left the table. Leave when you are ready; the room stays open for a day if they come back.`, true); }
       return;
+    }
     case 'proposal': {
       const was = net.proposal; net.proposal = msg.proposal || null;
       const theirs = net.proposal && net.proposal.by !== net.seat;
@@ -11486,7 +11554,7 @@ async function onlineMessage(msg) {
       if (play.online && mode === 'play' && onlinePanel.hidden) setMsg('Online', msg.msg + '.', true);
       else onlineError(msg.msg + '.');
       return;
-    case 'full': netClose(true); net.code = null; renderDesk(); onlineError('That room already has two players.'); return;
+    case 'full': netClose(true); net.code = null; renderDesk(); onlineError('That room is full: every seat has been taken.'); return;
     case 'gone': netClose(true); if (store.rooms) { delete store.rooms[net.code]; save(); } net.code = null; renderDesk(); onlineError('There is no room with that code. It may have closed: a room is cleared a day after it was last used.'); return;
     case 'replaced': net.closing = true; onlineStatus('This room was opened in another tab or window, so this one has stepped away.'); return;
     default: return;
@@ -11513,7 +11581,7 @@ async function onlineSnapshot(msg) {
   net.wantTable = false;
   closeOnlinePanel();
   const hello = !msg.fresh ? '' : msg.resumed ? 'Your saved game is back on the table, as it was. ' : net.lobby ? ((snap.you ?? net.seat) === 0 ? 'Your game begins: you move first. ' : 'Your game begins: your friend moves first. ') : null;
-  play.online = { seat: snap.you ?? net.seat, code: net.code, game: snap.id, settings: snap.settings, snap, hello };
+  play.online = { seat: snap.you ?? net.seat, code: net.code, game: snap.id, settings: snap.settings, snap, hello, people: snap.people || [0, 1], n: snap.seats || 2 };
   if (mode === 'play') {
     // Wait for the table to be laid out before the next message: the friend may move first (the elder at
     // Écarté), and that move must find the table ready, not be overtaken by the opening turn.
@@ -11529,6 +11597,9 @@ function onlineToDesk() { play.online = null; setTimeout(() => showDesk(true), 4
 // Called by startGame once the table is laid out from the server's state.
 function onlineSeated() {
   const snap = play.online.snap;
+  // At a table for three or four, where you sit stays at the head of the messages until your first turn: the
+  // Scribe's seats may move first, and their notes would push it away.
+  if (MULTI()) play.online.greet = (play.online.hello || '') + multiHello(play.game);
   updateScore();
   if (snap.phase === 'over' && snap.result) { finish(snap.result); return; }
   onlineTurnFrom(snap, true);
@@ -11551,11 +11622,14 @@ function onlineTurn(e) {
   const g = play.game, P = play.P, me = play.online.seat;
   play.cur = e.seat; updateScore();
   const note = (net.lastNote ? net.lastNote + ' ' : '') + (e.note ? forSeat(e.note) + ' ' : ''); net.lastNote = '';
-  const hello = !e.first ? '' : play.online.hello != null ? play.online.hello : me === 0 ? 'Your friend has joined. ' : SEAT_LAID.has(g.id) ? 'You have joined your friend\'s table: your hand is the near one. ' : 'You have joined your friend\'s table, in the far seat. ';
+  const greet = MULTI() ? play.online.greet || '' : '';
+  if (greet && e.seat === me) play.online.greet = '';
+  const hello = MULTI() ? greet : !e.first ? '' : (play.online.hello != null ? play.online.hello : me === 0 ? 'Your friend has joined. ' : SEAT_LAID.has(g.id) ? 'You have joined your friend\'s table: your hand is the near one. ' : 'You have joined your friend\'s table, in the far seat. ');
   if (e.seat !== me) {
     play.phase = 'remote'; play.moves = []; clearHighlights();
     $('#lm-choices').hidden = true; $('#lm-throwBtn').disabled = true; $('#lm-passBtn').disabled = true;
-    setMsg('Your friend\'s turn', hello + mergeText(note, e.phase === 'throw' ? 'Your friend is about to throw.' : 'Waiting for your friend to move…'), true);
+    const who = seatName(e.seat);
+    setMsg(`${who}'s turn`, hello + mergeText(note, e.phase === 'throw' ? `${who} is about to throw.` : `Waiting for ${MULTI() ? who : 'your friend'} to move…`), true);
     return;
   }
   if (e.phase === 'throw') {
@@ -11611,7 +11685,7 @@ async function onlineEvent(e) {
   updateScore();
   // The other player's note stays with the next message too (their move, or the end of a hand's scores, then
   // what to do or that the other player is to move), so it isn't lost when the turn message replaces it.
-  if (e.note && remote) { net.lastNote = forSeat(e.note); setMsg('Your friend\'s turn', net.lastNote, true); await wait(readTime(e.note)); }
+  if (e.note && remote) { net.lastNote = forSeat(e.note); setMsg(`${seatName(e.seat)}'s turn`, (MULTI() && play.online.greet || '') + net.lastNote, true); await wait(readTime(e.note)); }
   else if (e.note) { net.lastNote = forSeat(e.note); setMsg('Your turn', net.lastNote, true); }
 }
 // Does this page's game match the server's? Only the fields the server keeps: the page's engine also holds
@@ -11647,11 +11721,13 @@ $('#lm-onAccept').addEventListener('click', () => netSend({ t: 'answer', yes: tr
 $('#lm-onDecline').addEventListener('click', () => netSend({ t: 'answer', yes: false }));
 $('#lm-onWithdraw').addEventListener('click', () => netSend({ t: 'withdraw' }));
 $('#lm-onPick').addEventListener('change', fillVariant);
+$('#lm-onPlayers').addEventListener('change', () => renderSeats(GAMES[net.pendingGame], true));
 $('#lm-onSuggest').addEventListener('submit', e => {
   e.preventDefault();
   const g = GAMES[$('#lm-onPick').value]; if (!g) return;
   const toggles = {}; for (const t of g.toggles || []) toggles[t.id] = toggleOn(g, t);
-  netSend({ t: 'propose', game: g.id, variant: g.variants ? $('#lm-onVariant').value : null, toggles });
+  const extra = g.seats > 2 ? { players: 2, partners: g.partnership ? $('#lm-onSugPartners').value === '1' : undefined } : {};
+  netSend(Object.assign({ t: 'propose', game: g.id, variant: g.variants ? $('#lm-onVariant').value : null, toggles }, extra));
 });
 $('#lm-onCopy').addEventListener('click', () => {
   const link = joinLink($('#lm-onCodeShow').textContent), b = $('#lm-onCopy');

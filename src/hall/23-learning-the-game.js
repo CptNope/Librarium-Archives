@@ -589,6 +589,11 @@ const scribe = (() => {
 })();
 function finish(res) {
   play.phase = 'over'; clearHighlights();
+  // Online at a table for three or four, the result names the winning seats: "you" is whoever reads it.
+  if (play.online && res.seats && play.game.people) {
+    const won = res.seats.includes(ME());
+    res = Object.assign({}, res, { winner: won ? 0 : res.seats.length ? 1 : -1, title: won ? 'You win' : res.title, text: won ? `${res.title}. ${res.text}` : res.text });
+  }
   sfx.end(res.winner);
   const g = play.game, P = play.P;
   if (P.onFinish) P.onFinish(res);

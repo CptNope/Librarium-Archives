@@ -108,6 +108,42 @@ assert.equal((await ghost.next(m => m.t === 'gone')).t, 'gone');
 assert.equal((await fetch(`${BASE}/rooms`, { method: 'POST', body: JSON.stringify({ game: 'patience' }) })).status, 400);
 for (const g of GAMES) console.log(`${g}: played through the server in ${await playGame(g)} actions`);
 
+// A table for three or four: the host chooses how many people play; the game begins only once they have all
+// joined, each in the seat the server gives them, and the Scribe plays the other seats on the server, so only a
+// person is ever asked to move. One more person is turned away.
+async function multiRoom(game, players, partners, maxActions) {
+  const r = await fetch(`${BASE}/rooms`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ game, players, partners }) });
+  assert.equal(r.status, 200, `opening a ${game} room for ${players}`);
+  const room = await r.json(); assert.equal(room.players, players);
+  const P = [client(`${WS}/rooms/${room.code}?token=${room.token}`)]; await P[0].opened; await P[0].next(m => m.t === 'welcome');
+  for (let k = 1; k < players; k++) {
+    await new Promise(res => setTimeout(res, 150));
+    assert.ok(!P.some(c => c.inbox.some(m => m.t === 'snapshot')), `${game}: no game before all ${players} have joined`);
+    const c = client(`${WS}/rooms/${room.code}`); await c.opened;
+    const w = await c.next(m => m.t === 'welcome'); assert.equal(w.seat, k); assert.equal(w.players, players);
+    P.push(c);
+  }
+  const extra = client(`${WS}/rooms/${room.code}`); await extra.opened; await extra.next(m => m.t === 'full');
+  const T = P.map(() => tracker()), you = [];
+  for (let k = 0; k < players; k++) { const s = await P[k].next(m => m.t === 'snapshot'); assert.equal(s.fresh, true); T[k].take(s); you[k] = s.snap.you; }
+  assert.equal(new Set(you).size, players, 'each person has a seat of their own');
+  if (players === 2 && game !== 'hearts') assert.deepEqual(you.slice().sort(), partners === false ? [0, 1] : [0, 2], 'two friends sit as partners, or side by side as opponents');
+  let actions = 0;
+  while (T[0].phase !== 'over' && actions < maxActions) {
+    actions++;
+    const k = you.indexOf(T[0].cur); assert.ok(k >= 0, `${game}: only a person is asked to move (seat ${T[0].cur})`);
+    P[k].send(T[k].moves.length ? { t: 'choose', i: (Math.random() * T[k].moves.length) | 0 } : { t: 'pass' });
+    for (let j = 0; j < players; j++) T[j].take(await P[j].next(m => m.t === 'events', 20000));
+    for (let j = 1; j < players; j++) assert.equal(T[j].cur, T[0].cur, 'everyone agrees whose turn it is');
+  }
+  for (const c of P.concat(extra)) try { c.ws.close(); } catch (e) { /* closed */ }
+  return { actions, over: T[0].phase === 'over' };
+}
+for (const [game, players, partners, max] of [['whist', 4, undefined, 3000], ['euchre', 2, false, 3000], ['spades', 2, true, 400], ['hearts', 3, undefined, 300], ['bridge', 2, true, 300]]) {
+  const { actions, over } = await multiRoom(game, players, partners, max);
+  console.log(`${game} with ${players} people${partners === undefined ? '' : partners ? ' (partners)' : ' (opponents)'}: ${over ? 'played through' : 'played'} in ${actions} actions`);
+}
+
 // A room from the Games Desk: no game until one is suggested and accepted; the one who suggests moves first;
 // a game saved to a file comes back, sealed, in a new room, with each player in the seat they had.
 async function lobbyRoom() {

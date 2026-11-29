@@ -302,6 +302,7 @@
 #lm-app .deskprop.theirs{border-color:var(--gold);background:rgba(246,160,26,.14)}
 #lm-app .deskprop p b,#lm-app .deskgame p b{font-weight:400;color:var(--gold)}
 #lm-app .desksuggest{display:grid;gap:8px}
+#lm-app .onseats{display:grid;gap:6px;margin-bottom:10px}
 #lm-app .deckpick{display:flex;gap:8px;flex-wrap:wrap}
 #lm-app .deckpick select{flex:1 1 12rem;min-width:0;min-height:44px;padding:0 10px;background:rgba(0,0,0,.35);border:1px solid var(--line);color:var(--parchment);font:15px var(--f-body)}
 #lm-app .deckpick select#lm-onVariant{flex:0 1 9rem}

@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.49.0: Tables for four, online
+
+Bridge, Spades, Hearts, Whist and Euchre can now be played online by two, three or four people, with the Scribe in any seat left over. That makes 69 online tables.
+
+- **Rooms with more seats.** At a table for four, the online panel asks who plays before you open the room: two people as partners (the default at a partnership game), two as opponents, three, or four. Send the code to each friend. The game begins when everyone has joined, the panel counts who is in, and anyone more is told the room is full.
+- **The Scribe plays on the server.** Any seat without a person is played by the Scribe on the server, straight away, at its middle level. Only a person is ever asked to move, and nobody's page is sent the Scribe's cards.
+- **Every seat sees its own hand in front of it.** The table turns for each player, with their partner across and their opponents to either side. Every other hand is card backs. At Bridge the dummy is laid face up for everyone at the opening lead, and declarer plays it, whether it's a person's or the Scribe's.
+- **Seats by name.** Online, the messages name each seat by its place (South, West, North, East), since several people read the same words. Each player is told where they sit when the game begins, and the score bar marks their own side or seat. A win names the winning side, and says "You win" to the players on it.
+- **Hearts** passes in turn: each person chooses their three cards, and the cards go across once everyone has chosen. You read the cards you received in your own prompt. Who passed what to whom is sent only to the passer and the receiver.
+- **At the Games Desk** a room still seats two. Suggesting a table for four there asks whether your friend sits as partner or opponent, and the Scribe takes the other seats.
+- **Under the hood:**
+  - the rules of the five tables number seats as they are when the server says which are people (`g.people`);
+  - the room keeps a seat map for any number of seats (`meta.seatMap`);
+  - the referee plays the Scribe's seats (`scribe`);
+  - a card table's view can send a place empty (`blank`).
+  - Against the Scribe at one screen, nothing changes.
+- **Tests:**
+  - **Referee:** plays each table for four with two people as partners, two as opponents, three, and four. Over four games per table, no seat was sent a card it hadn't seen, and the page kept in step after 93–99% of moves.
+  - **Server test:** plays Whist through with four people and Euchre with two opponents, part of Spades with two partners, Hearts with three and Bridge with two partners. The game never starts early, and a fifth person is turned away.
+  - **Browser test:** joins each of the five as the partner across the table.
+
 ## 0.48.1: The second seat at the card tables
 
 Found playing Scopa online on two phones.

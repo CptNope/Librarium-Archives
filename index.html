@@ -185,6 +185,14 @@
           <li><b>Play.</b> The server throws the dice and deals the cards, so neither of you sees the other's hand.</li>
           <li><b>Save to a file</b> from the table at any time, and bring it back here to carry on.</li>
         </ol>
+        <div class="onseats" id="lm-onSeats" hidden>
+          <span class="decklabel" id="lm-onSeatsLabel">Who plays</span>
+          <div class="deckpick">
+            <select id="lm-onPlayers" aria-labelledby="lm-onSeatsLabel"></select>
+            <select id="lm-onPartners" aria-label="Your friend sits as"><option value="1">Your friend as your partner</option><option value="0">Your friend as an opponent</option></select>
+          </div>
+          <p class="onsmall" id="lm-onSeatsNote"></p>
+        </div>
         <div class="row"><button class="btn primary" id="lm-onOpen">Open a room</button></div>
         <form class="onjoin" id="lm-onJoinForm">
           <label for="lm-onCode">Or join a friend's room with its code</label>
@@ -212,6 +220,7 @@
           <div class="deckpick">
             <select id="lm-onPick"></select>
             <select id="lm-onVariant" aria-label="Size or rules" hidden></select>
+            <select id="lm-onSugPartners" aria-label="Your friend sits as" hidden><option value="1">Your friend as your partner</option><option value="0">Your friend as an opponent</option></select>
           </div>
           <div class="row"><button class="btn primary" type="submit" id="lm-onPropose">Suggest it</button></div>
         </form>

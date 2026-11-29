@@ -30,14 +30,14 @@ function buildGin(group) {
 function buildSpades(group) {
   const y = cardTable(group, ['#24243a', '#1f1f33', '#2c2c46', '#1a1a2c'], 1.1, 0.96), shown = [];
   const put = (c, at, ry, down) => { const m = crCard(c, c, 'french'); m.position.copy(at); m.position.y += shown.length * 0.0002; m.rotation.set(0, ry, down ? Math.PI : 0); group.add(m); shown.push(m); return m; };
-  for (let s = 0; s < 4; s++) for (let i = 0; i < 10; i++) put(0, wsHandSpot(s, i, 10, y + 0.001), WS_YAW[s], true);
-  [13 + 12, 13 + 4, 0, 13 + 9].forEach((c, s) => put(c, wsTrickSpot(s, y + 0.001 + s * 0.0004), WS_YAW[s] + (s - 1.5) * 0.1, false));
+  for (let s = 0; s < 4; s++) for (let i = 0; i < 10; i++) put(0, wsHandSpot(s, i, 10, y + 0.001), wsYaw(s), true);
+  [13 + 12, 13 + 4, 0, 13 + 9].forEach((c, s) => put(c, wsTrickSpot(s, y + 0.001 + s * 0.0004), wsYaw(s) + (s - 1.5) * 0.1, false));
   group.userData.display = shown;
   return y;
 }
 function bridgeDummySpot(seat, i, n, y) { // dummy laid out face up, a little nearer the middle than a hand
-  const p = wsHandSpot(seat, i, n, y);
-  if (seat === 2) p.z += 0.05; else if (seat === 0) p.z -= 0.05; else p.x += seat === 1 ? 0.05 : -0.05;
+  const p = wsHandSpot(seat, i, n, y), r = wsRel(seat); // laid out from the seat at this screen (online)
+  if (r === 2) p.z += 0.05; else if (r === 0) p.z -= 0.05; else p.x += r === 1 ? 0.05 : -0.05;
   return p;
 }
 function buildBridge(group) {
@@ -45,8 +45,8 @@ function buildBridge(group) {
   const put = (c, at, ry, down) => { const m = crCard(c, c, 'french'); m.position.copy(at); m.position.y += shown.length * 0.0002; m.rotation.set(0, ry, down ? Math.PI : 0); group.add(m); shown.push(m); return m; };
   const dummy = [0, 12, 11, 4, 13 + 12, 13 + 3, 26 + 0, 26 + 10, 26 + 6, 39 + 11, 39 + 8, 39 + 2, 39 + 1];
   dummy.forEach((c, i) => put(c, bridgeDummySpot(2, i, 13, y + 0.001), 0, false));
-  for (const s of [0, 1, 3]) for (let i = 0; i < (s === 1 ? 12 : 13); i++) put(0, wsHandSpot(s, i, s === 1 ? 12 : 13, y + 0.001), WS_YAW[s], true);
-  put(13 + 10, wsTrickSpot(1, y + 0.002), WS_YAW[1], false); // West's opening lead
+  for (const s of [0, 1, 3]) for (let i = 0; i < (s === 1 ? 12 : 13); i++) put(0, wsHandSpot(s, i, s === 1 ? 12 : 13, y + 0.001), wsYaw(s), true);
+  put(13 + 10, wsTrickSpot(1, y + 0.002), wsYaw(1), false); // West's opening lead
   group.userData.display = shown;
   return y;
 }

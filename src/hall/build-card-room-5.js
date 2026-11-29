@@ -147,7 +147,7 @@ function buildMadiao(group) {
   const put = (c, at, ry, down) => { const m = mdCard(c); m.position.copy(at); m.position.y += shown.length * 0.0002; m.rotation.set(0, ry, down ? Math.PI : 0); group.add(m); shown.push(m); return m; };
   // The four top cards face up: Zero Cash, 9 Strings, 9 Myriads, Myriad Myriads; and the Hundred Myriads.
   [10, 19, 28, 39, 37].forEach((c, i) => put(c, V3((i - 2) * 0.05, y + 0.001, 0.02), (i - 2) * -0.05, false));
-  for (let s = 0; s < 4; s++) for (let i = 0; i < 8; i++) put(0, mdHandSpot(s, i, 8, y + 0.001), WS_YAW[s], true);
+  for (let s = 0; s < 4; s++) for (let i = 0; i < 8; i++) put(0, mdHandSpot(s, i, 8, y + 0.001), wsYaw(s), true);
   for (let k = 0; k < 8; k++) put(0, V3(0.4, y + 0.001 + k * 0.0016, -0.34), 0.3, true);
   const tok = mdBankerToken(); tok.position.copy(mdBankerSpot(0, y + 0.003)); group.add(tok); shown.push(tok);
   group.userData.display = shown;
@@ -189,7 +189,7 @@ function buildPopejoan(group) {
   const y = cardTable(group, ['#3a2a48', '#33243f', '#433052', '#2c1f38'], 1.1, 0.96), shown = [];
   const by = buildPjBoard(group, y); group.userData.boardY = by;
   const put = (c, at, ry, down) => { const m = crCard(c, c, 'french'); m.position.copy(at); m.position.y += shown.length * 0.0002; m.rotation.set(0, ry, down ? Math.PI : 0); group.add(m); shown.push(m); return m; };
-  for (let s = 0; s < 4; s++) for (let i = 0; i < 8; i++) put(0, wsHandSpot(s, i, 8, y + 0.001), WS_YAW[s], true);
+  for (let s = 0; s < 4; s++) for (let i = 0; i < 8; i++) put(0, wsHandSpot(s, i, 8, y + 0.001), wsYaw(s), true);
   put(2 * 13 + 8, V3(-0.4, y + 0.003, -0.36), 0.2, false); // the Pope, turned up
   for (let k = 0; k < 6; k++) put(0, V3(-0.46, y + 0.001 + k * 0.0016, -0.36), 0.1, true);
   const chips = chipSet(group, 60), dress = [6, 2, 2, 1, 1, 1, 1, 1];

@@ -76,7 +76,7 @@ const MADIAO_P = {
   leave(ex) { ex.group.userData.display.forEach(m => { m.visible = true; }); (this.cards || []).forEach(m => ex.group.remove(m)); this.cards = []; if (this.token) ex.group.remove(this.token); this.token = null; },
   y: () => GAMES.madiao.surface + 0.001,
   card(c) { let m = this.mesh.get(c); if (!m) { m = mdCard(c); this.ex.group.add(m); this.cards.push(m); this.mesh.set(c, m); } return m; },
-  pileSpot(seat, k) { const a = WS_YAW[seat], r = 0.27, t = 0.3; return V3(r * Math.sin(a) + t * Math.cos(a), this.y() + 0.001 + k * 0.0018, r * Math.cos(a) - t * Math.sin(a)); },
+  pileSpot(seat, k) { const a = wsYaw(seat), r = 0.27, t = 0.3; return V3(r * Math.sin(a) + t * Math.cos(a), this.y() + 0.001 + k * 0.0018, r * Math.cos(a) - t * Math.sin(a)); },
   stockSpot: k => V3(0.42, GAMES.madiao.surface + 0.001 + k * 0.0016, -0.36),
   down(m, yaw = 0.3) { m.rotation.set(0, yaw, Math.PI); },
   redeal() {
@@ -85,16 +85,16 @@ const MADIAO_P = {
     this.cards = []; this.mesh = new Map(); this.piles = [0, 0, 0, 0];
     G.stock.forEach((c, k) => { const m = this.card(c); this.down(m); m.position.copy(this.stockSpot(k)); });
     for (let s = 0; s < 4; s++) this.layHand(s, true);
-    G.won.forEach((ws, s) => ws.forEach(w => w.cards.forEach(c => { const m = this.card(c); m.position.copy(this.pileSpot(s, this.piles[s]++ / 4)); this.down(m, WS_YAW[s]); })));
-    G.trick.forEach((t, j) => { const m = this.card(t.card); m.position.copy(this.trickAt(t, j)); m.rotation.set(0, WS_YAW[t.seat], t.up ? 0 : Math.PI); });
+    G.won.forEach((ws, s) => ws.forEach(w => w.cards.forEach(c => { const m = this.card(c); m.position.copy(this.pileSpot(s, this.piles[s]++ / 4)); this.down(m, wsYaw(s)); })));
+    G.trick.forEach((t, j) => { const m = this.card(t.card); m.position.copy(this.trickAt(t, j)); m.rotation.set(0, wsYaw(t.seat), t.up ? 0 : Math.PI); });
     this.token.position.copy(mdBankerSpot(G.banker, G.surface + 0.004));
   },
-  trickAt(t, j) { const p = mdTrickSpot(t.seat, this.y() + 0.002 + j * 0.0005); if (!t.up) { const a = WS_YAW[t.seat]; p.x += 0.05 * Math.cos(a); p.z -= 0.05 * Math.sin(a); } return p; },
+  trickAt(t, j) { const p = mdTrickSpot(t.seat, this.y() + 0.002 + j * 0.0005); if (!t.up) { const a = wsYaw(t.seat); p.x += 0.05 * Math.cos(a); p.z -= 0.05 * Math.sin(a); } return p; },
   layHand(seat, instant) {
     const G = GAMES.madiao, h = G.hands[seat], jobs = [];
     h.forEach((c, i) => {
       const m = this.card(c), to = mdHandSpot(seat, i, h.length, this.y());
-      m.rotation.set(0, WS_YAW[seat], seat === 0 ? 0 : Math.PI);
+      m.rotation.set(0, wsYaw(seat), seat === 0 ? 0 : Math.PI);
       if (instant) m.position.copy(to); else jobs.push(hop(m, to, 0.2, 0.008));
     });
     return Promise.all(jobs);
@@ -114,7 +114,7 @@ const MADIAO_P = {
         const from = mc.rotation.z, to = e.up ? 0 : Math.PI;
         if (from !== to) tween(0.3, k => { mc.rotation.z = from + (to - from) * k; });
         await hop(mc, at, 0.3, 0.05);
-        mc.rotation.set(0, WS_YAW[e.seat] + (Math.random() - 0.5) * 0.15, to);
+        mc.rotation.set(0, wsYaw(e.seat) + (Math.random() - 0.5) * 0.15, to);
         await this.layHand(e.seat);
       }
       if (e.type === 'trick') {
@@ -122,7 +122,7 @@ const MADIAO_P = {
         const k = this.piles[e.winner]++, to = this.pileSpot(e.winner, k);
         const cards = G.lastTrick.cards.map(c => this.card(c));
         await Promise.all(cards.map((mc, j) => { const z0 = mc.rotation.z; tween(0.3, t => { mc.rotation.z = z0 + (Math.PI - z0) * t; }); return hop(mc, V3(to.x, to.y + j * 0.0004, to.z), 0.35, 0.03); }));
-        cards.forEach(mc => this.down(mc, WS_YAW[e.winner]));
+        cards.forEach(mc => this.down(mc, wsYaw(e.winner)));
       }
     }
     return res;
@@ -147,8 +147,8 @@ const POPEJOAN_P = {
   deadSpot: k => V3(-0.46, GAMES.popejoan.surface + 0.001 + k * 0.0016, -0.36),
   turnSpot() { return V3(-0.38, this.y() + 0.003, -0.36); },
   // Played cards: a short overlapping row in front of each player, between the hand and the board.
-  playedSpot(seat, k) { const a = WS_YAW[seat], r = 0.235, t = -0.12 + k * 0.024; return V3(r * Math.sin(a) + t * Math.cos(a), this.y() + 0.001 + k * 0.0004, r * Math.cos(a) - t * Math.sin(a)); },
-  purseSpot(seat) { const a = WS_YAW[seat], r = 0.3, t = -0.36; return V3(r * Math.sin(a) + t * Math.cos(a), 0, r * Math.cos(a) - t * Math.sin(a)); },
+  playedSpot(seat, k) { const a = wsYaw(seat), r = 0.235, t = -0.12 + k * 0.024; return V3(r * Math.sin(a) + t * Math.cos(a), this.y() + 0.001 + k * 0.0004, r * Math.cos(a) - t * Math.sin(a)); },
+  purseSpot(seat) { const a = wsYaw(seat), r = 0.3, t = -0.36; return V3(r * Math.sin(a) + t * Math.cos(a), 0, r * Math.cos(a) - t * Math.sin(a)); },
   counters() {
     const G = GAMES.popejoan, y = G.surface + 0.001, by = this.ex.group.userData.boardY;
     const purses = [0, 1, 2, 3].flatMap(s => { const p = this.purseSpot(s); return chipStacks(p.x - 0.03, p.z - 0.012, G.purse[s], s === 0 ? 0 : 1, 0.03).map(st => Object.assign(st, { y })); });
@@ -167,14 +167,14 @@ const POPEJOAN_P = {
     const t = this.card(G.turnUp); t.position.copy(this.turnSpot()); t.rotation.set(0, 0.2, 0);
     for (let s = 0; s < 4; s++) this.layHand(s, true);
     // A resumed deal: the played cards go back before their players.
-    (G.playedBy || []).forEach(p => { const m = this.card(p.card); m.position.copy(this.playedSpot(p.seat, this.nPlayed[p.seat]++)); m.rotation.set(0, WS_YAW[p.seat], 0); });
+    (G.playedBy || []).forEach(p => { const m = this.card(p.card); m.position.copy(this.playedSpot(p.seat, this.nPlayed[p.seat]++)); m.rotation.set(0, wsYaw(p.seat), 0); });
     this.counters();
   },
   layHand(seat, instant) {
     const G = GAMES.popejoan, h = G.hands[seat], jobs = [];
     h.forEach((c, i) => {
       const m = this.card(c), to = wsHandSpot(seat, i, h.length, this.y());
-      m.rotation.set(0, WS_YAW[seat], seat === 0 ? 0 : Math.PI);
+      m.rotation.set(0, wsYaw(seat), seat === 0 ? 0 : Math.PI);
       if (instant) m.position.copy(to); else jobs.push(hop(m, to, 0.18, 0.008));
     });
     return Promise.all(jobs);
@@ -193,7 +193,7 @@ const POPEJOAN_P = {
         sfx.card();
         if (flip) tween(0.25, k => { mc.rotation.z = Math.PI * (1 - k); });
         await hop(mc, this.playedSpot(e.seat, this.nPlayed[e.seat]++), 0.26, 0.04);
-        mc.rotation.set(0, WS_YAW[e.seat], 0);
+        mc.rotation.set(0, wsYaw(e.seat), 0);
         await wait(140); if (tok !== play.token) return res;
       }
       if (e.type === 'win' || e.type === 'out') { this.counters(); await wait(350); if (tok !== play.token) return res; }

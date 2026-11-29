@@ -1,4 +1,5 @@
-/* A room: two people and the game between them, as a Durable Object named by the room's code.
+/* A room: two people (or, at a table for three or four, up to four) and the game between them, as a Durable
+ * Object named by the room's code.
  *
  * A room is opened in one of two ways. From a table (the Opponent row's Online), it is that table's room: the
  * game begins when the friend joins, and Play again starts another of the same. From the Games Desk, it is a
@@ -11,10 +12,12 @@
  * token, given when the seat is taken and kept by that player's browser, so the same player can come back
  * after a lost connection and nobody else can take their seat.
  *
- * Room seats and game seats: seat 0 is the player who opened the room, seat 1 the friend who joined. In the
- * game, the one who suggested it moves first (game seat 0), and a saved game puts each player back in the
- * seat they had, so a game can have the two the other way round (meta.flip). Every message about the game is
- * in game seats, and the page is told which is its own (snapshot.you).
+ * Room seats and game seats: seat 0 is the player who opened the room, and the friends who join take seats 1, 2
+ * and 3 in turn. At a table for three or four, the host chooses how many people play when opening the room
+ * (settings.players), and the game begins once they have all joined; the Scribe plays the other seats, on the
+ * server (referee.mjs). Each room seat has a game seat (meta.seatMap): in a desk room, the one who suggested
+ * the game takes its first seat, and a saved game puts each player back in the seat they had. Every message
+ * about the game is in game seats, and the page is told which is its own (snapshot.you).
  *
  * Every state a player is sent is that seat's view (Referee.snapshotFor, eventsFor): at a card table, the other
  * hand, the stock and anything else face down are sent as card backs, never as the cards (docs/online.md).
@@ -64,26 +67,42 @@ export class Room extends DurableObject {
   send(ws, msg) { try { ws.send(JSON.stringify(msg)); } catch (e) { /* closed */ } }
   sendTo(seat, msg) { for (const ws of this.sockets(seat)) this.send(ws, msg); }
   online(seat) { return this.sockets(seat).length > 0; }
+  // The room's other seats, and whether every seat has been taken.
+  others(seat) { return this.meta.tokens.map((t, i) => i).filter(i => i !== seat); }
+  full() { return this.meta.tokens.every(Boolean); }
+  sendOthers(seat, msg) { for (const s of this.others(seat)) this.sendTo(s, msg); }
+  everyone() { return this.meta.tokens.map((t, i) => i); }
 
-  // A room seat's seat in the game.
-  gs(seat) { return this.meta.flip ? 1 - seat : seat; }
+  // A room seat's seat in the game (rooms from before seatMap kept flip, for two).
+  gs(seat) { const m = this.meta.seatMap; return m ? m[seat] : this.meta.flip ? 1 - seat : seat; }
+  // Who sits where: each room seat's game seat, given the game's seats for people (ref.seats) and the room seat
+  // that takes the first of them (the one who suggested the game, or brought a saved game back to its seat).
+  mapSeats(first) {
+    const seats = this.ref.seats;
+    if (seats.length !== this.meta.tokens.length) return seats.slice(); // a table's room: in the order joined
+    const order = [first].concat(this.everyone().filter(s => s !== first));
+    const map = []; order.forEach((s, k) => { map[s] = seats[k]; });
+    return map;
+  }
   // What one seat is shown of the game: the referee's view for that seat (the other hand face down).
   snapshotFor(seat) { const s = this.ref.snapshotFor(this.gs(seat)); s.you = this.gs(seat); return s; }
   eventsFor(seat, events) { return this.ref.eventsFor(this.gs(seat), events); }
-  broadcast(events) { for (const seat of [0, 1]) this.sendTo(seat, { t: 'events', events: this.eventsFor(seat, events) }); }
+  broadcast(events) { for (const seat of this.everyone()) this.sendTo(seat, { t: 'events', events: this.eventsFor(seat, events) }); }
   // The suggestion on the table, as the players see it: who made it (room seat), the game and its settings,
   // and for a saved game, when it was saved and how far it had got.
   proposalView() { const p = this.meta.proposal; return p ? { by: p.by, game: p.game, settings: p.settings, resume: p.resume || null } : null; }
-  sendProposal(extra) { for (const s of [0, 1]) this.sendTo(s, Object.assign({ t: 'proposal', proposal: this.proposalView() }, extra)); }
+  sendProposal(extra) { for (const s of this.everyone()) this.sendTo(s, Object.assign({ t: 'proposal', proposal: this.proposalView() }, extra)); }
 
-  // A game begins: a new one, or a saved one where it was.
-  async begin(game, settings, flip, packed) {
+  // A game begins: a new one, or a saved one where it was. first: the room seat that takes the game's first
+  // seat for people.
+  async begin(game, settings, first, packed) {
     let events;
     if (packed) { this.ref = Referee.unpack(R, packed); events = []; } else { this.ref = new Referee(R, game, settings); events = this.ref.start(); }
-    Object.assign(this.meta, { game, settings: this.ref.settings, flip: !!flip, proposal: null });
+    Object.assign(this.meta, { game, settings: this.ref.settings, first, proposal: null, flip: false });
+    this.meta.seatMap = this.mapSeats(first);
     await this.ctx.storage.delete('pending');
     await this.saveRef(); await this.saveMeta();
-    for (const s of [0, 1]) this.sendTo(s, { t: 'snapshot', snap: this.snapshotFor(s), events: this.eventsFor(s, events), fresh: true, resumed: !!packed });
+    for (const s of this.everyone()) this.sendTo(s, { t: 'snapshot', snap: this.snapshotFor(s), events: this.eventsFor(s, events), fresh: true, resumed: !!packed });
   }
 
   async fetch(req) {
@@ -98,11 +117,15 @@ export class Room extends DurableObject {
     if (url.pathname === '/create') {
       if (this.meta) return json({ error: 'taken' }, 409);
       const { code, game, settings } = await req.json();
-      if (game !== null) { try { new Referee(R, game, settings); } catch (e) { return json({ error: 'That table cannot be played online.' }, 400); } }
-      this.meta = { code, game, settings, lobby: game === null, flip: false, proposal: null, tokens: [randomToken(), null], created: Date.now(), left: [false, false] };
+      let players = 2;
+      if (game !== null) {
+        try { players = new Referee(R, game, settings).seats.length; } catch (e) { return json({ error: 'That table cannot be played online.' }, 400); }
+      }
+      const tokens = Array.from({ length: players }, (_, i) => (i ? null : randomToken()));
+      this.meta = { code, game, settings, lobby: game === null, flip: false, proposal: null, tokens, created: Date.now(), left: tokens.map(() => false) };
       await this.saveMeta();
       await this.ctx.storage.setAlarm(Date.now() + WAIT_FOR_FRIEND);
-      return json({ code, token: this.meta.tokens[0], seat: 0, game, settings, lobby: this.meta.lobby });
+      return json({ code, token: this.meta.tokens[0], seat: 0, game, settings, lobby: this.meta.lobby, players });
     }
 
     // A player connecting.
@@ -114,21 +137,25 @@ export class Room extends DurableObject {
     }
     let seat = token ? this.meta.tokens.indexOf(token) : -1;
     if (seat < 0) {
-      if (this.meta.tokens[1] === null) { seat = 1; this.meta.tokens[1] = randomToken(); await this.saveMeta(); }
+      seat = this.meta.tokens.indexOf(null);
+      if (seat >= 0) { this.meta.tokens[seat] = randomToken(); await this.saveMeta(); }
       else { this.ctx.acceptWebSocket(server, ['full']); this.send(server, { t: 'full' }); server.close(4409, 'full'); return new Response(null, { status: 101, webSocket: client }); }
     }
     for (const old of this.sockets(seat)) { this.send(old, { t: 'replaced' }); try { old.close(4000, 'replaced'); } catch (e) { /* gone */ } }
     this.ctx.acceptWebSocket(server, ['seat' + seat]);
     server.serializeAttachment({ seat });
     this.meta.left[seat] = false; await this.saveMeta();
-    this.send(server, { t: 'welcome', seat, token: this.meta.tokens[seat], code: this.meta.code, game: this.meta.game, settings: this.meta.settings, lobby: !!this.meta.lobby,
-      opponent: this.online(1 - seat), friendJoined: !!this.meta.tokens[1], playing: !!this.ref && this.ref.phase !== 'over', proposal: this.proposalView() });
-    this.sendTo(1 - seat, { t: 'presence', seat, online: true });
-    if (!this.ref && this.meta.tokens[1] && !this.meta.lobby) await this.begin(this.meta.game, this.meta.settings, false); // a table's room: the game begins
+    this.send(server, Object.assign({ t: 'welcome', seat, token: this.meta.tokens[seat], code: this.meta.code, game: this.meta.game, settings: this.meta.settings, lobby: !!this.meta.lobby,
+      opponent: this.others(seat).some(s => this.online(s)), friendJoined: this.full(), playing: !!this.ref && this.ref.phase !== 'over', proposal: this.proposalView() }, this.roster()));
+    this.sendOthers(seat, Object.assign({ t: 'presence', seat, gameSeat: this.ref ? this.gs(seat) : null, online: true }, this.roster()));
+    if (!this.ref && this.full() && !this.meta.lobby) await this.begin(this.meta.game, this.meta.settings, 0); // a table's room: the game begins
     else if (this.ref) this.send(server, { t: 'snapshot', snap: this.snapshotFor(seat) }); // the game as it is (the page decides whether to sit down)
     await this.ctx.storage.setAlarm(Date.now() + WAIT_FOR_FRIEND);
     return new Response(null, { status: 101, webSocket: client });
   }
+
+  // Who is in the room: how many seats, which are taken, and which are here now (for three or four).
+  roster() { return { players: this.meta.tokens.length, joined: this.meta.tokens.filter(Boolean).length, here: this.meta.tokens.map((t, i) => !!t && this.online(i)) }; }
 
   async webSocketMessage(ws, raw) {
     await this.load();
@@ -138,7 +165,7 @@ export class Room extends DurableObject {
     let msg; try { msg = JSON.parse(raw); } catch (e) { return; }
     if (!msg || typeof msg !== 'object' || (msg.t !== 'propose' && raw.length > MAX_MSG)) return;
     const refuse = text => this.send(ws, { t: 'error', msg: text });
-    if (msg.t === 'leave') { this.meta.left[seat] = true; await this.saveMeta(); this.sendTo(1 - seat, { t: 'left', seat }); try { ws.close(1000, 'left'); } catch (e) { /* gone */ } return; }
+    if (msg.t === 'leave') { this.meta.left[seat] = true; await this.saveMeta(); this.sendOthers(seat, { t: 'left', seat, gameSeat: this.ref ? this.gs(seat) : null }); try { ws.close(1000, 'left'); } catch (e) { /* gone */ } return; }
 
     // The game as it is, for a page coming back to the table (or the room's suggestion, when there is no game).
     if (msg.t === 'sync') {
@@ -160,11 +187,12 @@ export class Room extends DurableObject {
           ref = Referee.unpack(R, d.ref);
         } catch (e) { return refuse('That saved game cannot be carried on here'); }
         if (ref.phase === 'over') return refuse('That game was already over');
+        if (ref.seats.length !== 2) return refuse(`That game had ${ref.seats.length} players. A desk room seats two: open a room at its table instead`);
         await this.ctx.storage.put('pending', d.ref);
-        proposal = { by: seat, game: ref.id, settings: ref.settings, seatWanted: d.seat === 1 ? 1 : 0, resume: { saved: String(d.at || ''), turns: ref.turns | 0 } };
+        proposal = { by: seat, game: ref.id, settings: ref.settings, seatWanted: ref.seats.includes(d.seat) ? d.seat : ref.seats[0], resume: { saved: String(d.at || ''), turns: ref.turns | 0 } };
       } else {
         if (!ONLINE.has(msg.game)) return refuse('That table cannot be played online');
-        const settings = cleanSettings(msg);
+        const settings = Object.assign(cleanSettings(msg), { players: 2 }); // a desk room seats two; the Scribe plays any other seats
         try { new Referee(R, msg.game, settings); } catch (e) { return refuse('That table cannot be played online'); }
         proposal = { by: seat, game: msg.game, settings };
       }
@@ -188,12 +216,13 @@ export class Room extends DurableObject {
       if (p.resume) {
         const packed = await this.ctx.storage.get('pending');
         if (!packed) { this.meta.proposal = null; await this.saveMeta(); this.sendProposal(); return refuse('That saved game is no longer here. Ask your friend to upload it again'); }
-        await this.begin(p.game, p.settings, p.by !== p.seatWanted, packed);
-      } else await this.begin(p.game, p.settings, p.by === 1);
+        const seats = Referee.unpack(R, packed).seats; // the one who brought it back sits where they were
+        await this.begin(p.game, p.settings, p.seatWanted === seats[0] ? p.by : 1 - p.by, packed);
+      } else await this.begin(p.game, p.settings, p.by);
       return;
     }
 
-    if (!this.ref) return refuse(this.meta.lobby ? 'No game has been chosen yet' : 'Your friend has not joined yet');
+    if (!this.ref) return refuse(this.meta.lobby ? 'No game has been chosen yet' : this.meta.tokens.length > 2 ? 'Not everyone has joined yet' : 'Your friend has not joined yet');
     // The game so far, sealed into a file for this player to keep.
     if (msg.t === 'save') {
       if (this.ref.phase === 'over') return refuse('The game is over: there is nothing to save');
@@ -212,7 +241,7 @@ export class Room extends DurableObject {
       else if (msg.t === 'pass') events = this.ref.choose(me, 0, true);
       else if (msg.t === 'again') {
         if (this.ref.phase !== 'over') throw new Error('the game is still going');
-        await this.begin(this.meta.game, this.meta.settings, this.meta.flip);
+        await this.begin(this.meta.game, this.meta.settings, this.meta.first ?? (this.meta.flip ? 1 : 0));
         return;
       } else return;
     } catch (e) {
@@ -229,7 +258,7 @@ export class Room extends DurableObject {
     const att = ws.deserializeAttachment();
     if (!att) return;
     await this.load();
-    if (!this.sockets(att.seat).some(x => x !== ws && x.readyState === 1)) this.sendTo(1 - att.seat, { t: 'presence', seat: att.seat, online: false });
+    if (!this.sockets(att.seat).some(x => x !== ws && x.readyState === 1)) this.sendOthers(att.seat, Object.assign({ t: 'presence', seat: att.seat, gameSeat: this.ref ? this.gs(att.seat) : null, online: false }, this.roster()));
   }
   async webSocketError(ws) { return this.webSocketClose(ws); }
 

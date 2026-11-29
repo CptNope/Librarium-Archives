@@ -115,18 +115,22 @@ import { VIEWS } from '../server/referee.mjs';
 const getAt = (o, p) => p.reduce((x, k) => (x == null ? x : x[k]), o);
 function cardsAt(st, paths) { const out = []; for (const p of paths) { const x = getAt(st, p); if (Array.isArray(x)) out.push(...x); else if (x != null) out.push(x); } return out.filter(v => typeof v === 'number'); }
 
-test('card tables: no card a seat has not seen ever reaches it, and its page keeps in step', { timeout: 600000 }, () => {
+// At a table for three or four, the four games are played with two people as partners, two as opponents, three,
+// and four; the Scribe plays the other seats on the server.
+const SEATINGS = [{ players: 2, partners: true }, { players: 2, partners: false }, { players: 3 }, { players: 4 }];
+test('card tables: no card a seat has not seen ever reaches it, and its page keeps in step', { timeout: 900000 }, () => {
   const report = [];
-  for (const id of Object.keys(VIEWS)) {
-    const spec = VIEWS[id], name = c => R[id].cardName(c);
+  for (const id of (process.env.ONLY ? process.env.ONLY.split(',') : Object.keys(VIEWS))) {
+    const spec = VIEWS[id], name = c => R[id].cardName(c), blank = (seat, st) => (spec.blank ? spec.blank(seat, st) : []);
     let checked = 0, moves = 0, inStep = 0, games = 0;
     for (let n = 0; n < 4; n++) {
-      const ref = new Referee(R, id, {});
+      const ref = new Referee(R, id, (R[id].seats || 2) > 2 ? SEATINGS[n] : {});
+      const people = ref.seats;
       const first = ref.start();
-      // Each seat's page, and the cards that seat has seen (its own, and everything shown on the table).
-      const pages = [0, 1].map(() => { const g = Object.create(R[id]); g.surface = 0; if (g.variants) g.setVariant(g.variant); g.init(); return g; });
-      const seen = [new Set(), new Set()];
-      const look = (seat, raw) => { const hid = new Set(spec.hidden(seat, raw).map(p => p.join('.'))); cardsAt(raw, spec.cards(raw).filter(p => !hid.has(p.join('.')))).forEach(v => seen[seat].add(v)); };
+      // Each person's page, and the cards that seat has seen (its own, and everything shown on the table).
+      const pages = [], seen = [];
+      for (const s of people) { const g = Object.create(R[id]); g.surface = 0; if (g.variants) g.setVariant(g.variant); g.init(); pages[s] = g; seen[s] = new Set(); }
+      const look = (seat, raw) => { const hid = new Set(spec.hidden(seat, raw).concat(blank(seat, raw)).map(p => p.join('.'))); cardsAt(raw, spec.cards(raw).filter(p => !hid.has(p.join('.')))).forEach(v => seen[seat].add(v)); };
       // Nothing in what a seat is sent may be, or name, a card hidden from it that it has never seen.
       const check = (seat, raw, msg) => {
         look(seat, raw);
@@ -140,12 +144,13 @@ test('card tables: no card a seat has not seen ever reaches it, and its page kee
         }
         const st = msg.state || msg.snap?.state;
         if (st) { const shown = new Set(cardsAt(st, spec.cards(st)).filter(v => v >= 0)); for (const v of secret) assert.ok(!shown.has(v), `${id}: seat ${seat} was sent card ${v} face up`); }
+        if (st) for (const p of blank(seat, raw)) assert.ok(!cardsAt(st, [p]).length, `${id}: seat ${seat} was sent ${p.join('.')}, which it is sent empty`);
         if (msg.move) for (const f of spec.moveCards) for (const v of [].concat(msg.move[f] ?? [])) assert.ok(!secret.includes(v), `${id}: seat ${seat} was sent card ${v} in a move`);
         checked++;
       };
-      for (const seat of [0, 1]) { const snap = ref.snapshotFor(seat); check(seat, ref.state(), { snap }); Object.assign(pages[seat], R.unpackState(snap.state)); }
+      for (const seat of people) { const snap = ref.snapshotFor(seat); check(seat, ref.state(), { snap }); Object.assign(pages[seat], R.unpackState(snap.state)); }
       const deliver = evs => {
-        for (const seat of [0, 1]) for (const e of ref.eventsFor(seat, evs)) {
+        for (const seat of people) for (const e of ref.eventsFor(seat, evs)) {
           if (e.type === 'turn' && e.moves) { look(seat, ref.state()); e.moves.forEach(m => spec.moveCards.forEach(f => [].concat(m[f] ?? []).forEach(v => seen[seat].add(v)))); }
           if (e.type !== 'move') continue;
           const raw = evs.find(x => x.type === 'move' && JSON.stringify(x.move) === JSON.stringify(e.move) || x.type === 'move' && x.seat === e.seat && x.state && JSON.stringify(ref.eventsFor(seat, [x])[0]) === JSON.stringify(e));
@@ -167,6 +172,7 @@ test('card tables: no card a seat has not seen ever reaches it, and its page kee
       while (ref.phase !== 'over' && a++ < 2500) {
         // Every field of the state is accounted for: a card place, or public.
         const known = new Set(spec.public.concat(spec.cards(ref.state()).map(p => String(p[0]))));
+        assert.ok(people.includes(ref.cur), `${id}: only a person is ever asked to move (the Scribe plays its seats at once)`);
         for (const k of Object.keys(ref.state())) assert.ok(known.has(k), `${id}: the field "${k}" is not listed as cards or public`);
         const s = ref.cur;
         if (ref.phase === 'throw') deliver(ref.throw(s));
@@ -176,6 +182,7 @@ test('card tables: no card a seat has not seen ever reaches it, and its page kee
       if (ref.phase === 'over') games++;
     }
     report.push(`${id}: ${games}/4 finished, ${checked} messages checked, page in step after ${Math.round(100 * inStep / moves)}% of ${moves} moves`);
+    if (process.env.ONLY) console.log(report[report.length - 1]);
     assert.ok(inStep / moves > 0.8, `${id}: the page should play most moves itself`);
   }
   console.log(report.join('\n'));

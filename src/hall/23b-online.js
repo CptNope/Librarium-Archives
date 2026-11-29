@@ -13,13 +13,27 @@
 // The tables the server will play: the same list as server/referee.mjs (a test keeps the two in step).
 const ONLINE_GAMES = new Set(['go', 'morris', 'oware', 'brandubh', 'shatranj', 'draughts', 'reversi', 'dotsboxes', 'halma', 'alquerque', 'xiangqi', 'mutorere', 'konane', 'fanorona', 'chess', 'shogi', 'bao', 'hex', 'gomoku', 'tablut', 'makruk', 'kalah', 'morabaraba', 'janggi', 'chaturanga', 'seega', 'baghchal', 'latrunculi', 'rithmo', 'jungle', 'lewischess', 'courier', 'idraughts', 'hnefatafl', 'foxgeese',
   'ur', 'senet', 'tables', 'goose', 'snakes', 'yut', 'pachisi', 'ludo', 'tab', 'hounds', 'patolli', 'mansion', 'lifegame', 'nard', 'xii', 'hazard',
-  'gin', 'ecarte', 'scopa', 'cassino', 'conquian', 'piquet', 'dominoes', 'koikoi', 'tarocchi', 'cribbage', 'primero', 'bezique', 'pinochle']);
+  'gin', 'ecarte', 'scopa', 'cassino', 'conquian', 'piquet', 'dominoes', 'koikoi', 'tarocchi', 'cribbage', 'primero', 'bezique', 'pinochle',
+  'hearts', 'spades', 'whist', 'euchre', 'bridge']);
 // The tables laid out from the seat at this screen (ME()): each player's own hand is always the near one, so
 // the second player's view stays on the near side, where a board game's turns round to the far side.
-const SEAT_LAID = new Set(['gin', 'ecarte', 'scopa', 'cassino', 'conquian', 'piquet', 'dominoes', 'koikoi', 'tarocchi', 'cribbage', 'primero', 'bezique', 'pinochle']);
+const SEAT_LAID = new Set(['gin', 'ecarte', 'scopa', 'cassino', 'conquian', 'piquet', 'dominoes', 'koikoi', 'tarocchi', 'cribbage', 'primero', 'bezique', 'pinochle', 'hearts', 'spades', 'whist', 'euchre', 'bridge']);
 // The seat at this screen: 0 against the Scribe, or online the seat this player took. A card table shows this
 // seat's hand face up, and the other face down (online, as card backs: the page is never sent those cards).
 const ME = () => (play.online ? play.online.seat : 0);
+// A table for three or four played online (the rules then name seats by their places: South, West…).
+const MULTI = () => !!(play.online && play.game && play.game.people);
+// The two sides at a partnership table, for the score bar: "You and North" against the Scribe; online, by their
+// seats, with this player's side marked.
+function sideLabels(G, local) { if (!G.people) return local; const my = ME() & 1; return [0, 1].map(t => (t ? 'East–West' : 'North–South') + (t === my ? ' (you)' : '')); }
+// Each seat's name for the score bar, online marking this player's own.
+function seatLabels(G, local) { if (!G.people) return local; return [0, 1, 2, 3].map(s => G.who(s) + (s === ME() ? ' (you)' : '')); }
+// Where a seat sits, said to the player at this screen, at the start of a game for three or four.
+function multiHello(G) {
+  const me = ME(), seats = play.online.people || [], scribes = [0, 1, 2, 3].filter(s => s < (G.seats || 4) && !seats.includes(s)).map(s => G.who(s));
+  const mate = G.partnership ? ` ${G.who((me + 2) % 4)}, across the table, is your partner${seats.includes((me + 2) % 4) ? '' : ' (the Scribe)'}.` : '';
+  return `You sit ${G.who(me)}.${mate}${scribes.length ? ` The Scribe plays ${scribes.join(' and ')}.` : ' Every seat is a person.'} `;
+}
 const onlineServer = () => { // data-online on #lm-app (WordPress), or the site's <meta name="librarium-online">
   const meta = document.querySelector('meta[name="librarium-online"]');
   const s = (root.dataset.online || (meta && meta.content) || '').trim().replace(/\/+$/, ''); return /^https?:\/\/[^\s"'<>]+$/.test(s) ? s : ''; };
@@ -68,12 +82,16 @@ function asGuest(t) {
   return s.replace(/[\u0001\u0002][PpSsNRr]/g, k => swap[k] || k);
 }
 // Any rules text, as the player at this screen should read it.
-const forSeat = t => (play.online && play.online.seat === 1 && mode === 'play' && t ? asGuest(t) : asFriend(t));
+// At a table for three or four online, the rules already name every seat by its place (South, West…), so their
+// words stand as they are for every player.
+const forSeat = t => (MULTI() ? t : play.online && play.online.seat === 1 && mode === 'play' && t ? asGuest(t) : asFriend(t));
+// Who a seat is, to the player at this screen: "Your friend" at a table for two, its place at one for more.
+const seatName = s => (MULTI() ? play.game.who(s) : 'Your friend');
 const seatLabel = pl => (play.online ? (pl === play.online.seat ? 'You' : 'Friend') : pl === 0 ? 'You' : asFriend('Scribe'));
 
 /* The connection. One room at a time; events from the server are handled in order, each waiting for the last
  * to finish moving its pieces. */
-const net = { ws: null, code: null, token: null, seat: 0, game: null, settings: null, queue: Promise.resolve(), friend: false, retries: 0, closing: false, ping: 0, pendingGame: null, lastRoll: '', lastNote: '',
+const net = { ws: null, code: null, token: null, seat: 0, game: null, settings: null, players: 2, joined: 1, queue: Promise.resolve(), friend: false, retries: 0, closing: false, ping: 0, pendingGame: null, lastRoll: '', lastNote: '',
   lobby: false, friendJoined: false, playing: false, proposal: null, wantTable: false, pendingSave: null, lastCode: null }; // lobby: a desk room, where the players choose games together
 function netSend(msg) { if (net.ws && net.ws.readyState === 1) { net.ws.send(JSON.stringify(msg)); return true; } onlineStatus('Not connected. Trying again…'); return false; }
 function rememberRoom(code, d) {
@@ -164,6 +182,7 @@ function fillPick() {
 }
 function fillVariant() {
   const g = GAMES[$('#lm-onPick').value], sel = $('#lm-onVariant'); sel.innerHTML = '';
+  $('#lm-onSugPartners').hidden = !(g && g.partnership); // a desk room seats two: at a partnership game, as partners or opponents
   sel.hidden = !g || !g.variants;
   if (!g || !g.variants) return;
   const mine = (store.variants || {})[g.id] || g.variant;
@@ -175,9 +194,10 @@ function renderDesk() {
   if ($('#lm-onWait').hidden === inRoom) onlineView(inRoom ? 'wait' : 'start'); // a change of view clears the last error
   $('#lm-onStart').hidden = inRoom || !server;
   $('#lm-onIntro').textContent = !server ? 'Online play is not switched on for this copy of the Archives. Saved games still carry on here.'
-    : inRoom ? (net.lobby ? 'Suggest a game, or answer your friend\'s suggestion. You can save a game at any time and carry it on later.' : `This room is for ${gameName(net.game)}. The game begins when your friend joins.`)
+    : inRoom ? (net.lobby ? 'Suggest a game, or answer your friend\'s suggestion. You can save a game at any time and carry it on later.' : `This room is for ${gameName(net.game)}. The game begins when ${net.players > 2 ? 'everyone has joined' : 'your friend joins'}.`)
     : g ? `Play ${g.name} with a friend on another phone or computer. Open a room for it, or join your friend's.` : 'Play any two-player table with a friend on another phone or computer.';
   $('#lm-onOpen').textContent = g ? `Open a room for ${g.name}` : 'Open a room';
+  renderSeats(g, !inRoom && server);
   const back = lastRoom();
   let rejoin = $('#lm-onRejoin');
   if (!inRoom && server && back) {
@@ -208,11 +228,29 @@ function renderDesk() {
   if (net.lobby) fillPick();
   $('#lm-onLeaveRoom').hidden = false;
 }
+/* A table for three or four: the host chooses how many people play (the Scribe takes the other seats) and, with
+ * two people at a partnership game, whether the friend sits as partner or opponent. */
+function renderSeats(g, show) {
+  const box = $('#lm-onSeats'), n = g && g.seats ? g.seats : 2;
+  box.hidden = !show || n <= 2;
+  if (box.hidden) return;
+  const sel = $('#lm-onPlayers'), want = +sel.value || 2;
+  if (sel.dataset.game !== g.id) {
+    sel.innerHTML = ''; sel.dataset.game = g.id;
+    for (let k = 2; k <= n; k++) { const o = document.createElement('option'); o.value = k; o.textContent = k === n ? `${k} people` : `${k} people, the Scribe in ${n - k === 1 ? 'one seat' : `${n - k} seats`}`; sel.appendChild(o); }
+    sel.value = String(Math.min(want, n));
+  }
+  const two = +sel.value === 2, pair = !!g.partnership;
+  $('#lm-onPartners').hidden = !(two && pair);
+  $('#lm-onSeatsNote').textContent = +sel.value === n ? `Send the code to ${n - 1} friends. The game begins when everyone has joined.`
+    : `Send the code to ${+sel.value === 2 ? 'a friend' : `${+sel.value - 1} friends`}. The Scribe plays the other ${n - +sel.value === 1 ? 'seat' : 'seats'}, on the server.`;
+}
 async function onlineOpenRoom() {
   const g = GAMES[net.pendingGame];
   const btn = $('#lm-onOpen'); btn.disabled = true;
   const body = {};
   if (g) { const toggles = {}; for (const t of g.toggles || []) toggles[t.id] = toggleOn(g, t); Object.assign(body, { game: g.id, variant: g.variant ?? null, toggles }); }
+  if (g && g.seats > 2) { body.players = +$('#lm-onPlayers').value || 2; if (g.partnership) body.partners = $('#lm-onPartners').value === '1'; }
   try {
     const r = await fetch(onlineServer() + '/rooms', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
     const d = await r.json().catch(() => ({}));
@@ -221,7 +259,7 @@ async function onlineOpenRoom() {
     if (r.status === 400 && /cannot be played online/.test(d.error || '')) throw new Error(`The game server is older than this page and doesn't offer ${g ? gameName(g.id) : 'Games Desk rooms'} yet. Whoever runs it needs to deploy it again (see docs/online.md); until then, the older tables, such as Chess and Kalah, can be played online.`);
     if (!r.ok) throw new Error(d.error || (r.status === 429 || r.status >= 500 ? 'The game server is busy. Try again in a little while.' : 'Could not open a room.'));
     rememberRoom(d.code, { token: d.token, seat: 0, game: d.game });
-    Object.assign(net, { lobby: !!d.lobby, game: d.game, proposal: null, playing: false, friend: false });
+    Object.assign(net, { lobby: !!d.lobby, game: d.game, proposal: null, playing: false, friend: false, players: d.players || 2, joined: 1, friendJoined: false });
     netConnect(d.code, d.token);
     renderDesk();
     $('#lm-onStatus').textContent = 'Waiting for your friend to join…';
@@ -244,14 +282,21 @@ function onlineLeaveRoom() {
 }
 function joinLink(code) { const u = new URL(location.href); u.hash = ''; u.searchParams.set('join', code); return u.href; }
 function friendStatus() {
+  if (net.players > 2) { // a table for three or four: who has joined, and who is still to come
+    if (!net.friendJoined) return `${net.joined} of ${net.players} players have joined. The game begins when everyone is here; send the others the code or the link.`;
+    return net.friend ? `All ${net.players} players are here.` : 'Someone is away just now. They can come back with the code or the link.';
+  }
   if (!net.friendJoined) return net.seat === 0 ? 'Waiting for your friend to join…' : 'Joining…';
   return net.friend ? 'Your friend is here.' : 'Your friend is away just now. They can come back with the code or the link.';
 }
+// The room's roster, as the server sends it with the welcome and each coming and going.
+function takeRoster(msg) { if (msg.players) Object.assign(net, { players: msg.players, joined: msg.joined || net.joined }); if (msg.here) net.friend = msg.here.some((h, i) => h && i !== net.seat); }
 
 async function onlineMessage(msg) {
   switch (msg.t) {
     case 'welcome':
-      Object.assign(net, { seat: msg.seat, token: msg.token, game: msg.game, settings: msg.settings, friend: msg.opponent, lobby: !!msg.lobby, friendJoined: !!msg.friendJoined || msg.seat === 1, playing: !!msg.playing, proposal: msg.proposal || null, lastCode: msg.code });
+      Object.assign(net, { seat: msg.seat, token: msg.token, game: msg.game, settings: msg.settings, friend: msg.opponent, lobby: !!msg.lobby, friendJoined: !!msg.friendJoined || (msg.seat === 1 && !(msg.players > 2)), playing: !!msg.playing, proposal: msg.proposal || null, lastCode: msg.code });
+      takeRoster(msg);
       rememberRoom(msg.code, { token: msg.token, seat: msg.seat, game: msg.game });
       if (net.pendingSave && net.lobby) { netSend({ t: 'propose', save: net.pendingSave }); net.pendingSave = null; }
       $('#lm-onStatus').textContent = friendStatus();
@@ -262,17 +307,22 @@ async function onlineMessage(msg) {
     case 'events':
       for (const e of msg.events) { if (e.type === 'over') net.playing = false; await onlineEvent(e); }
       return;
-    case 'presence':
-      net.friend = msg.online; if (msg.online) net.friendJoined = true;
+    case 'presence': {
+      net.friend = msg.online; if (msg.online && !(msg.players > 2)) net.friendJoined = true;
+      takeRoster(msg); if (msg.players > 2) net.friendJoined = msg.joined >= msg.players;
       $('#lm-onStatus').textContent = friendStatus();
       if (!onlinePanel.hidden) renderDesk();
-      if (play.online && mode === 'play') { renderVariants(play.game); if (play.phase !== 'over') setMsg('Online', msg.online ? 'Your friend is back.' : 'Your friend\'s connection dropped. The game waits for them.', true); }
+      const who = msg.gameSeat != null && play.online && mode === 'play' ? seatName(msg.gameSeat) : 'Your friend';
+      if (play.online && mode === 'play') { renderVariants(play.game); if (play.phase !== 'over') setMsg('Online', msg.online ? `${who} is back.` : `${who}'s connection dropped. The game waits for them.`, true); }
       return;
-    case 'left':
-      net.friend = false;
-      $('#lm-onStatus').textContent = 'Your friend has left the room. It stays open for a day if they come back.';
-      if (play.online && mode === 'play') { renderVariants(play.game); setMsg('Online', 'Your friend has left the table. Leave when you are ready; the room stays open for a day if they come back.', true); }
+    }
+    case 'left': {
+      net.friend = net.players > 2 && !!(msg.here || []).some((h, i) => h && i !== net.seat && i !== msg.seat);
+      const who = msg.gameSeat != null && play.online && mode === 'play' ? seatName(msg.gameSeat) : 'Your friend';
+      $('#lm-onStatus').textContent = `${who} has left the room. It stays open for a day if they come back.`;
+      if (play.online && mode === 'play') { renderVariants(play.game); setMsg('Online', `${who} has left the table. Leave when you are ready; the room stays open for a day if they come back.`, true); }
       return;
+    }
     case 'proposal': {
       const was = net.proposal; net.proposal = msg.proposal || null;
       const theirs = net.proposal && net.proposal.by !== net.seat;
@@ -289,7 +339,7 @@ async function onlineMessage(msg) {
       if (play.online && mode === 'play' && onlinePanel.hidden) setMsg('Online', msg.msg + '.', true);
       else onlineError(msg.msg + '.');
       return;
-    case 'full': netClose(true); net.code = null; renderDesk(); onlineError('That room already has two players.'); return;
+    case 'full': netClose(true); net.code = null; renderDesk(); onlineError('That room is full: every seat has been taken.'); return;
     case 'gone': netClose(true); if (store.rooms) { delete store.rooms[net.code]; save(); } net.code = null; renderDesk(); onlineError('There is no room with that code. It may have closed: a room is cleared a day after it was last used.'); return;
     case 'replaced': net.closing = true; onlineStatus('This room was opened in another tab or window, so this one has stepped away.'); return;
     default: return;
@@ -316,7 +366,7 @@ async function onlineSnapshot(msg) {
   net.wantTable = false;
   closeOnlinePanel();
   const hello = !msg.fresh ? '' : msg.resumed ? 'Your saved game is back on the table, as it was. ' : net.lobby ? ((snap.you ?? net.seat) === 0 ? 'Your game begins: you move first. ' : 'Your game begins: your friend moves first. ') : null;
-  play.online = { seat: snap.you ?? net.seat, code: net.code, game: snap.id, settings: snap.settings, snap, hello };
+  play.online = { seat: snap.you ?? net.seat, code: net.code, game: snap.id, settings: snap.settings, snap, hello, people: snap.people || [0, 1], n: snap.seats || 2 };
   if (mode === 'play') {
     // Wait for the table to be laid out before the next message: the friend may move first (the elder at
     // Écarté), and that move must find the table ready, not be overtaken by the opening turn.
@@ -332,6 +382,9 @@ function onlineToDesk() { play.online = null; setTimeout(() => showDesk(true), 4
 // Called by startGame once the table is laid out from the server's state.
 function onlineSeated() {
   const snap = play.online.snap;
+  // At a table for three or four, where you sit stays at the head of the messages until your first turn: the
+  // Scribe's seats may move first, and their notes would push it away.
+  if (MULTI()) play.online.greet = (play.online.hello || '') + multiHello(play.game);
   updateScore();
   if (snap.phase === 'over' && snap.result) { finish(snap.result); return; }
   onlineTurnFrom(snap, true);
@@ -354,11 +407,14 @@ function onlineTurn(e) {
   const g = play.game, P = play.P, me = play.online.seat;
   play.cur = e.seat; updateScore();
   const note = (net.lastNote ? net.lastNote + ' ' : '') + (e.note ? forSeat(e.note) + ' ' : ''); net.lastNote = '';
-  const hello = !e.first ? '' : play.online.hello != null ? play.online.hello : me === 0 ? 'Your friend has joined. ' : SEAT_LAID.has(g.id) ? 'You have joined your friend\'s table: your hand is the near one. ' : 'You have joined your friend\'s table, in the far seat. ';
+  const greet = MULTI() ? play.online.greet || '' : '';
+  if (greet && e.seat === me) play.online.greet = '';
+  const hello = MULTI() ? greet : !e.first ? '' : (play.online.hello != null ? play.online.hello : me === 0 ? 'Your friend has joined. ' : SEAT_LAID.has(g.id) ? 'You have joined your friend\'s table: your hand is the near one. ' : 'You have joined your friend\'s table, in the far seat. ');
   if (e.seat !== me) {
     play.phase = 'remote'; play.moves = []; clearHighlights();
     $('#lm-choices').hidden = true; $('#lm-throwBtn').disabled = true; $('#lm-passBtn').disabled = true;
-    setMsg('Your friend\'s turn', hello + mergeText(note, e.phase === 'throw' ? 'Your friend is about to throw.' : 'Waiting for your friend to move…'), true);
+    const who = seatName(e.seat);
+    setMsg(`${who}'s turn`, hello + mergeText(note, e.phase === 'throw' ? `${who} is about to throw.` : `Waiting for ${MULTI() ? who : 'your friend'} to move…`), true);
     return;
   }
   if (e.phase === 'throw') {
@@ -414,7 +470,7 @@ async function onlineEvent(e) {
   updateScore();
   // The other player's note stays with the next message too (their move, or the end of a hand's scores, then
   // what to do or that the other player is to move), so it isn't lost when the turn message replaces it.
-  if (e.note && remote) { net.lastNote = forSeat(e.note); setMsg('Your friend\'s turn', net.lastNote, true); await wait(readTime(e.note)); }
+  if (e.note && remote) { net.lastNote = forSeat(e.note); setMsg(`${seatName(e.seat)}'s turn`, (MULTI() && play.online.greet || '') + net.lastNote, true); await wait(readTime(e.note)); }
   else if (e.note) { net.lastNote = forSeat(e.note); setMsg('Your turn', net.lastNote, true); }
 }
 // Does this page's game match the server's? Only the fields the server keeps: the page's engine also holds
@@ -450,11 +506,13 @@ $('#lm-onAccept').addEventListener('click', () => netSend({ t: 'answer', yes: tr
 $('#lm-onDecline').addEventListener('click', () => netSend({ t: 'answer', yes: false }));
 $('#lm-onWithdraw').addEventListener('click', () => netSend({ t: 'withdraw' }));
 $('#lm-onPick').addEventListener('change', fillVariant);
+$('#lm-onPlayers').addEventListener('change', () => renderSeats(GAMES[net.pendingGame], true));
 $('#lm-onSuggest').addEventListener('submit', e => {
   e.preventDefault();
   const g = GAMES[$('#lm-onPick').value]; if (!g) return;
   const toggles = {}; for (const t of g.toggles || []) toggles[t.id] = toggleOn(g, t);
-  netSend({ t: 'propose', game: g.id, variant: g.variants ? $('#lm-onVariant').value : null, toggles });
+  const extra = g.seats > 2 ? { players: 2, partners: g.partnership ? $('#lm-onSugPartners').value === '1' : undefined } : {};
+  netSend(Object.assign({ t: 'propose', game: g.id, variant: g.variants ? $('#lm-onVariant').value : null, toggles }, extra));
 });
 $('#lm-onCopy').addEventListener('click', () => {
   const link = joinLink($('#lm-onCodeShow').textContent), b = $('#lm-onCopy');

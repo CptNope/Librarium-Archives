@@ -11,9 +11,9 @@
   const spCard = (su, pow) => su * 13 + (pow + 1) % 13;
   const spShuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const SPADES = {
-    id: 'spades', name: 'Spades', dice: false, cardName: spName,
+    id: 'spades', name: 'Spades', dice: false, cardName: spName, seats: 4, partnership: true,
     SEATS: SP_SEAT, SIDES: SP_SIDE, SUITS: SP_SUIT, suit: spSuit, pow: spPow,
-    get first() { return this.toMove === undefined || this.toMove === 0 ? 0 : 1; },
+    get first() { return this.people ? this.toMove : this.toMove === undefined || this.toMove === 0 ? 0 : 1; },
     variants: [{ id: '500', label: 'To 500' }, { id: '250', label: 'To 250' }], variant: '500', variantLabel: 'Game',
     setVariant(id) { this.variant = id === '250' ? '250' : '500'; },
     get limit() { return +this.variant; },
@@ -31,12 +31,15 @@
       const d = spShuffle(Array.from({ length: 52 }, (_, i) => i));
       this.dealer = (this.dealer + 1) % 4; this.handNo++;
       this.hands = [0, 1, 2, 3].map(s => d.slice(s * 13, s * 13 + 13));
-      this.hands.forEach(h => h.sort((a, b) => [1, 3, 2, 0].indexOf(spSuit(a)) - [1, 3, 2, 0].indexOf(spSuit(b)) || spPow(a) - spPow(b)));
+      this.hands.forEach(h => h.sort((a, b) => (a < 0 || b < 0 ? a - b : [1, 3, 2, 0].indexOf(spSuit(a)) - [1, 3, 2, 0].indexOf(spSuit(b)) || spPow(a) - spPow(b))));
       this.bids = [null, null, null, null]; this.taken = [0, 0, 0, 0]; this.trick = []; this.played = []; this.lastTrick = null; this.broken = false; this.nTricks = 0;
       this.void = [0, 1, 2, 3].map(() => [false, false, false, false]);
       this.need = 'bid'; this.toMove = (this.dealer + 1) % 4; this.notes = [];
     },
-    who(s) { return s === 0 ? 'You' : SP_SEAT[s]; },
+    who(s) { return isYou(this, s) ? 'You' : this.people ? COMPASS[s] : SP_SEAT[s]; },
+    v(s, verb, verbs) { return isYou(this, s) ? verb : verbs; },
+    whose(s) { return isYou(this, s) ? 'Your' : this.who(s) + '\'s'; },
+    sideName(t) { return this.people ? ['North and South', 'East and West'][t] : SP_SIDE[t]; },
     sideBid(t) { return [t, t + 2].reduce((a, s) => a + (this.bids[s] || 0), 0); },
     sideTricks(t) { return [t, t + 2].reduce((a, s) => a + this.taken[s], 0); },
     best() { let b = this.trick[0]; for (const t of this.trick) if (this.beats(t.card, b.card)) b = t; return b; },
@@ -47,30 +50,31 @@
       const led = spSuit(this.trick[0].card), follow = h.filter(c => spSuit(c) === led);
       return follow.length ? follow : h.slice();
     },
-    prompt0() {
+    // What the player in seat "me" is told (online, each seat reads its own).
+    prompt0(me = 0) {
       if (this.need === 'next') return this.notes.join(' ') + (this.decided ? ' Press See the result.' : ' Press Next hand when you are ready.');
       if (this.need === 'bid') { const made = this.bids.map((b, s) => (b === null ? null : `${this.who(s)} ${b === 0 ? 'nil' : b}`)).filter(Boolean); return `${made.length ? 'Bids so far: ' + made.join(', ') + '. ' : ''}Bid the tricks you expect to take.`; }
-      const mine = this.sideBid(0), got = this.sideTricks(0);
-      const head = `Your side bid ${mine} and has ${got}${this.bids[0] === 0 ? ` (you bid nil: ${this.taken[0] ? 'broken' : 'so far so good'})` : ''}. `;
+      const mine = this.sideBid(me & 1), got = this.sideTricks(me & 1);
+      const head = `Your side bid ${mine} and has ${got}${this.bids[me] === 0 ? ` (you bid nil: ${this.taken[me] ? 'broken' : 'so far so good'})` : ''}. `;
       if (!this.trick.length) return head + `Lead any card${this.broken ? '' : ', but not a spade: spades are not broken yet'}.`;
       const led = spSuit(this.trick[0].card);
-      return head + (this.hands[0].some(c => spSuit(c) === led) ? `Follow with a ${SP_SUIT[led].slice(0, -1)}.` : `You have no ${SP_SUIT[led]}: play any card.`);
+      return head + (this.hands[me].some(c => spSuit(c) === led) ? `Follow with a ${SP_SUIT[led].slice(0, -1)}.` : `You have no ${SP_SUIT[led]}: play any card.`);
     },
     legal(pl) {
       if (this.over) return [];
       if (this.need === 'next') return pl === 0 ? [{ pl, kind: 'next', label: this.decided ? 'See the result' : 'Next hand' }] : [];
-      const s = this.toMove; if ((s === 0) !== (pl === 0)) return [];
+      const s = this.toMove; if (!seatPlays(this, s, pl)) return [];
       if (this.need === 'bid') return Array.from({ length: 14 }, (_, n) => ({ pl, seat: s, kind: 'bid', n, label: n === 0 ? 'Nil' : String(n) }));
       return this.legalCards(s).map(card => ({ pl, seat: s, kind: 'play', card }));
     },
     apply(m) {
       const events = [];
-      if (m.kind === 'next') { if (this.decided) { this.over = this.decided; return { note: '' }; } this.deal(); return { note: `${this.dealer ? SP_SEAT[this.dealer] + ' deals' : 'You deal'}.`, events: [{ type: 'deal' }] }; }
+      if (m.kind === 'next') { if (this.decided) { this.over = this.decided; return { note: '' }; } this.deal(); return { note: `${this.who(this.dealer)} ${this.v(this.dealer, 'deal', 'deals')}.`, events: [{ type: 'deal' }] }; }
       const s = m.seat;
       if (m.kind === 'bid') {
         this.bids[s] = m.n; events.push({ type: 'bid', seat: s, n: m.n });
-        const note = `${this.who(s)} ${s ? 'bids' : 'bid'} ${m.n === 0 ? 'nil' : m.n}.`;
-        if (this.bids.every(b => b !== null)) { this.need = 'play'; this.toMove = (this.dealer + 1) % 4; return { note: note + ` Your side bids ${this.sideBid(0)}, theirs ${this.sideBid(1)}.`, events }; }
+        const note = `${this.who(s)} ${this.v(s, 'bid', 'bids')} ${m.n === 0 ? 'nil' : m.n}.`;
+        if (this.bids.every(b => b !== null)) { this.need = 'play'; this.toMove = (this.dealer + 1) % 4; return { note: note + (this.people ? ` ${this.sideName(0)} bid ${this.sideBid(0)}, ${this.sideName(1)} ${this.sideBid(1)}.` : ` Your side bids ${this.sideBid(0)}, theirs ${this.sideBid(1)}.`), events }; }
         this.toMove = (s + 1) % 4; return { note, events };
       }
       const h = this.hands[s]; h.splice(h.indexOf(m.card), 1);
@@ -84,8 +88,8 @@
       this.taken[w]++; this.nTricks++; this.lastTrick = { cards: this.trick.map(t => t.card), winner: w };
       this.trick = []; this.toMove = w;
       events.push({ type: 'trick', winner: w });
-      note = (note ? note + ' ' : '') + `${this.who(w)} ${w ? 'takes' : 'take'} the trick.`;
-      if (this.bids[w] === 0 && this.taken[w] === 1) note += ` ${w ? SP_SEAT[w] + '\'s' : 'Your'} nil is broken.`;
+      note = (note ? note + ' ' : '') + `${this.who(w)} ${this.v(w, 'take', 'takes')} the trick.`;
+      if (this.bids[w] === 0 && this.taken[w] === 1) note += ` ${this.whose(w)} nil is broken.`;
       if (this.nTricks === 13) note += ' ' + this.endHand();
       return { note, events };
     },
@@ -95,7 +99,7 @@
       const nilTricks = seats.filter(s => this.bids[s] === 0).reduce((a, s) => a + this.taken[s], 0);
       let pts = 0, bags = 0; const parts = [];
       if (bid > 0) { if (got >= bid) { pts += bid * 10 + (got - bid); bags += got - bid; parts.push(`made ${bid}${got > bid ? ` with ${got - bid} over` : ''}`); } else { pts -= bid * 10; parts.push(`went down on ${bid}`); } }
-      for (const s of seats) if (this.bids[s] === 0) { const ok = !this.taken[s]; pts += ok ? 100 : -100; parts.push(`${this.who(s)}'s nil ${ok ? 'made' : 'failed'}`); }
+      for (const s of seats) if (this.bids[s] === 0) { const ok = !this.taken[s]; pts += ok ? 100 : -100; parts.push(`${this.whose(s).replace(/^Your$/, 'your')} nil ${ok ? 'made' : 'failed'}`); }
       bags += nilTricks; pts += nilTricks;
       return { pts, bags, parts };
     },
@@ -103,20 +107,20 @@
       const notes = [];
       for (const t of [0, 1]) {
         const r = this.handScore(t); this.score[t] += r.pts; this.bags[t] += r.bags;
-        let line = `${SP_SIDE[t]} ${r.parts.join(', ') || 'bid nothing'}: ${r.pts >= 0 ? '+' : ''}${r.pts}.`;
+        let line = `${this.sideName(t)} ${r.parts.join(', ') || 'bid nothing'}: ${r.pts >= 0 ? '+' : ''}${r.pts}.`;
         if (this.bags[t] >= 10) { this.bags[t] -= 10; this.score[t] -= 100; line += ' Ten bags: −100.'; }
         notes.push(line);
       }
-      notes.push(`Scores: you and North ${this.score[0]}, West and East ${this.score[1]}.`);
+      notes.push(`Scores: ${this.sideName(0).replace(/^You/, 'you')} ${this.score[0]}, ${this.sideName(1)} ${this.score[1]}.`);
       const [a, b] = this.score, L = this.limit;
       if ((a >= L || b >= L || a <= -200 || b <= -200) && a !== b) {
         const w = a <= -200 ? 1 : b <= -200 ? 0 : a > b ? 0 : 1;
-        this.decided = { winner: w, title: w ? 'West and East win' : 'You and North win', text: `The game ends ${a} to ${b}, after ${this.handNo} hand${this.handNo > 1 ? 's' : ''}.` };
+        this.decided = { winner: w, seats: w ? [1, 3] : [0, 2], title: this.people ? `${this.sideName(w)} win` : w ? 'West and East win' : 'You and North win', text: `The game ends ${a} to ${b}, after ${this.handNo} hand${this.handNo > 1 ? 's' : ''}.` };
       }
       this.notes = notes; this.need = 'next'; this.toMove = 0;
       return notes.join(' ');
     },
-    passTurn() { if (this.over) return 0; this.seat = this.toMove; return this.seat === 0 ? 0 : 1; },
+    passTurn() { if (this.over) return 0; this.seat = this.toMove; return this.people ? this.seat : this.seat === 0 ? 0 : 1; },
     get scribeName() { return this.seat === 2 ? 'North, your partner' : SP_SEAT[this.seat] || 'The Scribe'; },
     ended() { return !!this.over; },
     final() { return this.over; },
