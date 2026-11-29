@@ -132,7 +132,7 @@ async function multiRoom(game, players, partners, maxActions, seats) {
   while (T[0].phase !== 'over' && actions < maxActions) {
     actions++;
     const k = you.indexOf(T[0].cur); assert.ok(k >= 0, `${game}: only a person is asked to move (seat ${T[0].cur})`);
-    P[k].send(T[k].moves.length ? { t: 'choose', i: (Math.random() * T[k].moves.length) | 0 } : { t: 'pass' });
+    P[k].send(T[k].phase === 'throw' ? { t: 'throw' } : T[k].moves.length ? { t: 'choose', i: (Math.random() * T[k].moves.length) | 0 } : { t: 'pass' });
     for (let j = 0; j < players; j++) T[j].take(await P[j].next(m => m.t === 'events', 20000));
     for (let j = 1; j < players; j++) assert.equal(T[j].cur, T[0].cur, 'everyone agrees whose turn it is');
   }
@@ -140,7 +140,8 @@ async function multiRoom(game, players, partners, maxActions, seats) {
   return { actions, over: T[0].phase === 'over' };
 }
 for (const [game, players, partners, max, seats] of [['whist', 4, undefined, 3000, [0, 1, 2, 3]], ['euchre', 2, false, 3000, [0, 1]], ['spades', 2, true, 400, [0, 2]], ['hearts', 3, undefined, 300, [0, 1, 2]], ['bridge', 2, true, 300, [0, 2]],
-  ['karnoffel', 2, true, 3000, [0, 2]], ['madiao', 4, undefined, 300, [0, 1, 2, 3]], ['popejoan', 2, undefined, 300, [0, 2]], ['skat', 3, undefined, 300, [0, 1, 2]], ['ombre', 2, undefined, 300, [0, 1]]]) {
+  ['karnoffel', 2, true, 3000, [0, 2]], ['madiao', 4, undefined, 300, [0, 1, 2, 3]], ['popejoan', 2, undefined, 300, [0, 2]], ['skat', 3, undefined, 300, [0, 1, 2]], ['ombre', 2, undefined, 300, [0, 1]],
+  ['chaturaji', 3, undefined, 600, [0, 1, 2]], ['fourseasons', 2, undefined, 300, [0, 2]]]) {
   const { actions, over } = await multiRoom(game, players, partners, max, seats);
   console.log(`${game} with ${players} people${partners === undefined ? '' : partners ? ' (partners)' : ' (opponents)'}: ${over ? 'played through' : 'played'} in ${actions} actions`);
 }

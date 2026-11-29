@@ -44,14 +44,16 @@ function flyToPlay(stop, dur = 1.4) {
   const elev = THREE.MathUtils.degToRad(P.camElev || 58); // a long board is seen from higher up
   let dist = (W / 2) / Math.tan(hf) * 1.06;
   dist = Math.max(dist, (P.camD || 0.62) * near[1] / Math.tan(vf) * 1.1);
-  // Online, the second player sits across a board; a card table is laid out from each player's own seat, so
-  // their view stays on the near side (SEAT_LAID, 23b-online.js).
-  const far = play.online && play.online.seat === 1 && play.ex === stop && !SEAT_LAID.has(stop.game) ? -1 : 1;
+  // Online, the second player sits across a board, and at a board for four each player sits at their own side
+  // (P.seatYaw); a card table is laid out from each player's own seat, so their view stays on the near side
+  // (SEAT_LAID, 23b-online.js).
+  const mine = play.online && play.ex === stop && !SEAT_LAID.has(stop.game) ? play.online.seat : 0;
+  const yaw = !mine ? 0 : P.seatYaw ? P.seatYaw(mine) : Math.PI, up = V3(0, 1, 0);
   // A card table's view is aimed a little toward the player's own side, so their hand clears the message at
   // the foot of the screen (there is room to spare above the far hand).
-  const center = V3(0, TOP + 0.05, 0.02 + (g.userData.cardTable ? CARD_TABLE_TOWARD * far : 0));
-  const pos = center.clone().add(V3(0, Math.sin(elev) * dist, far * Math.cos(elev) * dist));
+  const center = V3(0, TOP + 0.05, 0.02 + (g.userData.cardTable ? CARD_TABLE_TOWARD : 0));
+  const pos = center.clone().add(V3(0, Math.sin(elev) * dist, Math.cos(elev) * dist).applyAxisAngle(up, yaw));
   play.camDist = dist;
-  return flyTo(g.localToWorld(pos), g.localToWorld(center.clone().add(V3(0, 0, -0.03 * far))), dur);
+  return flyTo(g.localToWorld(pos), g.localToWorld(center.clone().add(V3(0, 0, -0.03).applyAxisAngle(up, yaw))), dur);
 }
 

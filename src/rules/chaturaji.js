@@ -26,7 +26,7 @@
   const cjHit = k => 1 - Math.pow((6 - k) / 6, 2); // chance two dice show at least one of k faces
 
   const CHATURAJI = {
-    id: 'chaturaji', name: 'Chaturaji', dice: true, pipDice: true, first: 0, extraNote: '', ROUNDS: CJ_ROUNDS, SEATS: CJ_SEAT, NAME: CJ_NAME, VAL: CJ_VAL,
+    id: 'chaturaji', name: 'Chaturaji', dice: true, pipDice: true, first: 0, seats: 4, extraNote: '', ROUNDS: CJ_ROUNDS, SEATS: CJ_SEAT, NAME: CJ_NAME, VAL: CJ_VAL,
     stopLabel: 'Skip',
     rules: [
       'Four armies, each for itself. You play yellow, nearest you; Black, Red and Green are three Scribes, and play passes clockwise, to your left.',
@@ -87,17 +87,18 @@
     legal(pl, value, r) {
       if (this.over) return [];
       if (r) this.left = r.faces.slice();
-      const seat = pl === 0 ? 0 : this.seat;
+      const seat = this.people ? pl : pl === 0 ? 0 : this.seat;
+      if (this.people && seat !== this.seat) return [];
       const out = this.movesFor(seat, this.left, pl);
-      if (out.length && pl === 0) out.push({ pl, seat, pass: true });
+      if (out.length && (this.people ? this.people[seat] : pl === 0)) out.push({ pl, seat, pass: true }); // a person may let the throw go
       return out;
     },
     get followPrompt() {
       const f = this.left[0];
       return f ? `Now move with your other die, ${f} (${CJ_FACE[f].map(t => 'the ' + CJ_NAME[t]).join(' or ')}), or press Skip.` : '';
     },
-    who(seat) { return seat === 0 ? 'You' : CJ_SEAT[seat]; },
-    pieceName(v) { return (v >> 3) === 0 ? 'your ' + CJ_NAME[v & 7] : `${CJ_SEAT[v >> 3]}'s ${CJ_NAME[v & 7]}`; },
+    who(seat) { return isYou(this, seat) ? 'You' : CJ_SEAT[seat]; },
+    pieceName(v) { return isYou(this, v >> 3) ? 'your ' + CJ_NAME[v & 7] : `${CJ_SEAT[v >> 3]}'s ${CJ_NAME[v & 7]}`; },
     take(seat, j, words) {
       const v = this.b[j]; if (!v) return;
       this.b[j] = 0; this.score[seat] += CJ_VAL[v & 7];
@@ -105,7 +106,7 @@
       if ((v & 7) === CJ_KING && this.alive[v >> 3] && !this.count(v >> 3, CJ_KING)) { this.alive[v >> 3] = false; this.kings[seat].push(v >> 3); }
     },
     apply(m) {
-      const seat = m.seat, me = seat === 0;
+      const seat = m.seat, me = isYou(this, seat); // online, every army by its colour
       if (m.pass) {
         const first = this.left.length === 2; this.left = [];
         return { note: me ? (first ? 'You let the throw go.' : '') : `${CJ_SEAT[seat]} lets the throw go.`, moved: [] };
@@ -141,18 +142,25 @@
       if (triumph) note = `${me ? 'Your' : name + '\'s'} boat completes a square of four and takes ${words.join(', ')}. `;
       else if (words.length) note = `${name} ${me ? 'take' : 'takes'} ${words[0]} (${this.score[seat] - gained}). `;
       if (promo) note += `${me ? 'Your' : name + '\'s'} pawn becomes ${promo === CJ_ELEPHANT ? 'an' : 'a'} ${CJ_NAME[promo]}. `;
-      for (const s of [1, 2, 3, 0]) if (!this.alive[s] && !this.outNoted[s]) { this.outNoted[s] = true; if (s) note += `${CJ_SEAT[s]} is out of the game. `; }
+      for (const s of [1, 2, 3, 0]) if (!this.alive[s] && !this.outNoted[s]) { this.outNoted[s] = true; if (s || this.people) note += `${CJ_SEAT[s]} is out of the game. `; }
       this.check(seat);
       const res = { note: note.trim(), captured, caps: captured, promo, triumph, moved: [m.to] };
-      if (!this.over && me && this.left.length) {
-        const f = this.movesFor(0, this.left, 0);
-        if (f.length) { f.push({ pl: 0, seat: 0, pass: true }); res.followUp = f; }
-        else { this.left = []; res.note = (res.note + ' Your other die has no move.').trim(); }
+      const person = this.people ? this.people[seat] : me, pl = this.people ? seat : 0;
+      if (!this.over && person && this.left.length) {
+        const f = this.movesFor(seat, this.left, pl);
+        if (f.length) { f.push({ pl, seat, pass: true }); res.followUp = f; }
+        else { this.left = []; res.note = (res.note + (this.people ? ` ${CJ_SEAT[seat]}'s other die has no move.` : ' Your other die has no move.')).trim(); }
       }
       return res;
     },
     check(seat) {
       if (this.over) return;
+      if (this.people) { // online: the last king standing wins; with no person left in the game, the points decide
+        const live = [0, 1, 2, 3].filter(s => this.alive[s]);
+        if (live.length === 1) { const w = live[0], all = this.kings[w].length === 3; this.over = { winner: w === 0 ? 0 : 1, seats: [w], title: all ? `Chaturaji for ${CJ_SEAT[w]}` : `${CJ_SEAT[w]} wins`, text: `${all ? `${CJ_SEAT[w]} took all three kings: chaturaji, the full victory.` : `${CJ_SEAT[w]}'s is the last king standing.`} Scores: ${this.scoreLine()}.` }; }
+        else if (!live.some(s => this.people[s])) this.limit();
+        return;
+      }
       if (!this.alive[0]) {
         const by = [1, 2, 3].find(s => this.kings[s].includes(0));
         this.over = { winner: 1, title: 'Your king is taken', text: `${CJ_SEAT[by]} took your king, and with it you are out. Scores: ${this.scoreLine()}.` };
@@ -161,20 +169,22 @@
         this.over = { winner: 0, title: all ? 'Chaturaji' : 'You win', text: all ? `You took all three kings yourself: chaturaji, the full victory. Scores: ${this.scoreLine()}.` : `Yours is the last king standing. Scores: ${this.scoreLine()}.` };
       }
     },
-    scoreLine() { return CJ_SEAT.map((n, s) => `${s ? n : 'you'} ${this.score[s]}`).join(', '); },
+    scoreLine() { return CJ_SEAT.map((n, s) => `${isYou(this, s) ? 'you' : n} ${this.score[s]}`).join(', '); },
     // The turn passes clockwise to the next player with a king; returns 0 for the visitor, 1 for a Scribe.
     passTurn() {
       if (this.over) return 0;
       let s = this.seat;
-      do { s = (s + 1) % 4; if (s === 0) this.round++; } while (!this.alive[s]);
+      let crossed = false;
+      do { s = (s + 1) % 4; if (s === 0) { this.round++; crossed = true; } } while (!this.alive[s]);
       this.seat = s; this.left = [];
-      if (s === 0 && this.round > CJ_ROUNDS) this.limit();
-      return s === 0 ? 0 : 1;
+      if ((this.people ? crossed : s === 0) && this.round > CJ_ROUNDS) this.limit(); // online, the yellow army may be out
+      return this.people ? s : s === 0 ? 0 : 1;
     },
     limit() {
       const live = [0, 1, 2, 3].filter(s => this.alive[s]), top = Math.max(...live.map(s => this.score[s]));
       const best = live.filter(s => this.score[s] === top);
-      const line = `After ${CJ_ROUNDS} rounds the scores are ${this.scoreLine()}.`;
+      const line = `After ${this.round > CJ_ROUNDS ? CJ_ROUNDS + ' rounds' : 'the last person\'s king fell'} the scores are ${this.scoreLine()}.`;
+      if (this.people) { this.over = { winner: best.includes(0) ? (best.length > 1 ? -1 : 0) : 1, seats: best, title: `${best.map(s => CJ_SEAT[s]).join(' and ')} ${best.length > 1 ? 'win' : 'wins'} on points`, text: line }; return; }
       if (best.length === 1 && best[0] === 0) this.over = { winner: 0, title: 'You win on points', text: line };
       else if (best.includes(0)) this.over = { winner: -1, title: 'A tie on points', text: line + ' You share the top score.' };
       else this.over = { winner: 1, title: `${best.map(s => CJ_SEAT[s]).join(' and ')} ${best.length > 1 ? 'win' : 'wins'} on points`, text: line };

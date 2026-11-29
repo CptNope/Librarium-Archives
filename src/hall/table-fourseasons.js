@@ -1,6 +1,8 @@
 
 const FOURSEASONS_P = {
   camW: 1.15, ringScale: 0.78,
+  // Online, each player looks from their own corner's side, with that corner by their left hand.
+  seatYaw: s => s * Math.PI / 2,
   intro() { return 'You are Red, summer, in the corner by your left hand. Green moves first; then you, Black and White, each for itself.'; },
   prompt() { return 'Pick a piece, then a ring.'; },
   setup(ex) {
@@ -41,7 +43,9 @@ const FOURSEASONS_P = {
   },
   scores() {
     const G = GAMES.fourseasons;
-    return [['You', G.alive[0] ? G.material(0) : 'out'], ...[1, 2, 3].map(s => [G.SEATS[s], G.alive[s] ? G.material(s) : 'out']), `round ${Math.min(G.round, G.ROUNDS)}/${G.ROUNDS}`];
+    const n = s => (G.people ? G.SEATS[s] + (s === ME() ? ' (you)' : '') : s ? G.SEATS[s] : 'You');
+    const order = [0, 1, 2, 3].map(k => (k + ME()) % 4); // your own army first
+    return [...order.map(s => [n(s), G.alive[s] ? G.material(s) : 'out']), `round ${Math.min(G.round, G.ROUNDS)}/${G.ROUNDS}`];
   },
   score() { const L = this.scores(); return [L[0], L[1], L.slice(2).map(x => Array.isArray(x) ? x.join(' ') : x).join(' · ')]; },
 };

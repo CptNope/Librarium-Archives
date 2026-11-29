@@ -10,8 +10,8 @@ import { Referee, ONLINE, VIEWS as VIEWS_ } from '../server/referee.mjs';
 const R = createRequire(import.meta.url)('../js/rules.js');
 const pick = a => a[(Math.random() * a.length) | 0];
 
-function playOut(id, { maxActions = 1500, repackEvery = 37 } = {}) {
-  let ref = new Referee(R, id, {});
+function playOut(id, { maxActions = 1500, repackEvery = 37, settings = {} } = {}) {
+  let ref = new Referee(R, id, settings);
   const events = ref.start();
   // The second player's page: its own engine, kept in step with the state each move event carries.
   const page = Object.create(R[id]); page.surface = 0; if (page.variants) page.setVariant(page.variant); page.init(); if (page.human) page.human = [true, true];
@@ -25,8 +25,8 @@ function playOut(id, { maxActions = 1500, repackEvery = 37 } = {}) {
       const was = Math.random; Math.random = () => 0.5; // the page's dice don't matter: the server's state wins
       try { page.apply(Object.assign({}, e.move)); } catch (err) { /* the page lays the table out again */ }
       finally { Math.random = was; }
-      const local = JSON.stringify(R.packState(stateOf(page)));
-      if (local === JSON.stringify(e.state)) matched++;
+      const local = R.packState(stateOf(page)); // field by field: the order the fields were made in does not matter
+      if (Object.keys(e.state).every(k => JSON.stringify(local[k]) === JSON.stringify(e.state[k])) && Object.keys(local).length === Object.keys(e.state).length) matched++;
       Object.assign(page, R.unpackState(e.state));
     }
   };
@@ -41,8 +41,9 @@ function playOut(id, { maxActions = 1500, repackEvery = 37 } = {}) {
       assert.ok(ref.engine.canPass, `${id}: no moves offered and no pass allowed (stuck)`);
       seen(ref.choose(seat, 0, true)); continue;
     }
-    // Moving the other player's piece, or out of turn, is refused.
-    assert.throws(() => ref.choose(1 - seat, 0), /not your turn/);
+    // Moving the other player's piece, or out of turn, is refused (at a table for more, another person's).
+    assert.ok(ref.seats.includes(seat), `${id}: only a person is asked to move`);
+    assert.throws(() => ref.choose(ref.seats.find(s => s !== seat), 0), /not your turn/);
     seen(ref.choose(seat, (Math.random() * ref.moves.length) | 0));
   }
   return { ref, actions, moves, matched };
@@ -74,7 +75,7 @@ test('every online table plays out between two people, surviving sleep, and the 
   for (const id of [...ONLINE].filter(x => !VIEWS_[x])) { // card tables: their own test, below
     let done = 0, act = 0, mv = 0, ok = 0;
     for (let n = 0; n < 3; n++) {
-      const { ref, actions, moves, matched } = playOut(id);
+      const { ref, actions, moves, matched } = playOut(id, { settings: (R[id].seats || 2) > 2 ? SEATINGS[n + 1] : {} });
       if (ref.phase === 'over') done++;
       act += actions; mv += moves; ok += matched;
       if (ref.phase === 'over') assert.ok(ref.result && 'winner' in ref.result || ref.result.title, `${id}: a result`);
