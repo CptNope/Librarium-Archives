@@ -332,6 +332,33 @@ for (const id of ['chaturaji', 'fourseasons']) {
   });
 }
 
+// Mahjong for two: the friend opens the room, the Scribe plays South and North, and this page sits across the
+// table at West. Its own tiles are faces, at the front of the table; everyone else's are backs.
+test('online, Mahjong for two: join as West; your tiles in front of you, every other hand only backs', { timeout: LONG * 3 }, async t => {
+  t.after(closeAll);
+  const r = await fetch(ONLINE + '/rooms', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ game: 'mahjong', players: 2 }) }).then(x => x.json());
+  assert.equal(r.players, 2);
+  const f = friend(r.code, r.token);
+  const page = await newPage(`${base}/index.html?debug&join=${r.code}`);
+  await waitOn(page, () => { const P = window.__archives.play; return P.online && P.game.id === 'mahjong' && ['choose', 'remote'].includes(P.phase); }, null, { polling: 500, timeout: LONG });
+  const hello = await page.evaluate(() => window.__archives.play.online.seatedAs || '');
+  assert.match(hello, /You sit West/, `told where you sit (${hello.slice(0, 120)})`);
+  for (let k = 0; k < 4; k++) {
+    await waitOn(page, () => { const P = window.__archives.play; return P.phase === 'choose' && P.cur === P.online.seat || P.phase === 'over'; }, null, { polling: 500, timeout: LONG });
+    const h = await page.evaluate(() => { const A = window.__archives, G = A.play.game, me = A.play.online.seat, ex = A.play.ex; return { me, over: A.play.phase === 'over', mine: G.hands[me].slice(), theirs: [0, 1, 2, 3].filter(s => s !== me).flatMap(s => G.hands[s]), wall: G.wall.every(c => c < 0), near: G.hands[me].every(c => ex.pieces[c].visible && ex.pieces[c].position.z > 0.2), view: ex.group.worldToLocal(A.camera.position.clone()).z }; });
+    assert.equal(h.me, 2, 'the seat across the table');
+    if (h.over) break;
+    assert.ok(h.mine.every(c => c >= 0), 'your own tiles are faces');
+    assert.ok(h.theirs.every(c => c < 0) && h.wall, 'every other hand, and the wall, only backs');
+    assert.ok(h.near, 'your tiles are in front of you');
+    assert.ok(h.view > 0, 'the view is from your own side of the table');
+    await page.evaluate(() => { const A = window.__archives, P = A.play; const ms = P.moves.filter(m => m.kind !== 'pass'); A.choose(ms.length ? ms[(Math.random() * ms.length) | 0] : P.moves[0]); });
+    await page.waitForTimeout(2500);
+  }
+  f.close();
+  assert.deepEqual(page.errors, []);
+});
+
 test('online cards: open an Écarté room as host; the guest\'s hand and the talon are only ever card backs here', { timeout: LONG * 3 }, async t => {
   t.after(closeAll);
   const page = await newPage(`${base}/index.html?debug`);

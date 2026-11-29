@@ -60,6 +60,9 @@ Online play is off unless you set the shortcode's online attribute (or the widge
 
 == Changelog ==
 
+= 0.52.0 =
+* Mahjong online, with two, three or four people and the Scribe in any seat left over.
+
 = 0.51.0 =
 * Chaturaji and Four Seasons Chess online, with two, three or four people and the Scribe moving any army left over.
 
