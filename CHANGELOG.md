@@ -1,5 +1,61 @@
 # Changelog
 
+## 0.52.0: Mahjong, online
+
+**Mahjong** can be played online by two, three or four people, with the Scribe playing any seat left over. That makes 77 online tables, and every table for more than two players is now online.
+
+- **Each player at the front of the table.** The table turns so your own tiles stand at the near edge. The seats keep their wind names, and the felt shows where each player sits.
+- **What stays secret.** Your tiles are yours alone, and nobody sees the wall. Discards and melds are face up, and every hand is shown when someone goes out.
+- **Claims, in turn.** A claim on a discard is asked in order of precedence, one seat at a time: a win first (the nearest seat first), then a pung or kong, then a chow. The first seat to claim takes the tile. A seat with claims at two levels in a row is asked once, with every option it has.
+- **Draws are made for you.** The referee now plays at once any move the rules make for a person (`auto`), such as a draw from the wall.
+- **Tests:**
+  - **Referee:** Mahjong is played out with two people (partners and opponents), three and four. No seat was ever sent a tile it had not seen, and the page landed on the server's state after every move.
+  - **Server test:** plays it through the Worker with three people.
+  - **Browser test:** joins as West and checks that your tiles stand in front of you and every other hand is backs.
+
+## 0.51.0: Boards for four, online
+
+**Chaturaji** and **Four Seasons Chess** can be played online by two, three or four people, with the Scribe moving any army left over. That makes 76 online tables.
+
+- **Each player at their own side of the board.** The camera turns to each player's army: Chaturaji's armies go round clockwise, and Four Seasons' corners each sit by their player's left hand. The score bar lists your own army first.
+- **Dice.** At Chaturaji each person throws their own two dice. The Scribe throws for its armies on the server, and its throws are shown to everyone.
+- **Out, and the end.**
+  - A person whose king (Chaturaji) or army (Four Seasons) is lost is out, and the others play on.
+  - The last army standing wins.
+  - If no person is left in the game, it ends at once, on points or on strength, rather than leaving the Scribe to play on alone.
+  - A person with no move at Four Seasons is stalemated, and their army leaves the board, as the rules say.
+- **Under the hood:**
+  - the referee now throws the dice for the Scribe's seats;
+  - a skipped turn at a table for more passes to the next seat, not "the other" one;
+  - a board's presenter may say where each seat sits (`seatYaw`).
+- **Tests:**
+  - **Referee:** both boards played out with two, three and four people. The page landed on the server's state after every move.
+  - **Server test:** plays each through the Worker.
+  - **Browser test:** joins each across the board, checking the view and, at Chaturaji, throwing its own dice.
+
+## 0.50.0: Every card table for three or four, online
+
+Karnöffel, Ma Diao and Pope Joan (for four) and Skat and Ombre (for three) join Bridge, Spades, Hearts, Whist and Euchre online. That is every card table for more than two players, and 74 online tables in all.
+
+- **Who plays.** As at the tables for four, the host chooses when opening the room. At Skat and Ombre two people sit side by side and the Scribe takes the third seat, or three people play.
+- **Each table turns to its player.** The three-cornered table of Skat and Ombre turns a third of the way round for each seat, so your hand is always the near one. Ma Diao's and Pope Joan's square tables turn as the whist table does.
+- **What stays secret:**
+  - **Karnöffel:** partners still see each other's hands, as the old rules have it.
+  - **Ma Diao:** a card played face down stays its player's secret, in the trick, in the tricks taken and in the last trick.
+  - **Skat:** the skat stays face down until the deal is over, and so do the two cards the declarer lays away.
+  - **Ombre:** the talon stays face down, and each player's discards are theirs alone.
+  - **Pope Joan:** the dead hand stays face down.
+- **The Scribe keeps its counsel.** The Scribe notes how high it means to bid at Skat, and which trumps it means to name at Ombre. Those notes are sent to nobody.
+- **Under the hood:**
+  - the five rules number seats as they are, and name them by place, once the server says which are people;
+  - Ma Diao records who played each card of a trick and which were face up;
+  - Skat and Ombre count every deal, thrown-in ones too (`shuffles`), so each deal draws fresh card backs;
+  - a view may list a place card by card, where one place holds both seen and secret cards.
+- **Tests:**
+  - **Referee:** played four ways each, with no seat sent a card it hadn't seen. The page kept in step after 91–98% of moves.
+  - **Server test:** plays each through the Worker with two, three or four people.
+  - **Browser test:** joins each as the second person.
+
 ## 0.49.0: Tables for four, online
 
 Bridge, Spades, Hearts, Whist and Euchre can now be played online by two, three or four people, with the Scribe in any seat left over. That makes 69 online tables.

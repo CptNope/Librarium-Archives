@@ -111,7 +111,7 @@ for (const g of GAMES) console.log(`${g}: played through the server in ${await p
 // A table for three or four: the host chooses how many people play; the game begins only once they have all
 // joined, each in the seat the server gives them, and the Scribe plays the other seats on the server, so only a
 // person is ever asked to move. One more person is turned away.
-async function multiRoom(game, players, partners, maxActions) {
+async function multiRoom(game, players, partners, maxActions, seats) {
   const r = await fetch(`${BASE}/rooms`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ game, players, partners }) });
   assert.equal(r.status, 200, `opening a ${game} room for ${players}`);
   const room = await r.json(); assert.equal(room.players, players);
@@ -127,20 +127,23 @@ async function multiRoom(game, players, partners, maxActions) {
   const T = P.map(() => tracker()), you = [];
   for (let k = 0; k < players; k++) { const s = await P[k].next(m => m.t === 'snapshot'); assert.equal(s.fresh, true); T[k].take(s); you[k] = s.snap.you; }
   assert.equal(new Set(you).size, players, 'each person has a seat of their own');
-  if (players === 2 && game !== 'hearts') assert.deepEqual(you.slice().sort(), partners === false ? [0, 1] : [0, 2], 'two friends sit as partners, or side by side as opponents');
+  if (seats) assert.deepEqual(you.slice().sort(), seats, `${game}: the people's seats`); // partners across, opponents side by side
   let actions = 0;
   while (T[0].phase !== 'over' && actions < maxActions) {
     actions++;
     const k = you.indexOf(T[0].cur); assert.ok(k >= 0, `${game}: only a person is asked to move (seat ${T[0].cur})`);
-    P[k].send(T[k].moves.length ? { t: 'choose', i: (Math.random() * T[k].moves.length) | 0 } : { t: 'pass' });
+    P[k].send(T[k].phase === 'throw' ? { t: 'throw' } : T[k].moves.length ? { t: 'choose', i: (Math.random() * T[k].moves.length) | 0 } : { t: 'pass' });
     for (let j = 0; j < players; j++) T[j].take(await P[j].next(m => m.t === 'events', 20000));
     for (let j = 1; j < players; j++) assert.equal(T[j].cur, T[0].cur, 'everyone agrees whose turn it is');
   }
   for (const c of P.concat(extra)) try { c.ws.close(); } catch (e) { /* closed */ }
   return { actions, over: T[0].phase === 'over' };
 }
-for (const [game, players, partners, max] of [['whist', 4, undefined, 3000], ['euchre', 2, false, 3000], ['spades', 2, true, 400], ['hearts', 3, undefined, 300], ['bridge', 2, true, 300]]) {
-  const { actions, over } = await multiRoom(game, players, partners, max);
+for (const [game, players, partners, max, seats] of [['whist', 4, undefined, 3000, [0, 1, 2, 3]], ['euchre', 2, false, 3000, [0, 1]], ['spades', 2, true, 400, [0, 2]], ['hearts', 3, undefined, 300, [0, 1, 2]], ['bridge', 2, true, 300, [0, 2]],
+  ['karnoffel', 2, true, 3000, [0, 2]], ['madiao', 4, undefined, 300, [0, 1, 2, 3]], ['popejoan', 2, undefined, 300, [0, 2]], ['skat', 3, undefined, 300, [0, 1, 2]], ['ombre', 2, undefined, 300, [0, 1]],
+  ['chaturaji', 3, undefined, 600, [0, 1, 2]], ['fourseasons', 2, undefined, 300, [0, 2]],
+  ['mahjong', 3, undefined, 600, [0, 1, 2]]]) {
+  const { actions, over } = await multiRoom(game, players, partners, max, seats);
   console.log(`${game} with ${players} people${partners === undefined ? '' : partners ? ' (partners)' : ' (opponents)'}: ${over ? 'played through' : 'played'} in ${actions} actions`);
 }
 

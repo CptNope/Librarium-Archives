@@ -2,9 +2,9 @@
 
 Two people (or, at a table for four, up to four) can play a table together from their own phones or computers. One opens a room, at the **Games Desk** by the entrance or at a table, and the other joins it with the room's six-letter code or a link. The game itself is kept on a small server on Cloudflare's free plan. The server throws the dice, checks every move against the rules, and sends each player the game as they may see it.
 
-Online play is offered at 69 tables: the 50 that already seat two people at one screen (the board games, such as chess, go, draughts, shogi and the tafl games, and the race games, such as Ur, Senet, Tables and Pachisi); **Fox and Geese**, where one player takes the fox and the other the geese; and thirteen tables where each hand stays on its own device: **Gin Rummy**, **Écarté**, **Scopa**, **Cassino**, **Conquian**, **Piquet**, **Koi-koi**, **Tarocchi**, **Dominoes**, **Cribbage**, **Primero**, **Bézique** and **Pinochle**. That is every two-player card table.
+Online play is offered at 77 tables: the 50 that already seat two people at one screen (the board games, such as chess, go, draughts, shogi and the tafl games, and the race games, such as Ur, Senet, Tables and Pachisi); **Fox and Geese**, where one player takes the fox and the other the geese; and thirteen tables where each hand stays on its own device: **Gin Rummy**, **Écarté**, **Scopa**, **Cassino**, **Conquian**, **Piquet**, **Koi-koi**, **Tarocchi**, **Dominoes**, **Cribbage**, **Primero**, **Bézique** and **Pinochle**. That is every two-player card table.
 
-Five tables for four are online too: **Contract Bridge**, **Spades**, **Hearts**, **Whist** and **Euchre**. Two, three or four people play, and the Scribe plays any seat left over, on the server (see [Tables for four](#tables-for-four)). The three-player card tables and the four-seat board games follow (see [What comes next](#what-comes-next)).
+Ten card tables for three or four are online too: **Contract Bridge**, **Spades**, **Hearts**, **Whist**, **Euchre**, **Karnöffel**, **Ma Diao** and **Pope Joan** for four, and **Skat** and **Ombre** for three. Two or more people play, and the Scribe plays any seat left over, on the server (see [Tables for three or four](#tables-for-three-or-four)). Two boards for four are online as well, **Chaturaji**, the dice chess of four armies, and **Four Seasons Chess**, and so is **Mahjong**, for two to four people.
 
 ## For visitors
 
@@ -56,17 +56,19 @@ An online game's file is **sealed**: the server compresses the whole game, both 
 - **Variants.** The room plays the host's variant and rules (board size, the swap rule and so on), whatever the guest had chosen at their own table.
 - **Closing.** A room is cleared a day after it was last used.
 
-### Tables for four
+### Tables for three or four
 
-At Bridge, Spades, Hearts, Whist and Euchre, the online panel asks **who plays** before you open the room:
+At a table for three or four, the online panel asks **who plays** before you open the room:
 
 | Choice | Seats |
 | --- | --- |
 | 2 people, as partners (the default at a partnership game) | You sit South and your friend North, across the table; the Scribe plays West and East |
 | 2 people, as opponents | You sit South and your friend West; the Scribe partners each of you |
-| 2 people at Hearts | South and North, each for themselves; the Scribe plays West and East |
-| 3 people | South, West and North; the Scribe plays East |
+| 2 people at a game for each alone (Hearts, Ma Diao, Pope Joan) | South and North; the Scribe plays West and East |
+| 3 people at a table for four | South, West and North; the Scribe plays East |
 | 4 people | Every seat is a person |
+| 2 people at a table for three (Skat, Ombre) | You sit South, your friend next to you (West at Skat, East at Ombre), and the Scribe takes the third seat |
+| 3 people at a table for three | Every seat is a person |
 
 - **The game begins when everyone has joined.** Send the code or the link to each friend. The panel counts who is in ("2 of 4 players have joined"), and a fifth person is told the room is full.
 - **Your hand is always the near one.** The table turns so each player sits at the near side, with the others where they really sit: partner across, left and right opponents to the sides.
@@ -74,6 +76,11 @@ At Bridge, Spades, Hearts, Whist and Euchre, the online panel asks **who plays**
 - **The Scribe plays at once.** A seat it plays moves straight away, on the server, at its middle level (fair), whatever level anyone has set in their own hall. Only a person is ever asked to move, and nobody sees the Scribe's cards.
 - **Hearts:** each person chooses their three cards to pass in turn, and the cards go across when everyone has chosen. Each player reads the cards they received in their own prompt.
 - **Bridge:** declarer plays the dummy's cards, whether the dummy is a person or the Scribe. The dummy is laid face up for everyone at the opening lead, as at a real table.
+- **Karnöffel:** partners play with their hands open to each other, online too: you see your partner's hand, and the other side sees theirs.
+- **Ma Diao:** a card played face down stays its player's secret, in the trick and in the tricks taken.
+- **Boards for four (Chaturaji, Four Seasons Chess):** each player looks at the board from their own army's side. At Chaturaji you throw your own dice, and the Scribe throws for its armies on the server. A person whose king or army is lost is out, and the others play on. If no person is left in the game, it ends there, on points (Chaturaji) or on strength (Four Seasons).
+- **Mahjong:** the seats keep their wind names, East, South, West and North, and two people sit East and West, across the table. Each player sees only their own tiles, and nobody sees the wall; discards and melds lie face up, and every hand is shown when someone goes out. A claim on a discard is asked in order of precedence, one seat at a time: first anyone who could win on it, nearest the discarder first, then whoever could pung or kong it, then whoever could chow it. The first to claim takes the tile. While a person decides, the others see whose decision it is, much as a pause at a real table shows that someone is thinking about the tile. Your draws from the wall are made for you.
+- **Skat and Ombre:** the skat and the talon stay face down. The cards the declarer lays away, or anyone throws away in Ombre's exchange, are theirs alone until the deal is over.
 - **The host deals.** The host (South) presses **Next hand** between hands.
 - **At the Games Desk,** a room seats two. Suggesting a table for four there asks whether your friend sits as partner or opponent, and the Scribe takes the other two seats. A saved game for three or four people carries on from a room at its table instead.
 
@@ -104,7 +111,7 @@ sequenceDiagram
 - **The seal's key** is the `SAVE_KEY` secret if one is set (32 random bytes, base64: `npx wrangler secret put SAVE_KEY`), or else a key the server makes for itself the first time and keeps in a Durable Object named `__keys`. Either way there is nothing to set up. A key set later makes earlier files unreadable, so set it before people save, or not at all.
 - **The room** (`server/room.mjs`) is one Durable Object per game. It holds the seats' tokens and the referee, and saves the referee to its storage after every action. It uses the WebSocket hibernation API, so a room whose players are thinking costs nothing, and a bare `ping` is answered without waking it.
 - **The referee** (`server/referee.mjs`) runs the game as the hall's turn loop does (`beginTurn`, `humanThrow` and `choose` in `src/hall/23-learning-the-game.js`), with a second person instead of the Scribe. It loads the same `js/rules.js` as the page, gives each room an engine of its own, and has the engines draw their random numbers from `crypto.getRandomValues`.
-- **Tables for three or four.** An engine with `seats: 4` is told before the deal which seats are people (`g.people`). It then numbers seats as they are (a move's `pl` is its seat, not 0 for "you" and 1 for "the Scribe"), and names them by place in every note. When the turn comes to a seat nobody plays, the referee asks the engine's own Scribe for its plan (`aiPlan`) at the fair level and plays it there and then (`scribe`), before any person is asked again. The Scribe's moves reach the players as moves like any other.
+- **Tables for three or four.** An engine with `seats: 4` is told before the deal which seats are people (`g.people`). It then numbers seats as they are (a move's `pl` is its seat, not 0 for "you" and 1 for "the Scribe"), and names them by place in every note. A decision the rules make for a person (a move marked `auto`, such as a draw from Mahjong's wall) is played for them at once. When the turn comes to a seat nobody plays, the referee asks the engine's own Scribe for its plan (`aiPlan`) at the fair level and plays it there and then (`scribe`), before any person is asked again. The Scribe's moves reach the players as moves like any other.
 - **The page** (`src/hall/23b-online.js`) shows the table. For each move the server reports, it sets its own copy of the game to the server's state just before the move, plays the move with the table's own animation, and then checks its copy against the server's state after it. If the two ever differ, it takes the server's and lays the table out again. In the tests, every move of every online table lands on the server's state.
 
 ### What a player is sent
@@ -115,7 +122,8 @@ Every state and move a player is sent is that seat's view (`snapshotFor` and `ev
 - **Hidden hands are sorted by their backs.** In the cards' own order, the place a card was played from would tell where the others sit in the suits.
 - **A move brings cards into view.** When the other player plays a card, or lays their hand down at a knock, the state sent as "before" the move already shows those cards. The page can then play the move on its own copy, and lands on the "after" state.
 - **Hidden cards in moves.** A card a move names that the seat may not see, such as a face-down discard, is sent as its back.
-- **Some places are sent empty.** Hearts records who passed which cards to whom, and Bridge keeps the hands as dealt. As backs, these would give a card away once it is played from the hand, so a seat that shouldn't know is sent them empty (`blank` in `VIEWS`). Whist tells how many honours each side holds only at the end of the hand.
+- **Some places are sent empty.** Hearts records who passed which cards to whom, Bridge keeps the hands as dealt, and Skat keeps the declarer's twelve. As backs, these would give a card away once it is played from the hand, so a seat that shouldn't know is sent them empty (`blank` in `VIEWS`). Whist tells how many honours each side holds only at the end of the hand. The Scribe's own notes of how high it means to bid (Skat) or which trumps it means to name (Ombre) are sent to nobody.
+- **Hidden card by card.** Where one place holds both seen and secret cards (Ma Diao's tricks, with the cards played face down), the view lists it card by card, so each card is shown or hidden on its own.
 - **Notes.** Where the rules' note names a card drawn blind ("You draw from the stock: the seven of clubs"), the other player gets the public note instead ("…draw from the stock.").
 - **Prompts.** These are written on the page from that seat's own hand, never on the server.
 - **Rules that would need the other hand.** Online, the page plays each move itself, so the rules must reach the same state from what that seat can see. Two tables were changed for it:
@@ -194,9 +202,8 @@ Figures from Cloudflare's [Durable Objects pricing](https://developers.cloudflar
 | --- | --- |
 | `npm test` (`tests/online.test.mjs`) | The referee, in Node: every online table played out at random by two players, packed and unpacked along the way as a sleeping room would be; moves out of turn or not offered refused; and the page's own copy landing on the server's state after every move. At the card tables: every field listed, and no seat ever sent a card it has not seen. Each table for four is played with two people as partners, two as opponents, three, and four, and only a person is ever asked to move |
 | `npm run test:online` | Starts a local server (`wrangler dev`, after `npm install` in `server/`) and plays whole games through it with two WebSocket players: rooms, seats, a refused move, a dropped connection rejoined with its token, a third player turned away, a code that was never opened, and Play again; tables for four with two, three and four people (no game until all have joined, a fifth turned away, the Scribe's seats never asked to move); then a Games Desk room: no game until one is accepted, a suggestion declined and the next accepted, the one who suggested it moving first, a game saved (sealed, to the saver alone), a changed file refused, and the file carried on in a new room with each player back in their seat |
-| `npm run test:online -- --e2e` | The same, then the hall in Chromium against a WebSocket player: as host at chess (opening the room from the Opponent row), and as guest at Ur (joining by link, the camera across the table, the notes turned round, its own throws, and a reload back into the same seat); and at the card tables, joining gin, Scopa and ten more in the second seat and opening Écarté as host, with the other hand and the stock only ever backs and the view from your own hand's side; the end of a Scopa hand from each seat, with the scores read once; the five tables for four, joined as the partner across the table, with that hand in front of you and every other hand backs; the Games Desk (a suggestion accepted, a sealed save, the table left and come back to, and the file carried on in a new room); and saved games against the Scribe (chess) and at one screen (Ur) going to a file and coming back |
+| `npm run test:online -- --e2e` | The same, then the hall in Chromium against a WebSocket player: as host at chess (opening the room from the Opponent row), and as guest at Ur (joining by link, the camera across the table, the notes turned round, its own throws, and a reload back into the same seat); and at the card tables, joining gin, Scopa and ten more in the second seat and opening Écarté as host, with the other hand and the stock only ever backs and the view from your own hand's side; the end of a Scopa hand from each seat, with the scores read once; the two boards for four, joined across the board (the view from your own side, your own dice at Chaturaji); the ten card tables for three or four and Mahjong, joined as the second person (across the table, or beside you at a table for three), with that hand in front of you and every other hand backs; the Games Desk (a suggestion accepted, a sealed save, the table left and come back to, and the file carried on in a new room); and saved games against the Scribe (chess) and at one screen (Ur) going to a file and coming back |
 
 ## What comes next
 
-- **More tables for three or four.** The rooms, the Scribe on the server and the seat-by-seat views are in place. Still to come: the three-player card tables (Skat, Ombre, Karnöffel, Madiao, Pope Joan) and the four-seat board games (Chaturaji, Four Seasons Chess, Pachisi for four, Mahjong). Each needs its rules to name seats by place when `people` is set, a `VIEWS` entry, and its table laid out from `ME()`.
 - **Matchmaking.** Rooms are private: there's no list of open rooms or of people waiting.

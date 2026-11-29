@@ -72,6 +72,7 @@ async function newPage(url) {
   opened.push(page);
   page.errors = [];
   page.on('pageerror', e => page.errors.push(String(e).slice(0, 300)));
+  page.on('console', m => { if (m.type() === 'error' && m.text().startsWith('[online]')) page.errors.push(m.text().slice(0, 600)); });
   if (existsSync(join(ROOT, 'vendor/three.min.js'))) await page.route('**/three.min.js', r => r.fulfill({ path: join(ROOT, 'vendor/three.min.js'), contentType: 'text/javascript' }));
   await page.route(/fonts\.(googleapis|gstatic)\.com/, r => r.fulfill({ status: 200, contentType: 'text/css', body: '' }));
   await page.goto(url, { timeout: LONG, waitUntil: 'domcontentloaded' });
@@ -83,7 +84,7 @@ async function waitOn(page, fn, arg, opts) {
   try { return await page.waitForFunction(fn, arg, opts); }
   catch (e) {
     const where = await page.evaluate(() => { const P = window.__archives && window.__archives.play; return JSON.stringify({ phase: P && P.phase, online: P && P.online && P.online.seat, panel: !document.getElementById('lm-online').hidden, err: document.getElementById('lm-onErr').textContent, status: document.getElementById('lm-onStatus').textContent, msg: document.getElementById('lm-msg').textContent }); }).catch(() => 'unknown');
-    throw new Error(e.message.split('\n')[0] + ' — the page: ' + where);
+    throw new Error(e.message.split('\n')[0] + ' — the page: ' + where + (page.errors && page.errors.length ? ' — its errors: ' + page.errors.join(' | ') : ''));
   }
 }
 const state = page => page.evaluate(() => { const P = window.__archives.play; return { phase: P.phase, cur: P.cur, seat: P.online && P.online.seat, code: P.online && P.online.code, msg: document.getElementById('lm-msg').textContent }; });
@@ -162,13 +163,13 @@ test('online cards: join a gin room in the second seat; the other hand and the s
   // What this page holds: its own ten cards, face values; the host's hand and the stock, backs (negative) only.
   const hands = () => page.evaluate(() => { const G = window.__archives.play.game; return { mine: G.hands[1].slice(), theirs: G.hands[0].slice(), stock: G.stock.slice(), up: G.hands[1].map(c => { const m = window.__archives.play.P.mesh.get(c); return m && Math.abs(m.rotation.z) < 0.01; }) }; });
   for (let k = 0; k < 6; k++) {
+    // Our move when it is our turn (read then, when no move is being played); then the friend's.
+    await waitOn(page, () => { const P = window.__archives.play; return P.phase === 'choose' && P.cur === P.online.seat; }, null, { polling: 500, timeout: LONG });
     const h = await hands();
     assert.ok(h.mine.length >= 10 && h.mine.every(c => c >= 0), 'your own cards, face values');
     assert.ok(h.theirs.every(c => c < 0), 'the host\'s cards: backs only');
     assert.ok(h.stock.every(c => c < 0), 'the stock: backs only');
     assert.ok(h.up.every(Boolean), 'your own hand is face up on your side');
-    // Our move when it is our turn; then the friend's.
-    await waitOn(page, () => { const P = window.__archives.play; return P.phase === 'choose' && P.cur === P.online.seat; }, null, { polling: 500, timeout: LONG });
     await page.evaluate(() => { const A = window.__archives, P = A.play; A.choose(P.moves[(Math.random() * P.moves.length) | 0]); });
     await page.waitForTimeout(2500);
   }
@@ -185,12 +186,13 @@ test('online cards: join a Scopa room as guest; the host\'s hand and the stock a
   const page = await newPage(`${base}/index.html?debug&join=${r.code}`);
   await waitOn(page, () => { const P = window.__archives.play; return P.online && P.game.id === 'scopa' && ['choose', 'remote'].includes(P.phase); }, null, { polling: 500, timeout: LONG });
   for (let k = 0; k < 6; k++) {
+    // Read at your own turn, when no move is being played (a card on its way is not yet in its place).
+    await waitOn(page, () => { const P = window.__archives.play; return P.phase === 'choose' && P.cur === P.online.seat || P.phase === 'over'; }, null, { polling: 500, timeout: LONG });
+    if (await page.evaluate(() => window.__archives.play.phase === 'over')) break;
     const h = await page.evaluate(() => { const A = window.__archives, G = A.play.game, P = A.play.P; return { mine: G.hands[1].slice(), theirs: G.hands[0].slice(), stock: G.stock.slice(), near: G.hands[1].every(c => { const m = P.mesh.get(c); return m && m.position.z > 0 && Math.abs(m.rotation.z) < 0.01; }), view: A.play.ex.group.worldToLocal(A.camera.position.clone()).z }; });
     assert.ok(h.mine.every(c => c >= 0) && h.theirs.every(c => c < 0) && h.stock.every(c => c < 0), 'only your own cards are faces');
     assert.ok(h.near, 'your hand is laid on the near side, face up');
     assert.ok(h.view > 0, 'and the view is from that side: a card table does not turn round for the second seat');
-    await waitOn(page, () => { const P = window.__archives.play; return P.phase === 'choose' && P.cur === P.online.seat || P.phase === 'over'; }, null, { polling: 500, timeout: LONG });
-    if (await page.evaluate(() => window.__archives.play.phase === 'over')) break;
     await page.evaluate(() => { const A = window.__archives, P = A.play; A.choose(P.moves[(Math.random() * P.moves.length) | 0]); });
     await page.waitForTimeout(2500);
   }
@@ -266,28 +268,35 @@ for (const id of ['cassino', 'conquian', 'piquet', 'dominoes', 'koikoi', 'tarocc
   });
 }
 
-// Tables for four: a friend opens a room for two people as partners (the Scribe in the other two seats); this page
-// joins and sits across the table from them, in seat 2. Its own hand is in front of it, face up; every other
-// hand is backs; the Scribe's seats move by themselves on the server.
-for (const id of ['spades', 'hearts', 'whist', 'euchre', 'bridge']) {
-  test(`online, four seats: join a ${id} room for two as the friend across the table`, { timeout: LONG * 3 }, async t => {
+// Tables for three or four: a friend opens a room for two people, as partners where the game has them (the Scribe
+// in the other seats); this page joins, across the table at a table for four (seat 2), on the left at one for
+// three (seat 1). Its own hand is in front of it, face up; every other hand is backs (at Karnöffel, partners'
+// hands are open to each other); the Scribe's seats move by themselves on the server.
+const MULTI_SEATS = { spades: [2, 'North'], hearts: [2, 'North'], whist: [2, 'North'], euchre: [2, 'North'], bridge: [2, 'North'], karnoffel: [2, 'North'], madiao: [2, 'North'], popejoan: [2, 'North'], skat: [1, 'West'], ombre: [1, 'East'] };
+for (const [id, [seatWant, placeWant]] of Object.entries(MULTI_SEATS)) {
+  test(`online, ${seatWant === 2 ? 'four' : 'three'} seats: join a ${id} room for two as the friend ${seatWant === 2 ? 'across the table' : 'beside you'}`, { timeout: LONG * 3 }, async t => {
     t.after(closeAll);
     const r = await fetch(ONLINE + '/rooms', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ game: id, players: 2, partners: true }) }).then(x => x.json());
     assert.equal(r.players, 2);
     const f = friend(r.code, r.token);
     const page = await newPage(`${base}/index.html?debug&join=${r.code}`);
     await waitOn(page, id => { const P = window.__archives.play; return P.online && P.game.id === id && ['choose', 'remote'].includes(P.phase); }, id, { polling: 500, timeout: LONG });
-    const hello = await page.evaluate(() => document.getElementById('lm-msg').textContent);
-    assert.match(hello, /You sit North/, `${id}: told where you sit`);
+    // Where you sit heads the messages until your first turn (read here from what the page said, as the first
+    // turn may already have come and gone).
+    const hello = await page.evaluate(() => window.__archives.play.online.seatedAs || '');
+    assert.ok(hello.includes(`You sit ${placeWant}`), `${id}: told where you sit (${hello.slice(0, 120)})`);
     for (let k = 0; k < 4; k++) {
-      const h = await page.evaluate(() => { const A = window.__archives, G = A.play.game, me = A.play.online.seat; return { me, mine: G.hands[me].slice(), theirs: [0, 1, 2, 3].filter(s => s !== me && !(G.dummyShown && s === G.dummy) && !(G.need === 'next')).flatMap(s => G.hands[s]), view: A.play.ex.group.worldToLocal(A.camera.position.clone()).z, near: G.hands[me].every(c => { const m = A.play.P.mesh.get(c); return m && m.position.z > 0.2; }) }; });
-      assert.equal(h.me, 2, `${id}: the friend across the table, as partner`);
+      // Read the hands at your own turn: while another seat's move plays, its card is shown in that hand
+      // (the move's "before"), as it is about to be played.
+      // At Bridge this seat may be the dummy, which South then plays: nothing to do for thirteen tricks.
+      await waitOn(page, () => { const P = window.__archives.play, G = P.game; return P.phase === 'choose' && P.cur === P.online.seat || P.phase === 'over' || G.need === 'play' && G.dummy === P.online.seat && P.phase !== 'anim'; }, null, { polling: 500, timeout: LONG });
+      if (await page.evaluate(() => window.__archives.play.phase === 'over')) break;
+      const h = await page.evaluate(id => { const A = window.__archives, G = A.play.game, me = A.play.online.seat; return { me, mine: G.hands[me].slice(), theirs: [0, 1, 2, 3].filter(s => s < G.hands.length && s !== me && !(G.dummyShown && s === G.dummy) && !(id === 'karnoffel' && (s & 1) === (me & 1)) && !(G.need === 'next')).flatMap(s => G.hands[s]), view: A.play.ex.group.worldToLocal(A.camera.position.clone()).z, near: G.hands[me].every(c => { const m = A.play.P.mesh.get(c); return m && m.position.z > 0.2; }) }; }, id);
+      assert.equal(h.me, seatWant, `${id}: the seat for the second person`);
       assert.ok(h.mine.every(c => c >= 0), `${id}: your own cards are faces`);
       assert.ok(h.theirs.every(c => c < 0), `${id}: every other hand is backs`);
       assert.ok(h.near, `${id}: your hand is in front of you`);
       assert.ok(h.view > 0, `${id}: the view is from your own side of the table`);
-      // At Bridge this seat may be the dummy, which South then plays: nothing to do for thirteen tricks.
-      await waitOn(page, () => { const P = window.__archives.play, G = P.game; return P.phase === 'choose' && P.cur === P.online.seat || P.phase === 'over' || G.need === 'play' && G.dummy === P.online.seat; }, null, { polling: 500, timeout: LONG });
       if (await page.evaluate(() => { const P = window.__archives.play; return P.phase === 'over' || P.game.need === 'play' && P.game.dummy === P.online.seat; })) break;
       await page.evaluate(() => { const A = window.__archives, P = A.play; const ms = P.moves.filter(m => m.kind !== 'level' && m.kind !== 'back'); A.choose(ms.length ? ms[(Math.random() * ms.length) | 0] : P.moves[0]); });
       await page.waitForTimeout(2500);
@@ -297,6 +306,63 @@ for (const id of ['spades', 'hearts', 'whist', 'euchre', 'bridge']) {
     assert.deepEqual(page.errors, []);
   });
 }
+
+// Boards for four: a friend opens a room for two (the Scribe plays the other two armies); this page joins as the
+// army across the board (seat 2), and looks at the board from its own side. At Chaturaji it throws its own dice.
+for (const id of ['chaturaji', 'fourseasons']) {
+  test(`online, a board for four: join a ${id} room for two, across the board`, { timeout: LONG * 3 }, async t => {
+    t.after(closeAll);
+    const r = await fetch(ONLINE + '/rooms', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ game: id, players: 2 }) }).then(x => x.json());
+    assert.equal(r.players, 2);
+    const f = friend(r.code, r.token);
+    const page = await newPage(`${base}/index.html?debug&join=${r.code}`);
+    await waitOn(page, id => { const P = window.__archives.play; return P.online && P.game.id === id && ['choose', 'remote', 'throw'].includes(P.phase); }, id, { polling: 500, timeout: LONG });
+    const s = await page.evaluate(() => { const A = window.__archives; return { me: A.play.online.seat, hello: A.play.online.seatedAs || '', view: A.play.ex.group.worldToLocal(A.camera.position.clone()).z }; });
+    assert.equal(s.me, 2, `${id}: the army across the board`);
+    assert.match(s.hello, id === 'chaturaji' ? /You sit Red/ : /You sit White/, `${id}: told where you sit`);
+    assert.ok(s.view < 0, `${id}: the view is from your own side of the board, across from the host`);
+    for (let k = 0; k < 3; k++) {
+      await waitOn(page, () => { const P = window.__archives.play; return (P.phase === 'choose' || P.phase === 'throw') && P.cur === P.online.seat || P.phase === 'over'; }, null, { polling: 500, timeout: LONG });
+      if (await page.evaluate(() => window.__archives.play.phase === 'over')) break;
+      if (await page.evaluate(() => window.__archives.play.phase === 'throw')) {
+        await page.evaluate(() => document.getElementById('lm-throwBtn').click());
+        await waitOn(page, () => { const P = window.__archives.play; return P.phase === 'choose' || P.phase === 'remote' || P.phase === 'over'; }, null, { polling: 300, timeout: LONG });
+        if (await page.evaluate(() => window.__archives.play.phase !== 'choose')) continue;
+      }
+      await page.evaluate(() => { const A = window.__archives, P = A.play; const ms = P.moves.filter(m => !m.pass); A.choose(ms.length ? ms[(Math.random() * ms.length) | 0] : P.moves[0]); });
+      await page.waitForTimeout(2500);
+    }
+    f.close();
+    assert.deepEqual(page.errors, []);
+  });
+}
+
+// Mahjong for two: the friend opens the room, the Scribe plays South and North, and this page sits across the
+// table at West. Its own tiles are faces, at the front of the table; everyone else's are backs.
+test('online, Mahjong for two: join as West; your tiles in front of you, every other hand only backs', { timeout: LONG * 3 }, async t => {
+  t.after(closeAll);
+  const r = await fetch(ONLINE + '/rooms', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ game: 'mahjong', players: 2 }) }).then(x => x.json());
+  assert.equal(r.players, 2);
+  const f = friend(r.code, r.token);
+  const page = await newPage(`${base}/index.html?debug&join=${r.code}`);
+  await waitOn(page, () => { const P = window.__archives.play; return P.online && P.game.id === 'mahjong' && ['choose', 'remote'].includes(P.phase); }, null, { polling: 500, timeout: LONG });
+  const hello = await page.evaluate(() => window.__archives.play.online.seatedAs || '');
+  assert.match(hello, /You sit West/, `told where you sit (${hello.slice(0, 120)})`);
+  for (let k = 0; k < 4; k++) {
+    await waitOn(page, () => { const P = window.__archives.play; return P.phase === 'choose' && P.cur === P.online.seat || P.phase === 'over'; }, null, { polling: 500, timeout: LONG });
+    const h = await page.evaluate(() => { const A = window.__archives, G = A.play.game, me = A.play.online.seat, ex = A.play.ex; return { me, over: A.play.phase === 'over', mine: G.hands[me].slice(), theirs: [0, 1, 2, 3].filter(s => s !== me).flatMap(s => G.hands[s]), wall: G.wall.every(c => c < 0), near: G.hands[me].every(c => ex.pieces[c].visible && ex.pieces[c].position.z > 0.2), view: ex.group.worldToLocal(A.camera.position.clone()).z }; });
+    assert.equal(h.me, 2, 'the seat across the table');
+    if (h.over) break;
+    assert.ok(h.mine.every(c => c >= 0), 'your own tiles are faces');
+    assert.ok(h.theirs.every(c => c < 0) && h.wall, 'every other hand, and the wall, only backs');
+    assert.ok(h.near, 'your tiles are in front of you');
+    assert.ok(h.view > 0, 'the view is from your own side of the table');
+    await page.evaluate(() => { const A = window.__archives, P = A.play; const ms = P.moves.filter(m => m.kind !== 'pass'); A.choose(ms.length ? ms[(Math.random() * ms.length) | 0] : P.moves[0]); });
+    await page.waitForTimeout(2500);
+  }
+  f.close();
+  assert.deepEqual(page.errors, []);
+});
 
 test('online cards: open an Écarté room as host; the guest\'s hand and the talon are only ever card backs here', { timeout: LONG * 3 }, async t => {
   t.after(closeAll);

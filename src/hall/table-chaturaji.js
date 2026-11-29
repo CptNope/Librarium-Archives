@@ -1,5 +1,7 @@
 const CHATURAJI_P = {
   camW: 1.25,
+  // Online, each player looks from their own army's side: seats go round clockwise, Black on Yellow's left.
+  seatYaw: s => -s * Math.PI / 2,
   intro() { return 'You are yellow, nearest you. Black sits on your left, Red across, Green on your right, and play goes to your left. Throw the dice.'; },
   prompt() { return `Round ${GAMES.chaturaji.round} of ${GAMES.chaturaji.ROUNDS}. Throw the dice.`; },
   choosePrompt: moves => `Pick a glowing piece, then its ring${moves.some(m => m.pass) ? ', or press Skip' : ''}.`,
@@ -42,7 +44,9 @@ const CHATURAJI_P = {
   },
   scores() {
     const G = GAMES.chaturaji;
-    return [['You', G.score[0]], ...[1, 2, 3].map(s => [G.SEATS[s] + (G.alive[s] ? '' : ' (out)'), G.score[s]]), `round ${Math.min(G.round, G.ROUNDS)}/${G.ROUNDS}`];
+    const n = s => (G.people ? G.SEATS[s] + (s === ME() ? ' (you)' : '') : s ? G.SEATS[s] : 'You') + (G.alive[s] ? '' : ' (out)');
+    const order = [0, 1, 2, 3].map(k => (k + ME()) % 4); // your own army first
+    return [...order.map(s => [n(s), G.score[s]]), `round ${Math.min(G.round, G.ROUNDS)}/${G.ROUNDS}`];
   },
   score() { const L = this.scores(); return [L[0], L[1], L.slice(2).map(x => Array.isArray(x) ? x.join(' ') : x).join(' · ')]; },
 };

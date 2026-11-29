@@ -15,7 +15,7 @@
   const isBzQS = b => bzSuit(b) === 0 && bzPow(b) === BZ_Q, isBzJD = b => bzSuit(b) === 2 && bzPow(b) === BZ_J;
   const BZ_FOUR = { [BZ_A]: 100, [BZ_K]: 80, [BZ_Q]: 60, [BZ_J]: 40 };
   const BEZIQUE = {
-    id: 'bezique', name: 'Bézique', dice: false, first: 1, cardName: bzName, face: bzFace,
+    id: 'bezique', name: 'Bézique', dice: false, first: 1, online: false, cardName: bzName, face: bzFace,
     variants: [{ id: '1000', label: 'To 1,000' }, { id: 'deal', label: 'One deal' }], variant: '1000', variantLabel: 'Game',
     setVariant(id) { this.variant = id === 'deal' ? 'deal' : '1000'; },
     get followPrompt() { return this.prompt0(); },
@@ -107,7 +107,7 @@
     legal(pl) {
       if (this.over || pl !== this.toMove) return [];
       if (this.stage === 'next') return [{ pl, kind: 'next', label: this.decided ? 'See the result' : 'Next deal' }];
-      if (this.stage === 'meld') return this.meldOptions(pl).map(m => Object.assign({ pl }, m)).concat([{ pl, kind: 'meld', type: 'none', cards: [], pts: 0, label: 'No meld' }]);
+      if (this.stage === 'meld') { const opts = this.meldOptions(pl); return opts.map(m => Object.assign({ pl }, m)).concat([Object.assign({ pl, kind: 'meld', type: 'none', cards: [], pts: 0, label: 'No meld' }, opts.length ? {} : { auto: true })]); }
       return this.legalCards(pl).map(c => ({ pl, kind: 'play', c }));
     },
     // Drawing after a trick: the winner first. The last card of the stock goes to the winner and the turn-up to the loser.
@@ -167,7 +167,8 @@
       const br = cards.filter(bzBrisque).length;
       let note = `${this.who(w)} ${w ? 'takes' : 'take'} the trick${br ? ` (${br === 1 ? 'a brisque' : 'two brisques'})` : ''}.`;
       if (!this.holding(0).length && !this.holding(1).length) { note += ' ' + this.endDeal(w); return { note, events }; }
-      if (!this.closed && this.meldOptions(w).length) { this.stage = 'meld'; return { note, events }; }
+      // Online the winner always comes to the meld (played for them when they have none): a page cannot tell from a hand it sees as backs.
+      if (!this.closed && (this.online || this.meldOptions(w).length)) { this.stage = 'meld'; return { note, events }; }
       note += this.draw(w, events);
       return { note, events };
     },
