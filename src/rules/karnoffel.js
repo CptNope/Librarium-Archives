@@ -20,7 +20,8 @@
   const KN_POWER = { 10: 100, 6: 90, 5: 80, 1: 70, 2: 50, 3: 40, 4: 30 }; // Karnöffel, Devil (led), Pope, Emperor, the three, four and five
   const KN_TITLE = { 10: 'the Karnöffel', 6: 'the Devil', 5: 'the Pope', 1: 'the Emperor', 2: 'the chosen three', 3: 'the chosen four', 4: 'the chosen five' };
   const KARNOFFEL = {
-    id: 'karnoffel', name: 'Karnöffel', dice: false, first: 0, cardName: c => knName(c),
+    id: 'karnoffel', name: 'Karnöffel', dice: false, cardName: c => knName(c), seats: 4, partnership: true,
+    get first() { return this.people ? this.toMove : 0; },
     SEATS: KN_SEAT, SIDES: KN_SIDE, SUITS: KN_SUIT,
     variants: [{ id: '5', label: 'To 5' }, { id: '7', label: 'To 7' }], variant: '5', variantLabel: 'Game',
     setVariant(id) { this.variant = id === '7' ? '7' : '5'; },
@@ -47,7 +48,9 @@
       this.toMove = (this.dealer + 1) % 4; this.leader = this.toMove; this.need = 'play'; this.deals++; this.notes = [];
       this.sortAll();
     },
-    who(s) { return s === 0 ? 'You' : KN_SEAT[s]; },
+    who(s) { return isYou(this, s) ? 'You' : this.people ? COMPASS[s] : KN_SEAT[s]; },
+    v(s, verb, verbs) { return isYou(this, s) ? verb : verbs; },
+    sideName(t) { return this.people ? ['North and South', 'East and West'][t] : KN_SIDE[t]; },
     isDevil(c) { return knSuit(c) === this.chosen && knRank(c) === 6; },
     // A card's strength in the trick: a power if it has one, its rank if it follows the suit led, else nothing.
     eff(c, ledCard) {
@@ -60,21 +63,23 @@
     best() { const led = this.trick[0].card; let b = this.trick[0]; for (const t of this.trick) if (this.eff(t.card, led) > this.eff(b.card, led)) b = t; return b; },
     // How good a card is to hold, for sorting and for the Scribe: its power, or its rank as if it led.
     worth(c) { return this.eff(c, c); },
-    sortAll() { this.hands.forEach(h => h.sort((a, b) => this.worth(a) - this.worth(b) || a - b)); },
+    // Online, a hand this seat cannot see holds backs (negative numbers), kept in number order as the server sends them.
+    sortAll() { this.hands.forEach(h => h.sort((a, b) => (a < 0 || b < 0 ? a - b : this.worth(a) - this.worth(b) || a - b))); },
     legalCards(hand) { return this.nTricks === 0 ? hand.filter(c => !this.isDevil(c)) : hand.slice(); },
     title(c) { return knSuit(c) === this.chosen && KN_TITLE[knRank(c)] ? KN_TITLE[knRank(c)] : null; },
-    prompt0() {
+    // What the player in seat "me" is told (online, each seat reads its own).
+    prompt0(me = 0) {
       if (this.need === 'next') return this.notes.join(' ') + (this.decided ? ' Press See the result.' : ' Press Next deal when you are ready.');
       const ch = KN_SUIT[this.chosen];
       if (!this.trick.length) return `${ch[0].toUpperCase() + ch.slice(1)} are chosen (the ${knName(this.lowCard)} was lowest). Lead any card${this.nTricks ? '' : ', but not the Devil to the first trick'}.`;
-      const b = this.best(), mine = b.seat === 0 || b.seat === 2;
+      const b = this.best(), mine = (b.seat & 1) === (me & 1), mate = this.people ? COMPASS[(me + 2) % 4] : 'North';
       const t = this.title(b.card), named = t && (t !== 'the Devil' || b.card === this.trick[0].card) ? `${t} (the ${knName(b.card)})` : `the ${knName(b.card)}`;
-      return `${mine ? (b.seat ? 'North holds' : 'You hold') : this.who(b.seat) + ' holds'} the trick with ${named}. Play any card: nobody need follow suit. ${ch[0].toUpperCase() + ch.slice(1)} are chosen.`;
+      return `${mine ? (b.seat !== me ? `${mate} holds` : 'You hold') : this.who(b.seat) + ' holds'} the trick with ${named}. Play any card: nobody need follow suit. ${ch[0].toUpperCase() + ch.slice(1)} are chosen.`;
     },
     legal(pl) {
       if (this.over) return [];
       if (this.need === 'next') return pl === 0 ? [{ pl, kind: 'next', label: this.decided ? 'See the result' : 'Next deal' }] : [];
-      const s = this.toMove; if ((s === 0) !== (pl === 0)) return [];
+      const s = this.toMove; if (!seatPlays(this, s, pl)) return [];
       return this.legalCards(this.hands[s]).map(card => ({ pl, seat: s, kind: 'play', card }));
     },
     apply(m) {
@@ -82,31 +87,31 @@
       if (m.kind === 'next') {
         if (this.decided) { this.over = this.decided; return { note: '' }; }
         this.dealer = (this.dealer + 1) % 4; this.deal();
-        return { note: `${this.who(this.dealer)} ${this.dealer ? 'deals' : 'deal'}. The ${knName(this.lowCard)} is the lowest card turned up, so ${KN_SUIT[this.chosen]} are chosen.`, events: [{ type: 'deal' }] };
+        return { note: `${this.who(this.dealer)} ${this.v(this.dealer, 'deal', 'deals')}. The ${knName(this.lowCard)} is the lowest card turned up, so ${KN_SUIT[this.chosen]} are chosen.`, events: [{ type: 'deal' }] };
       }
       const s = m.seat, hand = this.hands[s];
       hand.splice(hand.indexOf(m.card), 1);
       this.trick.push({ seat: s, card: m.card }); this.played.push(m.card);
       events.push({ type: 'play', seat: s, card: m.card });
       const t = this.title(m.card), ledDevil = this.trick.length === 1 && this.isDevil(m.card), big = t && [10, 6, 5, 1].includes(knRank(m.card));
-      const note = big && (t !== 'the Devil' || ledDevil) ? `${this.who(s)} ${s ? 'plays' : 'play'} ${t}!` : '';
+      const note = big && (t !== 'the Devil' || ledDevil) ? `${this.who(s)} ${this.v(s, 'play', 'plays')} ${t}!` : '';
       if (this.trick.length < 4) { this.toMove = (s + 1) % 4; return { note, events }; }
       const w = this.best().seat;
       this.tricks[w & 1]++; this.nTricks++; this.lastTrick = { cards: this.trick.map(x => x.card), winner: w };
       this.trick = []; this.toMove = w;
       events.push({ type: 'trick', winner: w });
-      const notes = [`${this.who(w)} ${w ? 'takes' : 'take'} the trick.`];
+      const notes = [`${this.who(w)} ${this.v(w, 'take', 'takes')} the trick.`];
       if (this.tricks[0] === 3 || this.tricks[1] === 3) this.endDeal(notes);
       return { note: (note ? note + ' ' : '') + notes.join(' '), events };
     },
     endDeal(notes) {
       const side = this.tricks[0] === 3 ? 0 : 1;
       this.score[side]++;
-      notes.push(`${KN_SIDE[side]} take three tricks and win the deal. Score: ${this.score[0]} to ${this.score[1]}.`);
-      if (this.score[side] >= this.target) this.decided = { winner: side, title: side ? 'West and East win' : 'You and North win', text: `${this.score[0]} to ${this.score[1]}, after ${this.deals} deal${this.deals > 1 ? 's' : ''}.` };
+      notes.push(`${this.sideName(side)} take three tricks and win the deal. Score: ${this.score[0]} to ${this.score[1]}.`);
+      if (this.score[side] >= this.target) this.decided = { winner: side, seats: side ? [1, 3] : [0, 2], title: this.people ? `${this.sideName(side)} win` : side ? 'West and East win' : 'You and North win', text: `${this.score[0]} to ${this.score[1]}, after ${this.deals} deal${this.deals > 1 ? 's' : ''}.` };
       this.notes = notes.slice(); this.need = 'next'; this.toMove = 0;
     },
-    passTurn() { if (this.over) return 0; this.seat = this.toMove; return this.seat === 0 ? 0 : 1; },
+    passTurn() { if (this.over) return 0; this.seat = this.toMove; return this.people ? this.seat : this.seat === 0 ? 0 : 1; },
     get scribeName() { return this.seat === 2 ? 'North, your partner' : KN_SEAT[this.seat]; },
     ended() { return !!this.over; },
     final() { return this.over; },

@@ -60,6 +60,9 @@ Online play is off unless you set the shortcode's online attribute (or the widge
 
 == Changelog ==
 
+= 0.50.0 =
+* Karnöffel, Ma Diao, Pope Joan, Skat and Ombre online, with two or more people and the Scribe in any seat left over: every card table for three or four.
+
 = 0.49.0 =
 * Tables for four online: Bridge, Spades, Hearts, Whist and Euchre with two, three or four people, and the Scribe in any seat left over.
 

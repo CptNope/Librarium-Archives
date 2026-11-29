@@ -23,9 +23,9 @@
   const mdNext = s => (s + 3) % 4; // counter-clockwise: you, East, North, West
   const mdShuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const MADIAO = {
-    id: 'madiao', name: 'Ma Diao', dice: false, cardName: mdName,
+    id: 'madiao', name: 'Ma Diao', dice: false, cardName: mdName, seats: 4,
     SEATS: MD_SEAT, SUITS: MD_SUIT, suit: mdSuit, power: mdPow, TOP: MD_TOP, HUNDRED: MD_HUNDRED,
-    get first() { return this.toMove === undefined || this.toMove === 0 ? 0 : 1; },
+    get first() { return this.people ? this.toMove : this.toMove === undefined || this.toMove === 0 ? 0 : 1; },
     get followPrompt() { return this.prompt0(); },
     rules: [
       'Four players with forty money cards in four suits: Cash, Strings, Myriads and Tens of Myriads. In Cash the order runs backwards, so Zero Cash is highest and 9 Cash lowest; in Strings and Myriads the 9 is highest; in Tens, Myriad Myriads is highest. Eight cards each; eight stay in the stock.',
@@ -49,21 +49,24 @@
       this.sortAll();
     },
     sortAll() { this.hands.forEach(h => h.sort((a, b) => a - b)); },
-    who(s) { return s === 0 ? 'You' : MD_SEAT[s]; },
+    who(s) { return isYou(this, s) ? 'You' : this.people ? COMPASS[s] : MD_SEAT[s]; },
+    v(s, verb, verbs) { return isYou(this, s) ? verb : verbs; },
+    place(s) { return this.people ? COMPASS[s] : MD_SEAT[s]; }, // a seat by its place, for "for West", "West leads"
     side(s) { return s === this.banker ? 'banker' : 'player'; },
     best() { const led = mdSuit(this.trick[0].card); let b = this.trick[0]; for (const t of this.trick) if (mdSuit(t.card) === led && mdPow(t.card) > mdPow(b.card)) b = t; return b; },
     beats(c) { if (!this.trick.length) return true; const b = this.best().card; return mdSuit(c) === mdSuit(b) && mdPow(c) > mdPow(b); },
-    prompt0() {
+    // What the player in seat "me" is told (online, each seat reads its own).
+    prompt0(me = 0) {
       if (this.need === 'next') return this.notes.join(' ') + (this.decided ? ' Press See the result.' : ' Press Next deal when you are ready.');
-      const role = this.banker === 0 ? 'You are the banker: take at least two tricks.' : `${MD_SEAT[this.banker]} is the banker: keep it under two tricks.`;
+      const role = this.banker === me ? 'You are the banker: take at least two tricks.' : `${this.place(this.banker)} is the banker: keep it under two tricks.`;
       if (!this.trick.length) return `${role} Lead any card.`;
       const b = this.best();
-      return `${role} The ${mdName(b.card)} holds the trick${b.seat ? ` for ${MD_SEAT[b.seat]}` : ''}. Beat it with a higher card of ${MD_SUIT[mdSuit(b.card)]}, or play any card face down.`;
+      return `${role} The ${mdName(b.card)} holds the trick${b.seat !== me ? ` for ${this.place(b.seat)}` : ''}. Beat it with a higher card of ${MD_SUIT[mdSuit(b.card)]}, or play any card face down.`;
     },
     legal(pl) {
       if (this.over) return [];
       if (this.need === 'next') return pl === 0 ? [{ pl, kind: 'next', label: this.decided ? 'See the result' : 'Next deal' }] : [];
-      const s = this.toMove; if ((s === 0) !== (pl === 0)) return [];
+      const s = this.toMove; if (!seatPlays(this, s, pl)) return [];
       return this.hands[s].map(card => ({ pl, seat: s, kind: 'play', card }));
     },
     apply(m) {
@@ -75,19 +78,21 @@
       }
       const s = m.seat, hand = this.hands[s]; hand.splice(hand.indexOf(m.card), 1);
       const up = this.beats(m.card);
-      this.trick.push({ seat: s, card: m.card, up }); this.played.push(m.card); if (up) this.faceUp.push(m.card);
+      // A card played face down is its player's secret: online, "played" keeps only the cards played face up.
+      this.trick.push({ seat: s, card: m.card, up }); if (up || !this.people) this.played.push(m.card); if (up) this.faceUp.push(m.card);
       events.push({ type: 'play', seat: s, card: m.card, up });
       let note = '';
       if (this.trick.length < 4) { this.toMove = mdNext(s); return { note, events }; }
       const b = this.best(), w = b.seat, cards = this.trick.map(t => t.card);
-      this.won[w].push({ card: b.card, cards }); this.tricks[w]++; this.nTricks++; this.lastTrick = { cards, winner: w, top: b.card, ups: this.trick.map(t => t.up) };
+      const seats = this.trick.map(t => t.seat), ups = this.trick.map(t => t.up); // who played each card, and which face up
+      this.won[w].push({ card: b.card, cards, seats, ups }); this.tricks[w]++; this.nTricks++; this.lastTrick = { cards, winner: w, top: b.card, ups, seats };
       this.trick = []; this.toMove = w;
       events.push({ type: 'trick', winner: w });
-      note = `${this.who(w)} ${w ? 'takes' : 'take'} the trick with the ${mdName(b.card)}.`;
+      note = `${this.who(w)} ${this.v(w, 'take', 'takes')} the trick with the ${mdName(b.card)}.`;
       if (this.nTricks === 8) note += ' ' + this.endDeal();
       return { note, events };
     },
-    cutNote() { return `Deal ${this.dealNo} of 4. ${this.banker === 0 ? 'You are' : MD_SEAT[this.banker] + ' is'} the banker. The cut turns up the ${mdName(this.cut)}: ${this.leader === 0 ? 'you lead' : MD_SEAT[this.leader] + ' leads'}.`; },
+    cutNote() { return `Deal ${this.dealNo} of 4. ${isYou(this, this.banker) ? 'You are' : this.place(this.banker) + ' is'} the banker. The cut turns up the ${mdName(this.cut)}: ${isYou(this, this.leader) ? 'you lead' : this.place(this.leader) + ' leads'}.`; },
     // What the deal pays, between the banker and each player.
     payments() {
       const B = this.banker, pay = [0, 0, 0, 0], lines = [], t = this.tricks;
@@ -110,17 +115,20 @@
       const { pay, lines } = this.payments();
       pay.forEach((p, s) => { this.score[s] += p; });
       const fmt = n => (n > 0 ? '+' + n : String(n));
-      const notes = lines.concat([`Tricks: you ${this.tricks[0]}, East ${this.tricks[3]}, North ${this.tricks[2]}, West ${this.tricks[1]}.`, `This deal: you ${fmt(pay[0])}, East ${fmt(pay[3])}, North ${fmt(pay[2])}, West ${fmt(pay[1])}.`, `Totals: you ${this.score[0]}, East ${this.score[3]}, North ${this.score[2]}, West ${this.score[1]}.`]);
+      const each = list => [0, 3, 2, 1].map(s => `${isYou(this, s) ? 'you' : this.place(s)} ${list[s]}`).join(', ');
+      const notes = lines.concat([`Tricks: ${each(this.tricks)}.`, `This deal: ${each(pay.map(fmt))}.`, `Totals: ${each(this.score)}.`]);
       if (this.dealNo >= 4) {
         const hi = Math.max(...this.score), top = [0, 1, 2, 3].filter(s => this.score[s] === hi);
-        const text = `Final totals: you ${this.score[0]}, East ${this.score[3]}, North ${this.score[2]}, West ${this.score[1]}.`;
-        this.decided = top.length > 1 ? (top.includes(0) ? { winner: 2, title: 'A shared win', text } : { winner: 1, title: `${top.map(s => MD_SEAT[s]).join(' and ')} share the win`, text })
-          : { winner: top[0] === 0 ? 0 : 1, title: top[0] === 0 ? 'You win' : `${MD_SEAT[top[0]]} wins`, text };
+        const text = `Final totals: ${each(this.score)}.`;
+        this.decided = (this.people ? top.length > 1 ? { title: `${top.map(s => this.place(s)).join(' and ')} share the win` } : { title: `${this.place(top[0])} wins` }
+          : top.length > 1 ? (top.includes(0) ? { winner: 2, title: 'A shared win' } : { winner: 1, title: `${top.map(s => MD_SEAT[s]).join(' and ')} share the win` })
+          : { winner: top[0] === 0 ? 0 : 1, title: top[0] === 0 ? 'You win' : `${MD_SEAT[top[0]]} wins` });
+        Object.assign(this.decided, { text, seats: top }, this.people ? { winner: top.length > 1 ? 2 : top[0] === 0 ? 0 : 1 } : {});
       }
       this.notes = notes; this.need = 'next'; this.toMove = 0;
       return notes.join(' ');
     },
-    passTurn() { if (this.over) return 0; this.seat = this.toMove; return this.seat === 0 ? 0 : 1; },
+    passTurn() { if (this.over) return 0; this.seat = this.toMove; return this.people ? this.seat : this.seat === 0 ? 0 : 1; },
     get scribeName() { return MD_SEAT[this.seat] || 'The Scribe'; },
     ended() { return !!this.over; },
     final() { return this.over; },

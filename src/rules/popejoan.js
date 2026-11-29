@@ -16,9 +16,9 @@
   const PJ_HONOUR = { 0: 'ace', 12: 'king', 11: 'queen', 10: 'jack' };
   const pjShuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const POPEJOAN = {
-    id: 'popejoan', name: 'Pope Joan', dice: false, cardName: pjName,
+    id: 'popejoan', name: 'Pope Joan', dice: false, cardName: pjName, seats: 4,
     SEATS: PJ_SEAT, SUITS: PJ_SUIT, BOX: PJ_BOX, BOX_NAME: PJ_BOX_NAME, POPE: PJ_POPE,
-    get first() { return this.toMove === undefined || this.toMove === 0 ? 0 : 1; },
+    get first() { return this.people ? this.toMove : this.toMove === undefined || this.toMove === 0 ? 0 : 1; },
     variants: [{ id: '4', label: 'Four deals' }, { id: '8', label: 'Eight deals' }], variant: '4', variantLabel: 'Game',
     setVariant(id) { this.variant = id === '8' ? '8' : '4'; },
     get followPrompt() { return this.prompt0(); },
@@ -44,11 +44,12 @@
       this.sortAll();
       const r = pjRank(this.turnUp), won = this.turnUp === PJ_POPE ? 'pope' : PJ_HONOUR[r];
       this.turnNote = '';
-      if (won) { const n = this.take(this.dealer, won); this.turnNote = `The ${pjName(this.turnUp)} is turned up: ${this.dealer ? PJ_SEAT[this.dealer] + ' takes' : 'you take'} ${PJ_BOX_NAME[won]} (${n}).`; }
+      if (won) { const n = this.take(this.dealer, won); this.turnNote = `The ${pjName(this.turnUp)} is turned up: ${isYou(this, this.dealer) ? 'you take' : this.who(this.dealer) + ' takes'} ${PJ_BOX_NAME[won]} (${n}).`; }
       this.need = 'lead'; this.toMove = (this.dealer + 1) % 4;
     },
     sortAll() { this.hands.forEach(h => h.sort((a, b) => a - b)); },
-    who(s) { return s === 0 ? 'You' : PJ_SEAT[s]; },
+    who(s) { return isYou(this, s) ? 'You' : this.people ? COMPASS[s] : PJ_SEAT[s]; },
+    v(s, verb, verbs) { return isYou(this, s) ? verb : verbs; },
     take(s, box) { const n = this.board[box]; this.purse[s] += n; this.board[box] = 0; this.claimed.push({ seat: s, box, n }); return n; },
     holder(c) { for (let k = 0; k < 5; k++) if (this.hands[k].includes(c)) return k; return -1; },
     leads(s) { // the lowest card of each suit the player holds
@@ -62,7 +63,7 @@
     legal(pl) {
       if (this.over) return [];
       if (this.need === 'next') return pl === 0 ? [{ pl, kind: 'next', label: this.decided ? 'See the result' : 'Next deal' }] : [];
-      const s = this.toMove; if ((s === 0) !== (pl === 0)) return [];
+      const s = this.toMove; if (!seatPlays(this, s, pl)) return [];
       return this.leads(s).map(card => ({ pl, seat: s, kind: 'lead', card }));
     },
     // Play one card from a hand, and take what it wins.
@@ -78,13 +79,13 @@
         if ((r === 11 || r === 10) && H.queen === s && H.jack === s) wins.push('intrigue');
         if ((r === 12 || r === 11) && H.king === s && H.queen === s) wins.push('matrimony');
       }
-      for (const b of wins) { const n = this.take(s, b); events.push({ type: 'win', seat: s, box: b, n }); notes.push(`${this.who(s)} ${s ? 'takes' : 'take'} ${PJ_BOX_NAME[b]}${n ? ` (${n})` : ', which is empty'}.`); }
+      for (const b of wins) { const n = this.take(s, b); events.push({ type: 'win', seat: s, box: b, n }); notes.push(`${this.who(s)} ${this.v(s, 'take', 'takes')} ${PJ_BOX_NAME[b]}${n ? ` (${n})` : ', which is empty'}.`); }
     },
     apply(m) {
       if (m.kind === 'next') {
         if (this.decided) { this.over = this.decided; return { note: '' }; }
         this.deal();
-        return { note: `Deal ${this.dealNo}. ${this.dealer ? PJ_SEAT[this.dealer] + ' deals' : 'You deal'} and dresses the board; ${PJ_SUIT[this.trump]} are trumps. ${this.turnNote}`.trim(), events: [{ type: 'deal' }] };
+        return { note: `Deal ${this.dealNo}. ${this.who(this.dealer)} ${this.v(this.dealer, 'deal', 'deals')} and dresses the board; ${PJ_SUIT[this.trump]} are trumps. ${this.turnNote}`.trim(), events: [{ type: 'deal' }] };
       }
       const events = [], notes = [];
       let s = m.seat, c = m.card;
@@ -100,35 +101,38 @@
       }
       events.push({ type: 'stop', seat: s, card: c });
       const why = pjRank(c) === 12 ? 'a king' : c + 1 === PJ_GONE ? 'there is no eight of diamonds' : 'the next card is in the dead hand';
-      let note = `${this.who(m.seat)} ${m.seat ? 'leads' : 'lead'} the ${pjName(m.card)}${this.run.length > 1 ? `, and the run goes to the ${pjName(c)}` : ''}${this.hands[s].length ? `: stop, ${why}` : ''}.`;
+      let note = `${this.who(m.seat)} ${this.v(m.seat, 'lead', 'leads')} the ${pjName(m.card)}${this.run.length > 1 ? `, and the run goes to the ${pjName(c)}` : ''}${this.hands[s].length ? `: stop, ${why}` : ''}.`;
       if (notes.length) note += ' ' + notes.join(' ');
       if (!this.hands[s].length) { note += ' ' + this.endDeal(s, events); return { note, events }; }
       this.toMove = s;
-      note += ` ${this.who(s)} ${s ? 'leads' : 'lead'} next.`;
+      note += ` ${this.who(s)} ${this.v(s, 'lead', 'leads')} next.`;
       return { note, events };
     },
     endDeal(w, events) {
       const n0 = this.take(w, 'game'); let got = 0; const lines = [];
       for (let s = 0; s < 4; s++) {
         if (s === w) continue;
-        if (this.hands[s].includes(PJ_POPE)) { lines.push(`${this.who(s)} ${s ? 'holds' : 'hold'} the Pope and ${s ? 'pays' : 'pay'} nothing.`); continue; }
+        if (this.hands[s].includes(PJ_POPE)) { lines.push(`${this.who(s)} ${this.v(s, 'hold', 'holds')} the Pope and ${this.v(s, 'pay', 'pays')} nothing.`); continue; }
         const n = Math.min(this.hands[s].length, this.purse[s]); this.purse[s] -= n; this.purse[w] += n; got += n;
       }
       events.push({ type: 'out', seat: w, n: got + n0 });
-      const notes = [`${this.who(w)} ${w ? 'is' : 'are'} out of cards and ${w ? 'takes' : 'take'} Game (${n0}), and ${got} for the cards still held.`].concat(lines);
+      const notes = [`${this.who(w)} ${this.v(w, 'are', 'is')} out of cards and ${this.v(w, 'take', 'takes')} Game (${n0}), and ${got} for the cards still held.`].concat(lines);
       const left = PJ_BOX.filter(b => this.board[b]).map(b => `${PJ_BOX_NAME[b]} ${this.board[b]}`);
       if (left.length) notes.push(`Left on the board: ${left.join(', ')}.`);
-      notes.push(`Counters: you ${this.purse[0]}, West ${this.purse[1]}, North ${this.purse[2]}, East ${this.purse[3]}.`);
+      const each = () => [0, 1, 2, 3].map(s => `${isYou(this, s) ? 'you' : this.who(s)} ${this.purse[s]}`).join(', ');
+      notes.push(`Counters: ${each()}.`);
       if (this.dealNo >= this.limit) {
         const hi = Math.max(...this.purse), top = [0, 1, 2, 3].filter(s => this.purse[s] === hi);
-        const text = `Final counters: you ${this.purse[0]}, West ${this.purse[1]}, North ${this.purse[2]}, East ${this.purse[3]}.`;
-        this.decided = top.length > 1 ? (top.includes(0) ? { winner: 2, title: 'A shared win', text } : { winner: 1, title: `${top.map(s => PJ_SEAT[s]).join(' and ')} share the win`, text })
+        const text = `Final counters: ${each()}.`;
+        this.decided = this.people ? { winner: top.length > 1 ? 2 : top[0] === 0 ? 0 : 1, title: top.length > 1 ? `${top.map(s => this.who(s)).join(' and ')} share the win` : `${this.who(top[0])} wins`, text }
+          : top.length > 1 ? (top.includes(0) ? { winner: 2, title: 'A shared win', text } : { winner: 1, title: `${top.map(s => PJ_SEAT[s]).join(' and ')} share the win`, text })
           : { winner: top[0] === 0 ? 0 : 1, title: top[0] === 0 ? 'You win' : `${PJ_SEAT[top[0]]} wins`, text };
+        this.decided.seats = top;
       }
       this.notes = notes; this.need = 'next'; this.toMove = 0;
       return notes.join(' ');
     },
-    passTurn() { if (this.over) return 0; this.seat = this.toMove; return this.seat === 0 ? 0 : 1; },
+    passTurn() { if (this.over) return 0; this.seat = this.toMove; return this.people ? this.seat : this.seat === 0 ? 0 : 1; },
     get scribeName() { return PJ_SEAT[this.seat] || 'The Scribe'; },
     ended() { return !!this.over; },
     final() { return this.over; },

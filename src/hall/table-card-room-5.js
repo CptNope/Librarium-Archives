@@ -70,8 +70,8 @@ const PRIMERO_P = {
 const MADIAO_P = {
   camW: 1.15,
   intro() { return GAMES.madiao.cutNote() + ' ' + this.prompt(); },
-  prompt() { return GAMES.madiao.prompt0(); },
-  choosePrompt() { return GAMES.madiao.prompt0(); },
+  prompt() { return GAMES.madiao.prompt0(ME()); },
+  choosePrompt() { return GAMES.madiao.prompt0(ME()); },
   setup(ex) { ex.group.userData.display.forEach(m => { m.visible = false; }); this.ex = ex; this.token = mdBankerToken(); ex.group.add(this.token); this.redeal(); },
   leave(ex) { ex.group.userData.display.forEach(m => { m.visible = true; }); (this.cards || []).forEach(m => ex.group.remove(m)); this.cards = []; if (this.token) ex.group.remove(this.token); this.token = null; },
   y: () => GAMES.madiao.surface + 0.001,
@@ -87,19 +87,19 @@ const MADIAO_P = {
     for (let s = 0; s < 4; s++) this.layHand(s, true);
     G.won.forEach((ws, s) => ws.forEach(w => w.cards.forEach(c => { const m = this.card(c); m.position.copy(this.pileSpot(s, this.piles[s]++ / 4)); this.down(m, wsYaw(s)); })));
     G.trick.forEach((t, j) => { const m = this.card(t.card); m.position.copy(this.trickAt(t, j)); m.rotation.set(0, wsYaw(t.seat), t.up ? 0 : Math.PI); });
-    this.token.position.copy(mdBankerSpot(G.banker, G.surface + 0.004));
+    this.token.position.copy(mdBankerSpot(wsRel(G.banker), G.surface + 0.004));
   },
-  trickAt(t, j) { const p = mdTrickSpot(t.seat, this.y() + 0.002 + j * 0.0005); if (!t.up) { const a = wsYaw(t.seat); p.x += 0.05 * Math.cos(a); p.z -= 0.05 * Math.sin(a); } return p; },
+  trickAt(t, j) { const p = mdTrickSpot(wsRel(t.seat), this.y() + 0.002 + j * 0.0005); if (!t.up) { const a = wsYaw(t.seat); p.x += 0.05 * Math.cos(a); p.z -= 0.05 * Math.sin(a); } return p; },
   layHand(seat, instant) {
     const G = GAMES.madiao, h = G.hands[seat], jobs = [];
     h.forEach((c, i) => {
-      const m = this.card(c), to = mdHandSpot(seat, i, h.length, this.y());
-      m.rotation.set(0, wsYaw(seat), seat === 0 ? 0 : Math.PI);
+      const m = this.card(c), to = mdHandSpot(wsRel(seat), i, h.length, this.y()); // online, laid out from the seat at this screen
+      m.rotation.set(0, wsYaw(seat), seat === ME() ? 0 : Math.PI);
       if (instant) m.position.copy(to); else jobs.push(hop(m, to, 0.2, 0.008));
     });
     return Promise.all(jobs);
   },
-  meshesFor(m) { return m.kind === 'play' && m.seat === 0 ? [this.mesh.get(m.card)] : []; },
+  meshesFor(m) { return m.kind === 'play' && m.seat === ME() ? [this.mesh.get(m.card)] : []; },
   ringFor: () => null,
   fromFor: () => null,
   async play(m) {
@@ -129,7 +129,8 @@ const MADIAO_P = {
   },
   score() {
     const G = GAMES.madiao;
-    return [['You', G.score[0]], ['East', G.score[3]], ['North', G.score[2]], ['West', G.score[1]], `deal ${G.dealNo} of 4 · banker ${G.banker ? G.SEATS[G.banker] : 'you'} · tricks ${[0, 3, 2, 1].map(s => G.tricks[s]).join('–')}`];
+    const n = seatLabels(G, ['You', 'West', 'North', 'East']);
+    return [[n[0], G.score[0]], [n[3], G.score[3]], [n[2], G.score[2]], [n[1], G.score[1]], `deal ${G.dealNo} of 4 · banker ${G.banker === ME() ? 'you' : G.who(G.banker)} · tricks ${[0, 3, 2, 1].map(s => G.tricks[s]).join('–')}`];
   },
 };
 
@@ -137,9 +138,9 @@ const MADIAO_P = {
 // corner. Each card played is laid face up in front of its player; each player's counters sit at their left.
 const POPEJOAN_P = {
   camW: 1.15,
-  intro() { const G = GAMES.popejoan; return `${G.dealer ? G.SEATS[G.dealer] + ' deals' : 'You deal'} and dresses the board; ${G.SUITS[G.trump]} are trumps. ${G.turnNote} ` + this.prompt(); },
-  prompt() { return GAMES.popejoan.prompt0(); },
-  choosePrompt() { return GAMES.popejoan.prompt0(); },
+  intro() { const G = GAMES.popejoan; return `${G.who(G.dealer)} ${G.v(G.dealer, 'deal', 'deals')} and dresses the board; ${G.SUITS[G.trump]} are trumps. ${G.turnNote} ` + this.prompt(); },
+  prompt() { return GAMES.popejoan.prompt0(ME()); },
+  choosePrompt() { return GAMES.popejoan.prompt0(ME()); },
   setup(ex) { ex.group.userData.display.forEach(m => { m.visible = false; }); this.ex = ex; this.chips = chipSet(ex.group, 240); this.redeal(); },
   leave(ex) { ex.group.userData.display.forEach(m => { m.visible = true; }); (this.cards || []).forEach(m => ex.group.remove(m)); this.cards = []; if (this.chips) ex.group.remove(this.chips); this.chips = null; },
   y: () => GAMES.popejoan.surface + 0.001,
@@ -151,7 +152,7 @@ const POPEJOAN_P = {
   purseSpot(seat) { const a = wsYaw(seat), r = 0.3, t = -0.36; return V3(r * Math.sin(a) + t * Math.cos(a), 0, r * Math.cos(a) - t * Math.sin(a)); },
   counters() {
     const G = GAMES.popejoan, y = G.surface + 0.001, by = this.ex.group.userData.boardY;
-    const purses = [0, 1, 2, 3].flatMap(s => { const p = this.purseSpot(s); return chipStacks(p.x - 0.03, p.z - 0.012, G.purse[s], s === 0 ? 0 : 1, 0.03).map(st => Object.assign(st, { y })); });
+    const purses = [0, 1, 2, 3].flatMap(s => { const p = this.purseSpot(s); return chipStacks(p.x - 0.03, p.z - 0.012, G.purse[s], s === ME() ? 0 : 1, 0.03).map(st => Object.assign(st, { y })); });
     const wells = G.BOX.map((b, k) => { const p = pjWell(k, 0); return { x: p.x, z: p.z, n: Math.min(G.board[b], 12), col: k % 3 + 2 }; });
     // Two layers: the purses on the cloth, the stakes on the board.
     this.chips.userData.lay(purses, y);
@@ -174,12 +175,12 @@ const POPEJOAN_P = {
     const G = GAMES.popejoan, h = G.hands[seat], jobs = [];
     h.forEach((c, i) => {
       const m = this.card(c), to = wsHandSpot(seat, i, h.length, this.y());
-      m.rotation.set(0, wsYaw(seat), seat === 0 ? 0 : Math.PI);
+      m.rotation.set(0, wsYaw(seat), seat === ME() ? 0 : Math.PI);
       if (instant) m.position.copy(to); else jobs.push(hop(m, to, 0.18, 0.008));
     });
     return Promise.all(jobs);
   },
-  meshesFor(m) { return m.kind === 'lead' && m.seat === 0 ? [this.mesh.get(m.card)] : []; },
+  meshesFor(m) { return m.kind === 'lead' && m.seat === ME() ? [this.mesh.get(m.card)] : []; },
   ringFor: () => null,
   fromFor: () => null,
   async play(m) {
@@ -203,7 +204,8 @@ const POPEJOAN_P = {
   },
   score() {
     const G = GAMES.popejoan, pope = G.board.pope, mat = G.board.matrimony, intr = G.board.intrigue;
-    return [['You', G.purse[0]], ['West', G.purse[1]], ['North', G.purse[2]], ['East', G.purse[3]], `deal ${G.dealNo} of ${G.limit} · ${G.SUITS[G.trump]} trumps · Pope ${pope}, Matrimony ${mat}, Intrigue ${intr}`];
+    const n = seatLabels(G, ['You', 'West', 'North', 'East']);
+    return [[n[0], G.purse[0]], [n[1], G.purse[1]], [n[2], G.purse[2]], [n[3], G.purse[3]], `deal ${G.dealNo} of ${G.limit} · ${G.SUITS[G.trump]} trumps · Pope ${pope}, Matrimony ${mat}, Intrigue ${intr}`];
   },
 };
 

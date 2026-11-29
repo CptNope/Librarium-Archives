@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.50.0: Every card table for three or four, online
+
+Karnöffel, Ma Diao and Pope Joan (for four) and Skat and Ombre (for three) join Bridge, Spades, Hearts, Whist and Euchre online. That is every card table for more than two players, and 74 online tables in all.
+
+- **Who plays.** As at the tables for four, the host chooses when opening the room. At Skat and Ombre two people sit side by side and the Scribe takes the third seat, or three people play.
+- **Each table turns to its player.** The three-cornered table of Skat and Ombre turns a third of the way round for each seat, so your hand is always the near one. Ma Diao's and Pope Joan's square tables turn as the whist table does.
+- **What stays secret:**
+  - **Karnöffel:** partners still see each other's hands, as the old rules have it.
+  - **Ma Diao:** a card played face down stays its player's secret, in the trick, in the tricks taken and in the last trick.
+  - **Skat:** the skat stays face down until the deal is over, and so do the two cards the declarer lays away.
+  - **Ombre:** the talon stays face down, and each player's discards are theirs alone.
+  - **Pope Joan:** the dead hand stays face down.
+- **The Scribe keeps its counsel.** The Scribe notes how high it means to bid at Skat, and which trumps it means to name at Ombre. Those notes are sent to nobody.
+- **Under the hood:**
+  - the five rules number seats as they are, and name them by place, once the server says which are people;
+  - Ma Diao records who played each card of a trick and which were face up;
+  - Skat and Ombre count every deal, thrown-in ones too (`shuffles`), so each deal draws fresh card backs;
+  - a view may list a place card by card, where one place holds both seen and secret cards.
+- **Tests:**
+  - **Referee:** played four ways each, with no seat sent a card it hadn't seen. The page kept in step after 91–98% of moves.
+  - **Server test:** plays each through the Worker with two, three or four people.
+  - **Browser test:** joins each as the second person.
+
 ## 0.49.0: Tables for four, online
 
 Bridge, Spades, Hearts, Whist and Euchre can now be played online by two, three or four people, with the Scribe in any seat left over. That makes 69 online tables.
