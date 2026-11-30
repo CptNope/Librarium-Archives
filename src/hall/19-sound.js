@@ -118,7 +118,9 @@ setScribeLevel(store.level || 'fair');
 // Some tables offer variants (a bigger grid, say). Choosing one restarts the game.
 function toggleOn(g, t) { const v = ((store.toggles || {})[g.id] || {})[t.id]; return v === undefined ? !!t.default : !!v; }
 // Pass-and-play: two visitors share the screen at a two-player table with nothing hidden.
-const HOTSEAT = new Set(['chinese', 'foxgeese', 'go', 'morris', 'oware', 'brandubh', 'shatranj', 'draughts', 'reversi', 'dotsboxes', 'halma', 'alquerque', 'xiangqi', 'mutorere', 'konane', 'fanorona', 'chess', 'shogi', 'bao', 'hex', 'gomoku', 'tablut', 'makruk', 'kalah', 'morabaraba', 'janggi', 'chaturanga', 'seega', 'baghchal', 'latrunculi', 'rithmo', 'jungle', 'lewischess', 'courier', 'idraughts', 'hnefatafl',
+// (The two-player card tables are here too: each hand shows only on its player's turn, behind a hand-off screen.)
+const HOTSEAT = new Set(['gin', 'ecarte', 'scopa', 'cassino', 'conquian', 'piquet', 'dominoes', 'koikoi', 'tarocchi', 'cribbage', 'primero', 'bezique', 'pinochle',
+  'chinese', 'foxgeese', 'go', 'morris', 'oware', 'brandubh', 'shatranj', 'draughts', 'reversi', 'dotsboxes', 'halma', 'alquerque', 'xiangqi', 'mutorere', 'konane', 'fanorona', 'chess', 'shogi', 'bao', 'hex', 'gomoku', 'tablut', 'makruk', 'kalah', 'morabaraba', 'janggi', 'chaturanga', 'seega', 'baghchal', 'latrunculi', 'rithmo', 'jungle', 'lewischess', 'courier', 'idraughts', 'hnefatafl',
   // dice games too: each player throws for themselves
   'ur', 'senet', 'tables', 'goose', 'snakes', 'yut', 'pachisi', 'ludo', 'tab', 'hounds', 'patolli', 'mansion', 'lifegame', 'nard', 'xii', 'hazard', 'landlord']);
 const friendOn = g => HOTSEAT.has(g.id) && ((store.opponent || {})[g.id] === 'friend');
@@ -127,12 +129,17 @@ const friendOn = g => HOTSEAT.has(g.id) && ((store.opponent || {})[g.id] === 'fr
  * (store.players[id]: { n, friends: [seats] }). At two the Opponent row decides, as at any table. */
 const playerCounts = g => g.playerCounts || Array.from({ length: (g.maxPlayers || 2) - 1 }, (_, k) => k + 2);
 const playersChosen = g => { const c = (store.players || {})[g.id] || {}; return { n: playerCounts(g).includes(c.n) ? c.n : 2, friends: c.friends || [] }; };
-// Open boards for four (nothing hidden): any seat beyond yours may go to a friend at this screen. With none, the
-// table plays as it always has, the Scribe's three armies against yours.
+/* Tables for three or four with fixed seats where any seat beyond yours may go to a friend at this screen: the
+ * open boards for four (nothing hidden), and the card tables and Mahjong, where each hand shows only on its
+ * player's turn, behind a hand-off screen. With no friend seated, a table plays as it always has. The rules then
+ * work by real seat, as online (g.people). */
 const PASS_FOUR = new Set(['chaturaji', 'fourseasons']);
-const seatColour = (g, s) => (g.colours || g.SEATS)[s];
+const HIDDEN_SEATS = new Set(['hearts', 'spades', 'whist', 'euchre', 'bridge', 'karnoffel', 'madiao', 'popejoan', 'skat', 'ombre', 'mahjong']);
+const seatedHere = g => PASS_FOUR.has(g.id) || HIDDEN_SEATS.has(g.id);
+// A seat's name as the rules give it with people seated (South, West… or an army's colour).
+const seatColour = (g, s) => { if (g.colours || g.SEATS) return (g.colours || g.SEATS)[s]; const t = Object.create(g); t.people = Array(g.seats).fill(true); return t.who(s); };
 function seatsFor(g) { // who sits in each seat: 'you', 'friend' or 'scribe'; null at two
-  if (PASS_FOUR.has(g.id)) { const f = playersChosen(g).friends; return f.length ? [0, 1, 2, 3].map(s => (s === 0 ? 'you' : f.includes(s) ? 'friend' : 'scribe')) : null; }
+  if (seatedHere(g)) { const f = playersChosen(g).friends; return f.length ? Array.from({ length: g.seats }, (_, s) => (s === 0 ? 'you' : f.includes(s) ? 'friend' : 'scribe')) : null; }
   if (!g.maxPlayers) return null;
   const c = playersChosen(g);
   return c.n > 2 ? Array.from({ length: c.n }, (_, s) => (s === 0 ? 'you' : c.friends.includes(s) ? 'friend' : 'scribe')) : null;
@@ -170,7 +177,7 @@ function renderVariants(g) {
     b.title = 'Play friends on their own phones or computers';
     b.addEventListener('click', () => { hudMenu(false); openOnline(g); }); box.appendChild(b);
   }
-  const shown = play.seats || (PASS_FOUR.has(g.id) ? ['you', 'scribe', 'scribe', 'scribe'] : null);
+  const shown = play.seats || (seatedHere(g) ? Array.from({ length: g.seats }, (_, s) => (s ? 'scribe' : 'you')) : null);
   if (shown) { // each seat beyond yours: the Scribe, or a friend taking a turn at this screen
     const label = document.createElement('span'); label.textContent = 'Seats'; box.appendChild(label);
     shown.forEach((k, s) => {

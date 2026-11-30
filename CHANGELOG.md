@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.57.0: Pass the device at the card tables and Mahjong
+
+Friends can now share one screen at every card table and at Mahjong. A **hand-off screen** keeps each hand hidden.
+
+- **Two-player card tables:** a friend can take the other side under **Opponent**. These are Gin Rummy, Écarté, Scopa, Cassino, Conquian, Piquet, Dominoes, Koi-koi, Tarocchi, Cribbage, Primero, Bézique and Pinochle.
+- **Tables for three or four:** any seat beyond yours can go to a friend under **Seats**, with the Scribe in the rest. These are Hearts, Spades, Whist, Euchre, Bridge, Karnöffel, Ma Diao, Pope Joan, Skat, Ombre and Mahjong.
+- **The hand-off screen:** before a person's turn, a screen covers the table ("Pass to North"). The next player taps "I am North: show my hand", and only then is their hand laid face up, from their side of the table.
+- **The messages and the score bar** are written for whoever holds the device, as online: "Your turn", "your deadwood". At a table for three or four, every seat is named by its place (South, West, North, East), and a Scribe's seat is marked in the score bar.
+- **Fixed:** at Hearts and other tables whose score line names every seat, the bar showed only two seats and then a stray entry ("North,0"). It now shows them all.
+- **Tests:** a new browser test plays Gin Rummy with a friend. Before each turn the table is covered, and the hand shown is the hand of the player to move.
+
 ## 0.56.0: Chinese checkers for up to six, Halma for four, Dots and Boxes for four
 
 - **Chinese checkers** seats two, three, four or six round the star. Three take every other point, four two pairs of facing points, six every point, and each player races for the point opposite. It is online for the first time, at every size, which leaves no board game that cannot be played online (79 online tables).

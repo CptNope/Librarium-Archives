@@ -273,6 +273,7 @@
 #lm-app .win .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 /* The online panel: open a room, or join one with its code. Over the hall as well as a table. */
 #lm-app .win.online{z-index:9}
+#lm-app .win.handoff{z-index:10;background:#0b0806} /* covers the table while the device changes hands */
 #lm-app .win.online h3{font-size:28px}
 #lm-app .win.online .card{display:grid;gap:12px}
 #lm-app .win.online p{margin:0}

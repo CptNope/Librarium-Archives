@@ -79,9 +79,8 @@ flowchart LR
 | The Scribe's level | every table | Gentle · Fair (default) · Sharp |
 | Players | Chinese checkers (2 · 3 · 4 · 6), Halma (2 · 4), Dots and Boxes, the Game of the Goose, Snakes and Ladders, the Mansion of Happiness, the Game of Life, the Landlord's Game, Ludo, Hazard and Patolli (2 · 3 · 4) | How many play. Every seat has its own colour and is named by it. |
 | Play | every table with an online server | **Here**: the Scribe, or friends passing the device. **Online**: friends on their own phones or computers ([Online play](online.md)). Online, the rooms at the tables above seat as many as here, with the Scribe in any seat no person takes |
-| Opponent | two-player tables with nothing hidden (the chess family, Go, draughts, mancala, tafl, Fox and Geese and the rest) and the two-player dice games, where each player throws for themselves | The Scribe · A friend (pass-and-play on one screen; the Scribe's level is hidden and the game is not added to your record) |
-| Seats | the tables above for three or more, and the open boards for four (Chaturaji, Four Seasons chess) | For each seat beyond yours: the Scribe, or a friend taking turns at this screen |
-| | the card tables and Mahjong | The Scribe holds the other hands here; friends play these tables online, each hand on its own screen |
+| Opponent | every two-player table: the boards, the dice games (each player throws for themselves) and the card tables | The Scribe · A friend (pass-and-play on one screen; the Scribe's level is hidden and the game is not added to your record). At a card table a hand-off screen covers the table before each turn, and only the player holding the device sees their hand |
+| Seats | the tables above for three or more, the boards for four (Chaturaji, Four Seasons chess), the card tables for three or four, and Mahjong | For each seat beyond yours: the Scribe, or a friend taking turns at this screen. Where hands are hidden, the hand-off screen passes the device between the people seated |
 | Board size | Dots and Boxes | 4 × 4 · 5 × 5 |
 | | Hex | 7 × 7 · 9 × 9 · 11 × 11 |
 | Game length | Pachisi | short (two pieces each) · full (four) |

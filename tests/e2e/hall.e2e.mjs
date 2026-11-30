@@ -25,7 +25,7 @@ let server, browser, page, base;
 const errors = [];
 
 // Every table a test touches is marked as seen, so its rules panel stays shut; the Scribe plays Gentle to keep it quick.
-const SEEN = ['newqueen', 'chess', 'dotsboxes', 'ur', 'snakes', 'chinese', 'chaturaji', 'bao', 'scopa', 'patience', 'cassino', 'faro', 'bridge'];
+const SEEN = ['newqueen', 'chess', 'dotsboxes', 'ur', 'snakes', 'chinese', 'chaturaji', 'gin', 'bao', 'scopa', 'patience', 'cassino', 'faro', 'bridge'];
 async function open(path = 'index.html') {
   page = await browser.newPage({ viewport: { width: 900, height: 560 } });
   page.on('pageerror', e => errors.push(String(e).slice(0, 300)));
@@ -218,6 +218,32 @@ test('chinese checkers: three round the star, a friend and the Scribe', { timeou
   assert.deepEqual([...scribes], [2], 'the Scribe plays green');
   await click('2'); // back to two, facing each other
   await page.waitForFunction(() => window.__archives.play.seats === null && window.__archives.play.game.n === 2, null, { timeout: LONG });
+  await leave();
+});
+
+// A card table at one screen with a friend: before each turn a screen covers the table while the device changes
+// hands, and only then is the next player's hand shown, every message written for that player.
+test('gin: pass the device, each hand shown only to its player', { timeout: LONG * 2 }, async () => {
+  await sit('gin'); await sleep(1500);
+  const click = text => page.evaluate(t => [...document.querySelectorAll('#lm-variant button')].find(b => b.textContent.trim() === t).click(), text);
+  await click('A friend');
+  await page.waitForFunction(() => window.__archives.play.hotseat, null, { timeout: LONG });
+  let handoffs = 0; const seen = new Set();
+  for (let k = 0; k < 300 && (handoffs < 2 || seen.size < 2); k++) {
+    await sleep(300);
+    const s = await page.evaluate(() => { const P = window.__archives.play; return { phase: P.phase, cur: P.cur, view: P.view, covered: !document.getElementById('lm-handoff').hidden, msg: document.getElementById('lm-msg').textContent }; });
+    if (s.phase === 'handoff') { assert.ok(s.covered, 'the table is covered'); handoffs++; await page.evaluate(() => document.getElementById('lm-handoffBtn').click()); continue; }
+    if (s.phase === 'choose') {
+      assert.equal(s.view, s.cur, 'the hand shown is the hand of the player to move');
+      assert.match(s.msg, /^Your turn/, 'every message is written for the player holding the device');
+      seen.add(s.cur);
+      await page.evaluate(() => { const P = window.__archives.play; window.__archives.choose(P.moves[0]); });
+    }
+  }
+  assert.ok(handoffs >= 2, `the device changed hands (${handoffs})`);
+  assert.deepEqual([...seen].sort(), [0, 1]);
+  await click('The Scribe');
+  await page.waitForFunction(() => !window.__archives.play.hotseat && window.__archives.play.view === 0, null, { timeout: LONG });
   await leave();
 });
 

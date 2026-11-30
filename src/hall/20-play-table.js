@@ -40,11 +40,14 @@ async function startGame(ex) {
   play.hotseat = on ? true : seats ? seats.includes('friend') : friendOn(g);
   if (!on) delete g.people; // the seats people played online, at a table for three or four, stay online
   if (g.maxPlayers) { g.players = on ? on.n : seats ? seats.length : 2; g.names = null; } // online, the room's count (its names come with the state)
-  if (PASS_FOUR.has(g.id) && !on) { g.names = null; if (seats) g.people = seats.map(k => k !== 'scribe'); } // friends here: every army by its colour, as online
+  if (seatedHere(g) && !on) { g.names = null; if (seats) g.people = seats.map(k => k !== 'scribe'); } // friends here: every seat by its name, as online
+  play.view = 0; // the seat whose hand this screen shows (it changes hands at a card table with friends here)
   g.init();
   if (seats && PASS_FOUR.has(g.id)) { // the rules name each army by its colour; the hall names a Scribe's as such
     g.colours = g.SEATS.slice();
     g.names = seats.map((k, s) => (k === 'scribe' ? `The ${g.SEATS[s].toLowerCase()} Scribe` : g.SEATS[s]));
+  } else if (seats && HIDDEN_SEATS.has(g.id)) { // a card table: each seat by its place, South, West…
+    g.names = seats.map((k, s) => g.who(s));
   } else if (seats) { // the rules name every seat: you (when you are the only person here), a friend by colour, or a Scribe
     const one = seats.filter(k => k !== 'scribe').length === 1;
     g.names = seats.map((k, s) => (k === 'you' && one ? 'You' : k === 'scribe' ? `The ${g.colours[s].toLowerCase()} Scribe` : g.colours[s]));

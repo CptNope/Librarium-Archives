@@ -9871,7 +9871,9 @@ setScribeLevel(store.level || 'fair');
 // Some tables offer variants (a bigger grid, say). Choosing one restarts the game.
 function toggleOn(g, t) { const v = ((store.toggles || {})[g.id] || {})[t.id]; return v === undefined ? !!t.default : !!v; }
 // Pass-and-play: two visitors share the screen at a two-player table with nothing hidden.
-const HOTSEAT = new Set(['chinese', 'foxgeese', 'go', 'morris', 'oware', 'brandubh', 'shatranj', 'draughts', 'reversi', 'dotsboxes', 'halma', 'alquerque', 'xiangqi', 'mutorere', 'konane', 'fanorona', 'chess', 'shogi', 'bao', 'hex', 'gomoku', 'tablut', 'makruk', 'kalah', 'morabaraba', 'janggi', 'chaturanga', 'seega', 'baghchal', 'latrunculi', 'rithmo', 'jungle', 'lewischess', 'courier', 'idraughts', 'hnefatafl',
+// (The two-player card tables are here too: each hand shows only on its player's turn, behind a hand-off screen.)
+const HOTSEAT = new Set(['gin', 'ecarte', 'scopa', 'cassino', 'conquian', 'piquet', 'dominoes', 'koikoi', 'tarocchi', 'cribbage', 'primero', 'bezique', 'pinochle',
+  'chinese', 'foxgeese', 'go', 'morris', 'oware', 'brandubh', 'shatranj', 'draughts', 'reversi', 'dotsboxes', 'halma', 'alquerque', 'xiangqi', 'mutorere', 'konane', 'fanorona', 'chess', 'shogi', 'bao', 'hex', 'gomoku', 'tablut', 'makruk', 'kalah', 'morabaraba', 'janggi', 'chaturanga', 'seega', 'baghchal', 'latrunculi', 'rithmo', 'jungle', 'lewischess', 'courier', 'idraughts', 'hnefatafl',
   // dice games too: each player throws for themselves
   'ur', 'senet', 'tables', 'goose', 'snakes', 'yut', 'pachisi', 'ludo', 'tab', 'hounds', 'patolli', 'mansion', 'lifegame', 'nard', 'xii', 'hazard', 'landlord']);
 const friendOn = g => HOTSEAT.has(g.id) && ((store.opponent || {})[g.id] === 'friend');
@@ -9880,12 +9882,17 @@ const friendOn = g => HOTSEAT.has(g.id) && ((store.opponent || {})[g.id] === 'fr
  * (store.players[id]: { n, friends: [seats] }). At two the Opponent row decides, as at any table. */
 const playerCounts = g => g.playerCounts || Array.from({ length: (g.maxPlayers || 2) - 1 }, (_, k) => k + 2);
 const playersChosen = g => { const c = (store.players || {})[g.id] || {}; return { n: playerCounts(g).includes(c.n) ? c.n : 2, friends: c.friends || [] }; };
-// Open boards for four (nothing hidden): any seat beyond yours may go to a friend at this screen. With none, the
-// table plays as it always has, the Scribe's three armies against yours.
+/* Tables for three or four with fixed seats where any seat beyond yours may go to a friend at this screen: the
+ * open boards for four (nothing hidden), and the card tables and Mahjong, where each hand shows only on its
+ * player's turn, behind a hand-off screen. With no friend seated, a table plays as it always has. The rules then
+ * work by real seat, as online (g.people). */
 const PASS_FOUR = new Set(['chaturaji', 'fourseasons']);
-const seatColour = (g, s) => (g.colours || g.SEATS)[s];
+const HIDDEN_SEATS = new Set(['hearts', 'spades', 'whist', 'euchre', 'bridge', 'karnoffel', 'madiao', 'popejoan', 'skat', 'ombre', 'mahjong']);
+const seatedHere = g => PASS_FOUR.has(g.id) || HIDDEN_SEATS.has(g.id);
+// A seat's name as the rules give it with people seated (South, West… or an army's colour).
+const seatColour = (g, s) => { if (g.colours || g.SEATS) return (g.colours || g.SEATS)[s]; const t = Object.create(g); t.people = Array(g.seats).fill(true); return t.who(s); };
 function seatsFor(g) { // who sits in each seat: 'you', 'friend' or 'scribe'; null at two
-  if (PASS_FOUR.has(g.id)) { const f = playersChosen(g).friends; return f.length ? [0, 1, 2, 3].map(s => (s === 0 ? 'you' : f.includes(s) ? 'friend' : 'scribe')) : null; }
+  if (seatedHere(g)) { const f = playersChosen(g).friends; return f.length ? Array.from({ length: g.seats }, (_, s) => (s === 0 ? 'you' : f.includes(s) ? 'friend' : 'scribe')) : null; }
   if (!g.maxPlayers) return null;
   const c = playersChosen(g);
   return c.n > 2 ? Array.from({ length: c.n }, (_, s) => (s === 0 ? 'you' : c.friends.includes(s) ? 'friend' : 'scribe')) : null;
@@ -9923,7 +9930,7 @@ function renderVariants(g) {
     b.title = 'Play friends on their own phones or computers';
     b.addEventListener('click', () => { hudMenu(false); openOnline(g); }); box.appendChild(b);
   }
-  const shown = play.seats || (PASS_FOUR.has(g.id) ? ['you', 'scribe', 'scribe', 'scribe'] : null);
+  const shown = play.seats || (seatedHere(g) ? Array.from({ length: g.seats }, (_, s) => (s ? 'scribe' : 'you')) : null);
   if (shown) { // each seat beyond yours: the Scribe, or a friend taking a turn at this screen
     const label = document.createElement('span'); label.textContent = 'Seats'; box.appendChild(label);
     shown.forEach((k, s) => {
@@ -10458,11 +10465,14 @@ async function startGame(ex) {
   play.hotseat = on ? true : seats ? seats.includes('friend') : friendOn(g);
   if (!on) delete g.people; // the seats people played online, at a table for three or four, stay online
   if (g.maxPlayers) { g.players = on ? on.n : seats ? seats.length : 2; g.names = null; } // online, the room's count (its names come with the state)
-  if (PASS_FOUR.has(g.id) && !on) { g.names = null; if (seats) g.people = seats.map(k => k !== 'scribe'); } // friends here: every army by its colour, as online
+  if (seatedHere(g) && !on) { g.names = null; if (seats) g.people = seats.map(k => k !== 'scribe'); } // friends here: every seat by its name, as online
+  play.view = 0; // the seat whose hand this screen shows (it changes hands at a card table with friends here)
   g.init();
   if (seats && PASS_FOUR.has(g.id)) { // the rules name each army by its colour; the hall names a Scribe's as such
     g.colours = g.SEATS.slice();
     g.names = seats.map((k, s) => (k === 'scribe' ? `The ${g.SEATS[s].toLowerCase()} Scribe` : g.SEATS[s]));
+  } else if (seats && HIDDEN_SEATS.has(g.id)) { // a card table: each seat by its place, South, West…
+    g.names = seats.map((k, s) => g.who(s));
   } else if (seats) { // the rules name every seat: you (when you are the only person here), a friend by colour, or a Scribe
     const one = seats.filter(k => k !== 'scribe').length === 1;
     g.names = seats.map((k, s) => (k === 'you' && one ? 'You' : k === 'scribe' ? `The ${g.colours[s].toLowerCase()} Scribe` : g.colours[s]));
@@ -10971,13 +10981,15 @@ function setMsg(who, text, raw) { // raw: already worded for this player (online
 function updateScore() {
   const s = $('#lm-score'); s.innerHTML = '';
   const add = ([label, val]) => { const el = document.createElement('b'); el.textContent = val; s.append(forSeat(label) + ' ', el); };
-  const list = play.P.scores && play.P.scores();
-  if (list) { // more than two players
+  // More than two players: a table's own list (scores), or a score line naming every seat.
+  const own = play.P.scores && play.P.scores(), line = own ? null : play.P.score();
+  const list = own || (line.filter(Array.isArray).length > 2 ? line.slice() : null);
+  if (list) {
     const tail = typeof list[list.length - 1] === 'string' ? list.pop() : '';
     list.forEach((x, k) => { if (k) s.append('  ·  '); add(x); });
     if (tail) s.append('  ·  ' + tail); return;
   }
-  const [a, b, suffix] = play.P.score();
+  const [a, b, suffix] = line;
   add(a); s.append('  ·  '); add(b); if (suffix) s.append('  ' + suffix);
 }
 // Games with several Scribes name the one at play, and decide whose turn comes next.
@@ -11059,6 +11071,7 @@ function beginTurn(pl, first) {
     }
   }
   if (pl === 0) play.turnNo = (play.turnNo || 0) + 1;
+  if (SEAT_LAID_HERE(g) && personAt(pl) && pl !== (play.view || 0)) return handOff(pl, () => beginTurn(pl, first));
   if (pl === 0 || (personAt(pl) && g.dice)) { // at a dice table a friend throws for themselves
     const say = first && pl === 0 ? P.intro() : P.prompt();
     const pre = g.dice && g.preThrow ? g.preThrow(pl) : null;
@@ -11069,6 +11082,8 @@ function beginTurn(pl, first) {
       $('#lm-throwBtn').focus({ preventScroll: true });
     } else offer(g.legal(pl), say);
     if (pl === 0) { saveGame(); rememberTurn(); }
+  } else if (SEAT_LAID_HERE(g) && personAt(pl)) { // a card table here: the prompt is written for the seat holding the device, as online
+    offer(g.legal(pl), asFriend(P.prompt()), true);
   } else if (personAt(pl)) {
     offer(g.legal(pl), first && !play.seats ? 'Your friend moves first, in the Scribe\'s seat. ' + P.prompt() : P.prompt());
   } else {
@@ -11086,7 +11101,25 @@ function renderChoices(moves) {
 }
 // Whose turn the message names: you, or in pass-and-play the friend in the Scribe's seat.
 const turnName = () => (play.online ? (play.cur === play.online.seat ? 'Your turn' : 'Your friend\'s turn')
-  : play.seats ? (play.game.names[play.cur] === 'You' ? 'Your turn' : `${play.game.names[play.cur]}'s turn`) : play.cur === 1 ? 'Your friend\'s turn' : 'Your turn');
+  : play.seats ? (play.game.names[play.cur] === 'You' ? 'Your turn' : `${play.game.names[play.cur]}'s turn`)
+  : play.cur === (play.view || 0) ? 'Your turn' : 'Your friend\'s turn'); // (at a card table the friend holds the device on their turn)
+/* A card table with friends at this screen: before a person's turn the device changes hands. A screen covers the
+ * table until the next player says they hold it; only then is their hand laid face up. */
+const SEAT_LAID_HERE = g => SEAT_LAID.has(g.id) && !play.online && play.hotseat;
+function handOff(pl, go) {
+  const g = play.game, tok = play.token, two = !play.seats;
+  const name = two ? 'your friend' : g.names[pl];
+  play.phase = 'handoff'; $('#lm-choices').hidden = true; clearHighlights();
+  $('#lm-handoffTitle').textContent = two && pl === 0 ? 'Pass the device back' : `Pass to ${name}`;
+  $('#lm-handoffText').textContent = two ? (pl === 1 ? 'Hand the device to your friend. Their hand is shown on the next screen, so look away.' : 'Hand the device back. Your hand is shown on the next screen.')
+    : `Hand the device to ${name}. The next screen shows ${name}'s hand, so everyone else looks away.`;
+  $('#lm-handoffBtn').textContent = two ? 'Show my hand' : `I am ${name}: show my hand`;
+  const box = $('#lm-handoff'); box.hidden = false; $('#lm-handoffBtn').focus({ preventScroll: true });
+  $('#lm-handoffBtn').onclick = () => {
+    box.hidden = true; if (tok !== play.token) return;
+    play.view = pl; play.P.setup(play.ex); updateScore(); go();
+  };
+}
 function offer(moves, text, raw) {
   play.moves = moves; play.phase = 'choose'; play.kb = -1;
   renderChoices(moves);
@@ -11131,6 +11164,7 @@ async function choose(m) {
   recordMove(mover, m, text, res);
   sfx.move(g, m, res);
   updateScore();
+  if (res.followUp && res.followUp.length && SEAT_LAID_HERE(g)) { offer(res.followUp, mergeText(forSeat(res.note || ''), asFriend(play.P.prompt ? play.P.prompt() : g.followPrompt)), true); return; }
   if (res.followUp && res.followUp.length) { offer(res.followUp, (res.note ? res.note + ' ' : '') + g.followPrompt); return; }
   if (m.pre && res.thenThrow) { // a choice made before throwing, such as paying a fine
     play.phase = 'throw'; $('#lm-throwBtn').disabled = false;
@@ -11406,9 +11440,12 @@ const ONLINE_GAMES = new Set(['go', 'morris', 'oware', 'brandubh', 'shatranj', '
 const SEAT_LAID = new Set(['gin', 'ecarte', 'scopa', 'cassino', 'conquian', 'piquet', 'dominoes', 'koikoi', 'tarocchi', 'cribbage', 'primero', 'bezique', 'pinochle', 'hearts', 'spades', 'whist', 'euchre', 'bridge', 'karnoffel', 'madiao', 'popejoan', 'skat', 'ombre', 'mahjong']);
 // The seat at this screen: 0 against the Scribe, or online the seat this player took. A card table shows this
 // seat's hand face up, and the other face down (online, as card backs: the page is never sent those cards).
-const ME = () => (play.online ? play.online.seat : 0);
+// At this screen it is 0, or at a card table with friends here, the seat whose turn it is (play.view, changed
+// behind the hand-off screen).
+const ME = () => (play.online ? play.online.seat : play.view || 0);
 // A table for three or four played online (the rules then name seats by their places: South, West…).
-const MULTI = () => !!(play.online && play.game && play.game.people);
+// (At this screen too, when friends sit at a table for three or four: every seat by its name.)
+const MULTI = () => !!(play.game && play.game.people && (play.online || play.seats));
 // The two sides at a partnership table, for the score bar: "You and North" against the Scribe; online, by their
 // seats, with this player's side marked.
 function sideLabels(G, local) { if (!G.people) return local; const my = ME() & 1; return [0, 1].map(t => (t ? 'East–West' : 'North–South') + (t === my ? ' (you)' : '')); }
@@ -11479,7 +11516,8 @@ function asGuest(t) {
 // Any rules text, as the player at this screen should read it.
 // At a table for three or four online, the rules already name every seat by its place (South, West…), so their
 // words stand as they are for every player.
-const forSeat = t => (MULTI() ? t : play.online && play.online.seat === 1 && mode === 'play' && t ? asGuest(t) : asFriend(t));
+// The second seat reads every message from its own side: online, or at a card table here when the friend holds the device.
+const forSeat = t => (MULTI() ? t : (play.online ? play.online.seat === 1 : play.view === 1) && mode === 'play' && t ? asGuest(t) : asFriend(t));
 // Who a seat is, to the player at this screen: "Your friend" at a table for two, its place at one for more.
 const seatName = s => (MULTI() ? play.game.who(s) : 'Your friend');
 const seatLabel = pl => (play.online ? (pl === play.online.seat ? 'You' : 'Friend') : play.seats ? seatTag(pl) : pl === 0 ? 'You' : asFriend('Scribe'));

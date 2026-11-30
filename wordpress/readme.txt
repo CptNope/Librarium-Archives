@@ -60,6 +60,9 @@ Online play is off unless you set the shortcode's online attribute (or the widge
 
 == Changelog ==
 
+= 0.57.0 =
+* Pass the device at every card table and at Mahjong: a hand-off screen keeps each hand hidden until its player holds the device.
+
 = 0.56.0 =
 * Chinese checkers for two to six (now online), Halma for four, Dots and Boxes for four; pass the device at Fox and Geese, Chaturaji and Four Seasons chess.
 
