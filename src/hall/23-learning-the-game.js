@@ -343,7 +343,11 @@ const nextPl = (g, other) => (g.passTurn ? g.passTurn() : other);
 const personAt = pl => (play.seats ? play.seats[pl] !== 'scribe' : pl === 0 || !!play.hotseat);
 const after = (g, pl) => (play.seats ? g.nextSeat(pl) : 1 - pl);
 // The seats by name, for the score line: You, a colour, or a colour's Scribe.
-const seatTag = s => { const g = play.game; if (!g.names) return s ? 'Scribe' : 'You'; return g.names[s] === 'You' ? 'You' : g.colours[s] + (play.seats[s] === 'scribe' ? ' Scribe' : ''); };
+const seatTag = s => {
+  const g = play.game; if (!g.names) return s ? 'Scribe' : 'You';
+  if (play.online) return g.colours[s] + (s === play.online.seat ? ' (you)' : (play.online.people || []).includes(s) ? '' : ' Scribe');
+  return g.names[s] === 'You' ? 'You' : g.colours[s] + (play.seats[s] === 'scribe' ? ' Scribe' : '');
+};
 // The score line at a table for more than two (null at two, where the table's own two-sided line stands).
 const multiScores = (val, tail) => (play.game.names ? [...play.game.seatList().map(s => [seatTag(s), val(s)]), ...(tail ? [tail] : [])] : null);
 function renderDice(g, r, shaking = false) {

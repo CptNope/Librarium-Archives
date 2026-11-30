@@ -14,12 +14,17 @@
  * and, at a partnership game, whether a friend sits as partner or opponent (settings.partners). Those seats are
  * the people's (people); the Scribe plays every other seat here on the server, at once, and its moves go to the
  * players as moves like any other. The engine is told which seats are people (g.people) before the deal, and then
- * numbers its seats as they are (0 to 3) rather than as "you" and "the Scribe". */
+ * numbers its seats as they are (0 to 3) rather than as "you" and "the Scribe".
+ *
+ * Tables where the number of players is chosen (an engine with maxPlayers: the race and dice games): the host
+ * chooses how many sit at the table (settings.seats, two by default) as well as how many of them are people. The
+ * engine is told the count before the deal (g.players), and names each seat by its colour, a Scribe's seat as
+ * "the blue Scribe", for everyone at the table to read alike (g.names). */
 
 // The tables two people can play online: those that seat two at one screen, and the card tables that have a
 // view (VIEWS, below) keeping each player's hidden cards from the other.
 export const ONLINE = new Set(['go', 'morris', 'oware', 'brandubh', 'shatranj', 'draughts', 'reversi', 'dotsboxes', 'halma', 'alquerque', 'xiangqi', 'mutorere', 'konane', 'fanorona', 'chess', 'shogi', 'bao', 'hex', 'gomoku', 'tablut', 'makruk', 'kalah', 'morabaraba', 'janggi', 'chaturanga', 'seega', 'baghchal', 'latrunculi', 'rithmo', 'jungle', 'lewischess', 'courier', 'idraughts', 'hnefatafl', 'foxgeese',
-  'ur', 'senet', 'tables', 'goose', 'snakes', 'yut', 'pachisi', 'ludo', 'tab', 'hounds', 'patolli', 'mansion', 'lifegame', 'nard', 'xii', 'hazard',
+  'ur', 'senet', 'tables', 'goose', 'snakes', 'yut', 'pachisi', 'ludo', 'tab', 'hounds', 'patolli', 'mansion', 'lifegame', 'nard', 'xii', 'hazard', 'landlord',
   // Card tables, each with a view below that keeps the other hand and the stock face down.
   'gin', 'ecarte', 'scopa', 'cassino', 'conquian', 'piquet', 'dominoes', 'koikoi', 'tarocchi', 'cribbage', 'primero', 'bezique', 'pinochle',
   // Tables for three or four: the people the host chose, and the Scribe in the other seats.
@@ -32,6 +37,7 @@ export function cleanSettings(body) {
   if (body && body.toggles && typeof body.toggles === 'object') for (const [k, v] of Object.entries(body.toggles).slice(0, 12)) settings.toggles[String(k).slice(0, 30)] = !!v;
   if (body && Number.isInteger(body.players) && body.players >= 2 && body.players <= 4) settings.players = body.players;
   if (body && typeof body.partners === 'boolean') settings.partners = body.partners;
+  if (body && Number.isInteger(body.seats) && body.seats >= 2 && body.seats <= 8) settings.seats = body.seats;
   return settings;
 }
 /* Which seats the people take at a table of n seats. Two people at a partnership game sit across from each other
@@ -71,6 +77,7 @@ function asScribe(R, fn) { const was = R.level(); R.setLevel('fair'); try { retu
 function makeEngine(R, id, settings) {
   const g = Object.create(R[id]);
   g.surface = 0;
+  if (g.maxPlayers) { g.players = settings.seats || 2; g.players = g.playerCount(); settings.seats = g.players; } // how many sit at the table
   if (g.variants) g.setVariant(settings.variant ?? g.variant); // as the hall does: the table's default unless the host chose
   for (const t of g.toggles || []) if (settings.toggles && t.id in settings.toggles) g.setToggle(t.id, !!settings.toggles[t.id]);
   return g;
@@ -83,8 +90,9 @@ export class Referee {
     this.R = R; this.id = id; this.settings = { variant: settings.variant ?? null, toggles: settings.toggles || {} };
     if (settings.players) this.settings.players = settings.players;
     if (settings.partners !== undefined) this.settings.partners = settings.partners;
+    if (settings.seats) this.settings.seats = settings.seats;
     this.g = makeEngine(R, id, this.settings);
-    this.n = this.g.seats || 2;
+    this.n = this.g.maxPlayers ? this.g.players : this.g.seats || 2;
     // The seats people play (game seats); at a table for three or four, the rest are the Scribe's.
     this.seats = peopleSeats(this.n, this.settings.players, this.settings.partners, !!this.g.partnership);
     if (this.n > 2) this.settings.players = this.seats.length;
@@ -93,6 +101,15 @@ export class Referee {
     this.aliases = {}; // card backs: for each deal, a random number for every card (see aliasFor)
   }
   get engine() { return this.g; }
+  // The seat to play next: the engine's own (passTurn), the next still in the game, or the other of two.
+  next(seat) { const g = this.g; return g.passTurn ? g.passTurn() : this.n > 2 ? g.nextSeat(seat) : 1 - seat; }
+  // At a table where the number is chosen, with more than two: the names every seat is known by.
+  nameSeats() {
+    const g = this.g;
+    if (!g.maxPlayers || this.n <= 2) return;
+    g.names = g.colours.map((c, s) => (this.people[s] ? c : `The ${c.toLowerCase()} Scribe`));
+    if (g.human) g.human = this.people.slice();
+  }
   state() { return engineState(this.R, this.g); }
 
   // Start the game: the first player's turn. Returns the events.
@@ -102,6 +119,7 @@ export class Referee {
     if ('online' in g) g.online = true; // an engine that plays differently online (Bézique's meld after every trick won)
     fair(() => g.init());
     if (g.human) g.human = [true, true];
+    this.nameSeats();
     this.settings.variant = g.variant ?? this.settings.variant;
     this.begin(g.first || 0, ev);
     return ev;
@@ -116,7 +134,7 @@ export class Referee {
     if (g.ended && g.ended()) return this.over(g.final(), ev);
     if (g.skipTurn) {
       const why = g.skipTurn(pl);
-      if (why) { ev.push({ type: 'skip', seat: pl, note: why }); if (g.ended && g.ended()) return this.over(g.final(), ev); return this.begin(this.people ? g.passTurn() : 1 - pl, ev, depth + 1); }
+      if (why) { ev.push({ type: 'skip', seat: pl, note: why }); if (g.ended && g.ended()) return this.over(g.final(), ev); return this.begin(this.next(pl), ev, depth + 1); }
     }
     if (this.people && !this.people[pl]) return this.scribe(pl, ev);
     this.turns++;
@@ -138,6 +156,11 @@ export class Referee {
     ev.push({ type: 'turn', seat: this.cur, phase: 'choose', moves: this.moves, canPass: !!this.g.canPass, note: note || '', prompt: prompt || '' });
   }
   over(res, ev) {
+    const g = this.g;
+    if (g.maxPlayers && this.n > 2 && res && !res.seats) { // the winning seat, named, for every page to read as its own
+      const w = res.winner, name = w >= 0 ? g.names[w] : '';
+      res = Object.assign({}, res, { seats: w >= 0 ? [w] : [], title: res.title || (name ? `${name} wins` : 'No winner') });
+    }
     this.phase = 'over'; this.moves = []; this.result = plain(res);
     ev.push({ type: 'over', result: this.result });
   }
@@ -152,7 +175,7 @@ export class Referee {
     ev.push({ type: 'roll', seat, roll: this.roll });
     if (!moves.length) {
       ev.push({ type: 'nomove', seat, roll: this.roll });
-      this.begin(g.passTurn ? g.passTurn() : 1 - seat, ev);
+      this.begin(this.next(seat), ev);
       return ev;
     }
     if (g.autoMove && moves.length === 1) { this.moves = moves.map(plain); this.phase = 'choose'; return ev.concat(this.play(seat, this.moves[0], true)); }
@@ -191,15 +214,19 @@ export class Referee {
     if ((this.chain = (this.chain || 0) + 1) > 400) return this.over({ winner: -1, title: 'The game stops', text: 'The Scribe could not finish its turns.' }, ev);
     this.cur = pl; this.turns++;
     if (g.dice) { // throw for it, as for a person, and then plan with what the dice allow
+      if (g.aiPre && g.preThrow(pl)) { // its choices before the throw: lot tickets, a stake and a main, the way out of jail
+        for (const m of fair(() => asScribe(this.R, () => g.aiPre(pl)))) this.applyMove(pl, Object.assign({}, m, { pl }), true, ev);
+        if (g.ended && g.ended()) return this.over(g.final(), ev);
+      }
       const r = fair(() => g.roll()), moves = g.legal(pl, r.value, r);
       this.roll = plain(r); ev.push({ type: 'roll', seat: pl, roll: this.roll });
-      if (!moves.length) { ev.push({ type: 'nomove', seat: pl, roll: this.roll }); return this.begin(g.passTurn(), ev); }
+      if (!moves.length) { ev.push({ type: 'nomove', seat: pl, roll: this.roll }); return this.begin(this.next(pl), ev); }
       const plan = fair(() => asScribe(this.R, () => g.aiPlan(pl, moves)));
       let last = plan[plan.length - 1];
       for (const m of plan) this.applyMove(pl, Object.assign({}, m, { pl }), true, ev);
       if (g.done(pl)) return this.over(g.final ? g.final() : { winner: pl, text: '' }, ev);
       if (last && g.extra(last, r.value)) return this.scribe(pl, ev);
-      return this.begin(g.passTurn(), ev);
+      return this.begin(this.next(pl), ev);
     }
     const plan = fair(() => asScribe(this.R, () => g.aiPlan(pl)));
     if (!plan || !plan.length) throw new Error(`the Scribe has no move for seat ${pl}`);
@@ -207,7 +234,7 @@ export class Referee {
     for (const m of plan) res = this.applyMove(pl, Object.assign({}, m, { pl }), true, ev);
     if (g.ended && g.ended()) return this.over(g.final(), ev);
     if (res.followUp && res.followUp.length) return this.scribe(pl, ev);
-    return this.begin(g.passTurn(), ev);
+    return this.begin(this.next(pl), ev);
   }
 
   // Apply a move and decide what comes next (choose).
@@ -222,7 +249,7 @@ export class Referee {
       if (g.done(seat)) { this.over(g.final ? g.final() : { winner: seat, text: g.winText ? g.winText(seat) : '' }, ev); return ev; }
       if (this.roll && g.extra(m, this.roll.value)) { this.phase = 'throw'; this.moves = []; ev.push({ type: 'turn', seat, phase: 'throw', note: g.extraNote || '' }); return ev; }
     }
-    this.begin(g.passTurn ? g.passTurn() : 1 - seat, ev, depth);
+    this.begin(this.next(seat), ev, depth);
     return ev;
   }
 
@@ -306,6 +333,7 @@ export class Referee {
     if (ref.people) g.people = ref.people.slice();
     fair(() => g.init());
     if (g.human) g.human = [true, true];
+    ref.nameSeats();
     Object.assign(g, R.unpackState(d.state));
     Object.assign(ref, { phase: d.phase, cur: d.cur, moves: d.moves, roll: d.roll, result: d.result, turns: d.turns || 0, aliases: d.aliases || {} });
     return ref;

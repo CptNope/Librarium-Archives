@@ -60,6 +60,9 @@ Online play is off unless you set the shortcode's online attribute (or the widge
 
 == Changelog ==
 
+= 0.55.0 =
+* The eight race and dice tables seat three or four online too, with the Scribe in any empty seat; the Landlord's Game is online.
+
 = 0.54.0 =
 * Choose how many play at eight race and dice tables (two to four), with the Scribe or a friend at the same screen in each seat.
 

@@ -12,7 +12,7 @@
  * the same seat. */
 // The tables the server will play: the same list as server/referee.mjs (a test keeps the two in step).
 const ONLINE_GAMES = new Set(['go', 'morris', 'oware', 'brandubh', 'shatranj', 'draughts', 'reversi', 'dotsboxes', 'halma', 'alquerque', 'xiangqi', 'mutorere', 'konane', 'fanorona', 'chess', 'shogi', 'bao', 'hex', 'gomoku', 'tablut', 'makruk', 'kalah', 'morabaraba', 'janggi', 'chaturanga', 'seega', 'baghchal', 'latrunculi', 'rithmo', 'jungle', 'lewischess', 'courier', 'idraughts', 'hnefatafl', 'foxgeese',
-  'ur', 'senet', 'tables', 'goose', 'snakes', 'yut', 'pachisi', 'ludo', 'tab', 'hounds', 'patolli', 'mansion', 'lifegame', 'nard', 'xii', 'hazard',
+  'ur', 'senet', 'tables', 'goose', 'snakes', 'yut', 'pachisi', 'ludo', 'tab', 'hounds', 'patolli', 'mansion', 'lifegame', 'nard', 'xii', 'hazard', 'landlord',
   'gin', 'ecarte', 'scopa', 'cassino', 'conquian', 'piquet', 'dominoes', 'koikoi', 'tarocchi', 'cribbage', 'primero', 'bezique', 'pinochle',
   'hearts', 'spades', 'whist', 'euchre', 'bridge', 'karnoffel', 'madiao', 'popejoan', 'skat', 'ombre', 'chaturaji', 'fourseasons', 'mahjong']);
 // The tables laid out from the seat at this screen (ME()): each player's own hand is always the near one, so
@@ -30,7 +30,12 @@ function sideLabels(G, local) { if (!G.people) return local; const my = ME() & 1
 function seatLabels(G, local) { if (!G.people) return local; return local.map((x, s) => G.who(s) + (s === ME() ? ' (you)' : '')); }
 // Where a seat sits, said to the player at this screen, at the start of a game for three or four.
 function multiHello(G) {
-  const me = ME(), seats = play.online.people || [], scribes = [0, 1, 2, 3].filter(s => s < (G.seats || 4) && !seats.includes(s)).map(s => G.who(s));
+  const me = ME(), seats = play.online.people || [], n = G.maxPlayers ? play.online.n : G.seats || 4;
+  if (G.maxPlayers) { // a race or dice table: every seat by its colour
+    const scribes = G.seatList().filter(s => !seats.includes(s)).map(s => G.colours[s].toLowerCase());
+    return `You play ${G.colours[me].toLowerCase()}.${scribes.length ? ` The Scribe plays ${scribes.join(' and ')}.` : ' Every seat is a person.'} `;
+  }
+  const scribes = [0, 1, 2, 3].filter(s => s < n && !seats.includes(s)).map(s => G.who(s));
   const mate = G.partnership ? ` ${G.who((me + 2) % 4)}, across the table, is your partner${seats.includes((me + 2) % 4) ? '' : ' (the Scribe)'}.` : '';
   return `You sit ${G.who(me)}.${mate}${scribes.length ? ` The Scribe plays ${scribes.join(' and ')}.` : ' Every seat is a person.'} `;
 }
@@ -236,6 +241,7 @@ function renderDesk() {
 /* A table for three or four: the host chooses how many people play (the Scribe takes the other seats) and, with
  * two people at a partnership game, whether the friend sits as partner or opponent. */
 function renderSeats(g, show) {
+  if (g && g.maxPlayers) return renderTableSize(g, show);
   const box = $('#lm-onSeats'), n = g && g.seats ? g.seats : 2;
   box.hidden = !show || n <= 2;
   if (box.hidden) return;
@@ -250,12 +256,33 @@ function renderSeats(g, show) {
   $('#lm-onSeatsNote').textContent = +sel.value === n ? `Send the code to ${n - 1} friends. The game begins when everyone has joined.`
     : `Send the code to ${+sel.value === 2 ? 'a friend' : `${+sel.value - 1} friends`}. The Scribe plays the other ${n - +sel.value === 1 ? 'seat' : 'seats'}, on the server.`;
 }
+/* A table where the number of players is chosen (the race and dice games): how many sit at the table, and how
+ * many of them are people; the Scribe plays the rest. The choice starts from the table's Players row. */
+function renderTableSize(g, show) {
+  const box = $('#lm-onSeats'), counts = playerCounts(g);
+  box.hidden = !show; if (box.hidden) return;
+  const sel = $('#lm-onPlayers');
+  if (sel.dataset.game !== g.id) {
+    sel.innerHTML = ''; sel.dataset.game = g.id;
+    for (const t of counts) for (let k = t; k >= 2; k--) {
+      const o = document.createElement('option'); o.value = `${t}:${k}`;
+      o.textContent = t === 2 ? 'Two people' : k === t ? `${t} people` : `${t} players: ${k} people, the Scribe in ${t - k === 1 ? 'one seat' : `${t - k} seats`}`;
+      sel.appendChild(o);
+    }
+    sel.value = `${playersChosen(g).n}:2`; // the table as set at home, with one friend
+  }
+  $('#lm-onPartners').hidden = true;
+  const [t, k] = sel.value.split(':').map(Number);
+  $('#lm-onSeatsNote').textContent = k === t ? `Send the code to ${k === 2 ? 'a friend' : `${k - 1} friends`}. The game begins when everyone has joined.`
+    : `Send the code to ${k === 2 ? 'a friend' : `${k - 1} friends`}. The Scribe plays the other ${t - k === 1 ? 'seat' : `${t - k} seats`}, on the server.`;
+}
 async function onlineOpenRoom() {
   const g = GAMES[net.pendingGame];
   const btn = $('#lm-onOpen'); btn.disabled = true;
   const body = {};
   if (g) { const toggles = {}; for (const t of g.toggles || []) toggles[t.id] = toggleOn(g, t); Object.assign(body, { game: g.id, variant: g.variant ?? null, toggles }); }
   if (g && g.seats > 2) { body.players = +$('#lm-onPlayers').value || 2; if (g.partnership) body.partners = $('#lm-onPartners').value === '1'; }
+  if (g && g.maxPlayers) { const [t, k] = ($('#lm-onPlayers').value || '2:2').split(':').map(Number); body.seats = t || 2; body.players = k || 2; }
   try {
     const r = await fetch(onlineServer() + '/rooms', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
     const d = await r.json().catch(() => ({}));
