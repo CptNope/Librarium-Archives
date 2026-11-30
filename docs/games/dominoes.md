@@ -59,8 +59,9 @@ flowchart TD
 2. On your turn, play one tile that matches either open end of the line: click it, and if it fits both ends, then the ring at the end you want.
 3. If you cannot play, you must draw from the boneyard until you can. The last two tiles are never drawn: once only two remain, a player who cannot play passes.
 4. The hand ends when someone plays their last tile, or when neither of you can play. The player with fewer pips left in hand wins, and scores the difference (a player who goes out scores all the other's pips). Equal pips is a draw.
+5. Three or four can play, five tiles each, in turn to the left (choose in Options). Then the hand is blocked when no one can play; the player with fewest pips wins, and one who goes out scores everyone else's pips.
 
-**Source:** The Draw game, the oldest kind of European domino game, as pagat.com gives it for two players. One hand is played here rather than a game to 100.
+**Source:** The Draw game, the oldest kind of European domino game, as pagat.com gives it for two to four players. One hand is played here rather than a game to 100.
 
 ### Rule choices
 
@@ -72,7 +73,8 @@ flowchart TD
 | --- | --- |
 | The Scribe | Gentle, Fair or Sharp (see [the Scribe](../scribe.md#levels)) |
 | Pass-and-play with a friend | Yes |
-| Online with friends | Yes, for 2 people, on their own devices (see [Online play](../online.md)) |
+| Players at one screen | 2, 3 or 4, chosen under Options; each seat beyond yours goes to the Scribe or to a friend |
+| Online with friends | Yes, at a table of 2 to 4, on their own devices; the Scribe plays any seat no person takes (see [Online play](../online.md#choosing-how-many-sit-at-the-table)) |
 | Undo | No |
 | Hint | No |
 | Saved and resumed | No |

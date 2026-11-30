@@ -3118,22 +3118,27 @@
    * boneyard is shuffled at the deal and drawn from the end. */
   const DM_T = []; for (let a = 0; a <= 6; a++) for (let b = a; b <= 6; b++) DM_T.push([a, b]);
   const DOMINOES = {
+    ...PLAYERS, maxPlayers: 4, COLOURS: ['South', 'West', 'North', 'East'],
     id: 'dominoes', name: 'Dominoes', dice: false, first: 0, TILES: DM_T, cardName: t => `${DM_T[t][0]}–${DM_T[t][1]}`,
     followPrompt: 'Play a glowing tile, or draw again.',
     rules: [
       'Each of you has seven tiles; the other fourteen lie face down in the boneyard. You lead first, with any tile.',
       'On your turn, play one tile that matches either open end of the line: click it, and if it fits both ends, then the ring at the end you want.',
       'If you cannot play, you must draw from the boneyard until you can. The last two tiles are never drawn: once only two remain, a player who cannot play passes.',
-      'The hand ends when someone plays their last tile, or when neither of you can play. The player with fewer pips left in hand wins, and scores the difference (a player who goes out scores all the other\'s pips). Equal pips is a draw.'
+      'The hand ends when someone plays their last tile, or when neither of you can play. The player with fewer pips left in hand wins, and scores the difference (a player who goes out scores all the other\'s pips). Equal pips is a draw.',
+      'Three or four can play, five tiles each, in turn to the left (choose in Options). Then the hand is blocked when no one can play; the player with fewest pips wins, and one who goes out scores everyone else\'s pips.'
     ],
-    source: 'The Draw game, the oldest kind of European domino game, as pagat.com gives it for two players. One hand is played here rather than a game to 100.',
+    source: 'The Draw game, the oldest kind of European domino game, as pagat.com gives it for two to four players. One hand is played here rather than a game to 100.',
     init() {
+      const n = this.n = this.playerCount(), per = n === 2 ? 7 : 5;
+      this.colours = n === 2 ? ['South', 'North'] : n === 3 ? ['South', 'West', 'East'] : this.COLOURS.slice(); // seats by their places round the table
       const t = Array.from({ length: 28 }, (_, k) => k);
       for (let k = 27; k > 0; k--) { const j = (Math.random() * (k + 1)) | 0; [t[k], t[j]] = [t[j], t[k]]; }
-      this.hands = [t.slice(0, 7), t.slice(7, 14)]; this.yard = t.slice(14);
+      this.hands = this.seatList().map(s => t.slice(s * per, s * per + per)); this.yard = t.slice(n * per);
       this.line = []; this.ends = null; this.passes = 0; this.out = -1; this.ply = 0;
       this.lead = 0; // where the first tile sits in the line: how many were played to its left
-      this.lacks = [new Set(), new Set()]; // numbers a player has shown they hold none of
+      this.lacks = this.seatList().map(() => new Set()); // numbers a player has shown they hold none of
+      this.human = this.seatList().map(s => s === 0); // seats a person plays, told the tile they draw (the hall and the server set the rest)
     },
     pips(pl) { return this.hands[pl].reduce((a, t) => a + DM_T[t][0] + DM_T[t][1], 0); },
     fits(t, v) { return DM_T[t][0] === v || DM_T[t][1] === v; },
@@ -3149,20 +3154,21 @@
       if (out.length) return out;
       return this.yard.length > 2 ? [{ pl, kind: 'draw', label: 'Draw a tile' }] : [{ pl, kind: 'pass', label: 'Pass', pass: true }];
     },
-    over() { return this.out >= 0 || this.passes >= 2; },
+    over() { return this.out >= 0 || this.passes >= (this.n || 2); },
     apply(m) {
-      const pl = m.pl, who = pl === 0 ? 'You' : 'The Scribe';
+      const pl = m.pl, who = this.who(pl);
       if (m.kind === 'draw') {
         const t = this.yard.pop(); this.hands[pl].push(t);
         if (this.ends) { this.lacks[pl].add(this.ends[0]); this.lacks[pl].add(this.ends[1]); }
         // Only the drawer is told the tile; online, the other player hears only that a tile was drawn.
-        const r = { note: pl === 0 ? `You draw the ${DM_T[t][0]}–${DM_T[t][1]}.` : 'The Scribe draws a tile.', publicNote: pl === 0 ? 'You draw a tile.' : 'The Scribe draws a tile.', drew: t };
+        const mine = who === 'You' || !!(this.human && this.human[pl]); // a person is told the tile they drew
+        const r = { note: mine ? `${who} ${this.v(pl, 'draw')} the ${DM_T[t][0]}–${DM_T[t][1]}.` : `${who} ${this.v(pl, 'draw')} a tile.`, publicNote: `${who} ${this.v(pl, 'draw')} a tile.`, drew: t };
         r.followUp = this.legal(pl); // the drawer goes on: play the tile, or draw again
         return r;
       }
       if (m.kind === 'pass') {
         this.passes++; if (this.ends) { this.lacks[pl].add(this.ends[0]); this.lacks[pl].add(this.ends[1]); }
-        return { note: pl === 0 ? 'You cannot play, and pass.' : 'The Scribe cannot play, and passes.' };
+        return { note: `${who} cannot play, and ${this.v(pl, 'pass', 'passes')}.` };
       }
       const [a, b] = DM_T[m.t]; this.hands[pl].splice(this.hands[pl].indexOf(m.t), 1); this.passes = 0; this.ply++;
       let placed;
@@ -3170,21 +3176,27 @@
       else if (m.side === 0) { const v = this.ends[0], o = a === v ? b : a; placed = { t: m.t, l: o, r: v }; this.line.unshift(placed); this.ends[0] = o; this.lead++; }
       else { const v = this.ends[1], o = a === v ? b : a; placed = { t: m.t, l: v, r: o }; this.line.push(placed); this.ends[1] = o; }
       if (!this.hands[pl].length) this.out = pl;
-      return { note: this.out === pl ? `${who} ${pl === 0 ? 'play' : 'plays'} the last tile: domino!` : '', placed, side: m.side };
+      return { note: this.out === pl ? `${who} ${this.v(pl, 'play')} the last tile: domino!` : '', placed, side: m.side };
     },
     result() {
       if (!this.over()) return null;
+      if (this.n > 2) { // three or four: who goes out scores everyone's pips; blocked, the fewest pips wins
+        const pips = this.seatList().map(s => this.pips(s)), name = s => (this.names ? this.names[s].replace(/^The /, 'the ') : String(s));
+        if (this.out >= 0) { const w = this.out, sum = pips.reduce((a, p) => a + p, 0); return { winner: w, text: `${this.who(w)} ${this.v(w, 'go', 'goes')} out and ${this.v(w, 'score')} ${sum} pips from the other hands.` }; }
+        const low = Math.min(...pips), best = this.seatList().filter(s => pips[s] === low);
+        return { winner: best.length === 1 ? best[0] : -1, text: `Blocked. Pips left: ${this.seatList().map(s => `${name(s)} ${pips[s]}`).join(', ')}.`.replace(': the', ': The') };
+      }
       const a = this.pips(0), b = this.pips(1);
       if (this.out >= 0) { const w = this.out; return { winner: w, text: w === 0 ? `You go out. You score the Scribe's ${b} pips.` : `The Scribe goes out and scores your ${a} pips.` }; }
       if (a === b) return { winner: -1, text: `Blocked, with ${a} pips each. No one scores.` };
       return { winner: a < b ? 0 : 1, text: `Blocked. Pips left: you ${a}, the Scribe ${b}. ${a < b ? 'You score' : 'The Scribe scores'} ${Math.abs(a - b)}.` };
     },
-    snapshot() { return JSON.stringify([this.hands, this.yard, this.line, this.ends, this.passes, this.out, this.ply, [...this.lacks[0]], [...this.lacks[1]]]); },
-    restore(s) { const v = JSON.parse(s); [this.hands, this.yard, this.line, this.ends, this.passes, this.out, this.ply] = v; this.lacks = [new Set(v[7]), new Set(v[8])]; },
+    snapshot() { return JSON.stringify([this.hands, this.yard, this.line, this.ends, this.passes, this.out, this.ply, this.lacks.map(l => [...l])]); },
+    restore(s) { const v = JSON.parse(s); [this.hands, this.yard, this.line, this.ends, this.passes, this.out, this.ply] = v; this.lacks = v[7].map(l => new Set(l)); },
     // The Scribe's choice of tile, using only what it can see: its hand, the line, and what you have shown you lack.
     choose(pl, ms) {
       if (ms.length === 1 || LEVEL.name === 'gentle') return ms[(Math.random() * ms.length) | 0];
-      const h = this.hands[pl], foe = 1 - pl;
+      const h = this.hands[pl], foes = this.others(pl);
       const val = m => {
         const [a, b] = DM_T[m.t]; let v = a + b + (a === b ? 6 : 0);
         if (LEVEL.name === 'sharp') {
@@ -3192,7 +3204,7 @@
           if (this.ends) { const s = m.side, o = a === ends[s] ? b : a; ends[s] = o; }
           const rest = h.filter(t => t !== m.t);
           v += 2.5 * ends.reduce((acc, e) => acc + rest.filter(t => this.fits(t, e)).length, 0); // keep plays for later
-          v += 5 * ends.filter(e => this.lacks[foe].has(e)).length; // leave ends the visitor cannot match
+          v += 5 * ends.filter(e => foes.some(f => this.lacks[f].has(e))).length / foes.length; // leave ends the others cannot match
           // Numbers already showing on the table are scarcer for the visitor too.
           const seen = e => this.line.reduce((acc, x) => acc + (x.l === e) + (x.r === e), 0) + rest.filter(t => this.fits(t, e)).length;
           v += 0.8 * ends.reduce((acc, e) => acc + seen(e), 0);
@@ -7951,6 +7963,7 @@
     return t;
   }
   const SCOPA = {
+    ...PLAYERS, maxPlayers: 4,
     id: 'scopa', name: 'Scopa', dice: false, first: 1, cardName: scName,
     variants: [{ id: '11', label: 'To 11' }, { id: '21', label: 'To 21' }], variant: '11', variantLabel: 'Game',
     setVariant(id) { this.variant = id === '21' ? '21' : '11'; },
@@ -7960,19 +7973,35 @@
       'A 40-card Italian pack: ace to seven in four suits (coins, cups, swords and batons), with the fante (knave) worth 8, the cavallo (knight) 9 and the re (king) 10. Each of you gets three cards and four go face up on the table.',
       'Play one card. If a table card has the same value, you must take it. If none does but two or more add up to your card\'s value, you take them instead (a single card always comes first). If you take nothing, your card stays on the table. You may always choose which card to play.',
       'Clearing the table is a scopa, a point at once. The last play of the hand never counts as a scopa. When both hands are empty, three more cards each are dealt until the pack runs out; then whatever is left on the table goes to whoever took last.',
-      'After each hand: a point for most cards, a point for most coins, a point for the settebello (the seven of coins), and a point for the primiera, the better set of one card from each suit (sevens 21, sixes 18, aces 16, fives 15, fours 14, threes 13, twos 12, court cards 10). Ties score nothing. The first to 11 wins; if both get there in the same hand, the higher score wins.'
+      'After each hand: a point for most cards, a point for most coins, a point for the settebello (the seven of coins), and a point for the primiera, the better set of one card from each suit (sevens 21, sixes 18, aces 16, fives 15, fours 14, threes 13, twos 12, court cards 10). Ties score nothing. The first to 11 wins; if both get there in the same hand, the higher score wins.',
+      'Three can play, each for themselves, and four as scopone: partners sit across the table (you and North against West and East), nine cards each and four on the table, one deal to a hand, and the partners\' takings count together. Choose how many in Options.'
     ],
-    source: 'Scopa for two players, after the rules at pagat.com. A deal with three or four kings on the table is dealt again, as there.',
-    init() { this.total = [0, 0]; this.hands0 = 0; this.dealer = 0; this.over = null; this.decided = null; this.deal(); },
+    source: 'Scopa for two or three players after the rules at pagat.com, and for four as scopone (scopone classico: nine cards each and four on the table). A deal with three or four kings on the table is dealt again, as there.',
+    /* Two to four players, in turn to the left; at four, scopone: seats 0 and 2 against 1 and 3. Takings and points
+     * are kept by side (one side per player below four). */
+    init() {
+      const n = this.n = this.playerCount();
+      this.colours = n === 2 ? ['South', 'North'] : n === 3 ? ['South', 'West', 'East'] : ['South', 'West', 'North', 'East'];
+      this.sides = n === 4 ? 2 : n;
+      this.total = Array(this.sides).fill(0); this.hands0 = 0; this.dealer = 0; this.over = null; this.decided = null; this.deal();
+    },
+    sideOf(s) { return this.n === 4 ? s % 2 : s; },
+    // A side by name: "you", "the Scribe", "West", or at scopone "you and North" (capitalised at the start of a note).
+    sideName(t, cap) {
+      const name = s => (this.names ? this.whom(s) : s === 0 ? 'you' : 'the Scribe');
+      const w = this.n === 4 ? `${name(t)} and ${name(t + 2)}` : name(t);
+      return cap ? w[0].toUpperCase() + w.slice(1) : w;
+    },
     shuffle() { const d = SC_DECK.slice(); for (let i = d.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [d[i], d[j]] = [d[j], d[i]]; } return d; },
     deal() {
+      const n = this.n || 2, each = n === 4 ? 9 : 3;
       let d;
-      do { d = this.shuffle(); } while (d.slice(6, 10).filter(c => scRank(c) === 12).length >= 3); // a table no sweep could ever clear is dealt again
-      this.hands = [d.slice(0, 3), d.slice(3, 6)]; this.table = d.slice(6, 10); this.stock = d.slice(10);
-      this.piles = [[], []]; this.scope = [0, 0]; this.sweeps = []; this.lastTaker = -1; this.hands0++;
-      this.toMove = 1 - this.dealer; this.stage = 'play'; this.notes = []; this.score = [0, 0];
+      do { d = this.shuffle(); } while (d.slice(n * each, n * each + 4).filter(c => scRank(c) === 12).length >= 3); // a table no sweep could ever clear is dealt again
+      this.hands = Array.from({ length: n }, (_, s) => d.slice(s * each, s * each + each)); this.table = d.slice(n * each, n * each + 4); this.stock = d.slice(n * each + 4);
+      this.piles = this.hands.map(() => []); this.scope = Array(this.sides || 2).fill(0); this.sweeps = []; this.lastTaker = -1; this.hands0++;
+      this.toMove = (this.dealer + 1) % n; this.stage = 'play'; this.notes = []; this.score = Array(this.sides || 2).fill(0);
     },
-    who(pl) { return pl === 0 ? 'You' : 'The Scribe'; },
+    who(pl) { return this.names ? this.names[pl] : pl === 0 ? 'You' : 'The Scribe'; },
     prompt0() {
       if (this.stage === 'next') return this.notes.join(' ') + (this.decided ? ' Press See the result.' : ' Press Next hand when you are ready.');
       return this.table.length ? 'Play a card: it takes a table card of the same value, or cards that add up to it.' : 'The table is empty: play a card to start it again.';
@@ -7991,56 +8020,68 @@
       return out;
     },
     apply(m) {
-      const pl = m.pl;
+      const pl = m.pl, n = this.n || 2;
       if (m.kind === 'next') {
         if (this.decided) { this.over = this.decided; return { note: '' }; }
-        this.dealer = 1 - this.dealer; this.deal();
-        return { note: this.toMove === 0 ? 'The Scribe deals. You play first.' : 'You deal. The Scribe plays first.', events: [{ type: 'deal' }] };
+        this.dealer = (this.dealer + 1) % n; this.deal();
+        const note = n === 2 && !this.names ? (this.toMove === 0 ? 'The Scribe deals. You play first.' : 'You deal. The Scribe plays first.')
+          : `${this.who(this.dealer)} ${this.v(this.dealer, 'deal')}. ${this.who(this.toMove)} ${this.v(this.toMove, 'play')} first.`;
+        return { note, events: [{ type: 'deal' }] };
       }
       const h = this.hands[pl]; h.splice(h.indexOf(m.c), 1);
-      const events = [], Y = pl === 0; let note;
+      const events = []; let note;
       if (m.take.length) {
         for (const x of m.take) this.table.splice(this.table.indexOf(x), 1);
         this.piles[pl].push(m.c, ...m.take); this.lastTaker = pl;
-        const last = !this.stock.length && !this.hands[0].length && !this.hands[1].length;
+        const last = !this.stock.length && this.hands.every(x => !x.length);
         const sweep = !this.table.length && !last;
-        if (sweep) { this.scope[pl]++; this.sweeps.push(m.c); }
+        if (sweep) { this.scope[this.sideOf(pl)]++; this.sweeps.push(m.c); }
         events.push({ type: 'take', pl, c: m.c, take: m.take.slice(), sweep });
-        note = `${this.who(pl)} ${Y ? 'take' : 'takes'} ${scList(m.take)} with the ${scName(m.c)}.${sweep ? ' Scopa!' : ''}`;
+        note = `${this.who(pl)} ${this.v(pl, 'take')} ${scList(m.take)} with the ${scName(m.c)}.${sweep ? ' Scopa!' : ''}`;
       } else {
         this.table.push(m.c); events.push({ type: 'lay', pl, c: m.c });
-        note = `${this.who(pl)} ${Y ? 'lay' : 'lays'} the ${scName(m.c)} on the table.`;
+        note = `${this.who(pl)} ${this.v(pl, 'lay')} the ${scName(m.c)} on the table.`;
       }
-      this.toMove = 1 - pl;
-      if (!this.hands[0].length && !this.hands[1].length) {
+      this.toMove = (pl + 1) % n;
+      if (this.hands.every(x => !x.length)) {
         if (this.stock.length) {
-          const first = 1 - this.dealer; // the non-dealer is dealt first and plays first again
-          this.hands[first] = this.stock.splice(0, 3); this.hands[1 - first] = this.stock.splice(0, 3); this.toMove = first;
+          const first = (this.dealer + 1) % n; // dealt from the dealer's left, who plays first again
+          for (let k = 0; k < n; k++) this.hands[(first + k) % n] = this.stock.splice(0, 3);
+          this.toMove = first;
           events.push({ type: 'deal3' });
         } else note += ' ' + this.endHand(events);
       }
       return { note, events };
     },
     endHand(events) {
-      const notes = [];
+      const notes = [], S = this.sides, sides = Array.from({ length: S }, (_, t) => t);
       if (this.table.length && this.lastTaker >= 0) {
-        notes.push(`The last ${this.table.length === 1 ? 'card goes' : this.table.length + ' cards go'} to ${this.lastTaker ? 'the Scribe' : 'you'}, who took last.`);
-        events.push({ type: 'sweepUp', pl: this.lastTaker, cards: this.table.slice() });
-        this.piles[this.lastTaker].push(...this.table); this.table = [];
+        const lt = this.lastTaker, two = (this.n || 2) === 2 && !this.names;
+        notes.push(`The last ${this.table.length === 1 ? 'card goes' : this.table.length + ' cards go'} to ${two ? (lt ? 'the Scribe' : 'you') : this.whom(lt)}, who took last.`);
+        events.push({ type: 'sweepUp', pl: lt, cards: this.table.slice() });
+        this.piles[lt].push(...this.table); this.table = [];
       }
-      const pts = [this.scope[0], this.scope[1]], p = this.piles, best = (a, b, what) => { if (a === b) { notes.push(`${what}: tied, no point.`); return; } const w = a > b ? 0 : 1; pts[w]++; notes.push(`${what}: ${w ? 'the Scribe' : 'you'}, ${Math.max(a, b)} to ${Math.min(a, b)}.`); };
-      if (this.scope[0] || this.scope[1]) notes.push(`Scope: you ${this.scope[0]}, the Scribe ${this.scope[1]}.`);
-      best(p[0].length, p[1].length, 'Most cards');
-      best(p[0].filter(c => scSuit(c) === SC_COIN).length, p[1].filter(c => scSuit(c) === SC_COIN).length, 'Most coins');
-      const sb = p[0].includes(SC_SETTEBELLO) ? 0 : 1; pts[sb]++; notes.push(`The settebello: ${sb ? 'the Scribe' : 'you'}.`);
-      best(scPrimiera(p[0]), scPrimiera(p[1]), 'Primiera');
-      this.score = pts; this.total[0] += pts[0]; this.total[1] += pts[1];
-      notes.push(`This hand: you ${pts[0]}, the Scribe ${pts[1]}. Game: you ${this.total[0]}, the Scribe ${this.total[1]}.`);
-      const [a, b] = this.total;
-      if (Math.max(a, b) >= this.target && a !== b) {
-        const w = a > b ? 0 : 1;
-        this.decided = { winner: w, title: w ? 'The Scribe wins at Scopa' : 'You win at Scopa', text: `${Math.max(a, b)} points to ${Math.min(a, b)} after ${this.hands0} hand${this.hands0 > 1 ? 's' : ''}.` };
-      } else if (a === b && a >= this.target) notes.push('Level at the target: another hand.');
+      const pile = sides.map(t => this.piles.filter((_, s) => this.sideOf(s) === t).flat());
+      const pts = this.scope.slice();
+      const best = (vals, what) => { // a point to the one side with the most; a tie at the top scores nothing
+        const top = Math.max(...vals), at = sides.filter(t => vals[t] === top);
+        if (at.length > 1) { notes.push(`${what}: tied, no point.`); return; }
+        pts[at[0]]++; notes.push(`${what}: ${this.sideName(at[0])}, ${top}${S === 2 ? ` to ${Math.min(...vals)}` : ''}.`);
+      };
+      if (this.scope.some(x => x)) notes.push(`Scope: ${sides.map(t => `${this.sideName(t)} ${this.scope[t]}`).join(', ')}.`);
+      best(pile.map(p => p.length), 'Most cards');
+      best(pile.map(p => p.filter(c => scSuit(c) === SC_COIN).length), 'Most coins');
+      const sb = pile.findIndex(p => p.includes(SC_SETTEBELLO)); pts[sb]++; notes.push(`The settebello: ${this.sideName(sb)}.`);
+      best(pile.map(scPrimiera), 'Primiera');
+      this.score = pts; sides.forEach(t => { this.total[t] += pts[t]; });
+      notes.push(`This hand: ${sides.map(t => `${this.sideName(t)} ${pts[t]}`).join(', ')}. Game: ${sides.map(t => `${this.sideName(t)} ${this.total[t]}`).join(', ')}.`);
+      const top = Math.max(...this.total), lead = sides.filter(t => this.total[t] === top);
+      if (top >= this.target && lead.length === 1) {
+        const w = lead[0], two = S === 2 && (this.n || 2) === 2 && !this.names;
+        const title = two ? (w ? 'The Scribe wins at Scopa' : 'You win at Scopa') : `${this.sideName(w, true)} ${this.n === 4 || this.v(w, 'win') === 'win' ? 'win' : 'wins'} at Scopa`;
+        // At scopone the winning seats are both partners; the hall reads one winner, the first of the side.
+        this.decided = { winner: w, seats: this.n === 4 ? [w, w + 2] : undefined, title, text: `${top} points to ${Math.max(...this.total.filter((_, t) => t !== w))} after ${this.hands0} hand${this.hands0 > 1 ? 's' : ''}.` };
+      } else if (top >= this.target) notes.push('Level at the target: another hand.');
       this.notes = notes; this.stage = 'next'; this.toMove = 0;
       return notes.join(' ');
     },
@@ -8055,12 +8096,12 @@
       const moves = this.legal(pl);
       if (moves.length === 1) return moves;
       if (LEVEL.name === 'gentle' && Math.random() < 0.4) { const takes = moves.filter(m => m.take.length); const pool = takes.length && Math.random() < 0.7 ? takes : moves; return [pool[(Math.random() * pool.length) | 0]]; }
-      const opp = 1 - pl, oppN = this.hands[opp].length;
+      const opp = (pl + 1) % (this.n || 2), oppN = this.hands[opp].length; // the next to play (at scopone, an opponent)
       // Cards the Scribe cannot see. Fair forgets what has been taken; Sharp counts every card gone.
-      const seen = new Set(this.hands[pl].concat(this.table, LEVEL.name === 'sharp' ? this.piles[0].concat(this.piles[1]) : []));
+      const seen = new Set(this.hands[pl].concat(this.table, LEVEL.name === 'sharp' ? this.piles.flat() : []));
       const unseen = SC_DECK.filter(c => !seen.has(c)), U = Math.max(1, unseen.length);
       const chance = v => { const k = unseen.filter(c => scVal(c) === v).length; return 1 - Math.pow(1 - k / U, Math.max(1, oppN)); };
-      const last = !this.stock.length && this.hands[0].length + this.hands[1].length <= 2;
+      const last = !this.stock.length && this.hands.reduce((t, x) => t + x.length, 0) <= (this.n || 2);
       const noise = pick(3, 1.2, 0.2);
       let best = moves[0], bv = -Infinity;
       for (const m of moves) {

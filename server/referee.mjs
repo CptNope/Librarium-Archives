@@ -435,9 +435,9 @@ export const VIEWS = {
   dominoes: {
     deck: Array.from({ length: 28 }, (_, i) => i),
     epoch: () => 0,
-    cards: st => [['hands', 0], ['hands', 1], ['yard'], ...(st.line || []).map((p, i) => ['line', i, 't'])],
-    hidden: seat => [['yard'], ['hands', 1 - seat]],
-    public: ['line', 'ends', 'passes', 'out', 'ply', 'lead', 'lacks'],
+    cards: st => [...st.hands.map((h, s) => ['hands', s]), ['yard'], ...(st.line || []).map((p, i) => ['line', i, 't'])],
+    hidden: (seat, st) => [['yard'], ...st.hands.map((h, s) => ['hands', s]).filter(p => p[1] !== seat)],
+    public: ['line', 'ends', 'passes', 'out', 'ply', 'lead', 'lacks', 'n', 'colours', 'names', 'human', 'people', 'players'],
     moveCards: ['t'],
   },
   // Koi-koi (the 48 hanafuda): each hand and the draw pile are secret. The field, the card turned up and the
@@ -477,9 +477,9 @@ export const VIEWS = {
   scopa: {
     deck: ITALIAN,
     epoch: st => st.hands0,
-    cards: () => [['hands', 0], ['hands', 1], ['table'], ['stock'], ['piles', 0], ['piles', 1], ['sweeps']],
-    hidden: (seat) => [['stock'], ['hands', 1 - seat]],
-    public: ['variant', 'total', 'hands0', 'dealer', 'over', 'decided', 'scope', 'lastTaker', 'toMove', 'stage', 'notes', 'score'],
+    cards: st => [...st.hands.map((h, s) => ['hands', s]), ['table'], ['stock'], ...st.piles.map((p, s) => ['piles', s]), ['sweeps']],
+    hidden: (seat, st) => [['stock'], ...st.hands.map((h, s) => ['hands', s]).filter(p => p[1] !== seat)],
+    public: ['variant', 'total', 'hands0', 'dealer', 'over', 'decided', 'scope', 'lastTaker', 'toMove', 'stage', 'notes', 'score', 'n', 'sides', 'colours', 'names', 'human', 'people', 'players'],
     moveCards: ['c', 'take'],
   },
   // Primero: the stock, the other hand, the cards it has marked to change and the cards it has changed away
