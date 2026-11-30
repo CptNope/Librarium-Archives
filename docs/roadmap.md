@@ -48,7 +48,8 @@ pie showData
 - [x] Pass the device at the card tables and Mahjong, behind a hand-off screen that keeps each hand hidden
 - [x] Choose how many play at Dominoes (2 to 4) and Scopa (2 to 4, four as scopone in partnerships)
 - [x] Choose how many play at Cassino and Cribbage (2 to 4, four in partnerships)
-- [ ] Choose how many play at more card tables: Pinochle, Hearts (3 to 6), Pope Joan (3 to 8), Primero, and more punters at Faro; Pachisi and Yut Nori as four in two teams
+- [x] Choose how many play at Hearts (3 to 6) and Pope Joan (3 to 8)
+- [ ] Choose how many play at more card tables: Pinochle (three- and four-handed, with bidding), Primero, and more punters at Faro; Pachisi and Yut Nori as four in two teams
 
 ## Done
 

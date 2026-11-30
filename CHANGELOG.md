@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.60.0: Hearts for three to six, Pope Joan for three to eight
+
+- **Hearts** seats three, four, five or six, four by default. The pack deals evenly:
+  - **Three:** the two of diamonds comes out, seventeen cards each.
+  - **Five:** the two of spades comes out too, ten cards each.
+  - **Six:** the threes of diamonds and spades come out as well, eight cards each.
+  - **Passing:** with three or five there is no passing across, so the passes go left, right, then none.
+- **Pope Joan** seats three to eight, four by default. The cards are dealt evenly round the players and the dead hand, which takes any left over and the turn-up. Everyone starts with thirty counters.
+- **The table:** at every size the hands sit evenly round it, each named by its place: South, West, Northwest, North and so on.
+- **Both** take the Scribe or a friend in each seat, and play online at every size, with two or more people. The online panel lists every size of table with every number of people, as at the race games.
+- **For developers:** an engine can now give `seatCounts` (and `seatsDefault`) beside `seats`. The hall and the referee set `seats` before `init`, and `roundNames(n)` names the seats. The players test and the online tests play both tables at every size, and the card-view test keeps every other hand hidden at three, five, six and eight.
+
 ## 0.59.0: Cassino and Cribbage for three or four
 
 - **Cassino** seats two, three or four:

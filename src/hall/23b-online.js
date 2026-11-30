@@ -45,9 +45,10 @@ function multiHello(G) {
     const scribes = G.seatList().filter(s => !seats.includes(s)).map(s => G.colours[s].toLowerCase());
     return `You play ${G.colours[me].toLowerCase()}.${scribes.length ? ` The Scribe plays ${scribes.join(' and ')}.` : ' Every seat is a person.'} `;
   }
-  const scribes = [0, 1, 2, 3].filter(s => s < n && !seats.includes(s)).map(s => G.who(s));
+  const scribes = Array.from({ length: n }, (_, s) => s).filter(s => !seats.includes(s)).map(s => G.who(s));
+  const list = a => (a.length > 2 ? `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}` : a.join(' and '));
   const mate = G.partnership ? ` ${G.who((me + 2) % 4)}, across the table, is your partner${seats.includes((me + 2) % 4) ? '' : ' (the Scribe)'}.` : '';
-  return `You sit ${G.who(me)}.${mate}${scribes.length ? ` The Scribe plays ${scribes.join(' and ')}.` : ' Every seat is a person.'} `;
+  return `You sit ${G.who(me)}.${mate}${scribes.length ? ` The Scribe plays ${list(scribes)}.` : ' Every seat is a person.'} `;
 }
 const onlineServer = () => { // data-online on #lm-app (WordPress), or the site's <meta name="librarium-online">
   const meta = document.querySelector('meta[name="librarium-online"]');
@@ -253,7 +254,7 @@ function renderDesk() {
 /* A table for three or four: the host chooses how many people play (the Scribe takes the other seats) and, with
  * two people at a partnership game, whether the friend sits as partner or opponent. */
 function renderSeats(g, show) {
-  if (g && g.maxPlayers) return renderTableSize(g, show);
+  if (g && (g.maxPlayers || g.seatCounts)) return renderTableSize(g, show);
   const box = $('#lm-onSeats'), n = g && g.seats ? g.seats : 2;
   box.hidden = !show || n <= 2;
   if (box.hidden) return;
@@ -294,7 +295,7 @@ async function onlineOpenRoom() {
   const body = {};
   if (g) { const toggles = {}; for (const t of g.toggles || []) toggles[t.id] = toggleOn(g, t); Object.assign(body, { game: g.id, variant: g.variant ?? null, toggles }); }
   if (g && g.seats > 2) { body.players = +$('#lm-onPlayers').value || 2; if (g.partnership) body.partners = $('#lm-onPartners').value === '1'; }
-  if (g && g.maxPlayers) { const [t, k] = ($('#lm-onPlayers').value || '2:2').split(':').map(Number); body.seats = t || 2; body.players = k || 2; }
+  if (g && (g.maxPlayers || g.seatCounts)) { const [t, k] = ($('#lm-onPlayers').value || '2:2').split(':').map(Number); body.seats = t || 2; body.players = k || 2; }
   try {
     const r = await fetch(onlineServer() + '/rooms', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
     const d = await r.json().catch(() => ({}));
@@ -555,7 +556,7 @@ $('#lm-onSuggest').addEventListener('submit', e => {
   e.preventDefault();
   const g = GAMES[$('#lm-onPick').value]; if (!g) return;
   const toggles = {}; for (const t of g.toggles || []) toggles[t.id] = toggleOn(g, t);
-  const extra = g.seats > 2 ? { players: 2, partners: g.partnership ? $('#lm-onSugPartners').value === '1' : undefined } : {};
+  const extra = g.seats > 2 ? { players: 2, partners: g.partnership ? $('#lm-onSugPartners').value === '1' : undefined, seats: g.seatCounts ? playersChosen(g).n : undefined } : {};
   netSend(Object.assign({ t: 'propose', game: g.id, variant: g.variants ? $('#lm-onVariant').value : null, toggles }, extra));
 });
 $('#lm-onCopy').addEventListener('click', () => {

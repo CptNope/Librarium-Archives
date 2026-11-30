@@ -138,21 +138,32 @@ const MADIAO_P = {
 // corner. Each card played is laid face up in front of its player; each player's counters sit at their left.
 const POPEJOAN_P = {
   camW: 1.15,
-  intro() { const G = GAMES.popejoan; return `${G.who(G.dealer)} ${G.v(G.dealer, 'deal', 'deals')} and dresses the board; ${G.SUITS[G.trump]} are trumps. ${G.turnNote} ` + this.prompt(); },
+  intro() { const G = GAMES.popejoan; return (G.n !== 4 ? `${G.n} players, ${G.hands[0].length} cards each; the dead hand has ${G.hands[G.n].length}. ` : '') + `${G.who(G.dealer)} ${G.v(G.dealer, 'deal', 'deals')} and dresses the board; ${G.SUITS[G.trump]} are trumps. ${G.turnNote} ` + this.prompt(); },
   prompt() { return GAMES.popejoan.prompt0(ME()); },
   choosePrompt() { return GAMES.popejoan.prompt0(ME()); },
-  setup(ex) { ex.group.userData.display.forEach(m => { m.visible = false; }); this.ex = ex; this.chips = chipSet(ex.group, 240); this.redeal(); },
+  setup(ex) { ex.group.userData.display.forEach(m => { m.visible = false; }); this.ex = ex; this.chips = chipSet(ex.group, 260); this.redeal(); }, // up to eight purses of thirty
   leave(ex) { ex.group.userData.display.forEach(m => { m.visible = true; }); (this.cards || []).forEach(m => ex.group.remove(m)); this.cards = []; if (this.chips) ex.group.remove(this.chips); this.chips = null; },
   y: () => GAMES.popejoan.surface + 0.001,
   card(c) { let m = this.mesh.get(c); if (!m) { m = crCard(c); this.ex.group.add(m); this.cards.push(m); this.mesh.set(c, m); } m.visible = true; return m; },
-  deadSpot: k => V3(-0.46, GAMES.popejoan.surface + 0.001 + k * 0.0016, -0.36),
-  turnSpot() { return V3(-0.38, this.y() + 0.003, -0.36); },
+  // The dead hand and the turn-up in the far left corner (at more than four, tucked further into it).
+  deadSpot: k => (GAMES.popejoan.n === 4 ? V3(-0.46, GAMES.popejoan.surface + 0.001 + k * 0.0016, -0.36) : V3(-0.47, GAMES.popejoan.surface + 0.001 + k * 0.0016, -0.4)),
+  turnSpot() { return GAMES.popejoan.n === 4 ? V3(-0.38, this.y() + 0.003, -0.36) : V3(-0.47, this.y() + 0.003, -0.29); },
+  seatAt: seat => rtSeat(seat, GAMES.popejoan.n),
+  yaw: seat => rtYaw(seat, GAMES.popejoan.n),
   // Played cards: a short overlapping row in front of each player, between the hand and the board.
-  playedSpot(seat, k) { const a = wsYaw(seat), r = 0.235, t = -0.12 + k * 0.024; return V3(r * Math.sin(a) + t * Math.cos(a), this.y() + 0.001 + k * 0.0004, r * Math.cos(a) - t * Math.sin(a)); },
-  purseSpot(seat) { const a = wsYaw(seat), r = 0.3, t = -0.36; return V3(r * Math.sin(a) + t * Math.cos(a), 0, r * Math.cos(a) - t * Math.sin(a)); },
+  playedSpot(seat, k) {
+    const p = this.seatAt(seat), many = p.n > 4, t = (many ? -0.06 : -0.12) + k * (many ? 0.018 : 0.024);
+    return rtAt(p, 0.235, 0.235, t, this.y() + 0.001 + k * 0.0004);
+  },
+  purseSpot(seat) {
+    const p = this.seatAt(seat), G = GAMES.popejoan;
+    if (p.n === 4) return rtAt(p, 0.3, 0.3, -0.36, 0);
+    const half = ((G.hands[seat].length || 1) - 1) * rtGap(p, G.hands[seat].length) / 2;
+    return p.rel === 0 ? rtAt(p, 0, 0.36, -half - 0.08, 0) : rtAt(p, 0.3, 0.26, -0.13, 0); // beside the near hand; inward of the others, to their right
+  },
   counters() {
     const G = GAMES.popejoan, y = G.surface + 0.001, by = this.ex.group.userData.boardY;
-    const purses = [0, 1, 2, 3].flatMap(s => { const p = this.purseSpot(s); return chipStacks(p.x - 0.03, p.z - 0.012, G.purse[s], s === ME() ? 0 : 1, 0.03).map(st => Object.assign(st, { y })); });
+    const purses = G.seatList().flatMap(s => { const p = this.purseSpot(s); return chipStacks(p.x - 0.03, p.z - 0.012, G.purse[s], s === ME() ? 0 : 1, 0.03).map(st => Object.assign(st, { y })); });
     const wells = G.BOX.map((b, k) => { const p = pjWell(k, 0); return { x: p.x, z: p.z, n: Math.min(G.board[b], 12), col: k % 3 + 2 }; });
     // Two layers: the purses on the cloth, the stakes on the board.
     this.chips.userData.lay(purses, y);
@@ -163,19 +174,19 @@ const POPEJOAN_P = {
     const G = GAMES.popejoan;
     (this.cards || []).forEach(m => this.ex.group.remove(m));
     if (this.boardChips) { this.ex.group.remove(this.boardChips); this.boardChips = null; }
-    this.cards = []; this.mesh = new Map(); this.nPlayed = [0, 0, 0, 0];
-    G.hands[4].filter(c => c !== G.turnUp).forEach((c, k) => { const m = this.card(c); m.position.copy(this.deadSpot(k)); m.rotation.set(0, 0.1, Math.PI); });
+    this.cards = []; this.mesh = new Map(); this.nPlayed = G.purse.map(() => 0);
+    G.hands[G.n].filter(c => c !== G.turnUp).forEach((c, k) => { const m = this.card(c); m.position.copy(this.deadSpot(k)); m.rotation.set(0, 0.1, Math.PI); });
     const t = this.card(G.turnUp); t.position.copy(this.turnSpot()); t.rotation.set(0, 0.2, 0);
-    for (let s = 0; s < 4; s++) this.layHand(s, true);
+    for (const s of G.seatList()) this.layHand(s, true);
     // A resumed deal: the played cards go back before their players.
-    (G.playedBy || []).forEach(p => { const m = this.card(p.card); m.position.copy(this.playedSpot(p.seat, this.nPlayed[p.seat]++)); m.rotation.set(0, wsYaw(p.seat), 0); });
+    (G.playedBy || []).forEach(p => { const m = this.card(p.card); m.position.copy(this.playedSpot(p.seat, this.nPlayed[p.seat]++)); m.rotation.set(0, this.yaw(p.seat), 0); });
     this.counters();
   },
   layHand(seat, instant) {
     const G = GAMES.popejoan, h = G.hands[seat], jobs = [];
     h.forEach((c, i) => {
-      const m = this.card(c), to = wsHandSpot(seat, i, h.length, this.y());
-      m.rotation.set(0, wsYaw(seat), seat === ME() ? 0 : Math.PI);
+      const m = this.card(c), to = rtHand(seat, G.n, i, h.length, this.y());
+      m.rotation.set(0, this.yaw(seat), seat === ME() ? 0 : Math.PI);
       if (instant) m.position.copy(to); else jobs.push(hop(m, to, 0.18, 0.008));
     });
     return Promise.all(jobs);
@@ -194,18 +205,18 @@ const POPEJOAN_P = {
         sfx.card();
         if (flip) tween(0.25, k => { mc.rotation.z = Math.PI * (1 - k); });
         await hop(mc, this.playedSpot(e.seat, this.nPlayed[e.seat]++), 0.26, 0.04);
-        mc.rotation.set(0, wsYaw(e.seat), 0);
+        mc.rotation.set(0, this.yaw(e.seat), 0);
         await wait(140); if (tok !== play.token) return res;
       }
       if (e.type === 'win' || e.type === 'out') { this.counters(); await wait(350); if (tok !== play.token) return res; }
-      if (e.type === 'stop') { for (let s = 0; s < 4; s++) this.layHand(s); await wait(300); }
+      if (e.type === 'stop') { for (const s of G.seatList()) this.layHand(s); await wait(300); }
     }
     return res;
   },
   score() {
     const G = GAMES.popejoan, pope = G.board.pope, mat = G.board.matrimony, intr = G.board.intrigue;
-    const n = seatLabels(G, ['You', 'West', 'North', 'East']);
-    return [[n[0], G.purse[0]], [n[1], G.purse[1]], [n[2], G.purse[2]], [n[3], G.purse[3]], `deal ${G.dealNo} of ${G.limit} · ${G.SUITS[G.trump]} trumps · Pope ${pope}, Matrimony ${mat}, Intrigue ${intr}`];
+    const n = seatLabels(G, G.SEATS.slice(0, G.purse.length));
+    return G.purse.map((x, s) => [n[s], x]).concat([`deal ${G.dealNo} of ${G.limit} · ${G.SUITS[G.trump]} trumps · Pope ${pope}, Matrimony ${mat}, Intrigue ${intr}`]);
   },
 };
 

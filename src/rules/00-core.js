@@ -28,6 +28,11 @@
   const seatPlays = (g, s, pl) => (g.people ? s === pl : (s === 0) === (pl === 0));
   const isYou = (g, s) => !g.people && s === 0;
   const COMPASS = ['South', 'West', 'North', 'East'];
+  /* A card table whose number of seats is chosen (seatCounts, beside seats): each seat named by its place round
+   * the table, clockwise from the near one, South, as play passes to the left. */
+  const ROUND = { 3: ['South', 'West', 'East'], 5: ['South', 'West', 'Northwest', 'Northeast', 'East'], 6: ['South', 'Southwest', 'Northwest', 'North', 'Northeast', 'Southeast'],
+    7: ['South', 'Southwest', 'West', 'Northwest', 'Northeast', 'East', 'Southeast'], 8: ['South', 'Southwest', 'West', 'Northwest', 'North', 'Northeast', 'East', 'Southeast'] };
+  const roundNames = n => ROUND[n] || COMPASS;
   /* Tables where the number of players is chosen (maxPlayers, and playerCounts when not every number between
    * fits the board). The hall sets g.players before init, 2 when nothing says otherwise (online, the tests, the
    * server); init keeps it as this.n, and pl is the seat itself, 0 to n - 1, at two as at four. With more than two

@@ -127,8 +127,9 @@ const friendOn = g => HOTSEAT.has(g.id) && ((store.opponent || {})[g.id] === 'fr
 /* Tables where the number of players is chosen (an engine with maxPlayers): how many play, and for each seat
  * beyond yours whether the Scribe or a friend at this screen plays it, remembered for each table
  * (store.players[id]: { n, friends: [seats] }). At two the Opponent row decides, as at any table. */
-const playerCounts = g => g.playerCounts || Array.from({ length: (g.maxPlayers || 2) - 1 }, (_, k) => k + 2);
-const playersChosen = g => { const c = (store.players || {})[g.id] || {}; return { n: playerCounts(g).includes(c.n) ? c.n : 2, friends: c.friends || [] }; };
+// (A card table for three or more whose number of seats is chosen gives seatCounts, and seatsDefault.)
+const playerCounts = g => g.playerCounts || g.seatCounts || Array.from({ length: (g.maxPlayers || 2) - 1 }, (_, k) => k + 2);
+const playersChosen = g => { const c = (store.players || {})[g.id] || {}; return { n: playerCounts(g).includes(c.n) ? c.n : g.seatsDefault || 2, friends: (c.friends || []).filter(s => !g.seatCounts || s < (playerCounts(g).includes(c.n) ? c.n : g.seatsDefault)) }; };
 /* Tables for three or four with fixed seats where any seat beyond yours may go to a friend at this screen: the
  * open boards for four (nothing hidden), and the card tables and Mahjong, where each hand shows only on its
  * player's turn, behind a hand-off screen. With no friend seated, a table plays as it always has. The rules then
@@ -157,7 +158,7 @@ function renderVariants(g) {
     const b = document.createElement('button'); b.textContent = 'Leave the room'; b.addEventListener('click', () => { hudMenu(false); onlineLeaveRoom(); }); box.appendChild(b);
     box.hidden = false; return;
   }
-  if (g.maxPlayers) {
+  if (g.maxPlayers || g.seatCounts) {
     const label = document.createElement('span'); label.textContent = 'Players'; box.appendChild(label);
     const now = playersChosen(g).n;
     for (const n of playerCounts(g)) {

@@ -35,7 +35,7 @@ export const ONLINE = new Set(['go', 'morris', 'oware', 'brandubh', 'shatranj', 
 export function cleanSettings(body) {
   const settings = { variant: body && typeof body.variant === 'string' ? body.variant.slice(0, 20) : null, toggles: {} };
   if (body && body.toggles && typeof body.toggles === 'object') for (const [k, v] of Object.entries(body.toggles).slice(0, 12)) settings.toggles[String(k).slice(0, 30)] = !!v;
-  if (body && Number.isInteger(body.players) && body.players >= 2 && body.players <= 4) settings.players = body.players;
+  if (body && Number.isInteger(body.players) && body.players >= 2 && body.players <= 8) settings.players = body.players;
   if (body && typeof body.partners === 'boolean') settings.partners = body.partners;
   if (body && Number.isInteger(body.seats) && body.seats >= 2 && body.seats <= 8) settings.seats = body.seats;
   return settings;
@@ -78,6 +78,7 @@ function makeEngine(R, id, settings) {
   const g = Object.create(R[id]);
   g.surface = 0;
   if (g.maxPlayers) { g.players = settings.seats || 2; g.players = g.playerCount(); settings.seats = g.players; } // how many sit at the table
+  if (g.seatCounts) { g.seats = g.seatCounts.includes(settings.seats) ? settings.seats : g.seatsDefault; settings.seats = g.seats; } // a card table whose seats are chosen
   if (g.variants) g.setVariant(settings.variant ?? g.variant); // as the hall does: the table's default unless the host chose
   for (const t of g.toggles || []) if (settings.toggles && t.id in settings.toggles) g.setToggle(t.id, !!settings.toggles[t.id]);
   return g;
@@ -514,7 +515,7 @@ export const VIEWS = {
     sortHidden: ['hands'], sort: (G, h) => h.sort((a, b) => a - b),
     moveCards: ['c', 'cards'],
   },
-  // Hearts, for three or four people (the Scribe plays any other seats). Each hand is its owner's; while a person
+  // Hearts, for three to six at the table, with two or more people (the Scribe plays any other seats). Each hand is its owner's; while a person
   // chooses three cards to pass, the cards they have marked are theirs alone. Who passed which cards to whom is
   // known only to the passer (picks) and the receiver (received), so the others are sent those places empty:
   // as backs, they would tell which card a back is once it is played. Every card played is seen, so the tricks
@@ -522,10 +523,10 @@ export const VIEWS = {
   hearts: {
     deck: FRENCH,
     epoch: st => st.handNo,
-    cards: st => [0, 1, 2, 3].flatMap(s => [['hands', s], ['taken', s], ['picks', s], ['received', s]]).concat([['marked'], ['played']], st.trick.map((t, i) => ['trick', i, 'card']), st.lastTrick ? [['lastTrick', 'cards']] : []),
-    hidden: (seat, st) => [0, 1, 2, 3].filter(s => s !== seat).map(s => ['hands', s]).concat(st.toMove === seat ? [] : [['marked']]),
-    blank: (seat, st) => [0, 1, 2, 3].filter(s => s !== seat).flatMap(s => [['picks', s], ['received', s]]),
-    public: ['variant', 'score', 'over', 'decided', 'handNo', 'notes', 'pass', 'trick', 'lastTrick', 'nTricks', 'broken', 'void', 'need', 'toMove', 'leader', 'people', 'seat'],
+    cards: st => st.hands.flatMap((h, s) => [['hands', s], ['taken', s], ['picks', s], ['received', s]]).concat([['marked'], ['played']], st.trick.map((t, i) => ['trick', i, 'card']), st.lastTrick ? [['lastTrick', 'cards']] : []),
+    hidden: (seat, st) => st.hands.map((h, s) => s).filter(s => s !== seat).map(s => ['hands', s]).concat(st.toMove === seat ? [] : [['marked']]),
+    blank: (seat, st) => st.hands.map((h, s) => s).filter(s => s !== seat).flatMap(s => [['picks', s], ['received', s]]),
+    public: ['variant', 'score', 'over', 'decided', 'handNo', 'notes', 'pass', 'trick', 'lastTrick', 'nTricks', 'broken', 'void', 'need', 'toMove', 'leader', 'people', 'seat', 'seats', 'n'],
     sortHidden: ['hands'], sort: (G, h) => h.sort((a, b) => a - b),
     moveCards: ['card', 'cards'],
   },
@@ -610,9 +611,9 @@ export const VIEWS = {
   popejoan: {
     deck: FRENCH,
     epoch: st => st.dealNo,
-    cards: st => [0, 1, 2, 3, 4].map(s => ['hands', s]).concat([['played'], ['turnUp']], (st.playedBy || []).map((p, i) => ['playedBy', i, 'card']), (st.run || []).map((p, i) => ['run', i, 'card'])),
-    hidden: seat => [0, 1, 2, 3, 4].filter(s => s !== seat).map(s => ['hands', s]),
-    public: ['variant', 'purse', 'board', 'dealNo', 'dealer', 'over', 'decided', 'notes', 'trump', 'playedBy', 'honours', 'claimed', 'run', 'dressed', 'turnNote', 'need', 'toMove', 'people', 'seat'],
+    cards: st => st.hands.map((h, s) => ['hands', s]).concat([['played'], ['turnUp']], (st.playedBy || []).map((p, i) => ['playedBy', i, 'card']), (st.run || []).map((p, i) => ['run', i, 'card'])),
+    hidden: (seat, st) => st.hands.map((h, s) => s).filter(s => s !== seat).map(s => ['hands', s]), // the other players' and the dead hand (the last)
+    public: ['variant', 'purse', 'board', 'dealNo', 'dealer', 'over', 'decided', 'notes', 'trump', 'playedBy', 'honours', 'claimed', 'run', 'dressed', 'turnNote', 'need', 'toMove', 'people', 'seat', 'seats', 'n'],
     sortHidden: ['hands'], sort: (G, h) => h.sort((a, b) => a - b),
     moveCards: ['card'],
   },

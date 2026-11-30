@@ -11,6 +11,19 @@ function wsHandSpot(seat, i, n, y) {
   if (seat === 2) return V3(-t, y + i * 0.0004, -0.36);
   return seat === 1 ? V3(-0.44, y + i * 0.0004, t) : V3(0.44, y + i * 0.0004, -t);
 }
+/* A card table whose seats are chosen (Hearts, Pope Joan): n seats evenly round the table, by angle from the near
+ * one (rtSeat), clockwise as play goes to the left; a place toward a seat (rtAt): out to (rx, rz) on the ellipse,
+ * t along that seat's edge. A hand: the near one spread wide, the others closer (rtHand). At four, the places
+ * are Whist's own. */
+function rtSeat(seat, n) { const rel = (seat - ME() + n) % n, a = (rel * 2 * Math.PI) / n; return { rel, a, s: Math.sin(a), c: Math.cos(a), yaw: -a, n }; }
+const rtAt = (p, rx, rz, t, y) => V3(-p.s * rx + t * p.c, y, p.c * rz + t * p.s);
+const rtGap = (p, count) => (p.rel === 0 ? Math.min(0.058, 0.9 / Math.max(1, count - 1)) : p.n > 4 ? 0.028 : 0.032);
+function rtHand(seat, n, i, count, y) {
+  if (n === 4) return wsHandSpot(seat, i, count, y);
+  const p = rtSeat(seat, n);
+  return rtAt(p, p.rel === 0 ? 0 : 0.42, 0.36, (i - (count - 1) / 2) * rtGap(p, count), y + i * 0.0004);
+}
+const rtYaw = (seat, n) => (n === 4 ? wsYaw(seat) : rtSeat(seat, n).yaw);
 function wsTrickSpot(seat, y) { return [V3(0, y, 0.1), V3(-0.1, y, 0), V3(0, y, -0.1), V3(0.1, y, 0)][wsRel(seat)]; }
 function buildWhist(group) {
   const W = 1.1, D = 0.96;

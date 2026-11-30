@@ -60,6 +60,9 @@ Online play is off unless you set the shortcode's online attribute (or the widge
 
 == Changelog ==
 
+= 0.60.0 =
+* Hearts for three to six and Pope Joan for three to eight, here and online.
+
 = 0.59.0 =
 * Cassino and Cribbage for two to four (four in partnerships), here and online.
 
