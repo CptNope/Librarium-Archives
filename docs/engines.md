@@ -111,6 +111,8 @@ With these, `aiPlan(pl, depth)` is usually one line: `return bestPlan(this, pl, 
 | `preThrow(pl)` | Optional: choices before throwing (lot tickets, paying a jail fine) |
 | `toggles`, `setToggle(id, on)` | Optional: on-off rules shown beside the variants and remembered per table (Hex's swap rule). Changing one restarts the game |
 | `passTurn()`, `ended()`, `scribeName` | Optional, for several Scribes (Chaturaji): `passTurn` moves play to the next seat and returns `0` for the visitor or `1` for a Scribe; `ended` is checked at the start of every turn; `scribeName` names the Scribe at play in the message bar |
+| `seats`, `people`, `who(s)` | Optional, for online play at a table for three or four: `seats` is 3 or 4, and the online referee sets `people` (one flag per seat) before `init`. The engine then numbers seats as they are: `passTurn` returns the real seat, a move's `pl` is its seat, and notes name each seat with `who(s)`. Offline, `people` is unset and nothing changes. See [Online play](online.md#how-it-works) |
+| `auto` on a move | Optional: online, a move the rules make for a person (Mahjong's draw from the wall, Bézique's "No meld" when there is none) is played for them at once when it is their only move |
 | `aiPlan(pl, moves)` | The Scribe's pick from this throw's moves |
 
 ### How the loop routes a move
@@ -137,7 +139,7 @@ flowchart TD
 
 ### Turn order that is not simple alternation
 
-Most games alternate. The three Scribes of Chaturaji and Four Seasons chess each take a turn through `passTurn`. Three more use a small state machine of their own, and always hand the visitor's choices back through `legal(0)` and `followUp`:
+Most games alternate. The three Scribes of Chaturaji and Four Seasons chess each take a turn through `passTurn`. Online, with `people` set, the tables for three or four hand each person's turn to that person, and `passTurn` returns the seat to play. Three more use a small state machine of their own, and always hand the visitor's choices back through `legal(0)` and `followUp`:
 
 ```mermaid
 stateDiagram-v2

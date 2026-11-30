@@ -1,8 +1,8 @@
 # Librarium Archives
 
-A walkable 3D archive of the oldest board and card games, built for [Librarium Games](https://librarium.games). Visitors stroll a candlelit library hall, read the history of each game on its placard, and sit down to play the ones whose rules are known against an AI opponent, the Scribe.
+A walkable 3D archive of the oldest board and card games, built for [Librarium Games](https://librarium.games). Visitors stroll a candlelit library hall, read the history of each game on its placard, and sit down to play the ones whose rules are known against an AI opponent, the Scribe, or online with up to three friends on their own devices.
 
-| 88 exhibits | 81 playable tables | 6 wings | 3 Scribe levels | 320 rule tests |
+| 88 exhibits | 81 playable tables | 6 wings | 3 Scribe levels | 331 rule tests |
 | :---: | :---: | :---: | :---: | :---: |
 | from Senet (c. 3100 BCE) to Hex (1942) | every one with its own board and pieces | walked in date order | Gentle · Fair · Sharp | plus simulated games and AI timing |
 
@@ -40,7 +40,7 @@ Every exhibit has **[a page of its own](docs/games/README.md)**: the placard's h
 
 ```mermaid
 flowchart LR
-    rules["js/rules.js<br/>73 rule engines<br/>and the Scribes"] --> hall["js/archives.js<br/>3D hall, tables,<br/>navigation, sound"]
+    rules["js/rules.js<br/>81 rule engines<br/>and the Scribes"] --> hall["js/archives.js<br/>3D hall, tables,<br/>navigation, sound"]
     three["three.js r128"] --> hall
     css["css/archives.css"] --> hall
     hall --> site["GitHub Pages"]
@@ -58,11 +58,11 @@ No bundler, no framework: a static page on three.js, with every sound effect syn
 | [Visiting the Archives](docs/visiting.md) | Controls on touch and keyboard, getting around, the guided tour and passport, playing at a table (keyboard play included), playing a friend, saved games, options, sound |
 | [Game by game](docs/games/README.md) | A page for each of the 88 exhibits: history, a turn diagram, the rules as played, table features, the Scribe's play and strength, the source files |
 | [The exhibits](docs/exhibits.md) | All 88 exhibits by wing, with timelines, rule status and the rule choices at each table |
-| [Online play](docs/online.md) | Playing a friend on another device: the Games Desk, rooms and suggestions, saved games, how the server referees, setting it up on Cloudflare's free plan |
+| [Online play](docs/online.md) | Playing friends on their own devices at 77 tables, two to four people with the Scribe in any empty seat: the Games Desk, rooms and suggestions, saved games, how the server referees, setting it up on Cloudflare's free plan |
 | [The soundtrack](docs/soundtrack.md) | The entrance hall's music, each wing's, and the main theme under the credits: what plays where, the credits roll, the tracks, the files |
 | [The Scribe](docs/scribe.md) | How the AI plays each game, its three levels, and measured strength |
 | [Architecture](docs/architecture.md) | Files, modules, the turn loop, table phases, conventions, stored progress |
-| [Rule engines and presenters](docs/engines.md) | The contract every game implements, a feature matrix of all 73, and how to add a game |
+| [Rule engines and presenters](docs/engines.md) | The contract every game implements, a feature matrix of all 81, and how to add a game |
 | [WordPress plugin](docs/wordpress.md) | Install, shortcode attributes, how it loads, security, every exhibit id |
 | [Development](docs/development.md) | Scripts, debug mode, tests, CI and deployment, workflow |
 | [Sources](docs/sources.md) | Historical notes and the sources behind the placards |

@@ -78,6 +78,7 @@ flowchart LR
 | --- | --- | --- |
 | The Scribe's level | every table | Gentle · Fair (default) · Sharp |
 | Opponent | two-player tables with nothing hidden (the chess family, Go, draughts, mancala, tafl and the rest) and the two-player dice games, where each player throws for themselves | The Scribe · A friend (pass-and-play on one screen; the Scribe's level is hidden and the game is not added to your record) · Online, where the site has an online server (a friend on another device: [Online play](online.md)) |
+| | the card tables, Mahjong, and the boards for four (Chaturaji, Four Seasons chess) | The Scribe · Online, where the site has an online server: friends on their own devices, each hand kept on its own screen |
 | Board size | Dots and Boxes | 4 × 4 · 5 × 5 |
 | | Hex | 7 × 7 · 9 × 9 · 11 × 11 |
 | Game length | Pachisi | short (two pieces each) · full (four) |
@@ -90,7 +91,13 @@ Choosing a variant or an opponent restarts the game, and every choice is remembe
 
 ## Playing online
 
-Where the site has an online server, the Opponent row at the two-player board and dice tables also offers **Online**: a friend on another phone or computer. One of you opens a room and sends the other its six-letter code or link; the friend sits down across the table from you, and you take turns, each throwing your own dice. A dropped connection or a reload comes back to the same seat. Online games don't count toward your record, and there are no hints or take-backs. More in [Online play](online.md).
+Where the site has an online server, 77 tables also offer **Online** in the Opponent row: friends on their own phones or computers. That is every two-player board and dice table, every card table, Mahjong, Chaturaji and Four Seasons chess. One of you opens a room and sends the others its six-letter code or link.
+
+- **Two players.** Your friend sits across the table, and you take turns, each throwing your own dice.
+- **Card tables.** Each of you sees only your own hand, at the near edge of the table, and only backs for anyone else's.
+- **Tables for three or four** (Bridge, Spades, Hearts, Whist, Euchre, Karnöffel, Ma Diao, Pope Joan, Skat, Ombre, Mahjong, Chaturaji and Four Seasons chess). Before you open the room, choose **how many people play**. At a game with partners, also choose whether a friend sits as your **partner** or an **opponent**. The Scribe plays any seat left over, and the game starts when everyone has joined.
+
+A dropped connection or a reload comes back to the same seat. Online games don't count toward your record, and there are no hints or take-backs. More in [Online play](online.md).
 
 On the left as you come in, the **Games Desk** is where you play online: open a room, send the code, and suggest games to each other. It is also where saved games come back: the **Save** button at a table writes the game to a file, and **Open a saved game…** at the desk carries it on. The people button at the top opens the desk from anywhere. More in [Online play](online.md).
 

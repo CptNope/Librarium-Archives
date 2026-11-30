@@ -25,13 +25,17 @@ timeline
     0.28 : Undo and saved games at every table · Dice pass-and-play · Sharper Scribes
     0.29 : Hints that explain · Moves and replay · A guide for first games
     0.30 : The Scribe's worker · Faster start · Clearer marks · Offline · Fact-check
+    0.31–0.39 : Hints you can turn off · Every screen size · The card room, in six parts · A faster hall
+    0.40–0.44 : The soundtrack · Online play · Online card tables · The entrance hall's music and the credits
+    0.45–0.48 : The Games Desk · Every two-player card table online
+    0.49–0.52 : Every table for three or four online · Mahjong online
 ```
 
 ```mermaid
 pie showData
     title Exhibits
-    "Playable" : 62
-    "On display" : 4
+    "Playable" : 81
+    "On display" : 7
 ```
 
 ## Open
@@ -40,10 +44,14 @@ pie showData
 - [ ] Hare and Hounds (the French military game), once the lines of its eleven-point board can be checked against a primary source
 - [ ] A stronger Brandubh attacker (the defenders still win most Scribe-against-Scribe games)
 - [ ] A stronger Sharp level for Janggi and Rithmomachia
-- [ ] Pass-and-play at the four-player tables (Chaturaji and Mahjong): each seat needs a hand-off screen so players don't see each other's choices
+- [ ] Pass-and-play at the four-player tables (Chaturaji and Mahjong): each seat needs a hand-off screen so players don't see each other's choices. Up to four people can already play these tables online, each on their own device
 
 ## Done
 
+- [x] 0.49–0.52: every table for three or four online (Bridge, Spades, Hearts, Whist, Euchre, Karnöffel, Ma Diao, Pope Joan, Skat, Ombre, Chaturaji, Four Seasons chess and Mahjong), for two to four people, with the Scribe in any seat left over
+- [x] 0.42–0.48: online play on a small Cloudflare server: the two-player boards and dice tables, then every two-player card table, the Games Desk at the entrance, and sealed saved games
+- [x] 0.40–0.44: an original soundtrack, the entrance hall's music and a credits roll
+- [x] 0.32–0.39: the card room, in six parts, and a layout for every screen size
 - [x] 0.30: the Scribe thinks in a worker; faster start; the source split into small files; browser tests in CI; clearer move marks; dice Hints; pass-and-play at Hazard and the Landlord's Game; the guide at Shogi, Go, Patolli and Piquet; a table lamp; placards fact-checked; the plugin bundles its fonts; the site installs and works offline
 - [x] Renamed from the Librarium Museum of Play to the Librarium Archives, repository included
 - [x] WordPress plugin with a shortcode and an Elementor widget, loading the Archives only where it is shown
