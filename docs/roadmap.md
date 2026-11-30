@@ -44,6 +44,7 @@ pie showData
 - [ ] Hare and Hounds (the French military game), once the lines of its eleven-point board can be checked against a primary source
 - [ ] A stronger Brandubh attacker (the defenders still win most Scribe-against-Scribe games)
 - [ ] A stronger Sharp level for Janggi and Rithmomachia
+- [ ] Choose how many play at more tables: Chinese checkers (2, 3, 4 or 6), Halma (2 or 4) and Dots and Boxes (2 to 4); Dominoes, Cribbage, Cassino and Pope Joan (up to 8), Scopa as scopone, and more punters at Faro; Pachisi and Yut Nori as four in two teams
 - [ ] Pass-and-play at the four-player tables (Chaturaji and Mahjong): each seat needs a hand-off screen so players don't see each other's choices. Up to four people can already play these tables online, each on their own device
 
 ## Done

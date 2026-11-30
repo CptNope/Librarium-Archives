@@ -73,6 +73,7 @@ flowchart TD
 2. On the first throw of two dice, the main wins (a nick). So does 11 with a main of 7, and 12 with a main of 6 or 8. A 2 or 3 always loses (throwing out), and so does any other 11 or 12.
 3. Any other total becomes your chance. Keep throwing: the chance wins, the main loses, and anything else is thrown again.
 4. The caster keeps the dice until losing three times in a row; then they pass. The game ends when a purse is empty, or after 24 mains, when the fuller purse wins.
+5. Three or four can play (choose how many in Options): then every other player sets the caster's stake, and the dice pass clockwise. A player whose purse is empty leaves the table, and the game ends when one purse is left, or after 24 mains.
 
 **Source:** English hazard as Hoyle's Games set it down by 1790. The bank's side bets and odds on the chance are left out: every cast is an even-money stake.
 
@@ -86,6 +87,7 @@ flowchart TD
 | --- | --- |
 | The Scribe | Gentle, Fair or Sharp (see [the Scribe](../scribe.md#levels)) |
 | Pass-and-play with a friend | Yes |
+| Players at one screen | 2, 3 or 4, chosen under Options; each seat beyond yours goes to the Scribe or to a friend |
 | Online with friends | Yes, for 2 people, on their own devices (see [Online play](../online.md)) |
 | Undo | No |
 | Hint | No |

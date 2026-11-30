@@ -87,7 +87,7 @@ function asGuest(t) {
 const forSeat = t => (MULTI() ? t : play.online && play.online.seat === 1 && mode === 'play' && t ? asGuest(t) : asFriend(t));
 // Who a seat is, to the player at this screen: "Your friend" at a table for two, its place at one for more.
 const seatName = s => (MULTI() ? play.game.who(s) : 'Your friend');
-const seatLabel = pl => (play.online ? (pl === play.online.seat ? 'You' : 'Friend') : pl === 0 ? 'You' : asFriend('Scribe'));
+const seatLabel = pl => (play.online ? (pl === play.online.seat ? 'You' : 'Friend') : play.seats ? seatTag(pl) : pl === 0 ? 'You' : asFriend('Scribe'));
 
 /* The connection. One room at a time; events from the server are handled in order, each waiting for the last
  * to finish moving its pieces. */

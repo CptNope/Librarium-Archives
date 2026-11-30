@@ -36,9 +36,15 @@ async function startGame(ex) {
   if (!on) play.online = null;
   if (g.variants) g.setVariant(on ? on.settings.variant ?? g.variant : (store.variants || {})[g.id] || g.variant);
   for (const t of g.toggles || []) g.setToggle(t.id, on ? !!(on.settings.toggles || {})[t.id] : toggleOn(g, t));
-  play.hotseat = on ? true : friendOn(g);
+  const seats = play.seats = on ? null : seatsFor(g); // a table for more than two (19-sound.js)
+  play.hotseat = on ? true : seats ? seats.includes('friend') : friendOn(g);
+  if (g.maxPlayers) { g.players = seats ? seats.length : 2; g.names = null; }
   g.init();
-  if (g.human) g.human = [true, !!play.hotseat]; // engines that ask a person for choices the Scribe makes by itself
+  if (seats) { // the rules name every seat: you (when you are the only person here), a friend by colour, or a Scribe
+    const one = seats.filter(k => k !== 'scribe').length === 1;
+    g.names = seats.map((k, s) => (k === 'you' && one ? 'You' : k === 'scribe' ? `The ${g.colours[s].toLowerCase()} Scribe` : g.colours[s]));
+  }
+  if (g.human) g.human = seats ? seats.map(k => k !== 'scribe') : [true, !!play.hotseat]; // engines that ask a person for choices the Scribe makes by itself
   play.resumed = on ? false : loadGame(g);
   if (on) Object.assign(g, R.unpackState(on.snap.state));
   renderVariants(g);

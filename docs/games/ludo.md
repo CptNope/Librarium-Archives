@@ -59,11 +59,12 @@ flowchart TD
 
 ## The rules as played here
 
-1. You play red and the Scribe yellow, from opposite corners. Each of you has four tokens in your yard. You throw first.
+1. You play red. With two players the other plays yellow, from the opposite corner; with three or four, green, yellow and blue follow clockwise. Each player has four tokens in a yard. You throw first.
 2. Throw one die. A six brings a token out onto your starting square, or moves one six squares, and earns another throw.
 3. Tokens run once round the board, clockwise, then turn up your own coloured column to the centre. You need the exact throw to finish.
-4. Land on a Scribe token and it goes back to its yard. Your home column is safe from capture.
+4. Land on another player's token and it goes back to its yard. Your home column is safe from capture.
 5. The first to bring all four tokens home wins. If no token can move, the turn passes.
+6. Two, three or four can play: choose how many in Options, and whether the Scribe or a friend takes each seat.
 
 **Source:** Ludo as patented in England in 1896, with the common rules: a six to come out, a six to throw again, capture by landing, and an exact throw home.
 
@@ -77,6 +78,7 @@ flowchart TD
 | --- | --- |
 | The Scribe | Gentle, Fair or Sharp (see [the Scribe](../scribe.md#levels)) |
 | Pass-and-play with a friend | Yes |
+| Players at one screen | 2, 3 or 4, chosen under Options; each seat beyond yours goes to the Scribe or to a friend |
 | Online with friends | Yes, for 2 people, on their own devices (see [Online play](../online.md)) |
 | Undo | No |
 | Hint | Yes |

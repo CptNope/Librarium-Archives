@@ -23,12 +23,14 @@ function buildMorabaraba(group) {
 const LD_C = 0.056;
 function ldXZ(gx, gy) { return { x: (gx - 7) * LD_C, z: (7 - gy) * LD_C }; }
 const LD_COL = { red: 0xb3261e, green: 0x2f7a3a, yellow: 0xd9a520, blue: 0x1f4f9a };
+// Where a token stands: in its yard (rel -1), on the track, up its home column, or home in the centre. Each seat
+// plays from a corner (R.quad): red, green, yellow, blue, clockwise from the visitor's.
 function ldSpot(pl, rel, k) {
-  const R = window.LibrariumRules.ludo;
-  if (rel < 0) { const base = pl ? [10.5, 10.5] : [1.5, 1.5], o = [[0, 0], [2, 0], [0, 2], [2, 2]][k]; return ldXZ(base[0] + o[0], base[1] + o[1]); }
-  if (rel <= 50) { const [gx, gy] = R.TRACK[(rel + R.START[pl]) % 52]; return ldXZ(gx, gy); }
-  if (rel <= 55) { const d = rel - 50; return pl ? ldXZ(14 - d, 7) : ldXZ(d, 7); }
-  const o = (k - 1.5) * 0.3; return pl ? ldXZ(7.9, 7 + o) : ldXZ(6.1, 7 + o);
+  const R = window.LibrariumRules.ludo, q = R.quad ? R.quad[pl] : pl ? 2 : 0;
+  if (rel < 0) { const base = [[1.5, 1.5], [10.5, 1.5], [10.5, 10.5], [1.5, 10.5]][q], o = [[0, 0], [2, 0], [0, 2], [2, 2]][k]; return ldXZ(base[0] + o[0], base[1] + o[1]); }
+  if (rel <= 50) { const [gx, gy] = R.TRACK[(rel + R.start(pl)) % 52]; return ldXZ(gx, gy); }
+  if (rel <= 55) { const d = rel - 50; return [ldXZ(d, 7), ldXZ(7, d), ldXZ(14 - d, 7), ldXZ(7, 14 - d)][q]; }
+  const o = (k - 1.5) * 0.3; return [ldXZ(6.1, 7 + o), ldXZ(7 + o, 6.1), ldXZ(7.9, 7 + o), ldXZ(7 + o, 7.9)][q];
 }
 function buildLudo(group) {
   const W = 15 * LD_C + 0.04;

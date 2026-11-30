@@ -79,6 +79,7 @@ flowchart LR
 | The Scribe's level | every table | Gentle · Fair (default) · Sharp |
 | Opponent | two-player tables with nothing hidden (the chess family, Go, draughts, mancala, tafl and the rest) and the two-player dice games, where each player throws for themselves | The Scribe · A friend (pass-and-play on one screen; the Scribe's level is hidden and the game is not added to your record) · Online, where the site has an online server (a friend on another device: [Online play](online.md)) |
 | | the card tables, Mahjong, and the boards for four (Chaturaji, Four Seasons chess) | The Scribe · Online, where the site has an online server: friends on their own devices, each hand kept on its own screen |
+| Players | the Game of the Goose, Snakes and Ladders, the Mansion of Happiness, the Game of Life, the Landlord's Game, Ludo, Hazard and Patolli | 2 · 3 · 4. Beyond two, a **Seats** row gives each seat beyond yours to the Scribe or to a friend taking turns at the same screen, and every seat is named by its colour. Online play stays for two |
 | Board size | Dots and Boxes | 4 × 4 · 5 × 5 |
 | | Hex | 7 × 7 · 9 × 9 · 11 × 11 |
 | Game length | Pachisi | short (two pieces each) · full (four) |
@@ -87,7 +88,7 @@ flowchart LR
 | Seeds | Kalah | 3 · 4 · 6 a pit |
 | Months | Hanafuda (koi-koi) | 3 · 6 (default) · 12 |
 
-Choosing a variant or an opponent restarts the game, and every choice is remembered.
+Choosing a variant, an opponent or how many play restarts the game, and every choice is remembered.
 
 ## Playing online
 

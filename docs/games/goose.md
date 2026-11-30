@@ -66,9 +66,10 @@ flowchart TD
 3. Throwing 9 from the start would ride the geese all the way home, so 6 and 3 takes you to 26 and 5 and 4 to 53 instead.
 4. The Bridge (6) carries you to 12. The Maze (42) sends you back to 39. Death (58) sends you back to the start.
 5. The Inn (19) costs one turn, the Well (31) two and the Prison (52) three.
-6. Land on the other player's square and you swap places with them.
+6. Land on another player's square and you swap places with them.
+7. Two, three or four can play: choose how many in Options, and whether the Scribe or a friend takes each seat.
 
-**Source:** The traditional squares. In the old game the Well and the Prison held a player until someone else landed there; with only two players we use a set number of turns instead.
+**Source:** The traditional squares. In the old game the Well and the Prison held a player until someone else landed there; here they cost a set number of turns instead.
 
 ### Rule choices
 
@@ -80,6 +81,7 @@ flowchart TD
 | --- | --- |
 | The Scribe | Gentle, Fair or Sharp (see [the Scribe](../scribe.md#levels)) |
 | Pass-and-play with a friend | Yes |
+| Players at one screen | 2, 3 or 4, chosen under Options; each seat beyond yours goes to the Scribe or to a friend |
 | Online with friends | Yes, for 2 people, on their own devices (see [Online play](../online.md)) |
 | Undo | No |
 | Hint | No |

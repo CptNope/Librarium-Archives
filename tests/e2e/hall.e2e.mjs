@@ -25,7 +25,7 @@ let server, browser, page, base;
 const errors = [];
 
 // Every table a test touches is marked as seen, so its rules panel stays shut; the Scribe plays Gentle to keep it quick.
-const SEEN = ['newqueen', 'chess', 'dotsboxes', 'ur', 'bao', 'scopa', 'patience', 'cassino', 'faro', 'bridge'];
+const SEEN = ['newqueen', 'chess', 'dotsboxes', 'ur', 'snakes', 'bao', 'scopa', 'patience', 'cassino', 'faro', 'bridge'];
 async function open(path = 'index.html') {
   page = await browser.newPage({ viewport: { width: 900, height: 560 } });
   page.on('pageerror', e => errors.push(String(e).slice(0, 300)));
@@ -168,6 +168,31 @@ test('ur: pass-and-play, each player throwing for themselves', { timeout: LONG *
     else assert.notEqual(s.phase, 'ai', 'the Scribe took a turn in a game against a friend');
   }
   assert.deepEqual([...seats].sort(), [0, 1]);
+  await leave();
+});
+
+test('snakes: four players, a Scribe and a friend in the seats beyond yours', { timeout: LONG * 2 }, async () => {
+  await sit('snakes'); await sleep(1500);
+  const click = text => page.evaluate(t => [...document.querySelectorAll('#lm-variant button')].find(b => b.textContent.trim() === t).click(), text);
+  await click('4'); // Players: 4; the Scribe takes every other seat until one is given to a friend
+  await page.waitForFunction(() => (window.__archives.play.seats || []).length === 4, null, { timeout: LONG });
+  await click('Green · Scribe'); // seat 2 to a friend at this screen
+  await page.waitForFunction(() => (window.__archives.play.seats || [])[2] === 'friend', null, { timeout: LONG });
+  const names = await page.evaluate(() => window.__archives.play.game.names);
+  assert.deepEqual(names, ['Red', 'The blue Scribe', 'Green', 'The yellow Scribe'], 'two people at the screen: both named by colour');
+  assert.match(await page.evaluate(() => document.getElementById('lm-score').textContent), /Red 0 .* Blue Scribe 0 .* Green 0 .* Yellow Scribe 0/);
+  const people = new Set(), scribes = new Set();
+  for (let k = 0; k < 400 && (people.size < 2 || scribes.size < 2); k++) {
+    await sleep(300); const s = await state();
+    if (s.phase === 'throw') { people.add(s.cur); assert.match(s.msg, s.cur ? /^Green's turn/ : /^Red's turn/); await page.evaluate(() => window.__archives.humanThrow()); }
+    else if (s.phase === 'choose') await page.evaluate(() => { const P = window.__archives.play; window.__archives.choose(P.moves[0]); });
+    else if (s.phase === 'ai') scribes.add(s.cur);
+    else if (s.phase === 'over') break;
+  }
+  assert.deepEqual([...people].sort(), [0, 2], 'you and the friend throw for yourselves');
+  assert.deepEqual([...scribes].sort(), [1, 3], 'the Scribe plays blue and yellow');
+  await click('2'); // and back to two, where the Opponent row decides
+  await page.waitForFunction(() => window.__archives.play.seats === null && window.__archives.play.game.n === 2, null, { timeout: LONG });
   await leave();
 });
 

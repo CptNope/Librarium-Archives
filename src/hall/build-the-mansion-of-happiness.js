@@ -55,6 +55,6 @@ function buildMansion(group) {
   group.userData.display = shown;
   return TOP + 0.021;
 }
-function mhPawn(pl) { const mat = new THREE.MeshStandardMaterial({ color: pl ? 0x1e3a7a : 0x8a1e1e, roughness: 0.5 }); const m = new THREE.Mesh(new THREE.ConeGeometry(0.016, 0.046, 14), mat); m.position.y = 0.023; const g = new THREE.Group(); g.add(m); const head = new THREE.Mesh(new THREE.SphereGeometry(0.009, 10, 8), mat); head.position.y = 0.05; g.add(head); g.userData.mats = [mat]; return g; }
+function mhPawn(pl) { const mat = new THREE.MeshStandardMaterial({ color: [0x8a1e1e, 0x1e3a7a, 0x2a6a34, 0xc9971e][pl], roughness: 0.5 }); const m = new THREE.Mesh(new THREE.ConeGeometry(0.016, 0.046, 14), mat); m.position.y = 0.023; const g = new THREE.Group(); g.add(m); const head = new THREE.Mesh(new THREE.SphereGeometry(0.009, 10, 8), mat); head.position.y = 0.05; g.add(head); g.userData.mats = [mat]; return g; }
 function mhStart(pl) { return V3(-MH_W / 2 - 0.06, TOP, -0.18 + pl * 0.06); }
 

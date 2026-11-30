@@ -111,7 +111,7 @@ const ptHouses = (() => {
   return [cells[51], ...cells.slice(0, 51)];
 })();
 const ptStoneGeo = new THREE.SphereGeometry(0.017, 14, 10);
-function ptStone(pl) { const m = new THREE.MeshStandardMaterial({ color: pl ? 0x2a4a8a : 0xa8322a, roughness: 0.45 }); const o = new THREE.Mesh(ptStoneGeo, m); o.scale.y = 0.6; o.userData.mats = [m]; return o; }
+function ptStone(pl) { const m = new THREE.MeshStandardMaterial({ color: [0xa8322a, 0x2a4a8a, 0x2f7a3a, 0xd9a520][pl], roughness: 0.45 }); const o = new THREE.Mesh(ptStoneGeo, m); o.scale.y = 0.6; o.userData.mats = [m]; return o; }
 function buildPatolli(group) {
   const W = PT_W;
   const px = 1024;

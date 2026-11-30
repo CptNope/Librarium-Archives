@@ -28,6 +28,23 @@
   const seatPlays = (g, s, pl) => (g.people ? s === pl : (s === 0) === (pl === 0));
   const isYou = (g, s) => !g.people && s === 0;
   const COMPASS = ['South', 'West', 'North', 'East'];
+  /* Tables where the number of players is chosen (maxPlayers, and playerCounts when not every number between
+   * fits the board). The hall sets g.players before init, 2 when nothing says otherwise (online, the tests, the
+   * server); init keeps it as this.n, and pl is the seat itself, 0 to n - 1, at two as at four. With more than two
+   * at the table the hall names every seat (this.names: You, a colour, or a colour's Scribe) and the rules speak of
+   * each by that name; at two, seat 0 is you and seat 1 the Scribe, as at every other table. At a table for more
+   * than two a result's winner is the winning seat (-1 for none). */
+  const PLAYERS = {
+    playerCount() { const c = this.playerCounts || [], n = this.players | 0 || 2; return c.length ? (c.includes(n) ? n : c[0]) : Math.max(2, Math.min(this.maxPlayers || 2, n)); },
+    seatList() { return Array.from({ length: this.n || 2 }, (_, s) => s); },
+    others(pl) { return this.seatList().filter(s => s !== pl); },
+    who(pl) { return this.names ? this.names[pl] : pl === 0 ? 'You' : 'The Scribe'; },
+    whom(pl) { const w = this.who(pl); return w === 'You' ? 'you' : w.replace(/^The /, 'the '); }, // within a sentence
+    whose(pl, low) { const w = this.who(pl), s = w === 'You' ? 'Your' : w + '\'s'; return low ? s.replace(/^Your$/, 'your').replace(/^The /, 'the ') : s; },
+    v(pl, base, third) { return this.who(pl) === 'You' ? base : third || base + 's'; }, // "You climb", "Blue climbs"
+    // The next seat still in the game, clockwise.
+    nextSeat(pl) { const n = this.n || 2; for (let k = 1; k <= n; k++) { const s = (pl + k) % n; if (!this.isOut || !this.isOut(s)) return s; } return pl; },
+  };
   const UR = {
     id: 'ur', name: 'The Royal Game of Ur', N: 7, sides: ['shell', 'lapis'],
     rules: [
