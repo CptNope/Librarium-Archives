@@ -12,7 +12,7 @@
  * the same seat. */
 // The tables the server will play: the same list as server/referee.mjs (a test keeps the two in step).
 const ONLINE_GAMES = new Set(['go', 'morris', 'oware', 'brandubh', 'shatranj', 'draughts', 'reversi', 'dotsboxes', 'halma', 'alquerque', 'xiangqi', 'mutorere', 'konane', 'fanorona', 'chess', 'shogi', 'bao', 'hex', 'gomoku', 'tablut', 'makruk', 'kalah', 'morabaraba', 'janggi', 'chaturanga', 'seega', 'baghchal', 'latrunculi', 'rithmo', 'jungle', 'lewischess', 'courier', 'idraughts', 'hnefatafl', 'foxgeese',
-  'ur', 'senet', 'tables', 'goose', 'snakes', 'yut', 'pachisi', 'ludo', 'tab', 'hounds', 'patolli', 'mansion', 'lifegame', 'nard', 'xii', 'hazard', 'landlord',
+  'ur', 'senet', 'tables', 'goose', 'snakes', 'yut', 'pachisi', 'ludo', 'tab', 'hounds', 'patolli', 'mansion', 'lifegame', 'nard', 'xii', 'hazard', 'landlord', 'chinese',
   'gin', 'ecarte', 'scopa', 'cassino', 'conquian', 'piquet', 'dominoes', 'koikoi', 'tarocchi', 'cribbage', 'primero', 'bezique', 'pinochle',
   'hearts', 'spades', 'whist', 'euchre', 'bridge', 'karnoffel', 'madiao', 'popejoan', 'skat', 'ombre', 'chaturaji', 'fourseasons', 'mahjong']);
 // The tables laid out from the seat at this screen (ME()): each player's own hand is always the near one, so
@@ -27,7 +27,11 @@ const MULTI = () => !!(play.online && play.game && play.game.people);
 // seats, with this player's side marked.
 function sideLabels(G, local) { if (!G.people) return local; const my = ME() & 1; return [0, 1].map(t => (t ? 'East–West' : 'North–South') + (t === my ? ' (you)' : '')); }
 // Each seat's name for the score bar, online marking this player's own.
-function seatLabels(G, local) { if (!G.people) return local; return local.map((x, s) => G.who(s) + (s === ME() ? ' (you)' : '')); }
+function seatLabels(G, local) {
+  if (!G.people) return local;
+  if (!play.online) return local.map((x, s) => G.who(s) + (play.seats && play.seats[s] === 'scribe' ? ' Scribe' : '')); // friends at this screen
+  return local.map((x, s) => G.who(s) + (s === ME() ? ' (you)' : ''));
+}
 // Where a seat sits, said to the player at this screen, at the start of a game for three or four.
 function multiHello(G) {
   const me = ME(), seats = play.online.people || [], n = G.maxPlayers ? play.online.n : G.seats || 4;

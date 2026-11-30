@@ -8,7 +8,7 @@
 
 | | |
 | --- | --- |
-| In the Archives | Playable against the Scribe |
+| In the Archives | Playable against the Scribe, or a friend on the same screen |
 | Rules | Rules survive in tradition |
 | How we know them | Survive in tradition; many local variants |
 | Family | [Hunt and tafl games](README.md#hunt-and-tafl-games) |
@@ -75,7 +75,7 @@ flowchart TD
 | | |
 | --- | --- |
 | The Scribe | Gentle, Fair or Sharp (see [the Scribe](../scribe.md#levels)) |
-| Pass-and-play with a friend | No |
+| Pass-and-play with a friend | Yes |
 | Online with friends | Yes, for 2 people, on their own devices (see [Online play](../online.md)) |
 | Undo | Yes |
 | Hint | Yes |

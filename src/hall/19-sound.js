@@ -118,16 +118,21 @@ setScribeLevel(store.level || 'fair');
 // Some tables offer variants (a bigger grid, say). Choosing one restarts the game.
 function toggleOn(g, t) { const v = ((store.toggles || {})[g.id] || {})[t.id]; return v === undefined ? !!t.default : !!v; }
 // Pass-and-play: two visitors share the screen at a two-player table with nothing hidden.
-const HOTSEAT = new Set(['go', 'morris', 'oware', 'brandubh', 'shatranj', 'draughts', 'reversi', 'dotsboxes', 'halma', 'alquerque', 'xiangqi', 'mutorere', 'konane', 'fanorona', 'chess', 'shogi', 'bao', 'hex', 'gomoku', 'tablut', 'makruk', 'kalah', 'morabaraba', 'janggi', 'chaturanga', 'seega', 'baghchal', 'latrunculi', 'rithmo', 'jungle', 'lewischess', 'courier', 'idraughts', 'hnefatafl',
+const HOTSEAT = new Set(['chinese', 'foxgeese', 'go', 'morris', 'oware', 'brandubh', 'shatranj', 'draughts', 'reversi', 'dotsboxes', 'halma', 'alquerque', 'xiangqi', 'mutorere', 'konane', 'fanorona', 'chess', 'shogi', 'bao', 'hex', 'gomoku', 'tablut', 'makruk', 'kalah', 'morabaraba', 'janggi', 'chaturanga', 'seega', 'baghchal', 'latrunculi', 'rithmo', 'jungle', 'lewischess', 'courier', 'idraughts', 'hnefatafl',
   // dice games too: each player throws for themselves
   'ur', 'senet', 'tables', 'goose', 'snakes', 'yut', 'pachisi', 'ludo', 'tab', 'hounds', 'patolli', 'mansion', 'lifegame', 'nard', 'xii', 'hazard', 'landlord']);
 const friendOn = g => HOTSEAT.has(g.id) && ((store.opponent || {})[g.id] === 'friend');
 /* Tables where the number of players is chosen (an engine with maxPlayers): how many play, and for each seat
  * beyond yours whether the Scribe or a friend at this screen plays it, remembered for each table
  * (store.players[id]: { n, friends: [seats] }). At two the Opponent row decides, as at any table. */
-const playerCounts = g => g.playerCounts || Array.from({ length: g.maxPlayers - 1 }, (_, k) => k + 2);
+const playerCounts = g => g.playerCounts || Array.from({ length: (g.maxPlayers || 2) - 1 }, (_, k) => k + 2);
 const playersChosen = g => { const c = (store.players || {})[g.id] || {}; return { n: playerCounts(g).includes(c.n) ? c.n : 2, friends: c.friends || [] }; };
+// Open boards for four (nothing hidden): any seat beyond yours may go to a friend at this screen. With none, the
+// table plays as it always has, the Scribe's three armies against yours.
+const PASS_FOUR = new Set(['chaturaji', 'fourseasons']);
+const seatColour = (g, s) => (g.colours || g.SEATS)[s];
 function seatsFor(g) { // who sits in each seat: 'you', 'friend' or 'scribe'; null at two
+  if (PASS_FOUR.has(g.id)) { const f = playersChosen(g).friends; return f.length ? [0, 1, 2, 3].map(s => (s === 0 ? 'you' : f.includes(s) ? 'friend' : 'scribe')) : null; }
   if (!g.maxPlayers) return null;
   const c = playersChosen(g);
   return c.n > 2 ? Array.from({ length: c.n }, (_, s) => (s === 0 ? 'you' : c.friends.includes(s) ? 'friend' : 'scribe')) : null;
@@ -155,11 +160,22 @@ function renderVariants(g) {
       box.appendChild(b);
     }
   }
-  if (play.seats) { // each seat beyond yours: the Scribe, or a friend taking a turn at this screen
+  // Where the others play: here, at this screen, or online (each on their own device).
+  if (onlineOk(g)) {
+    const label = document.createElement('span'); label.textContent = 'Play'; box.appendChild(label);
+    const here = document.createElement('button'); here.textContent = 'Here'; here.setAttribute('aria-pressed', 'true');
+    here.title = 'Everyone at this screen: the Scribe, or friends passing the device';
+    box.appendChild(here);
+    const b = document.createElement('button'); b.textContent = 'Online'; b.setAttribute('aria-pressed', 'false'); b.id = 'lm-onlineBtn';
+    b.title = 'Play friends on their own phones or computers';
+    b.addEventListener('click', () => { hudMenu(false); openOnline(g); }); box.appendChild(b);
+  }
+  const shown = play.seats || (PASS_FOUR.has(g.id) ? ['you', 'scribe', 'scribe', 'scribe'] : null);
+  if (shown) { // each seat beyond yours: the Scribe, or a friend taking a turn at this screen
     const label = document.createElement('span'); label.textContent = 'Seats'; box.appendChild(label);
-    play.seats.forEach((k, s) => {
+    shown.forEach((k, s) => {
       if (!s) return;
-      const friend = k === 'friend', b = document.createElement('button'), col = g.colours[s];
+      const friend = k === 'friend', b = document.createElement('button'), col = seatColour(g, s);
       b.textContent = `${col} · ${friend ? 'friend' : 'Scribe'}`; b.setAttribute('aria-pressed', String(friend));
       b.title = friend ? `A friend plays ${col} at this screen. Press to give the seat to the Scribe.` : `The Scribe plays ${col}. Press to give the seat to a friend at this screen.`;
       b.addEventListener('click', () => { const f = playersChosen(g).friends.filter(x => x !== s); setPlayers(g, { friends: friend ? f : f.concat(s) }); });
@@ -172,14 +188,10 @@ function renderVariants(g) {
       b.addEventListener('click', () => { if ((friendOn(g) ? 'friend' : 'scribe') === id) return; store.opponent = Object.assign(store.opponent || {}, { [g.id]: id }); save(); restartTable(); });
       box.appendChild(b);
     }
-  } else if (onlineOk(g)) { // a card table: the Scribe here, or a friend online (each hand stays on its own device)
-    const label = document.createElement('span'); label.textContent = 'Opponent'; box.appendChild(label);
-    const b = document.createElement('button'); b.textContent = 'The Scribe'; b.setAttribute('aria-pressed', 'true'); box.appendChild(b);
-  }
-  if (onlineOk(g)) { // on another device: opens the online panel
-    const b = document.createElement('button'); b.textContent = 'Online'; b.setAttribute('aria-pressed', 'false'); b.id = 'lm-onlineBtn';
-    b.title = g.maxPlayers ? 'Play a friend on another phone or computer (online, two play)' : 'Play a friend on another phone or computer';
-    b.addEventListener('click', () => { hudMenu(false); openOnline(g); }); box.appendChild(b);
+  } else if (onlineOk(g)) { // a card table: here the Scribe holds the other hands (online, each stays on its own device)
+    const label = document.createElement('span'); label.textContent = 'Seats'; box.appendChild(label);
+    const b = document.createElement('button'); b.textContent = `The Scribe${(g.seats || 2) > 2 ? ' in the others' : ''}`; b.setAttribute('aria-pressed', 'true');
+    b.title = 'Hands are hidden, so friends play this table online'; box.appendChild(b);
   }
   if (PACK_TABLES[g.id]) { // the same game in another country's cards: redrawn in place, nothing restarts
     box.hidden = false;

@@ -8,6 +8,7 @@ import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const R = require('../js/rules.js');
+R.setLevel('gentle'); // quick Scribes: the point is that every seat plays, not how well
 const counts = g => g.playerCounts || Array.from({ length: g.maxPlayers - 1 }, (_, k) => k + 2);
 const MULTI = Object.keys(R).filter(k => R[k] && typeof R[k] === 'object' && R[k].maxPlayers);
 
@@ -23,6 +24,18 @@ function playOut(g, n, kinds, maxTurns = 6000) {
   const say = t => { if (t) notes.push(t); };
   const next = pl => (g.passTurn ? g.passTurn() : n > 2 ? g.nextSeat(pl) : 1 - pl);
   let pl = g.first || 0, result = null;
+  if (!g.dice) { // a board without dice: the result is read at the start of each turn
+    for (let turn = 0; turn < maxTurns && !result; turn++) {
+      result = g.result(pl); if (result) break;
+      if (g.skipTurn) { const why = g.skipTurn(pl); if (why) { say(why); pl = next(pl); continue; } }
+      const moves = g.legal(pl);
+      if (!moves.length) { pl = next(pl); continue; }
+      turnsBy[pl]++;
+      for (const m of g.aiPlan(pl, moves)) say(g.apply(m).note);
+      pl = next(pl);
+    }
+    return { result, notes, turnsBy };
+  }
   for (let turn = 0; turn < maxTurns && !result; turn++) {
     if (g.ended && g.ended()) { result = g.final(); break; }
     if (g.skipTurn) { const why = g.skipTurn(pl); if (why) { say(why); pl = next(pl); continue; } }
@@ -48,7 +61,8 @@ function playOut(g, n, kinds, maxTurns = 6000) {
 for (const id of MULTI) {
   const g = R[id];
   test(`${g.name}: plays to an end with every number of players`, () => {
-    for (const n of counts(g)) for (let k = 0; k < 6; k++) {
+    // (A board without dice at two is the game the rules tests play already, with the Scribe's full search.)
+    for (const n of counts(g).filter(c => g.dice || c > 2)) for (let k = 0; k < (g.dice ? 6 : 1); k++) {
       const { result, turnsBy } = playOut(g, n, null);
       assert.ok(result, `${id} for ${n}: the game ends`);
       assert.ok(Number.isInteger(result.winner) && result.winner >= -1 && result.winner < n, `${id} for ${n}: a winner among the seats (${result.winner})`);
@@ -57,7 +71,7 @@ for (const id of MULTI) {
     }
   });
   test(`${g.name}: at a table for more than two, every seat is named as the hall names it`, () => {
-    for (const n of counts(g).filter(c => c > 2)) for (let k = 0; k < 4; k++) {
+    for (const n of counts(g).filter(c => c > 2)) for (let k = 0; k < (g.dice ? 4 : 1); k++) {
       const kinds = Array.from({ length: n }, (_, s) => (s === 0 ? 'you' : s % 2 ? 'scribe' : 'friend'));
       const { result, notes } = playOut(g, n, kinds);
       for (const t of notes.concat(result.text || '', result.title || '')) {

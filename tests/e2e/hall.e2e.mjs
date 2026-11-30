@@ -25,7 +25,7 @@ let server, browser, page, base;
 const errors = [];
 
 // Every table a test touches is marked as seen, so its rules panel stays shut; the Scribe plays Gentle to keep it quick.
-const SEEN = ['newqueen', 'chess', 'dotsboxes', 'ur', 'snakes', 'bao', 'scopa', 'patience', 'cassino', 'faro', 'bridge'];
+const SEEN = ['newqueen', 'chess', 'dotsboxes', 'ur', 'snakes', 'chinese', 'chaturaji', 'bao', 'scopa', 'patience', 'cassino', 'faro', 'bridge'];
 async function open(path = 'index.html') {
   page = await browser.newPage({ viewport: { width: 900, height: 560 } });
   page.on('pageerror', e => errors.push(String(e).slice(0, 300)));
@@ -193,6 +193,49 @@ test('snakes: four players, a Scribe and a friend in the seats beyond yours', { 
   assert.deepEqual([...scribes].sort(), [1, 3], 'the Scribe plays blue and yellow');
   await click('2'); // and back to two, where the Opponent row decides
   await page.waitForFunction(() => window.__archives.play.seats === null && window.__archives.play.game.n === 2, null, { timeout: LONG });
+  await leave();
+});
+
+// A board without dice: Chinese checkers for three, round the star, a friend in one seat and the Scribe in the
+// other. Options asks the three questions in turn: how many play, where, and who sits in each seat.
+test('chinese checkers: three round the star, a friend and the Scribe', { timeout: LONG * 2 }, async () => {
+  await sit('chinese'); await sleep(1500);
+  const rows = await page.evaluate(() => [...document.querySelectorAll('#lm-variant span')].map(x => x.textContent));
+  assert.ok(['Players', 'Play', 'Opponent'].every(r => rows.includes(r)), `the rows: ${rows}`);
+  const click = text => page.evaluate(t => [...document.querySelectorAll('#lm-variant button')].find(b => b.textContent.trim() === t).click(), text);
+  await click('3');
+  await page.waitForFunction(() => (window.__archives.play.seats || []).length === 3, null, { timeout: LONG });
+  await click('Purple · Scribe');
+  await page.waitForFunction(() => (window.__archives.play.seats || [])[1] === 'friend', null, { timeout: LONG });
+  assert.deepEqual(await page.evaluate(() => window.__archives.play.game.names), ['Red', 'Purple', 'The green Scribe']);
+  const people = new Set(), scribes = new Set();
+  for (let k = 0; k < 300 && (people.size < 2 || !scribes.size); k++) {
+    await sleep(300); const s = await state();
+    if (s.phase === 'choose') { people.add(s.cur); await page.evaluate(() => { const P = window.__archives.play; window.__archives.choose(P.moves[0]); }); }
+    else if (s.phase === 'ai') scribes.add(s.cur);
+  }
+  assert.deepEqual([...people].sort(), [0, 1], 'red and purple move for themselves');
+  assert.deepEqual([...scribes], [2], 'the Scribe plays green');
+  await click('2'); // back to two, facing each other
+  await page.waitForFunction(() => window.__archives.play.seats === null && window.__archives.play.game.n === 2, null, { timeout: LONG });
+  await leave();
+});
+
+// Chaturaji, an open board for four: a friend may take any army at this screen and throws for it.
+test('chaturaji: a friend takes the black army at this screen', { timeout: LONG * 2 }, async () => {
+  await sit('chaturaji'); await sleep(1500);
+  const click = text => page.evaluate(t => [...document.querySelectorAll('#lm-variant button')].find(b => b.textContent.trim() === t).click(), text);
+  await click('Black · Scribe');
+  await page.waitForFunction(() => (window.__archives.play.seats || [])[1] === 'friend' && window.__archives.play.game.people, null, { timeout: LONG });
+  const seen = new Set();
+  for (let k = 0; k < 300 && !seen.has(1); k++) {
+    await sleep(300); const s = await state();
+    if (s.phase === 'throw') { seen.add(s.cur); await page.evaluate(() => window.__archives.humanThrow()); }
+    else if (s.phase === 'choose') { seen.add(s.cur); await page.evaluate(() => { const P = window.__archives.play; window.__archives.choose(P.moves[0]); }); }
+  }
+  assert.ok(seen.has(0) && seen.has(1), `yellow and black play at this screen (${[...seen]})`);
+  await click('Black · friend'); // the Scribe takes the army back: the game as it always was
+  await page.waitForFunction(() => window.__archives.play.seats === null && !window.__archives.play.game.people, null, { timeout: LONG });
   await leave();
 });
 

@@ -1,17 +1,19 @@
 const HALMA_P = {
   camW: 1.0, ringScale: 0.42,
-  intro() { return 'You play red, from the near corner, and move first. ' + this.prompt(); },
+  intro() { return `You play red, from the near ${GAMES.halma.n === 4 ? 'left ' : ''}corner, and move first. ` + this.prompt(); },
   prompt: () => 'Pick a man, then a ring. Rings beyond a neighbouring piece are leaps.',
   setup(ex) {
     const G = GAMES.halma;
     (ex.group.userData.display || []).forEach(m => { m.visible = false; });
-    if (!ex.pieces) ex.pieces = [0, 1].map(pl => Array.from({ length: 19 }, () => { const m = halmaMan(pl); ex.group.add(m); return m; }));
+    // Nineteen men in each corner's colour, of which a game for two uses two sets, and a game for four 13 of each.
+    if (!ex.pieces) ex.pieces = [0, 1, 2, 3].map(k => Array.from({ length: 19 }, () => { const m = halmaMan(k); ex.group.add(m); return m; }));
+    ex.pieces.flat().forEach(m => { m.visible = false; });
     this.cell = Array(256).fill(null);
-    const k = [0, 0];
+    const k = [0, 0, 0, 0];
     for (let i = 0; i < 256; i++) {
       if (!G.b[i]) continue;
-      const pl = G.b[i] - 1, m = ex.pieces[pl][k[pl]++];
-      this.cell[i] = m; m.position.copy(this.pos(i));
+      const pl = G.b[i] - 1, set = G.corner[pl], m = ex.pieces[set][k[set]++];
+      this.cell[i] = m; m.visible = true; m.position.copy(this.pos(i));
     }
   },
   pos(i) { const c = hmCell(i); return V3(c.x, GAMES.halma.surface, c.z); },
@@ -31,4 +33,6 @@ const HALMA_P = {
     return res;
   },
   score: () => { const G = GAMES.halma; return [['You', G.home(0)], ['Scribe', G.home(1)], 'men home of 19']; },
+  scores: () => { const G = GAMES.halma; return multiScores(s => G.home(s), `men home of ${G.men0}`); },
+  leave(ex) { (ex.pieces || []).flat().forEach(m => { m.visible = false; }); (ex.group.userData.display || []).forEach(m => { m.visible = true; }); },
 };

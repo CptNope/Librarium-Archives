@@ -26,6 +26,7 @@
   const cjHit = k => 1 - Math.pow((6 - k) / 6, 2); // chance two dice show at least one of k faces
 
   const CHATURAJI = {
+    SEATS: CJ_SEAT,
     id: 'chaturaji', name: 'Chaturaji', dice: true, pipDice: true, first: 0, seats: 4, extraNote: '', ROUNDS: CJ_ROUNDS, SEATS: CJ_SEAT, NAME: CJ_NAME, VAL: CJ_VAL,
     stopLabel: 'Skip',
     rules: [

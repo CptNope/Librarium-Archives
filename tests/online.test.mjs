@@ -89,10 +89,12 @@ test('every online table plays out between two people, surviving sleep, and the 
 // The race and dice tables where the number of players is chosen: the host sets how many sit at the table
 // (settings.seats) and how many of them are people; the Scribe plays the rest on the server, choices before the
 // throw (a stake, lot tickets) included. Every seat is named by its colour, for every page alike.
-test('race and dice tables for three or four: people and the Scribe, every seat named by its colour', { timeout: 600000 }, () => {
+test('tables where the number is chosen, for three or more: people and the Scribe, every seat named by its colour', { timeout: 900000 }, () => {
   const tables = [...ONLINE].filter(id => R[id].maxPlayers);
   assert.ok(tables.length >= 8, tables.join(', '));
-  for (const id of tables) for (const settings of [{ seats: 3, players: 2 }, { seats: 4, players: 3 }, { seats: 4, players: 2 }, { seats: 4, players: 4 }]) {
+  const sizes = g => (g.playerCounts || Array.from({ length: g.maxPlayers - 1 }, (_, k) => k + 2)).filter(t => t > 2);
+  const plans = id => sizes(R[id]).flatMap(t => [...new Set([2, t - 1, t])].filter(k => k >= 2).map(k => ({ seats: t, players: k })));
+  for (const id of tables) for (const settings of plans(id)) {
     const { ref, moves, matched } = playOut(id, { settings, maxActions: 2500 });
     const g = ref.engine;
     assert.equal(ref.n, settings.seats, `${id}: the table's size`);

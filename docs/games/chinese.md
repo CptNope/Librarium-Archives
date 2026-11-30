@@ -8,7 +8,7 @@
 
 | | |
 | --- | --- |
-| In the Archives | Playable against the Scribe |
+| In the Archives | Playable against the Scribe, or a friend on the same screen |
 | Rules | Rules survive in print |
 | How we know them | Still played |
 | Family | [Running and jumping races](README.md#running-and-jumping-races) |
@@ -49,7 +49,7 @@ flowchart TD
     P --> D["Pick where it goes, from the rings"]
     D --> W{"All your marbles in the far point?"}
     W -->|yes| E(["You win"])
-    W -->|no| N["The Scribe moves"] --> S
+    W -->|no| N["The Scribe, or a friend, moves"] --> S
 ```
 
 ## The rules as played here
@@ -59,8 +59,9 @@ flowchart TD
 3. Or it hops: over one marble next to it, of either colour, into the empty hole just beyond. Nothing is captured, and it may keep hopping in the same turn, as far as the chain goes. A move is a step or a chain of hops, never both.
 4. You win when all your marbles are in the far point. If the far point is full and at least one marble in it is yours, you win too, so no one can block by staying home.
 5. House rule: after a hundred and fifty moves each, whoever has more marbles home wins, then whoever is closer overall.
+6. Two, three, four or six can play (choose in Options, and whether the Scribe or a friend takes each seat). Three take every other point, four two pairs of facing points, six every point; each player races for the point opposite their own.
 
-**Source:** Stern-Halma, the star Halma Ravensburger published in 1892, for two players with ten marbles each. The rule against blocking a point by staying home is a common modern addition.
+**Source:** Stern-Halma, the star Halma Ravensburger published in 1892, for two to six players with ten marbles each. The rule against blocking a point by staying home is a common modern addition.
 
 ### Rule choices
 
@@ -71,8 +72,9 @@ flowchart TD
 | | |
 | --- | --- |
 | The Scribe | Gentle, Fair or Sharp (see [the Scribe](../scribe.md#levels)) |
-| Pass-and-play with a friend | No |
-| Online with friends | No |
+| Pass-and-play with a friend | Yes |
+| Players at one screen | 2, 3, 4 or 6, chosen under Options; each seat beyond yours goes to the Scribe or to a friend |
+| Online with friends | Yes, at a table of 2 to 6, on their own devices; the Scribe plays any seat no person takes (see [Online play](../online.md#choosing-how-many-sit-at-the-table)) |
 | Undo | Yes |
 | Hint | Yes |
 | Saved and resumed | Yes |

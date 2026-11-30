@@ -60,6 +60,9 @@ Online play is off unless you set the shortcode's online attribute (or the widge
 
 == Changelog ==
 
+= 0.56.0 =
+* Chinese checkers for two to six (now online), Halma for four, Dots and Boxes for four; pass the device at Fox and Geese, Chaturaji and Four Seasons chess.
+
 = 0.55.0 =
 * The eight race and dice tables seat three or four online too, with the Scribe in any empty seat; the Landlord's Game is online.
 

@@ -43,7 +43,7 @@ const FOURSEASONS_P = {
   },
   scores() {
     const G = GAMES.fourseasons;
-    const n = s => (G.people ? G.SEATS[s] + (s === ME() ? ' (you)' : '') : s ? G.SEATS[s] : 'You');
+    const n = s => (G.people ? G.SEATS[s] + (play.online ? (s === ME() ? ' (you)' : '') : play.seats && play.seats[s] === 'scribe' ? ' Scribe' : '') : s ? G.SEATS[s] : 'You');
     const order = [0, 1, 2, 3].map(k => (k + ME()) % 4); // your own army first
     return [...order.map(s => [n(s), G.alive[s] ? G.material(s) : 'out']), `round ${Math.min(G.round, G.ROUNDS)}/${G.ROUNDS}`];
   },

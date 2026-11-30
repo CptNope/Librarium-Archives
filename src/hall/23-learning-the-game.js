@@ -341,7 +341,7 @@ const nextPl = (g, other) => (g.passTurn ? g.passTurn() : other);
  * the seat, the next is the engine's (its nextSeat skips a player out of the game), and the Scribe plays every
  * seat marked for it, each with its own name. At two, seat 0 is you and seat 1 the Scribe or a friend. */
 const personAt = pl => (play.seats ? play.seats[pl] !== 'scribe' : pl === 0 || !!play.hotseat);
-const after = (g, pl) => (play.seats ? g.nextSeat(pl) : 1 - pl);
+const after = (g, pl) => (play.seats ? (g.nextSeat ? g.nextSeat(pl) : (pl + 1) % play.seats.length) : 1 - pl); // (a board for four passes the turn itself)
 // The seats by name, for the score line: You, a colour, or a colour's Scribe.
 const seatTag = s => {
   const g = play.game; if (!g.names) return s ? 'Scribe' : 'You';
@@ -610,7 +610,7 @@ function finish(res) {
     res = Object.assign({}, res, { winner: won ? 0 : res.seats.length ? 1 : -1, title: won ? 'You win' : res.title, text: won ? `${res.title}. ${res.text}` : res.text });
   }
   const g = play.game, P = play.P;
-  if (play.seats && !play.online) { // a table for more than two: the result names the winning seat
+  if (play.seats && !play.online && !res.seats) { // a table for more than two: the result names the winning seat (a board for four names its own)
     const seat = res.winner, name = seat >= 0 ? g.names[seat] : '';
     res = Object.assign({}, res, { seat, winner: seat === 0 ? 0 : seat > 0 ? 1 : -1, title: res.title || (name === 'You' ? 'You win' : name ? `${name} wins` : 'No winner') });
   }
