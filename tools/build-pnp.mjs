@@ -29,7 +29,7 @@ const WING_NAME = ['', 'I', 'II', 'III', 'IV', 'V', 'VI'];
 
 const only = process.argv.slice(2);
 const ids = Object.keys(GAMES).filter(id => !only.length || only.includes(id));
-mkdirSync(OUT, { recursive: true });
+mkdirSync(join(OUT, 'art'), { recursive: true });
 
 // The typefaces, when tools/fetch-fonts.mjs has fetched them; else the PDFs fall back to Georgia and DejaVu.
 const fontDir = join(ROOT, 'vendor', 'fonts');
@@ -62,10 +62,13 @@ async function draw(kind, args, scale) {
     await hall.goto(`${base}/index.html?debug`, { waitUntil: 'domcontentloaded', timeout: 120000 });
     await hall.waitForFunction(() => window.__archives && document.querySelector('#lm-loader.done'), null, { polling: 500, timeout: 180000 });
   }
-  return hall.evaluate(([k, a, s]) => window.__archives.art(k, a, s), [kind, args, scale]);
+  // Saved as a file beside the PDFs (art/), so a page of a whole pack stays small and loads quickly.
+  const a = await hall.evaluate(([k, a, s]) => window.__archives.art(k, a, s), [kind, args, scale]);
+  const m = /^data:image\/(\w+);base64,(.*)$/.exec(a.url), name = `art/${artCache.size}.${m[1] === 'jpeg' ? 'jpg' : m[1]}`;
+  writeFileSync(join(OUT, name), Buffer.from(m[2], 'base64'));
+  return { url: name, w: a.w, h: a.h };
 }
 
-const printer = await browser.newPage();
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 for (const id of ids) {
   const cfg = GAMES[id], st = STOPS.find(s => s.id === id), eng = R[st.game];
@@ -114,6 +117,7 @@ for (const id of ids) {
     pages.push(rulesPage(paper, g), ...later);
     const html = join(OUT, `${id}-${pk}.html`);
     writeFileSync(html, documentHtml(paper, pages, `${st.title}: print and play`));
+    const printer = await browser.newPage(); // a fresh page for each file
     await printer.goto(pathToFileURL(html).href, { waitUntil: 'load', timeout: 300000 }); // a pack of card faces is a large page
     await printer.evaluate(() => document.fonts.ready);
     // A page whose text runs long (a rules page with a lot to say) is set smaller until it fits; any that still
@@ -129,8 +133,9 @@ for (const id of ids) {
     });
     if (over.length) console.warn(`  ${id}-${pk}: page ${over.join(', ')} still overflows`);
     await printer.pdf({ path: join(OUT, `${id}-${pk}.pdf`), width: `${paper.w}mm`, height: `${paper.h}mm`, printBackground: true, preferCSSPageSize: true });
-    rmSync(html);
+    rmSync(html); await printer.close();
   }
   console.log(`${id}: ${Object.keys(PAPER).map(p => `${id}-${p}.pdf`).join(', ')}`);
 }
 await browser.close(); server.close();
+rmSync(join(OUT, 'art'), { recursive: true, force: true });
