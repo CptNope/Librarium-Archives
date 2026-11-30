@@ -225,7 +225,7 @@ xychart-beta
     title "Playable tables with each feature"
     x-axis ["Scribe", "Pass-and-play", "Online", "Undo", "Hint", "Saved", "Pack"]
     y-axis "Tables" 0 --> 81
-    bar [79, 51, 77, 37, 51, 58, 17]
+    bar [79, 51, 78, 37, 51, 58, 17]
 ```
 
 ## Wing I: The Dawn of Play
@@ -431,7 +431,7 @@ flowchart TB
 | [Hearts](hearts.md) | 1880s CE | Still played | ✓ | · | ✓ | · | · | ✓ |
 | [Dots and Boxes](dotsboxes.md) | late 19th century CE | Rules survive in print | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | [Chinese Checkers](chinese.md) | 1892 CE | Rules survive in print | ✓ | · | · | ✓ | ✓ | ✓ |
-| [The Landlord's Game](landlord.md) | 1904 CE | Rules survive in the patent | ✓ | ✓ | · | · | · | · |
+| [The Landlord's Game](landlord.md) | 1904 CE | Rules survive in the patent | ✓ | ✓ | ✓ | · | · | · |
 | [Gin Rummy](gin.md) | 1909 CE | Still played | ✓ | · | ✓ | · | · | ✓ |
 | [Contract Bridge](bridge.md) | 1925 CE | Still played | ✓ | · | ✓ | · | · | ✓ |
 | [Spades](spades.md) | late 1930s CE | Still played | ✓ | · | ✓ | · | · | ✓ |

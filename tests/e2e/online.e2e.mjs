@@ -351,6 +351,40 @@ for (const id of ['chaturaji', 'fourseasons']) {
   });
 }
 
+// Ludo at a table of four with two people: the friend opens the room, this page joins across the board (yellow),
+// and the Scribe plays green and blue on the server. Every seat is named by its colour, and this page throws its own.
+test('online, Ludo at a table of four: two people, the Scribe in the other two seats', { timeout: LONG * 3 }, async t => {
+  t.after(closeAll);
+  const r = await fetch(ONLINE + '/rooms', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ game: 'ludo', seats: 4, players: 2 }) }).then(x => x.json());
+  assert.equal(r.players, 2);
+  const f = friend(r.code, r.token);
+  const page = await newPage(`${base}/index.html?debug&join=${r.code}`);
+  await waitOn(page, () => { const P = window.__archives.play; return P.online && P.game.id === 'ludo' && ['choose', 'remote', 'throw'].includes(P.phase); }, null, { polling: 500, timeout: LONG });
+  const s = await page.evaluate(() => { const A = window.__archives, G = A.play.game; return { me: A.play.online.seat, n: G.n, names: G.names, hello: A.play.online.seatedAs || '', score: document.getElementById('lm-score').textContent }; });
+  assert.equal(s.me, 2, 'the seat across the board');
+  assert.equal(s.n, 4);
+  assert.deepEqual(s.names, ['Red', 'The green Scribe', 'Yellow', 'The blue Scribe']);
+  assert.match(s.hello, /You play yellow\. The Scribe plays green and blue\./);
+  assert.match(s.score, /Yellow \(you\)/);
+  const before = await page.evaluate(() => document.getElementById('lm-msg').textContent);
+  for (let k = 0; k < 3; k++) {
+    await waitOn(page, () => { const P = window.__archives.play; return (P.phase === 'choose' || P.phase === 'throw') && P.cur === P.online.seat || P.phase === 'over'; }, null, { polling: 500, timeout: LONG });
+    if (await page.evaluate(() => window.__archives.play.phase === 'over')) break;
+    if (await page.evaluate(() => window.__archives.play.phase === 'throw')) {
+      // A throw with no six passes the die round the table and back, often to the very same prompt: the throw is
+      // known to have come back by the page's last roll, a new one from the server.
+      await page.evaluate(() => { window.__rollBefore = window.__archives.play.roll; document.getElementById('lm-throwBtn').click(); });
+      await waitOn(page, () => { const P = window.__archives.play; return P.roll !== window.__rollBefore && (P.phase === 'choose' || P.phase === 'remote' || P.phase === 'over' || P.phase === 'throw'); }, null, { polling: 300, timeout: LONG });
+      if (await page.evaluate(() => window.__archives.play.phase !== 'choose')) continue;
+    }
+    await page.evaluate(() => { const A = window.__archives, P = A.play; A.choose(P.moves[(Math.random() * P.moves.length) | 0]); });
+    await page.waitForTimeout(2500);
+  }
+  assert.notEqual(await page.evaluate(() => document.getElementById('lm-msg').textContent), before, 'the game moved on');
+  f.close();
+  assert.deepEqual(page.errors, []);
+});
+
 // Mahjong for two: the friend opens the room, the Scribe plays South and North, and this page sits across the
 // table at West. Its own tiles are faces, at the front of the table; everyone else's are backs.
 test('online, Mahjong for two: join as West; your tiles in front of you, every other hand only backs', { timeout: LONG * 3 }, async t => {

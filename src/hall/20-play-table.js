@@ -38,7 +38,8 @@ async function startGame(ex) {
   for (const t of g.toggles || []) g.setToggle(t.id, on ? !!(on.settings.toggles || {})[t.id] : toggleOn(g, t));
   const seats = play.seats = on ? null : seatsFor(g); // a table for more than two (19-sound.js)
   play.hotseat = on ? true : seats ? seats.includes('friend') : friendOn(g);
-  if (g.maxPlayers) { g.players = seats ? seats.length : 2; g.names = null; }
+  if (!on) delete g.people; // the seats people played online, at a table for three or four, stay online
+  if (g.maxPlayers) { g.players = on ? on.n : seats ? seats.length : 2; g.names = null; } // online, the room's count (its names come with the state)
   g.init();
   if (seats) { // the rules name every seat: you (when you are the only person here), a friend by colour, or a Scribe
     const one = seats.filter(k => k !== 'scribe').length === 1;

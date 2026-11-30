@@ -67,7 +67,7 @@ test('the page offers the tables the server plays, and lays out the card tables 
 
 test('the referee refuses tables that cannot be played online', () => {
   assert.throws(() => new Referee(R, 'patience', {}), /cannot be played online/);
-  assert.throws(() => new Referee(R, 'landlord', {}), /cannot be played online/);
+  assert.throws(() => new Referee(R, 'faro', {}), /cannot be played online/);
 });
 
 test('every online table plays out between two people, surviving sleep, and the page keeps in step', { timeout: 600000 }, () => {
@@ -84,6 +84,30 @@ test('every online table plays out between two people, surviving sleep, and the 
     report.push(`${id} ${done}/3 finished, ${mv} moves, page in step ${mv ? Math.round(100 * ok / mv) : 0}%`);
   }
   console.log(report.join('\n'));
+});
+
+// The race and dice tables where the number of players is chosen: the host sets how many sit at the table
+// (settings.seats) and how many of them are people; the Scribe plays the rest on the server, choices before the
+// throw (a stake, lot tickets) included. Every seat is named by its colour, for every page alike.
+test('race and dice tables for three or four: people and the Scribe, every seat named by its colour', { timeout: 600000 }, () => {
+  const tables = [...ONLINE].filter(id => R[id].maxPlayers);
+  assert.ok(tables.length >= 8, tables.join(', '));
+  for (const id of tables) for (const settings of [{ seats: 3, players: 2 }, { seats: 4, players: 3 }, { seats: 4, players: 2 }, { seats: 4, players: 4 }]) {
+    const { ref, moves, matched } = playOut(id, { settings, maxActions: 2500 });
+    const g = ref.engine;
+    assert.equal(ref.n, settings.seats, `${id}: the table's size`);
+    assert.equal(g.n, settings.seats, `${id}: the engine seats as many`);
+    assert.equal(ref.seats.length, settings.players, `${id}: as many people as the host chose`);
+    assert.deepEqual(g.names, g.colours.map((c, s) => (ref.seats.includes(s) ? c : `The ${c.toLowerCase()} Scribe`)), `${id}: names`);
+    assert.equal(matched, moves, `${id}: the page lands on the server's state after every move`);
+    if (ref.phase === 'over') {
+      assert.ok(Array.isArray(ref.result.seats) && ref.result.title, `${id}: the winning seat, named`);
+      if (ref.result.winner >= 0) assert.deepEqual(ref.result.seats, [ref.result.winner]);
+    }
+    assert.equal(Referee.unpack(R, ref.pack()).n, settings.seats, `${id}: a sleeping room wakes at its size`);
+  }
+  // Two seats, as before, unless the host asks for more.
+  assert.equal(new Referee(R, 'ludo', {}).n, 2);
 });
 
 test('a throw comes from the server, and only the player to move may throw', () => {

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.55.0: Race and dice tables for three or four, online
+
+The eight race and dice tables that seat two, three or four now do so online as well, with the Scribe in any seat no person takes. **The Landlord's Game** is online for the first time, which makes 78 online tables.
+
+- **Opening a room:** at the Goose, Snakes and Ladders, the Mansion of Happiness, the Game of Life, Ludo, Hazard, Patolli and the Landlord's Game, the online panel's **Who plays** offers every size of table with every number of people (for example "4 players: 2 people, the Scribe in 2 seats"). It starts from the table's own Players row.
+- **At the table:** every seat is named by its colour, for everyone alike, and a Scribe's seat as "the blue Scribe". Each player is told their colour when the game begins, and the score bar marks it "(you)". Two people at a table of four sit across from each other.
+- **The Scribe on the server** now makes its own choices before the throw (Hazard's stake and main, the Landlord's lot tickets and the way out of jail), as it does at one screen.
+- **For developers:** a room's settings carry `seats` (how many sit at the table) beside `players` (how many are people). The referee tells the engine the count before the deal, names the seats, and adds the winning seat to the result. A table that is not online any more leaves no `people` behind when it is played at one screen.
+- **Tests:** the referee plays every such table at three and four with two, three and four people. A new browser test joins Ludo at a table of four as yellow, across the board from the host.
+
 ## 0.54.0: More players at the race and dice tables
 
 Eight tables now seat two, three or four: **the Game of the Goose**, **Snakes and Ladders**, **the Mansion of Happiness**, **the Checkered Game of Life**, **the Landlord's Game**, **Ludo**, **Hazard** and **Patolli**.
