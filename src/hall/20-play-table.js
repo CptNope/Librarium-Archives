@@ -78,6 +78,7 @@ async function startGame(ex) {
   if (g.dice) renderDice(g, null);
   updateScore();
   if (on) setMsg('Online', 'Sitting down…', true);
+  else if (g.names) { const f = g.toMove !== undefined ? g.toMove : g.first; setMsg(g.names[f], f === 0 ? '' : `${g.names[f]} ${g.v ? g.v(f, 'move') : 'moves'} first.`); } // a table for more than two: by name
   else setMsg(g.first === 0 ? 'Your turn' : scribeName(g), g.first === 0 ? '' : `${scribeName(g)} moves first.`);
   await flyToPlay(ex);
   if (on) { if (play.online === on && mode === 'play') onlineSeated(); return; }

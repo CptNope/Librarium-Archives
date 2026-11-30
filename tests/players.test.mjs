@@ -26,7 +26,7 @@ function playOut(g, n, kinds, maxTurns = 6000) {
   let pl = g.first || 0, result = null;
   if (!g.dice) { // a board without dice: the result is read at the start of each turn
     for (let turn = 0; turn < maxTurns && !result; turn++) {
-      result = g.result(pl); if (result) break;
+      result = g.result(pl) || (g.ended && g.ended() ? g.final() : null); if (result) break; // (a card table ends by its own rules: ended, final)
       if (g.skipTurn) { const why = g.skipTurn(pl); if (why) { say(why); pl = next(pl); continue; } }
       const moves = g.legal(pl);
       if (!moves.length) { pl = next(pl); continue; }

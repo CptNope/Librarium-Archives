@@ -60,6 +60,9 @@ Online play is off unless you set the shortcode's online attribute (or the widge
 
 == Changelog ==
 
+= 0.58.0 =
+* Dominoes for two to four, and Scopa for two to four (four as scopone, in partnerships), here and online.
+
 = 0.57.0 =
 * Pass the device at every card table and at Mahjong: a hand-off screen keeps each hand hidden until its player holds the device.
 

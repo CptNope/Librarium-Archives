@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.58.0: Dominoes and Scopa for three or four
+
+- **Dominoes** seats two to four. At three or four each player holds five tiles, and the hands lie round the table: left, far and right, with the boneyard in the far corner. Whoever goes out scores everyone else's pips. In a blocked hand, the fewest pips wins.
+- **Scopa** seats two, three or four:
+  - **Three** play each for themselves, three cards a deal.
+  - **Four play scopone**, partners across the table: you and North against West and East, nine cards each and four on the table, one deal to a hand. The partners' takings count together.
+  - The hand's points (most cards, most coins, the settebello, the primiera) go to the one side with the most, and a tie at the top scores nothing.
+- **Both** take the Scribe or a friend in each seat, and play online at every size. With friends at the screen, the hand-off screen passes the device between them.
+- **At the start of a game for more than two,** the first player is named ("The west Scribe moves first").
+- **For developers:** the online card views for Dominoes and Scopa now hide every other seat's hand, however many there are. The card-table test plays both at three and four, and the players test plays both at every count.
+
 ## 0.57.0: Pass the device at the card tables and Mahjong
 
 Friends can now share one screen at every card table and at Mahjong. A **hand-off screen** keeps each hand hidden.

@@ -97,7 +97,8 @@ function asGuest(t) {
 // At a table for three or four online, the rules already name every seat by its place (South, West…), so their
 // words stand as they are for every player.
 // The second seat reads every message from its own side: online, or at a card table here when the friend holds the device.
-const forSeat = t => (MULTI() ? t : (play.online ? play.online.seat === 1 : play.view === 1) && mode === 'play' && t ? asGuest(t) : asFriend(t));
+const forSeat = t => (MULTI() || (play.seats && !play.online) ? t : // (a table for more than two here names every seat already)
+   (play.online ? play.online.seat === 1 : play.view === 1) && mode === 'play' && t ? asGuest(t) : asFriend(t));
 // Who a seat is, to the player at this screen: "Your friend" at a table for two, its place at one for more.
 const seatName = s => (MULTI() ? play.game.who(s) : 'Your friend');
 const seatLabel = pl => (play.online ? (pl === play.online.seat ? 'You' : 'Friend') : play.seats ? seatTag(pl) : pl === 0 ? 'You' : asFriend('Scribe'));

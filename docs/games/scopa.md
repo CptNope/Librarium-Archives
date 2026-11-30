@@ -79,8 +79,9 @@ flowchart TD
 2. Play one card. If a table card has the same value, you must take it. If none does but two or more add up to your card's value, you take them instead (a single card always comes first). If you take nothing, your card stays on the table. You may always choose which card to play.
 3. Clearing the table is a scopa, a point at once. The last play of the hand never counts as a scopa. When both hands are empty, three more cards each are dealt until the pack runs out; then whatever is left on the table goes to whoever took last.
 4. After each hand: a point for most cards, a point for most coins, a point for the settebello (the seven of coins), and a point for the primiera, the better set of one card from each suit (sevens 21, sixes 18, aces 16, fives 15, fours 14, threes 13, twos 12, court cards 10). Ties score nothing. The first to 11 wins; if both get there in the same hand, the higher score wins.
+5. Three can play, each for themselves, and four as scopone: partners sit across the table (you and North against West and East), nine cards each and four on the table, one deal to a hand, and the partners' takings count together. Choose how many in Options.
 
-**Source:** Scopa for two players, after the rules at pagat.com. A deal with three or four kings on the table is dealt again, as there.
+**Source:** Scopa for two or three players after the rules at pagat.com, and for four as scopone (scopone classico: nine cards each and four on the table). A deal with three or four kings on the table is dealt again, as there.
 
 ### Rule choices
 
@@ -101,7 +102,8 @@ Chosen at the table under Options. Changing it restarts the game.
 | --- | --- |
 | The Scribe | Gentle, Fair or Sharp (see [the Scribe](../scribe.md#levels)) |
 | Pass-and-play with a friend | Yes |
-| Online with friends | Yes, for 2 people, on their own devices (see [Online play](../online.md)) |
+| Players at one screen | 2, 3 or 4, chosen under Options; each seat beyond yours goes to the Scribe or to a friend |
+| Online with friends | Yes, at a table of 2 to 4, on their own devices; the Scribe plays any seat no person takes (see [Online play](../online.md#choosing-how-many-sit-at-the-table)) |
 | Undo | No |
 | Hint | No |
 | Saved and resumed | Yes |
