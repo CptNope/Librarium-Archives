@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.53.0: Print and play
+
+Every playable table can now be printed and played at home: 81 PDFs, each on US Letter and on A4.
+
+- **The link:** each playable placard has a **Print and play** link beside "Take a seat and play". It opens the PDF for your paper size (Letter where your browser's language suggests it, otherwise A4), and the small link beside it gives the other size. Each game page in the docs links both.
+- **What's in each PDF:**
+  - **A rules page:** the placard's history, what is in the file, what else you need, and the rules written for a real table rather than for the hall's buttons and Scribes.
+  - **The board,** drawn at its full printed size. Where the start is not obvious (the chess family, tafl, xiangqi, jungle, rithmomachia and more), it shows the starting position in pale signs.
+  - **Pieces to cut out,** labelled for each side. Shogi's and Reversi's are folded pairs, so they can be turned over.
+  - **The cards and tiles:** every card or tile, from the hall's own card art, drawn at print size. The card games add a sheet of backs.
+  - **The extras some games need:** the cribbage board, Pope Joan's staking board, the Faro layout with a case keeper, the Landlord's money and deeds, a teetotum for the Mansion of Happiness and the Game of Life, and counters for the stakes.
+- **How they are made:** `tools/build-pnp.mjs` draws the boards in SVG and asks the hall, opened in Chromium, for its card and tile art at print size (`window.__archives.art`, in `?debug`). The Pages workflow builds the PDFs and publishes them under `print/`. The offline cache leaves them alone.
+- **Tests:** a browser test checks that a playable placard links to both PDFs and that an exhibit on display does not.
+
 ## Documentation brought up to date (after 0.52.0)
 
 The guides now describe online play as it is, at 77 tables for two to four people, and their counts match the code.

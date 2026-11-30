@@ -26,11 +26,25 @@ jobs:
         with:
           node-version: 20
       - run: npm test
+      # Print and play: a PDF for every playable table (tools/build-pnp.mjs), drawn by the hall in Chromium, with
+      # the Archives' typefaces and Noto CJK for the Chinese, Japanese and Korean pieces. If it fails, the site
+      # still deploys, without new PDFs.
+      - name: Build the print-and-play PDFs
+        continue-on-error: true
+        run: |
+          mkdir -p vendor
+          curl -sSfL https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js -o vendor/three.min.js
+          node tools/fetch-fonts.mjs
+          sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+          node tools/build-pnp.mjs
       - name: Collect the site
         run: |
           mkdir _site
           cp -r index.html embed-demo.html css js icons music manifest.webmanifest sw.js _site/
           sed -i "s/__VERSION__/$(node -p "require('./package.json').version")/" _site/sw.js
+          if ls dist/print/*.pdf >/dev/null 2>&1; then mkdir -p _site/print && cp dist/print/*.pdf _site/print/; fi
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

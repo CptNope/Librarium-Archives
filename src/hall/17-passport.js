@@ -109,6 +109,7 @@ function renderPlacard(s) {
     if (s.note) { const n = document.createElement('span'); n.className = 'soon recon'; n.textContent = s.note; act.appendChild(n); } // e.g. that the table plays a modern reconstruction
     const b = document.createElement('button'); b.className = 'btn primary'; b.textContent = 'Take a seat and play';
     b.addEventListener('click', () => startGame(s)); act.appendChild(b);
+    act.appendChild(printLinks(s));
   } else if (s.desk) { // the Games Desk: rooms to play online, and saved games to carry on
     const b = document.createElement('button'); b.className = 'btn primary'; b.type = 'button'; b.textContent = 'Open the Games Desk';
     b.addEventListener('click', () => openDesk()); act.appendChild(b);

@@ -36,6 +36,7 @@ tools/build-js.mjs            Joins src/ into js/ (--check fails if js/ is out o
 tests/plugin-render.test.php  Renders the shortcode with stubbed WordPress functions
 tools/build-artifact.mjs      Inlines everything into dist/artifact.html
 tools/build-wp.mjs            Builds the WordPress plugin into dist/librarium-archives.zip
+tools/build-pnp.mjs           Print and play: a PDF per playable table, Letter and A4, into dist/print/ (tools/pnp/ holds the games)
 tools/encode-music.mjs        Re-encodes the soundtrack's masters into music/ (needs ffmpeg)
 music/                        The soundtrack: 14 MP3 files (docs/soundtrack.md)
 wordpress/                    Plugin PHP, Elementor widget and readme.txt
@@ -146,6 +147,20 @@ Its measurements drive the layout rules in the stylesheet:
 
 - `layoutHud()` measures the play screen's bars and the bottom bar into `--hud-top`, `--hud-bot` and `--rail-h`. Panels are fitted between them.
 - `lm-compact` (a window 720 px wide or less, or 500 px tall or less) folds the play screen's secondary controls into the Options sheet.
+
+## Print and play
+
+`node tools/build-pnp.mjs` writes a PDF for every playable table into `dist/print/`, on US Letter and on A4 (`<exhibit>-letter.pdf`, `<exhibit>-a4.pdf`). `node tools/build-pnp.mjs ur hearts` builds only those. The Pages workflow builds them all and publishes them under `print/` beside the site. Each placard's Print and play link points there, and so does each game page.
+
+- **The games:** `tools/pnp/games*.mjs` give each game its rules, written for a real table, and what to print. The files are split by kind: boards of squares, points and lines, races and tracks, and cards. Where an engine's own start position helps, it is printed on the board in pale signs.
+- **The pages:** `tools/pnp/sheet.mjs` lays them out: the rules page, the board, the sheets of pieces, and the card sheets with a sheet of backs.
+- **The drawing:** `tools/pnp/boards.mjs` and `tools/pnp/draw.mjs` draw the boards and pieces in SVG, in millimetres.
+- **The art:** the cards, tiles and Ur's squares are the hall's own art. The tool opens the hall in Chromium with `?debug` and asks for each face at print size: `window.__archives.art(kind, args, scale)`, from `src/hall/26b-print-art.js`, draws it with `TEX_SCALE` raised.
+- **What the build needs:**
+  - Playwright and Chromium;
+  - `vendor/three.min.js`;
+  - the bundled typefaces (`node tools/fetch-fonts.mjs`), or the PDFs fall back to Georgia and DejaVu;
+  - Noto CJK for the Chinese, Japanese and Korean pieces.
 
 ## The game pages
 
