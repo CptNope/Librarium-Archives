@@ -100,32 +100,33 @@ const crBackMat = new THREE.MeshStandardMaterial({ roughness: 0.6, map: cardTex(
 function crCard(c, id = c, style = packNow) {
   if (c < 0) { const m = new THREE.Mesh(crGeo, [tcEdgeMat, tcEdgeMat, crBackMat, crBackMat, tcEdgeMat, tcEdgeMat]); m.userData.mats = []; m.userData.c = id; m.userData.face = null; return m; }
   const face = new THREE.MeshStandardMaterial({ map: crFace(c, style), roughness: 0.55 }); const m = new THREE.Mesh(crGeo, [tcEdgeMat, tcEdgeMat, face, crBackMat, tcEdgeMat, tcEdgeMat]); m.userData.mats = [face]; m.userData.c = id; m.userData.face = c; return m; }
-// Pegging holes: each player has a lane of sixty, thirty up the board and thirty back.
-const CRB_X0 = -0.5, CRB_Z0 = 0.3, CRB_DZ = 0.0205;
+// Pegging holes: a three-track board, each player (or partnership) with a lane of sixty, thirty up the board and
+// thirty back; at two the third lane stands empty.
+const CRB_X0 = -0.5, CRB_Z0 = 0.3, CRB_DZ = 0.0205, CRB_MID = 0.06;
 function crHole(pl, s) {
-  if (s <= 0) return { x: CRB_X0 + pl * 0.07 + 0.0125, z: CRB_Z0 + 0.035 };
-  if (s >= 61) return { x: CRB_X0 + 0.0475, z: CRB_Z0 - 30 * CRB_DZ - 0.03 };
-  const k = (s - 1) % 60, back = k >= 30, x = CRB_X0 + pl * 0.07 + (back ? 0.025 : 0);
+  if (s <= 0) return { x: CRB_X0 + pl * 0.05 + 0.01, z: CRB_Z0 + 0.035 };
+  if (s >= 61) return { x: CRB_X0 + CRB_MID, z: CRB_Z0 - 30 * CRB_DZ - 0.03 };
+  const k = (s - 1) % 60, back = k >= 30, x = CRB_X0 + pl * 0.05 + (back ? 0.02 : 0);
   return { x, z: back ? CRB_Z0 - (59 - k) * CRB_DZ : CRB_Z0 - k * CRB_DZ };
 }
 function buildCribbage(group) {
   const W = 1.12, D = 0.86;
   const baize = new THREE.Mesh(new THREE.BoxGeometry(W, 0.02, D), new THREE.MeshStandardMaterial({ color: 0x0b2214, roughness: 1 }));
   baize.position.y = TOP + 0.01; group.add(baize);
-  // The board: a long plank of light wood with two lanes of holes.
+  // The board: a long plank of light wood with three lanes of holes.
   const L = 31 * CRB_DZ + 0.09, bw = 0.15, board = new THREE.Mesh(new THREE.BoxGeometry(bw, 0.022, L), new THREE.MeshStandardMaterial({ color: 0xc89a5a, roughness: 0.5 }));
   const cz = CRB_Z0 - 15 * CRB_DZ;
-  board.position.set(CRB_X0 + 0.0475, TOP + 0.031, cz); group.add(board);
+  board.position.set(CRB_X0 + CRB_MID, TOP + 0.031, cz); group.add(board);
   const N = 256, Nz = Math.round(256 * L / bw), sc = N / bw;
   const face = topPlane(group, bw, L, TOP + 0.0422, tex(N, Nz, (g) => {
     woodGrain(g, N, Nz, '#d4a868', '#8a6030');
-    const hole = (x, z, col) => { const px = N / 2 + (x - (CRB_X0 + 0.0475)) * sc, pz = Nz / 2 + (z - cz) * sc; g.fillStyle = col; g.beginPath(); g.arc(px, pz, 4.5, 0, TAU); g.fill(); };
-    for (const pl of [0, 1]) for (let s = 0; s <= 60; s++) { const h = crHole(pl, s); hole(h.x, h.z, s % 5 === 0 && s ? '#3a1a08' : '#5a3418'); }
+    const hole = (x, z, col) => { const px = N / 2 + (x - (CRB_X0 + CRB_MID)) * sc, pz = Nz / 2 + (z - cz) * sc; g.fillStyle = col; g.beginPath(); g.arc(px, pz, 4.5, 0, TAU); g.fill(); };
+    for (const pl of [0, 1, 2]) for (let s = 0; s <= 60; s++) { const h = crHole(pl, s); hole(h.x, h.z, s % 5 === 0 && s ? '#3a1a08' : '#5a3418'); }
     const gh = crHole(0, 61); hole(gh.x, gh.z, '#1a0a02');
     g.strokeStyle = 'rgba(58,26,8,.6)'; g.lineWidth = 2; for (let k = 5; k < 30; k += 5) { const z = Nz / 2 + (CRB_Z0 - (k - 0.5) * CRB_DZ - cz) * sc; g.beginPath(); g.moveTo(8, z); g.lineTo(N - 8, z); g.stroke(); }
   }), { roughness: 0.5 });
-  face.position.x = CRB_X0 + 0.0475; face.position.z = cz;
-  const pegs = [0, 1].map(pl => [0, 1].map(k => { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.0035, 0.0035, 0.028, 10), new THREE.MeshStandardMaterial({ color: pl ? 0x1f3a6a : 0xb3261e, roughness: 0.3, metalness: 0.3 })); const h = crHole(pl, 0); m.position.set(h.x + (k ? 0.006 : -0.006), TOP + 0.052, h.z); group.add(m); return m; }));
+  face.position.x = CRB_X0 + CRB_MID; face.position.z = cz;
+  const pegs = [0, 1, 2].map(pl => [0, 1].map(k => { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.0035, 0.0035, 0.028, 10), new THREE.MeshStandardMaterial({ color: [0xb3261e, 0x1f3a6a, 0x2f7a3a][pl], roughness: 0.3, metalness: 0.3 })); const h = crHole(pl, 0); m.position.set(h.x + (k ? 0.006 : -0.006), TOP + 0.052, h.z); group.add(m); return m; }));
   group.userData.pegs = pegs; group.userData.pegY = TOP + 0.052;
   // On display: a hand of 29, the best there is, fanned beside the board.
   const R = window.LibrariumRules.cribbage, shown = [], cd = (r, su) => su * 13 + r;

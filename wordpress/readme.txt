@@ -60,6 +60,9 @@ Online play is off unless you set the shortcode's online attribute (or the widge
 
 == Changelog ==
 
+= 0.59.0 =
+* Cassino and Cribbage for two to four (four in partnerships), here and online.
+
 = 0.58.0 =
 * Dominoes for two to four, and Scopa for two to four (four as scopone, in partnerships), here and online.
 

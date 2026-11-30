@@ -47,7 +47,8 @@ pie showData
 - [x] Choose how many play at Chinese checkers (2, 3, 4 or 6, and online), Halma (2 or 4) and Dots and Boxes (2 to 4); pass the device at Fox and Geese, Chaturaji and Four Seasons chess
 - [x] Pass the device at the card tables and Mahjong, behind a hand-off screen that keeps each hand hidden
 - [x] Choose how many play at Dominoes (2 to 4) and Scopa (2 to 4, four as scopone in partnerships)
-- [ ] Choose how many play at more card tables: Cribbage, Cassino, Pinochle, Hearts (3 to 6), Pope Joan (3 to 8), Primero, and more punters at Faro; Pachisi and Yut Nori as four in two teams
+- [x] Choose how many play at Cassino and Cribbage (2 to 4, four in partnerships)
+- [ ] Choose how many play at more card tables: Pinochle, Hearts (3 to 6), Pope Joan (3 to 8), Primero, and more punters at Faro; Pachisi and Yut Nori as four in two teams
 
 ## Done
 

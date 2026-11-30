@@ -3552,32 +3552,33 @@ const crBackMat = new THREE.MeshStandardMaterial({ roughness: 0.6, map: cardTex(
 function crCard(c, id = c, style = packNow) {
   if (c < 0) { const m = new THREE.Mesh(crGeo, [tcEdgeMat, tcEdgeMat, crBackMat, crBackMat, tcEdgeMat, tcEdgeMat]); m.userData.mats = []; m.userData.c = id; m.userData.face = null; return m; }
   const face = new THREE.MeshStandardMaterial({ map: crFace(c, style), roughness: 0.55 }); const m = new THREE.Mesh(crGeo, [tcEdgeMat, tcEdgeMat, face, crBackMat, tcEdgeMat, tcEdgeMat]); m.userData.mats = [face]; m.userData.c = id; m.userData.face = c; return m; }
-// Pegging holes: each player has a lane of sixty, thirty up the board and thirty back.
-const CRB_X0 = -0.5, CRB_Z0 = 0.3, CRB_DZ = 0.0205;
+// Pegging holes: a three-track board, each player (or partnership) with a lane of sixty, thirty up the board and
+// thirty back; at two the third lane stands empty.
+const CRB_X0 = -0.5, CRB_Z0 = 0.3, CRB_DZ = 0.0205, CRB_MID = 0.06;
 function crHole(pl, s) {
-  if (s <= 0) return { x: CRB_X0 + pl * 0.07 + 0.0125, z: CRB_Z0 + 0.035 };
-  if (s >= 61) return { x: CRB_X0 + 0.0475, z: CRB_Z0 - 30 * CRB_DZ - 0.03 };
-  const k = (s - 1) % 60, back = k >= 30, x = CRB_X0 + pl * 0.07 + (back ? 0.025 : 0);
+  if (s <= 0) return { x: CRB_X0 + pl * 0.05 + 0.01, z: CRB_Z0 + 0.035 };
+  if (s >= 61) return { x: CRB_X0 + CRB_MID, z: CRB_Z0 - 30 * CRB_DZ - 0.03 };
+  const k = (s - 1) % 60, back = k >= 30, x = CRB_X0 + pl * 0.05 + (back ? 0.02 : 0);
   return { x, z: back ? CRB_Z0 - (59 - k) * CRB_DZ : CRB_Z0 - k * CRB_DZ };
 }
 function buildCribbage(group) {
   const W = 1.12, D = 0.86;
   const baize = new THREE.Mesh(new THREE.BoxGeometry(W, 0.02, D), new THREE.MeshStandardMaterial({ color: 0x0b2214, roughness: 1 }));
   baize.position.y = TOP + 0.01; group.add(baize);
-  // The board: a long plank of light wood with two lanes of holes.
+  // The board: a long plank of light wood with three lanes of holes.
   const L = 31 * CRB_DZ + 0.09, bw = 0.15, board = new THREE.Mesh(new THREE.BoxGeometry(bw, 0.022, L), new THREE.MeshStandardMaterial({ color: 0xc89a5a, roughness: 0.5 }));
   const cz = CRB_Z0 - 15 * CRB_DZ;
-  board.position.set(CRB_X0 + 0.0475, TOP + 0.031, cz); group.add(board);
+  board.position.set(CRB_X0 + CRB_MID, TOP + 0.031, cz); group.add(board);
   const N = 256, Nz = Math.round(256 * L / bw), sc = N / bw;
   const face = topPlane(group, bw, L, TOP + 0.0422, tex(N, Nz, (g) => {
     woodGrain(g, N, Nz, '#d4a868', '#8a6030');
-    const hole = (x, z, col) => { const px = N / 2 + (x - (CRB_X0 + 0.0475)) * sc, pz = Nz / 2 + (z - cz) * sc; g.fillStyle = col; g.beginPath(); g.arc(px, pz, 4.5, 0, TAU); g.fill(); };
-    for (const pl of [0, 1]) for (let s = 0; s <= 60; s++) { const h = crHole(pl, s); hole(h.x, h.z, s % 5 === 0 && s ? '#3a1a08' : '#5a3418'); }
+    const hole = (x, z, col) => { const px = N / 2 + (x - (CRB_X0 + CRB_MID)) * sc, pz = Nz / 2 + (z - cz) * sc; g.fillStyle = col; g.beginPath(); g.arc(px, pz, 4.5, 0, TAU); g.fill(); };
+    for (const pl of [0, 1, 2]) for (let s = 0; s <= 60; s++) { const h = crHole(pl, s); hole(h.x, h.z, s % 5 === 0 && s ? '#3a1a08' : '#5a3418'); }
     const gh = crHole(0, 61); hole(gh.x, gh.z, '#1a0a02');
     g.strokeStyle = 'rgba(58,26,8,.6)'; g.lineWidth = 2; for (let k = 5; k < 30; k += 5) { const z = Nz / 2 + (CRB_Z0 - (k - 0.5) * CRB_DZ - cz) * sc; g.beginPath(); g.moveTo(8, z); g.lineTo(N - 8, z); g.stroke(); }
   }), { roughness: 0.5 });
-  face.position.x = CRB_X0 + 0.0475; face.position.z = cz;
-  const pegs = [0, 1].map(pl => [0, 1].map(k => { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.0035, 0.0035, 0.028, 10), new THREE.MeshStandardMaterial({ color: pl ? 0x1f3a6a : 0xb3261e, roughness: 0.3, metalness: 0.3 })); const h = crHole(pl, 0); m.position.set(h.x + (k ? 0.006 : -0.006), TOP + 0.052, h.z); group.add(m); return m; }));
+  face.position.x = CRB_X0 + CRB_MID; face.position.z = cz;
+  const pegs = [0, 1, 2].map(pl => [0, 1].map(k => { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.0035, 0.0035, 0.028, 10), new THREE.MeshStandardMaterial({ color: [0xb3261e, 0x1f3a6a, 0x2f7a3a][pl], roughness: 0.3, metalness: 0.3 })); const h = crHole(pl, 0); m.position.set(h.x + (k ? 0.006 : -0.006), TOP + 0.052, h.z); group.add(m); return m; }));
   group.userData.pegs = pegs; group.userData.pegY = TOP + 0.052;
   // On display: a hand of 29, the best there is, fanned beside the board.
   const R = window.LibrariumRules.cribbage, shown = [], cd = (r, su) => su * 13 + r;
@@ -7621,14 +7622,22 @@ const KALAH_P = {
 };
 // Online, the table is laid out from the local player's seat (ME()): their hand, their cards in play and (when
 // they deal) the crib are the near ones. A game picked up part way lays out the cards played, the starter and
-// the pegs where they stand.
+// the pegs where they stand. At three or four the hands sit round the table (tableSide), the pack and the crib
+// go to the right-hand corners, and each player (or partnership) pegs in a lane of the three-track board.
 const CRIBBAGE_P = {
   camW: 1.2,
-  intro() { return 'The Scribe deals first, so the crib is its. ' + this.prompt(); },
+  intro() {
+    const G = GAMES.cribbage;
+    if (G.n > 2) return (G.n === 4 ? 'Partners across the table: you and North against West and East, pegging together. ' : 'Three players, each for themselves; one card from the pack joins the crib. ') + `${G.who(G.dealer)} deals. ` + this.prompt();
+    return 'The Scribe deals first, so the crib is its. ' + this.prompt();
+  },
+  side(pl) { return tableSide(GAMES.cribbage.n || 2, pl); },
+  many: () => (GAMES.cribbage.n || 2) > 2,
   prompt() {
     const G = GAMES.cribbage, t = G.need.type;
-    const me = ME(), two = G.hands[me].length === 6;
-    if (t === 'discard') return `Lay ${two ? 'two cards' : 'one more card'} aside for ${G.dealer === me ? 'your' : 'the Scribe\'s'} crib: click ${two ? 'them' : 'it'}.`;
+    const me = ME(), two = G.hands[me].length === 6, left = G.quota - G.laid[me].length;
+    const whose = G.dealer === me ? 'your' : G.n > 2 || G.names ? G.whose(G.dealer, true) : 'the Scribe\'s';
+    if (t === 'discard') return `Lay ${two ? 'two cards' : left > 1 || G.quota === 1 ? 'a card' : 'one more card'} aside for ${whose} crib: click ${two ? 'them' : 'it'}.`;
     if (t === 'next') return (G.lastShow ? G.lastShow.map(x => x.text).join(' ') + ' ' : '') + 'Press Next deal when you are ready.';
     if (G.legal(me).some(m => m.kind === 'go')) return `The count is ${G.count}, and no card of yours keeps it to 31: press Go.`;
     return `The count is ${G.count}. Click a card to play.`;
@@ -7636,11 +7645,11 @@ const CRIBBAGE_P = {
   setup(ex) {
     const G = GAMES.cribbage;
     ex.group.userData.display.forEach(m => { m.visible = false; });
-    this.ex = ex; this.pegAt = [[0, 0], [0, 0]];
+    this.ex = ex; this.pegAt = [[0, 0], [0, 0], [0, 0]];
     ex.group.userData.pegs.forEach((pp, pl) => pp.forEach((pg, k) => { const h = crHole(pl, 0); pg.position.set(h.x + (k ? 0.006 : -0.006), ex.group.userData.pegY, h.z); }));
     this.redeal(true);
     // The pegs where the score stands (a game carried on, or picked up again online).
-    for (const pl of [0, 1]) { const s = G.score[pl]; if (!s) continue; this.pegAt[pl] = [0, s]; const h = crHole(pl, s >= G.target ? 61 : s), pg = ex.group.userData.pegs[pl][1]; pg.position.set(h.x, ex.group.userData.pegY, h.z); }
+    for (const pl of G.score.keys()) { const s = G.score[pl]; if (!s) continue; this.pegAt[pl] = [0, s]; const h = crHole(pl, s >= G.target ? 61 : s), pg = ex.group.userData.pegs[pl][1]; pg.position.set(h.x, ex.group.userData.pegY, h.z); }
   },
   leave(ex) {
     ex.group.userData.display.forEach(m => { m.visible = true; });
@@ -7649,32 +7658,45 @@ const CRIBBAGE_P = {
   },
   y: () => GAMES.cribbage.surface + 0.001,
   card(c) { let m = this.mesh.get(c); if (!m) { m = crCard(c); this.ex.group.add(m); this.cards.push(m); this.mesh.set(c, m); } return m; },
-  handSpot(pl, i, n) { return V3(0.06 + (i - (n - 1) / 2) * 0.07, this.y() + i * 0.0003, pl !== ME() ? -0.32 : 0.32); },
-  playSpot(pl, k) { return V3(-0.17 + k * 0.05, this.y() + 0.002 + k * 0.0003, pl !== ME() ? -0.1 : 0.1); },
-  cribSpot(k) { const G = GAMES.cribbage; return V3(0.42 + k * 0.004, this.y() + 0.003 + k * 0.0016, G.dealer !== ME() ? -0.2 : 0.2); },
-  deckSpot: () => V3(0.42, GAMES.cribbage.surface + 0.012, 0),
+  handSpot(pl, i, n) {
+    const side = this.side(pl), y = this.y() + i * 0.0003, k = i - (n - 1) / 2;
+    if (side === 'left') return V3(-0.28, y, k * 0.068);
+    if (side === 'right') return V3(0.44, y, -k * 0.068);
+    return V3(0.06 + k * 0.07, y, side === 'far' ? -0.32 : 0.32);
+  },
+  handYaw(pl) { return { near: 0, far: 0, left: Math.PI / 2, right: -Math.PI / 2 }[this.side(pl)]; },
+  playSpot(pl, k) {
+    const side = this.side(pl), y = this.y() + 0.002 + k * 0.0003;
+    if (!this.many()) return V3(-0.17 + k * 0.05, y, side === 'far' ? -0.1 : 0.1);
+    if (side === 'left') return V3(-0.17, y, -0.07 + k * 0.045);
+    if (side === 'right') return V3(0.22, y, 0.07 - k * 0.045);
+    return V3(-0.06 + k * 0.045, y, side === 'far' ? -0.12 : 0.12);
+  },
+  cribSpot(k) { const G = GAMES.cribbage; return this.many() ? V3(0.42 + k * 0.004, this.y() + 0.003 + k * 0.0016, 0.34) : V3(0.42 + k * 0.004, this.y() + 0.003 + k * 0.0016, G.dealer !== ME() ? -0.2 : 0.2); },
+  shownSpot(k) { const G = GAMES.cribbage; return this.many() ? V3(0.26 + k * 0.05, this.y() + 0.002 + k * 0.0003, 0.36) : V3(0.3 + k * 0.05, this.y() + 0.002 + k * 0.0003, G.dealer !== ME() ? -0.2 : 0.2); }, // the crib spread out at the show
+  deckSpot() { return this.many() ? V3(0.42, GAMES.cribbage.surface + 0.012, -0.34) : V3(0.42, GAMES.cribbage.surface + 0.012, 0); },
   redeal(instant) {
     const G = GAMES.cribbage;
     (this.cards || []).forEach(m => this.ex.group.remove(m));
-    this.cards = []; this.mesh = new Map(); this.inPlay = [0, 0];
+    this.cards = []; this.mesh = new Map(); this.inPlay = G.hands.map(() => 0);
     this.deck = new THREE.Mesh(new THREE.BoxGeometry(CR_W, 0.02, CR_H), [tcEdgeMat, tcEdgeMat, crBackMat, crBackMat, tcEdgeMat, tcEdgeMat]);
     this.deck.position.copy(this.deckSpot()); this.ex.group.add(this.deck); this.cards.push(this.deck);
-    for (const pl of [0, 1]) this.layHand(pl, true);
-    G.laid[0].concat(G.laid[1]).forEach((c, k) => { const m = this.card(c); m.rotation.set(0, 0, Math.PI); m.position.copy(this.cribSpot(k)); });
-    G.crib.forEach((c, k) => { const m = this.card(c); m.rotation.set(0, 0, 0); m.position.set(0.3 + k * 0.05, this.y() + 0.002 + k * 0.0003, G.dealer !== ME() ? -0.2 : 0.2); }); // the show: the crib spread out
+    for (const pl of G.hands.keys()) this.layHand(pl, true);
+    G.laid.flat().concat(G.extra || []).forEach((c, k) => { const m = this.card(c); m.rotation.set(0, 0, Math.PI); m.position.copy(this.cribSpot(k)); });
+    G.crib.forEach((c, k) => { const m = this.card(c); m.rotation.set(0, 0, 0); m.position.copy(this.shownSpot(k)); }); // the show: the crib spread out
     // Cards already played this deal (face up while their count is live), and the starter on the deck.
-    for (const pl of [0, 1]) G.played[pl].forEach(c => { const m = this.card(c); m.position.copy(this.playSpot(pl, this.inPlay[pl]++)); m.rotation.set(0, 0, G.seq.includes(c) || G.need.type === 'next' ? 0 : Math.PI); });
+    for (const pl of G.played.keys()) G.played[pl].forEach(c => { const m = this.card(c); m.position.copy(this.playSpot(pl, this.inPlay[pl]++)); m.rotation.set(0, 0, G.seq.includes(c) || G.need.type === 'next' ? 0 : Math.PI); });
     if (G.starter >= 0 || G.starter < -1) { const m = this.card(G.starter); m.rotation.set(0, 0, 0); m.position.copy(this.deckSpot()); m.position.y += 0.012; }
     return instant ? Promise.resolve() : wait(200);
   },
   layHand(pl, instant) {
     const G = GAMES.cribbage, h = G.hands[pl].slice().sort((a, b) => G.rank(a) - G.rank(b) || G.suit(a) - G.suit(b)), jobs = [];
-    h.forEach((c, i) => { const m = this.card(c), to = this.handSpot(pl, i, h.length); m.rotation.set(0, 0, pl !== ME() ? Math.PI : 0); if (instant) m.position.copy(to); else jobs.push(hop(m, to, 0.22, 0.01)); });
+    h.forEach((c, i) => { const m = this.card(c), to = this.handSpot(pl, i, h.length); m.rotation.set(0, this.handYaw(pl), pl !== ME() ? Math.PI : 0); if (instant) m.position.copy(to); else jobs.push(hop(m, to, 0.22, 0.01)); });
     return Promise.all(jobs);
   },
   movePegs() { // the back peg leapfrogs the front one to the new score
     const G = GAMES.cribbage, pegs = this.ex.group.userData.pegs, jobs = [];
-    for (const pl of [0, 1]) {
+    for (const pl of G.score.keys()) {
       const [a, b] = this.pegAt[pl], s = G.score[pl];
       if (s === Math.max(a, b)) continue;
       const k = a <= b ? 0 : 1; this.pegAt[pl][k] = s;
@@ -7690,18 +7712,18 @@ const CRIBBAGE_P = {
     const G = GAMES.cribbage, tok = play.token, res = G.apply(m);
     for (const e of res.events) {
       if (tok !== play.token) return res;
-      if (e.type === 'crib') { const mc = this.card(e.c); sfx.card(); tween(0.25, k => { mc.rotation.z = Math.PI * k; }); await hop(mc, this.cribSpot(G.laid[0].concat(G.laid[1]).indexOf(e.c)), 0.3, 0.05); await this.layHand(e.pl); }
+      if (e.type === 'crib') { const mc = this.card(e.c), z0 = mc.rotation.z; sfx.card(); mc.rotation.y = 0; tween(0.25, k => { mc.rotation.z = z0 + (Math.PI - z0) * k; }); await hop(mc, this.cribSpot(G.laid.flat().indexOf(e.c)), 0.3, 0.05); await this.layHand(e.pl); }
       else if (e.type === 'starter') { const mc = this.card(e.c); mc.rotation.set(0, 0, Math.PI); mc.position.copy(this.deckSpot()); mc.position.y += 0.012; await tween(0.35, k => { mc.rotation.z = Math.PI * (1 - k); mc.position.y = this.deckSpot().y + 0.012 + Math.sin(k * Math.PI) * 0.04; }); }
       else if (e.type === 'play') {
         const mc = this.card(e.c); sfx.card();
-        if (e.pl !== ME()) tween(0.3, k => { mc.rotation.z = Math.PI * (1 - k); }); // from the hidden hand, turned up
+        mc.rotation.y = 0; if (e.pl !== ME()) tween(0.3, k => { mc.rotation.z = Math.PI * (1 - k); }); // from the hidden hand, turned up
         await hop(mc, this.playSpot(e.pl, this.inPlay[e.pl]++), 0.3, 0.05); await this.layHand(e.pl);
       }
       else if (e.type === 'reset') { await wait(500); const live = this.cards.filter(x => x.userData.c !== undefined && G.played.some(a => a.includes(x.userData.c)) && x.rotation.z === 0 && x.position.y < this.y() + 0.01 && Math.abs(x.position.z) < 0.15); live.forEach(x => tween(0.3, k => { x.rotation.z = Math.PI * k; })); }
       else if (e.type === 'show') {
         // Every played card turns face up again, and the crib is spread out.
         this.cards.forEach(x => { if (x.userData.c !== undefined && G.played.some(a => a.includes(x.userData.c))) x.rotation.z = 0; });
-        G.crib.forEach((c, k) => { const mc = this.card(c); mc.rotation.z = 0; hop(mc, V3(0.3 + k * 0.05, this.y() + 0.002 + k * 0.0003, G.dealer !== ME() ? -0.2 : 0.2), 0.4, 0.04); });
+        G.crib.forEach((c, k) => { const mc = this.card(c); mc.rotation.z = 0; hop(mc, this.shownSpot(k), 0.4, 0.04); });
       }
       else if (e.type === 'deal') { await this.redeal(false); }
       await this.movePegs();
@@ -7710,6 +7732,12 @@ const CRIBBAGE_P = {
     return res;
   },
   score: () => { const G = GAMES.cribbage; return [['You', G.score[0]], ['Scribe', G.score[1]], `of ${G.target}`]; },
+  // Three play each for themselves; four by partnerships.
+  scores() {
+    const G = GAMES.cribbage; if (!G.names) return null;
+    if (G.n === 4) return [[`${seatTag(0)} & ${seatTag(2)}`, G.score[0]], [`${seatTag(1)} & ${seatTag(3)}`, G.score[1]], `of ${G.target}`];
+    return multiScores(s => G.score[s], `of ${G.target}`);
+  },
 };
 const MORABARABA_P = Object.assign({}, MORRIS_P, {
   gid: 'morabaraba', word: 'cow', camW: 1.5,

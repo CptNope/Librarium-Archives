@@ -59,11 +59,12 @@ flowchart TD
 ## The rules as played here
 
 1. Each deal, you each get six cards and lay two aside, face down, for the crib, which scores for the dealer. The deal alternates; the Scribe deals first. Then a starter card is turned up, and if it is a jack the dealer pegs 2 for his heels.
-2. The play: starting with the player who did not deal, you take turns laying a card and calling the running total, which may not pass 31. Score 2 for making 15 or 31, 2 for a pair with the card before (6 for three of a kind, 12 for four), and 1 a card for a run of three or more. When neither of you can play without passing 31, the last to play pegs 1 for the go and the count starts again from nothing. The last card of all pegs 1.
+2. The play: starting with the player who did not deal, you take turns laying a card and calling the running total, which may not pass 31. Score 2 for making 15 or 31, 2 for a pair with the card before (6 for three of a kind, 12 for four) and 1 a card for a run of three or more in any order. A player who cannot play says go; the other plays on as far as they can, and the last to play pegs 1 for the go (or 2 for 31). Then the count starts again from nothing.
 3. The show: each hand of four, with the starter, counts 2 for every combination making 15, 2 for every pair, 1 a card for runs, 4 for a flush (5 if the starter matches; the crib needs all five) and 1 for his nobs, a jack of the starter's suit. The non-dealer counts first, then the dealer's hand, then the crib.
-4. The first to peg out wins: 61 points here by default, or the full 121.
+4. Three can play, each with five cards, laying one each for the crib and one more from the pack; four play in partnerships, partners across the table (you and North against West and East), five cards each, one each for the crib, pegging together. The deal and the play pass to the left. Choose how many in Options.
+5. The first to peg out wins: 61 points here by default, or the full 121.
 
-**Source:** Cribbage as Sir John Suckling is said to have devised it in the 1630s from the older game of noddy, in its modern two-player six-card form.
+**Source:** Cribbage as Sir John Suckling is said to have devised it in the 1630s from the older game of noddy, in its modern two-player six-card form, with the three- and four-handed games as pagat.com gives them.
 
 ### Rule choices
 
@@ -84,7 +85,8 @@ Chosen at the table under Options. Changing it restarts the game.
 | --- | --- |
 | The Scribe | Gentle, Fair or Sharp (see [the Scribe](../scribe.md#levels)) |
 | Pass-and-play with a friend | Yes |
-| Online with friends | Yes, for 2 people, on their own devices (see [Online play](../online.md)) |
+| Players at one screen | 2, 3 or 4, chosen under Options; each seat beyond yours goes to the Scribe or to a friend |
+| Online with friends | Yes, at a table of 2 to 4, on their own devices; the Scribe plays any seat no person takes (see [Online play](../online.md#choosing-how-many-sit-at-the-table)) |
 | Undo | No |
 | Hint | No |
 | Saved and resumed | No |

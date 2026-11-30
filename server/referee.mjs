@@ -461,15 +461,15 @@ export const VIEWS = {
     public: ['trick', 'leader', 'toMove', 'tricks', 'void'],
     moveCards: ['card'],
   },
-  // Cribbage: each hand, the undealt deck and the two the other player has laid away for the crib are secret
-  // (the rules keep each player's two apart, as "laid", until the show makes them the crib, face up). The
+  // Cribbage: each hand, the undealt deck (and at three, the crib's card from it) and the cards the others have
+  // laid away for the crib are secret (the rules keep each player's apart, as "laid", until the show makes them the crib, face up). The
   // cards played and the starter are face up; the starter is a card of the deck shown.
   cribbage: {
     deck: FRENCH,
     epoch: st => st.deals,
-    cards: st => [['hands', 0], ['hands', 1], ['deck'], ['laid', 0], ['laid', 1], ['crib'], ['starter'], ['seq'], ['played', 0], ['played', 1], ...(st.kept ? [['kept', 0], ['kept', 1]] : []), ...(st.lastShow || []).map((x, i) => ['lastShow', i, 'cards'])],
-    hidden: seat => [['hands', 1 - seat], ['laid', 1 - seat], ['deck']],
-    public: ['variant', 'target', 'score', 'dealer', 'over', 'deals', 'lastShow', 'kept', 'count', 'lastPlayer', 'resets', 'need', 'human', 'gone'],
+    cards: st => [...st.hands.map((h, s) => ['hands', s]), ['deck'], ...st.laid.map((h, s) => ['laid', s]), ['extra'], ['crib'], ['starter'], ['seq'], ...st.played.map((h, s) => ['played', s]), ...(st.kept ? st.kept.map((h, s) => ['kept', s]) : []), ...(st.lastShow || []).map((x, i) => ['lastShow', i, 'cards'])],
+    hidden: (seat, st) => [['deck'], ['extra'], ...st.hands.map((h, s) => ['hands', s]).filter(p => p[1] !== seat), ...st.laid.map((h, s) => ['laid', s]).filter(p => p[1] !== seat)],
+    public: ['variant', 'target', 'score', 'dealer', 'over', 'deals', 'lastShow', 'kept', 'count', 'lastPlayer', 'resets', 'need', 'human', 'gone', 'n', 'sides', 'colours', 'names', 'people', 'players'],
     moveCards: ['c'],
   },
   // Scopa (the 40-card Italian pack). Every card is played face up, so only the stock and each hand are secret.
