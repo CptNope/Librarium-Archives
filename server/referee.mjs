@@ -403,10 +403,10 @@ export const VIEWS = {
   cassino: {
     deck: FRENCH,
     epoch: st => st.deals,
-    cards: st => [['hands', 0], ['hands', 1], ['pack'], ['piles', 0], ['piles', 1], ['picked'], ...(st.table || []).map((t, i) => ['table', i, 'cards'])],
-    hidden: (seat, st) => [['pack'], ['hands', 1 - seat]].concat(st.toMove === seat ? [] : [['picked']]),
+    cards: st => [...st.hands.map((h, s) => ['hands', s]), ['pack'], ...st.piles.map((p, s) => ['piles', s]), ['picked'], ...(st.table || []).map((t, i) => ['table', i, 'cards'])],
+    hidden: (seat, st) => [['pack'], ...st.hands.map((h, s) => ['hands', s]).filter(p => p[1] !== seat)].concat(st.toMove === seat ? [] : [['picked']]),
     sortHidden: ['hands'], sort: (G, h) => h.sort((a, b) => (a % 13) - (b % 13) || a - b),
-    public: ['variant', 'total', 'over', 'decided', 'dealer', 'deals', 'notes', 'table', 'sweeps', 'lastTaker', 'nid', 'toMove', 'stage'],
+    public: ['variant', 'total', 'over', 'decided', 'dealer', 'deals', 'notes', 'table', 'sweeps', 'lastTaker', 'nid', 'toMove', 'stage', 'n', 'sides', 'colours', 'names', 'human', 'people', 'players'],
     moveCards: ['card'],
   },
   // Conquian: the hands and the stock are secret. The centre card, the melds and the cards turned down were all
