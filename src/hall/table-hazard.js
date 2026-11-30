@@ -29,7 +29,11 @@ const HAZARD_P = {
   },
   leave(ex) { ex.group.userData.display.forEach(m => { m.visible = true; }); if (ex.pieces) { ex.pieces.dice.forEach(d => { d.visible = false; }); ex.pieces.coins.forEach(c => { c.visible = false; }); } },
   // Each purse is a few stacks of shillings in front of its owner; a stake sits in the middle.
-  coinSpot(pl, k) { return V3(-0.33 + ((k / 5) | 0) * 0.055, GAMES.hazard.surface + 0.003 + (k % 5) * 0.0062, [0.2, -0.2, 0.12, -0.12][pl]); },
+  // At three or four, two purses sit on each side, left and right, in taller stacks.
+  coinSpot(pl, k) {
+    const h = GAMES.hazard.n > 2 ? 10 : 5;
+    return V3((pl > 1 ? 0.12 : -0.33) + ((k / h) | 0) * 0.055, GAMES.hazard.surface + 0.003 + (k % h) * 0.0062, pl % 2 ? -0.2 : 0.2);
+  },
   potSpot(k) { return V3(0.26 + ((k / 5) | 0) * 0.05, GAMES.hazard.surface + 0.003 + (k % 5) * 0.0062, 0); },
   layCoins(instant) {
     const G = GAMES.hazard, coins = this.ex.pieces.coins, jobs = [];

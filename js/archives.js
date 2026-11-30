@@ -3827,7 +3827,7 @@ function buildPatolli(group) {
   const bm = new THREE.MeshStandardMaterial({ color: 0x1a120c, roughness: 0.5 }), wm = new THREE.MeshStandardMaterial({ color: 0xf0e8d8, roughness: 0.5 });
   const R = seeded(1521);
   for (let k = 0; k < 5; k++) {
-    const b = new THREE.Mesh(bean, bm); b.scale.set(1.3, 0.6, 0.9); b.position.set(0.3 + R() * 0.08, TOP + 0.013, 0.24 + k * 0.03); b.rotation.y = R() * TAU; group.add(b);
+    const b = new THREE.Mesh(bean, bm); b.scale.set(1.3, 0.6, 0.9); b.position.set(-0.06 + k * 0.03, TOP + 0.013, 0.33 + R() * 0.04); // in a row between the two near arms, clear of every seat's corner b.rotation.y = R() * TAU; group.add(b);
     if (R() < 0.5) { const dot = new THREE.Mesh(new THREE.CircleGeometry(0.005, 10), wm); dot.rotation.x = -Math.PI / 2; dot.position.set(b.position.x, TOP + 0.022, b.position.z); group.add(dot); }
   }
   for (let pl = 0; pl < 2; pl++) for (let k = 0; k < 6; k++) {
@@ -7434,7 +7434,11 @@ const HAZARD_P = {
   },
   leave(ex) { ex.group.userData.display.forEach(m => { m.visible = true; }); if (ex.pieces) { ex.pieces.dice.forEach(d => { d.visible = false; }); ex.pieces.coins.forEach(c => { c.visible = false; }); } },
   // Each purse is a few stacks of shillings in front of its owner; a stake sits in the middle.
-  coinSpot(pl, k) { return V3(-0.33 + ((k / 5) | 0) * 0.055, GAMES.hazard.surface + 0.003 + (k % 5) * 0.0062, [0.2, -0.2, 0.12, -0.12][pl]); },
+  // At three or four, two purses sit on each side, left and right, in taller stacks.
+  coinSpot(pl, k) {
+    const h = GAMES.hazard.n > 2 ? 10 : 5;
+    return V3((pl > 1 ? 0.12 : -0.33) + ((k / h) | 0) * 0.055, GAMES.hazard.surface + 0.003 + (k % h) * 0.0062, pl % 2 ? -0.2 : 0.2);
+  },
   potSpot(k) { return V3(0.26 + ((k / 5) | 0) * 0.05, GAMES.hazard.surface + 0.003 + (k % 5) * 0.0062, 0); },
   layCoins(instant) {
     const G = GAMES.hazard, coins = this.ex.pieces.coins, jobs = [];
