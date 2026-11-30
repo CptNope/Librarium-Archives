@@ -44,14 +44,14 @@ function popeJoanBoard() {
 
 // Faro's layout: one suit, ace to king, in two rows round the box, with a row for the case keeper's count.
 function faroBoard() {
-  const cw = 22, ch = 30, o = [], top = ['K', 'Q', 'J', '10', '9', '8'], bot = ['A', '2', '3', '4', '5', '6'], W = 7 * (cw + 4) + 12, H = 2 * ch + 70;
+  const cw = 22, ch = 30, o = [], top = ['K', 'Q', 'J', '10', '9', '8'], bot = ['A', '2', '3', '4', '5', '6'], W = 13 * 14.6 + 14, H = 2 * ch + 70, x0 = (W - (7 * (cw + 4) - 4)) / 2;
   o.push(`<rect x="1" y="1" width="${W - 2}" height="${H - 2}" rx="3" fill="#2f5a3a" stroke="${INK}" stroke-width="0.5"/>`);
   const card = (x, y, r) => `<rect x="${x}" y="${y}" width="${cw}" height="${ch}" rx="1.5" fill="#f7f2e6" stroke="${INK}" stroke-width="0.4"/>${text(x + cw / 2, y + ch / 2, r, 9, { fill: INK, weight: 700 })}${text(x + cw / 2, y + ch - 4, '♠', 5, { family: '"DejaVu Sans", sans-serif' })}`;
-  top.forEach((r, k) => o.push(card(6 + k * (cw + 4), 6, r)));
-  bot.forEach((r, k) => o.push(card(6 + k * (cw + 4), 12 + ch, r)));
-  o.push(card(6 + 6 * (cw + 4), 9 + ch / 2, '7'));
+  top.forEach((r, k) => o.push(card(x0 + k * (cw + 4), 6, r)));
+  bot.forEach((r, k) => o.push(card(x0 + k * (cw + 4), 12 + ch, r)));
+  o.push(card(x0 + 6 * (cw + 4), 9 + ch / 2, '7'));
   o.push(text(W / 2, 2 * ch + 22, 'The case keeper: tick off each rank as its cards come out of the box', 3, { fill: '#e8e0c8' }));
-  ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'].forEach((r, k) => { const x = 8 + k * 14.6; o.push(`<rect x="${x}" y="${2 * ch + 28}" width="12" height="30" fill="#f7f2e6" stroke="${INK}" stroke-width="0.3"/>`, text(x + 6, 2 * ch + 32, r, 3.2, { weight: 700 }), ...[0, 1, 2, 3].map(j => `<rect x="${x + 3.5}" y="${2 * ch + 36 + j * 5.2}" width="5" height="4" fill="none" stroke="${INK}" stroke-width="0.3"/>`)); });
+  ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'].forEach((r, k) => { const x = 7 + k * 14.6; o.push(`<rect x="${x}" y="${2 * ch + 28}" width="12" height="30" fill="#f7f2e6" stroke="${INK}" stroke-width="0.3"/>`, text(x + 6, 2 * ch + 32, r, 3.2, { weight: 700 }), ...[0, 1, 2, 3].map(j => `<rect x="${x + 3.5}" y="${2 * ch + 36 + j * 5.2}" width="5" height="4" fill="none" stroke="${INK}" stroke-width="0.3"/>`)); });
   return { w: W, h: H, body: o.join('') };
 }
 
