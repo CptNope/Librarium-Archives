@@ -403,10 +403,10 @@ export const VIEWS = {
   cassino: {
     deck: FRENCH,
     epoch: st => st.deals,
-    cards: st => [['hands', 0], ['hands', 1], ['pack'], ['piles', 0], ['piles', 1], ['picked'], ...(st.table || []).map((t, i) => ['table', i, 'cards'])],
-    hidden: (seat, st) => [['pack'], ['hands', 1 - seat]].concat(st.toMove === seat ? [] : [['picked']]),
+    cards: st => [...st.hands.map((h, s) => ['hands', s]), ['pack'], ...st.piles.map((p, s) => ['piles', s]), ['picked'], ...(st.table || []).map((t, i) => ['table', i, 'cards'])],
+    hidden: (seat, st) => [['pack'], ...st.hands.map((h, s) => ['hands', s]).filter(p => p[1] !== seat)].concat(st.toMove === seat ? [] : [['picked']]),
     sortHidden: ['hands'], sort: (G, h) => h.sort((a, b) => (a % 13) - (b % 13) || a - b),
-    public: ['variant', 'total', 'over', 'decided', 'dealer', 'deals', 'notes', 'table', 'sweeps', 'lastTaker', 'nid', 'toMove', 'stage'],
+    public: ['variant', 'total', 'over', 'decided', 'dealer', 'deals', 'notes', 'table', 'sweeps', 'lastTaker', 'nid', 'toMove', 'stage', 'n', 'sides', 'colours', 'names', 'human', 'people', 'players'],
     moveCards: ['card'],
   },
   // Conquian: the hands and the stock are secret. The centre card, the melds and the cards turned down were all
@@ -461,15 +461,15 @@ export const VIEWS = {
     public: ['trick', 'leader', 'toMove', 'tricks', 'void'],
     moveCards: ['card'],
   },
-  // Cribbage: each hand, the undealt deck and the two the other player has laid away for the crib are secret
-  // (the rules keep each player's two apart, as "laid", until the show makes them the crib, face up). The
+  // Cribbage: each hand, the undealt deck (and at three, the crib's card from it) and the cards the others have
+  // laid away for the crib are secret (the rules keep each player's apart, as "laid", until the show makes them the crib, face up). The
   // cards played and the starter are face up; the starter is a card of the deck shown.
   cribbage: {
     deck: FRENCH,
     epoch: st => st.deals,
-    cards: st => [['hands', 0], ['hands', 1], ['deck'], ['laid', 0], ['laid', 1], ['crib'], ['starter'], ['seq'], ['played', 0], ['played', 1], ...(st.kept ? [['kept', 0], ['kept', 1]] : []), ...(st.lastShow || []).map((x, i) => ['lastShow', i, 'cards'])],
-    hidden: seat => [['hands', 1 - seat], ['laid', 1 - seat], ['deck']],
-    public: ['variant', 'target', 'score', 'dealer', 'over', 'deals', 'lastShow', 'kept', 'count', 'lastPlayer', 'resets', 'need', 'human', 'gone'],
+    cards: st => [...st.hands.map((h, s) => ['hands', s]), ['deck'], ...st.laid.map((h, s) => ['laid', s]), ['extra'], ['crib'], ['starter'], ['seq'], ...st.played.map((h, s) => ['played', s]), ...(st.kept ? st.kept.map((h, s) => ['kept', s]) : []), ...(st.lastShow || []).map((x, i) => ['lastShow', i, 'cards'])],
+    hidden: (seat, st) => [['deck'], ['extra'], ...st.hands.map((h, s) => ['hands', s]).filter(p => p[1] !== seat), ...st.laid.map((h, s) => ['laid', s]).filter(p => p[1] !== seat)],
+    public: ['variant', 'target', 'score', 'dealer', 'over', 'deals', 'lastShow', 'kept', 'count', 'lastPlayer', 'resets', 'need', 'human', 'gone', 'n', 'sides', 'colours', 'names', 'people', 'players'],
     moveCards: ['c'],
   },
   // Scopa (the 40-card Italian pack). Every card is played face up, so only the stock and each hand are secret.

@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.59.0: Cassino and Cribbage for three or four
+
+- **Cassino** seats two, three or four:
+  - **Three** play each for themselves.
+  - **Four** play in partnerships, partners across the table (you and North against West and East). The partners' takings count together.
+  - The deal's points go by side. Most cards and most spades score only for the one side with the most.
+- **Cribbage** seats two, three or four:
+  - **Three** get five cards each and lay one each for the crib. One more card from the pack makes the crib up to four.
+  - **Four** play in partnerships with five cards each, one each to the crib, the partners pegging together.
+  - **The play** goes round the table to the left. Those who can still play go on after a go, and the last to play pegs it.
+  - **The show** counts from the dealer's left, then the dealer's hand, then the crib.
+  - **The board** now has three tracks, one for each player or partnership.
+- **Both** take the Scribe or a friend in each seat, and play online at every size. With friends at the screen, the hand-off screen passes the device between them.
+- **For developers:** the online card views for Cassino and Cribbage hide every other seat's hand, however many there are. The card-table test plays both at three and four, and the players test plays both at every count. The Scribe at Cribbage no longer plans past a new deal.
+
 ## 0.58.0: Dominoes and Scopa for three or four
 
 - **Dominoes** seats two to four. At three or four each player holds five tiles, and the hands lie round the table: left, far and right, with the boneyard in the far corner. Whoever goes out scores everyone else's pips. In a blocked hand, the fewest pips wins.

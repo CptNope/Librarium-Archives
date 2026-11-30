@@ -87,7 +87,7 @@ At a table for three or four, the online panel asks **who plays** before you ope
 
 ### Choosing how many sit at the table
 
-At these tables (Chinese checkers, Halma, Dots and Boxes, the Goose, Snakes and Ladders, the Mansion of Happiness, the Game of Life, Ludo, Hazard, Patolli and the Landlord's Game), the online panel's **Who plays** lists every size of table with every number of people: two people; three people; three players with two people and the Scribe in one seat; four people; and so on. It starts from the table's own **Players** row.
+At these tables (Chinese checkers, Halma, Dots and Boxes, Dominoes, Scopa, Cassino, Cribbage, the Goose, Snakes and Ladders, the Mansion of Happiness, the Game of Life, Ludo, Hazard, Patolli and the Landlord's Game), the online panel's **Who plays** lists every size of table with every number of people: two people; three people; three players with two people and the Scribe in one seat; four people; and so on. It starts from the table's own **Players** row.
 
 - **Seats have colours.** Every seat is named by its colour, for everyone alike ("Green throws again"), and a seat the Scribe plays as "the blue Scribe". Each player is told their colour when the game begins ("You play green. The Scribe plays blue."), and the score bar marks it "(you)".
 - **The Scribe plays at once,** on the server, its choices before the throw included: Hazard's stake and main, the Landlord's lot tickets and the way out of jail.
@@ -138,7 +138,7 @@ Every state and move a player is sent is that seat's view (`snapshotFor` and `ev
 - **Notes.** Where the rules' note names a card drawn blind ("You draw from the stock: the seven of clubs"), the other player gets the public note instead ("…draw from the stock.").
 - **Prompts.** These are written on the page from that seat's own hand, never on the server.
 - **Rules that would need the other hand.** Online, the page plays each move itself, so the rules must reach the same state from what that seat can see. Two tables were changed for it:
-  - Cribbage keeps each player's two for the crib apart (`laid`) until the show, so each player still sees their own two; and a player who cannot play says **Go** themselves, where against the Scribe the go is said for them.
+  - Cribbage keeps each player's cards for the crib apart (`laid`) until the show, so each player still sees their own; at three, the crib's card from the pack (`extra`) is hidden from everyone until then. A person who cannot play says **Go** themselves, where for the Scribe (and a lone person against it) the go is said for them.
   - Bézique and Pinochle keep a hand of backs in number order (`sortHand`), as the server sorts it.
 
 Each card table lists, in `VIEWS` in `server/referee.mjs`, where its cards can be, which places are hidden from whom and when (Gin shows both hands after a knock), and every other field of its state as public. The tests play every card table out at random and fail if any field is unlisted, or if a seat is ever sent a card it has not seen, by value, by back, in a move, or by name in any text.

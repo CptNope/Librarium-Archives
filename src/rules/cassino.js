@@ -11,6 +11,7 @@
   const caName = c => `${CA_RANK[caRank(c)]} of ${CA_SUIT[caSuit(c)]}`;
   const caShort = c => `${['ace', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'jack', 'queen', 'king'][caRank(c)]} of ${CA_SUIT[caSuit(c)]}`; // in words, for the Pack switch
   const CASSINO = {
+    ...PLAYERS, maxPlayers: 4,
     id: 'cassino', name: 'Cassino', dice: false, first: 0, cardName: c => caName(c),
     variants: [{ id: 'plain', label: 'No sweeps' }, { id: 'sweeps', label: 'With sweeps' }], variant: 'plain', variantLabel: 'Sweeps',
     setVariant(id) { this.variant = id === 'sweeps' ? 'sweeps' : 'plain'; },
@@ -20,20 +21,35 @@
       'Take: a card takes every table card of its rank (a court card only one at a time), every build of its value, and any sets of number cards that add up to it: a 9 takes a 4 and a 5. Aces count 1; court cards count nothing and only pair.',
       'Build: put a card on a table card or build so the total is the value of another card you hold (a 3 on a 5 to build 8, holding an 8), or on one of the same value to make a multiple build of that value. Either player may take a build with a card of its value; a plain build can be raised by anyone holding the new total, a multiple build cannot. While you own a build you may not trail.',
       'Trail: lay your card face up on the table. When the pack is spent, the last player to take anything takes what is left on the table.',
-      'Each deal scores 11: most cards 3, most spades 1, big cassino (the ten of diamonds) 2, little cassino (the two of spades) 1, and each ace 1; with sweeps, 1 more for clearing the table. The first to 21 at the end of a deal wins.'
+      'Each deal scores 11: most cards 3, most spades 1, big cassino (the ten of diamonds) 2, little cassino (the two of spades) 1, and each ace 1; with sweeps, 1 more for clearing the table. The first to 21 at the end of a deal wins.',
+      'Three can play, each for themselves, and four in partnerships, partners across the table (you and North against West and East), their takings counted together. Choose how many in Options.'
     ],
     source: 'Two-handed Cassino as in the Hoyles that followed Robert Long\'s rules of 1792, after Wikipedia\'s Cassino and pagat.com. A player who owns a build may not trail, as Hoyle recommends; combining a build with loose cards is left out.',
-    init() { this.total = [0, 0]; this.over = null; this.decided = null; this.dealer = 1; this.deals = 0; this.notes = []; this.deal(); },
-    deal() {
-      const d = Array.from({ length: 52 }, (_, i) => i);
-      for (let i = d.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [d[i], d[j]] = [d[j], d[i]]; }
-      this.pack = d; this.hands = [[], []]; this.table = []; this.piles = [[], []]; this.sweeps = [0, 0]; this.lastTaker = -1; this.nid = 0;
-      this.dealHands(); for (let k = 0; k < 4; k++) this.table.push(this.loose(this.pack.pop()));
-      this.toMove = 1 - this.dealer; this.stage = 'pick'; this.picked = null; this.deals++; this.notes = [];
+    /* Two to four players, in turn to the left; four play in partnerships, seats 0 and 2 against 1 and 3. Takings
+     * and points are kept by side (one side per player below four). */
+    init() {
+      const n = this.n = this.playerCount();
+      this.colours = n === 2 ? ['South', 'North'] : n === 3 ? ['South', 'West', 'East'] : ['South', 'West', 'North', 'East'];
+      this.sides = n === 4 ? 2 : n;
+      this.total = Array(this.sides).fill(0); this.over = null; this.decided = null; this.dealer = n - 1; this.deals = 0; this.notes = []; this.deal();
     },
-    dealHands() { for (let k = 0; k < 4; k++) for (const pl of [1 - this.dealer, this.dealer]) this.hands[pl].push(this.pack.pop()); this.hands.forEach(h => h.sort((a, b) => caRank(a) - caRank(b) || a - b)); },
+    sideOf(s) { return this.n === 4 ? s % 2 : s; },
+    sideName(t, cap) {
+      const name = s => (this.names ? this.whom(s) : s === 0 ? 'you' : 'the Scribe');
+      const w = this.n === 4 ? `${name(t)} and ${name(t + 2)}` : name(t);
+      return cap ? w[0].toUpperCase() + w.slice(1) : w;
+    },
+    deal() {
+      const d = Array.from({ length: 52 }, (_, i) => i), n = this.n || 2;
+      for (let i = d.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [d[i], d[j]] = [d[j], d[i]]; }
+      this.pack = d; this.hands = Array.from({ length: n }, () => []); this.table = []; this.piles = Array.from({ length: n }, () => []);
+      this.sweeps = Array(this.sides || 2).fill(0); this.lastTaker = -1; this.nid = 0;
+      this.dealHands(); for (let k = 0; k < 4; k++) this.table.push(this.loose(this.pack.pop()));
+      this.toMove = (this.dealer + 1) % n; this.stage = 'pick'; this.picked = null; this.deals++; this.notes = [];
+    },
+    dealHands() { const n = this.hands.length; for (let k = 0; k < 4; k++) for (let j = 1; j <= n; j++) this.hands[(this.dealer + j) % n].push(this.pack.pop()); this.hands.forEach(h => h.sort((a, b) => caRank(a) - caRank(b) || a - b)); },
     loose(c) { return { id: this.nid++, cards: [c], kind: 'card', value: caVal(c), owner: -1 }; },
-    who(pl) { return pl ? 'The Scribe' : 'You'; },
+    who(pl) { return this.names ? this.names[pl] : pl ? 'The Scribe' : 'You'; },
     itemName(t) { return t.kind === 'card' ? 'the ' + caShort(t.cards[0]) : t.kind === 'multi' ? `the build of ${t.value}s` : `the build of ${t.value}`; },
     owns(pl) { return this.table.some(t => t.kind !== 'card' && t.owner === pl); },
     holds(pl, v, not) { return this.hands[pl].some(x => x !== not && !caFace(x) && caVal(x) === v); },
@@ -76,7 +92,7 @@
     },
     legal(pl) {
       if (this.over) return [];
-      if (this.stage === 'next') return pl === 0 ? [{ pl, kind: 'next', label: this.decided ? 'See the result' : 'Next deal' }] : [];
+      if (this.stage === 'next') return pl === this.toMove ? [{ pl, kind: 'next', label: this.decided ? 'See the result' : 'Next deal' }] : [];
       if (this.toMove !== pl) return [];
       if (this.stage === 'how') return this.plays(pl, this.picked).concat([{ pl, kind: 'back', label: 'Another card' }]);
       const out = [];
@@ -90,11 +106,12 @@
       return out;
     },
     apply(m) {
-      const pl = m.pl, events = [], Y = !pl;
+      const pl = m.pl, events = [], Y = this.who(pl) === 'You', n = this.hands.length;
       if (m.kind === 'next') {
         if (this.decided) { this.over = this.decided; return { note: '' }; }
-        this.dealer = 1 - this.dealer; this.deal();
-        return { note: `${this.dealer ? 'The Scribe deals; you play first.' : 'You deal; the Scribe plays first.'}`, events: [{ type: 'deal' }] };
+        this.dealer = (this.dealer + 1) % n; this.deal();
+        const note = n === 2 && !this.names ? `${this.dealer ? 'The Scribe deals; you play first.' : 'You deal; the Scribe plays first.'}` : `${this.who(this.dealer)} ${this.v(this.dealer, 'deal')}; ${this.whom(this.toMove)} ${this.v(this.toMove, 'play')} first.`;
+        return { note, events: [{ type: 'deal' }] };
       }
       if (m.kind === 'pick') { this.picked = m.card; this.stage = 'how'; return { note: '', events: [{ type: 'pick', card: m.card }] }; }
       if (m.kind === 'back') { this.picked = null; this.stage = 'pick'; return { note: '', events: [{ type: 'pick', card: null }] }; }
@@ -105,9 +122,9 @@
         const got = this.table.filter(t => m.items.includes(t.id)), cards = [c, ...got.flatMap(t => t.cards)];
         this.table = this.table.filter(t => !m.items.includes(t.id));
         this.piles[pl].push(...cards); this.lastTaker = pl;
-        const last = !this.pack.length && !this.hands[0].length && !this.hands[1].length;
+        const last = !this.pack.length && this.hands.every(x => !x.length);
         const sweep = !this.table.length && !last && this.variant === 'sweeps';
-        if (sweep) this.sweeps[pl]++;
+        if (sweep) this.sweeps[this.sideOf(pl)]++;
         events.push({ type: 'take', pl, card: c, cards: got.flatMap(t => t.cards), sweep });
         note = `${this.who(pl)} ${Y ? 'take' : 'takes'} ${got.map(t => this.itemName(t)).join(', ')} with the ${caName(c)}${sweep ? ': a sweep!' : '.'}`;
       } else if (m.kind === 'build' || m.kind === 'multi') {
@@ -120,9 +137,9 @@
         events.push({ type: 'trail', pl, card: c });
         note = `${this.who(pl)} ${Y ? 'trail' : 'trails'} the ${caName(c)}.`;
       }
-      this.toMove = 1 - pl;
-      if (!this.hands[0].length && !this.hands[1].length) {
-        if (this.pack.length) { this.dealHands(); events.push({ type: 'deal4' }); this.toMove = 1 - this.dealer; note += ` Four more cards each${this.pack.length ? '' : ', the last of the pack'}.`; }
+      this.toMove = (pl + 1) % n;
+      if (this.hands.every(x => !x.length)) {
+        if (this.pack.length) { this.dealHands(); events.push({ type: 'deal4' }); this.toMove = (this.dealer + 1) % n; note += ` Four more cards each${this.pack.length ? '' : ', the last of the pack'}.`; }
         else note += ' ' + this.endDeal(events);
       }
       return { note, events };
@@ -132,21 +149,28 @@
       if (this.table.length && this.lastTaker >= 0) {
         const cards = this.table.flatMap(t => t.cards); this.piles[this.lastTaker].push(...cards); this.table = [];
         events.push({ type: 'sweepUp', pl: this.lastTaker, cards });
-        notes.push(`${this.who(this.lastTaker)} took last, and ${this.lastTaker ? 'takes' : 'take'} what is left.`);
+        notes.push(`${this.who(this.lastTaker)} took last, and ${this.v(this.lastTaker, 'take')} what is left.`);
       }
-      const P = this.piles, pts = [0, 0], why = [[], []];
-      const most = (f, n, what) => { const a = f(P[0]), b = f(P[1]); if (a !== b) { const w = a > b ? 0 : 1; pts[w] += n; why[w].push(what); } };
+      const S = this.sides, sides = Array.from({ length: S }, (_, t) => t), two = S === 2 && this.hands.length === 2 && !this.names;
+      const P = sides.map(t => this.piles.filter((_, s) => this.sideOf(s) === t).flat()), pts = Array(S).fill(0), why = sides.map(() => []);
+      const most = (f, n, what) => { const v = P.map(f), top = Math.max(...v), at = sides.filter(t => v[t] === top); if (at.length === 1) { pts[at[0]] += n; why[at[0]].push(what); } };
       most(p => p.length, 3, 'cards'); most(p => p.filter(c => caSuit(c) === 0).length, 1, 'spades');
-      for (const pl of [0, 1]) {
-        if (P[pl].includes(CA_BIG)) { pts[pl] += 2; why[pl].push('big cassino'); }
-        if (P[pl].includes(CA_LITTLE)) { pts[pl] += 1; why[pl].push('little cassino'); }
-        const aces = P[pl].filter(c => caRank(c) === 0).length; if (aces) { pts[pl] += aces; why[pl].push(aces + (aces > 1 ? ' aces' : ' ace')); }
-        if (this.sweeps[pl]) { pts[pl] += this.sweeps[pl]; why[pl].push(this.sweeps[pl] + (this.sweeps[pl] > 1 ? ' sweeps' : ' sweep')); }
-        this.total[pl] += pts[pl];
+      for (const t of sides) {
+        if (P[t].includes(CA_BIG)) { pts[t] += 2; why[t].push('big cassino'); }
+        if (P[t].includes(CA_LITTLE)) { pts[t] += 1; why[t].push('little cassino'); }
+        const aces = P[t].filter(c => caRank(c) === 0).length; if (aces) { pts[t] += aces; why[t].push(aces + (aces > 1 ? ' aces' : ' ace')); }
+        if (this.sweeps[t]) { pts[t] += this.sweeps[t]; why[t].push(this.sweeps[t] + (this.sweeps[t] > 1 ? ' sweeps' : ' sweep')); }
+        this.total[t] += pts[t];
       }
-      notes.push(`You score ${pts[0]}${why[0].length ? ' (' + why[0].join(', ') + ')' : ''}; the Scribe ${pts[1]}${why[1].length ? ' (' + why[1].join(', ') + ')' : ''}. Total: ${this.total[0]} to ${this.total[1]}.`);
-      const [a, b] = this.total;
-      if ((a >= 21 || b >= 21) && a !== b) { const w = a > b ? 0 : 1; this.decided = { winner: w, title: w ? 'The Scribe wins' : 'You win', text: `${a} to ${b}, after ${this.deals} deal${this.deals > 1 ? 's' : ''}.` }; }
+      const said = t => `${pts[t]}${why[t].length ? ' (' + why[t].join(', ') + ')' : ''}`;
+      if (two) notes.push(`You score ${said(0)}; the Scribe ${said(1)}. Total: ${this.total[0]} to ${this.total[1]}.`);
+      else notes.push(`${sides.map(t => `${this.sideName(t, !t)} ${this.n === 4 || this.v(t, 'score') === 'score' ? 'score' : 'scores'} ${said(t)}`).join('; ')}. Total: ${sides.map(t => `${this.sideName(t)} ${this.total[t]}`).join(', ')}.`);
+      const top = Math.max(...this.total), lead = sides.filter(t => this.total[t] === top);
+      if (top >= 21 && lead.length === 1) {
+        const w = lead[0];
+        this.decided = two ? { winner: w, title: w ? 'The Scribe wins' : 'You win', text: `${this.total[0]} to ${this.total[1]}, after ${this.deals} deal${this.deals > 1 ? 's' : ''}.` }
+          : { winner: w, seats: this.n === 4 ? [w, w + 2] : undefined, title: `${this.sideName(w, true)} ${this.n === 4 || this.v(w, 'win') === 'win' ? 'win' : 'wins'}`, text: `${top} points, after ${this.deals} deal${this.deals > 1 ? 's' : ''}: ${sides.map(t => `${this.sideName(t)} ${this.total[t]}`).join(', ')}.` };
+      }
       this.notes = notes; this.stage = 'next'; this.toMove = 0;
       return notes.join(' ');
     },
@@ -159,11 +183,11 @@
      * cards it has not seen to judge whether the other player can take what it leaves. */
     cardWorth(c) { return 0.25 + (caSuit(c) === 0 ? 0.3 : 0) + (caRank(c) === 0 ? 1 : 0) + (c === CA_BIG ? 2 : 0) + (c === CA_LITTLE ? 1 : 0); },
     aiPlan(pl = 1) {
-      if (this.stage === 'next') return [{ pl: 0, kind: 'next' }];
+      if (this.stage === 'next') return [{ pl, kind: 'next' }];
       const all = this.hands[pl].flatMap(c => this.plays(pl, c));
       if (LEVEL.name === 'gentle' && Math.random() < 0.35) { const takes = all.filter(m => m.kind === 'take'); const pool = takes.length && Math.random() < 0.7 ? takes : all; return this.asPlan(pool[(Math.random() * pool.length) | 0]); }
-      const seen = new Set(this.hands[pl].concat(this.table.flatMap(t => t.cards), LEVEL.name === 'sharp' ? this.piles[0].concat(this.piles[1]) : []));
-      const unseen = Array.from({ length: 52 }, (_, i) => i).filter(c => !seen.has(c)), oppN = this.hands[1 - pl].length;
+      const seen = new Set(this.hands[pl].concat(this.table.flatMap(t => t.cards), LEVEL.name === 'sharp' ? this.piles.flat() : []));
+      const unseen = Array.from({ length: 52 }, (_, i) => i).filter(c => !seen.has(c)), oppN = this.hands[(pl + 1) % this.hands.length].length; // the next to play
       const chance = v => { const k = unseen.filter(c => !caFace(c) && caVal(c) === v).length; return 1 - Math.pow(1 - k / Math.max(1, unseen.length), Math.max(1, oppN)); };
       const score = m => {
         let s = 0;

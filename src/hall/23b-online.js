@@ -23,6 +23,9 @@ const SEAT_LAID = new Set(['gin', 'ecarte', 'scopa', 'cassino', 'conquian', 'piq
 // At this screen it is 0, or at a card table with friends here, the seat whose turn it is (play.view, changed
 // behind the hand-off screen).
 const ME = () => (play.online ? play.online.seat : play.view || 0);
+// Where seat pl sits at a table of n, from this screen's seat: near, then round to the left (left, far, right at
+// four; left and right at three; far at two).
+const tableSide = (n, pl) => { const rel = (pl - ME() + n) % n; return n === 2 ? ['near', 'far'][rel] : n === 3 ? ['near', 'left', 'right'][rel] : ['near', 'left', 'far', 'right'][rel]; };
 // A table for three or four played online (the rules then name seats by their places: South, West…).
 // (At this screen too, when friends sit at a table for three or four: every seat by its name.)
 const MULTI = () => !!(play.game && play.game.people && (play.online || play.seats));
