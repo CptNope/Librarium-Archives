@@ -30,7 +30,7 @@ js/archives.js                Built from src/hall: the three.js hall, its tables
 tests/rules.test.mjs          Rule tests, simulated games and AI timing checks
 tests/e2e/hall.e2e.mjs        Browser tests (Playwright)
 tests/online.test.mjs         The online referee: every online table played out in Node (part of npm test)
-tests/online-run.mjs          npm run test:online: a local online server, two to four WebSocket players, and (--e2e) the hall
+tests/online-run.mjs          npm run test:online: a local online server, two to four WebSocket players, and (--e2e) the hall, in shards with --shard=1/4
 server/                       The online game server: a Cloudflare Worker and its rooms (docs/online.md)
 tools/build-js.mjs            Joins src/ into js/ (--check fails if js/ is out of date)
 tests/plugin-render.test.php  Renders the shortcode with stubbed WordPress functions
@@ -205,6 +205,8 @@ flowchart LR
 
 - **GitHub Pages** deploys `main` after the tests pass. In the repository's **Settings › Pages**, set **Source** to **GitHub Actions** once.
 - **CI** runs on every push and pull request. It uploads the plugin zip as the `librarium-archives-plugin` artifact and the browser tests' screenshots as `browser-screenshots`.
+- **Online server** (`online.yml`) runs when the server, the rules or the online tests change: a local server and players as WebSockets (`npm run test:online`), in a few minutes.
+- **Online in the browser** (`online-browser.yml`) runs the hall in Chromium against a local server (`npm run test:online -- --e2e-only`). The tests are split across four jobs that run side by side, each taking every fourth test (`--shard=2/4`, which sets `E2E_SHARD`). It runs when the online page (`src/hall/23b-online.js`), the server or these tests change, every night on `main`, and by hand from the Actions tab. A change to a table's own drawing can still break online play, and the nightly run is what catches it.
 
 ## Workflow
 

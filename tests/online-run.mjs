@@ -1,5 +1,5 @@
 // Starts a local copy of the online server (wrangler dev, from server/), runs the online tests against it, and
-// stops it. Needs `npm install` in server/ first. Run with:  npm run test:online  [-- --e2e]
+// stops it. Needs `npm install` in server/ first. Run with:  npm run test:online  [-- --e2e | --e2e-only [--shard=1/4]]
 //   tests/online-server.mjs        two players as WebSockets: rooms, seats, turns, rejoining (always)
 //   tests/e2e/online.e2e.mjs        the hall in Chromium against a player as a WebSocket (with --e2e)
 import { spawn } from 'node:child_process';
@@ -20,12 +20,14 @@ for (let i = 0; i < 90 && !up; i++) {
 }
 if (!up) { console.error('The local server did not start:\n' + log.slice(-3000)); stop(1); }
 else {
-  const run = file => new Promise(res => {
-    const p = spawn(process.execPath, [join(root, file)], { env: { ...env, ONLINE_URL: BASE }, stdio: 'inherit' });
+  const run = (file, more = {}) => new Promise(res => {
+    const p = spawn(process.execPath, [join(root, file)], { env: { ...env, ONLINE_URL: BASE, ...more }, stdio: 'inherit' });
     p.on('exit', res);
   });
-  let code = await run('tests/online-server.mjs');
-  if (!code && process.argv.includes('--e2e')) code = await run('tests/e2e/online.e2e.mjs');
+  // --e2e adds the browser tests; --e2e-only runs just those (CI splits them across jobs with --shard=2/4).
+  const shard = (process.argv.find(a => a.startsWith('--shard=')) || '').slice(8), only = process.argv.includes('--e2e-only');
+  let code = only ? 0 : await run('tests/online-server.mjs');
+  if (!code && (only || process.argv.includes('--e2e'))) code = await run('tests/e2e/online.e2e.mjs', shard ? { E2E_SHARD: shard } : {});
   if (code) console.error(log.slice(-2000));
   stop(code || 0);
 }
