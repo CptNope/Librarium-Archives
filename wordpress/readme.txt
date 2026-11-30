@@ -60,6 +60,9 @@ Online play is off unless you set the shortcode's online attribute (or the widge
 
 == Changelog ==
 
+= 0.53.0 =
+* Print and play: every playable table has a PDF to print at home, on US Letter or A4, linked from its placard.
+
 = 0.52.0 =
 * Mahjong online, with two, three or four people and the Scribe in any seat left over.
 

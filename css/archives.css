@@ -156,6 +156,8 @@
 #lm-app .facts dt{font-family:var(--f-ui);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--dust);padding-top:2px}
 #lm-app .facts dd{margin:0}
 #lm-app .placard .actions{display:flex;gap:10px;padding:14px 24px 18px;border-top:1px solid var(--line);flex-wrap:wrap}
+#lm-app .placard .printLinks{display:inline-flex;align-items:center;gap:8px}
+#lm-app .placard .printAlt{font:12px var(--f-ui);color:var(--dust);text-decoration:underline;text-underline-offset:2px;padding:12px 2px}
 #lm-app .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border-radius:2px;border:1px solid var(--gold);background:transparent;color:var(--gold);font-family:var(--f-display);font-size:18px;text-decoration:none;transition:background .2s,color .2s}
 #lm-app .btn.primary{background:var(--gold);color:#1a1006}
 #lm-app .btn.primary:hover{background:#ffb53a}

@@ -1,6 +1,6 @@
 # Librarium Archives
 
-A walkable 3D archive of the oldest board and card games, built for [Librarium Games](https://librarium.games). Visitors stroll a candlelit library hall, read the history of each game on its placard, and sit down to play the ones whose rules are known against an AI opponent, the Scribe, or online with up to three friends on their own devices.
+A walkable 3D archive of the oldest board and card games, built for [Librarium Games](https://librarium.games). Visitors stroll a candlelit library hall, read the history of each game on its placard, and sit down to play the ones whose rules are known against an AI opponent, the Scribe, or online with up to three friends on their own devices. Every playable table can also be printed and played at home: each placard links a PDF of the rules, the board and the pieces or cards.
 
 | 88 exhibits | 81 playable tables | 6 wings | 3 Scribe levels | 331 rule tests |
 | :---: | :---: | :---: | :---: | :---: |

@@ -28,6 +28,8 @@ const hallSrc = readdirSync(join(ROOT, 'src/hall')).filter(f => f.endsWith('.js'
 const rulesSrc = readdirSync(join(ROOT, 'src/rules')).filter(f => f.endsWith('.js')).map(f => ({ f: 'src/rules/' + f, s: read('src/rules/' + f) }));
 const all = hallSrc.map(x => x.s).join('\n');
 const setOf = name => { const m = all.match(new RegExp(`const ${name} = new Set\\(\\[([^\\]]*)\\]`)); if (!m) throw new Error('no ' + name); return new Set([...m[1].matchAll(/'([\w-]+)'/g)].map(x => x[1])); };
+// The print-and-play PDFs, which the Pages workflow builds (tools/build-pnp.mjs) and publishes beside the site.
+const PRINT = 'https://cptnope.github.io/Librarium-Archives/print/';
 const UNDO = setOf('UNDO_OK'), SAVE = setOf('SAVE_OK'), HOT = setOf('HOTSEAT'), DICE_HINT = setOf('DICE_HINT'), ONLINE = setOf('ONLINE_GAMES');
 // Online, on the players' own devices: how many people, and who fills the other seats.
 const onlineText = g => !ONLINE.has(g.id) ? 'No' : g.seats > 2 ? `Yes, for ${g.seats === 3 ? '2 or 3' : `2 to ${g.seats}`} people, on their own devices; the Scribe plays any seat left over${g.partnership ? ', and a friend sits as your partner or an opponent' : ''} (see [Online play](../online.md#tables-for-three-or-four))` : 'Yes, for 2 people, on their own devices (see [Online play](../online.md))';
@@ -173,6 +175,7 @@ function page(st, i) {
     o.push(`| Hint | ${yes(canHint(g))} |`);
     o.push(`| Saved and resumed | ${yes(SAVE.has(g.id))} |`);
     if (PACK_TABLES[g.id]) o.push('| Pack switch | Yes |');
+    o.push(`| Print and play | A PDF of the rules, the board and the pieces or cards to cut out: [US Letter](${PRINT}${st.id}-letter.pdf) · [A4](${PRINT}${st.id}-a4.pdf) |`);
     o.push('', 'Keys, the move list, replays and the guide are the same at every table: see [Visiting the Archives](../visiting.md#at-a-table).', '');
     const sc = mine(scribeRows, st), meth = methodOf(st);
     if (NOTES[g.id]) o.push(g.solo ? (canHint(g) ? '## Hint' : '## The odds') : '## How the Scribe plays', '', NOTES[g.id], '');

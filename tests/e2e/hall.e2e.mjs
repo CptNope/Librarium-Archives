@@ -92,6 +92,16 @@ test('the hall loads, and the passport has a stamp for every exhibit', { timeout
   assert.equal(await page.evaluate(() => document.getElementById('lm-passport').hidden), true);
 });
 
+test('a playable placard links to its print-and-play PDFs, Letter and A4; a display does not', { timeout: LONG }, async () => {
+  const links = await page.evaluate(() => {
+    const A = window.__archives, at = id => { A.goStop(A.STOPS.findIndex(s => s.id === id), false); return [...document.querySelectorAll('#lm-placardActions .printLinks a')].map(a => a.getAttribute('href')); };
+    return { ur: at('ur'), mehen: at('mehen') };
+  });
+  assert.equal(links.ur.length, 2);
+  assert.ok(links.ur.some(h => /\/print\/ur-letter\.pdf$/.test(h)) && links.ur.some(h => /\/print\/ur-a4\.pdf$/.test(h)), links.ur.join(' '));
+  assert.deepEqual(links.mehen, []);
+});
+
 test('the hall draws in few calls: static meshes are merged and far exhibits are culled', { timeout: LONG }, async () => {
   // Before merging, the entrance took about 1,300 draw calls and Wing IV about 1,800.
   const calls = async id => page.evaluate(async id => {

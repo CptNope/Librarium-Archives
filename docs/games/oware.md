@@ -78,6 +78,7 @@ flowchart TD
 | Undo | Yes |
 | Hint | Yes |
 | Saved and resumed | Yes |
+| Print and play | A PDF of the rules, the board and the pieces or cards to cut out: [US Letter](https://cptnope.github.io/Librarium-Archives/print/oware-letter.pdf) · [A4](https://cptnope.github.io/Librarium-Archives/print/oware-a4.pdf) |
 
 Keys, the move list, replays and the guide are the same at every table: see [Visiting the Archives](../visiting.md#at-a-table).
 

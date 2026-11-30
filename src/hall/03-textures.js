@@ -1,7 +1,9 @@
 /* ------------------------------------------------------------- textures */
+// Drawn TEX_SCALE times larger than asked, on the same w by h grid: 1 in the hall, more for print and play.
+let TEX_SCALE = 1;
 function tex(w, h, draw, repeat) {
-  const c = document.createElement('canvas'); c.width = w; c.height = h;
-  const g = c.getContext('2d'); draw(g, w, h);
+  const c = document.createElement('canvas'); c.width = Math.round(w * TEX_SCALE); c.height = Math.round(h * TEX_SCALE);
+  const g = c.getContext('2d'); if (TEX_SCALE !== 1) g.scale(TEX_SCALE, TEX_SCALE); draw(g, w, h);
   const t = new THREE.CanvasTexture(c);
   t.encoding = THREE.sRGBEncoding; t.anisotropy = MAX_ANISO;
   if (repeat) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(repeat[0], repeat[1]); }

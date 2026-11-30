@@ -101,6 +101,19 @@ A dropped connection or a reload comes back to the same seat. Online games don't
 
 On the left as you come in, the **Games Desk** is where you play online: open a room, send the code, and suggest games to each other. It is also where saved games come back: the **Save** button at a table writes the game to a file, and **Open a saved game…** at the desk carries it on. The people button at the top opens the desk from anywhere. More in [Online play](online.md).
 
+## Print and play
+
+Every playable table's placard has a **Print and play** link: a PDF to print at home and play at a real table. It opens in a new tab on the paper your browser's language suggests, US Letter or A4, and the small link beside it gives the other size.
+
+Each PDF holds:
+
+- **A rules page:** the placard's history, what is in the file and what else you need, and the rules written for a real table.
+- **The board:** at its full size where the page allows. Most boards also show the starting position in pale signs.
+- **Pieces to cut out**, labelled for each side.
+- **For the card and tile games:** every card or tile, in the hall's own art, with a sheet of backs to print on the reverse.
+
+Print at actual size, not "fit to page". A 50 mm bar on the rules page lets you check. Most games need nothing more than the printout. Some ask for dice, coins in place of throwing sticks, seeds for the mancala boards, or a pencil for the score.
+
 ## Saved games
 
 Games against the Scribe are kept as you play at every two-player table without dice (the chess family, Go, Shogi, both draughts, the tafl games, the mancala games, Morris and the rest), and at Whist, Piquet and Mahjong. The game is saved at the start of each of your turns (at the card tables, between tricks; at Mahjong, when it is your turn to discard). Leave the table, or close the page, and the game is back on the table as you left it when you sit down again; a **New game** button above the board starts afresh. A finished game clears its save. Pieces already taken are laid out beside the board again, and pieces in hand (in Shogi, and at the tables where pieces are placed first) go back to their places.
