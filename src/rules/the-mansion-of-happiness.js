@@ -20,6 +20,7 @@
     57: 'two months in Prison, then back to the beginning', 63: 'down to Ruin',
   };
   const MANSION = {
+    ...PLAYERS, maxPlayers: 4, COLOURS: ['Red', 'Blue', 'Green', 'Yellow'],
     id: 'mansion', name: 'The Mansion of Happiness', dice: true, pipDice: true, oneDie: true, autoMove: true, first: 0, N: 1, extraNote: 'Spin again.',
     SQ: MH_SQ, BLANK: MH_BLANK,
     rules: [
@@ -29,19 +30,23 @@
       'The Water (6) carries you on to 10, and the Inn (9) on to 12.',
       'The guilty are punished: Passion to the Water, Idleness to Poverty, the Road to Folly back to Prudence, a Sabbath Breaker to the Whipping Post, a Perjurer to the Pillory, a Drunkard to the Stocks, the Summit of Dissipation to Ruin. A Cheat spends a month (a turn) in the House of Correction and a Robber two in Prison; both then begin again, unless another player guilty of the same crime sets them free sooner.',
       'Land where another counter stands and it goes back to the square you came from.',
-      'Reach 67 by an exact count to win. Overshoot and you go back to the Seat of Expectation (60); overshoot again and you begin again.'
+      'Reach 67 by an exact count to win. Overshoot and you go back to the Seat of Expectation (60); overshoot again and you begin again.',
+      'Two, three or four can play: choose how many in Options, and whether the Scribe or a friend takes each seat.'
     ],
     source: 'The rules printed with the game (as reprinted for the 1894 edition), with every square read from the 1843 Ives board. Two clauses about crimes committed on an occupied square are left out, and the six squares a virtue gives you do not set off the square they reach.',
-    init() { this.pos = [0, 0]; this.jail = [0, 0]; this.over = [false, false]; this.won = null; },
+    init() {
+      this.n = this.playerCount(); this.colours = this.COLOURS.slice(0, this.n);
+      const each = v => this.seatList().map(() => v);
+      this.pos = each(0); this.jail = each(0); this.over = each(false); this.won = null;
+    },
     roll() { const a = 1 + ((Math.random() * 6) | 0); return { faces: [a], value: a }; },
     count(from, n) { // n counted squares forward, skipping the places one is only sent to; returns [square, path] or null past 67
       let at = from; const path = [];
       while (n > 0) { at++; if (at > 67) return null; if (MH_BLANK.includes(at)) continue; path.push(at); n--; }
       return [at, path];
     },
-    who(pl) { return pl === 0 ? 'You' : 'The Scribe'; },
     plan(pl, roll) {
-      const from = this.pos[pl], v = roll.value, notes = [], me = pl === 0, who = this.who(pl);
+      const from = this.pos[pl], v = roll.value, notes = [], me = this.who(pl) === 'You', who = this.who(pl), whom = this.whom(pl);
       const m = { pl, from, path: [], to: from, jail: 0, again: false, bump: null, restart: false };
       const c = this.count(from, v);
       if (!c) {
@@ -52,29 +57,30 @@
       let [at, path] = c; m.path = path;
       const sq = MH_SQ[at], kind = sq ? sq[1] : '';
       if (kind === 'virtue') { const d = this.count(at, 6); notes.push(`${sq[0]}! ${who} ${me ? 'advance' : 'advances'} six.`); if (d) { at = d[0]; m.path = path.concat(d[1]); } }
-      else if (kind === 'vice') { notes.push(`${sq[0]}: ${me ? 'you go' : 'the Scribe goes'} back to where ${me ? 'you were' : 'it was'}.`); at = from; m.path = path.concat(from || []); }
-      else if (kind === 'water') { notes.push(`The Water carries ${me ? 'you' : 'the Scribe'} on to 10.`); at = 10; m.path = path.concat(10); }
+      else if (kind === 'vice') { notes.push(`${sq[0]}: ${whom} ${me ? 'go' : 'goes'} back to where ${me ? 'you were' : this.names ? 'they were' : 'it was'}.`); at = from; m.path = path.concat(from || []); }
+      else if (kind === 'water') { notes.push(`The Water carries ${whom} on to 10.`); at = 10; m.path = path.concat(10); }
       else if (kind === 'inn') { notes.push(`${who} ${me ? 'rest' : 'rests'} at the Inn and ${me ? 'go' : 'goes'} on to 12.`); at = 12; m.path = path.concat(12); }
-      else if (kind === 'crime') { const [to, turns, again] = MH_CRIME[at]; notes.push(`${sq[0]}! ${me ? 'You go' : 'The Scribe goes'} ${MH_SAY[at]}.`); at = to; m.path = path.concat(to); m.jail = turns; m.restart = !!again; }
-      else if (at === 67) notes.push(me ? 'You reach the Mansion of Happiness!' : 'The Scribe reaches the Mansion of Happiness.');
+      else if (kind === 'crime') { const [to, turns, again] = MH_CRIME[at]; notes.push(`${sq[0]}! ${who} ${me ? 'go' : 'goes'} ${MH_SAY[at]}.`); at = to; m.path = path.concat(to); m.jail = turns; m.restart = !!again; }
+      else if (at === 67) notes.push(me ? 'You reach the Mansion of Happiness!' : `${who} reaches the Mansion of Happiness.`);
       m.to = at;
-      const o = 1 - pl;
-      if (at !== 0 && at !== 67 && this.pos[o] === at) {
-        if (this.jail[o] && m.jail) { m.free = true; notes.push(`${o === 0 ? 'You are' : 'The Scribe is'} set free, to begin again.`); }
-        else if (this.jail[o]) { notes.push(`${me ? 'You cannot' : 'The Scribe cannot'} free the prisoner there, so ${me ? 'you go back and spin' : 'it goes back and spins'} again.`); m.to = from; m.path = m.path.concat(from || []); m.again = true; }
-        else { m.bump = from; notes.push(`${o === 0 ? 'You are' : 'The Scribe is'} sent back to ${from || 'the start'}.`); }
+      const o = at !== 0 && at !== 67 ? this.others(pl).find(x => this.pos[x] === at) : undefined;
+      if (o !== undefined) {
+        m.o = o;
+        if (this.jail[o] && m.jail) { m.free = true; notes.push(`${this.who(o)} ${this.v(o, 'are', 'is')} set free, to begin again.`); }
+        else if (this.jail[o]) { notes.push(`${who} cannot free the prisoner there, so ${me ? 'you go back and spin' : this.names ? 'goes back and spins' : 'it goes back and spins'} again.`); m.to = from; m.path = m.path.concat(from || []); m.again = true; }
+        else { m.bump = from; notes.push(`${this.who(o)} ${this.v(o, 'are', 'is')} sent back to ${from || 'the start'}.`); }
       }
       m.notes = notes; return m;
     },
     legal(pl, value, roll) { return this.won ? [] : [this.plan(pl, roll || { faces: [value], value })]; },
     steps(m) { return m.path; },
     apply(m) {
-      const pl = m.pl, o = 1 - pl;
+      const pl = m.pl, o = m.o !== undefined ? m.o : 1 - pl;
       this.pos[pl] = m.to; this.jail[pl] = m.jail;
       if (m.overshoot === 1) this.over[pl] = true; if (m.overshoot === 2) this.over[pl] = false;
       if (m.bump !== null && m.bump !== undefined) this.pos[o] = m.bump;
       if (m.free) { this.jail[o] = 0; this.pos[o] = 0; }
-      if (m.to === 67) this.won = { winner: pl, text: pl === 0 ? 'You have reached the Mansion of Happiness.' : 'The Scribe reached the Mansion of Happiness first.' };
+      if (m.to === 67) this.won = { winner: pl, text: this.who(pl) === 'You' ? 'You have reached the Mansion of Happiness.' : `${this.who(pl)} reached the Mansion of Happiness first.` };
       return { moved: [], note: m.notes.join(' '), bumped: m.bump !== null && m.bump !== undefined ? o : null, freed: m.free ? o : null };
     },
     // A player serving a sentence misses turns; when it is served, the counter goes back to the start.
@@ -82,9 +88,9 @@
       if (!this.jail[pl]) return '';
       const where = this.pos[pl] === 30 ? 'the House of Correction' : 'Prison';
       this.jail[pl]--;
-      if (this.jail[pl]) return pl === 0 ? `You serve a month in ${where}.` : `The Scribe serves a month in ${where}.`;
+      if (this.jail[pl]) return `${this.who(pl)} ${this.v(pl, 'serve')} a month in ${where}.`;
       this.pos[pl] = 0; this.over[pl] = false;
-      return pl === 0 ? `You serve your time in ${where}, and begin the game again.` : `The Scribe serves its time in ${where}, and begins again.`;
+      return this.who(pl) === 'You' ? `You serve your time in ${where}, and begin the game again.` : `${this.who(pl)} ${this.names ? 'serves out the time' : 'serves its time'} in ${where}, and begins again.`;
     },
     extra(m) { return !!m && m.again && !this.won; },
     done() { return !!this.won; },

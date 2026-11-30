@@ -111,7 +111,7 @@ const ptHouses = (() => {
   return [cells[51], ...cells.slice(0, 51)];
 })();
 const ptStoneGeo = new THREE.SphereGeometry(0.017, 14, 10);
-function ptStone(pl) { const m = new THREE.MeshStandardMaterial({ color: pl ? 0x2a4a8a : 0xa8322a, roughness: 0.45 }); const o = new THREE.Mesh(ptStoneGeo, m); o.scale.y = 0.6; o.userData.mats = [m]; return o; }
+function ptStone(pl) { const m = new THREE.MeshStandardMaterial({ color: [0xa8322a, 0x2a4a8a, 0x2f7a3a, 0xd9a520][pl], roughness: 0.45 }); const o = new THREE.Mesh(ptStoneGeo, m); o.scale.y = 0.6; o.userData.mats = [m]; return o; }
 function buildPatolli(group) {
   const W = PT_W;
   const px = 1024;
@@ -140,7 +140,7 @@ function buildPatolli(group) {
   const bm = new THREE.MeshStandardMaterial({ color: 0x1a120c, roughness: 0.5 }), wm = new THREE.MeshStandardMaterial({ color: 0xf0e8d8, roughness: 0.5 });
   const R = seeded(1521);
   for (let k = 0; k < 5; k++) {
-    const b = new THREE.Mesh(bean, bm); b.scale.set(1.3, 0.6, 0.9); b.position.set(0.3 + R() * 0.08, TOP + 0.013, 0.24 + k * 0.03); b.rotation.y = R() * TAU; group.add(b);
+    const b = new THREE.Mesh(bean, bm); b.scale.set(1.3, 0.6, 0.9); b.position.set(-0.06 + k * 0.03, TOP + 0.013, 0.33 + R() * 0.04); // in a row between the two near arms, clear of every seat's corner b.rotation.y = R() * TAU; group.add(b);
     if (R() < 0.5) { const dot = new THREE.Mesh(new THREE.CircleGeometry(0.005, 10), wm); dot.rotation.x = -Math.PI / 2; dot.position.set(b.position.x, TOP + 0.022, b.position.z); group.add(dot); }
   }
   for (let pl = 0; pl < 2; pl++) for (let k = 0; k < 6; k++) {

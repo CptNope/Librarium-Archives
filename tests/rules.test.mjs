@@ -813,6 +813,9 @@ test('Go: two passes end the game and the board is counted with komi', () => {
   WEIQI.init();
   for (let r = 0; r < 9; r++) WEIQI.b[gp(r, 4)] = 1; // black owns a wall: 5 columns to the left with it, 4 to the right
   for (let r = 0; r < 9; r++) WEIQI.b[gp(r, 5)] = 2;
+  // A second wall on each side leaves no room for the other to live in the random playouts that count the board
+  // (with a single wall, white now and then made a living group on black's side, and the count came out 43).
+  for (let r = 0; r < 9; r++) { WEIQI.b[gp(r, 1)] = 1; WEIQI.b[gp(r, 7)] = 2; }
   WEIQI.apply({ pl: 0, pass: true });
   assert.equal(WEIQI.result(), null);
   WEIQI.apply({ pl: 1, pass: true });

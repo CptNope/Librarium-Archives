@@ -170,6 +170,7 @@ function page(st, i) {
     o.push('## At the table', '', '| | |', '| --- | --- |');
     o.push(`| The Scribe | ${g.solo ? (g.id === 'faro' ? 'None: the bank only deals' : 'None: Patience is played alone') : 'Gentle, Fair or Sharp (see [the Scribe](../scribe.md#levels))'} |`);
     o.push(`| Pass-and-play with a friend | ${yes(HOT.has(g.id))} |`);
+    if (g.maxPlayers) { const c = g.playerCounts || Array.from({ length: g.maxPlayers - 1 }, (_, k) => k + 2); o.push(`| Players at one screen | ${c.length > 2 ? `${c.slice(0, -1).join(', ')} or ${c[c.length - 1]}` : c.join(' or ')}, chosen under Options; each seat beyond yours goes to the Scribe or to a friend |`); }
     if (!g.solo) o.push(`| Online with friends | ${onlineText(g)} |`);
     o.push(`| Undo | ${yes(UNDO.has(g.id))} |`);
     o.push(`| Hint | ${yes(canHint(g))} |`);

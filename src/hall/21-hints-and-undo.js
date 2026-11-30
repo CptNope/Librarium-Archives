@@ -15,7 +15,7 @@ function copyState(g) {
 }
 function refreshAids() {
   const g = play.game; if (!g) return;
-  const mine = play.phase === 'choose' && (play.cur === 0 || play.hotseat);
+  const mine = play.phase === 'choose' && personAt(play.cur || 0);
   $('#lm-hintBtn').disabled = !mine;
   $('#lm-undoBtn').disabled = !(mine && !play.hotseat && play.undo && play.undo.length > 1);
 }
@@ -42,7 +42,7 @@ $('#lm-undoBtn').addEventListener('click', () => {
 });
 $('#lm-hintBtn').addEventListener('click', async () => {
   if (play.phase !== 'choose') return;
-  const g = play.game, tok = play.token, pl = play.hotseat ? play.cur : 0, level = R.level();
+  const g = play.game, tok = play.token, pl = play.hotseat || play.seats ? play.cur : 0, level = R.level();
   const moves = play.moves, before = copyState(g);
   setMsg(turnName(), 'The Scribe looks over your position…');
   $('#lm-hintBtn').disabled = true;

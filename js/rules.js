@@ -28,6 +28,23 @@
   const seatPlays = (g, s, pl) => (g.people ? s === pl : (s === 0) === (pl === 0));
   const isYou = (g, s) => !g.people && s === 0;
   const COMPASS = ['South', 'West', 'North', 'East'];
+  /* Tables where the number of players is chosen (maxPlayers, and playerCounts when not every number between
+   * fits the board). The hall sets g.players before init, 2 when nothing says otherwise (online, the tests, the
+   * server); init keeps it as this.n, and pl is the seat itself, 0 to n - 1, at two as at four. With more than two
+   * at the table the hall names every seat (this.names: You, a colour, or a colour's Scribe) and the rules speak of
+   * each by that name; at two, seat 0 is you and seat 1 the Scribe, as at every other table. At a table for more
+   * than two a result's winner is the winning seat (-1 for none). */
+  const PLAYERS = {
+    playerCount() { const c = this.playerCounts || [], n = this.players | 0 || 2; return c.length ? (c.includes(n) ? n : c[0]) : Math.max(2, Math.min(this.maxPlayers || 2, n)); },
+    seatList() { return Array.from({ length: this.n || 2 }, (_, s) => s); },
+    others(pl) { return this.seatList().filter(s => s !== pl); },
+    who(pl) { return this.names ? this.names[pl] : pl === 0 ? 'You' : 'The Scribe'; },
+    whom(pl) { const w = this.who(pl); return w === 'You' ? 'you' : w.replace(/^The /, 'the '); }, // within a sentence
+    whose(pl, low) { const w = this.who(pl), s = w === 'You' ? 'Your' : w + '\'s'; return low ? s.replace(/^Your$/, 'your').replace(/^The /, 'the ') : s; },
+    v(pl, base, third) { return this.who(pl) === 'You' ? base : third || base + 's'; }, // "You climb", "Blue climbs"
+    // The next seat still in the game, clockwise.
+    nextSeat(pl) { const n = this.n || 2; for (let k = 1; k <= n; k++) { const s = (pl + k) % n; if (!this.isOut || !this.isOut(s)) return s; } return pl; },
+  };
   const UR = {
     id: 'ur', name: 'The Royal Game of Ur', N: 7, sides: ['shell', 'lapis'],
     rules: [
@@ -2476,6 +2493,7 @@
     : { i, t: { bread: 'need', coal: 'need', shelter: 'need', clothing: 'need', blueblood: 'trespass', light: 'franchise', water: 'franchise' }[s] || s, key: s, name: LL_NAME[s] });
   const LL_JAIL = 10, LL_PARK = 20, LL_LOT = n => LL.findIndex(sp => sp.n === n);
   const LANDLORD = {
+    ...PLAYERS, maxPlayers: 4, COLOURS: ['White', 'Black', 'Red', 'Blue'],
     id: 'landlord', name: 'The Landlord\'s Game', dice: true, pipDice: true, autoMove: true, first: 0, N: 1,
     SPACES: LL, JAIL: LL_JAIL, PARK: LL_PARK, lotAt: LL_LOT,
     get followPrompt() {
@@ -2493,32 +2511,38 @@
       'Bread, Coal, Shelter and Clothing are absolute necessities: $5 tax. A railroad costs $5 fare. Luxury costs $50 for a ticket worth $60 at the end, or decline and lose the move. The first to land on a franchise takes its charter free, and charges $5 to anyone else who lands there. Legacy pays $100. The Public Park is free.',
       'No Trespassing sends you to jail, in the Coal corner. To leave, pay a $50 fine or throw a double. A double that would carry you past a railroad lets you ride to the next one instead (and pay its fare).',
       'Short of cash, you borrow $100 notes from the Bank against your lots (worth $10 more than the loan) and pay $5 interest on each note at every wage; notes are repaid before you pass Mother Earth when you can. With nothing to borrow against, you go to the poorhouse.',
-      'When both players have been round five times (or three) the game ends. Your worth is your cash, your lots at their price and $60 a luxury ticket, less any notes. The richer player wins. Once round and free of debt, you may move either way.'
+      'When every player has been round five times (or three) the game ends. Your worth is your cash, your lots at their price and $60 a luxury ticket, less any notes. The richest player wins. Once round and free of debt, you may move either way.',
+      'Two, three or four can play: choose how many in Options, and whether the Scribe or a friend takes each seat.'
     ],
-    source: 'U.S. Patent 748,626, granted to Lizzie J. Magie on January 5, 1904: the board is read from the patent drawing and the rules from its text, for two players. The patent\'s rule for two checkers sharing a lot is left out.',
+    source: 'U.S. Patent 748,626, granted to Lizzie J. Magie on January 5, 1904: the board is read from the patent drawing and the rules from its text, for two to four players. The patent\'s rule for two checkers sharing a lot is left out.',
     init() {
-      this.pos = [0, 0]; this.cash = [500, 500]; this.notes = [0, 0]; this.laps = [0, 0]; this.lux = [0, 0]; this.legacies = [0, 0];
-      this.human = [true, false]; // seats a person plays (the hall sets the second for a game against a friend)
-      this.jailed = [false, false]; this.owner = new Array(23).fill(-1); this.fran = { 13: -1, 27: -1 };
+      const n = this.n = this.playerCount(), each = v => this.seatList().map(() => (Array.isArray(v) ? v.slice() : v));
+      this.colours = this.COLOURS.slice(0, n);
+      this.pos = each(0); this.cash = each(500); this.notes = each(0); this.laps = each(0); this.lux = each(0); this.legacies = each(0);
+      this.human = this.seatList().map(s => s === 0); // seats a person plays (the hall sets the rest for a game with friends)
+      this.jailed = each(false); this.owner = new Array(23).fill(-1); this.fran = { 13: -1, 27: -1 };
       const t = Array.from({ length: 22 }, (_, k) => k + 1);
       for (let k = t.length - 1; k > 0; k--) { const j = (Math.random() * (k + 1)) | 0; [t[k], t[j]] = [t[j], t[k]]; }
-      this.tickets = [[], []]; for (let k = 0; k < 12; k++) this.tickets[k % 2].push(t[k]);
+      const per = n === 4 ? 5 : 6; // six lot tickets each, five at a table of four (there are 22 lots)
+      this.tickets = each([]); for (let k = 0; k < per * n; k++) this.tickets[k % n].push(t[k]);
       this.tickets.forEach(a => a.sort((x, y) => x - y));
-      this.ticketsOpen = [true, true]; this.pend = null; this.turnsTaken = 0;
+      this.ticketsOpen = each(true); this.pend = null; this.turnsTaken = 0;
     },
+    // The best worth among the others, for the Scribe's sums.
+    rivalWorth(pl) { return Math.max(...this.others(pl).map(o => this.worth(o))); },
     roll() { const a = 1 + ((Math.random() * 6) | 0), b = 1 + ((Math.random() * 6) | 0); return { value: a + b, faces: [a, b] }; },
     lotValue(pl) { let v = 0; for (let n = 1; n <= 22; n++) if (this.owner[n] === pl) v += 10 * n; return v; },
     worth(pl) { return this.cash[pl] + this.lotValue(pl) + 60 * this.lux[pl] - 100 * this.notes[pl]; },
     canBorrow(pl) { return this.lotValue(pl) >= (this.notes[pl] + 1) * 110; },
-    // Pay amt to the other player (to = 0 or 1) or to the Treasury or railroad (to = null), borrowing if need be.
+    // Pay amt to another player (to, a seat) or to the Treasury or railroad (to = null), borrowing if need be.
     pay(pl, amt, to, notes) {
       let borrowed = 0;
       while (this.cash[pl] < amt && this.canBorrow(pl)) { this.notes[pl]++; this.cash[pl] += 100; borrowed++; }
-      if (borrowed) notes.push(`${pl === 0 ? 'You borrow' : 'The Scribe borrows'} $${100 * borrowed} from the Bank.`);
+      if (borrowed) notes.push(`${this.who(pl)} ${this.v(pl, 'borrow')} $${100 * borrowed} from the Bank.`);
       if (this.cash[pl] >= amt) { this.cash[pl] -= amt; if (to !== null) this.cash[to] += amt; return true; }
       const paid = this.cash[pl]; this.cash[pl] = 0; if (to !== null) this.cash[to] += paid;
       this.pos[pl] = LL_PARK; this.jailed[pl] = false;
-      notes.push(pl === 0 ? 'You cannot pay, and have nothing to borrow against: off to the poorhouse.' : 'The Scribe cannot pay and goes to the poorhouse.');
+      notes.push(this.who(pl) === 'You' ? 'You cannot pay, and have nothing to borrow against: off to the poorhouse.' : `${this.who(pl)} cannot pay and goes to the poorhouse.`);
       return false;
     },
     // Choices before throwing: lot tickets at the start, or the way out of jail.
@@ -2553,30 +2577,29 @@
       if (kind === 'lot') return [{ pl, kind: 'buyLot', at, label: `Buy lot ${sp.n} for $${sp.price}` }, { pl, kind: 'rentLot', at, label: `Rent it for $${sp.rent}` }];
       return [{ pl, kind: 'buyLux', at, label: 'Buy a luxury ticket: $50' }, { pl, kind: 'declineLux', at, back: this.pend.back, label: 'Decline, and lose the move' }];
     },
-    who(pl) { return pl === 0 ? 'You' : 'The Scribe'; },
     apply(m) {
-      const pl = m.pl, notes = [], me = this.who(pl), mine = pl === 0 ? 'your' : 'its';
+      const pl = m.pl, notes = [], me = this.who(pl), Y = me === 'You', vb = (a, b) => (Y ? a : b);
       const out = () => ({ note: notes.join(' '), moved: [], caps: 0 });
       switch (m.kind) {
         case 'ticket': {
           this.cash[pl] -= 10 * m.n; this.owner[m.n] = pl;
-          notes.push(`${me} ${pl === 0 ? 'buy' : 'buys'} lot ${m.n}.`);
+          notes.push(`${me} ${vb('buy', 'buys')} lot ${m.n}.`);
           const r = out(); if (this.human[pl]) r.followUp = this.preThrow(pl); return r;
         }
         case 'endTickets': this.ticketsOpen[pl] = false; return Object.assign(out(), { thenThrow: true });
-        case 'fine': this.pay(pl, 50, null, notes); this.jailed[pl] = false; notes.unshift(`${me} ${pl === 0 ? 'pay' : 'pays'} the $50 fine.`); return Object.assign(out(), { thenThrow: true });
+        case 'fine': this.pay(pl, 50, null, notes); this.jailed[pl] = false; notes.unshift(`${me} ${vb('pay', 'pays')} the $50 fine.`); return Object.assign(out(), { thenThrow: true });
         case 'tryDouble': return Object.assign(out(), { thenThrow: true });
-        case 'stay': notes.push(pl === 0 ? 'No double: you stay in jail.' : 'No double: the Scribe stays in jail.'); return out();
-        case 'buyLot': { const sp = LL[m.at]; this.pend = null; this.cash[pl] -= sp.price; this.owner[sp.n] = pl; notes.push(`${me} ${pl === 0 ? 'buy' : 'buys'} lot ${sp.n} for $${sp.price}.`); return out(); }
-        case 'rentLot': { const sp = LL[m.at]; this.pend = null; this.pay(pl, sp.rent, null, notes); notes.unshift(`${me} ${pl === 0 ? 'rent' : 'rents'} lot ${sp.n} for $${sp.rent}.`); return out(); }
-        case 'buyLux': this.pend = null; this.cash[pl] -= 50; this.lux[pl]++; notes.push(`${me} ${pl === 0 ? 'buy' : 'buys'} a luxury ticket.`); return out();
-        case 'declineLux': this.pend = null; this.pos[pl] = m.back; notes.push(`${me} ${pl === 0 ? 'decline' : 'declines'} the luxury and ${pl === 0 ? 'go' : 'goes'} back.`); return Object.assign(out(), { back: true });
+        case 'stay': notes.push(`No double: ${this.whom(pl)} ${vb('stay', 'stays')} in jail.`); return out();
+        case 'buyLot': { const sp = LL[m.at]; this.pend = null; this.cash[pl] -= sp.price; this.owner[sp.n] = pl; notes.push(`${me} ${vb('buy', 'buys')} lot ${sp.n} for $${sp.price}.`); return out(); }
+        case 'rentLot': { const sp = LL[m.at]; this.pend = null; this.pay(pl, sp.rent, null, notes); notes.unshift(`${me} ${vb('rent', 'rents')} lot ${sp.n} for $${sp.rent}.`); return out(); }
+        case 'buyLux': this.pend = null; this.cash[pl] -= 50; this.lux[pl]++; notes.push(`${me} ${vb('buy', 'buys')} a luxury ticket.`); return out();
+        case 'declineLux': this.pend = null; this.pos[pl] = m.back; notes.push(`${me} ${vb('decline', 'declines')} the luxury and ${vb('go', 'goes')} back.`); return Object.assign(out(), { back: true });
       }
       // A move round the board.
       this.turnsTaken++;
-      if (m.free) { this.jailed[pl] = false; notes.push(`A double: ${pl === 0 ? 'you are' : 'the Scribe is'} out of jail.`); }
+      if (m.free) { this.jailed[pl] = false; notes.push(`A double: ${this.whom(pl)} ${vb('are', 'is')} out of jail.`); }
       this.pos[pl] = m.to;
-      if (m.ride !== undefined) notes.push(`${me} ${pl === 0 ? 'ride' : 'rides'} the railroad.`);
+      if (m.ride !== undefined) notes.push(`${me} ${vb('ride', 'rides')} the railroad.`);
       if (m.dir === 1 && m.from + m.steps >= 40) this.wages(pl, notes);
       if (this.pos[pl] === m.to) this.land(pl, m.to, m.from, notes);
       const r = out();
@@ -2585,45 +2608,50 @@
     },
     wages(pl, notes) {
       // Repay notes before passing, to save the interest.
-      while (this.notes[pl] && this.cash[pl] >= 150) { this.notes[pl]--; this.cash[pl] -= 100; notes.push(`${this.who(pl)} ${pl === 0 ? 'repay' : 'repays'} a $100 note.`); }
+      while (this.notes[pl] && this.cash[pl] >= 150) { this.notes[pl]--; this.cash[pl] -= 100; notes.push(`${this.who(pl)} ${this.v(pl, 'repay')} a $100 note.`); }
       this.laps[pl]++;
       if (this.laps[pl] <= this.ROUNDS) {
         this.cash[pl] += 100;
-        notes.push(`${this.who(pl)} ${pl === 0 ? 'pass' : 'passes'} Mother Earth and ${pl === 0 ? 'draw' : 'draws'} $100 wages (round ${this.laps[pl]} of ${this.ROUNDS}).`);
+        notes.push(`${this.who(pl)} ${this.v(pl, 'pass', 'passes')} Mother Earth and ${this.v(pl, 'draw')} $100 wages (round ${this.laps[pl]} of ${this.ROUNDS}).`);
         if (this.notes[pl]) this.pay(pl, 5 * this.notes[pl], null, notes);
       }
     },
     land(pl, at, from, notes) {
-      const sp = LL[at], me = this.who(pl), other = 1 - pl;
+      const sp = LL[at], me = this.who(pl), Y = me === 'You', vb = (a, b) => (Y ? a : b);
       switch (sp.t) {
         case 'lot': {
           const o = this.owner[sp.n];
-          if (o === pl) { notes.push(`Lot ${sp.n} is ${pl === 0 ? 'yours' : 'the Scribe\'s own'}.`); return; }
-          if (o === other) { this.pay(pl, sp.rent, other, notes); notes.unshift(`${me} ${pl === 0 ? 'pay' : 'pays'} $${sp.rent} rent on lot ${sp.n}.`); return; }
+          if (o === pl) { notes.push(`Lot ${sp.n} is ${Y ? 'yours' : `${this.whose(pl, true)} own`}.`); return; }
+          if (o >= 0) { this.pay(pl, sp.rent, o, notes); notes.unshift(`${me} ${vb('pay', 'pays')} $${sp.rent} rent on lot ${sp.n}${this.names ? ` to ${this.whom(o)}` : ''}.`); return; }
           if (this.cash[pl] >= sp.price) { this.pend = { pl, kind: 'lot', at }; return; }
-          this.pay(pl, sp.rent, null, notes); notes.unshift(`${me} ${pl === 0 ? 'rent' : 'rents'} lot ${sp.n} for $${sp.rent}.`); return;
+          this.pay(pl, sp.rent, null, notes); notes.unshift(`${me} ${vb('rent', 'rents')} lot ${sp.n} for $${sp.rent}.`); return;
         }
         case 'need': this.pay(pl, 5, null, notes); notes.unshift(`${sp.name}: $5 tax.`); return;
         case 'rr': this.pay(pl, 5, null, notes); notes.unshift('Railroad fare: $5.'); return;
         case 'lux':
           if (this.cash[pl] >= 50) { this.pend = { pl, kind: 'lux', at, back: from }; return; }
-          this.pos[pl] = from; notes.push(`${me} cannot afford the luxury and ${pl === 0 ? 'lose' : 'loses'} the move.`); return;
+          this.pos[pl] = from; notes.push(`${me} cannot afford the luxury and ${vb('lose', 'loses')} the move.`); return;
         case 'franchise': {
           const h = this.fran[at];
-          if (h < 0) { this.fran[at] = pl; notes.push(`${me} ${pl === 0 ? 'take' : 'takes'} the charter for ${sp.name}.`); }
-          else if (h === other) { this.pay(pl, 5, other, notes); notes.unshift(`${me} ${pl === 0 ? 'pay' : 'pays'} $5 for ${sp.name}.`); }
+          if (h < 0) { this.fran[at] = pl; notes.push(`${me} ${vb('take', 'takes')} the charter for ${sp.name}.`); }
+          else if (h !== pl) { this.pay(pl, 5, h, notes); notes.unshift(`${me} ${vb('pay', 'pays')} $5 for ${sp.name}.`); }
           return;
         }
-        case 'trespass': this.pos[pl] = LL_JAIL; this.jailed[pl] = true; notes.push(`No Trespassing! ${pl === 0 ? 'You go' : 'The Scribe goes'} to jail.`); return;
-        case 'legacy': this.cash[pl] += 100; this.legacies[pl]++; notes.push(`A legacy: ${pl === 0 ? 'you receive' : 'the Scribe receives'} $100.`); return;
+        case 'trespass': this.pos[pl] = LL_JAIL; this.jailed[pl] = true; notes.push(`No Trespassing! ${me} ${vb('go', 'goes')} to jail.`); return;
+        case 'legacy': this.cash[pl] += 100; this.legacies[pl]++; notes.push(`A legacy: ${this.whom(pl)} ${vb('receive', 'receives')} $100.`); return;
         case 'park': notes.push('The Public Park is free.'); return;
         default: return;
       }
     },
-    done() { return this.laps[0] >= this.ROUNDS && this.laps[1] >= this.ROUNDS; },
+    done() { return this.laps.every(l => l >= this.ROUNDS); },
     final() {
+      const times = `${this.ROUNDS === 5 ? 'Five' : 'Three'} times round.`;
+      if (this.n > 2) {
+        const w = this.seatList().map(s => this.worth(s)), top = Math.max(...w), best = this.seatList().filter(s => w[s] === top);
+        return { winner: best.length === 1 ? best[0] : -1, text: `${times} ${this.seatList().map(s => `${this.names ? this.names[s].replace(/^The /, '') : s}: $${w[s]}`).join('; ')}.` };
+      }
       const a = this.worth(0), b = this.worth(1);
-      return { winner: a > b ? 0 : b > a ? 1 : -1, text: `${this.ROUNDS === 5 ? 'Five' : 'Three'} times round. You are worth $${a}, the Scribe $${b}.` };
+      return { winner: a > b ? 0 : b > a ? 1 : -1, text: `${times} You are worth $${a}, the Scribe $${b}.` };
     },
     home(pl) { return this.laps[pl]; },
     extra() { return false; },
@@ -2640,7 +2668,7 @@
         if (G) return Math.random() < 0.5 ? by('fine') : by('tryDouble');
         const unowned = this.owner.slice(1).filter(o => o < 0).length;
         if (LEVEL.name === 'sharp') { // jail is a safe harbour once the other side owns the streets
-          const theirs = this.owner.filter(o => o === 1 - pl).length;
+          const theirs = Math.max(...this.others(pl).map(x => this.owner.filter(o => o === x).length));
           return unowned >= 4 && this.cash[pl] >= 120 && theirs < 8 ? by('fine') : by('tryDouble');
         }
         return this.cash[pl] >= 150 ? by('fine') : by('tryDouble');
@@ -2661,10 +2689,10 @@
     },
     // Value of landing on a space, for choosing between a ride, a plain move or going backward.
     landValue(pl, m) {
-      const snap = this.snapshot(), w0 = this.worth(pl) - this.worth(1 - pl);
+      const snap = this.snapshot(), w0 = this.worth(pl) - this.rivalWorth(pl);
       const r = this.apply(m);
       if (r.followUp) this.apply(this.decide(r.followUp));
-      const v = this.worth(pl) - this.worth(1 - pl) - w0 + (this.pos[pl] === LL_PARK && m.to !== LL_PARK ? -30 : 0) + (this.jailed[pl] ? -15 : 0);
+      const v = this.worth(pl) - this.rivalWorth(pl) - w0 + (this.pos[pl] === LL_PARK && m.to !== LL_PARK ? -30 : 0) + (this.jailed[pl] ? -15 : 0);
       this.restore(snap); return v;
     },
     aiPlan(pl, moves) {
@@ -3748,20 +3776,29 @@
     return t;
   })();
   const LD_START = [0, 26];
+  const LD_COLOURS = ['Red', 'Green', 'Yellow', 'Blue']; // the four corners, clockwise from yours
   const LUDO = {
+    ...PLAYERS, maxPlayers: 4,
     id: 'ludo', name: 'Ludo', dice: true, oneDie: true, pipDice: true, autoMove: true, first: 0, N: 4, TRACK: LD_TRACK, START: LD_START,
     extraNote: 'A six: throw again.',
     rules: [
-      'You play red and the Scribe yellow, from opposite corners. Each of you has four tokens in your yard. You throw first.',
+      'You play red. With two players the other plays yellow, from the opposite corner; with three or four, green, yellow and blue follow clockwise. Each player has four tokens in a yard. You throw first.',
       'Throw one die. A six brings a token out onto your starting square, or moves one six squares, and earns another throw.',
       'Tokens run once round the board, clockwise, then turn up your own coloured column to the centre. You need the exact throw to finish.',
-      'Land on a Scribe token and it goes back to its yard. Your home column is safe from capture.',
-      'The first to bring all four tokens home wins. If no token can move, the turn passes.'
+      'Land on another player\'s token and it goes back to its yard. Your home column is safe from capture.',
+      'The first to bring all four tokens home wins. If no token can move, the turn passes.',
+      'Two, three or four can play: choose how many in Options, and whether the Scribe or a friend takes each seat.'
     ],
     source: 'Ludo as patented in England in 1896, with the common rules: a six to come out, a six to throw again, capture by landing, and an exact throw home.',
-    init() { this.pos = [[-1, -1, -1, -1], [-1, -1, -1, -1]]; this.ply = 0; },
+    init() {
+      this.n = this.playerCount();
+      this.quad = this.n === 2 ? [0, 2] : [0, 1, 2, 3].slice(0, this.n); // the corner each seat plays from
+      this.colours = this.quad.map(q => LD_COLOURS[q]);
+      this.pos = this.seatList().map(() => [-1, -1, -1, -1]); this.ply = 0;
+    },
+    start(pl) { return 13 * (this.quad ? this.quad[pl] : pl ? 2 : 0); },
     roll() { const v = 1 + ((Math.random() * 6) | 0); return { value: v, faces: [v] }; },
-    abs(pl, rel) { return rel < 0 || rel > 50 ? -1 : (rel + LD_START[pl]) % 52; },
+    abs(pl, rel) { return rel < 0 || rel > 50 ? -1 : (rel + this.start(pl)) % 52; },
     legal(pl, value) {
       const out = [];
       this.pos[pl].forEach((rel, k) => {
@@ -3776,27 +3813,30 @@
     steps(m) { if (m.from < 0) return [0]; return Array.from({ length: m.to - m.from }, (_, i) => m.from + i + 1); },
     apply(m) {
       const pl = m.pl; this.pos[pl][m.k] = m.to; this.ply++;
-      const caps = [], a = this.abs(pl, m.to);
-      if (a >= 0) this.pos[1 - pl].forEach((rel, k) => { if (this.abs(1 - pl, rel) === a) { this.pos[1 - pl][k] = -1; caps.push(k); } });
+      const caps = [], hit = [], a = this.abs(pl, m.to);
+      if (a >= 0) for (const o of this.others(pl)) this.pos[o].forEach((rel, k) => { if (this.abs(o, rel) === a) { this.pos[o][k] = -1; caps.push(k); hit.push([o, k]); } });
       let note = '';
-      if (m.from < 0) note = pl === 0 ? 'A token comes out.' : 'A Scribe token comes out.';
-      if (caps.length) note = pl === 0 ? `You send ${caps.length > 1 ? caps.length + ' Scribe tokens' : 'a Scribe token'} back to its yard.` : `The Scribe sends ${caps.length > 1 ? caps.length + ' of your tokens' : 'one of your tokens'} back to your yard.`;
-      if (m.to === 56) note = pl === 0 ? 'A token reaches home.' : 'A Scribe token reaches home.';
-      return { note, caps };
+      if (m.from < 0) note = this.names ? `${this.whose(pl)} token comes out.`.replace(/^Your token/, 'A token') : pl === 0 ? 'A token comes out.' : 'A Scribe token comes out.';
+      if (hit.length && this.names) {
+        const o = hit[0][0], n = hit.filter(h => h[0] === o).length, more = hit.some(h => h[0] !== o);
+        note = `${this.who(pl)} ${this.v(pl, 'send')} ${more ? `${hit.length} tokens` : n > 1 ? `${n} of ${this.whose(o, true)} tokens` : `one of ${this.whose(o, true)} tokens`} back to ${more ? 'their yards' : this.who(o) === 'You' ? 'your yard' : 'its yard'}.`;
+      } else if (caps.length) note = pl === 0 ? `You send ${caps.length > 1 ? caps.length + ' Scribe tokens' : 'a Scribe token'} back to its yard.` : `The Scribe sends ${caps.length > 1 ? caps.length + ' of your tokens' : 'one of your tokens'} back to your yard.`;
+      if (m.to === 56) note = this.names ? `${this.whose(pl)} token reaches home.`.replace(/^Your token/, 'A token') : pl === 0 ? 'A token reaches home.' : 'A Scribe token reaches home.';
+      return { note, caps, hit };
     },
     extra(m, value) { return value === 6 && !this.done(m.pl); },
     done(pl) { return this.pos[pl].every(r => r === 56); },
     home(pl) { return this.pos[pl].filter(r => r === 56).length; },
-    winText: pl => (pl === 0 ? 'All four of your tokens are home.' : 'All four Scribe tokens are home.'),
+    winText(pl) { return this.names ? (this.who(pl) === 'You' ? 'All four of your tokens are home.' : `All four of ${this.whose(pl, true)} tokens are home.`) : pl === 0 ? 'All four of your tokens are home.' : 'All four Scribe tokens are home.'; },
     snapshot() { return this.pos.map(a => a.slice()); },
     restore(s) { this.pos = s.map(a => a.slice()); },
     // How many enemy tokens could reach this square with one throw.
     danger(pl, rel) {
       if (rel < 1 || rel > 50) return 0;
       const a = this.abs(pl, rel); let d = 0;
-      for (const r of this.pos[1 - pl]) {
-        if (r < 0 || r > 50) { if (r < 0 && a === LD_START[1 - pl]) d += 0.3; continue; }
-        const ea = this.abs(1 - pl, r), gap = (a - ea + 52) % 52;
+      for (const o of this.others(pl)) for (const r of this.pos[o]) {
+        if (r < 0 || r > 50) { if (r < 0 && a === this.start(o)) d += 0.3; continue; }
+        const ea = this.abs(o, r), gap = (a - ea + 52) % 52;
         if (gap >= 1 && gap <= 6 && r + gap <= 50) d++;
       }
       return d;
@@ -3806,7 +3846,7 @@
       const sharp = LEVEL.name === 'sharp';
       const val = m => {
         const s = this.snapshot(), r = this.apply(m); let v = 0;
-        v += r.caps.length * (sharp ? 12 + 0.25 * r.caps.length : 10);
+        v += r.hit.length * (sharp ? 12 + 0.25 * r.hit.length : 10);
         if (m.from < 0) v += 8;
         if (m.to === 56) v += 9;
         if (m.to > 50 && m.from <= 50) v += 6;
@@ -4188,6 +4228,7 @@
    * piece; pos[pl][0] is its square (0 = not yet on the board). */
   const GOOSE_SQ = new Set([5, 9, 14, 18, 23, 27, 32, 36, 41, 45, 50, 54, 59]);
   const GOOSE = {
+    ...PLAYERS, maxPlayers: 4, COLOURS: ['Gold', 'Silver', 'Red', 'Green'],
     id: 'goose', name: 'The Game of the Goose', dice: true, pipDice: true, autoMove: true, first: 0, N: 1,
     sides: ['gold piece', 'silver piece'],
     rules: [
@@ -4196,21 +4237,24 @@
       'Throwing 9 from the start would ride the geese all the way home, so 6 and 3 takes you to 26 and 5 and 4 to 53 instead.',
       'The Bridge (6) carries you to 12. The Maze (42) sends you back to 39. Death (58) sends you back to the start.',
       'The Inn (19) costs one turn, the Well (31) two and the Prison (52) three.',
-      'Land on the other player\'s square and you swap places with them.'
+      'Land on another player\'s square and you swap places with them.',
+      'Two, three or four can play: choose how many in Options, and whether the Scribe or a friend takes each seat.'
     ],
-    source: 'The traditional squares. In the old game the Well and the Prison held a player until someone else landed there; with only two players we use a set number of turns instead.',
-    init() { this.pos = [[0], [0]]; this.skip = [0, 0]; this.fresh = [true, true]; },
+    source: 'The traditional squares. In the old game the Well and the Prison held a player until someone else landed there; here they cost a set number of turns instead.',
+    init() {
+      this.n = this.playerCount(); this.colours = this.COLOURS.slice(0, this.n);
+      this.pos = this.seatList().map(() => [0]); this.skip = this.seatList().map(() => 0); this.fresh = this.seatList().map(() => true);
+    },
     roll() { const a = 1 + ((Math.random() * 6) | 0), b = 1 + ((Math.random() * 6) | 0); return { faces: [a, b], value: a + b }; },
-    who: pl => (pl === 0 ? 'You' : 'The Scribe'),
     skipTurn(pl) {
       if (!this.skip[pl]) return '';
       this.skip[pl]--;
       const where = this.pos[pl][0] === 19 ? 'the Inn' : this.pos[pl][0] === 31 ? 'the Well' : 'the Prison';
-      return pl === 0 ? `You are still in ${where} and miss this turn.` : `The Scribe is still in ${where} and misses a turn.`;
+      return `${this.who(pl)} ${this.v(pl, 'are', 'is')} still in ${where} and ${this.v(pl, 'miss this turn', 'misses a turn')}.`;
     },
     plan(pl, roll) {
       const from = this.pos[pl][0], v = roll.value, notes = [], path = [];
-      const you = pl === 0 ? 'you' : 'the Scribe', miss = n => (pl === 0 ? `miss ${n}` : `the Scribe misses ${n}`);
+      const you = this.whom(pl), miss = n => (this.who(pl) === 'You' ? `miss ${n}` : `${you} misses ${n}`);
       let at = from, dir = 1;
       const walk = n => {
         for (let k = 0; k < n; k++) {
@@ -4233,15 +4277,15 @@
       else if (at === 19) { skip = 1; notes.push(`A night at the Inn: ${miss('a turn')}.`); }
       else if (at === 31) { skip = 2; notes.push(`Down the Well: ${miss('two turns')}.`); }
       else if (at === 52) { skip = 3; notes.push(`Into the Prison: ${miss('three turns')}.`); }
-      else if (at === 63) notes.push(pl === 0 ? 'Home to the garden at 63!' : 'The Scribe reaches 63.');
-      const opp = 1 - pl, swap = at > 0 && at < 63 && this.pos[opp][0] === at;
-      if (swap) notes.push(pl === 0 ? 'You land on the Scribe and swap places.' : 'The Scribe lands on you and you swap places.');
-      return { pl, i: 0, from, to: at, path, skip, swap, notes };
+      else if (at === 63) notes.push(this.who(pl) === 'You' ? 'Home to the garden at 63!' : `${this.who(pl)} reaches 63.`);
+      const opp = at > 0 && at < 63 ? this.others(pl).find(o => this.pos[o][0] === at) : undefined, swap = opp !== undefined;
+      if (swap) notes.push(`${this.who(pl)} ${this.v(pl, 'land')} on ${this.whom(opp)} and ${this.who(pl) === 'You' || this.who(opp) === 'You' ? 'you swap' : 'they swap'} places.`);
+      return { pl, i: 0, from, to: at, path, skip, swap, opp, notes };
     },
     legal(pl, value, roll) { return [this.plan(pl, roll || { faces: [value, 0], value })]; },
     steps(m) { return m.path; },
     apply(m) {
-      const opp = 1 - m.pl;
+      const opp = m.opp !== undefined ? m.opp : 1 - m.pl;
       this.pos[m.pl][0] = m.to; this.fresh[m.pl] = false; this.skip[m.pl] = m.skip;
       const moved = [];
       if (m.swap) { this.pos[opp][0] = m.from; moved.push({ pl: opp, i: 0 }); }
@@ -4459,6 +4503,7 @@
   const SL_LADDERS = { 12: [31, 'Faith'], 51: [68, 'Reliability'], 57: [83, 'Generosity'], 76: [91, 'Knowledge'], 78: [97, 'Asceticism'] };
   const SL_SNAKES = { 41: [20, 'Disobedience'], 52: [30, 'Theft'], 69: [47, 'Debt'], 73: [7, 'Murder'], 88: [46, 'Anger'], 99: [61, 'Lust'] };
   const SNAKES = {
+    ...PLAYERS, maxPlayers: 4, COLOURS: ['Red', 'Blue', 'Green', 'Yellow'],
     id: 'snakes', name: 'Snakes and Ladders', dice: true, pipDice: true, oneDie: true, autoMove: true, first: 0, N: 1,
     LADDERS: SL_LADDERS, SNAKES: SL_SNAKES,
     rules: [
@@ -4468,20 +4513,20 @@
       'The first to land exactly on 100, liberation, wins. A throw that would go past 100 is lost.'
     ],
     source: 'The squares of Faith (12), Disobedience (41), Reliability (51), Theft (52), Generosity (57), Debt (69), Murder (73), Knowledge (76), Asceticism (78) and Lust (99) follow an old Indian board. The snake of Anger at 88, and where each ladder and snake ends, are our own.',
-    init() { this.pos = [[0], [0]]; },
+    init() { this.n = this.playerCount(); this.colours = this.COLOURS.slice(0, this.n); this.pos = this.seatList().map(() => [0]); },
     roll() { const a = 1 + ((Math.random() * 6) | 0); return { faces: [a], value: a }; },
     plan(pl, roll) {
       const from = this.pos[pl][0], v = roll.value, notes = [], path = [];
-      const you = pl === 0 ? 'You' : 'The Scribe';
+      const you = this.who(pl);
       if (from + v > 100) {
-        notes.push(pl === 0 ? `You need exactly ${100 - from} to reach 100.` : `The Scribe needs exactly ${100 - from}.`);
+        notes.push(`${you} ${this.v(pl, 'need', 'needs')} exactly ${100 - from}${this.who(pl) === 'You' ? ' to reach 100' : ''}.`);
         return { pl, i: 0, from, to: from, path, notes };
       }
       for (let k = from + 1; k <= from + v; k++) path.push(k);
       let at = from + v;
-      if (SL_LADDERS[at]) { const [top, name] = SL_LADDERS[at]; notes.push(`${you} climb${pl ? 's' : ''} the ladder of ${name} to ${top}.`); at = top; path.push(at); }
-      else if (SL_SNAKES[at]) { const [tail, name] = SL_SNAKES[at]; notes.push(`The snake of ${name}! ${you} slide${pl ? 's' : ''} down to ${tail}.`); at = tail; path.push(at); }
-      if (at === 100) notes.push(pl === 0 ? 'You reach 100: liberation.' : 'The Scribe reaches 100.');
+      if (SL_LADDERS[at]) { const [top, name] = SL_LADDERS[at]; notes.push(`${you} ${this.v(pl, 'climb')} the ladder of ${name} to ${top}.`); at = top; path.push(at); }
+      else if (SL_SNAKES[at]) { const [tail, name] = SL_SNAKES[at]; notes.push(`The snake of ${name}! ${you} ${this.v(pl, 'slide')} down to ${tail}.`); at = tail; path.push(at); }
+      if (at === 100) notes.push(`${you} ${this.v(pl, 'reach', 'reaches')} 100${this.who(pl) === 'You' ? ': liberation' : ''}.`);
       return { pl, i: 0, from, to: at, path, notes };
     },
     legal(pl, value, roll) { return [this.plan(pl, roll || { faces: [value], value })]; },
@@ -6642,6 +6687,7 @@
   const PT_N = 52, PT_MARKERS = 6, PT_TREASURE = 6, PT_LIMIT = 300;
   const PT_KIND = h => { const a = h % 13; return a === 0 ? 'centre' : a === 6 || a === 7 ? 'tip' : a === 4 || a === 9 ? 'dark' : ''; };
   const PATOLLI = {
+    ...PLAYERS, maxPlayers: 4, COLOURS: ['Red', 'Blue', 'Green', 'Yellow'],
     id: 'patolli', name: 'Patolli', dice: true, first: 0, START: [0, 26], KIND: PT_KIND, extraNote: '',
     rules: [
       'This is a modern reconstruction. Spanish writers such as Diego Durán describe the mat, the beans, the six markers and the stakes, but not every rule; the table follows the reconstruction most often given today.',
@@ -6649,14 +6695,22 @@
       'A throw of 1 may put a new marker on your starting house, in the centre. Markers run clockwise round all 52 houses and leave the mat on reaching the last house by an exact throw.',
       'A marker may not land on an occupied house, except in the four centre houses: land on an enemy marker there and it goes back to its owner, who pays you a treasure.',
       'Landing on one of the dark houses costs you a treasure, paid to the other player. Landing on a red tip at the end of an arm earns another throw. Each marker that completes the circuit earns a treasure from the other player.',
-      'When one player has brought all six markers round, that player also takes the offerings and a last treasure, and whoever holds more treasures wins. A player who cannot pay loses at once.'
+      'When one player has brought all six markers round, that player also takes the offerings and a last treasure, and whoever holds more treasures wins. A player who cannot pay loses at once.',
+      'Three or four can play, each from a centre house of their own (choose how many in Options). Then a dark house pays into the offerings, a completed circuit earns a treasure from every other player, and a player who cannot pay is out: the rest play on.'
     ],
     source: 'A modern reconstruction, following the rules most often given today from Diego Durán\'s 16th-century account and the Aztec codices. Treasure paid for a completed circuit, the 150-throw limit and deciding the game on treasure after one round are our choices.',
-    init() { this.pos = [Array(PT_MARKERS).fill(-1), Array(PT_MARKERS).fill(-1)]; this.treasure = [PT_TREASURE, PT_TREASURE]; this.pot = 0; this.throws = 0; this.over = null; },
+    init() {
+      this.n = this.playerCount(); this.colours = this.COLOURS.slice(0, this.n);
+      this.START = this.n === 2 ? [0, 26] : [0, 13, 26, 39].slice(0, this.n); // each seat enters at a centre house of its own
+      this.pos = this.seatList().map(() => Array(PT_MARKERS).fill(-1)); this.treasure = this.seatList().map(() => PT_TREASURE);
+      this.out = this.seatList().map(() => false); this.pot = 0; this.throws = 0; this.over = null;
+    },
+    isOut(pl) { return !!(this.out && this.out[pl]); }, // could not pay, at a table for more than two
+    rivals(pl) { return this.others(pl).filter(s => !this.isOut(s)); },
     roll() { const f = [0, 0, 0, 0, 0].map(() => (Math.random() < 0.5 ? 1 : 0)); const n = f.reduce((a, b) => a + b, 0); return { faces: f, value: n === 5 ? 10 : n }; },
     rollName(r) { const n = r.faces.reduce((a, b) => a + b, 0); return n === 0 ? 'no marked beans' : n === 5 ? 'all five marked: 10' : `${n}`; },
     house(pl, rel) { return (this.START[pl] + rel) % PT_N; },
-    at(h) { for (const pl of [0, 1]) for (let k = 0; k < PT_MARKERS; k++) { const r = this.pos[pl][k]; if (r >= 0 && r < PT_N - 1 && this.house(pl, r) === h) return [pl, k]; } return null; },
+    at(h) { for (const pl of this.seatList()) for (let k = 0; k < PT_MARKERS; k++) { const r = this.pos[pl][k]; if (r >= 0 && r < PT_N - 1 && this.house(pl, r) === h) return [pl, k]; } return null; },
     home(pl) { return this.pos[pl].filter(r => r >= PT_N - 1).length; },
     legal(pl, value) {
       if (this.over) return [];
@@ -6676,36 +6730,52 @@
     },
     steps(m) { const s = []; for (let r = Math.max(0, m.from + 1); r <= m.to; r++) s.push(this.house(m.pl, r)); if (m.enter) s.splice(0, s.length, this.house(m.pl, 0)); return s; },
     pay(from, to, words) {
-      if (this.treasure[from] <= 0) { this.over = { winner: 1 - from, text: from === 0 ? 'You have no treasure left to pay with, and lose the game.' : 'The Scribe has no treasure left to pay with: you win.' }; return false; }
+      if (this.treasure[from] <= 0) {
+        if (this.n > 2) { // out of the game: its markers leave the mat, and the rest play on
+          this.out[from] = true; this.pos[from].fill(-1); this.broke = (this.broke || []).concat(from);
+          const left = this.seatList().filter(s => !this.isOut(s));
+          if (left.length === 1) this.over = { winner: left[0], text: `${this.who(from)} ${this.v(from, 'have', 'has')} no treasure left to pay with. ${this.who(left[0])} ${this.v(left[0], 'are', 'is')} the last player left.` };
+          return false;
+        }
+        this.over = { winner: 1 - from, text: from === 0 ? 'You have no treasure left to pay with, and lose the game.' : 'The Scribe has no treasure left to pay with: you win.' }; return false;
+      }
       this.treasure[from]--; if (to === 'pot') this.pot++; else this.treasure[to]++;
       return true;
     },
     apply(m) {
-      const pl = m.pl, me = pl === 0, opp = 1 - pl, notes = [], res = { note: '' };
+      const pl = m.pl, me = pl === 0, opp = 1 - pl, notes = [], res = { note: '' }, many = !!this.names, who = this.who(pl);
       this.throws++;
-      this.again = false;
+      this.again = false; this.broke = [];
+      const broke = r => { // at a table for more than two, the players who could not pay are named, and leave
+        for (const s of this.broke) notes.push(`${this.who(s)} cannot pay, and ${this.v(s, 'are', 'is')} out of the game.`);
+        r.broke = this.broke.slice(); r.note = notes.filter(Boolean).join(' '); return this.finishCheck(r);
+      };
       if (m.offering) {
+        notes.push(many ? `${who} ${this.v(pl, 'throw')} no marked beans and ${this.v(pl, 'pay')} an offering.` : me ? 'No marked beans: you pay a treasure as an offering.' : 'The Scribe threw no marked beans and pays an offering.');
         this.pay(pl, 'pot');
-        res.note = me ? 'No marked beans: you pay a treasure as an offering.' : 'The Scribe threw no marked beans and pays an offering.';
-        return this.finishCheck(res);
+        return broke(res);
       }
       if (m.cap) {
         const o = this.at(m.house); this.pos[o[0]][o[1]] = -1;
-        notes.push(me ? 'You land on the Scribe\'s marker in the centre and send it back.' : 'The Scribe sends your marker back from the centre.');
-        if (!this.pay(opp, pl)) return this.finishCheck(Object.assign(res, { note: notes.join(' '), sent: o }));
+        notes.push(many ? `${who} ${this.v(pl, 'send')} ${this.whose(o[0], true)} marker back from the centre.` : me ? 'You land on the Scribe\'s marker in the centre and send it back.' : 'The Scribe sends your marker back from the centre.');
         res.sent = o;
+        if (!this.pay(o[0], pl) && !many) return this.finishCheck(Object.assign(res, { note: notes.join(' ') }));
       }
       this.pos[pl][m.k] = m.to;
       const kind = m.off ? '' : PT_KIND(m.house);
-      if (m.off) { notes.push(me ? 'Your marker completes the circuit and leaves the mat; the Scribe pays you a treasure.' : 'A Scribe marker completes the circuit; you pay a treasure.'); this.pay(opp, pl); }
-      else if (kind === 'dark') { notes.push(me ? 'A dark house: you pay the Scribe a treasure.' : 'The Scribe lands on a dark house and pays you a treasure.'); this.pay(pl, opp); }
-      else if (kind === 'tip') notes.push(me ? 'The tip of an arm: throw again.' : 'The Scribe reaches the tip of an arm and throws again.');
+      if (m.off) {
+        if (many) { notes.push(`${this.whose(pl)} marker completes the circuit and leaves the mat; every other player pays ${this.whom(pl)} a treasure.`); for (const o of this.rivals(pl)) this.pay(o, pl); }
+        else { notes.push(me ? 'Your marker completes the circuit and leaves the mat; the Scribe pays you a treasure.' : 'A Scribe marker completes the circuit; you pay a treasure.'); this.pay(opp, pl); }
+      } else if (kind === 'dark') {
+        if (many) { notes.push(`A dark house: ${this.whom(pl)} ${this.v(pl, 'pay')} a treasure into the offerings.`); this.pay(pl, 'pot'); }
+        else { notes.push(me ? 'A dark house: you pay the Scribe a treasure.' : 'The Scribe lands on a dark house and pays you a treasure.'); this.pay(pl, opp); }
+      } else if (kind === 'tip') notes.push(many ? `${who} ${this.v(pl, 'reach', 'reaches')} the tip of an arm and ${this.v(pl, 'throw')} again.` : me ? 'The tip of an arm: throw again.' : 'The Scribe reaches the tip of an arm and throws again.');
       else if (m.enter) notes.push(me ? 'A marker enters the mat.' : '');
-      res.note = notes.filter(Boolean).join(' ');
-      this.again = kind === 'tip';
-      return this.finishCheck(res);
+      this.again = kind === 'tip' && !this.isOut(pl);
+      return broke(res);
     },
     finishCheck(res) {
+      if (!this.over && this.n > 2) return this.finishMany(res);
       if (!this.over) {
         const done = [0, 1].find(p => this.home(p) === PT_MARKERS);
         if (done !== undefined || this.throws >= PT_LIMIT) {
@@ -6718,16 +6788,28 @@
       }
       return res;
     },
+    // At a table for more than two: the first to bring all six round takes the offerings and a last treasure from
+    // every player still in, and the most treasure among those left wins.
+    finishMany(res) {
+      const left = this.seatList().filter(s => !this.isOut(s)), done = left.find(p => this.home(p) === PT_MARKERS);
+      if (done === undefined && this.throws < PT_LIMIT / 2 * this.n) return res;
+      if (done !== undefined) { this.treasure[done] += this.pot; this.pot = 0; for (const o of left) if (o !== done && this.treasure[o] > 0) { this.treasure[o]--; this.treasure[done]++; } }
+      const top = Math.max(...left.map(s => this.treasure[s])), best = left.filter(s => this.treasure[s] === top);
+      const w = best.length === 1 ? best[0] : best.includes(done) ? done : -1;
+      const lead = done !== undefined ? `${this.who(done)} ${this.v(done, 'bring')} all six markers home and ${this.v(done, 'take')} the offerings.` : `After ${PT_LIMIT / 2} throws each the game stops.`;
+      this.over = { winner: w, text: `${lead} Treasures: ${left.map(s => `${this.names ? this.names[s].replace(/^The /, '') : s ? 'Scribe' : 'you'} ${this.treasure[s]}`).join(', ')}.` };
+      return res;
+    },
     extra(m) { return !!m && !m.offering && !this.over && !!this.again; },
     done() { return !!this.over; },
     final() { return this.over; },
     result() { return this.over; },
     // Chance the other side can land on a centre house h with its next throw (only there can markers be hit).
     danger(pl, h) {
-      const opp = 1 - pl, P = { 1: 5 / 32, 2: 10 / 32, 3: 10 / 32, 4: 5 / 32, 10: 1 / 32 };
+      const P = { 1: 5 / 32, 2: 10 / 32, 3: 10 / 32, 4: 5 / 32, 10: 1 / 32 };
       let p = 0;
-      for (const v of [1, 2, 3, 4, 10]) if (this.pos[opp].some((r, k) => (r < 0 ? v === 1 && this.house(opp, 0) === h : r < PT_N - 1 && r + v < PT_N - 1 && this.house(opp, r + v) === h))) p += P[v];
-      return p;
+      for (const opp of this.rivals(pl)) for (const v of [1, 2, 3, 4, 10]) if (this.pos[opp].some((r, k) => (r < 0 ? v === 1 && this.house(opp, 0) === h : r < PT_N - 1 && r + v < PT_N - 1 && this.house(opp, r + v) === h))) p += P[v];
+      return Math.min(1, p);
     },
     aiPlan(pl, moves) {
       if (!moves.length) return [];
@@ -6773,6 +6855,7 @@
     57: 'two months in Prison, then back to the beginning', 63: 'down to Ruin',
   };
   const MANSION = {
+    ...PLAYERS, maxPlayers: 4, COLOURS: ['Red', 'Blue', 'Green', 'Yellow'],
     id: 'mansion', name: 'The Mansion of Happiness', dice: true, pipDice: true, oneDie: true, autoMove: true, first: 0, N: 1, extraNote: 'Spin again.',
     SQ: MH_SQ, BLANK: MH_BLANK,
     rules: [
@@ -6782,19 +6865,23 @@
       'The Water (6) carries you on to 10, and the Inn (9) on to 12.',
       'The guilty are punished: Passion to the Water, Idleness to Poverty, the Road to Folly back to Prudence, a Sabbath Breaker to the Whipping Post, a Perjurer to the Pillory, a Drunkard to the Stocks, the Summit of Dissipation to Ruin. A Cheat spends a month (a turn) in the House of Correction and a Robber two in Prison; both then begin again, unless another player guilty of the same crime sets them free sooner.',
       'Land where another counter stands and it goes back to the square you came from.',
-      'Reach 67 by an exact count to win. Overshoot and you go back to the Seat of Expectation (60); overshoot again and you begin again.'
+      'Reach 67 by an exact count to win. Overshoot and you go back to the Seat of Expectation (60); overshoot again and you begin again.',
+      'Two, three or four can play: choose how many in Options, and whether the Scribe or a friend takes each seat.'
     ],
     source: 'The rules printed with the game (as reprinted for the 1894 edition), with every square read from the 1843 Ives board. Two clauses about crimes committed on an occupied square are left out, and the six squares a virtue gives you do not set off the square they reach.',
-    init() { this.pos = [0, 0]; this.jail = [0, 0]; this.over = [false, false]; this.won = null; },
+    init() {
+      this.n = this.playerCount(); this.colours = this.COLOURS.slice(0, this.n);
+      const each = v => this.seatList().map(() => v);
+      this.pos = each(0); this.jail = each(0); this.over = each(false); this.won = null;
+    },
     roll() { const a = 1 + ((Math.random() * 6) | 0); return { faces: [a], value: a }; },
     count(from, n) { // n counted squares forward, skipping the places one is only sent to; returns [square, path] or null past 67
       let at = from; const path = [];
       while (n > 0) { at++; if (at > 67) return null; if (MH_BLANK.includes(at)) continue; path.push(at); n--; }
       return [at, path];
     },
-    who(pl) { return pl === 0 ? 'You' : 'The Scribe'; },
     plan(pl, roll) {
-      const from = this.pos[pl], v = roll.value, notes = [], me = pl === 0, who = this.who(pl);
+      const from = this.pos[pl], v = roll.value, notes = [], me = this.who(pl) === 'You', who = this.who(pl), whom = this.whom(pl);
       const m = { pl, from, path: [], to: from, jail: 0, again: false, bump: null, restart: false };
       const c = this.count(from, v);
       if (!c) {
@@ -6805,29 +6892,30 @@
       let [at, path] = c; m.path = path;
       const sq = MH_SQ[at], kind = sq ? sq[1] : '';
       if (kind === 'virtue') { const d = this.count(at, 6); notes.push(`${sq[0]}! ${who} ${me ? 'advance' : 'advances'} six.`); if (d) { at = d[0]; m.path = path.concat(d[1]); } }
-      else if (kind === 'vice') { notes.push(`${sq[0]}: ${me ? 'you go' : 'the Scribe goes'} back to where ${me ? 'you were' : 'it was'}.`); at = from; m.path = path.concat(from || []); }
-      else if (kind === 'water') { notes.push(`The Water carries ${me ? 'you' : 'the Scribe'} on to 10.`); at = 10; m.path = path.concat(10); }
+      else if (kind === 'vice') { notes.push(`${sq[0]}: ${whom} ${me ? 'go' : 'goes'} back to where ${me ? 'you were' : this.names ? 'they were' : 'it was'}.`); at = from; m.path = path.concat(from || []); }
+      else if (kind === 'water') { notes.push(`The Water carries ${whom} on to 10.`); at = 10; m.path = path.concat(10); }
       else if (kind === 'inn') { notes.push(`${who} ${me ? 'rest' : 'rests'} at the Inn and ${me ? 'go' : 'goes'} on to 12.`); at = 12; m.path = path.concat(12); }
-      else if (kind === 'crime') { const [to, turns, again] = MH_CRIME[at]; notes.push(`${sq[0]}! ${me ? 'You go' : 'The Scribe goes'} ${MH_SAY[at]}.`); at = to; m.path = path.concat(to); m.jail = turns; m.restart = !!again; }
-      else if (at === 67) notes.push(me ? 'You reach the Mansion of Happiness!' : 'The Scribe reaches the Mansion of Happiness.');
+      else if (kind === 'crime') { const [to, turns, again] = MH_CRIME[at]; notes.push(`${sq[0]}! ${who} ${me ? 'go' : 'goes'} ${MH_SAY[at]}.`); at = to; m.path = path.concat(to); m.jail = turns; m.restart = !!again; }
+      else if (at === 67) notes.push(me ? 'You reach the Mansion of Happiness!' : `${who} reaches the Mansion of Happiness.`);
       m.to = at;
-      const o = 1 - pl;
-      if (at !== 0 && at !== 67 && this.pos[o] === at) {
-        if (this.jail[o] && m.jail) { m.free = true; notes.push(`${o === 0 ? 'You are' : 'The Scribe is'} set free, to begin again.`); }
-        else if (this.jail[o]) { notes.push(`${me ? 'You cannot' : 'The Scribe cannot'} free the prisoner there, so ${me ? 'you go back and spin' : 'it goes back and spins'} again.`); m.to = from; m.path = m.path.concat(from || []); m.again = true; }
-        else { m.bump = from; notes.push(`${o === 0 ? 'You are' : 'The Scribe is'} sent back to ${from || 'the start'}.`); }
+      const o = at !== 0 && at !== 67 ? this.others(pl).find(x => this.pos[x] === at) : undefined;
+      if (o !== undefined) {
+        m.o = o;
+        if (this.jail[o] && m.jail) { m.free = true; notes.push(`${this.who(o)} ${this.v(o, 'are', 'is')} set free, to begin again.`); }
+        else if (this.jail[o]) { notes.push(`${who} cannot free the prisoner there, so ${me ? 'you go back and spin' : this.names ? 'goes back and spins' : 'it goes back and spins'} again.`); m.to = from; m.path = m.path.concat(from || []); m.again = true; }
+        else { m.bump = from; notes.push(`${this.who(o)} ${this.v(o, 'are', 'is')} sent back to ${from || 'the start'}.`); }
       }
       m.notes = notes; return m;
     },
     legal(pl, value, roll) { return this.won ? [] : [this.plan(pl, roll || { faces: [value], value })]; },
     steps(m) { return m.path; },
     apply(m) {
-      const pl = m.pl, o = 1 - pl;
+      const pl = m.pl, o = m.o !== undefined ? m.o : 1 - pl;
       this.pos[pl] = m.to; this.jail[pl] = m.jail;
       if (m.overshoot === 1) this.over[pl] = true; if (m.overshoot === 2) this.over[pl] = false;
       if (m.bump !== null && m.bump !== undefined) this.pos[o] = m.bump;
       if (m.free) { this.jail[o] = 0; this.pos[o] = 0; }
-      if (m.to === 67) this.won = { winner: pl, text: pl === 0 ? 'You have reached the Mansion of Happiness.' : 'The Scribe reached the Mansion of Happiness first.' };
+      if (m.to === 67) this.won = { winner: pl, text: this.who(pl) === 'You' ? 'You have reached the Mansion of Happiness.' : `${this.who(pl)} reached the Mansion of Happiness first.` };
       return { moved: [], note: m.notes.join(' '), bumped: m.bump !== null && m.bump !== undefined ? o : null, freed: m.free ? o : null };
     },
     // A player serving a sentence misses turns; when it is served, the counter goes back to the start.
@@ -6835,9 +6923,9 @@
       if (!this.jail[pl]) return '';
       const where = this.pos[pl] === 30 ? 'the House of Correction' : 'Prison';
       this.jail[pl]--;
-      if (this.jail[pl]) return pl === 0 ? `You serve a month in ${where}.` : `The Scribe serves a month in ${where}.`;
+      if (this.jail[pl]) return `${this.who(pl)} ${this.v(pl, 'serve')} a month in ${where}.`;
       this.pos[pl] = 0; this.over[pl] = false;
-      return pl === 0 ? `You serve your time in ${where}, and begin the game again.` : `The Scribe serves its time in ${where}, and begins again.`;
+      return this.who(pl) === 'You' ? `You serve your time in ${where}, and begin the game again.` : `${this.who(pl)} ${this.names ? 'serves out the time' : 'serves its time'} in ${where}, and begins again.`;
     },
     extra(m) { return !!m && m.again && !this.won; },
     done() { return !!this.won; },
@@ -6870,21 +6958,27 @@
   };
   const CL_SAY = { 1: 'one square up or down', 2: 'one square left or right', 3: 'one square diagonally', 4: 'one or two squares up or down', 5: 'one or two squares left or right', 6: 'one or two squares diagonally' };
   const LIFEGAME = {
+    ...PLAYERS, maxPlayers: 4, COLOURS: ['Red', 'Blue', 'Green', 'Yellow'],
     id: 'lifegame', name: 'The Checkered Game of Life', dice: true, pipDice: true, oneDie: true, first: 0, N: 1, extraNote: '',
     SQ: CL_SQ, SAY: CL_SAY,
     rules: [
-      'Both players start at Infancy, bottom left. Only the pale squares are played on; the patterned squares between them are not counted.',
+      'Every player starts at Infancy, bottom left. Only the pale squares are played on; the patterned squares between them are not counted.',
       'Spin the teetotum. 1: move one square up or down. 2: one square left or right. 3: one square diagonally. 4: one or two squares up or down. 5: one or two squares left or right. 6: one or two squares diagonally. When there is a choice, you choose.',
       'You can never stop on a square with a pointing hand: it carries you on at once (School to College, Industry to Wealth, Gambling to Ruin, Crime to Prison, and so on).',
       'A square with a number scores it each time you land there: Happy Old Age 50, Wealth 10, and 5 for Happiness, Success, Congress, Honor, College and Fat Office.',
-      'Land on the other player\'s square and that counter is sent back to Jail. Prison costs you your next move. From Speculation, your next spin decides: a 3 or a 6 takes you to Wealth, anything else to Ruin.',
-      'The square marked Suicide puts a player out of the game. The first to 100 points wins.'
+      'Land on another player\'s square and that counter is sent back to Jail. Prison costs you your next move. From Speculation, your next spin decides: a 3 or a 6 takes you to Wealth, anything else to Ruin.',
+      'The square marked Suicide puts a player out of the game. The first to 100 points wins, or the last player left in.',
+      'Two, three or four can play: choose how many in Options, and whether the Scribe or a friend takes each seat.'
     ],
     source: 'Milton Bradley\'s rules as described in his patent of 1866 (U.S. 53,561), on the board of about 1911 shown here. The patent does not list what each number allows; that table, and the Speculation rule, follow a modern reproduction of the original (Baldwin Games, 2024).',
-    init() { this.pos = [CL_INFANCY, CL_INFANCY]; this.score = [0, 0]; this.miss = [0, 0]; this.over = null; },
+    init() {
+      this.n = this.playerCount(); this.colours = this.COLOURS.slice(0, this.n);
+      const each = v => this.seatList().map(() => v);
+      this.pos = each(CL_INFANCY); this.score = each(0); this.miss = each(0); this.out = each(false); this.over = null;
+    },
+    isOut(pl) { return !!(this.out && this.out[pl]); }, // put out by the square marked Suicide, at a table for more than two
     roll() { const a = 1 + ((Math.random() * 6) | 0); return { faces: [a], value: a }; },
     rollName(r) { return `${r.value} (${CL_SAY[r.value]})`; },
-    who(pl) { return pl === 0 ? 'You' : 'The Scribe'; },
     dests(pl, v) {
       const from = this.pos[pl];
       if (from === CL_SPEC) return [{ pl, from, to: v === 3 || v === 6 ? CL_WEALTH : CL_RUIN, spec: true }];
@@ -6900,25 +6994,30 @@
     legal(pl, value) { return this.over ? [] : this.dests(pl, value); },
     steps(m) { return m.hand ? [m.via, m.to] : [m.to]; },
     apply(m) {
-      const pl = m.pl, o = 1 - pl, me = pl === 0, who = this.who(pl), notes = [], res = { note: '', bumped: null };
+      const pl = m.pl, me = this.who(pl) === 'You', who = this.who(pl), notes = [], res = { note: '', bumped: null };
       const name = s => CL_SQ[s][0];
-      if (m.spec) notes.push(m.to === CL_WEALTH ? `${me ? 'Your' : 'The Scribe\'s'} speculation pays: on to Wealth.` : `${me ? 'Your' : 'The Scribe\'s'} speculation fails: down to Ruin.`);
-      else if (m.hand) notes.push(`${name(m.via)} leads ${me ? 'you' : 'the Scribe'} to ${name(m.to)}.`);
+      if (m.spec) notes.push(m.to === CL_WEALTH ? `${this.whose(pl)} speculation pays: on to Wealth.` : `${this.whose(pl)} speculation fails: down to Ruin.`);
+      else if (m.hand) notes.push(`${name(m.via)} leads ${this.whom(pl)} to ${name(m.to)}.`);
       this.pos[pl] = m.to;
-      if (m.to !== CL_INFANCY && this.pos[o] === m.to) { this.pos[o] = CL_JAIL; res.bumped = o; notes.push(`${o === 0 ? 'You are' : 'The Scribe is'} sent back to Jail.`); }
+      const o = m.to !== CL_INFANCY ? this.others(pl).find(x => !this.isOut(x) && this.pos[x] === m.to) : undefined;
+      if (o !== undefined) { this.pos[o] = CL_JAIL; res.bumped = o; notes.push(`${this.who(o)} ${this.v(o, 'are', 'is')} sent back to Jail.`); }
       const pts = CL_SQ[m.to][1];
-      if (pts) { this.score[pl] += pts; notes.push(`${name(m.to)}: ${me ? 'you score' : 'the Scribe scores'} ${pts} (${this.score[pl]} in all).`); }
+      if (pts) { this.score[pl] += pts; notes.push(`${name(m.to)}: ${this.whom(pl)} ${me ? 'score' : 'scores'} ${pts} (${this.score[pl]} in all).`); }
       if (m.to === CL_PRISON) { this.miss[pl] = 1; notes.push(`${who} ${me ? 'lose' : 'loses'} the next move in Prison.`); }
-      if (m.to === CL_SPEC && !m.spec) notes.push(`Speculation: ${me ? 'your' : 'the Scribe\'s'} next spin decides between Wealth and Ruin.`);
-      if (m.to === CL_SUICIDE) { this.over = { winner: o, text: me ? 'Your counter landed on the square marked Suicide, which puts a player out of the game.' : 'The Scribe\'s counter landed on the square marked Suicide, which puts a player out of the game.' }; notes.push(`${who} ${me ? 'are' : 'is'} out of the game.`); }
-      else if (this.score[pl] >= CL_WIN) this.over = { winner: pl, text: me ? `You reach ${this.score[pl]} points.` : `The Scribe reaches ${this.score[pl]} points first.` };
+      if (m.to === CL_SPEC && !m.spec) notes.push(`Speculation: ${this.whose(pl, true)} next spin decides between Wealth and Ruin.`);
+      if (m.to === CL_SUICIDE) {
+        notes.push(`${who} ${me ? 'are' : 'is'} out of the game.`);
+        this.out[pl] = true; res.out = pl;
+        const left = this.seatList().filter(x => !this.isOut(x));
+        if (left.length === 1) this.over = { winner: left[0], text: `${this.whose(pl)} counter landed on the square marked Suicide, which puts a player out of the game.${this.n > 2 ? ` ${this.who(left[0])} ${this.v(left[0], 'are', 'is')} the last player left in.` : ''}` };
+      } else if (this.score[pl] >= CL_WIN) this.over = { winner: pl, text: me ? `You reach ${this.score[pl]} points.` : `${who} reaches ${this.score[pl]} points first.` };
       res.note = notes.join(' ');
       return res;
     },
     skipTurn(pl) {
       if (!this.miss[pl]) return '';
       this.miss[pl] = 0;
-      return pl === 0 ? 'You lose this move in Prison.' : 'The Scribe loses this move in Prison.';
+      return `${this.who(pl)} ${this.v(pl, 'lose')} this move in Prison.`;
     },
     extra() { return false; },
     done() { return !!this.over; },
@@ -6935,11 +7034,11 @@
     },
     aiPlan(pl, moves) {
       if (!moves.length) return [];
-      const lvl = LEVEL.name, o = 1 - pl;
+      const lvl = LEVEL.name, foes = this.others(pl).filter(x => !this.isOut(x));
       if (lvl === 'gentle' && Math.random() < 0.4) { const safe = moves.filter(m => m.to !== CL_SUICIDE); const pool = safe.length ? safe : moves; return [pool[(Math.random() * pool.length) | 0]]; }
       let best = moves[0], bv = -Infinity;
       for (const m of moves) {
-        let v = this.worth(pl, m.to) + (this.pos[o] === m.to && m.to !== CL_INFANCY ? 3 : 0);
+        let v = this.worth(pl, m.to) + (foes.some(o => this.pos[o] === m.to) && m.to !== CL_INFANCY ? 3 : 0);
         if (this.score[pl] + CL_SQ[m.to][1] >= CL_WIN) v += 500;
         if (lvl === 'sharp') { // and what the next spin could bring from there
           const save = this.pos[pl]; this.pos[pl] = m.to; let ev = 0;
@@ -7146,25 +7245,30 @@
    * The caster keeps the dice until losing three times running. */
   const HZ_START = 10, HZ_ROUNDS = 24, HZ_STAKES = [1, 2, 5];
   const HAZARD = {
+    ...PLAYERS, maxPlayers: 4, COLOURS: ['Red', 'Blue', 'Green', 'Yellow'],
     id: 'hazard', name: 'Hazard', dice: true, pipDice: true, first: 0, autoMove: true,
     N: 0, STAKES: HZ_STAKES, ROUNDS: HZ_ROUNDS,
     rules: [
       'You each begin with ten shillings. Whoever casts stakes 1, 2 or 5 shillings, which the other covers, then calls a main: any number from 5 to 9.',
       'On the first throw of two dice, the main wins (a nick). So does 11 with a main of 7, and 12 with a main of 6 or 8. A 2 or 3 always loses (throwing out), and so does any other 11 or 12.',
       'Any other total becomes your chance. Keep throwing: the chance wins, the main loses, and anything else is thrown again.',
-      'The caster keeps the dice until losing three times in a row; then they pass. The game ends when a purse is empty, or after 24 mains, when the fuller purse wins.'
+      'The caster keeps the dice until losing three times in a row; then they pass. The game ends when a purse is empty, or after 24 mains, when the fuller purse wins.',
+      'Three or four can play (choose how many in Options): then every other player sets the caster\'s stake, and the dice pass clockwise. A player whose purse is empty leaves the table, and the game ends when one purse is left, or after 24 mains.'
     ],
     source: 'English hazard as Hoyle\'s Games set it down by 1790. The bank\'s side bets and odds on the chance are left out: every cast is an even-money stake.',
     get followPrompt() { return 'Now call your main.'; },
     get extraNote() { return this.pending ? `Throw again: you need ${this.chance} before ${this.main}.` : ''; },
     init() {
-      this.purse = [HZ_START, HZ_START]; this.caster = 0; this.losses = 0; this.rounds = 0;
+      this.n = this.playerCount(); this.colours = this.COLOURS.slice(0, this.n);
+      this.purse = this.seatList().map(() => HZ_START); this.caster = 0; this.losses = 0; this.rounds = 0;
       this.stage = 'stake'; this.stake = 0; this.main = 0; this.chance = 0; this.pending = false; this.over = null; this.last = null;
-      this.human = [true, false]; // seats a person plays (the hall sets the second for a game against a friend)
+      this.human = this.seatList().map(s => s === 0); // seats a person plays (the hall sets the rest for a game with friends)
     },
+    isOut(pl) { return this.n > 2 && !this.purse[pl]; }, // an empty purse leaves the table
+    setters() { return this.others(this.caster).filter(s => !this.isOut(s)); }, // who covers the caster's stake
     roll() { const a = 1 + ((Math.random() * 6) | 0), b = 1 + ((Math.random() * 6) | 0); return { faces: [a, b], value: a + b }; },
-    who(pl, cap) { return pl === 0 ? (cap ? 'You' : 'you') : 'the Scribe'; },
-    maxStake() { return Math.min(this.purse[this.caster], this.purse[1 - this.caster]); },
+    // The most the caster can stake: covered by every setter, and paid to each of them.
+    maxStake() { const set = this.setters(); return Math.min(Math.floor(this.purse[this.caster] / set.length), ...set.map(s => this.purse[s])); },
     preThrow(pl) {
       if (this.over || pl !== this.caster) return null;
       if (this.stage === 'stake') return HZ_STAKES.filter(n => n <= this.maxStake()).concat(this.maxStake() < 5 && !HZ_STAKES.includes(this.maxStake()) ? [this.maxStake()] : [])
@@ -7176,21 +7280,22 @@
     nick(main, v) { return v === main || (v === 11 && main === 7) || (v === 12 && (main === 6 || main === 8)); },
     out(main, v) { return v === 2 || v === 3 || ((v === 11 || v === 12) && !this.nick(main, v)); },
     apply(m) {
-      const pl = m.pl, Y = pl === 0;
-      if (m.kind === 'stake') { this.stake = m.n; this.stage = 'main'; return { note: Y ? `You stake ${m.n}.` : `The Scribe stakes ${m.n} shilling${m.n > 1 ? 's' : ''}.`, followUp: this.human[pl] ? this.preThrow(pl) : null }; }
-      if (m.kind === 'main') { this.main = m.n; this.stage = 'throw'; this.pending = false; return { note: Y ? `Your main is ${m.n}.` : `The Scribe calls a main of ${m.n}.`, thenThrow: true }; }
+      const pl = m.pl, Y = this.who(pl) === 'You';
+      if (m.kind === 'stake') { this.stake = m.n; this.stage = 'main'; return { note: Y ? `You stake ${m.n}.` : `${this.who(pl)} stakes ${m.n} shilling${m.n > 1 ? 's' : ''}.`, followUp: this.human[pl] ? this.preThrow(pl) : null }; }
+      if (m.kind === 'main') { this.main = m.n; this.stage = 'throw'; this.pending = false; return { note: Y ? `Your main is ${m.n}.` : `${this.who(pl)} calls a main of ${m.n}.`, thenThrow: true }; }
       const v = m.value;
       if (!this.pending) {
         if (this.nick(this.main, v)) return this.settle(true, `${v}: a nick!`);
         if (this.out(this.main, v)) return this.settle(false, `${v}: thrown out.`);
         this.chance = v; this.pending = true;
-        return { note: `${v}: ${Y ? 'your' : 'the Scribe\'s'} chance is ${v}, against a main of ${this.main}.` };
+        return { note: `${v}: ${this.whose(pl, true)} chance is ${v}, against a main of ${this.main}.` };
       }
       if (v === this.chance) return this.settle(true, `${v}: the chance comes up.`);
       if (v === this.main) return this.settle(false, `${v}: the main comes up first.`);
       return { note: `${v}.` };
     },
     settle(won, what) {
+      if (this.n > 2) return this.settleMany(won, what);
       const c = this.caster, s = this.stake, Y = c === 0;
       this.purse[c] += won ? s : -s; this.purse[1 - c] -= won ? s : -s;
       this.pending = false; this.stage = 'stake'; this.rounds++; this.last = { won, caster: c };
@@ -7205,6 +7310,27 @@
       }
       return { note, settled: true };
     },
+    // At a table for more than two: the caster wins or loses the stake with every setter, and the dice pass clockwise.
+    settleMany(won, what) {
+      const c = this.caster, s = this.stake, set = this.setters(), who = this.who(c);
+      for (const o of set) { this.purse[o] -= won ? s : -s; this.purse[c] += won ? s : -s; }
+      this.pending = false; this.stage = 'stake'; this.rounds++; this.last = { won, caster: c };
+      const each = set.length > 1 ? ` from each of ${set.length} setters` : '';
+      let note = `${what} ${who} ${won ? this.v(c, 'win') : this.v(c, 'lose')} ${s}${won ? each : each.replace(' from ', ' to ')}.`;
+      for (const o of this.seatList()) if (!this.purse[o] && (o === c || set.includes(o))) note += ` ${this.who(o)} ${this.v(o, 'have', 'has')} an empty purse and ${this.v(o, 'leave')} the table.`;
+      this.losses = won ? 0 : this.losses + 1;
+      if (this.losses === 3 || this.isOut(c)) {
+        const next = this.nextSeat(c);
+        if (next !== c) { this.caster = next; this.losses = 0; if (!this.isOut(c)) note += ` Three losses running: the dice pass to ${this.whom(next)}.`; else note += ` The dice pass to ${this.whom(next)}.`; }
+      }
+      const left = this.seatList().filter(o => !this.isOut(o));
+      if (left.length === 1) this.over = { winner: left[0], text: `${this.who(left[0])} ${this.v(left[0], 'hold')} the last purse, and every shilling on the table.` };
+      else if (this.rounds >= HZ_ROUNDS) {
+        const top = Math.max(...left.map(o => this.purse[o])), best = left.filter(o => this.purse[o] === top);
+        this.over = { winner: best.length === 1 ? best[0] : -1, title: best.length === 1 ? undefined : 'Even purses at the top', text: `After ${HZ_ROUNDS} mains: ${left.map(o => `${this.names ? this.names[o].replace(/^The /, '') : o}, ${this.purse[o]}`).join('; ')}.` };
+      }
+      return { note, settled: true };
+    },
     extra() { return this.pending && !this.over; },
     done() { return !!this.over; },
     ended() { return !!this.over; },
@@ -7216,7 +7342,7 @@
     aiPre(pl) {
       const max = this.maxStake(), opts = HZ_STAKES.filter(n => n <= max);
       if (!opts.length) opts.push(max);
-      const left = HZ_ROUNDS - this.rounds, behind = this.purse[1 - pl] - this.purse[pl];
+      const left = HZ_ROUNDS - this.rounds, behind = Math.max(...this.others(pl).map(o => this.purse[o])) - this.purse[pl];
       const stake = LEVEL.name === 'gentle' ? opts[(Math.random() * opts.length) | 0]
         : LEVEL.name === 'sharp' ? (behind > 0 && left < 6 ? opts[opts.length - 1] : opts[0])
           : opts[Math.min(1, opts.length - 1)];

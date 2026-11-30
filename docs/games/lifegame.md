@@ -67,12 +67,13 @@ flowchart TD
 
 ## The rules as played here
 
-1. Both players start at Infancy, bottom left. Only the pale squares are played on; the patterned squares between them are not counted.
+1. Every player starts at Infancy, bottom left. Only the pale squares are played on; the patterned squares between them are not counted.
 2. Spin the teetotum. 1: move one square up or down. 2: one square left or right. 3: one square diagonally. 4: one or two squares up or down. 5: one or two squares left or right. 6: one or two squares diagonally. When there is a choice, you choose.
 3. You can never stop on a square with a pointing hand: it carries you on at once (School to College, Industry to Wealth, Gambling to Ruin, Crime to Prison, and so on).
 4. A square with a number scores it each time you land there: Happy Old Age 50, Wealth 10, and 5 for Happiness, Success, Congress, Honor, College and Fat Office.
-5. Land on the other player's square and that counter is sent back to Jail. Prison costs you your next move. From Speculation, your next spin decides: a 3 or a 6 takes you to Wealth, anything else to Ruin.
-6. The square marked Suicide puts a player out of the game. The first to 100 points wins.
+5. Land on another player's square and that counter is sent back to Jail. Prison costs you your next move. From Speculation, your next spin decides: a 3 or a 6 takes you to Wealth, anything else to Ruin.
+6. The square marked Suicide puts a player out of the game. The first to 100 points wins, or the last player left in.
+7. Two, three or four can play: choose how many in Options, and whether the Scribe or a friend takes each seat.
 
 **Source:** Milton Bradley's rules as described in his patent of 1866 (U.S. 53,561), on the board of about 1911 shown here. The patent does not list what each number allows; that table, and the Speculation rule, follow a modern reproduction of the original (Baldwin Games, 2024).
 
@@ -86,6 +87,7 @@ flowchart TD
 | --- | --- |
 | The Scribe | Gentle, Fair or Sharp (see [the Scribe](../scribe.md#levels)) |
 | Pass-and-play with a friend | Yes |
+| Players at one screen | 2, 3 or 4, chosen under Options; each seat beyond yours goes to the Scribe or to a friend |
 | Online with friends | Yes, for 2 people, on their own devices (see [Online play](../online.md)) |
 | Undo | No |
 | Hint | Yes |

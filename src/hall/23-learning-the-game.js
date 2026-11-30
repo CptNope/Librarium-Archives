@@ -88,7 +88,7 @@ function showReplay(k) {
   play.replayAt = k; settleTweens(); clearLastMove();
   Object.assign(g, structuredClone(e.state)); P.setup(play.ex); updateScore();
   if (e.m) { try { markLastMove(P.fromFor ? P.fromFor(e.m) : null, P.ringFor(e.m)); } catch (err) { /* a move with no spot */ } }
-  const who = e.pl === 0 ? 'You' : e.pl === 1 ? asFriend('The Scribe') : '';
+  const who = e.pl >= 0 && play.game.names ? play.game.names[e.pl] : e.pl === 0 ? 'You' : e.pl === 1 ? asFriend('The Scribe') : '';
   setMsg('Replay', k === 0 ? `${e.text}. Step through the game with the arrows.` : `Move ${k} of ${h.length - 1}. ${who}${e.text ? ': ' + e.text : ''}.${e.note ? ' ' + asFriend(e.note) : ''}`);
   const box = $('#lm-choices'); box.innerHTML = ''; box.hidden = false; box.classList.add('replaybar');
   const add = (label, aria, to, off) => { const b = document.createElement('button'); b.className = 'btn'; b.textContent = label; b.setAttribute('aria-label', aria); b.disabled = off; b.addEventListener('click', () => (to === 'done' ? endReplay() : showReplay(to))); box.appendChild(b); };
@@ -314,7 +314,7 @@ $('#lm-passBtn').addEventListener('click', () => {
   if (m) choose(m);
 });
 
-const asFriend = t => (play.hotseat && mode === 'play' && t ? String(t).replace(/The Scribe/g, 'Your friend').replace(/the Scribe/g, 'your friend').replace(/\bScribe\b/g, 'Friend') : t);
+const asFriend = t => (play.hotseat && !play.seats && mode === 'play' && t ? String(t).replace(/The Scribe/g, 'Your friend').replace(/the Scribe/g, 'your friend').replace(/\bScribe\b/g, 'Friend') : t);
 function setMsg(who, text, raw) { // raw: already worded for this player (online messages)
   if (!raw) { who = asFriend(who); text = forSeat(text); }
   text = asPack(text);
@@ -325,8 +325,9 @@ function setMsg(who, text, raw) { // raw: already worded for this player (online
 function updateScore() {
   const s = $('#lm-score'); s.innerHTML = '';
   const add = ([label, val]) => { const el = document.createElement('b'); el.textContent = val; s.append(forSeat(label) + ' ', el); };
-  if (play.P.scores) { // more than two players
-    const list = play.P.scores(), tail = typeof list[list.length - 1] === 'string' ? list.pop() : '';
+  const list = play.P.scores && play.P.scores();
+  if (list) { // more than two players
+    const tail = typeof list[list.length - 1] === 'string' ? list.pop() : '';
     list.forEach((x, k) => { if (k) s.append('  ·  '); add(x); });
     if (tail) s.append('  ·  ' + tail); return;
   }
@@ -334,8 +335,17 @@ function updateScore() {
   add(a); s.append('  ·  '); add(b); if (suffix) s.append('  ' + suffix);
 }
 // Games with several Scribes name the one at play, and decide whose turn comes next.
-const scribeName = g => g.scribeName || 'The Scribe';
+const scribeName = (g, pl) => (g.names && pl !== undefined ? g.names[pl] : g.scribeName || 'The Scribe');
 const nextPl = (g, other) => (g.passTurn ? g.passTurn() : other);
+/* A table for more than two at one screen (play.seats: who sits in each seat, 'you', 'friend' or 'scribe'): pl is
+ * the seat, the next is the engine's (its nextSeat skips a player out of the game), and the Scribe plays every
+ * seat marked for it, each with its own name. At two, seat 0 is you and seat 1 the Scribe or a friend. */
+const personAt = pl => (play.seats ? play.seats[pl] !== 'scribe' : pl === 0 || !!play.hotseat);
+const after = (g, pl) => (play.seats ? g.nextSeat(pl) : 1 - pl);
+// The seats by name, for the score line: You, a colour, or a colour's Scribe.
+const seatTag = s => { const g = play.game; if (!g.names) return s ? 'Scribe' : 'You'; return g.names[s] === 'You' ? 'You' : g.colours[s] + (play.seats[s] === 'scribe' ? ' Scribe' : ''); };
+// The score line at a table for more than two (null at two, where the table's own two-sided line stands).
+const multiScores = (val, tail) => (play.game.names ? [...play.game.seatList().map(s => [seatTag(s), val(s)]), ...(tail ? [tail] : [])] : null);
 function renderDice(g, r, shaking = false) {
   const d = $('#lm-dice'); d.innerHTML = ''; d.classList.toggle('shake', shaking);
   const faces = r ? r.faces : g.pipDice ? (g.oneDie ? [1] : [1, 1]) : g.id === 'patolli' ? [0, 0, 0, 0, 0] : [0, 0, 0, 0];
@@ -392,30 +402,30 @@ function beginTurn(pl, first) {
     const why = g.skipTurn(pl);
     if (why) {
       play.phase = 'skip'; $('#lm-throwBtn').disabled = true;
-      setMsg(pl === 0 ? 'Your turn' : 'The Scribe', why);
+      setMsg(pl === 0 && !play.seats ? 'Your turn' : play.seats ? g.names[pl] : 'The Scribe', why);
       const tok = play.token;
-      setTimeout(() => { if (tok === play.token) beginTurn(1 - pl); }, 1800);
+      setTimeout(() => { if (tok === play.token) beginTurn(nextPl(g, after(g, pl))); }, 1800);
       return;
     }
   }
   if (pl === 0) play.turnNo = (play.turnNo || 0) + 1;
-  if (pl === 0 || (play.hotseat && g.dice)) { // at a dice table a friend throws for themselves
+  if (pl === 0 || (personAt(pl) && g.dice)) { // at a dice table a friend throws for themselves
     const say = first && pl === 0 ? P.intro() : P.prompt();
     const pre = g.dice && g.preThrow ? g.preThrow(pl) : null;
     if (pre) { $('#lm-throwBtn').disabled = true; offer(pre, say); }
     else if (g.dice) {
       play.phase = 'throw'; $('#lm-throwBtn').disabled = false;
-      setMsg(turnName(), pl === 1 && first ? 'Your friend throws first, in the Scribe\'s seat. ' + say : say);
+      setMsg(turnName(), pl === 1 && first && !play.seats ? 'Your friend throws first, in the Scribe\'s seat. ' + say : say);
       $('#lm-throwBtn').focus({ preventScroll: true });
-    } else offer(g.legal(0), say);
+    } else offer(g.legal(pl), say);
     if (pl === 0) { saveGame(); rememberTurn(); }
-  } else if (play.hotseat) {
-    offer(g.legal(1), first ? 'Your friend moves first, in the Scribe\'s seat. ' + P.prompt() : P.prompt());
+  } else if (personAt(pl)) {
+    offer(g.legal(pl), first && !play.seats ? 'Your friend moves first, in the Scribe\'s seat. ' + P.prompt() : P.prompt());
   } else {
     play.phase = 'ai'; $('#lm-throwBtn').disabled = true;
-    const who = scribeName(g);
+    const who = scribeName(g, pl);
     setMsg(who, g.dice ? `${who} is throwing…` : `${who} is thinking…`);
-    aiTurn();
+    aiTurn(pl);
   }
 }
 function renderChoices(moves) {
@@ -425,7 +435,8 @@ function renderChoices(moves) {
   for (const m of list) { const b = document.createElement('button'); b.className = 'btn' + (/^Mahjong/.test(m.label) ? ' primary' : ''); b.textContent = asPack(m.label); b.addEventListener('click', () => choose(m)); box.appendChild(b); }
 }
 // Whose turn the message names: you, or in pass-and-play the friend in the Scribe's seat.
-const turnName = () => (play.online ? (play.cur === play.online.seat ? 'Your turn' : 'Your friend\'s turn') : play.cur === 1 ? 'Your friend\'s turn' : 'Your turn');
+const turnName = () => (play.online ? (play.cur === play.online.seat ? 'Your turn' : 'Your friend\'s turn')
+  : play.seats ? (play.game.names[play.cur] === 'You' ? 'Your turn' : `${play.game.names[play.cur]}'s turn`) : play.cur === 1 ? 'Your friend\'s turn' : 'Your turn');
 function offer(moves, text, raw) {
   play.moves = moves; play.phase = 'choose'; play.kb = -1;
   renderChoices(moves);
@@ -439,7 +450,7 @@ async function humanThrow() {
   if (play.phase !== 'throw') return;
   if (play.online) return onlineThrow();
   play.phase = 'rolling'; $('#lm-throwBtn').disabled = true;
-  const g = play.game, tok = play.token, pl = play.cur || 0, you = pl ? 'Your friend' : 'You';
+  const g = play.game, tok = play.token, pl = play.cur || 0, you = play.seats ? g.names[pl] : pl ? 'Your friend' : 'You';
   const r = g.roll();
   if (!(await showRoll(r))) return;
   play.roll = r;
@@ -447,7 +458,7 @@ async function humanThrow() {
   if (!moves.length) {
     setMsg(turnName(), `${you} threw ${rollText(g, r)}. No piece can move, so the turn passes.`);
     await wait(1500); if (tok !== play.token) return;
-    beginTurn(nextPl(g, 1 - pl)); return;
+    beginTurn(nextPl(g, after(g, pl))); return;
   }
   if (g.autoMove && moves.length === 1) {
     setMsg(turnName(), `${you} threw ${rollText(g, r)}.`);
@@ -485,31 +496,31 @@ async function choose(m) {
     }
   }
   if (res.note) { setMsg(turnName(), res.note); await wait(readTime(res.note)); if (tok !== play.token) return; }
-  beginTurn(nextPl(g, 1 - (play.cur || 0)));
+  beginTurn(nextPl(g, after(g, play.cur || 0)));
 }
-async function aiTurn() {
+async function aiTurn(pl = 1) {
   const g = play.game, P = play.P, tok = play.token;
   await wait(650); if (tok !== play.token) return;
-  const who = scribeName(g);
+  const who = scribeName(g, play.seats ? pl : undefined);
   if (g.dice) {
-    if (g.aiPre && g.preThrow(1)) { // choices before the throw: lot tickets, or the way out of jail
-      for (const step of g.aiPre(1)) {
+    if (g.aiPre && g.preThrow(pl)) { // choices before the throw: lot tickets, or the way out of jail
+      for (const step of g.aiPre(pl)) {
         const res = await P.play(step);
         if (tok !== play.token) return;
         updateScore();
-        if (res.note) { setMsg('The Scribe', res.note); await wait(Math.min(1600, readTime(res.note))); if (tok !== play.token) return; }
+        if (res.note) { setMsg(play.seats ? who : 'The Scribe', res.note); await wait(Math.min(1600, readTime(res.note))); if (tok !== play.token) return; }
       }
     }
     const r = g.roll();
     if (!(await showRoll(r))) return;
-    const moves = g.legal(1, r.value, r);
+    const moves = g.legal(pl, r.value, r);
     if (!moves.length) {
       setMsg(who, `${who} threw ${rollText(g, r)} and cannot move.`);
       await wait(1300); if (tok !== play.token) return;
-      beginTurn(nextPl(g, 0)); return;
+      beginTurn(nextPl(g, after(g, pl))); return;
     }
     setMsg(who, `${who} threw ${rollText(g, r)}.`);
-    const plan = g.aiPlan(1, moves);
+    const plan = g.aiPlan(pl, moves);
     await wait(500); if (tok !== play.token) return;
     let res = {};
     const m = plan[plan.length - 1];
@@ -523,15 +534,15 @@ async function aiTurn() {
       updateScore();
       if (res.note) setMsg(who, res.note);
     }
-    if (g.done(1)) return finish(g.final ? g.final() : { winner: 1, text: g.winText ? g.winText(1) : '' });
-    if (g.extra(m, r.value)) { setMsg(who, (res.note ? res.note + ' ' : '') + `${who} throws again.`); await wait(900); if (tok !== play.token) return; aiTurn(); return; }
+    if (g.done(pl)) return finish(g.final ? g.final() : { winner: pl, text: g.winText ? g.winText(pl) : '' });
+    if (g.extra(m, r.value)) { setMsg(who, (res.note ? res.note + ' ' : '') + `${who} throws again.`); await wait(900); if (tok !== play.token) return; aiTurn(pl); return; }
     if (res.note) { setMsg(who, res.note); await wait(readTime(res.note) + 250); if (tok !== play.token) return; }
-    beginTurn(nextPl(g, 0));
+    beginTurn(nextPl(g, after(g, pl)));
     return;
   }
   // Let the 'thinking' message paint first, without depending on animation frames (paused in background tabs).
   await new Promise(r => { requestAnimationFrame(() => setTimeout(r, 30)); setTimeout(r, 120); });
-  const plan = await scribe.plan(g, 1, R.level());
+  const plan = await scribe.plan(g, pl, R.level());
   if (tok !== play.token || !plan) return;
   let said = false;
   clearLastMove();
@@ -540,13 +551,13 @@ async function aiTurn() {
     const res = await P.play(m);
     markLastMove(from, to);
     if (tok !== play.token) return;
-    recordMove(1, m, text, res);
+    recordMove(pl, m, text, res);
     sfx.move(g, m, res);
     updateScore();
     if (res.note) { setMsg(who, res.note); said = true; }
   }
   if (said) { await wait(1000); if (tok !== play.token) return; }
-  beginTurn(nextPl(g, 0));
+  beginTurn(nextPl(g, after(g, pl)));
 }
 /* The Scribe thinks in a worker of its own, so the hall keeps moving while it looks ahead. The worker loads
  * the same rules as the page, is given the game's state, and sends back its plan as plain moves, which the
@@ -594,8 +605,12 @@ function finish(res) {
     const won = res.seats.includes(ME());
     res = Object.assign({}, res, { winner: won ? 0 : res.seats.length ? 1 : -1, title: won ? 'You win' : res.title, text: won ? `${res.title}. ${res.text}` : res.text });
   }
-  sfx.end(res.winner);
   const g = play.game, P = play.P;
+  if (play.seats && !play.online) { // a table for more than two: the result names the winning seat
+    const seat = res.winner, name = seat >= 0 ? g.names[seat] : '';
+    res = Object.assign({}, res, { seat, winner: seat === 0 ? 0 : seat > 0 ? 1 : -1, title: res.title || (name === 'You' ? 'You win' : name ? `${name} wins` : 'No winner') });
+  }
+  sfx.end(res.winner);
   if (P.onFinish) P.onFinish(res);
   updateScore();
   clearSave(g.id);
@@ -610,7 +625,7 @@ function finish(res) {
     if (res.winner === 0) { store.best = store.best || {}; const lv = R.LEVELS.indexOf(R.level()); store.best[g.id] = Math.max(store.best[g.id] ?? -1, lv); } // the passport's seal
     save();
   }
-  $('#lm-winRecord').textContent = play.online ? (net.friend ? 'A game online: it does not count toward your record against the Scribe. Play again starts a new game for you both.' : 'Your friend has left the room.') : play.hotseat ? 'A game between two visitors: it does not count toward your record against the Scribe.' : recordText(g.id).replace('Your record against the Scribe here', 'Your record at this table') + ` The Scribe was playing ${R.level()}.`;
+  $('#lm-winRecord').textContent = play.online ? (net.friend ? 'A game online: it does not count toward your record against the Scribe. Play again starts a new game for you both.' : 'Your friend has left the room.') : play.hotseat ? (play.seats ? 'A game between friends at one screen' : 'A game between two visitors') + ': it does not count toward your record against the Scribe.' : recordText(g.id).replace('Your record against the Scribe here', 'Your record at this table') + ` The Scribe was playing ${R.level()}.`;
   setTimeout(() => { if (play.phase === 'over') { hudMenu(false); $('#lm-win').hidden = false; $('#lm-againBtn').focus({ preventScroll: true }); } }, res.sweep ? 900 : 300);
 }
 // Ember marks show where the Scribe's last move went from and to.

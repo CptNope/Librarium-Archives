@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.54.0: More players at the race and dice tables
+
+Eight tables now seat two, three or four: **the Game of the Goose**, **Snakes and Ladders**, **the Mansion of Happiness**, **the Checkered Game of Life**, **the Landlord's Game**, **Ludo**, **Hazard** and **Patolli**.
+
+- **Choosing:** Options at the table has a **Players** row (2, 3 or 4), remembered for each table. Beyond two, a **Seats** row gives each seat beyond yours to the Scribe or to a friend taking turns at the same screen. At two, the Opponent row works as before, and online play is still for two.
+- **At the table:** every seat has its own colour, and the messages and the score line name each one: you, a friend by colour ("Green's turn"), or a Scribe by colour ("The blue Scribe throws again"). With friends at the screen and no Scribe, the Scribe's level is hidden. A game with a friend in any seat does not count toward your record.
+- **The rules for more than two:**
+  - **Ludo:** the corners fill clockwise, red, green, yellow, blue; at two, red and yellow face each other as before.
+  - **Patolli:** each player enters at a centre house of their own. A dark house pays into the offerings, a completed circuit earns a treasure from every other player, and a player who cannot pay leaves the mat while the rest play on.
+  - **Hazard:** every other player sets the caster's stake. The dice pass clockwise, and an empty purse leaves the table.
+  - **The Game of Life:** the square marked Suicide puts that player out, and the rest play on.
+  - **The Landlord's Game:** five lot tickets each at a table of four.
+  - **The Goose, the Mansion, Snakes and Ladders:** land on another player and the usual swap or bump applies to whoever is there.
+- **For developers:** an engine spreads `...PLAYERS` from `00-core.js` and gives `maxPlayers`. The hall sets `players` before `init`, and `pl` is the real seat. See [Rule engines](docs/engines.md).
+- **Tests:** `tests/players.test.mjs` plays every such table to an end at every count, checks that every seat gets its turns, and checks that no message leaves a seat unnamed.
+
 ## 0.53.0: Print and play
 
 Every playable table can now be printed and played at home: 81 PDFs, each on US Letter and on A4.

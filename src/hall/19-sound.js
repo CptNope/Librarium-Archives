@@ -122,11 +122,22 @@ const HOTSEAT = new Set(['go', 'morris', 'oware', 'brandubh', 'shatranj', 'draug
   // dice games too: each player throws for themselves
   'ur', 'senet', 'tables', 'goose', 'snakes', 'yut', 'pachisi', 'ludo', 'tab', 'hounds', 'patolli', 'mansion', 'lifegame', 'nard', 'xii', 'hazard', 'landlord']);
 const friendOn = g => HOTSEAT.has(g.id) && ((store.opponent || {})[g.id] === 'friend');
+/* Tables where the number of players is chosen (an engine with maxPlayers): how many play, and for each seat
+ * beyond yours whether the Scribe or a friend at this screen plays it, remembered for each table
+ * (store.players[id]: { n, friends: [seats] }). At two the Opponent row decides, as at any table. */
+const playerCounts = g => g.playerCounts || Array.from({ length: g.maxPlayers - 1 }, (_, k) => k + 2);
+const playersChosen = g => { const c = (store.players || {})[g.id] || {}; return { n: playerCounts(g).includes(c.n) ? c.n : 2, friends: c.friends || [] }; };
+function seatsFor(g) { // who sits in each seat: 'you', 'friend' or 'scribe'; null at two
+  if (!g.maxPlayers) return null;
+  const c = playersChosen(g);
+  return c.n > 2 ? Array.from({ length: c.n }, (_, s) => (s === 0 ? 'you' : c.friends.includes(s) ? 'friend' : 'scribe')) : null;
+}
+function setPlayers(g, change) { store.players = store.players || {}; store.players[g.id] = Object.assign(playersChosen(g), change); save(); restartTable(); }
 function restartTable() { const ex = play.ex; clearSave(play.game.id); play.token++; clearHighlights(); clearLastMove(); mode = 'gallery'; return startGame(ex); }
 function renderVariants(g) {
   const box = $('#lm-variant'); box.innerHTML = '';
   box.hidden = !g.variants && !g.toggles && !HOTSEAT.has(g.id) && !onlineOk(g) && !play.resumed && !PACK_TABLES[g.id];
-  $('#lm-level').hidden = !!play.hotseat || !!g.solo; // no Scribe to set at a solo table, or against a friend
+  $('#lm-level').hidden = (play.seats ? !play.seats.includes('scribe') : !!play.hotseat) || !!g.solo; // no Scribe to set at a solo table, or against friends only
   if (play.online) { // online: the room, and a way out of it; the host's variant and rules hold for the game
     const label = document.createElement('span'); label.textContent = 'Online'; box.appendChild(label);
     const room = document.createElement('span'); room.className = 'room'; room.textContent = `Room ${play.online.code} · ${net.friend ? 'your friend is here' : 'your friend is away'}`; box.appendChild(room);
@@ -134,7 +145,27 @@ function renderVariants(g) {
     const b = document.createElement('button'); b.textContent = 'Leave the room'; b.addEventListener('click', () => { hudMenu(false); onlineLeaveRoom(); }); box.appendChild(b);
     box.hidden = false; return;
   }
-  if (HOTSEAT.has(g.id)) {
+  if (g.maxPlayers) {
+    const label = document.createElement('span'); label.textContent = 'Players'; box.appendChild(label);
+    const now = playersChosen(g).n;
+    for (const n of playerCounts(g)) {
+      const b = document.createElement('button'); b.textContent = String(n); b.setAttribute('aria-pressed', String(n === now));
+      b.setAttribute('aria-label', `${n} players`);
+      b.addEventListener('click', () => { if (n !== playersChosen(g).n) setPlayers(g, { n }); });
+      box.appendChild(b);
+    }
+  }
+  if (play.seats) { // each seat beyond yours: the Scribe, or a friend taking a turn at this screen
+    const label = document.createElement('span'); label.textContent = 'Seats'; box.appendChild(label);
+    play.seats.forEach((k, s) => {
+      if (!s) return;
+      const friend = k === 'friend', b = document.createElement('button'), col = g.colours[s];
+      b.textContent = `${col} · ${friend ? 'friend' : 'Scribe'}`; b.setAttribute('aria-pressed', String(friend));
+      b.title = friend ? `A friend plays ${col} at this screen. Press to give the seat to the Scribe.` : `The Scribe plays ${col}. Press to give the seat to a friend at this screen.`;
+      b.addEventListener('click', () => { const f = playersChosen(g).friends.filter(x => x !== s); setPlayers(g, { friends: friend ? f : f.concat(s) }); });
+      box.appendChild(b);
+    });
+  } else if (HOTSEAT.has(g.id)) {
     const label = document.createElement('span'); label.textContent = 'Opponent'; box.appendChild(label);
     for (const [id, text] of [['scribe', 'The Scribe'], ['friend', 'A friend']]) {
       const b = document.createElement('button'); b.textContent = text; b.setAttribute('aria-pressed', String((friendOn(g) ? 'friend' : 'scribe') === id));
@@ -147,7 +178,7 @@ function renderVariants(g) {
   }
   if (onlineOk(g)) { // on another device: opens the online panel
     const b = document.createElement('button'); b.textContent = 'Online'; b.setAttribute('aria-pressed', 'false'); b.id = 'lm-onlineBtn';
-    b.title = 'Play a friend on another phone or computer';
+    b.title = g.maxPlayers ? 'Play a friend on another phone or computer (online, two play)' : 'Play a friend on another phone or computer';
     b.addEventListener('click', () => { hudMenu(false); openOnline(g); }); box.appendChild(b);
   }
   if (PACK_TABLES[g.id]) { // the same game in another country's cards: redrawn in place, nothing restarts

@@ -13,7 +13,11 @@ function racePresenter(G) {
     setup(ex) {
       if (!ex.pieces) ex.pieces = G.makePieces(ex.group);
       this.meshes = ex.pieces;
-      [0, 1].forEach(pl => this.meshes[pl].forEach((m, i) => { const v = G.local(pl, G.pos[pl][i], i); v.y += G.pieceH; m.position.copy(v); }));
+      // A table for more than two has a set of pieces for every seat it can hold; those of empty seats are put away.
+      this.meshes.forEach((list, pl) => list.forEach((m, i) => {
+        m.visible = pl < G.pos.length; if (!m.visible) return;
+        const v = G.local(pl, G.pos[pl][i], i); v.y += G.pieceH; m.position.copy(v);
+      }));
     },
     meshesFor(m) {
       const a = [this.meshes[m.pl][m.i]];
@@ -40,6 +44,7 @@ function racePresenter(G) {
       return res;
     },
     score: () => (G.score ? G.score() : [['You', G.home(0) + '/' + G.N], ['Scribe', G.home(1) + '/' + G.N], 'borne off']),
+    scores: () => (G.scores ? G.scores() : null),
     prompt: () => 'Throw when you are ready.',
   };
 }
