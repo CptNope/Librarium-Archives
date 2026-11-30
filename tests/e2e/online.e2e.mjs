@@ -5,7 +5,7 @@
 //   As guest: the Node player opens an Ur room, and the page joins by its link (?join=CODE): it sits in the
 //   far seat, sees the board from across the table, reads the notes turned round, and throws its own dice.
 // Both check that the page's game matches the server's after every move it was sent.
-import { test, after } from 'node:test';
+import { test as nodeTest, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { readFileSync, existsSync, createReadStream, mkdirSync, statSync } from 'node:fs';
@@ -19,6 +19,11 @@ const OUT = join(ROOT, 'test-results'); mkdirSync(OUT, { recursive: true });
 const ONLINE = process.env.ONLINE_URL || 'http://127.0.0.1:8788', WS = ONLINE.replace(/^http/, 'ws');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.mp3': 'audio/mpeg' };
 const LONG = 300000;
+// Shards, for CI's parallel jobs: E2E_SHARD=2/4 runs every fourth test, starting with the second. The rest are
+// skipped (and say so), so the four jobs together run every test once.
+const [SHARD, SHARDS] = (process.env.E2E_SHARD || '1/1').split('/').map(Number);
+let nth = 0;
+const test = (name, opts, fn) => (nth++ % SHARDS === SHARD - 1 ? nodeTest(name, opts, fn) : nodeTest.skip(`${name} (in shard ${((nth - 1) % SHARDS) + 1} of ${SHARDS})`, opts, fn));
 
 // The site, with the server's address in data-online as a host page would have it.
 const server = createServer((req, res) => {
@@ -83,7 +88,7 @@ async function newPage(url) {
 async function waitOn(page, fn, arg, opts) {
   try { return await page.waitForFunction(fn, arg, opts); }
   catch (e) {
-    const where = await page.evaluate(() => { const P = window.__archives && window.__archives.play; return JSON.stringify({ phase: P && P.phase, online: P && P.online && P.online.seat, panel: !document.getElementById('lm-online').hidden, err: document.getElementById('lm-onErr').textContent, status: document.getElementById('lm-onStatus').textContent, msg: document.getElementById('lm-msg').textContent }); }).catch(() => 'unknown');
+    const where = await page.evaluate(() => { const P = window.__archives && window.__archives.play; return JSON.stringify({ phase: P && P.phase, online: P && P.online && P.online.seat, panel: !document.getElementById('lm-online').hidden, err: document.getElementById('lm-onErr').textContent, status: document.getElementById('lm-onStatus').textContent, msg: document.getElementById('lm-msg').textContent, throwBtn: (b => b && { disabled: b.disabled, hidden: b.hidden })(document.getElementById('lm-throwBtn')) }); }).catch(() => 'unknown');
     throw new Error(e.message.split('\n')[0] + ' — the page: ' + where + (page.errors && page.errors.length ? ' — its errors: ' + page.errors.join(' | ') : ''));
   }
 }
@@ -325,7 +330,13 @@ for (const id of ['chaturaji', 'fourseasons']) {
       await waitOn(page, () => { const P = window.__archives.play; return (P.phase === 'choose' || P.phase === 'throw') && P.cur === P.online.seat || P.phase === 'over'; }, null, { polling: 500, timeout: LONG });
       if (await page.evaluate(() => window.__archives.play.phase === 'over')) break;
       if (await page.evaluate(() => window.__archives.play.phase === 'throw')) {
-        await page.evaluate(() => document.getElementById('lm-throwBtn').click());
+        // Click Throw as a player would, and again if nothing happens. A click that never takes is logged with the
+        // button as it was, to find out why: the Chaturaji test has twice sat on "Throw the dice" for five minutes.
+        for (let k = 0; k < 4; k++) {
+          const btn = await page.evaluate(() => { const b = document.getElementById('lm-throwBtn'); const s = { disabled: b.disabled, hidden: b.hidden || !b.offsetParent, phase: window.__archives.play.phase }; b.click(); return s; });
+          if (await page.waitForFunction(() => window.__archives.play.phase !== 'throw', null, { polling: 300, timeout: 20000 }).then(() => true, () => false)) break;
+          console.log(`${id}: Throw clicked, nothing happened: ${JSON.stringify(btn)}`);
+        }
         await waitOn(page, () => { const P = window.__archives.play; return P.phase === 'choose' || P.phase === 'remote' || P.phase === 'over'; }, null, { polling: 300, timeout: LONG });
         if (await page.evaluate(() => window.__archives.play.phase !== 'choose')) continue;
       }

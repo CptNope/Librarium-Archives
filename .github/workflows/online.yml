@@ -1,19 +1,20 @@
 name: Online server
 
-# Tests the online game server (server/) on every change to it or to the rules. Cloudflare deploys it itself,
-# from main, through Workers Builds (its GitHub connection): see docs/online.md.
+# Tests the online game server (server/) against its rules: rooms, seats, turns and rejoining, with players as
+# WebSockets, on every change to the server or the rules. A few minutes. The browser tests of online play are
+# in online-browser.yml. Cloudflare deploys the server itself, from main, through Workers Builds: see docs/online.md.
 on:
   push:
     branches: [main]
-    paths: ['server/**', 'js/rules.js', 'src/rules/**', 'tests/online*', 'tests/e2e/online*', '.github/workflows/online.yml']
+    paths: ['server/**', 'js/rules.js', 'src/rules/**', 'tests/online*', '.github/workflows/online.yml']
   pull_request:
-    paths: ['server/**', 'js/rules.js', 'src/rules/**', 'src/hall/**', 'tests/online*', 'tests/e2e/online*', '.github/workflows/online.yml']
+    paths: ['server/**', 'js/rules.js', 'src/rules/**', 'tests/online*', '.github/workflows/online.yml']
   workflow_dispatch:
 
 jobs:
-  test:
+  server:
     runs-on: ubuntu-latest
-    timeout-minutes: 120 # the browser tests play many tables; a table for four takes a few minutes
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -22,19 +23,5 @@ jobs:
       - name: Install the server's tools (wrangler)
         working-directory: server
         run: npm ci --no-audit --no-fund
-      - name: Fetch three.js r128
-        run: |
-          mkdir -p vendor
-          curl -sSfL https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js -o vendor/three.min.js
-      - name: Install Playwright and Chromium
-        run: |
-          npm install --no-save playwright@1.63.0
-          npx playwright install --with-deps chromium
-      - name: Online tests (a local server, two players, and the hall in Chromium)
-        run: npm run test:online -- --e2e
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: online-screenshots
-          path: test-results/
-
+      - name: Online server tests (a local server and players as WebSockets)
+        run: npm run test:online

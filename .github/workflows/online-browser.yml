@@ -1,0 +1,49 @@
+name: Online in the browser
+
+# The hall in Chromium playing online against a local server: joining, seats, hidden hands, every table for three
+# or four, reloading back into a seat. The tests are split across four jobs that run side by side (E2E_SHARD), so
+# the whole run takes about a quarter of the time.
+# Runs when the online page or the server changes, every night on main (to catch a table's own change that
+# breaks online play), and by hand from the Actions tab.
+on:
+  push:
+    branches: [main]
+    paths: ['server/**', 'src/hall/23b-online.js', 'tests/e2e/online*', 'tests/online-run.mjs', '.github/workflows/online-browser.yml']
+  pull_request:
+    paths: ['server/**', 'src/hall/23b-online.js', 'tests/e2e/online*', 'tests/online-run.mjs', '.github/workflows/online-browser.yml']
+  schedule:
+    - cron: '23 7 * * *'
+  workflow_dispatch:
+
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    name: browser (shard ${{ matrix.shard }} of 4)
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install the server's tools (wrangler)
+        working-directory: server
+        run: npm ci --no-audit --no-fund
+      - name: Fetch three.js r128
+        run: |
+          mkdir -p vendor
+          curl -sSfL https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js -o vendor/three.min.js
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: Online browser tests, shard ${{ matrix.shard }} of 4
+        run: npm run test:online -- --e2e-only --shard=${{ matrix.shard }}/4
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: online-screenshots-${{ matrix.shard }}
+          path: test-results/
