@@ -58,8 +58,9 @@ flowchart TD
 
 1. Take turns drawing a line between two neighbouring dots, across or up and down.
 2. Close the fourth side of a box and it is yours: you score it and draw again.
-3. When every line is drawn, the player with more boxes wins.
-4. A tip: try not to draw the third side of a box, unless you have to.
+3. When every line is drawn, the player with the most boxes wins.
+4. Two, three or four can play, in turn round the table: choose how many in Options, and whether the Scribe or a friend takes each seat.
+5. A tip: try not to draw the third side of a box, unless you have to.
 
 **Source:** The rules Édouard Lucas published as "la pipopipette", here on a grid of sixteen boxes.
 
@@ -78,7 +79,8 @@ Chosen at the table under Options. Changing it restarts the game.
 | --- | --- |
 | The Scribe | Gentle, Fair or Sharp (see [the Scribe](../scribe.md#levels)) |
 | Pass-and-play with a friend | Yes |
-| Online with friends | Yes, for 2 people, on their own devices (see [Online play](../online.md)) |
+| Players at one screen | 2, 3 or 4, chosen under Options; each seat beyond yours goes to the Scribe or to a friend |
+| Online with friends | Yes, at a table of 2 to 4, on their own devices; the Scribe plays any seat no person takes (see [Online play](../online.md#choosing-how-many-sit-at-the-table)) |
 | Undo | Yes |
 | Hint | Yes |
 | Saved and resumed | Yes |

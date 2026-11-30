@@ -15,6 +15,7 @@
   }
   dbBuild(4);
   const DOTSBOXES = {
+    ...PLAYERS, maxPlayers: 4, COLOURS: ['Gold', 'Blue', 'Red', 'Green'],
     id: 'dotsboxes', name: 'Dots and Boxes', dice: false, first: 0, N: DB_N, EDGES: DB_EDGES,
     BOX_EDGES: DB_BOX_EDGES, EDGE_BOXES: DB_EDGE_BOXES,
     variants: [{ id: '4', label: '4 × 4' }, { id: '5', label: '5 × 5' }],
@@ -27,12 +28,16 @@
     rules: [
       'Take turns drawing a line between two neighbouring dots, across or up and down.',
       'Close the fourth side of a box and it is yours: you score it and draw again.',
-      'When every line is drawn, the player with more boxes wins.',
+      'When every line is drawn, the player with the most boxes wins.',
+      'Two, three or four can play, in turn round the table: choose how many in Options, and whether the Scribe or a friend takes each seat.',
       'A tip: try not to draw the third side of a box, unless you have to.'
     ],
     source: 'The rules Édouard Lucas published as "la pipopipette", here on a grid of sixteen boxes.',
     followPrompt: 'You closed a box, so draw another line.',
-    init() { this.drawn = Array(DB_EDGES).fill(false); this.by = Array(DB_EDGES).fill(-1); this.owner = Array(DB_N * DB_N).fill(-1); this.score = [0, 0]; },
+    init() {
+      this.n = this.playerCount(); this.colours = this.COLOURS.slice(0, this.n);
+      this.drawn = Array(DB_EDGES).fill(false); this.by = Array(DB_EDGES).fill(-1); this.owner = Array(DB_N * DB_N).fill(-1); this.score = this.seatList().map(() => 0);
+    },
     sides(b) { let n = 0; for (const e of DB_BOX_EDGES[b]) if (this.drawn[e]) n++; return n; },
     gain(e) { let n = 0; for (const b of DB_EDGE_BOXES[e]) if (this.sides(b) === 3) n++; return n; },
     gift(e) { let n = 0; for (const b of DB_EDGE_BOXES[e]) if (this.sides(b) === 2) n++; return n; },
@@ -43,16 +48,21 @@
       const boxes = [];
       for (const b of DB_EDGE_BOXES[m.e]) if (this.sides(b) === 4 && this.owner[b] < 0) { this.owner[b] = m.pl; this.score[m.pl]++; boxes.push(b); }
       let note = '';
-      if (boxes.length) note = m.pl === 0 ? (boxes.length > 1 ? 'Two boxes for you.' : 'A box for you.') : (boxes.length > 1 ? 'The Scribe closes two boxes.' : 'The Scribe closes a box.');
+      if (boxes.length && this.names) note = this.who(m.pl) === 'You' ? (boxes.length > 1 ? 'Two boxes for you.' : 'A box for you.') : `${this.who(m.pl)} closes ${boxes.length > 1 ? 'two boxes' : 'a box'}.`;
+      else if (boxes.length) note = m.pl === 0 ? (boxes.length > 1 ? 'Two boxes for you.' : 'A box for you.') : (boxes.length > 1 ? 'The Scribe closes two boxes.' : 'The Scribe closes a box.');
       const followUp = boxes.length && this.left() ? this.legal(m.pl) : null;
       return { boxes, note, followUp };
     },
     result() {
       if (this.left()) return null;
+      if (this.n > 2) { // at a table for more than two, the most boxes; a tie at the top is a draw
+        const top = Math.max(...this.score), best = this.seatList().filter(s => this.score[s] === top);
+        return { winner: best.length === 1 ? best[0] : -1, text: `Final count: ${this.seatList().map(s => `${this.names ? this.names[s].replace(/^The /, 'the ') : s} ${this.score[s]}`).join(', ')}.`.replace(': the', ': The') };
+      }
       const [a, b] = this.score;
       return { winner: a > b ? 0 : b > a ? 1 : -1, text: a === b ? `${a} boxes each. The game is drawn.` : `Final count: you ${a} boxes, the Scribe ${b}.` };
     },
-    snapshot() { return [this.drawn.slice(), this.owner.slice(), this.score.slice()]; },
+    snapshot() { return [this.drawn.slice(), this.owner.slice(), this.score.slice()]; }, // (by, who drew each line, is only for the table)
     restore(s) { this.drawn = s[0].slice(); this.owner = s[1].slice(); this.score = s[2].slice(); },
     // Exact endgame: the best final margin for the player to move, over the remaining edges.
     solve(budgetMs) {
@@ -98,7 +108,8 @@
         return rnd(free);
       }
       const limit = LEVEL.name === 'sharp' ? 22 : 15;
-      if (free.length <= limit && !safe.length && budget > 40) {
+      // The exact endgame weighs one side against the other: at a table for more than two it is not the game.
+      if ((this.n || 2) === 2 && free.length <= limit && !safe.length && budget > 40) {
         try { return this.solve(budget); } catch (e) { if (e !== OUT_OF_TIME) throw e; }
       }
       if (takes.length) return takes[0];

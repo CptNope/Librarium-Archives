@@ -2,11 +2,11 @@
 
 Two people (or, at a table for four, up to four) can play a table together from their own phones or computers. One opens a room, at the **Games Desk** by the entrance or at a table, and the other joins it with the room's six-letter code or a link. The game itself is kept on a small server on Cloudflare's free plan. The server throws the dice, checks every move against the rules, and sends each player the game as they may see it.
 
-Online play is offered at 78 tables: the 50 that already seat two people at one screen (the board games, such as chess, go, draughts, shogi and the tafl games, and the race games, such as Ur, Senet, Tables and Pachisi); **Fox and Geese**, where one player takes the fox and the other the geese; and thirteen tables where each hand stays on its own device: **Gin Rummy**, **Écarté**, **Scopa**, **Cassino**, **Conquian**, **Piquet**, **Koi-koi**, **Tarocchi**, **Dominoes**, **Cribbage**, **Primero**, **Bézique** and **Pinochle**. That is every two-player card table.
+Online play is offered at 79 tables: the 50 that already seat two people at one screen (the board games, such as chess, go, draughts, shogi and the tafl games, and the race games, such as Ur, Senet, Tables and Pachisi); **Fox and Geese**, where one player takes the fox and the other the geese; and thirteen tables where each hand stays on its own device: **Gin Rummy**, **Écarté**, **Scopa**, **Cassino**, **Conquian**, **Piquet**, **Koi-koi**, **Tarocchi**, **Dominoes**, **Cribbage**, **Primero**, **Bézique** and **Pinochle**. That is every two-player card table.
 
 Ten card tables for three or four are online too: **Contract Bridge**, **Spades**, **Hearts**, **Whist**, **Euchre**, **Karnöffel**, **Ma Diao** and **Pope Joan** for four, and **Skat** and **Ombre** for three. Two or more people play, and the Scribe plays any seat left over, on the server (see [Tables for three or four](#tables-for-three-or-four)). Two boards for four are online as well, **Chaturaji**, the dice chess of four armies, and **Four Seasons Chess**, and so is **Mahjong**, for two to four people.
 
-Eight race and dice tables seat two, three or four online, as they do at one screen: **the Game of the Goose**, **Snakes and Ladders**, **the Mansion of Happiness**, **the Checkered Game of Life**, **Ludo**, **Hazard**, **Patolli** and **the Landlord's Game** (online for the first time). The host chooses how many sit at the table and how many of them are people, and the Scribe plays the rest (see [Race and dice tables for three or four](#race-and-dice-tables-for-three-or-four)).
+Chinese checkers seats two, three, four or six online, Halma two or four, Dots and Boxes two to four, and eight race and dice tables two, three or four, as they do at one screen: **the Game of the Goose**, **Snakes and Ladders**, **the Mansion of Happiness**, **the Checkered Game of Life**, **Ludo**, **Hazard**, **Patolli** and **the Landlord's Game** (online for the first time, as is Chinese checkers). The host chooses how many sit at the table and how many of them are people, and the Scribe plays the rest (see [Choosing how many sit at the table](#choosing-how-many-sit-at-the-table)).
 
 ## For visitors
 
@@ -85,9 +85,9 @@ At a table for three or four, the online panel asks **who plays** before you ope
 - **Skat and Ombre:** the skat and the talon stay face down. The cards the declarer lays away, or anyone throws away in Ombre's exchange, are theirs alone until the deal is over.
 - **The host deals.** The host (South) presses **Next hand** between hands.
 
-### Race and dice tables for three or four
+### Choosing how many sit at the table
 
-At the Goose, Snakes and Ladders, the Mansion of Happiness, the Game of Life, Ludo, Hazard, Patolli and the Landlord's Game, the online panel's **Who plays** lists every size of table with every number of people: two people; three people; three players with two people and the Scribe in one seat; four people; and so on. It starts from the table's own **Players** row.
+At these tables (Chinese checkers, Halma, Dots and Boxes, the Goose, Snakes and Ladders, the Mansion of Happiness, the Game of Life, Ludo, Hazard, Patolli and the Landlord's Game), the online panel's **Who plays** lists every size of table with every number of people: two people; three people; three players with two people and the Scribe in one seat; four people; and so on. It starts from the table's own **Players** row.
 
 - **Seats have colours.** Every seat is named by its colour, for everyone alike ("Green throws again"), and a seat the Scribe plays as "the blue Scribe". Each player is told their colour when the game begins ("You play green. The Scribe plays blue."), and the score bar marks it "(you)".
 - **The Scribe plays at once,** on the server, its choices before the throw included: Hazard's stake and main, the Landlord's lot tickets and the way out of jail.

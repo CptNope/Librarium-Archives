@@ -225,7 +225,7 @@ xychart-beta
     title "Playable tables with each feature"
     x-axis ["Scribe", "Pass-and-play", "Online", "Undo", "Hint", "Saved", "Pack"]
     y-axis "Tables" 0 --> 81
-    bar [79, 51, 78, 37, 51, 58, 17]
+    bar [79, 53, 79, 37, 51, 58, 17]
 ```
 
 ## Wing I: The Dawn of Play
@@ -366,7 +366,7 @@ flowchart TB
 
 | Exhibit | Date | Rules | Scribe | Pass-and-play | Online | Undo | Hint | Saved |
 | --- | --- | --- | :---: | :---: | :---: | :---: | :---: | :---: |
-| [Fox and Geese](foxgeese.md) | by c. 1300 CE | Rules survive in tradition | ✓ | · | ✓ | ✓ | ✓ | ✓ |
+| [Fox and Geese](foxgeese.md) | by c. 1300 CE | Rules survive in tradition | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | [The New Queen](newqueen.md) | c. 1475 CE | Rules survive in writing | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | [Draughts](draughts.md) | c. 1100s – 1500s CE | Rules survive in tradition | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | [Primero](primero.md) | 1526 CE | Rules reconstructed | ✓ | · | ✓ | · | · | ✓ |
@@ -430,7 +430,7 @@ flowchart TB
 | [Halma](halma.md) | 1883–84 CE | Still played, as Chinese checkers | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | [Hearts](hearts.md) | 1880s CE | Still played | ✓ | · | ✓ | · | · | ✓ |
 | [Dots and Boxes](dotsboxes.md) | late 19th century CE | Rules survive in print | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| [Chinese Checkers](chinese.md) | 1892 CE | Rules survive in print | ✓ | · | · | ✓ | ✓ | ✓ |
+| [Chinese Checkers](chinese.md) | 1892 CE | Rules survive in print | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | [The Landlord's Game](landlord.md) | 1904 CE | Rules survive in the patent | ✓ | ✓ | ✓ | · | · | · |
 | [Gin Rummy](gin.md) | 1909 CE | Still played | ✓ | · | ✓ | · | · | ✓ |
 | [Contract Bridge](bridge.md) | 1925 CE | Still played | ✓ | · | ✓ | · | · | ✓ |

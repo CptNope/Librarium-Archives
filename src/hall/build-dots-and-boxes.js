@@ -34,5 +34,6 @@ function buildDotsBoard(group) {
   pencil.rotation.z = Math.PI / 2; pencil.rotation.y = 0.4; pencil.position.set(W / 2 + 0.1, TOP + 0.005, 0.15); group.add(pencil);
   return TOP + 0.031;
 }
-const dbLineMats = [new THREE.MeshStandardMaterial({ color: 0x8a5a12, roughness: 0.6 }), new THREE.MeshStandardMaterial({ color: 0x2a3a5a, roughness: 0.6 })];
+const dbLineMats = [0x8a5a12, 0x2a3a5a, 0x8a2a22, 0x2a6a34].map(color => new THREE.MeshStandardMaterial({ color, roughness: 0.6 })); // gold, blue, red, green: a colour for each seat
+const DB_BOX_COL = [0xd4a23a, 0x5a7aaa, 0xc0584c, 0x5a9a62];
 

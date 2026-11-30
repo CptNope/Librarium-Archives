@@ -44,7 +44,7 @@ const CHATURAJI_P = {
   },
   scores() {
     const G = GAMES.chaturaji;
-    const n = s => (G.people ? G.SEATS[s] + (s === ME() ? ' (you)' : '') : s ? G.SEATS[s] : 'You') + (G.alive[s] ? '' : ' (out)');
+    const n = s => (G.people ? G.SEATS[s] + (play.online ? (s === ME() ? ' (you)' : '') : play.seats && play.seats[s] === 'scribe' ? ' Scribe' : '') : s ? G.SEATS[s] : 'You') + (G.alive[s] ? '' : ' (out)');
     const order = [0, 1, 2, 3].map(k => (k + ME()) % 4); // your own army first
     return [...order.map(s => [n(s), G.score[s]]), `round ${Math.min(G.round, G.ROUNDS)}/${G.ROUNDS}`];
   },

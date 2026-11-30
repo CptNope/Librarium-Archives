@@ -77,9 +77,11 @@ flowchart LR
 | Option | Where | Choices |
 | --- | --- | --- |
 | The Scribe's level | every table | Gentle · Fair (default) · Sharp |
-| Opponent | two-player tables with nothing hidden (the chess family, Go, draughts, mancala, tafl and the rest) and the two-player dice games, where each player throws for themselves | The Scribe · A friend (pass-and-play on one screen; the Scribe's level is hidden and the game is not added to your record) · Online, where the site has an online server (a friend on another device: [Online play](online.md)) |
-| | the card tables, Mahjong, and the boards for four (Chaturaji, Four Seasons chess) | The Scribe · Online, where the site has an online server: friends on their own devices, each hand kept on its own screen |
-| Players | the Game of the Goose, Snakes and Ladders, the Mansion of Happiness, the Game of Life, the Landlord's Game, Ludo, Hazard and Patolli | 2 · 3 · 4. Beyond two, a **Seats** row gives each seat beyond yours to the Scribe or to a friend taking turns at the same screen, and every seat is named by its colour. Online, the room can seat three or four as well |
+| Players | Chinese checkers (2 · 3 · 4 · 6), Halma (2 · 4), Dots and Boxes, the Game of the Goose, Snakes and Ladders, the Mansion of Happiness, the Game of Life, the Landlord's Game, Ludo, Hazard and Patolli (2 · 3 · 4) | How many play. Every seat has its own colour and is named by it. |
+| Play | every table with an online server | **Here**: the Scribe, or friends passing the device. **Online**: friends on their own phones or computers ([Online play](online.md)). Online, the rooms at the tables above seat as many as here, with the Scribe in any seat no person takes |
+| Opponent | two-player tables with nothing hidden (the chess family, Go, draughts, mancala, tafl, Fox and Geese and the rest) and the two-player dice games, where each player throws for themselves | The Scribe · A friend (pass-and-play on one screen; the Scribe's level is hidden and the game is not added to your record) |
+| Seats | the tables above for three or more, and the open boards for four (Chaturaji, Four Seasons chess) | For each seat beyond yours: the Scribe, or a friend taking turns at this screen |
+| | the card tables and Mahjong | The Scribe holds the other hands here; friends play these tables online, each hand on its own screen |
 | Board size | Dots and Boxes | 4 × 4 · 5 × 5 |
 | | Hex | 7 × 7 · 9 × 9 · 11 × 11 |
 | Game length | Pachisi | short (two pieces each) · full (four) |
@@ -92,7 +94,7 @@ Choosing a variant, an opponent or how many play restarts the game, and every ch
 
 ## Playing online
 
-Where the site has an online server, 78 tables also offer **Online** in the Opponent row: friends on their own phones or computers. That is every two-player board and dice table, every card table, Mahjong, Chaturaji and Four Seasons chess. At the eight race and dice tables where the number of players is chosen, the room can seat three or four, with the Scribe in any seat no person takes. One of you opens a room and sends the others its six-letter code or link.
+Where the site has an online server, 79 tables also offer **Online** in the Opponent row: friends on their own phones or computers. That is every two-player board and dice table, every card table, Mahjong, Chaturaji and Four Seasons chess. At the eight race and dice tables where the number of players is chosen, the room can seat three or four, with the Scribe in any seat no person takes. One of you opens a room and sends the others its six-letter code or link.
 
 - **Two players.** Your friend sits across the table, and you take turns, each throwing your own dice.
 - **Card tables.** Each of you sees only your own hand, at the near edge of the table, and only backs for anyone else's.

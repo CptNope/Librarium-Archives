@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.56.0: Chinese checkers for up to six, Halma for four, Dots and Boxes for four
+
+- **Chinese checkers** seats two, three, four or six round the star. Three take every other point, four two pairs of facing points, six every point, and each player races for the point opposite. It is online for the first time, at every size, which leaves no board game that cannot be played online (79 online tables).
+- **Halma** seats two or four: four play from the corners with 13 men each, on a board that now marks every corner's camps.
+- **Dots and Boxes** seats two to four, each with their own colour of line and box.
+- **Pass the device** at **Fox and Geese**, **Chaturaji** and **Four Seasons chess**. At the two boards for four, any army beyond yours may go to a friend at the screen, who throws (at Chaturaji) and moves for it. Every army is then named by its colour, as online.
+- **Options asks three questions, in turn:**
+  - **Players:** how many, where the game allows a choice.
+  - **Play:** **Here** (the Scribe, or friends passing the device) or **Online** (friends on their own devices).
+  - **Seats** (or **Opponent** at two): the Scribe or a friend for each seat beyond yours.
+  At a card table the Seats row says the Scribe holds the other hands here; friends play those tables online.
+- **The Scribe** at a table for more than two takes the move that carries its own pieces furthest, a little less carefully at the gentler levels. The search it uses at two weighs one side against the other, which does not fit a race of three or more.
+- **Tests:** the players test now plays Chinese checkers, Halma and Dots and Boxes at every count above two. The online test seats every such table at every size. New browser tests: Chinese checkers for three with a friend, and Chaturaji with a friend in the black army.
+
 ## 0.55.0: Race and dice tables for three or four, online
 
 The eight race and dice tables that seat two, three or four now do so online as well, with the Scribe in any seat no person takes. **The Landlord's Game** is online for the first time, which makes 78 online tables.

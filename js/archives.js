@@ -3081,8 +3081,9 @@ const HM_S = 0.05;
 function hmCell(i) { const r = i >> 4, c = i & 15; return { x: (c - 7.5) * HM_S, z: (7.5 - r) * HM_S }; }
 const hmManGeo = new THREE.LatheGeometry([[0, 0], [0.015, 0], [0.016, 0.004], [0.008, 0.012], [0.006, 0.026], [0.011, 0.032], [0.007, 0.04], [0, 0.042]].map(([a, b]) => new THREE.Vector2(a, b)), 16);
 const hmHitGeo = new THREE.CylinderGeometry(0.023, 0.023, 0.046, 10);
-function halmaMan(pl) {
-  const mat = new THREE.MeshStandardMaterial({ color: pl ? 0x1e3a6a : 0x8a1e1e, roughness: 0.4 });
+// A man in the colour of its corner: red (near left), green (near right), blue (far right), gold (far left).
+function halmaMan(k) {
+  const mat = new THREE.MeshStandardMaterial({ color: [0x8a1e1e, 0x2a6a34, 0x1e3a6a, 0xb08a20][k], roughness: 0.4 });
   const m = new THREE.Mesh(hmManGeo, mat); m.userData.mats = [mat];
   const hit = new THREE.Mesh(hmHitGeo, MAT.hit); hit.position.y = 0.023; m.add(hit); // small men are easy to miss
   return m;
@@ -3093,18 +3094,22 @@ function buildHalma(group) {
   frame.position.y = TOP + 0.015; group.add(frame);
   const px = 1024, sc = px / W, c0 = px / 2 - 8 * S * sc, cs = S * sc;
   const G = window.LibrariumRules.halma;
-  const camp = i => (G.CAMP[0].includes(i) ? 1 : G.CAMP[1].includes(i) ? 2 : 0);
+  // Every corner's camp is marked: the 19 squares the game for two uses, and within them the 13 of the game for four.
+  const big = [0, 1, 2, 3].map(k => new Set(G.campOf(k, 19))), small = [0, 1, 2, 3].map(k => new Set(G.campOf(k, 13)));
+  const camp = i => { const k = big.findIndex(c => c.has(i)); return k < 0 ? 0 : k + 1; };
   topPlane(group, W, W, TOP + 0.0305, tex(px, px, (g) => {
     g.fillStyle = '#2a1a10'; g.fillRect(0, 0, px, px);
     for (let r = 0; r < 16; r++) for (let c = 0; c < 16; c++) {
       const k = camp(r * 16 + c), odd = (r + c) % 2;
-      g.fillStyle = k === 1 ? (odd ? '#b07a5a' : '#cf9c7a') : k === 2 ? (odd ? '#7f8ea4' : '#a3b0c2') : (odd ? '#c9b38a' : '#e9dcbc');
+      g.fillStyle = [odd ? '#c9b38a' : '#e9dcbc', odd ? '#b07a5a' : '#cf9c7a', odd ? '#8aa07e' : '#aec2a0', odd ? '#7f8ea4' : '#a3b0c2', odd ? '#c0a462' : '#dcc48a'][k];
       g.fillRect(c0 + c * cs, c0 + (15 - r) * cs, cs, cs);
     }
     g.strokeStyle = '#2a1a10'; g.lineWidth = 3;
-    for (const k of [1, 2]) for (let r = 0; r < 16; r++) for (let c = 0; c < 16; c++) {
-      if (camp(r * 16 + c) !== k) continue;
-      const x = c0 + c * cs, y = c0 + (15 - r) * cs, nb = (rr, cc) => rr >= 0 && rr < 16 && cc >= 0 && cc < 16 && camp(rr * 16 + cc) === k;
+    const inSet = set => (rr, cc) => rr >= 0 && rr < 16 && cc >= 0 && cc < 16 && set.has(rr * 16 + cc);
+    for (const set of [...big, ...small]) for (let r = 0; r < 16; r++) for (let c = 0; c < 16; c++) {
+      if (!set.has(r * 16 + c)) continue;
+      g.lineWidth = small.includes(set) ? 2 : 3;
+      const x = c0 + c * cs, y = c0 + (15 - r) * cs, nb = inSet(set);
       g.beginPath();
       if (!nb(r + 1, c)) { g.moveTo(x, y); g.lineTo(x + cs, y); }
       if (!nb(r - 1, c)) { g.moveTo(x, y + cs); g.lineTo(x + cs, y + cs); }
@@ -3121,7 +3126,7 @@ function buildHalma(group) {
     let r = i >> 4, c = i & 15;
     if (R() < 0.18) { const d = pl ? -1 : 1; r += d * (2 + ((R() * 3) | 0)); c += d * (2 + ((R() * 3) | 0)); }
     const key = r * 16 + c; if (placed.has(key) || r < 0 || r > 15 || c < 0 || c > 15) continue; placed.add(key);
-    const m = halmaMan(pl), p = hmCell(key); m.position.set(p.x, TOP + 0.031, p.z); group.add(m); display.push(m);
+    const m = halmaMan(pl ? 2 : 0), p = hmCell(key); m.position.set(p.x, TOP + 0.031, p.z); group.add(m); display.push(m);
   }
   group.userData.display = display;
   return TOP + 0.031;
@@ -3163,7 +3168,8 @@ function buildDotsBoard(group) {
   pencil.rotation.z = Math.PI / 2; pencil.rotation.y = 0.4; pencil.position.set(W / 2 + 0.1, TOP + 0.005, 0.15); group.add(pencil);
   return TOP + 0.031;
 }
-const dbLineMats = [new THREE.MeshStandardMaterial({ color: 0x8a5a12, roughness: 0.6 }), new THREE.MeshStandardMaterial({ color: 0x2a3a5a, roughness: 0.6 })];
+const dbLineMats = [0x8a5a12, 0x2a3a5a, 0x8a2a22, 0x2a6a34].map(color => new THREE.MeshStandardMaterial({ color, roughness: 0.6 })); // gold, blue, red, green: a colour for each seat
+const DB_BOX_COL = [0xd4a23a, 0x5a7aaa, 0xc0584c, 0x5a9a62];
 
 /* --- Wing V: The Landlord's Game, as its patent drawing (display) */
 // The Landlord's Game board, laid out as in the drawing of U.S. Patent 748,626 (1904).
@@ -6423,15 +6429,16 @@ const LANDLORD_P = {
 };
 const CHINESE_P = {
   camW: 1.08, ringScale: 0.45,
-  intro() { return 'You play red, from the point of the star nearest you, and move first. ' + this.prompt(); },
+  intro() { return `You play red, from the point of the star nearest you, and move first${GAMES.chinese.n > 2 ? `; the others follow clockwise round the star` : ''}. ` + this.prompt(); },
   prompt: () => 'Pick a marble, then a ring. Rings beyond a neighbouring marble are hops, and a chain of hops is one move.',
   setup(ex) {
     const G = GAMES.chinese;
     ex.group.userData.display.forEach(m => { m.visible = false; });
-    if (!ex.pieces) ex.pieces = [0, 1].map(pl => Array.from({ length: 10 }, () => { const m = ccMarble(CC_COLS[pl]); ex.group.add(m); return m; }));
-    ex.pieces.flat().forEach(m => { m.visible = true; });
-    this.cell = Array(G.N).fill(null); const k = [0, 0];
-    for (let i = 0; i < G.N; i++) { if (!G.b[i]) continue; const pl = G.b[i] - 1, m = ex.pieces[pl][k[pl]++]; this.cell[i] = m; m.position.copy(this.pos(i)); }
+    // Ten marbles in the colour of each point of the star; each seat takes the set of its own point.
+    if (!ex.pieces || ex.pieces.length < 6) ex.pieces = [0, 1, 2, 3, 4, 5].map(t => (ex.pieces && ex.pieces[t]) || Array.from({ length: 10 }, () => { const m = ccMarble(CC_COLS[t]); ex.group.add(m); return m; }));
+    ex.pieces.flat().forEach(m => { m.visible = false; });
+    this.cell = Array(G.N).fill(null); const k = [0, 0, 0, 0, 0, 0];
+    for (let i = 0; i < G.N; i++) { if (!G.b[i]) continue; const t = G.tip[G.b[i] - 1], m = ex.pieces[t][k[t]++]; this.cell[i] = m; m.visible = true; m.position.copy(this.pos(i)); }
   },
   leave(ex) { ex.group.userData.display.forEach(m => { m.visible = true; }); (ex.pieces || []).flat().forEach(m => { m.visible = false; }); },
   pos(i) { const c = ccCell(i); return V3(c.x, GAMES.chinese.surface + 0.016, c.z); },
@@ -6447,6 +6454,7 @@ const CHINESE_P = {
     return res;
   },
   score: () => { const G = GAMES.chinese; return [['You', G.home(0)], ['Scribe', G.home(1)], 'marbles home of 10']; },
+  scores: () => { const G = GAMES.chinese; return multiScores(s => G.home(s), 'marbles home of 10'); },
 };
 const HEX_P = {
   camW: 1.0, ringOpacity: 0.45,
@@ -6800,7 +6808,7 @@ const CHATURAJI_P = {
   },
   scores() {
     const G = GAMES.chaturaji;
-    const n = s => (G.people ? G.SEATS[s] + (s === ME() ? ' (you)' : '') : s ? G.SEATS[s] : 'You') + (G.alive[s] ? '' : ' (out)');
+    const n = s => (G.people ? G.SEATS[s] + (play.online ? (s === ME() ? ' (you)' : '') : play.seats && play.seats[s] === 'scribe' ? ' Scribe' : '') : s ? G.SEATS[s] : 'You') + (G.alive[s] ? '' : ' (out)');
     const order = [0, 1, 2, 3].map(k => (k + ME()) % 4); // your own army first
     return [...order.map(s => [n(s), G.score[s]]), `round ${Math.min(G.round, G.ROUNDS)}/${G.ROUNDS}`];
   },
@@ -6972,7 +6980,7 @@ const FOURSEASONS_P = {
   },
   scores() {
     const G = GAMES.fourseasons;
-    const n = s => (G.people ? G.SEATS[s] + (s === ME() ? ' (you)' : '') : s ? G.SEATS[s] : 'You');
+    const n = s => (G.people ? G.SEATS[s] + (play.online ? (s === ME() ? ' (you)' : '') : play.seats && play.seats[s] === 'scribe' ? ' Scribe' : '') : s ? G.SEATS[s] : 'You');
     const order = [0, 1, 2, 3].map(k => (k + ME()) % 4); // your own army first
     return [...order.map(s => [n(s), G.alive[s] ? G.material(s) : 'out']), `round ${Math.min(G.round, G.ROUNDS)}/${G.ROUNDS}`];
   },
@@ -7808,18 +7816,20 @@ const GO_P = {
 };
 const HALMA_P = {
   camW: 1.0, ringScale: 0.42,
-  intro() { return 'You play red, from the near corner, and move first. ' + this.prompt(); },
+  intro() { return `You play red, from the near ${GAMES.halma.n === 4 ? 'left ' : ''}corner, and move first. ` + this.prompt(); },
   prompt: () => 'Pick a man, then a ring. Rings beyond a neighbouring piece are leaps.',
   setup(ex) {
     const G = GAMES.halma;
     (ex.group.userData.display || []).forEach(m => { m.visible = false; });
-    if (!ex.pieces) ex.pieces = [0, 1].map(pl => Array.from({ length: 19 }, () => { const m = halmaMan(pl); ex.group.add(m); return m; }));
+    // Nineteen men in each corner's colour, of which a game for two uses two sets, and a game for four 13 of each.
+    if (!ex.pieces) ex.pieces = [0, 1, 2, 3].map(k => Array.from({ length: 19 }, () => { const m = halmaMan(k); ex.group.add(m); return m; }));
+    ex.pieces.flat().forEach(m => { m.visible = false; });
     this.cell = Array(256).fill(null);
-    const k = [0, 0];
+    const k = [0, 0, 0, 0];
     for (let i = 0; i < 256; i++) {
       if (!G.b[i]) continue;
-      const pl = G.b[i] - 1, m = ex.pieces[pl][k[pl]++];
-      this.cell[i] = m; m.position.copy(this.pos(i));
+      const pl = G.b[i] - 1, set = G.corner[pl], m = ex.pieces[set][k[set]++];
+      this.cell[i] = m; m.visible = true; m.position.copy(this.pos(i));
     }
   },
   pos(i) { const c = hmCell(i); return V3(c.x, GAMES.halma.surface, c.z); },
@@ -7839,6 +7849,8 @@ const HALMA_P = {
     return res;
   },
   score: () => { const G = GAMES.halma; return [['You', G.home(0)], ['Scribe', G.home(1)], 'men home of 19']; },
+  scores: () => { const G = GAMES.halma; return multiScores(s => G.home(s), `men home of ${G.men0}`); },
+  leave(ex) { (ex.pieces || []).flat().forEach(m => { m.visible = false; }); (ex.group.userData.display || []).forEach(m => { m.visible = true; }); },
 };
 const REVERSI_P = {
   camW: 1.06,
@@ -7907,7 +7919,7 @@ const DOTS_P = {
     ex.pieces.boxes.forEach(b => { b.visible = false; b.material.opacity = 0; });
     // Rebuilt from the engine, for a game taken back or resumed.
     G.drawn.forEach((on, e) => { if (!on) return; const l = ex.pieces.lines[e]; l.material = dbLineMats[Math.max(0, (G.by || [])[e] || 0)]; l.visible = true; });
-    G.owner.forEach((pl, b) => { if (pl < 0) return; const f = ex.pieces.boxes[b]; f.visible = true; f.material.color.setHex(pl === 0 ? 0xd4a23a : 0x5a7aaa); f.material.opacity = 0.55; });
+    G.owner.forEach((pl, b) => { if (pl < 0) return; const f = ex.pieces.boxes[b]; f.visible = true; f.material.color.setHex(DB_BOX_COL[pl]); f.material.opacity = 0.55; });
   },
   meshesFor() { return []; },
   ringFor(m) { const p = dbEdgeMid(m.e).pos; return V3(p.x, GAMES.dotsboxes.surface, p.z); },
@@ -7917,12 +7929,13 @@ const DOTS_P = {
     const line = P.lines[m.e]; line.material = dbLineMats[m.pl]; line.visible = true;
     await tween(0.2, k => { line.scale.set(Math.max(0.01, k), 1, 1); });
     for (const b of res.boxes) {
-      const f = P.boxes[b]; f.visible = true; f.material.color.setHex(m.pl === 0 ? 0xd4a23a : 0x5a7aaa);
+      const f = P.boxes[b]; f.visible = true; f.material.color.setHex(DB_BOX_COL[m.pl]);
       await tween(0.3, k => { f.material.opacity = 0.55 * k; });
     }
     return res;
   },
   score: () => { const G = GAMES.dotsboxes; return [['You', G.score[0]], ['Scribe', G.score[1]], `boxes of ${G.N * G.N}`]; },
+  scores: () => { const G = GAMES.dotsboxes; return multiScores(s => G.score[s], `boxes of ${G.N * G.N}`); },
 };
 // Scopa is played at its own table, with a 40-card Italian pack: three cards in each hand, the open cards
 // between, the stock at the side, and each player's takings in a pile on their right, any scope turned across it.
@@ -9858,16 +9871,21 @@ setScribeLevel(store.level || 'fair');
 // Some tables offer variants (a bigger grid, say). Choosing one restarts the game.
 function toggleOn(g, t) { const v = ((store.toggles || {})[g.id] || {})[t.id]; return v === undefined ? !!t.default : !!v; }
 // Pass-and-play: two visitors share the screen at a two-player table with nothing hidden.
-const HOTSEAT = new Set(['go', 'morris', 'oware', 'brandubh', 'shatranj', 'draughts', 'reversi', 'dotsboxes', 'halma', 'alquerque', 'xiangqi', 'mutorere', 'konane', 'fanorona', 'chess', 'shogi', 'bao', 'hex', 'gomoku', 'tablut', 'makruk', 'kalah', 'morabaraba', 'janggi', 'chaturanga', 'seega', 'baghchal', 'latrunculi', 'rithmo', 'jungle', 'lewischess', 'courier', 'idraughts', 'hnefatafl',
+const HOTSEAT = new Set(['chinese', 'foxgeese', 'go', 'morris', 'oware', 'brandubh', 'shatranj', 'draughts', 'reversi', 'dotsboxes', 'halma', 'alquerque', 'xiangqi', 'mutorere', 'konane', 'fanorona', 'chess', 'shogi', 'bao', 'hex', 'gomoku', 'tablut', 'makruk', 'kalah', 'morabaraba', 'janggi', 'chaturanga', 'seega', 'baghchal', 'latrunculi', 'rithmo', 'jungle', 'lewischess', 'courier', 'idraughts', 'hnefatafl',
   // dice games too: each player throws for themselves
   'ur', 'senet', 'tables', 'goose', 'snakes', 'yut', 'pachisi', 'ludo', 'tab', 'hounds', 'patolli', 'mansion', 'lifegame', 'nard', 'xii', 'hazard', 'landlord']);
 const friendOn = g => HOTSEAT.has(g.id) && ((store.opponent || {})[g.id] === 'friend');
 /* Tables where the number of players is chosen (an engine with maxPlayers): how many play, and for each seat
  * beyond yours whether the Scribe or a friend at this screen plays it, remembered for each table
  * (store.players[id]: { n, friends: [seats] }). At two the Opponent row decides, as at any table. */
-const playerCounts = g => g.playerCounts || Array.from({ length: g.maxPlayers - 1 }, (_, k) => k + 2);
+const playerCounts = g => g.playerCounts || Array.from({ length: (g.maxPlayers || 2) - 1 }, (_, k) => k + 2);
 const playersChosen = g => { const c = (store.players || {})[g.id] || {}; return { n: playerCounts(g).includes(c.n) ? c.n : 2, friends: c.friends || [] }; };
+// Open boards for four (nothing hidden): any seat beyond yours may go to a friend at this screen. With none, the
+// table plays as it always has, the Scribe's three armies against yours.
+const PASS_FOUR = new Set(['chaturaji', 'fourseasons']);
+const seatColour = (g, s) => (g.colours || g.SEATS)[s];
 function seatsFor(g) { // who sits in each seat: 'you', 'friend' or 'scribe'; null at two
+  if (PASS_FOUR.has(g.id)) { const f = playersChosen(g).friends; return f.length ? [0, 1, 2, 3].map(s => (s === 0 ? 'you' : f.includes(s) ? 'friend' : 'scribe')) : null; }
   if (!g.maxPlayers) return null;
   const c = playersChosen(g);
   return c.n > 2 ? Array.from({ length: c.n }, (_, s) => (s === 0 ? 'you' : c.friends.includes(s) ? 'friend' : 'scribe')) : null;
@@ -9895,11 +9913,22 @@ function renderVariants(g) {
       box.appendChild(b);
     }
   }
-  if (play.seats) { // each seat beyond yours: the Scribe, or a friend taking a turn at this screen
+  // Where the others play: here, at this screen, or online (each on their own device).
+  if (onlineOk(g)) {
+    const label = document.createElement('span'); label.textContent = 'Play'; box.appendChild(label);
+    const here = document.createElement('button'); here.textContent = 'Here'; here.setAttribute('aria-pressed', 'true');
+    here.title = 'Everyone at this screen: the Scribe, or friends passing the device';
+    box.appendChild(here);
+    const b = document.createElement('button'); b.textContent = 'Online'; b.setAttribute('aria-pressed', 'false'); b.id = 'lm-onlineBtn';
+    b.title = 'Play friends on their own phones or computers';
+    b.addEventListener('click', () => { hudMenu(false); openOnline(g); }); box.appendChild(b);
+  }
+  const shown = play.seats || (PASS_FOUR.has(g.id) ? ['you', 'scribe', 'scribe', 'scribe'] : null);
+  if (shown) { // each seat beyond yours: the Scribe, or a friend taking a turn at this screen
     const label = document.createElement('span'); label.textContent = 'Seats'; box.appendChild(label);
-    play.seats.forEach((k, s) => {
+    shown.forEach((k, s) => {
       if (!s) return;
-      const friend = k === 'friend', b = document.createElement('button'), col = g.colours[s];
+      const friend = k === 'friend', b = document.createElement('button'), col = seatColour(g, s);
       b.textContent = `${col} · ${friend ? 'friend' : 'Scribe'}`; b.setAttribute('aria-pressed', String(friend));
       b.title = friend ? `A friend plays ${col} at this screen. Press to give the seat to the Scribe.` : `The Scribe plays ${col}. Press to give the seat to a friend at this screen.`;
       b.addEventListener('click', () => { const f = playersChosen(g).friends.filter(x => x !== s); setPlayers(g, { friends: friend ? f : f.concat(s) }); });
@@ -9912,14 +9941,10 @@ function renderVariants(g) {
       b.addEventListener('click', () => { if ((friendOn(g) ? 'friend' : 'scribe') === id) return; store.opponent = Object.assign(store.opponent || {}, { [g.id]: id }); save(); restartTable(); });
       box.appendChild(b);
     }
-  } else if (onlineOk(g)) { // a card table: the Scribe here, or a friend online (each hand stays on its own device)
-    const label = document.createElement('span'); label.textContent = 'Opponent'; box.appendChild(label);
-    const b = document.createElement('button'); b.textContent = 'The Scribe'; b.setAttribute('aria-pressed', 'true'); box.appendChild(b);
-  }
-  if (onlineOk(g)) { // on another device: opens the online panel
-    const b = document.createElement('button'); b.textContent = 'Online'; b.setAttribute('aria-pressed', 'false'); b.id = 'lm-onlineBtn';
-    b.title = g.maxPlayers ? 'Play a friend on another phone or computer (online, two play)' : 'Play a friend on another phone or computer';
-    b.addEventListener('click', () => { hudMenu(false); openOnline(g); }); box.appendChild(b);
+  } else if (onlineOk(g)) { // a card table: here the Scribe holds the other hands (online, each stays on its own device)
+    const label = document.createElement('span'); label.textContent = 'Seats'; box.appendChild(label);
+    const b = document.createElement('button'); b.textContent = `The Scribe${(g.seats || 2) > 2 ? ' in the others' : ''}`; b.setAttribute('aria-pressed', 'true');
+    b.title = 'Hands are hidden, so friends play this table online'; box.appendChild(b);
   }
   if (PACK_TABLES[g.id]) { // the same game in another country's cards: redrawn in place, nothing restarts
     box.hidden = false;
@@ -10433,8 +10458,12 @@ async function startGame(ex) {
   play.hotseat = on ? true : seats ? seats.includes('friend') : friendOn(g);
   if (!on) delete g.people; // the seats people played online, at a table for three or four, stay online
   if (g.maxPlayers) { g.players = on ? on.n : seats ? seats.length : 2; g.names = null; } // online, the room's count (its names come with the state)
+  if (PASS_FOUR.has(g.id) && !on) { g.names = null; if (seats) g.people = seats.map(k => k !== 'scribe'); } // friends here: every army by its colour, as online
   g.init();
-  if (seats) { // the rules name every seat: you (when you are the only person here), a friend by colour, or a Scribe
+  if (seats && PASS_FOUR.has(g.id)) { // the rules name each army by its colour; the hall names a Scribe's as such
+    g.colours = g.SEATS.slice();
+    g.names = seats.map((k, s) => (k === 'scribe' ? `The ${g.SEATS[s].toLowerCase()} Scribe` : g.SEATS[s]));
+  } else if (seats) { // the rules name every seat: you (when you are the only person here), a friend by colour, or a Scribe
     const one = seats.filter(k => k !== 'scribe').length === 1;
     g.names = seats.map((k, s) => (k === 'you' && one ? 'You' : k === 'scribe' ? `The ${g.colours[s].toLowerCase()} Scribe` : g.colours[s]));
   }
@@ -10958,7 +10987,7 @@ const nextPl = (g, other) => (g.passTurn ? g.passTurn() : other);
  * the seat, the next is the engine's (its nextSeat skips a player out of the game), and the Scribe plays every
  * seat marked for it, each with its own name. At two, seat 0 is you and seat 1 the Scribe or a friend. */
 const personAt = pl => (play.seats ? play.seats[pl] !== 'scribe' : pl === 0 || !!play.hotseat);
-const after = (g, pl) => (play.seats ? g.nextSeat(pl) : 1 - pl);
+const after = (g, pl) => (play.seats ? (g.nextSeat ? g.nextSeat(pl) : (pl + 1) % play.seats.length) : 1 - pl); // (a board for four passes the turn itself)
 // The seats by name, for the score line: You, a colour, or a colour's Scribe.
 const seatTag = s => {
   const g = play.game; if (!g.names) return s ? 'Scribe' : 'You';
@@ -11227,7 +11256,7 @@ function finish(res) {
     res = Object.assign({}, res, { winner: won ? 0 : res.seats.length ? 1 : -1, title: won ? 'You win' : res.title, text: won ? `${res.title}. ${res.text}` : res.text });
   }
   const g = play.game, P = play.P;
-  if (play.seats && !play.online) { // a table for more than two: the result names the winning seat
+  if (play.seats && !play.online && !res.seats) { // a table for more than two: the result names the winning seat (a board for four names its own)
     const seat = res.winner, name = seat >= 0 ? g.names[seat] : '';
     res = Object.assign({}, res, { seat, winner: seat === 0 ? 0 : seat > 0 ? 1 : -1, title: res.title || (name === 'You' ? 'You win' : name ? `${name} wins` : 'No winner') });
   }
@@ -11369,7 +11398,7 @@ function clearHighlights() {
  * the same seat. */
 // The tables the server will play: the same list as server/referee.mjs (a test keeps the two in step).
 const ONLINE_GAMES = new Set(['go', 'morris', 'oware', 'brandubh', 'shatranj', 'draughts', 'reversi', 'dotsboxes', 'halma', 'alquerque', 'xiangqi', 'mutorere', 'konane', 'fanorona', 'chess', 'shogi', 'bao', 'hex', 'gomoku', 'tablut', 'makruk', 'kalah', 'morabaraba', 'janggi', 'chaturanga', 'seega', 'baghchal', 'latrunculi', 'rithmo', 'jungle', 'lewischess', 'courier', 'idraughts', 'hnefatafl', 'foxgeese',
-  'ur', 'senet', 'tables', 'goose', 'snakes', 'yut', 'pachisi', 'ludo', 'tab', 'hounds', 'patolli', 'mansion', 'lifegame', 'nard', 'xii', 'hazard', 'landlord',
+  'ur', 'senet', 'tables', 'goose', 'snakes', 'yut', 'pachisi', 'ludo', 'tab', 'hounds', 'patolli', 'mansion', 'lifegame', 'nard', 'xii', 'hazard', 'landlord', 'chinese',
   'gin', 'ecarte', 'scopa', 'cassino', 'conquian', 'piquet', 'dominoes', 'koikoi', 'tarocchi', 'cribbage', 'primero', 'bezique', 'pinochle',
   'hearts', 'spades', 'whist', 'euchre', 'bridge', 'karnoffel', 'madiao', 'popejoan', 'skat', 'ombre', 'chaturaji', 'fourseasons', 'mahjong']);
 // The tables laid out from the seat at this screen (ME()): each player's own hand is always the near one, so
@@ -11384,7 +11413,11 @@ const MULTI = () => !!(play.online && play.game && play.game.people);
 // seats, with this player's side marked.
 function sideLabels(G, local) { if (!G.people) return local; const my = ME() & 1; return [0, 1].map(t => (t ? 'East–West' : 'North–South') + (t === my ? ' (you)' : '')); }
 // Each seat's name for the score bar, online marking this player's own.
-function seatLabels(G, local) { if (!G.people) return local; return local.map((x, s) => G.who(s) + (s === ME() ? ' (you)' : '')); }
+function seatLabels(G, local) {
+  if (!G.people) return local;
+  if (!play.online) return local.map((x, s) => G.who(s) + (play.seats && play.seats[s] === 'scribe' ? ' Scribe' : '')); // friends at this screen
+  return local.map((x, s) => G.who(s) + (s === ME() ? ' (you)' : ''));
+}
 // Where a seat sits, said to the player at this screen, at the start of a game for three or four.
 function multiHello(G) {
   const me = ME(), seats = play.online.people || [], n = G.maxPlayers ? play.online.n : G.seats || 4;

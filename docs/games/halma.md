@@ -65,8 +65,9 @@ flowchart TD
 4. A man that reaches the far camp may move inside it but may not leave it again.
 5. You win when all your men are in the far camp. If the far camp is full and at least one man in it is yours, you win too, so no one can block a camp by staying home.
 6. House rule: after two hundred moves each, whoever has more men home wins, then whoever is closer overall.
+7. Four can play, one from each corner with 13 men, each racing to the corner opposite (choose in Options, and whether the Scribe or a friend takes each seat).
 
-**Source:** Two-player Halma as published by George Howard Monks in 1884, with the modern rule against blocking a camp.
+**Source:** Halma as published by George Howard Monks in 1884, for two or four, with the modern rule against blocking a camp.
 
 ### Rule choices
 
@@ -78,7 +79,8 @@ flowchart TD
 | --- | --- |
 | The Scribe | Gentle, Fair or Sharp (see [the Scribe](../scribe.md#levels)) |
 | Pass-and-play with a friend | Yes |
-| Online with friends | Yes, for 2 people, on their own devices (see [Online play](../online.md)) |
+| Players at one screen | 2 or 4, chosen under Options; each seat beyond yours goes to the Scribe or to a friend |
+| Online with friends | Yes, at a table of 2 to 4, on their own devices; the Scribe plays any seat no person takes (see [Online play](../online.md#choosing-how-many-sit-at-the-table)) |
 | Undo | Yes |
 | Hint | Yes |
 | Saved and resumed | Yes |

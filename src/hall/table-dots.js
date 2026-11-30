@@ -33,7 +33,7 @@ const DOTS_P = {
     ex.pieces.boxes.forEach(b => { b.visible = false; b.material.opacity = 0; });
     // Rebuilt from the engine, for a game taken back or resumed.
     G.drawn.forEach((on, e) => { if (!on) return; const l = ex.pieces.lines[e]; l.material = dbLineMats[Math.max(0, (G.by || [])[e] || 0)]; l.visible = true; });
-    G.owner.forEach((pl, b) => { if (pl < 0) return; const f = ex.pieces.boxes[b]; f.visible = true; f.material.color.setHex(pl === 0 ? 0xd4a23a : 0x5a7aaa); f.material.opacity = 0.55; });
+    G.owner.forEach((pl, b) => { if (pl < 0) return; const f = ex.pieces.boxes[b]; f.visible = true; f.material.color.setHex(DB_BOX_COL[pl]); f.material.opacity = 0.55; });
   },
   meshesFor() { return []; },
   ringFor(m) { const p = dbEdgeMid(m.e).pos; return V3(p.x, GAMES.dotsboxes.surface, p.z); },
@@ -43,10 +43,11 @@ const DOTS_P = {
     const line = P.lines[m.e]; line.material = dbLineMats[m.pl]; line.visible = true;
     await tween(0.2, k => { line.scale.set(Math.max(0.01, k), 1, 1); });
     for (const b of res.boxes) {
-      const f = P.boxes[b]; f.visible = true; f.material.color.setHex(m.pl === 0 ? 0xd4a23a : 0x5a7aaa);
+      const f = P.boxes[b]; f.visible = true; f.material.color.setHex(DB_BOX_COL[m.pl]);
       await tween(0.3, k => { f.material.opacity = 0.55 * k; });
     }
     return res;
   },
   score: () => { const G = GAMES.dotsboxes; return [['You', G.score[0]], ['Scribe', G.score[1]], `boxes of ${G.N * G.N}`]; },
+  scores: () => { const G = GAMES.dotsboxes; return multiScores(s => G.score[s], `boxes of ${G.N * G.N}`); },
 };
