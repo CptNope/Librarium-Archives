@@ -371,9 +371,10 @@ test('online, Ludo at a table of four: two people, the Scribe in the other two s
     await waitOn(page, () => { const P = window.__archives.play; return (P.phase === 'choose' || P.phase === 'throw') && P.cur === P.online.seat || P.phase === 'over'; }, null, { polling: 500, timeout: LONG });
     if (await page.evaluate(() => window.__archives.play.phase === 'over')) break;
     if (await page.evaluate(() => window.__archives.play.phase === 'throw')) {
-      const msg = await page.evaluate(() => document.getElementById('lm-msg').textContent);
-      await page.evaluate(() => document.getElementById('lm-throwBtn').click());
-      await waitOn(page, msg => { const P = window.__archives.play; return P.phase === 'choose' || P.phase === 'remote' || P.phase === 'over' || (P.phase === 'throw' && document.getElementById('lm-msg').textContent !== msg); }, msg, { polling: 300, timeout: LONG });
+      // A throw with no six passes the die round the table and back, often to the very same prompt: the throw is
+      // known to have come back by the page's last roll, a new one from the server.
+      await page.evaluate(() => { window.__rollBefore = window.__archives.play.roll; document.getElementById('lm-throwBtn').click(); });
+      await waitOn(page, () => { const P = window.__archives.play; return P.roll !== window.__rollBefore && (P.phase === 'choose' || P.phase === 'remote' || P.phase === 'over' || P.phase === 'throw'); }, null, { polling: 300, timeout: LONG });
       if (await page.evaluate(() => window.__archives.play.phase !== 'choose')) continue;
     }
     await page.evaluate(() => { const A = window.__archives, P = A.play; A.choose(P.moves[(Math.random() * P.moves.length) | 0]); });
