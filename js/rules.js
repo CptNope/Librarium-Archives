@@ -5332,10 +5332,11 @@
    * the Scribe's at (15, 15). b holds 0 empty, 1 visitor, 2 Scribe. */
   const HM_N = 16, HM_MEN = 19;
   const HM_DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
-  /* Four players play from all four corners (0 near left, 1 near right, 2 far right, 3 far left: clockwise),
+  /* Four players play from all four corners (0 near left, 1 far left, 2 far right, 3 near right: clockwise, so play
+   * passes to the left),
    * with camps of 13 (rows of 4, 4, 3 and 2); two play from corners 0 and 2, with camps of 19. Each races to
    * the corner opposite its own. */
-  const HM_CORNER = [[0, 0], [0, 15], [15, 15], [15, 0]];
+  const HM_CORNER = [[0, 0], [15, 0], [15, 15], [0, 15]];
   const hmCamp = (k, size) => {
     const out = [], [r0, c0] = HM_CORNER[k], w = size === 19 ? 5 : 4, sum = size === 19 ? 5 : 4;
     for (let dr = 0; dr < w; dr++) for (let dc = 0; dc < w; dc++) if (dr + dc <= sum) out.push((r0 ? 15 - dr : dr) * HM_N + (c0 ? 15 - dc : dc));
@@ -5346,7 +5347,7 @@
   const HM_GOAL = [hmGoal(HM_CAMP[1]), hmGoal(HM_CAMP[0])];
   const HM_LIMIT = 400; // plies: two hundred moves each
   const HALMA = {
-    ...PLAYERS, maxPlayers: 4, playerCounts: [2, 4], COLOURS: ['Red', 'Green', 'Blue', 'Gold'], CORNER: HM_CORNER, campOf: hmCamp,
+    ...PLAYERS, maxPlayers: 4, playerCounts: [2, 4], COLOURS: ['Red', 'Gold', 'Blue', 'Green'], CORNER: HM_CORNER, campOf: hmCamp,
     id: 'halma', name: 'Halma', dice: false, first: 0, N: HM_N, CAMP: HM_CAMP, GOAL: HM_GOAL,
     rules: [
       'You play red and move first. Move all 19 of your men into the Scribe\'s camp in the far corner before the Scribe fills yours.',

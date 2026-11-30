@@ -4,9 +4,9 @@ const HM_S = 0.05;
 function hmCell(i) { const r = i >> 4, c = i & 15; return { x: (c - 7.5) * HM_S, z: (7.5 - r) * HM_S }; }
 const hmManGeo = new THREE.LatheGeometry([[0, 0], [0.015, 0], [0.016, 0.004], [0.008, 0.012], [0.006, 0.026], [0.011, 0.032], [0.007, 0.04], [0, 0.042]].map(([a, b]) => new THREE.Vector2(a, b)), 16);
 const hmHitGeo = new THREE.CylinderGeometry(0.023, 0.023, 0.046, 10);
-// A man in the colour of its corner: red (near left), green (near right), blue (far right), gold (far left).
+// A man in the colour of its corner: red (near left), gold (far left), blue (far right), green (near right).
 function halmaMan(k) {
-  const mat = new THREE.MeshStandardMaterial({ color: [0x8a1e1e, 0x2a6a34, 0x1e3a6a, 0xb08a20][k], roughness: 0.4 });
+  const mat = new THREE.MeshStandardMaterial({ color: [0x8a1e1e, 0xb08a20, 0x1e3a6a, 0x2a6a34][k], roughness: 0.4 });
   const m = new THREE.Mesh(hmManGeo, mat); m.userData.mats = [mat];
   const hit = new THREE.Mesh(hmHitGeo, MAT.hit); hit.position.y = 0.023; m.add(hit); // small men are easy to miss
   return m;
@@ -24,7 +24,7 @@ function buildHalma(group) {
     g.fillStyle = '#2a1a10'; g.fillRect(0, 0, px, px);
     for (let r = 0; r < 16; r++) for (let c = 0; c < 16; c++) {
       const k = camp(r * 16 + c), odd = (r + c) % 2;
-      g.fillStyle = [odd ? '#c9b38a' : '#e9dcbc', odd ? '#b07a5a' : '#cf9c7a', odd ? '#8aa07e' : '#aec2a0', odd ? '#7f8ea4' : '#a3b0c2', odd ? '#c0a462' : '#dcc48a'][k];
+      g.fillStyle = [odd ? '#c9b38a' : '#e9dcbc', odd ? '#b07a5a' : '#cf9c7a', odd ? '#c0a462' : '#dcc48a', odd ? '#7f8ea4' : '#a3b0c2', odd ? '#8aa07e' : '#aec2a0'][k];
       g.fillRect(c0 + c * cs, c0 + (15 - r) * cs, cs, cs);
     }
     g.strokeStyle = '#2a1a10'; g.lineWidth = 3;
