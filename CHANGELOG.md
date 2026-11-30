@@ -1,5 +1,16 @@
 # Changelog
 
+## Documentation brought up to date (after 0.52.0)
+
+The guides now describe online play as it is, at 77 tables for two to four people, and their counts match the code.
+
+- **Game pages:** each playable table has an **Online with friends** row: for how many people, and whether a friend can sit as your partner. The index has an Online column and bar.
+- **Visiting the Archives:** online play at the card tables and at the tables for three or four, with the choice of how many play and who partners whom.
+- **Rule engines:** the online contract for tables for three or four (`seats`, `people`, `who(s)`, moves marked `auto`).
+- **Architecture:** the server's files, and up-to-date file sizes and counts.
+- **Roadmap:** the releases since 0.30 and the exhibit counts.
+- **README:** 81 rule engines and 331 rule tests.
+
 ## 0.52.0: Mahjong, online
 
 **Mahjong** can be played online by two, three or four people, with the Scribe playing any seat left over. That makes 77 online tables, and every table for more than two players is now online.

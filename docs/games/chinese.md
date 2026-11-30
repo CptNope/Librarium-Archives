@@ -72,6 +72,7 @@ flowchart TD
 | --- | --- |
 | The Scribe | Gentle, Fair or Sharp (see [the Scribe](../scribe.md#levels)) |
 | Pass-and-play with a friend | No |
+| Online with friends | No |
 | Undo | Yes |
 | Hint | Yes |
 | Saved and resumed | Yes |

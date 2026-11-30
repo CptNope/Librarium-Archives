@@ -84,6 +84,7 @@ Chosen at the table under Options. Changing it restarts the game.
 | --- | --- |
 | The Scribe | Gentle, Fair or Sharp (see [the Scribe](../scribe.md#levels)) |
 | Pass-and-play with a friend | No |
+| Online with friends | Yes, for 2 people, on their own devices (see [Online play](../online.md)) |
 | Undo | No |
 | Hint | No |
 | Saved and resumed | No |

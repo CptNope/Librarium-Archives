@@ -28,7 +28,9 @@ const hallSrc = readdirSync(join(ROOT, 'src/hall')).filter(f => f.endsWith('.js'
 const rulesSrc = readdirSync(join(ROOT, 'src/rules')).filter(f => f.endsWith('.js')).map(f => ({ f: 'src/rules/' + f, s: read('src/rules/' + f) }));
 const all = hallSrc.map(x => x.s).join('\n');
 const setOf = name => { const m = all.match(new RegExp(`const ${name} = new Set\\(\\[([^\\]]*)\\]`)); if (!m) throw new Error('no ' + name); return new Set([...m[1].matchAll(/'([\w-]+)'/g)].map(x => x[1])); };
-const UNDO = setOf('UNDO_OK'), SAVE = setOf('SAVE_OK'), HOT = setOf('HOTSEAT'), DICE_HINT = setOf('DICE_HINT');
+const UNDO = setOf('UNDO_OK'), SAVE = setOf('SAVE_OK'), HOT = setOf('HOTSEAT'), DICE_HINT = setOf('DICE_HINT'), ONLINE = setOf('ONLINE_GAMES');
+// Online, on the players' own devices: how many people, and who fills the other seats.
+const onlineText = g => !ONLINE.has(g.id) ? 'No' : g.seats > 2 ? `Yes, for ${g.seats === 3 ? '2 or 3' : `2 to ${g.seats}`} people, on their own devices; the Scribe plays any seat left over${g.partnership ? ', and a friend sits as your partner or an opponent' : ''} (see [Online play](../online.md#tables-for-three-or-four))` : 'Yes, for 2 people, on their own devices (see [Online play](../online.md))';
 const NO_HINT = new Set([...all.match(/const canHint = [^\n]*?\[([^\]]*)\]\.includes/)[1].matchAll(/'([\w-]+)'/g)].map(x => x[1]));
 const PACK_TABLES = Object.fromEntries([...all.match(/const PACK_TABLES = \{([^}]*)\}/)[1].matchAll(/(\w+): '(\w+)'/g)].map(x => [x[1], x[2]]));
 const canHint = g => !!g.aiPlan && (g.dice ? DICE_HINT.has(g.id) : !NO_HINT.has(g.id));
@@ -166,6 +168,7 @@ function page(st, i) {
     o.push('## At the table', '', '| | |', '| --- | --- |');
     o.push(`| The Scribe | ${g.solo ? (g.id === 'faro' ? 'None: the bank only deals' : 'None: Patience is played alone') : 'Gentle, Fair or Sharp (see [the Scribe](../scribe.md#levels))'} |`);
     o.push(`| Pass-and-play with a friend | ${yes(HOT.has(g.id))} |`);
+    if (!g.solo) o.push(`| Online with friends | ${onlineText(g)} |`);
     o.push(`| Undo | ${yes(UNDO.has(g.id))} |`);
     o.push(`| Hint | ${yes(canHint(g))} |`);
     o.push(`| Saved and resumed | ${yes(SAVE.has(g.id))} |`);
@@ -216,12 +219,12 @@ function index() {
   }
 
   const counts = {}; EXHIBITS.forEach(s => { const k = s.status ? s.status[1] : 'n/a'; counts[k] = (counts[k] || 0) + 1; });
-  o.push('## How sure we are of the rules', '', '```mermaid', 'pie showData', '    title Rules status of the 73 exhibits');
+  o.push('## How sure we are of the rules', '', '```mermaid', 'pie showData', `    title Rules status of the ${EXHIBITS.length} exhibits`);
   Object.entries(counts).sort((a, b) => b[1] - a[1]).forEach(([k, v]) => o.push(`    "${q(k)}" : ${v}`));
   o.push('```', '');
   const feats = EXHIBITS.filter(s => s.game).map(s => R[s.game]);
-  o.push('## What the tables offer', '', '```mermaid', 'xychart-beta', '    title "Playable tables with each feature"', '    x-axis ["Scribe", "Friend", "Undo", "Hint", "Saved", "Pack"]', `    y-axis "Tables" 0 --> ${feats.length}`,
-    `    bar [${[feats.filter(g => !g.solo).length, feats.filter(g => HOT.has(g.id)).length, feats.filter(g => UNDO.has(g.id)).length, feats.filter(canHint).length, feats.filter(g => SAVE.has(g.id)).length, feats.filter(g => PACK_TABLES[g.id]).length].join(', ')}]`, '```', '');
+  o.push('## What the tables offer', '', '```mermaid', 'xychart-beta', '    title "Playable tables with each feature"', '    x-axis ["Scribe", "Pass-and-play", "Online", "Undo", "Hint", "Saved", "Pack"]', `    y-axis "Tables" 0 --> ${feats.length}`,
+    `    bar [${[feats.filter(g => !g.solo).length, feats.filter(g => HOT.has(g.id)).length, feats.filter(g => ONLINE.has(g.id)).length, feats.filter(g => UNDO.has(g.id)).length, feats.filter(canHint).length, feats.filter(g => SAVE.has(g.id)).length, feats.filter(g => PACK_TABLES[g.id]).length].join(', ')}]`, '```', '');
 
   for (const w of WINGS) {
     const ex = EXHIBITS.filter(s => s.wing === w.wing);
@@ -234,10 +237,10 @@ function index() {
     rows.forEach((row, r) => { o.push(`    subgraph r${r}[" "]`, '        direction LR', '        ' + row.map(x => x.lab).join(' --> '), '    end'); });
     for (let r = 1; r < rows.length; r++) o.push(`    r${r - 1} --> r${r}`);
     o.push('```', '');
-    o.push('| Exhibit | Date | Rules | Scribe | Friend | Undo | Hint | Saved |', '| --- | --- | --- | :---: | :---: | :---: | :---: | :---: |');
+    o.push('| Exhibit | Date | Rules | Scribe | Pass-and-play | Online | Undo | Hint | Saved |', '| --- | --- | --- | :---: | :---: | :---: | :---: | :---: | :---: |');
     for (const s of ex) {
       const g = s.game && R[s.game], t = b => (g ? (b ? '✓' : '·') : '');
-      o.push(`| [${s.title}](${slug(s.id)}) | ${cell(s.date)} | ${cell(statusText(s))}${g ? '' : ' (display)'} | ${t(g && !g.solo)} | ${t(g && HOT.has(g.id))} | ${t(g && UNDO.has(g.id))} | ${t(g && canHint(g))} | ${t(g && SAVE.has(g.id))} |`);
+      o.push(`| [${s.title}](${slug(s.id)}) | ${cell(s.date)} | ${cell(statusText(s))}${g ? '' : ' (display)'} | ${t(g && !g.solo)} | ${t(g && HOT.has(g.id))} | ${t(g && ONLINE.has(g.id))} | ${t(g && UNDO.has(g.id))} | ${t(g && canHint(g))} | ${t(g && SAVE.has(g.id))} |`);
     }
     o.push('');
   }

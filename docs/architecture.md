@@ -33,14 +33,15 @@ flowchart TB
 
 | File | Lines | What lives there |
 | --- | ---: | --- |
-| `index.html` | ~100 | Markup for the HUD, placard, rail, index dialog and table controls; script order |
-| `css/archives.css` | ~210 | All styles, scoped under `#lm-app`; ids are prefixed `lm-`; phone layout by container query |
-| `src/rules/` | 62 files | One file per game, plus `00-core.js` (levels, search, Ur, Senet) and `zz-api.js` (saved state, export). `ORDER` lists them |
-| `src/hall/` | 140 files | The hall's systems (`00-head.js` … `27-boot.js`), each exhibit's model (`build-*.js`), each table's presenter (`table-*.js`). `ORDER` lists them |
-| `js/rules.js` | ~7,700 | Built from `src/rules/`: 62 rule engines, the shared negamax search, Monte Carlo searches (Go, Hex), card and tile AIs. UMD: `module.exports` in Node, `window.LibrariumRules` in the browser and in the Scribe's worker |
-| `js/archives.js` | ~8,200 | Built from `src/hall/`: the three.js hall, 75 exhibit builders, the `STOPS` list, 62 table presenters, the turn loop, navigation, sound, storage |
-| `tests/rules.test.mjs` | ~2,600 | Rule tests, simulated games, AI timing checks |
+| `index.html` | ~250 | Markup for the HUD, placard, rail, index dialog and table controls; script order |
+| `css/archives.css` | ~460 | All styles, scoped under `#lm-app`; ids are prefixed `lm-`; phone layout by container query |
+| `src/rules/` | 82 files | One file per game, plus `00-core.js` (levels, search, Ur, Senet) and `zz-api.js` (saved state, export). `ORDER` lists them |
+| `src/hall/` | 163 files | The hall's systems (`00-head.js` … `27-boot.js`), each exhibit's model (`build-*.js`), each table's presenter (`table-*.js`). `ORDER` lists them |
+| `js/rules.js` | ~12,200 | Built from `src/rules/`: 81 rule engines, the shared negamax search, Monte Carlo searches (Go, Hex), card and tile AIs. UMD: `module.exports` in Node, `window.LibrariumRules` in the browser and in the Scribe's worker |
+| `js/archives.js` | ~12,300 | Built from `src/hall/`: the three.js hall, 100 exhibit builders, the `STOPS` list, 81 table presenters, the turn loop, online play, navigation, sound, storage |
+| `tests/rules.test.mjs` | ~3,300 | Rule tests, simulated games, AI timing checks |
 | `tests/plugin-render.test.php` | | Renders the shortcode with stubbed WordPress functions |
+| `server/` | ~1,000 | The online game server, a Cloudflare Worker: `worker.mjs` (routes), `room.mjs` (a room's seats and sockets), `referee.mjs` (the game, and what each seat is sent), `seal.mjs` (sealed saves). See [Online play](online.md) |
 | `wordpress/` | | Plugin PHP, Elementor widget, `readme.txt` |
 | `tools/` | | The artifact and plugin builders |
 | `embed-demo.html` | | A stand-in WordPress page that embeds the Archives at 70vh |
@@ -131,7 +132,7 @@ Add `?nomerge` to the address to turn merging off and compare.
 
 ## Online play
 
-Online, the turn loop below runs on the server instead of the page. `server/referee.mjs` is the same loop without its waits and animations, for two people; the page (`23b-online.js`) sends the player's throw or chosen move, and plays each move the server reports with the table's own presenter, from the server's state before it to the server's state after it. `choose()` and `humanThrow()` hand over to the online module when `play.online` is set, and `startGame()` lays the table out from the server's game. See [Online play](online.md).
+Online, the turn loop below runs on the server instead of the page. `server/referee.mjs` is the same loop without its waits and animations, for two to four people; at a table for three or four, the Scribe plays any seat nobody takes, on the server. Each player is sent the game as their seat may see it, with every card or tile they may not see sent as a back. The page (`23b-online.js`) sends the player's throw or chosen move, and plays each move the server reports with the table's own presenter, from the server's state before it to the server's state after it. `choose()` and `humanThrow()` hand over to the online module when `play.online` is set, and `startGame()` lays the table out from the server's game. See [Online play](online.md).
 
 ## A turn at the table
 
