@@ -332,12 +332,15 @@ for (const id of ['chaturaji', 'fourseasons']) {
       if (await page.evaluate(() => window.__archives.play.phase === 'throw')) {
         // Click Throw as a player would, and again if nothing happens. A click that never takes is logged with the
         // button as it was, to find out why: the Chaturaji test has twice sat on "Throw the dice" for five minutes.
+        const before = await page.evaluate(() => document.getElementById('lm-msg').textContent);
         for (let k = 0; k < 4; k++) {
           const btn = await page.evaluate(() => { const b = document.getElementById('lm-throwBtn'); const s = { disabled: b.disabled, hidden: b.hidden || !b.offsetParent, phase: window.__archives.play.phase }; b.click(); return s; });
           if (await page.waitForFunction(() => window.__archives.play.phase !== 'throw', null, { polling: 300, timeout: 20000 }).then(() => true, () => false)) break;
           console.log(`${id}: Throw clicked, nothing happened: ${JSON.stringify(btn)}`);
         }
-        await waitOn(page, () => { const P = window.__archives.play; return P.phase === 'choose' || P.phase === 'remote' || P.phase === 'over'; }, null, { polling: 300, timeout: LONG });
+        // A throw with no move passes the dice on; the Scribe's armies can play out between two looks, and the dice
+        // come back for a new throw. That counts as a turn taken, as does a move to choose.
+        await waitOn(page, before => { const P = window.__archives.play; return P.phase === 'choose' || P.phase === 'remote' || P.phase === 'over' || (P.phase === 'throw' && document.getElementById('lm-msg').textContent !== before); }, before, { polling: 300, timeout: LONG });
         if (await page.evaluate(() => window.__archives.play.phase !== 'choose')) continue;
       }
       await page.evaluate(() => { const A = window.__archives, P = A.play; const ms = P.moves.filter(m => !m.pass); A.choose(ms.length ? ms[(Math.random() * ms.length) | 0] : P.moves[0]); });
