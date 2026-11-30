@@ -8,7 +8,7 @@
 
 | | |
 | --- | --- |
-| In the Archives | Playable against the Scribe, in 4 seats |
+| In the Archives | Playable against the Scribe, or a friend on the same screen |
 | Rules | Rules survive in print |
 | How we know them | Survive in print |
 | Family | [Cards](README.md#cards) |
@@ -97,7 +97,7 @@ Chosen at the table under Options. Changing it restarts the game.
 | | |
 | --- | --- |
 | The Scribe | Gentle, Fair or Sharp (see [the Scribe](../scribe.md#levels)) |
-| Pass-and-play with a friend | No |
+| Pass-and-play with a friend | Yes |
 | Online with friends | Yes, for 2 to 4 people, on their own devices; the Scribe plays any seat left over (see [Online play](../online.md#tables-for-three-or-four)) |
 | Undo | No |
 | Hint | No |

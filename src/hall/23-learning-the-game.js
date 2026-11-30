@@ -325,13 +325,15 @@ function setMsg(who, text, raw) { // raw: already worded for this player (online
 function updateScore() {
   const s = $('#lm-score'); s.innerHTML = '';
   const add = ([label, val]) => { const el = document.createElement('b'); el.textContent = val; s.append(forSeat(label) + ' ', el); };
-  const list = play.P.scores && play.P.scores();
-  if (list) { // more than two players
+  // More than two players: a table's own list (scores), or a score line naming every seat.
+  const own = play.P.scores && play.P.scores(), line = own ? null : play.P.score();
+  const list = own || (line.filter(Array.isArray).length > 2 ? line.slice() : null);
+  if (list) {
     const tail = typeof list[list.length - 1] === 'string' ? list.pop() : '';
     list.forEach((x, k) => { if (k) s.append('  ·  '); add(x); });
     if (tail) s.append('  ·  ' + tail); return;
   }
-  const [a, b, suffix] = play.P.score();
+  const [a, b, suffix] = line;
   add(a); s.append('  ·  '); add(b); if (suffix) s.append('  ' + suffix);
 }
 // Games with several Scribes name the one at play, and decide whose turn comes next.
@@ -413,6 +415,7 @@ function beginTurn(pl, first) {
     }
   }
   if (pl === 0) play.turnNo = (play.turnNo || 0) + 1;
+  if (SEAT_LAID_HERE(g) && personAt(pl) && pl !== (play.view || 0)) return handOff(pl, () => beginTurn(pl, first));
   if (pl === 0 || (personAt(pl) && g.dice)) { // at a dice table a friend throws for themselves
     const say = first && pl === 0 ? P.intro() : P.prompt();
     const pre = g.dice && g.preThrow ? g.preThrow(pl) : null;
@@ -423,6 +426,8 @@ function beginTurn(pl, first) {
       $('#lm-throwBtn').focus({ preventScroll: true });
     } else offer(g.legal(pl), say);
     if (pl === 0) { saveGame(); rememberTurn(); }
+  } else if (SEAT_LAID_HERE(g) && personAt(pl)) { // a card table here: the prompt is written for the seat holding the device, as online
+    offer(g.legal(pl), asFriend(P.prompt()), true);
   } else if (personAt(pl)) {
     offer(g.legal(pl), first && !play.seats ? 'Your friend moves first, in the Scribe\'s seat. ' + P.prompt() : P.prompt());
   } else {
@@ -440,7 +445,25 @@ function renderChoices(moves) {
 }
 // Whose turn the message names: you, or in pass-and-play the friend in the Scribe's seat.
 const turnName = () => (play.online ? (play.cur === play.online.seat ? 'Your turn' : 'Your friend\'s turn')
-  : play.seats ? (play.game.names[play.cur] === 'You' ? 'Your turn' : `${play.game.names[play.cur]}'s turn`) : play.cur === 1 ? 'Your friend\'s turn' : 'Your turn');
+  : play.seats ? (play.game.names[play.cur] === 'You' ? 'Your turn' : `${play.game.names[play.cur]}'s turn`)
+  : play.cur === (play.view || 0) ? 'Your turn' : 'Your friend\'s turn'); // (at a card table the friend holds the device on their turn)
+/* A card table with friends at this screen: before a person's turn the device changes hands. A screen covers the
+ * table until the next player says they hold it; only then is their hand laid face up. */
+const SEAT_LAID_HERE = g => SEAT_LAID.has(g.id) && !play.online && play.hotseat;
+function handOff(pl, go) {
+  const g = play.game, tok = play.token, two = !play.seats;
+  const name = two ? 'your friend' : g.names[pl];
+  play.phase = 'handoff'; $('#lm-choices').hidden = true; clearHighlights();
+  $('#lm-handoffTitle').textContent = two && pl === 0 ? 'Pass the device back' : `Pass to ${name}`;
+  $('#lm-handoffText').textContent = two ? (pl === 1 ? 'Hand the device to your friend. Their hand is shown on the next screen, so look away.' : 'Hand the device back. Your hand is shown on the next screen.')
+    : `Hand the device to ${name}. The next screen shows ${name}'s hand, so everyone else looks away.`;
+  $('#lm-handoffBtn').textContent = two ? 'Show my hand' : `I am ${name}: show my hand`;
+  const box = $('#lm-handoff'); box.hidden = false; $('#lm-handoffBtn').focus({ preventScroll: true });
+  $('#lm-handoffBtn').onclick = () => {
+    box.hidden = true; if (tok !== play.token) return;
+    play.view = pl; play.P.setup(play.ex); updateScore(); go();
+  };
+}
 function offer(moves, text, raw) {
   play.moves = moves; play.phase = 'choose'; play.kb = -1;
   renderChoices(moves);
@@ -485,6 +508,7 @@ async function choose(m) {
   recordMove(mover, m, text, res);
   sfx.move(g, m, res);
   updateScore();
+  if (res.followUp && res.followUp.length && SEAT_LAID_HERE(g)) { offer(res.followUp, mergeText(forSeat(res.note || ''), asFriend(play.P.prompt ? play.P.prompt() : g.followPrompt)), true); return; }
   if (res.followUp && res.followUp.length) { offer(res.followUp, (res.note ? res.note + ' ' : '') + g.followPrompt); return; }
   if (m.pre && res.thenThrow) { // a choice made before throwing, such as paying a fine
     play.phase = 'throw'; $('#lm-throwBtn').disabled = false;

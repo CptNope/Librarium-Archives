@@ -20,9 +20,12 @@ const ONLINE_GAMES = new Set(['go', 'morris', 'oware', 'brandubh', 'shatranj', '
 const SEAT_LAID = new Set(['gin', 'ecarte', 'scopa', 'cassino', 'conquian', 'piquet', 'dominoes', 'koikoi', 'tarocchi', 'cribbage', 'primero', 'bezique', 'pinochle', 'hearts', 'spades', 'whist', 'euchre', 'bridge', 'karnoffel', 'madiao', 'popejoan', 'skat', 'ombre', 'mahjong']);
 // The seat at this screen: 0 against the Scribe, or online the seat this player took. A card table shows this
 // seat's hand face up, and the other face down (online, as card backs: the page is never sent those cards).
-const ME = () => (play.online ? play.online.seat : 0);
+// At this screen it is 0, or at a card table with friends here, the seat whose turn it is (play.view, changed
+// behind the hand-off screen).
+const ME = () => (play.online ? play.online.seat : play.view || 0);
 // A table for three or four played online (the rules then name seats by their places: South, West…).
-const MULTI = () => !!(play.online && play.game && play.game.people);
+// (At this screen too, when friends sit at a table for three or four: every seat by its name.)
+const MULTI = () => !!(play.game && play.game.people && (play.online || play.seats));
 // The two sides at a partnership table, for the score bar: "You and North" against the Scribe; online, by their
 // seats, with this player's side marked.
 function sideLabels(G, local) { if (!G.people) return local; const my = ME() & 1; return [0, 1].map(t => (t ? 'East–West' : 'North–South') + (t === my ? ' (you)' : '')); }
@@ -93,7 +96,8 @@ function asGuest(t) {
 // Any rules text, as the player at this screen should read it.
 // At a table for three or four online, the rules already name every seat by its place (South, West…), so their
 // words stand as they are for every player.
-const forSeat = t => (MULTI() ? t : play.online && play.online.seat === 1 && mode === 'play' && t ? asGuest(t) : asFriend(t));
+// The second seat reads every message from its own side: online, or at a card table here when the friend holds the device.
+const forSeat = t => (MULTI() ? t : (play.online ? play.online.seat === 1 : play.view === 1) && mode === 'play' && t ? asGuest(t) : asFriend(t));
 // Who a seat is, to the player at this screen: "Your friend" at a table for two, its place at one for more.
 const seatName = s => (MULTI() ? play.game.who(s) : 'Your friend');
 const seatLabel = pl => (play.online ? (pl === play.online.seat ? 'You' : 'Friend') : play.seats ? seatTag(pl) : pl === 0 ? 'You' : asFriend('Scribe'));

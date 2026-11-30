@@ -45,9 +45,8 @@ pie showData
 - [ ] A stronger Brandubh attacker (the defenders still win most Scribe-against-Scribe games)
 - [ ] A stronger Sharp level for Janggi and Rithmomachia
 - [x] Choose how many play at Chinese checkers (2, 3, 4 or 6, and online), Halma (2 or 4) and Dots and Boxes (2 to 4); pass the device at Fox and Geese, Chaturaji and Four Seasons chess
-- [ ] Pass the device at the card tables and Mahjong, behind a hand-off screen that keeps each hand hidden
+- [x] Pass the device at the card tables and Mahjong, behind a hand-off screen that keeps each hand hidden
 - [ ] Choose how many play at more tables: Dominoes, Cribbage, Cassino and Pope Joan (up to 8), Scopa as scopone, and more punters at Faro; Pachisi and Yut Nori as four in two teams
-- [ ] Pass-and-play at Mahjong: each seat needs a hand-off screen so players don't see each other's tiles (Chaturaji and Four Seasons chess, with nothing hidden, now pass the device). Up to four people can already play Mahjong online.
 
 ## Done
 

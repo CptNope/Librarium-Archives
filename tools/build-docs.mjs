@@ -30,7 +30,8 @@ const all = hallSrc.map(x => x.s).join('\n');
 const setOf = name => { const m = all.match(new RegExp(`const ${name} = new Set\\(\\[([^\\]]*)\\]`)); if (!m) throw new Error('no ' + name); return new Set([...m[1].matchAll(/'([\w-]+)'/g)].map(x => x[1])); };
 // The print-and-play PDFs, which the Pages workflow builds (tools/build-pnp.mjs) and publishes beside the site.
 const PRINT = 'https://cptnope.github.io/Librarium-Archives/print/';
-const UNDO = setOf('UNDO_OK'), SAVE = setOf('SAVE_OK'), HOT = setOf('HOTSEAT'), DICE_HINT = setOf('DICE_HINT'), ONLINE = setOf('ONLINE_GAMES');
+const UNDO = setOf('UNDO_OK'), SAVE = setOf('SAVE_OK'), HOT = new Set([...setOf('HOTSEAT'), ...setOf('PASS_FOUR'), ...setOf('HIDDEN_SEATS')]), // every table a friend can join at this screen
+  DICE_HINT = setOf('DICE_HINT'), ONLINE = setOf('ONLINE_GAMES');
 // Online, on the players' own devices: how many people, and who fills the other seats.
 const onlineText = g => !ONLINE.has(g.id) ? 'No' : g.maxPlayers ? `Yes, at a table of 2 to ${g.maxPlayers}, on their own devices; the Scribe plays any seat no person takes (see [Online play](../online.md#choosing-how-many-sit-at-the-table))` : g.seats > 2 ? `Yes, for ${g.seats === 3 ? '2 or 3' : `2 to ${g.seats}`} people, on their own devices; the Scribe plays any seat left over${g.partnership ? ', and a friend sits as your partner or an opponent' : ''} (see [Online play](../online.md#tables-for-three-or-four))` : 'Yes, for 2 people, on their own devices (see [Online play](../online.md))';
 const NO_HINT = new Set([...all.match(/const canHint = [^\n]*?\[([^\]]*)\]\.includes/)[1].matchAll(/'([\w-]+)'/g)].map(x => x[1]));

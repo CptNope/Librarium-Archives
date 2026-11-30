@@ -225,7 +225,7 @@ xychart-beta
     title "Playable tables with each feature"
     x-axis ["Scribe", "Pass-and-play", "Online", "Undo", "Hint", "Saved", "Pack"]
     y-axis "Tables" 0 --> 81
-    bar [79, 53, 79, 37, 51, 58, 17]
+    bar [79, 79, 79, 37, 51, 58, 17]
 ```
 
 ## Wing I: The Dawn of Play
@@ -318,14 +318,14 @@ flowchart TB
 | [Chaturanga](chaturanga.md) | by c. 600 CE | Modern reconstruction | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | [Shatranj](shatranj.md) | c. 600–1200 CE | Rules survive in writing | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | [Xiangqi](xiangqi.md) | c. 800 CE | Still played today | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| [Chaturaji](chaturaji.md) | described c. 1030 CE | Partly reconstructed | ✓ | · | ✓ | · | · | · |
+| [Chaturaji](chaturaji.md) | described c. 1030 CE | Partly reconstructed | ✓ | ✓ | ✓ | · | · | · |
 | [Rithmomachia](rithmo.md) | c. 1030 CE | Modern reconstruction | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | [The Lewis Chessmen](lewis.md) | c. 1150–1200 CE | Modern reconstruction | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | [Courier Chess](courier.md) | by 1202 CE | Rules in print, 1616 | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| [Four Seasons Chess](fourseasons.md) | 1283 CE | Partly reconstructed | ✓ | · | ✓ | · | · | · |
-| [Playing Cards](cards.md) | c. 900–1400 CE | Earliest games lost | ✓ | · | ✓ | · | · | ✓ |
-| [Karnöffel](karnoffel.md) | 1426 CE | Rules partly reconstructed | ✓ | · | ✓ | · | · | ✓ |
-| [Tarot (Tarocchi)](tarot.md) | c. 1440 CE | Still played as a card game | ✓ | · | ✓ | · | · | · |
+| [Four Seasons Chess](fourseasons.md) | 1283 CE | Partly reconstructed | ✓ | ✓ | ✓ | · | · | · |
+| [Playing Cards](cards.md) | c. 900–1400 CE | Earliest games lost | ✓ | ✓ | ✓ | · | · | ✓ |
+| [Karnöffel](karnoffel.md) | 1426 CE | Rules partly reconstructed | ✓ | ✓ | ✓ | · | · | ✓ |
+| [Tarot (Tarocchi)](tarot.md) | c. 1440 CE | Still played as a card game | ✓ | ✓ | ✓ | · | · | · |
 
 ## Wing IV: Printed Boards and Parlour Tables
 
@@ -369,28 +369,28 @@ flowchart TB
 | [Fox and Geese](foxgeese.md) | by c. 1300 CE | Rules survive in tradition | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | [The New Queen](newqueen.md) | c. 1475 CE | Rules survive in writing | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | [Draughts](draughts.md) | c. 1100s – 1500s CE | Rules survive in tradition | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| [Primero](primero.md) | 1526 CE | Rules reconstructed | ✓ | · | ✓ | · | · | ✓ |
+| [Primero](primero.md) | 1526 CE | Rules reconstructed | ✓ | ✓ | ✓ | · | · | ✓ |
 | [International Draughts](idraughts.md) | c. 1550 – 1700 CE | Rules survive in writing | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | [Pachisi (Chaupar)](pachisi.md) | 16th century CE | Still played, and the ancestor of Ludo | ✓ | ✓ | ✓ | · | ✓ | · |
 | [Court Cards](courtcards.md) | c. 1565 CE | Packs survive (display) |  |  |  |  |  |  |
 | [The Game of the Goose](goose.md) | c. 1575 CE | Rules survive in print | ✓ | ✓ | ✓ | · | · | · |
-| [Ombre](ombre.md) | early 1600s CE | Rules survive in print | ✓ | · | ✓ | · | · | ✓ |
-| [Cribbage](cribbage.md) | 1630s CE | Still played | ✓ | · | ✓ | · | · | · |
+| [Ombre](ombre.md) | early 1600s CE | Rules survive in print | ✓ | ✓ | ✓ | · | · | ✓ |
+| [Cribbage](cribbage.md) | 1630s CE | Still played | ✓ | ✓ | ✓ | · | · | · |
 | [Cards Not for Playing](notforplay.md) | 1685 – 1805 CE | Examples survive (display) |  |  |  |  |  |  |
 | [Faro](faro.md) | 1688 CE | Rules survive in print | · | · | · | · | · | ✓ |
-| [Dominoes](dominoes.md) | 18th century CE | Still played | ✓ | · | ✓ | · | · | · |
-| [Scopa](scopa.md) | 18th century CE | Still played across Italy | ✓ | · | ✓ | · | · | ✓ |
+| [Dominoes](dominoes.md) | 18th century CE | Still played | ✓ | ✓ | ✓ | · | · | · |
+| [Scopa](scopa.md) | 18th century CE | Still played across Italy | ✓ | ✓ | ✓ | · | · | ✓ |
 | [Tablut](tablut.md) | 1732 CE | Rules partly read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| [Pope Joan](popejoan.md) | 1732 CE | Rules survive in print | ✓ | · | ✓ | · | · | ✓ |
-| [Whist](whist.md) | 1742 CE | Rules in print since 1742 | ✓ | · | ✓ | · | ✓ | ✓ |
+| [Pope Joan](popejoan.md) | 1732 CE | Rules survive in print | ✓ | ✓ | ✓ | · | · | ✓ |
+| [Whist](whist.md) | 1742 CE | Rules in print since 1742 | ✓ | ✓ | ✓ | · | ✓ | ✓ |
 | [Patience](patience.md) | 1788 CE | Still played | · | · | · | ✓ | ✓ | ✓ |
-| [Cassino](cassino.md) | 1792 CE | Rules survive in print | ✓ | · | ✓ | · | · | ✓ |
-| [Skat](skat.md) | c. 1810 CE | Still played | ✓ | · | ✓ | · | · | ✓ |
-| [Écarté](ecarte.md) | 19th century CE | Rules survive in print | ✓ | · | ✓ | · | · | ✓ |
+| [Cassino](cassino.md) | 1792 CE | Rules survive in print | ✓ | ✓ | ✓ | · | · | ✓ |
+| [Skat](skat.md) | c. 1810 CE | Still played | ✓ | ✓ | ✓ | · | · | ✓ |
+| [Écarté](ecarte.md) | 19th century CE | Rules survive in print | ✓ | ✓ | ✓ | · | · | ✓ |
 | [Snakes and Ladders](snakes.md) | 18th–19th century CE | Still played today | ✓ | ✓ | ✓ | · | · | · |
-| [Bézique](bezique.md) | 1847 CE | Still played | ✓ | · | ✓ | · | · | ✓ |
+| [Bézique](bezique.md) | 1847 CE | Still played | ✓ | ✓ | ✓ | · | · | ✓ |
 | [Ludo](ludo.md) | 1896 CE | Still played | ✓ | ✓ | ✓ | · | ✓ | · |
-| [Mahjong](mahjong.md) | mid-1800s CE | Still played today | ✓ | · | ✓ | · | · | ✓ |
+| [Mahjong](mahjong.md) | mid-1800s CE | Still played today | ✓ | ✓ | ✓ | · | · | ✓ |
 
 ## Wing V: The Modern Board Game
 
@@ -422,19 +422,19 @@ flowchart TB
 | Exhibit | Date | Rules | Scribe | Pass-and-play | Online | Undo | Hint | Saved |
 | --- | --- | --- | :---: | :---: | :---: | :---: | :---: | :---: |
 | [The Mansion of Happiness](mansion.md) | 1843 CE | Rules survive in print | ✓ | ✓ | ✓ | · | · | · |
-| [Euchre](euchre.md) | 1850s–60s CE | Still played | ✓ | · | ✓ | · | · | ✓ |
-| [Conquian](conquian.md) | 1857 CE | Rules survive in print | ✓ | · | ✓ | · | · | ✓ |
+| [Euchre](euchre.md) | 1850s–60s CE | Still played | ✓ | ✓ | ✓ | · | · | ✓ |
+| [Conquian](conquian.md) | 1857 CE | Rules survive in print | ✓ | ✓ | ✓ | · | · | ✓ |
 | [The Checkered Game of Life](lifegame.md) | 1860 CE | Rules survive in print | ✓ | ✓ | ✓ | · | ✓ | · |
-| [Pinochle](pinochle.md) | late 1800s CE | Still played | ✓ | · | ✓ | · | · | ✓ |
+| [Pinochle](pinochle.md) | late 1800s CE | Still played | ✓ | ✓ | ✓ | · | · | ✓ |
 | [Reversi](reversi.md) | 1883 CE | Rules survive in print | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | [Halma](halma.md) | 1883–84 CE | Still played, as Chinese checkers | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| [Hearts](hearts.md) | 1880s CE | Still played | ✓ | · | ✓ | · | · | ✓ |
+| [Hearts](hearts.md) | 1880s CE | Still played | ✓ | ✓ | ✓ | · | · | ✓ |
 | [Dots and Boxes](dotsboxes.md) | late 19th century CE | Rules survive in print | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | [Chinese Checkers](chinese.md) | 1892 CE | Rules survive in print | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | [The Landlord's Game](landlord.md) | 1904 CE | Rules survive in the patent | ✓ | ✓ | ✓ | · | · | · |
-| [Gin Rummy](gin.md) | 1909 CE | Still played | ✓ | · | ✓ | · | · | ✓ |
-| [Contract Bridge](bridge.md) | 1925 CE | Still played | ✓ | · | ✓ | · | · | ✓ |
-| [Spades](spades.md) | late 1930s CE | Still played | ✓ | · | ✓ | · | · | ✓ |
+| [Gin Rummy](gin.md) | 1909 CE | Still played | ✓ | ✓ | ✓ | · | · | ✓ |
+| [Contract Bridge](bridge.md) | 1925 CE | Still played | ✓ | ✓ | ✓ | · | · | ✓ |
+| [Spades](spades.md) | late 1930s CE | Still played | ✓ | ✓ | ✓ | · | · | ✓ |
 | [Kalah](kalah.md) | 1940 CE | Rules survive in print | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | [Hex](hex.md) | 1942 CE | Rules survive in print | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 
@@ -470,9 +470,9 @@ flowchart TB
 | [Mū tōrere](mutorere.md) | first described in 1917 | Still played | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | [Shogi](shogi.md) | oldest pieces c. 1058 CE | Still played | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | [Gomoku](gomoku.md) | named renju in 1899 | Still played | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| [Hanafuda](koikoi.md) | Edo period onward | Still played | ✓ | · | ✓ | · | ✓ | · |
+| [Hanafuda](koikoi.md) | Edo period onward | Still played | ✓ | ✓ | ✓ | · | ✓ | · |
 | [Ganjifa](ganjifa.md) | 16th century CE | Still painted by hand (display) |  |  |  |  |  |  |
-| [Ma Diao](madiao.md) | by c. 1600 CE | Rules partly reconstructed | ✓ | · | ✓ | · | · | ✓ |
+| [Ma Diao](madiao.md) | by c. 1600 CE | Rules partly reconstructed | ✓ | ✓ | ✓ | · | · | ✓ |
 | [Makruk](makruk.md) | traditional | Still played | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | [Bagh-chal](baghchal.md) | traditional | Still played | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | [Jungle](jungle.md) | 20th century | Still played | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |

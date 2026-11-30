@@ -8,7 +8,7 @@
 
 | | |
 | --- | --- |
-| In the Archives | Playable against the Scribe, in 4 seats |
+| In the Archives | Playable against the Scribe, or a friend on the same screen |
 | Rules | Rules partly reconstructed |
 | How we know them | Partly reconstructed (Andrew Lo, after Pan Zhiheng and Feng Menglong) |
 | Family | [Cards](README.md#cards) |
@@ -84,7 +84,7 @@ Seats: You, West, North, East.
 | | |
 | --- | --- |
 | The Scribe | Gentle, Fair or Sharp (see [the Scribe](../scribe.md#levels)) |
-| Pass-and-play with a friend | No |
+| Pass-and-play with a friend | Yes |
 | Online with friends | Yes, for 2 to 4 people, on their own devices; the Scribe plays any seat left over (see [Online play](../online.md#tables-for-three-or-four)) |
 | Undo | No |
 | Hint | No |
