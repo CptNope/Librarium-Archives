@@ -185,6 +185,9 @@
     aiPlan(pl = 1) {
       if (this.stage === 'next') return [{ pl, kind: 'next' }];
       const all = this.hands[pl].flatMap(c => this.plays(pl, c));
+      // A build owned with no play left for any card in hand: legal then allows a trail (see legal), and so does the
+      // Scribe, with the card worth least. (Rare, and only at a table of three or four: once in hundreds of deals.)
+      if (!all.length) { const trails = this.legal(pl); return trails.length ? [trails.reduce((a, b) => (this.cardWorth(b.card) < this.cardWorth(a.card) ? b : a))] : []; }
       if (LEVEL.name === 'gentle' && Math.random() < 0.35) { const takes = all.filter(m => m.kind === 'take'); const pool = takes.length && Math.random() < 0.7 ? takes : all; return this.asPlan(pool[(Math.random() * pool.length) | 0]); }
       const seen = new Set(this.hands[pl].concat(this.table.flatMap(t => t.cards), LEVEL.name === 'sharp' ? this.piles.flat() : []));
       const unseen = Array.from({ length: 52 }, (_, i) => i).filter(c => !seen.has(c)), oppN = this.hands[(pl + 1) % this.hands.length].length; // the next to play

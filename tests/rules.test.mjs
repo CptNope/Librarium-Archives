@@ -2660,6 +2660,25 @@ test('Cassino: a build needs the card to take it; its owner may not trail', () =
   assert.ok(!CA.plays(0, ca(9, 2)).some(m => m.kind === 'trail'), 'the owner of a build may not trail');
   assert.ok(CA.plays(0, ca(7, 3)).some(m => m.kind === 'take'));
 });
+// At a table of three or four, a seat can be left owning a build with no play for any card in hand. legal then
+// allows a trail, and the Scribe must take it too: it used to find no play and stop the game (seen on CI, about
+// once in a few hundred deals).
+test('Cassino: the Scribe trails when it owns a build and no card has a play', () => {
+  for (const level of ['gentle', 'fair', 'sharp']) {
+    rules.setLevel(level);
+    CA.players = 3; CA.names = null; CA.init();
+    CA.table = [{ id: 950, cards: [ca(4, 1), ca(2, 0)], kind: 'build', value: 8, owner: 1 }, caItem(ca(9, 3))];
+    CA.hands[1] = [ca(12, 1), ca(11, 0)]; CA.toMove = 1; CA.stage = 'pick'; // a king and a queen, and neither on the table
+    assert.ok(CA.hands[1].every(c => !CA.plays(1, c).length), 'no card has a play of its own');
+    const legal = CA.legal(1), plan = CA.aiPlan(1);
+    assert.deepEqual(legal.map(m => m.kind), ['trail', 'trail']);
+    assert.equal(plan.length, 1); assert.equal(plan[0].kind, 'trail');
+    assert.ok(legal.some(m => m.card === plan[0].card), `${level}: a legal trail`);
+    CA.apply(plan[0]);
+    assert.equal(CA.hands[1].length, 1);
+  }
+  CA.players = undefined; rules.setLevel('fair');
+});
 test('Cassino: each deal scores 11 without sweeps; whole games reach 21', () => {
   rules.setLevel('fair');
   for (const v of ['plain', 'sweeps']) for (let g = 0; g < 5; g++) {
