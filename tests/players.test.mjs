@@ -92,3 +92,33 @@ test('every table for more than two names its seats and takes its count back to 
     assert.equal(g.n, 2, `${id}: two when nothing says otherwise (online, the server)`);
   }
 });
+
+// Card tables whose seats are chosen (seatCounts, with seats): at every size the deal fills every hand evenly,
+// each seat is named by its place round the table, and the game plays to an end, the Scribe in every seat; with
+// people seated (g.people, as friends at the screen or online), every seat is spoken of by its place.
+const ROUNDS = Object.keys(R).filter(k => R[k] && typeof R[k] === 'object' && R[k].seatCounts);
+for (const id of ROUNDS) {
+  const g = R[id];
+  test(`${g.name}: deals and plays at every size of table`, () => {
+    for (const n of g.seatCounts) for (const people of [null, Array.from({ length: n }, (_, s) => s % 2 === 0)]) {
+      g.seats = n; if (people) g.people = people; else delete g.people;
+      g.setVariant(g.variants[0].id); g.init();
+      assert.equal(g.n, n);
+      const sizes = g.hands.slice(0, n).map(h => h.length);
+      assert.ok(sizes.every(k => k === sizes[0]) && sizes[0] >= 5, `${id} for ${n}: even hands (${sizes})`);
+      assert.equal(g.SEATS.length >= n && new Set(g.seatList().map(s => g.who(s))).size, n, `${id} for ${n}: a name for every seat`);
+      const notes = [];
+      for (let k = 0; k < 20000 && !g.over; k++) {
+        const pl = g.passTurn();
+        // (A person's three cards to pass at Hearts: as the Scribe would choose them for that seat.)
+        const plan = g.need === 'pass' && people ? [{ pl, seat: g.toMove, kind: 'pass', cards: g.passChoice(g.toMove) }] : g.aiPlan();
+        for (const m0 of plan) { const m = Object.assign({}, m0, { pl }); assert.ok(m.kind === 'pass' || g.legal(pl).some(x => x.kind === m.kind && x.card === m.card), `${id} for ${n}: a legal move`); notes.push(g.apply(m).note || ''); }
+      }
+      assert.ok(g.over, `${id} for ${n}: the game ends`);
+      for (const t of notes.concat(g.over.text || '', g.over.title || '')) assert.doesNotMatch(t, /undefined|NaN|\[object/, `${id} for ${n}: ${t}`);
+      if (people) for (const t of notes) assert.doesNotMatch(t, /\bYou\b|\bthe Scribe\b/i, `${id} for ${n}: with people seated, "${t}"`);
+    }
+    g.seats = 4; delete g.people; g.init(); assert.equal(g.n, 4, `${id}: four when nothing says otherwise`);
+  });
+}
+test('the card tables whose seats are chosen', () => assert.deepEqual(ROUNDS.sort(), ['hearts', 'popejoan']));

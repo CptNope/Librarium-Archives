@@ -6,6 +6,10 @@
 const CHIP_COLS = [0xe8dcc0, 0xb84a2a, 0x2a4a7a, 0x2f6b2a, 0xc8901e, 0x1c1c1c];
 const CHIP_H = 0.0032, chipGeo = new THREE.CylinderGeometry(0.015, 0.015, CHIP_H - 0.0002, 18);
 const chipMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4 });
+// A table's counters, made again when its presenter lays the table out again (online, the page does so whenever
+// its copy of the game has drifted from the server's): the old set goes first, or every re-lay would leave
+// another full set of chips in the scene, and a long online game would slow to a crawl.
+function chipsAgain(group, old, max) { if (old) { group.remove(old); if (old.dispose) old.dispose(); } return chipSet(group, max); }
 function chipSet(group, max = 240) {
   const m = new THREE.InstancedMesh(chipGeo, chipMat, max);
   // The colour buffer is made at full size before the count drops to nothing (setColorAt sizes it by count).

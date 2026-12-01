@@ -71,7 +71,7 @@ Seats: You, West, North, East.
 
 ## The rules as played here
 
-1. Four players, each for themselves: you against West, North and East, all played by the Scribe. Thirteen cards each. Before each hand, pass three cards: to the left, then the right, then across, then keep them, and round again. Click three cards, then pass them.
+1. Four players, each for themselves: you against West, North and East, all played by the Scribe. Thirteen cards each. Before each hand, pass three cards: to the left, then the right, then across, then keep them, and round again. Three, five or six can play too (choose in Options): the two of diamonds comes out for three, seventeen cards each; the two of spades too for five, ten each; and the threes of diamonds and spades as well for six, eight each. With three or five there is no passing across. Click three cards, then pass them.
 2. Whoever holds the two of clubs leads it. Follow suit if you can; if you cannot, play any card. The highest card of the suit led wins the trick (aces high), and the winner leads next. There are no trumps.
 3. No heart and not the queen of spades may be played to the first trick, unless you have nothing else. Hearts may not be led until a heart has been played to a trick, unless you have only hearts.
 4. Each heart you take costs 1 point and the queen of spades 13. Take all thirteen hearts and the queen, shooting the moon, and every other player takes 26 instead.
@@ -98,7 +98,8 @@ Chosen at the table under Options. Changing it restarts the game.
 | --- | --- |
 | The Scribe | Gentle, Fair or Sharp (see [the Scribe](../scribe.md#levels)) |
 | Pass-and-play with a friend | Yes |
-| Online with friends | Yes, for 2 to 4 people, on their own devices; the Scribe plays any seat left over (see [Online play](../online.md#tables-for-three-or-four)) |
+| Players at one screen | 3, 4, 5 or 6, chosen under Options; each seat beyond yours goes to the Scribe or to a friend |
+| Online with friends | Yes, at a table of 3 to 6, with 2 or more people on their own devices; the Scribe plays any seat no person takes (see [Online play](../online.md#choosing-how-many-sit-at-the-table)) |
 | Undo | No |
 | Hint | No |
 | Saved and resumed | Yes |

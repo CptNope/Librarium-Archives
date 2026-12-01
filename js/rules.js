@@ -28,6 +28,11 @@
   const seatPlays = (g, s, pl) => (g.people ? s === pl : (s === 0) === (pl === 0));
   const isYou = (g, s) => !g.people && s === 0;
   const COMPASS = ['South', 'West', 'North', 'East'];
+  /* A card table whose number of seats is chosen (seatCounts, beside seats): each seat named by its place round
+   * the table, clockwise from the near one, South, as play passes to the left. */
+  const ROUND = { 3: ['South', 'West', 'East'], 5: ['South', 'West', 'Northwest', 'Northeast', 'East'], 6: ['South', 'Southwest', 'Northwest', 'North', 'Northeast', 'Southeast'],
+    7: ['South', 'Southwest', 'West', 'Northwest', 'Northeast', 'East', 'Southeast'], 8: ['South', 'Southwest', 'West', 'Northwest', 'North', 'Northeast', 'East', 'Southeast'] };
+  const roundNames = n => ROUND[n] || COMPASS;
   /* Tables where the number of players is chosen (maxPlayers, and playerCounts when not every number between
    * fits the board). The hall sets g.players before init, 2 when nothing says otherwise (online, the tests, the
    * server); init keeps it as this.n, and pl is the seat itself, 0 to n - 1, at two as at four. With more than two
@@ -9592,8 +9597,9 @@
   };
 
   /* ----------------------------------------------------------------- Hearts
-   * The American game of the 1880s in its modern form, Black Lady: four players each for themselves, seated as
-   * at Whist (0 you, South; 1 West; 2 North; 3 East), play to the left. A full French pack numbered suit * 13 +
+   * The American game of the 1880s in its modern form, Black Lady: three to six players each for themselves,
+   * four by default, seated as at Whist (0 you, South; 1 West; 2 North; 3 East; roundNames for other counts),
+   * play to the left. With three, five or six, the low cards in HT_OUT come out so that the pack deals evenly. A full French pack numbered suit * 13 +
    * rank, rank 0 the ace, which ranks high; spades, hearts, diamonds, clubs. Every heart taken costs a point and
    * the queen of spades thirteen; the lowest score wins. */
   const HT_SEAT = ['You', 'West', 'North', 'East'];
@@ -9603,41 +9609,49 @@
   const HT_QS = 11, HT_2C = 3 * 13 + 1, HT_H = 1;
   const htName = c => `${HT_RANK[htRank(c)]} of ${HT_SUIT[htSuit(c)]}`;
   const htPoints = c => (c === HT_QS ? 13 : htSuit(c) === HT_H ? 1 : 0);
-  const HT_PASS = ['left', 'right', 'across', 'none'];
+  const HT_PASS = ['left', 'right', 'across', 'none'], HT_PASS_ODD = ['left', 'right', 'none'];
+  // The cards left out for each count: the two of diamonds at three; then the two of spades; then the threes.
+  const HT_OUT = { 3: [2 * 13 + 1], 4: [], 5: [2 * 13 + 1, 1], 6: [2 * 13 + 1, 1, 2 * 13 + 2, 2] };
   const HEARTS = {
-    id: 'hearts', name: 'Hearts', dice: false, cardName: htName, seats: 4,
+    id: 'hearts', name: 'Hearts', dice: false, cardName: htName, seats: 4, seatCounts: [3, 4, 5, 6], seatsDefault: 4,
     get first() { return this.people ? this.toMove : this.toMove === undefined || this.toMove === 0 ? 0 : 1; }, // a Scribe may open the bidding, or hold the two of clubs
-    SEATS: HT_SEAT, SUITS: HT_SUIT,
+    get SEATS() { return this.seats === 4 ? HT_SEAT : ['You'].concat(roundNames(this.seats).slice(1)); }, SUITS: HT_SUIT,
     variants: [{ id: '100', label: 'To 100' }, { id: '50', label: 'To 50' }], variant: '100', variantLabel: 'Game',
     setVariant(id) { this.variant = id === '50' ? '50' : '100'; },
     get limit() { return +this.variant; },
     get followPrompt() { return this.prompt0(); },
     rules: [
-      'Four players, each for themselves: you against West, North and East, all played by the Scribe. Thirteen cards each. Before each hand, pass three cards: to the left, then the right, then across, then keep them, and round again. Click three cards, then pass them.',
+      'Four players, each for themselves: you against West, North and East, all played by the Scribe. Thirteen cards each. Before each hand, pass three cards: to the left, then the right, then across, then keep them, and round again. Three, five or six can play too (choose in Options): the two of diamonds comes out for three, seventeen cards each; the two of spades too for five, ten each; and the threes of diamonds and spades as well for six, eight each. With three or five there is no passing across. Click three cards, then pass them.',
       'Whoever holds the two of clubs leads it. Follow suit if you can; if you cannot, play any card. The highest card of the suit led wins the trick (aces high), and the winner leads next. There are no trumps.',
       'No heart and not the queen of spades may be played to the first trick, unless you have nothing else. Hearts may not be led until a heart has been played to a trick, unless you have only hearts.',
       'Each heart you take costs 1 point and the queen of spades 13. Take all thirteen hearts and the queen, shooting the moon, and every other player takes 26 instead.',
       'When anyone reaches 100 (or 50) at the end of a hand, the lowest score wins.'
     ],
     source: 'Hearts as usually played today, the Black Lady form with passing, the queen of spades and shooting the moon, after Wikipedia and pagat.com.',
-    init() { this.score = [0, 0, 0, 0]; this.over = null; this.decided = null; this.handNo = 0; this.notes = []; this.deal(); },
+    init() {
+      if (!this.seatCounts.includes(this.seats)) this.seats = this.seatsDefault;
+      this.n = this.seats; this.score = Array(this.n).fill(0); this.over = null; this.decided = null; this.handNo = 0; this.notes = []; this.deal();
+    },
+    seatList() { return Array.from({ length: this.n }, (_, s) => s); },
+    get per() { return (52 - HT_OUT[this.n].length) / this.n; }, // cards (and tricks) to a hand
     deal() {
-      const d = Array.from({ length: 52 }, (_, i) => i);
+      const n = this.n, out = HT_OUT[n], d = Array.from({ length: 52 }, (_, i) => i).filter(c => !out.includes(c)), per = this.per;
       for (let i = d.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [d[i], d[j]] = [d[j], d[i]]; }
-      this.hands = [0, 1, 2, 3].map(s => d.slice(s * 13, s * 13 + 13));
-      this.pass = HT_PASS[this.handNo % 4]; this.handNo++;
-      this.picks = [null, null, null, null]; this.marked = []; this.received = [[], [], [], []];
-      this.trick = []; this.taken = [[], [], [], []]; this.played = []; this.lastTrick = null; this.nTricks = 0; this.broken = false;
-      this.void = [0, 1, 2, 3].map(() => [false, false, false, false]); this.notes = [];
+      this.hands = this.seatList().map(s => d.slice(s * per, s * per + per));
+      const cycle = n % 2 ? HT_PASS_ODD : HT_PASS;
+      this.pass = cycle[this.handNo % cycle.length]; this.handNo++;
+      this.picks = this.hands.map(() => null); this.marked = []; this.received = this.hands.map(() => []);
+      this.trick = []; this.taken = this.hands.map(() => []); this.played = []; this.lastTrick = null; this.nTricks = 0; this.broken = false;
+      this.void = this.hands.map(() => [false, false, false, false]); this.notes = [];
       this.sortAll();
       if (this.pass === 'none') this.startPlay(); else { this.need = 'pass'; this.toMove = 0; }
     },
     // Online, a hand this seat cannot see holds backs (negative numbers), kept in number order as the server sends them.
     sortAll() { this.hands.forEach(h => h.sort((a, b) => (a < 0 || b < 0 ? a - b : [3, 2, 0, 1].indexOf(htSuit(a)) - [3, 2, 0, 1].indexOf(htSuit(b)) || htPow(a) - htPow(b)))); },
-    who(s) { return isYou(this, s) ? 'You' : this.people ? COMPASS[s] : HT_SEAT[s]; },
+    who(s) { return isYou(this, s) ? 'You' : this.people ? roundNames(this.n)[s] : this.SEATS[s]; },
     // A verb after who(s): "You take", "West takes".
     v(s, verb, verbs) { return isYou(this, s) ? verb : verbs; },
-    target(s) { return this.pass === 'left' ? (s + 1) % 4 : this.pass === 'right' ? (s + 3) % 4 : (s + 2) % 4; },
+    target(s) { const n = this.n; return this.pass === 'left' ? (s + 1) % n : this.pass === 'right' ? (s + n - 1) % n : (s + n / 2) % n; },
     startPlay() {
       this.need = 'play'; this.toMove = this.hands.findIndex(h => h.includes(HT_2C)); this.leader = this.toMove;
     },
@@ -9659,7 +9673,7 @@
     prompt0(me = 0) {
       const got = this.people && this.nTricks === 0 && !this.trick.length && this.need === 'play' && (this.received[me] || []).length ? `You received the ${this.received[me].map(htName).join(', the ')}. ` : '';
       switch (this.need) {
-        case 'pass': return `Pass three cards ${this.pass === 'across' ? 'across' : `to the ${this.pass}`}, to ${this.people ? COMPASS[this.target(me)] : HT_SEAT[this.target(me)]}: click three cards, then pass them${this.marked.length ? ` (${this.marked.length} marked)` : ''}.`;
+        case 'pass': return `Pass three cards ${this.pass === 'across' ? 'across' : `to the ${this.pass}`}, to ${this.who(this.target(me))}: click three cards, then pass them${this.marked.length ? ` (${this.marked.length} marked)` : ''}.`;
         case 'next': return this.notes.join(' ') + (this.decided ? ' Press See the result.' : ' Press Next hand when you are ready.');
         default: {
           if (!this.trick.length) return got + (this.nTricks === 0 ? 'You hold the two of clubs: lead it.' : `Lead any card${this.broken ? '' : ', but not a heart: hearts are not broken yet'}.`);
@@ -9691,10 +9705,10 @@
         // Each person chooses in turn (online, the next person still to choose is asked); then the Scribes
         // choose theirs, and all four pass at once.
         this.picks[s] = m.cards.slice(); this.marked = [];
-        const next = this.people ? [0, 1, 2, 3].find(k => this.people[k] && !this.picks[k]) : undefined;
+        const next = this.people ? this.seatList().find(k => this.people[k] && !this.picks[k]) : undefined;
         if (next !== undefined) { this.toMove = next; return { note: `${this.who(s)} ${this.v(s, 'choose', 'chooses')} three cards to pass.`, events: [{ type: 'mark' }] }; }
-        for (let k = 0; k < 4; k++) if (!this.picks[k]) this.picks[k] = this.passChoice(k);
-        for (let k = 0; k < 4; k++) { const t = this.target(k); this.picks[k].forEach(c => { this.hands[k].splice(this.hands[k].indexOf(c), 1); this.hands[t].push(c); }); this.received[t] = this.picks[k].slice(); }
+        for (const k of this.seatList()) if (!this.picks[k]) this.picks[k] = this.passChoice(k);
+        for (const k of this.seatList()) { const t = this.target(k); this.picks[k].forEach(c => { this.hands[k].splice(this.hands[k].indexOf(c), 1); this.hands[t].push(c); }); this.received[t] = this.picks[k].slice(); }
         this.marked = []; this.sortAll(); this.startPlay();
         events.push({ type: 'passed' });
         if (this.people) return { note: 'The cards are passed.', events }; // each reads what they received in their own prompt
@@ -9707,23 +9721,23 @@
       if (htSuit(m.card) === HT_H && !this.broken) { this.broken = true; note = 'Hearts are broken.'; }
       if (m.card === HT_QS) note = `${this.who(s)} ${this.v(s, 'play', 'plays')} the queen of spades!`;
       events.push({ type: 'play', seat: s, card: m.card });
-      if (this.trick.length < 4) { this.toMove = (s + 1) % 4; return { note, events }; }
+      if (this.trick.length < this.n) { this.toMove = (s + 1) % this.n; return { note, events }; }
       const w = this.best().seat, cards = this.trick.map(t => t.card), pts = cards.reduce((t, c) => t + htPoints(c), 0);
       this.taken[w].push(...cards); this.nTricks++; this.lastTrick = { cards, winner: w };
       this.trick = []; this.toMove = w;
       events.push({ type: 'trick', winner: w });
       const notes = [`${this.who(w)} ${this.v(w, 'take', 'takes')} the trick${pts ? `, and ${pts} point${pts > 1 ? 's' : ''}` : ''}.`];
-      if (this.nTricks === 13) this.endHand(notes);
+      if (this.nTricks === this.per) this.endHand(notes);
       return { note: (note ? note + ' ' : '') + notes.join(' '), events };
     },
     endHand(notes) {
       const pts = this.taken.map(cs => cs.reduce((t, c) => t + htPoints(c), 0)), moon = pts.indexOf(26);
-      const all = list => [0, 1, 2, 3].map(k => `${k === 0 && !this.people ? 'you' : this.who(k)} ${list[k]}`).join(', ');
-      if (moon >= 0) { for (let k = 0; k < 4; k++) if (k !== moon) this.score[k] += 26; notes.push(`${this.who(moon)} ${this.v(moon, 'shoot', 'shoots')} the moon: everyone else takes 26!`); }
+      const all = list => this.seatList().map(k => `${k === 0 && !this.people ? 'you' : this.who(k)} ${list[k]}`).join(', ');
+      if (moon >= 0) { for (const k of this.seatList()) if (k !== moon) this.score[k] += 26; notes.push(`${this.who(moon)} ${this.v(moon, 'shoot', 'shoots')} the moon: everyone else takes 26!`); }
       else { pts.forEach((p, k) => { this.score[k] += p; }); notes.push(`This hand: ${all(pts)}.`); }
       notes.push(`Scores: ${all(this.score)}.`);
       if (Math.max(...this.score) >= this.limit) {
-        const lo = Math.min(...this.score), winners = [0, 1, 2, 3].filter(k => this.score[k] === lo);
+        const lo = Math.min(...this.score), winners = this.seatList().filter(k => this.score[k] === lo);
         // seats: the winning seats, for the players online, where "you" is each of them in turn.
         if (winners.length === 1) this.decided = { winner: winners[0] === 0 ? 0 : 1, seats: winners, title: isYou(this, winners[0]) ? 'You win, with the lowest score' : `${this.who(winners[0])} wins, with the lowest score`, text: `Final scores: ${all(this.score)}.` };
         else notes.push('The lowest scores are level: another hand.');
@@ -9731,7 +9745,7 @@
       this.notes = notes.slice(); this.need = 'next'; this.toMove = 0;
     },
     passTurn() { if (this.over) return 0; this.seat = this.toMove; return this.people ? this.seat : this.seat === 0 ? 0 : 1; },
-    get scribeName() { return HT_SEAT[this.seat] || 'The Scribe'; },
+    get scribeName() { return this.SEATS[this.seat] || 'The Scribe'; },
     ended() { return !!this.over; },
     final() { return this.over; },
     result() { return this.over || null; },
@@ -9771,7 +9785,7 @@
         const safe = ms.filter(c => htSuit(c) !== HT_H && c !== HT_QS && !(htSuit(c) === 0 && htPow(c) > 11 && qsOut));
         return lo(safe.length ? safe : ms);
       }
-      const led = htSuit(this.trick[0].card), b = this.best(), last = this.trick.length === 3;
+      const led = htSuit(this.trick[0].card), b = this.best(), last = this.trick.length === this.n - 1;
       const pts = this.trick.reduce((t, x) => t + htPoints(x.card), 0);
       if (htSuit(ms[0]) === led) {
         const under = ms.filter(c => htPow(c) < htPow(b.card));
@@ -9787,8 +9801,8 @@
       return hi(hearts.length ? hearts : ms);
     },
     sample(s, ms) {
-      const known = new Set(this.played.concat(this.hands[s], this.received[s] || [])), pool = Array.from({ length: 52 }, (_, i) => i).filter(c => !known.has(c));
-      const tally = new Map(ms.map(c => [c, 0])), N = 30, others = [1, 2, 3].map(k => (s + k) % 4);
+      const n = this.n, known = new Set(this.played.concat(this.hands[s], this.received[s] || [], HT_OUT[n])), pool = Array.from({ length: 52 }, (_, i) => i).filter(c => !known.has(c));
+      const tally = new Map(ms.map(c => [c, 0])), N = n > 4 ? 18 : 30, others = this.seatList().slice(1).map(k => (s + k) % n);
       for (let k = 0; k < N; k++) {
         const hands = this.hands.map(h => h.slice());
         // Deal the unseen cards to the others, keeping each one's known voids, and the cards passed to them where they went.
@@ -9804,10 +9818,10 @@
         }
         for (const c of ms) {
           const w = Object.create(HEARTS);
-          Object.assign(w, { rollout: true, hands: hands.map(h => h.slice()), trick: this.trick.map(t => ({ ...t })), taken: this.taken.map(t => t.slice()), played: this.played.slice(), nTricks: this.nTricks, broken: this.broken, toMove: s, need: 'play', score: [0, 0, 0, 0], handNo: 1, variant: '100', void: this.void.map(v => v.slice()), notes: [], picks: [null, null, null, null], received: [[], [], [], []], pass: 'none' });
+          Object.assign(w, { rollout: true, hands: hands.map(h => h.slice()), trick: this.trick.map(t => ({ ...t })), taken: this.taken.map(t => t.slice()), played: this.played.slice(), nTricks: this.nTricks, broken: this.broken, toMove: s, need: 'play', n, seats: this.seats, people: this.people, score: Array(n).fill(0), handNo: 1, variant: '100', void: this.void.map(v => v.slice()), notes: [], picks: Array(n).fill(null), received: this.hands.map(() => []), pass: 'none' });
           w.apply({ pl: 1, seat: s, kind: 'play', card: c });
           let guard = 0;
-          while (w.nTricks < 13 && guard++ < 60) w.apply(w.aiPlan()[0]);
+          while (w.nTricks < this.per && guard++ < 60) w.apply(w.aiPlan()[0]);
           const p = w.taken.map(cs => cs.reduce((t, x) => t + htPoints(x), 0)), mineP = p.indexOf(26) >= 0 ? (p[s] === 26 ? 0 : 26) : p[s];
           tally.set(c, tally.get(c) + mineP);
         }
@@ -10831,8 +10845,10 @@
   };
 
   /* -------------------------------------------------------------- Pope Joan
-   * The 18th-century English round game on its staking board of eight compartments. Four players (0 you, South;
-   * 1 West; 2 North; 3 East) and a dead hand (4) nobody plays from; play goes to the left. A French pack without
+   * The 18th-century English round game on its staking board of eight compartments. Three to eight players, four
+   * by default (0 you, South; 1 West; 2 North; 3 East; roundNames for other counts), and a dead hand (seat n)
+   * nobody plays from; play goes to the left. The cards are dealt evenly to the players and the dead hand, which
+   * takes the odd ones and the turn-up. A French pack without
    * the eight of diamonds, numbered suit * 13 + rank (rank 0 the ace, which is low here; king 12 highest).
    * Spades, hearts, diamonds, clubs. The nine of diamonds is the Pope. */
   const PJ_SEAT = ['You', 'West', 'North', 'East'];
@@ -10848,28 +10864,30 @@
   const PJ_HONOUR = { 0: 'ace', 12: 'king', 11: 'queen', 10: 'jack' };
   const pjShuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const POPEJOAN = {
-    id: 'popejoan', name: 'Pope Joan', dice: false, cardName: pjName, seats: 4,
-    SEATS: PJ_SEAT, SUITS: PJ_SUIT, BOX: PJ_BOX, BOX_NAME: PJ_BOX_NAME, POPE: PJ_POPE,
+    id: 'popejoan', name: 'Pope Joan', dice: false, cardName: pjName, seats: 4, seatCounts: [3, 4, 5, 6, 7, 8], seatsDefault: 4,
+    get SEATS() { return this.seats === 4 ? PJ_SEAT : ['You'].concat(roundNames(this.seats).slice(1)); }, SUITS: PJ_SUIT, BOX: PJ_BOX, BOX_NAME: PJ_BOX_NAME, POPE: PJ_POPE,
     get first() { return this.people ? this.toMove : this.toMove === undefined || this.toMove === 0 ? 0 : 1; },
     variants: [{ id: '4', label: 'Four deals' }, { id: '8', label: 'Eight deals' }], variant: '4', variantLabel: 'Game',
     setVariant(id) { this.variant = id === '8' ? '8' : '4'; },
     get followPrompt() { return this.prompt0(); },
     rules: [
       'Four players with 30 counters each, and a board of eight compartments. Each dealer dresses the board: six counters on Pope, two each on Matrimony and Intrigue, one each on Ace, King, Queen, Jack and Game. Counters not won stay for the next deal.',
-      'The pack has no eight of diamonds. Ten cards each, ten to a dead hand that nobody plays, and the last card turned up for trumps. If it is the ace, king, queen or jack of trumps, or the nine of diamonds (the Pope), the dealer takes that compartment at once.',
+      'The pack has no eight of diamonds. Ten cards each, ten to a dead hand that nobody plays, and the last card turned up for trumps (three to eight can play, chosen in Options: the cards are dealt evenly round the players and the dead hand, which takes any left over). If it is the ace, king, queen or jack of trumps, or the nine of diamonds (the Pope), the dealer takes that compartment at once.',
       'The player left of the dealer leads the lowest card they hold of any suit they choose. Whoever holds the next card up in that suit plays it, and so on, aces low, kings high. The run stops at a king, or when the next card is in the dead hand or out of the pack (the seven of diamonds always stops, since there is no eight). Whoever played the last card leads again, the lowest card of any suit. Here the cards that follow are played for you.',
       'Play the ace, king, queen or jack of trumps and take that compartment; play the Pope and take Pope. Play both the queen and jack of trumps for Intrigue, both the king and queen for Matrimony.',
       'The first to play their last card takes Game, and a counter from each other player for every card they still hold; whoever still holds the Pope pays nothing.',
       'After four deals (or eight), whoever has most counters wins.'
     ],
     source: 'Pope Joan as David Parlett gives it from the Victorian sources, with Wikipedia\'s account of the deal and the turn-up. The hall deals ten to each player and ten and the turn-up to the dead hand.',
-    init() { this.purse = [30, 30, 30, 30]; this.board = Object.fromEntries(PJ_BOX.map(b => [b, 0])); this.dealNo = 0; this.dealer = 3; this.over = null; this.decided = null; this.notes = []; this.deal(); },
+    init() {
+      if (!this.seatCounts.includes(this.seats)) this.seats = this.seatsDefault;
+      this.n = this.seats; this.purse = Array(this.n).fill(30); this.board = Object.fromEntries(PJ_BOX.map(b => [b, 0])); this.dealNo = 0; this.dealer = this.n - 1; this.over = null; this.decided = null; this.notes = []; this.deal(); },
     get limit() { return +this.variant; },
     deal() {
-      this.dealer = (this.dealer + 1) % 4; this.dealNo++;
-      const d = pjShuffle(Array.from({ length: 52 }, (_, i) => i).filter(c => c !== PJ_GONE));
-      this.hands = [0, 1, 2, 3, 4].map(k => d.slice(k * 10, k * 10 + 10));
-      this.turnUp = d[50]; this.hands[4].push(this.turnUp); this.trump = pjSuit(this.turnUp);
+      const n = this.n; this.dealer = (this.dealer + 1) % n; this.dealNo++;
+      const d = pjShuffle(Array.from({ length: 52 }, (_, i) => i).filter(c => c !== PJ_GONE)), per = Math.floor(50 / (n + 1));
+      this.hands = this.seatList().map(k => d.slice(k * per, k * per + per)).concat([d.slice(n * per, 50)]); // the dead hand last
+      this.turnUp = d[50]; this.hands[n].push(this.turnUp); this.trump = pjSuit(this.turnUp);
       this.played = []; this.playedBy = []; this.honours = {}; this.claimed = []; this.notes = []; this.run = [];
       this.dressed = {};
       for (const b of PJ_BOX) { const a = Math.min(PJ_DRESS[b], this.purse[this.dealer]); this.purse[this.dealer] -= a; this.board[b] += a; this.dressed[b] = a; }
@@ -10877,13 +10895,14 @@
       const r = pjRank(this.turnUp), won = this.turnUp === PJ_POPE ? 'pope' : PJ_HONOUR[r];
       this.turnNote = '';
       if (won) { const n = this.take(this.dealer, won); this.turnNote = `The ${pjName(this.turnUp)} is turned up: ${isYou(this, this.dealer) ? 'you take' : this.who(this.dealer) + ' takes'} ${PJ_BOX_NAME[won]} (${n}).`; }
-      this.need = 'lead'; this.toMove = (this.dealer + 1) % 4;
+      this.need = 'lead'; this.toMove = (this.dealer + 1) % n;
     },
+    seatList() { return Array.from({ length: this.n }, (_, s) => s); },
     sortAll() { this.hands.forEach(h => h.sort((a, b) => a - b)); },
-    who(s) { return isYou(this, s) ? 'You' : this.people ? COMPASS[s] : PJ_SEAT[s]; },
+    who(s) { return isYou(this, s) ? 'You' : this.people ? roundNames(this.n)[s] : this.SEATS[s]; },
     v(s, verb, verbs) { return isYou(this, s) ? verb : verbs; },
     take(s, box) { const n = this.board[box]; this.purse[s] += n; this.board[box] = 0; this.claimed.push({ seat: s, box, n }); return n; },
-    holder(c) { for (let k = 0; k < 5; k++) if (this.hands[k].includes(c)) return k; return -1; },
+    holder(c) { for (let k = 0; k <= this.n; k++) if (this.hands[k].includes(c)) return k; return -1; },
     leads(s) { // the lowest card of each suit the player holds
       const out = []; for (let su = 0; su < 4; su++) { const cs = this.hands[s].filter(c => pjSuit(c) === su); if (cs.length) out.push(Math.min(...cs)); }
       return out;
@@ -10928,7 +10947,7 @@
         const nx = c + 1, su = pjSuit(c);
         if (pjRank(c) === 12 || nx === PJ_GONE || pjSuit(nx) !== su) break;
         const k = this.holder(nx);
-        if (k < 0 || k === 4) break;
+        if (k < 0 || k === this.n) break;
         s = k; c = nx; this.playCard(s, c, events, notes); this.run.push({ seat: s, card: c });
       }
       events.push({ type: 'stop', seat: s, card: c });
@@ -10942,7 +10961,7 @@
     },
     endDeal(w, events) {
       const n0 = this.take(w, 'game'); let got = 0; const lines = [];
-      for (let s = 0; s < 4; s++) {
+      for (const s of this.seatList()) {
         if (s === w) continue;
         if (this.hands[s].includes(PJ_POPE)) { lines.push(`${this.who(s)} ${this.v(s, 'hold', 'holds')} the Pope and ${this.v(s, 'pay', 'pays')} nothing.`); continue; }
         const n = Math.min(this.hands[s].length, this.purse[s]); this.purse[s] -= n; this.purse[w] += n; got += n;
@@ -10951,21 +10970,21 @@
       const notes = [`${this.who(w)} ${this.v(w, 'are', 'is')} out of cards and ${this.v(w, 'take', 'takes')} Game (${n0}), and ${got} for the cards still held.`].concat(lines);
       const left = PJ_BOX.filter(b => this.board[b]).map(b => `${PJ_BOX_NAME[b]} ${this.board[b]}`);
       if (left.length) notes.push(`Left on the board: ${left.join(', ')}.`);
-      const each = () => [0, 1, 2, 3].map(s => `${isYou(this, s) ? 'you' : this.who(s)} ${this.purse[s]}`).join(', ');
+      const each = () => this.seatList().map(s => `${isYou(this, s) ? 'you' : this.who(s)} ${this.purse[s]}`).join(', ');
       notes.push(`Counters: ${each()}.`);
       if (this.dealNo >= this.limit) {
-        const hi = Math.max(...this.purse), top = [0, 1, 2, 3].filter(s => this.purse[s] === hi);
+        const hi = Math.max(...this.purse), top = this.seatList().filter(s => this.purse[s] === hi);
         const text = `Final counters: ${each()}.`;
         this.decided = this.people ? { winner: top.length > 1 ? 2 : top[0] === 0 ? 0 : 1, title: top.length > 1 ? `${top.map(s => this.who(s)).join(' and ')} share the win` : `${this.who(top[0])} wins`, text }
-          : top.length > 1 ? (top.includes(0) ? { winner: 2, title: 'A shared win', text } : { winner: 1, title: `${top.map(s => PJ_SEAT[s]).join(' and ')} share the win`, text })
-          : { winner: top[0] === 0 ? 0 : 1, title: top[0] === 0 ? 'You win' : `${PJ_SEAT[top[0]]} wins`, text };
+          : top.length > 1 ? (top.includes(0) ? { winner: 2, title: 'A shared win', text } : { winner: 1, title: `${top.map(s => this.SEATS[s]).join(' and ')} share the win`, text })
+          : { winner: top[0] === 0 ? 0 : 1, title: top[0] === 0 ? 'You win' : `${this.SEATS[top[0]]} wins`, text };
         this.decided.seats = top;
       }
       this.notes = notes; this.need = 'next'; this.toMove = 0;
       return notes.join(' ');
     },
     passTurn() { if (this.over) return 0; this.seat = this.toMove; return this.people ? this.seat : this.seat === 0 ? 0 : 1; },
-    get scribeName() { return PJ_SEAT[this.seat] || 'The Scribe'; },
+    get scribeName() { return this.SEATS[this.seat] || 'The Scribe'; },
     ended() { return !!this.over; },
     final() { return this.over; },
     result() { return this.over || null; },
@@ -10998,10 +11017,11 @@
       const tally = new Map(ms.map(c => [c, 0])), N = 40;
       for (let k = 0; k < N; k++) {
         const d = pjShuffle(pool.slice()), hands = this.hands.map((h, o) => (o === s ? h.slice() : []));
-        for (let o = 0; o < 5; o++) if (o !== s) { const need = this.hands[o].length - (o === 4 ? 1 : 0); hands[o] = d.splice(0, need); if (o === 4) hands[o].push(this.turnUp); }
+        const dead = this.n;
+        for (let o = 0; o <= dead; o++) if (o !== s) { const need = this.hands[o].length - (o === dead ? 1 : 0); hands[o] = d.splice(0, need); if (o === dead) hands[o].push(this.turnUp); }
         for (const c of ms) {
           const w = Object.create(POPEJOAN);
-          Object.assign(w, { rollout: true, hands: hands.map(h => h.slice()), played: this.played.slice(), honours: { ...this.honours }, claimed: [], board: { ...this.board }, purse: this.purse.slice(), trump: this.trump, turnUp: this.turnUp, toMove: s, need: 'lead', dealNo: 1, variant: '8', notes: [], run: [] });
+          Object.assign(w, { rollout: true, hands: hands.map(h => h.slice()), played: this.played.slice(), honours: { ...this.honours }, claimed: [], board: { ...this.board }, purse: this.purse.slice(), trump: this.trump, turnUp: this.turnUp, toMove: s, need: 'lead', dealNo: 1, variant: '8', notes: [], run: [], n: this.n, seats: this.seats, people: this.people });
           const before = w.purse[s];
           w.apply({ pl: 1, seat: s, kind: 'lead', card: c });
           let guard = 0;

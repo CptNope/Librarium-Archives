@@ -36,6 +36,7 @@ async function startGame(ex) {
   if (!on) play.online = null;
   if (g.variants) g.setVariant(on ? on.settings.variant ?? g.variant : (store.variants || {})[g.id] || g.variant);
   for (const t of g.toggles || []) g.setToggle(t.id, on ? !!(on.settings.toggles || {})[t.id] : toggleOn(g, t));
+  if (g.seatCounts) g.seats = on ? on.n : playersChosen(g).n; // a card table whose seats are chosen: how many sit at it
   const seats = play.seats = on ? null : seatsFor(g); // a table for more than two (19-sound.js)
   play.hotseat = on ? true : seats ? seats.includes('friend') : friendOn(g);
   if (!on) delete g.people; // the seats people played online, at a table for three or four, stay online
@@ -78,7 +79,7 @@ async function startGame(ex) {
   if (g.dice) renderDice(g, null);
   updateScore();
   if (on) setMsg('Online', 'Sitting down…', true);
-  else if (g.names) { const f = g.toMove !== undefined ? g.toMove : g.first; setMsg(g.names[f], f === 0 ? '' : `${g.names[f]} ${g.v ? g.v(f, 'move') : 'moves'} first.`); } // a table for more than two: by name
+  else if (g.names) { const f = g.toMove !== undefined ? g.toMove : g.first; setMsg(g.names[f], f === 0 ? '' : `${g.names[f]} ${g.v ? g.v(f, 'move', 'moves') : 'moves'} first.`); } // a table for more than two: by name
   else setMsg(g.first === 0 ? 'Your turn' : scribeName(g), g.first === 0 ? '' : `${scribeName(g)} moves first.`);
   await flyToPlay(ex);
   if (on) { if (play.online === on && mode === 'play') onlineSeated(); return; }

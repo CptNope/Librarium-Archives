@@ -33,7 +33,7 @@ const PRINT = 'https://cptnope.github.io/Librarium-Archives/print/';
 const UNDO = setOf('UNDO_OK'), SAVE = setOf('SAVE_OK'), HOT = new Set([...setOf('HOTSEAT'), ...setOf('PASS_FOUR'), ...setOf('HIDDEN_SEATS')]), // every table a friend can join at this screen
   DICE_HINT = setOf('DICE_HINT'), ONLINE = setOf('ONLINE_GAMES');
 // Online, on the players' own devices: how many people, and who fills the other seats.
-const onlineText = g => !ONLINE.has(g.id) ? 'No' : g.maxPlayers ? `Yes, at a table of 2 to ${g.maxPlayers}, on their own devices; the Scribe plays any seat no person takes (see [Online play](../online.md#choosing-how-many-sit-at-the-table))` : g.seats > 2 ? `Yes, for ${g.seats === 3 ? '2 or 3' : `2 to ${g.seats}`} people, on their own devices; the Scribe plays any seat left over${g.partnership ? ', and a friend sits as your partner or an opponent' : ''} (see [Online play](../online.md#tables-for-three-or-four))` : 'Yes, for 2 people, on their own devices (see [Online play](../online.md))';
+const onlineText = g => !ONLINE.has(g.id) ? 'No' : g.seatCounts ? `Yes, at a table of ${g.seatCounts[0]} to ${g.seatCounts[g.seatCounts.length - 1]}, with 2 or more people on their own devices; the Scribe plays any seat no person takes (see [Online play](../online.md#choosing-how-many-sit-at-the-table))` : g.maxPlayers ? `Yes, at a table of 2 to ${g.maxPlayers}, on their own devices; the Scribe plays any seat no person takes (see [Online play](../online.md#choosing-how-many-sit-at-the-table))` : g.seats > 2 ? `Yes, for ${g.seats === 3 ? '2 or 3' : `2 to ${g.seats}`} people, on their own devices; the Scribe plays any seat left over${g.partnership ? ', and a friend sits as your partner or an opponent' : ''} (see [Online play](../online.md#tables-for-three-or-four))` : 'Yes, for 2 people, on their own devices (see [Online play](../online.md))';
 const NO_HINT = new Set([...all.match(/const canHint = [^\n]*?\[([^\]]*)\]\.includes/)[1].matchAll(/'([\w-]+)'/g)].map(x => x[1]));
 const PACK_TABLES = Object.fromEntries([...all.match(/const PACK_TABLES = \{([^}]*)\}/)[1].matchAll(/(\w+): '(\w+)'/g)].map(x => [x[1], x[2]]));
 const canHint = g => !!g.aiPlan && (g.dice ? DICE_HINT.has(g.id) : !NO_HINT.has(g.id));
@@ -171,7 +171,7 @@ function page(st, i) {
     o.push('## At the table', '', '| | |', '| --- | --- |');
     o.push(`| The Scribe | ${g.solo ? (g.id === 'faro' ? 'None: the bank only deals' : 'None: Patience is played alone') : 'Gentle, Fair or Sharp (see [the Scribe](../scribe.md#levels))'} |`);
     o.push(`| Pass-and-play with a friend | ${yes(HOT.has(g.id))} |`);
-    if (g.maxPlayers) { const c = g.playerCounts || Array.from({ length: g.maxPlayers - 1 }, (_, k) => k + 2); o.push(`| Players at one screen | ${c.length > 2 ? `${c.slice(0, -1).join(', ')} or ${c[c.length - 1]}` : c.join(' or ')}, chosen under Options; each seat beyond yours goes to the Scribe or to a friend |`); }
+    if (g.maxPlayers || g.seatCounts) { const c = g.playerCounts || g.seatCounts || Array.from({ length: g.maxPlayers - 1 }, (_, k) => k + 2); o.push(`| Players at one screen | ${c.length > 2 ? `${c.slice(0, -1).join(', ')} or ${c[c.length - 1]}` : c.join(' or ')}, chosen under Options; each seat beyond yours goes to the Scribe or to a friend |`); }
     if (!g.solo) o.push(`| Online with friends | ${onlineText(g)} |`);
     o.push(`| Undo | ${yes(UNDO.has(g.id))} |`);
     o.push(`| Hint | ${yes(canHint(g))} |`);

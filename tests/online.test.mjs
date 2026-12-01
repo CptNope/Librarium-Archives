@@ -114,6 +114,20 @@ test('tables where the number is chosen, for three or more: people and the Scrib
   assert.equal(new Referee(R, 'ludo', {}).n, 2);
 });
 
+test('card tables whose seats are chosen: every size, with people and the Scribe', { timeout: 900000 }, () => {
+  const tables = [...ONLINE].filter(id => R[id].seatCounts);
+  assert.deepEqual(tables.sort(), ['hearts', 'popejoan']);
+  for (const id of tables) for (const t of R[id].seatCounts) for (const k of [...new Set([2, t])]) {
+    const { ref } = playOut(id, { settings: { seats: t, players: k }, maxActions: 1500 });
+    assert.equal(ref.n, t, `${id}: the table's size`);
+    assert.equal(ref.engine.n, t, `${id}: the engine seats as many`);
+    assert.equal(ref.engine.hands.length, id === 'popejoan' ? t + 1 : t, `${id}: a hand for every seat`);
+    assert.equal(ref.seats.length, k, `${id}: as many people as the host chose`);
+    assert.equal(Referee.unpack(R, ref.pack()).n, t, `${id}: a sleeping room wakes at its size`);
+  }
+  assert.equal(new Referee(R, 'hearts', {}).n, 4, 'four unless the host asks otherwise');
+  assert.equal(new Referee(R, 'popejoan', { seats: 9 }).n, 4);
+});
 test('a throw comes from the server, and only the player to move may throw', () => {
   const ref = new Referee(R, 'ur', {});
   ref.start();
@@ -154,12 +168,14 @@ test('card tables: no card a seat has not seen ever reaches it, and its page kee
     let checked = 0, moves = 0, inStep = 0, games = 0;
     for (let n = 0; n < 4; n++) {
       // (A table where the number is chosen sits two, then three and four, with the Scribe in some seats.)
-      const ref = new Referee(R, id, R[id].maxPlayers ? [{}, { seats: 3, players: 2 }, { seats: 4, players: 3 }, { seats: 4, players: 2 }][n] : (R[id].seats || 2) > 2 ? SEATINGS[n] : {});
+      // (A card table whose seats are chosen sits its smallest and largest tables, and five, with two or three people.)
+      const sc = R[id].seatCounts, big = sc && sc[sc.length - 1];
+      const ref = new Referee(R, id, R[id].maxPlayers ? [{}, { seats: 3, players: 2 }, { seats: 4, players: 3 }, { seats: 4, players: 2 }][n] : sc ? [{ players: 2 }, { seats: sc[0], players: 2 }, { seats: big, players: 3 }, { seats: 5, players: 2 }][n] : (R[id].seats || 2) > 2 ? SEATINGS[n] : {});
       const people = ref.seats;
       const first = ref.start();
       // Each person's page, and the cards that seat has seen (its own, and everything shown on the table).
       const pages = [], seen = [];
-      for (const s of people) { const g = Object.create(R[id]); g.surface = 0; if (g.variants) g.setVariant(g.variant); g.init(); pages[s] = g; seen[s] = new Set(); }
+      for (const s of people) { const g = Object.create(R[id]); g.surface = 0; if (g.seatCounts) g.seats = ref.n; if (g.variants) g.setVariant(g.variant); g.init(); pages[s] = g; seen[s] = new Set(); }
       const look = (seat, raw) => { const hid = new Set(spec.hidden(seat, raw).concat(blank(seat, raw)).map(p => p.join('.'))); cardsAt(raw, spec.cards(raw).filter(p => !hid.has(p.join('.')))).forEach(v => seen[seat].add(v)); };
       // Nothing in what a seat is sent may be, or name, a card hidden from it that it has never seen.
       const check = (seat, raw, msg) => {

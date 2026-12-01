@@ -1341,6 +1341,19 @@ function wsHandSpot(seat, i, n, y) {
   if (seat === 2) return V3(-t, y + i * 0.0004, -0.36);
   return seat === 1 ? V3(-0.44, y + i * 0.0004, t) : V3(0.44, y + i * 0.0004, -t);
 }
+/* A card table whose seats are chosen (Hearts, Pope Joan): n seats evenly round the table, by angle from the near
+ * one (rtSeat), clockwise as play goes to the left; a place toward a seat (rtAt): out to (rx, rz) on the ellipse,
+ * t along that seat's edge. A hand: the near one spread wide, the others closer (rtHand). At four, the places
+ * are Whist's own. */
+function rtSeat(seat, n) { const rel = (seat - ME() + n) % n, a = (rel * 2 * Math.PI) / n; return { rel, a, s: Math.sin(a), c: Math.cos(a), yaw: -a, n }; }
+const rtAt = (p, rx, rz, t, y) => V3(-p.s * rx + t * p.c, y, p.c * rz + t * p.s);
+const rtGap = (p, count) => (p.rel === 0 ? Math.min(0.058, 0.9 / Math.max(1, count - 1)) : p.n > 4 ? 0.028 : 0.032);
+function rtHand(seat, n, i, count, y) {
+  if (n === 4) return wsHandSpot(seat, i, count, y);
+  const p = rtSeat(seat, n);
+  return rtAt(p, p.rel === 0 ? 0 : 0.42, 0.36, (i - (count - 1) / 2) * rtGap(p, count), y + i * 0.0004);
+}
+const rtYaw = (seat, n) => (n === 4 ? wsYaw(seat) : rtSeat(seat, n).yaw);
 function wsTrickSpot(seat, y) { return [V3(0, y, 0.1), V3(-0.1, y, 0), V3(0, y, -0.1), V3(0.1, y, 0)][wsRel(seat)]; }
 function buildWhist(group) {
   const W = 1.1, D = 0.96;
@@ -2203,6 +2216,10 @@ function buildHearts(group) {
 const CHIP_COLS = [0xe8dcc0, 0xb84a2a, 0x2a4a7a, 0x2f6b2a, 0xc8901e, 0x1c1c1c];
 const CHIP_H = 0.0032, chipGeo = new THREE.CylinderGeometry(0.015, 0.015, CHIP_H - 0.0002, 18);
 const chipMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4 });
+// A table's counters, made again when its presenter lays the table out again (online, the page does so whenever
+// its copy of the game has drifted from the server's): the old set goes first, or every re-lay would leave
+// another full set of chips in the scene, and a long online game would slow to a crawl.
+function chipsAgain(group, old, max) { if (old) { group.remove(old); if (old.dispose) old.dispose(); } return chipSet(group, max); }
 function chipSet(group, max = 240) {
   const m = new THREE.InstancedMesh(chipGeo, chipMat, max);
   // The colour buffer is made at full size before the count drops to nothing (setColorAt sizes it by count).
@@ -8594,33 +8611,46 @@ const CASSINO_P = {
   },
 };
 // Hearts sits like Whist, four hands round the table, but every player keeps their own tricks, in a pile at
-// their right hand. Before a hand, the three cards you mark to pass are lifted out of the hand.
+// their right hand. Before a hand, the three cards you mark to pass are lifted out of the hand. With three, five
+// or six, the seats go evenly round the table (rtSeat, build-whist.js), each at its own angle from the near one.
+const htSeat = seat => rtSeat(seat, GAMES.hearts.n || 4);
 const HEARTS_P = {
   camW: 1.15,
-  intro() { return 'Four players, each for themselves: you, West, North and East. ' + this.prompt(); },
+  intro() {
+    const G = GAMES.hearts, n = G.n || 4;
+    if (n === 4) return 'Four players, each for themselves: you, West, North and East. ' + this.prompt();
+    const names = G.seatList().slice(1).map(s => G.who(s));
+    return `${['', '', '', 'Three', '', 'Five', 'Six'][n]} players, each for themselves: you, ${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}, with ${G.per} cards each. ` + this.prompt();
+  },
   prompt() { return GAMES.hearts.prompt0(ME()); },
   choosePrompt() { return GAMES.hearts.prompt0(ME()); },
   setup(ex) { ex.group.userData.display.forEach(m => { m.visible = false; }); this.ex = ex; this.redeal(); },
   leave(ex) { ex.group.userData.display.forEach(m => { m.visible = true; }); (this.cards || []).forEach(m => ex.group.remove(m)); this.cards = []; },
   y: () => GAMES.hearts.surface + 0.001,
   card(c) { let m = this.mesh.get(c); if (!m) { m = crCard(c); this.ex.group.add(m); this.cards.push(m); this.mesh.set(c, m); } return m; },
-  pileSpot(seat, k) { const a = wsYaw(seat), r = 0.27, t = 0.3; return V3(r * Math.sin(a) + t * Math.cos(a), this.y() + 0.001 + k * 0.0018, r * Math.cos(a) - t * Math.sin(a)); },
+  pileSpot(seat, k) {
+    const p = htSeat(seat), r = p.n > 4 ? 0.2 : 0.27, t = p.n > 4 ? 0.2 : 0.3;
+    return V3(-r * p.s + t * p.c, this.y() + 0.001 + k * 0.0018, r * p.c + t * p.s);
+  },
+  handSpot(seat, i, n) { return rtHand(seat, GAMES.hearts.n || 4, i, n, this.y()); },
+  trickSpot(seat, y) { const p = htSeat(seat); return p.n === 4 ? wsTrickSpot(seat, y) : V3(-p.s * 0.11, y, p.c * 0.11); },
+  yaw(seat) { return rtYaw(seat, GAMES.hearts.n || 4); },
   down(m) { m.rotation.set(0, Math.PI / 2, Math.PI); },
   redeal() {
     const G = GAMES.hearts;
     (this.cards || []).forEach(m => this.ex.group.remove(m));
-    this.cards = []; this.mesh = new Map(); this.piles = [0, 0, 0, 0];
-    for (let s = 0; s < 4; s++) this.layHand(s, true);
+    this.cards = []; this.mesh = new Map(); this.piles = G.hands.map(() => 0);
+    for (const s of G.hands.keys()) this.layHand(s, true);
     // A resumed game: each player's taken cards go back on their pile.
     G.taken.forEach((cs, s) => cs.forEach(c => { const m = this.card(c), to = this.pileSpot(s, this.piles[s]++ / 4); m.position.copy(to); this.down(m); }));
-    G.trick.forEach((t, j) => { const m = this.card(t.card); m.position.copy(wsTrickSpot(t.seat, this.y() + 0.002 + j * 0.0005)); m.rotation.set(0, wsYaw(t.seat), 0); });
+    G.trick.forEach((t, j) => { const m = this.card(t.card); m.position.copy(this.trickSpot(t.seat, this.y() + 0.002 + j * 0.0005)); m.rotation.set(0, this.yaw(t.seat), 0); });
   },
   layHand(seat, instant) {
     const G = GAMES.hearts, h = G.hands[seat], jobs = [];
     h.forEach((c, i) => {
-      const m = this.card(c), to = wsHandSpot(seat, i, h.length, this.y());
+      const m = this.card(c), to = this.handSpot(seat, i, h.length);
       if (seat === ME() && G.need === 'pass' && G.toMove === ME() && G.marked.includes(c)) { to.z -= 0.035; to.y += 0.006; } // marked to pass
-      m.rotation.set(0, wsYaw(seat), seat === ME() ? 0 : Math.PI);
+      m.rotation.set(0, this.yaw(seat), seat === ME() ? 0 : Math.PI);
       if (instant) m.position.copy(to); else jobs.push(hop(m, to, 0.2, 0.008));
     });
     return Promise.all(jobs);
@@ -8635,13 +8665,13 @@ const HEARTS_P = {
       if (tok !== play.token) return res;
       if (e.type === 'deal') { this.redeal(); continue; }
       if (e.type === 'mark') { await this.layHand(ME()); continue; }
-      if (e.type === 'passed') { sfx.card(); await Promise.all([0, 1, 2, 3].map(s => this.layHand(s))); continue; }
+      if (e.type === 'passed') { sfx.card(); await Promise.all(G.hands.map((h, s) => this.layHand(s))); continue; }
       if (e.type === 'play') {
-        const mc = this.card(e.card), flip = mc.rotation.z !== 0, at = wsTrickSpot(e.seat, this.y() + 0.002 + before * 0.0005);
+        const mc = this.card(e.card), flip = mc.rotation.z !== 0, at = this.trickSpot(e.seat, this.y() + 0.002 + before * 0.0005);
         sfx.card();
         if (flip) tween(0.3, k => { mc.rotation.z = Math.PI * (1 - k); });
         await hop(mc, at, 0.3, 0.05);
-        mc.rotation.set(0, wsYaw(e.seat) + (Math.random() - 0.5) * 0.2, 0);
+        mc.rotation.set(0, this.yaw(e.seat) + (Math.random() - 0.5) * 0.2, 0);
         await this.layHand(e.seat);
       }
       if (e.type === 'trick') {
@@ -8656,8 +8686,8 @@ const HEARTS_P = {
   },
   score() {
     const G = GAMES.hearts, pts = G.taken.map(cs => cs.reduce((t, c) => t + (c === 11 ? 13 : ((c / 13) | 0) === 1 ? 1 : 0), 0));
-    const n = seatLabels(G, ['You', 'West', 'North', 'East']);
-    return [[n[0], G.score[0]], [n[1], G.score[1]], [n[2], G.score[2]], [n[3], G.score[3]], `to ${G.limit}, lowest wins · this hand ${pts.join('–')}${G.broken ? ' · hearts broken' : ''}`];
+    const n = seatLabels(G, G.SEATS.slice(0, G.score.length));
+    return G.score.map((x, s) => [n[s], x]).concat([`to ${G.limit}, lowest wins · this hand ${pts.join('–')}${G.broken ? ' · hearts broken' : ''}`]);
   },
 };
 // Pinochle: laid out as Bézique, its parent. Each hand of twelve, the melds laid face up in front of it, the stock with the
@@ -8837,7 +8867,7 @@ const PRIMERO_P = {
   intro() { const G = GAMES.primero; return `${G.dealer ? 'The Scribe deals' : 'You deal'}; both put a counter in the pot. ` + this.prompt(); },
   prompt() { return GAMES.primero.prompt0(ME()); },
   choosePrompt() { return GAMES.primero.prompt0(ME()); },
-  setup(ex) { ex.group.userData.display.forEach(m => { m.visible = false; }); this.ex = ex; this.chips = chipSet(ex.group, 120); this.redeal(); },
+  setup(ex) { ex.group.userData.display.forEach(m => { m.visible = false; }); this.ex = ex; this.chips = chipsAgain(ex.group, this.chips, 120); this.redeal(); },
   leave(ex) { ex.group.userData.display.forEach(m => { m.visible = true; }); (this.cards || []).forEach(m => ex.group.remove(m)); this.cards = []; if (this.chips) ex.group.remove(this.chips); this.chips = null; },
   y: () => GAMES.primero.surface + 0.001,
   card(c) { let m = this.mesh.get(c); if (!m) { m = crCard(c); m.scale.set(1.15, 1, 1.15); this.ex.group.add(m); this.cards.push(m); this.mesh.set(c, m); } m.visible = true; return m; },
@@ -8970,21 +9000,32 @@ const MADIAO_P = {
 // corner. Each card played is laid face up in front of its player; each player's counters sit at their left.
 const POPEJOAN_P = {
   camW: 1.15,
-  intro() { const G = GAMES.popejoan; return `${G.who(G.dealer)} ${G.v(G.dealer, 'deal', 'deals')} and dresses the board; ${G.SUITS[G.trump]} are trumps. ${G.turnNote} ` + this.prompt(); },
+  intro() { const G = GAMES.popejoan; return (G.n !== 4 ? `${G.n} players, ${G.hands[0].length} cards each; the dead hand has ${G.hands[G.n].length}. ` : '') + `${G.who(G.dealer)} ${G.v(G.dealer, 'deal', 'deals')} and dresses the board; ${G.SUITS[G.trump]} are trumps. ${G.turnNote} ` + this.prompt(); },
   prompt() { return GAMES.popejoan.prompt0(ME()); },
   choosePrompt() { return GAMES.popejoan.prompt0(ME()); },
-  setup(ex) { ex.group.userData.display.forEach(m => { m.visible = false; }); this.ex = ex; this.chips = chipSet(ex.group, 240); this.redeal(); },
+  setup(ex) { ex.group.userData.display.forEach(m => { m.visible = false; }); this.ex = ex; this.chips = chipsAgain(ex.group, this.chips, 260); this.redeal(); }, // up to eight purses of thirty
   leave(ex) { ex.group.userData.display.forEach(m => { m.visible = true; }); (this.cards || []).forEach(m => ex.group.remove(m)); this.cards = []; if (this.chips) ex.group.remove(this.chips); this.chips = null; },
   y: () => GAMES.popejoan.surface + 0.001,
   card(c) { let m = this.mesh.get(c); if (!m) { m = crCard(c); this.ex.group.add(m); this.cards.push(m); this.mesh.set(c, m); } m.visible = true; return m; },
-  deadSpot: k => V3(-0.46, GAMES.popejoan.surface + 0.001 + k * 0.0016, -0.36),
-  turnSpot() { return V3(-0.38, this.y() + 0.003, -0.36); },
+  // The dead hand and the turn-up in the far left corner (at more than four, tucked further into it).
+  deadSpot: k => (GAMES.popejoan.n === 4 ? V3(-0.46, GAMES.popejoan.surface + 0.001 + k * 0.0016, -0.36) : V3(-0.47, GAMES.popejoan.surface + 0.001 + k * 0.0016, -0.4)),
+  turnSpot() { return GAMES.popejoan.n === 4 ? V3(-0.38, this.y() + 0.003, -0.36) : V3(-0.47, this.y() + 0.003, -0.29); },
+  seatAt: seat => rtSeat(seat, GAMES.popejoan.n),
+  yaw: seat => rtYaw(seat, GAMES.popejoan.n),
   // Played cards: a short overlapping row in front of each player, between the hand and the board.
-  playedSpot(seat, k) { const a = wsYaw(seat), r = 0.235, t = -0.12 + k * 0.024; return V3(r * Math.sin(a) + t * Math.cos(a), this.y() + 0.001 + k * 0.0004, r * Math.cos(a) - t * Math.sin(a)); },
-  purseSpot(seat) { const a = wsYaw(seat), r = 0.3, t = -0.36; return V3(r * Math.sin(a) + t * Math.cos(a), 0, r * Math.cos(a) - t * Math.sin(a)); },
+  playedSpot(seat, k) {
+    const p = this.seatAt(seat), many = p.n > 4, t = (many ? -0.06 : -0.12) + k * (many ? 0.018 : 0.024);
+    return rtAt(p, 0.235, 0.235, t, this.y() + 0.001 + k * 0.0004);
+  },
+  purseSpot(seat) {
+    const p = this.seatAt(seat), G = GAMES.popejoan;
+    if (p.n === 4) return rtAt(p, 0.3, 0.3, -0.36, 0);
+    const half = ((G.hands[seat].length || 1) - 1) * rtGap(p, G.hands[seat].length) / 2;
+    return p.rel === 0 ? rtAt(p, 0, 0.36, -half - 0.08, 0) : rtAt(p, 0.3, 0.26, -0.13, 0); // beside the near hand; inward of the others, to their right
+  },
   counters() {
     const G = GAMES.popejoan, y = G.surface + 0.001, by = this.ex.group.userData.boardY;
-    const purses = [0, 1, 2, 3].flatMap(s => { const p = this.purseSpot(s); return chipStacks(p.x - 0.03, p.z - 0.012, G.purse[s], s === ME() ? 0 : 1, 0.03).map(st => Object.assign(st, { y })); });
+    const purses = G.seatList().flatMap(s => { const p = this.purseSpot(s); return chipStacks(p.x - 0.03, p.z - 0.012, G.purse[s], s === ME() ? 0 : 1, 0.03).map(st => Object.assign(st, { y })); });
     const wells = G.BOX.map((b, k) => { const p = pjWell(k, 0); return { x: p.x, z: p.z, n: Math.min(G.board[b], 12), col: k % 3 + 2 }; });
     // Two layers: the purses on the cloth, the stakes on the board.
     this.chips.userData.lay(purses, y);
@@ -8995,19 +9036,19 @@ const POPEJOAN_P = {
     const G = GAMES.popejoan;
     (this.cards || []).forEach(m => this.ex.group.remove(m));
     if (this.boardChips) { this.ex.group.remove(this.boardChips); this.boardChips = null; }
-    this.cards = []; this.mesh = new Map(); this.nPlayed = [0, 0, 0, 0];
-    G.hands[4].filter(c => c !== G.turnUp).forEach((c, k) => { const m = this.card(c); m.position.copy(this.deadSpot(k)); m.rotation.set(0, 0.1, Math.PI); });
+    this.cards = []; this.mesh = new Map(); this.nPlayed = G.purse.map(() => 0);
+    G.hands[G.n].filter(c => c !== G.turnUp).forEach((c, k) => { const m = this.card(c); m.position.copy(this.deadSpot(k)); m.rotation.set(0, 0.1, Math.PI); });
     const t = this.card(G.turnUp); t.position.copy(this.turnSpot()); t.rotation.set(0, 0.2, 0);
-    for (let s = 0; s < 4; s++) this.layHand(s, true);
+    for (const s of G.seatList()) this.layHand(s, true);
     // A resumed deal: the played cards go back before their players.
-    (G.playedBy || []).forEach(p => { const m = this.card(p.card); m.position.copy(this.playedSpot(p.seat, this.nPlayed[p.seat]++)); m.rotation.set(0, wsYaw(p.seat), 0); });
+    (G.playedBy || []).forEach(p => { const m = this.card(p.card); m.position.copy(this.playedSpot(p.seat, this.nPlayed[p.seat]++)); m.rotation.set(0, this.yaw(p.seat), 0); });
     this.counters();
   },
   layHand(seat, instant) {
     const G = GAMES.popejoan, h = G.hands[seat], jobs = [];
     h.forEach((c, i) => {
-      const m = this.card(c), to = wsHandSpot(seat, i, h.length, this.y());
-      m.rotation.set(0, wsYaw(seat), seat === ME() ? 0 : Math.PI);
+      const m = this.card(c), to = rtHand(seat, G.n, i, h.length, this.y());
+      m.rotation.set(0, this.yaw(seat), seat === ME() ? 0 : Math.PI);
       if (instant) m.position.copy(to); else jobs.push(hop(m, to, 0.18, 0.008));
     });
     return Promise.all(jobs);
@@ -9026,18 +9067,18 @@ const POPEJOAN_P = {
         sfx.card();
         if (flip) tween(0.25, k => { mc.rotation.z = Math.PI * (1 - k); });
         await hop(mc, this.playedSpot(e.seat, this.nPlayed[e.seat]++), 0.26, 0.04);
-        mc.rotation.set(0, wsYaw(e.seat), 0);
+        mc.rotation.set(0, this.yaw(e.seat), 0);
         await wait(140); if (tok !== play.token) return res;
       }
       if (e.type === 'win' || e.type === 'out') { this.counters(); await wait(350); if (tok !== play.token) return res; }
-      if (e.type === 'stop') { for (let s = 0; s < 4; s++) this.layHand(s); await wait(300); }
+      if (e.type === 'stop') { for (const s of G.seatList()) this.layHand(s); await wait(300); }
     }
     return res;
   },
   score() {
     const G = GAMES.popejoan, pope = G.board.pope, mat = G.board.matrimony, intr = G.board.intrigue;
-    const n = seatLabels(G, ['You', 'West', 'North', 'East']);
-    return [[n[0], G.purse[0]], [n[1], G.purse[1]], [n[2], G.purse[2]], [n[3], G.purse[3]], `deal ${G.dealNo} of ${G.limit} · ${G.SUITS[G.trump]} trumps · Pope ${pope}, Matrimony ${mat}, Intrigue ${intr}`];
+    const n = seatLabels(G, G.SEATS.slice(0, G.purse.length));
+    return G.purse.map((x, s) => [n[s], x]).concat([`deal ${G.dealNo} of ${G.limit} · ${G.SUITS[G.trump]} trumps · Pope ${pope}, Matrimony ${mat}, Intrigue ${intr}`]);
   },
 };
 
@@ -9051,7 +9092,7 @@ const FARO_P = {
   choosePrompt() { return GAMES.faro.prompt0(); },
   setup(ex) {
     ex.group.userData.display.forEach(m => { m.visible = false; }); this.ex = ex;
-    this.chips = chipSet(ex.group, 200); this.coppers = []; this.redeal();
+    this.chips = chipsAgain(ex.group, this.chips, 200); this.coppers = []; this.redeal();
   },
   leave(ex) {
     ex.group.userData.display.forEach(m => { m.visible = true; });
@@ -9972,8 +10013,9 @@ const friendOn = g => HOTSEAT.has(g.id) && ((store.opponent || {})[g.id] === 'fr
 /* Tables where the number of players is chosen (an engine with maxPlayers): how many play, and for each seat
  * beyond yours whether the Scribe or a friend at this screen plays it, remembered for each table
  * (store.players[id]: { n, friends: [seats] }). At two the Opponent row decides, as at any table. */
-const playerCounts = g => g.playerCounts || Array.from({ length: (g.maxPlayers || 2) - 1 }, (_, k) => k + 2);
-const playersChosen = g => { const c = (store.players || {})[g.id] || {}; return { n: playerCounts(g).includes(c.n) ? c.n : 2, friends: c.friends || [] }; };
+// (A card table for three or more whose number of seats is chosen gives seatCounts, and seatsDefault.)
+const playerCounts = g => g.playerCounts || g.seatCounts || Array.from({ length: (g.maxPlayers || 2) - 1 }, (_, k) => k + 2);
+const playersChosen = g => { const c = (store.players || {})[g.id] || {}; return { n: playerCounts(g).includes(c.n) ? c.n : g.seatsDefault || 2, friends: (c.friends || []).filter(s => !g.seatCounts || s < (playerCounts(g).includes(c.n) ? c.n : g.seatsDefault)) }; };
 /* Tables for three or four with fixed seats where any seat beyond yours may go to a friend at this screen: the
  * open boards for four (nothing hidden), and the card tables and Mahjong, where each hand shows only on its
  * player's turn, behind a hand-off screen. With no friend seated, a table plays as it always has. The rules then
@@ -10002,7 +10044,7 @@ function renderVariants(g) {
     const b = document.createElement('button'); b.textContent = 'Leave the room'; b.addEventListener('click', () => { hudMenu(false); onlineLeaveRoom(); }); box.appendChild(b);
     box.hidden = false; return;
   }
-  if (g.maxPlayers) {
+  if (g.maxPlayers || g.seatCounts) {
     const label = document.createElement('span'); label.textContent = 'Players'; box.appendChild(label);
     const now = playersChosen(g).n;
     for (const n of playerCounts(g)) {
@@ -10553,6 +10595,7 @@ async function startGame(ex) {
   if (!on) play.online = null;
   if (g.variants) g.setVariant(on ? on.settings.variant ?? g.variant : (store.variants || {})[g.id] || g.variant);
   for (const t of g.toggles || []) g.setToggle(t.id, on ? !!(on.settings.toggles || {})[t.id] : toggleOn(g, t));
+  if (g.seatCounts) g.seats = on ? on.n : playersChosen(g).n; // a card table whose seats are chosen: how many sit at it
   const seats = play.seats = on ? null : seatsFor(g); // a table for more than two (19-sound.js)
   play.hotseat = on ? true : seats ? seats.includes('friend') : friendOn(g);
   if (!on) delete g.people; // the seats people played online, at a table for three or four, stay online
@@ -10595,7 +10638,7 @@ async function startGame(ex) {
   if (g.dice) renderDice(g, null);
   updateScore();
   if (on) setMsg('Online', 'Sitting down…', true);
-  else if (g.names) { const f = g.toMove !== undefined ? g.toMove : g.first; setMsg(g.names[f], f === 0 ? '' : `${g.names[f]} ${g.v ? g.v(f, 'move') : 'moves'} first.`); } // a table for more than two: by name
+  else if (g.names) { const f = g.toMove !== undefined ? g.toMove : g.first; setMsg(g.names[f], f === 0 ? '' : `${g.names[f]} ${g.v ? g.v(f, 'move', 'moves') : 'moves'} first.`); } // a table for more than two: by name
   else setMsg(g.first === 0 ? 'Your turn' : scribeName(g), g.first === 0 ? '' : `${scribeName(g)} moves first.`);
   await flyToPlay(ex);
   if (on) { if (play.online === on && mode === 'play') onlineSeated(); return; }
@@ -11558,9 +11601,10 @@ function multiHello(G) {
     const scribes = G.seatList().filter(s => !seats.includes(s)).map(s => G.colours[s].toLowerCase());
     return `You play ${G.colours[me].toLowerCase()}.${scribes.length ? ` The Scribe plays ${scribes.join(' and ')}.` : ' Every seat is a person.'} `;
   }
-  const scribes = [0, 1, 2, 3].filter(s => s < n && !seats.includes(s)).map(s => G.who(s));
+  const scribes = Array.from({ length: n }, (_, s) => s).filter(s => !seats.includes(s)).map(s => G.who(s));
+  const list = a => (a.length > 2 ? `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}` : a.join(' and '));
   const mate = G.partnership ? ` ${G.who((me + 2) % 4)}, across the table, is your partner${seats.includes((me + 2) % 4) ? '' : ' (the Scribe)'}.` : '';
-  return `You sit ${G.who(me)}.${mate}${scribes.length ? ` The Scribe plays ${scribes.join(' and ')}.` : ' Every seat is a person.'} `;
+  return `You sit ${G.who(me)}.${mate}${scribes.length ? ` The Scribe plays ${list(scribes)}.` : ' Every seat is a person.'} `;
 }
 const onlineServer = () => { // data-online on #lm-app (WordPress), or the site's <meta name="librarium-online">
   const meta = document.querySelector('meta[name="librarium-online"]');
@@ -11766,7 +11810,7 @@ function renderDesk() {
 /* A table for three or four: the host chooses how many people play (the Scribe takes the other seats) and, with
  * two people at a partnership game, whether the friend sits as partner or opponent. */
 function renderSeats(g, show) {
-  if (g && g.maxPlayers) return renderTableSize(g, show);
+  if (g && (g.maxPlayers || g.seatCounts)) return renderTableSize(g, show);
   const box = $('#lm-onSeats'), n = g && g.seats ? g.seats : 2;
   box.hidden = !show || n <= 2;
   if (box.hidden) return;
@@ -11807,7 +11851,7 @@ async function onlineOpenRoom() {
   const body = {};
   if (g) { const toggles = {}; for (const t of g.toggles || []) toggles[t.id] = toggleOn(g, t); Object.assign(body, { game: g.id, variant: g.variant ?? null, toggles }); }
   if (g && g.seats > 2) { body.players = +$('#lm-onPlayers').value || 2; if (g.partnership) body.partners = $('#lm-onPartners').value === '1'; }
-  if (g && g.maxPlayers) { const [t, k] = ($('#lm-onPlayers').value || '2:2').split(':').map(Number); body.seats = t || 2; body.players = k || 2; }
+  if (g && (g.maxPlayers || g.seatCounts)) { const [t, k] = ($('#lm-onPlayers').value || '2:2').split(':').map(Number); body.seats = t || 2; body.players = k || 2; }
   try {
     const r = await fetch(onlineServer() + '/rooms', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
     const d = await r.json().catch(() => ({}));
@@ -12068,7 +12112,7 @@ $('#lm-onSuggest').addEventListener('submit', e => {
   e.preventDefault();
   const g = GAMES[$('#lm-onPick').value]; if (!g) return;
   const toggles = {}; for (const t of g.toggles || []) toggles[t.id] = toggleOn(g, t);
-  const extra = g.seats > 2 ? { players: 2, partners: g.partnership ? $('#lm-onSugPartners').value === '1' : undefined } : {};
+  const extra = g.seats > 2 ? { players: 2, partners: g.partnership ? $('#lm-onSugPartners').value === '1' : undefined, seats: g.seatCounts ? playersChosen(g).n : undefined } : {};
   netSend(Object.assign({ t: 'propose', game: g.id, variant: g.variants ? $('#lm-onVariant').value : null, toggles }, extra));
 });
 $('#lm-onCopy').addEventListener('click', () => {
