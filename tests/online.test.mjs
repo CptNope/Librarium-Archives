@@ -162,6 +162,27 @@ function cardsAt(st, paths) { const out = []; for (const p of paths) { const x =
 // At a table for three or four, the four games are played with two people as partners, two as opponents, three,
 // and four; the Scribe plays the other seats on the server.
 const SEATINGS = [{ players: 2, partners: true }, { players: 2, partners: false }, { players: 3 }, { players: 4 }];
+test('Gin: when both pass on the upcard, the one who passed is not told the card the other drew blind', () => {
+  // Play on until a hand opens with each seat first in turn, and pass twice there.
+  const name = c => R.gin.cardName(c);
+  const checked = [0, 0]; // by the seat that drew
+  for (let k = 0; k < 60 && Math.min(...checked) < 3; k++) {
+    const ref = new Referee(R, 'gin', {}); ref.start();
+    for (let a = 0; a < 3000 && ref.phase !== 'over' && Math.min(...checked) < 3; a++) {
+      const g = ref.engine;
+      if (g.stage === 'upcard' && g.passes === 0 && ref.moves.some(m => m.kind === 'pass')) {
+        const first = ref.cur; ref.choose(first, ref.moves.findIndex(m => m.kind === 'pass'));
+        const second = ref.cur, evs = ref.choose(second, ref.moves.findIndex(m => m.kind === 'pass'));
+        const st = R.unpackState(ref.state()), drawn = st.hands[first].filter(c => !st.hands[second].some(x => name(x) === name(c)) && !st.pile.some(x => name(x) === name(c)));
+        const told = JSON.stringify(ref.eventsFor(second, evs)), leak = drawn.find(c => told.includes(name(c)));
+        assert.equal(leak, undefined, `seat ${second} passed, and was told of the ${leak !== undefined ? name(leak) : ''} that seat ${first} drew`);
+        checked[first]++; continue;
+      }
+      ref.choose(ref.cur, (Math.random() * ref.moves.length) | 0);
+    }
+  }
+  assert.ok(Math.min(...checked) >= 3, `double passes checked, by the seat that drew: ${checked}`);
+});
 test('card tables: no card a seat has not seen ever reaches it, and its page keeps in step', { timeout: 900000 }, () => {
   const report = [];
   for (const id of (process.env.ONLY ? process.env.ONLY.split(',') : Object.keys(VIEWS))) {
@@ -197,10 +218,12 @@ test('card tables: no card a seat has not seen ever reaches it, and its page kee
       };
       for (const seat of people) { const snap = ref.snapshotFor(seat); check(seat, ref.state(), { snap }); Object.assign(pages[seat], R.unpackState(snap.state)); }
       const deliver = evs => {
-        for (const seat of people) for (const e of ref.eventsFor(seat, evs)) {
+        // (eventsFor keeps the events in order, one for one: each seat's event is paired with its own raw move,
+        // as two moves in one batch can be alike, a Scribe drawing tile after tile at Dominoes.)
+        for (const seat of people) ref.eventsFor(seat, evs).forEach((e, i) => {
           if (e.type === 'turn' && e.moves) { look(seat, ref.state()); e.moves.forEach(m => spec.moveCards.forEach(f => [].concat(m[f] ?? []).forEach(v => seen[seat].add(v)))); }
-          if (e.type !== 'move') continue;
-          const raw = evs.find(x => x.type === 'move' && JSON.stringify(x.move) === JSON.stringify(e.move) || x.type === 'move' && x.seat === e.seat && x.state && JSON.stringify(ref.eventsFor(seat, [x])[0]) === JSON.stringify(e));
+          if (e.type !== 'move') return;
+          const raw = evs[i];
           look(seat, raw.state); // what the move brings into view may already show in "before"
           check(seat, raw.before, { state: e.before, move: e.move, note: e.note });
           check(seat, raw.state, { state: e.state, note: e.note });
@@ -212,7 +235,7 @@ test('card tables: no card a seat has not seen ever reaches it, and its page kee
           const mine = R.packState(stateOf(page));
           if (Object.keys(e.state).every(k => JSON.stringify(mine[k]) === JSON.stringify(e.state[k]))) inStep++;
           Object.assign(page, R.unpackState(e.state));
-        }
+        });
       };
       deliver(first);
       let a = 0;
