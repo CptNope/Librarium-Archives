@@ -486,14 +486,16 @@ export const VIEWS = {
     public: ['variant', 'total', 'hands0', 'dealer', 'over', 'decided', 'scope', 'lastTaker', 'toMove', 'stage', 'notes', 'score', 'n', 'sides', 'colours', 'names', 'human', 'people', 'players'],
     moveCards: ['c', 'take'],
   },
-  // Primero: the stock, the other hand, the cards it has marked to change and the cards it has changed away
-  // are secret; at the showdown both hands are turned up (the discards stay face down).
+  // Primero: the stock, the other hands, the cards marked to change and the cards changed away are secret; at the
+  // showdown the hands still in are turned up (a folded hand, and the discards, stay face down).
   primero: {
     deck: ITALIAN, // its forty, numbered as Scopa's
     epoch: st => st.handNo,
-    cards: () => [['hands', 0], ['hands', 1], ['stock'], ['marked'], ['discards', 0], ['discards', 1]],
-    hidden: (seat, st) => [['stock'], ['discards', 1 - seat]].concat(st.toMove === seat ? [] : [['marked']], st.shown ? [] : [['hands', 1 - seat]]),
-    public: ['variant', 'purse', 'handNo', 'dealer', 'eldest', 'over', 'decided', 'notes', 'pot', 'swapped', 'shown', 'vies', 'stage', 'inRound', 'acted', 'raises', 'rest', 'toMove'],
+    cards: st => [...st.hands.map((h, s) => ['hands', s]), ['stock'], ['marked'], ...st.discards.map((h, s) => ['discards', s])],
+    hidden: (seat, st) => [['stock'], ...st.discards.map((h, s) => ['discards', s]).filter(p => p[1] !== seat)].concat(st.toMove === seat ? [] : [['marked']],
+      st.hands.map((h, s) => s).filter(s => s !== seat && !(st.shown && !(st.folded && st.folded[s]))).map(s => ['hands', s])),
+    public: ['variant', 'purse', 'handNo', 'dealer', 'eldest', 'over', 'decided', 'notes', 'pot', 'swapped', 'shown', 'vies', 'stage', 'inRound', 'acted', 'raises', 'rest', 'toMove',
+      'n', 'colours', 'names', 'people', 'players', 'out', 'folded'],
     moveCards: ['card', 'cards'],
   },
   // Bézique: two packs, numbered 0-63 (the second pack's cards have bit 32), so no two cards share a number.

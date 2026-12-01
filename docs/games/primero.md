@@ -75,6 +75,7 @@ flowchart TD
 4. A second round of vying, where you may also vie the rest: three counters, after which there is no more vying. Then both hands are shown.
 5. Hands, high to low: chorus (four of a kind), fluxus (all four of one suit), supremus (the ace, six and seven of one suit, 55), primero (one of each suit), and numerus (the best two or three of one suit). Within a kind, the higher total wins: seven 21, six 18, ace 16, five 15, four 14, three 13, two 12, courts 10. If both are equal, the elder hand (not the dealer) wins.
 6. The game is ten hands (or until one of you has no counters left). Whoever has more counters wins.
+7. Three to six can play (choose in Options). The vying goes round the table from the dealer's left until everyone still in has matched the last vie; you may fold whenever you owe, and the last left in takes the pot. Nobody may vie more than every other player still in can meet. At the show the best hand takes the pot, and of equal hands the one nearer the dealer's left. A player with no counters sits out, and the game ends when one player holds them all, or after ten hands.
 
 **Source:** Primero in the English form John Florio describes for two players (1591), with the hands, values and vying of Cardano and Minsheu, after the reconstructions of Justin du Coeur and pagat.com. The hall plays one exchange and limits each round to two vies.
 
@@ -97,7 +98,8 @@ Chosen at the table under Options. Changing it restarts the game.
 | --- | --- |
 | The Scribe | Gentle, Fair or Sharp (see [the Scribe](../scribe.md#levels)) |
 | Pass-and-play with a friend | Yes |
-| Online with friends | Yes, for 2 people, on their own devices (see [Online play](../online.md)) |
+| Players at one screen | 2, 3, 4, 5 or 6, chosen under Options; each seat beyond yours goes to the Scribe or to a friend |
+| Online with friends | Yes, at a table of 2 to 6, on their own devices; the Scribe plays any seat no person takes (see [Online play](../online.md#choosing-how-many-sit-at-the-table)) |
 | Undo | No |
 | Hint | No |
 | Saved and resumed | Yes |

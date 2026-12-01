@@ -50,7 +50,8 @@ pie showData
 - [x] Choose how many play at Cassino and Cribbage (2 to 4, four in partnerships)
 - [x] Choose how many play at Hearts (3 to 6) and Pope Joan (3 to 8)
 - [x] Pinochle for three and four: auction pinochle, four in partnerships
-- [ ] Choose how many play at more card tables: Primero, and more punters at Faro; Pachisi and Yut Nori as four in two teams
+- [x] Primero for two to six
+- [ ] Choose how many play at more card tables: and more punters at Faro; Pachisi and Yut Nori as four in two teams
 
 ## Done
 
