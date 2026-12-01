@@ -313,7 +313,9 @@ export class Referee {
       // Cards the move brings into view for this seat: shown already in "before".
       const visA = cardCounts(e.state, visiblePaths(spec, seat, e.state)), visB = cardCounts(e.before, visiblePaths(spec, seat, e.before));
       const hidB = cardCounts(e.before, spec.hidden(seat, e.before)), reveal = new Map();
-      for (const [v, n] of visA) { const d = n - (visB.get(v) || 0); if (d > 0 && (hidB.get(v) || 0) > 0 && (hidB.get(v) || 0) <= d) reveal.set(v, d); }
+      // (Every card value is in the deck once, so a card hidden in two places at once, as Cassino's card picked up
+      // is both in the hand and picked, is one card: shown, it is shown in both.)
+      for (const [v, n] of visA) { const d = n - (visB.get(v) || 0), h = hidB.get(v) || 0; if (d > 0 && h > 0) reveal.set(v, Math.max(d, h)); }
       const shown = new Set(reveal.keys());
       o.state = this.redact(seat, e.state);
       o.before = this.redact(seat, e.before, reveal);
@@ -332,6 +334,7 @@ export class Referee {
     const ref = new Referee(R, d.id, d.settings);
     const g = ref.g;
     if (ref.people) g.people = ref.people.slice();
+    if ('online' in g) g.online = true; // as start() sets it, before the deal (so the state's fields come back in the same order)
     fair(() => g.init());
     if (g.human) g.human = [true, true];
     ref.nameSeats();
@@ -509,9 +512,13 @@ export const VIEWS = {
   pinochle: {
     deck: Array.from({ length: 48 }, (_, i) => i),
     epoch: st => st.deals,
-    cards: st => [['hands', 0], ['hands', 1], ['stock'], ['turnUp'], ['melds', 0], ['melds', 1], ['won', 0], ['won', 1], ['played'], ...st.trick.map((x, i) => ['trick', i, 'c']), ...(st.lastTrick ? [['lastTrick', 'cards']] : [])],
-    hidden: seat => [['stock'], ['hands', 1 - seat]],
-    public: ['variant', 'total', 'deals', 'dealer', 'over', 'decided', 'used', 'score', 'trick', 'lastTrick', 'closed', 'stage', 'toMove', 'notes', 'log', 'dixNote', 'trump', 'dixDone', 'online'],
+    // At three or four (auction pinochle), the widow is hidden until the auction is won, when it is turned up for
+    // all (widowShown) and goes into the bidder's hand; the three the bidder buries are the bidder's alone.
+    cards: st => [...st.hands.map((h, s) => ['hands', s]), ['stock'], ['turnUp'], ...st.melds.map((h, s) => ['melds', s]), ...st.won.map((h, s) => ['won', s]), ['played'], ...st.trick.map((x, i) => ['trick', i, 'c']), ...(st.lastTrick ? [['lastTrick', 'cards']] : []),
+      ...(st.widow ? [['widow'], ['widowShown'], ['buried']] : [])],
+    hidden: (seat, st) => [['stock'], ...st.hands.map((h, s) => ['hands', s]).filter(p => p[1] !== seat), ...(st.widow ? [['widow']].concat(seat === st.bidder ? [] : [['buried']]) : [])],
+    public: ['variant', 'total', 'deals', 'dealer', 'over', 'decided', 'used', 'score', 'trick', 'lastTrick', 'closed', 'stage', 'toMove', 'notes', 'log', 'dixNote', 'trump', 'dixDone', 'online',
+      'n', 'sides', 'colours', 'names', 'people', 'players', 'bids', 'passed', 'high', 'highBy', 'bidder', 'bid', 'meldOf'],
     sortHidden: ['hands'], sort: (G, h) => h.sort((a, b) => a - b),
     moveCards: ['c', 'cards'],
   },

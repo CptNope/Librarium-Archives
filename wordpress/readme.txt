@@ -60,6 +60,9 @@ Online play is off unless you set the shortcode's online attribute (or the widge
 
 == Changelog ==
 
+= 0.61.0 =
+* Pinochle for three and four (auction pinochle, four in partnerships), here and online.
+
 = 0.60.0 =
 * Hearts for three to six and Pope Joan for three to eight, here and online.
 
