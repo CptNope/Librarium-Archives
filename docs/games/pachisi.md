@@ -59,9 +59,9 @@ flowchart TD
     M -->|yes| C["Pick a piece; where it would land is ringed"]
     C --> V["Move it"]
     V --> X
-    X{"All your pieces home?"}
+    X{"All your pieces home (at four, both colours of your team)?"}
     X -->|yes| E(["You win"])
-    X -->|no| N["The Scribe, or a friend, throws and moves the same way"] --> S
+    X -->|no| N["Each other player in turn, the Scribe or a friend, throws and moves the same way"] --> S
 ```
 
 ## The rules as played here
@@ -77,7 +77,7 @@ flowchart TD
 
 ### Rule choices
 
-- **Pachisi:** six cowries (2, 3, 4, 5; one mouth up is 10, none 25, all six 6). A 6, 10 or 25 is a grace and earns another throw, as does a capture. Each colour's first piece may come out on any throw, later ones only on a grace. Castles are safe and can't be entered while the enemy holds them. No throw is 1, so a piece may not stop on the last square before home. The short game gives each colour two pieces (about a hundred throws), the full game four.
+- **Pachisi:** six cowries (2, 3, 4, 5; one mouth up is 10, none 25, all six 6). A 6, 10 or 25 is a grace and earns another throw, as does a capture. Each colour's first piece may come out on any throw, later ones only on a grace. Castles are safe and can't be entered while the enemy holds them. No throw is 1, so a piece may not stop on the last square before home. The short game gives each colour two pieces (about a hundred throws), the full game four. Four can play as two teams, each with one colour: yellow and blue against cream and green.
 
 ### Pieces
 
@@ -95,7 +95,7 @@ Chosen at the table under Options. Changing it restarts the game.
 | The Scribe | Gentle, Fair or Sharp (see [the Scribe](../scribe.md#levels)) |
 | Pass-and-play with a friend | Yes |
 | Players at one screen | 2 or 4, chosen under Options; each seat beyond yours goes to the Scribe or to a friend |
-| Online with friends | Yes, at a table of 2 to 4, on their own devices; the Scribe plays any seat no person takes (see [Online play](../online.md#choosing-how-many-sit-at-the-table)) |
+| Online with friends | Yes, at a table of 2 or 4, on their own devices; the Scribe plays any seat no person takes (see [Online play](../online.md#choosing-how-many-sit-at-the-table)) |
 | Undo | No |
 | Hint | Yes |
 | Saved and resumed | No |
@@ -105,7 +105,7 @@ Keys, the move list, replays and the guide are the same at every table: see [Vis
 
 ## How the Scribe plays
 
-**Method:** Rules of thumb: scored moves for dice games. See [the Scribe](../scribe.md).
+**Method:** Rules of thumb: scored moves for dice games; Faro, as a punter beside you. See [the Scribe](../scribe.md).
 
 **Measured strength**
 

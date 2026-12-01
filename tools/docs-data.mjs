@@ -80,17 +80,17 @@ export const FLOWS = {
     G -->|no| D
     G -->|yes| E(["Higher score wins"])`,
   primero: `flowchart TD
-    A(["Both ante a counter; two cards each"]) --> V["Vie, see, vie again, pass or fold"]
-    V -->|a fold| W
+    A(["Two to six players; each antes a counter; two cards each"]) --> V["Vie round the table from the dealer's left: see, vie again, pass or fold"]
+    V -->|"all but one fold"| W
     V --> D["Two more cards each"]
     D --> X["Each may discard up to two and draw"]
     X --> V2["Vie again; the rest (three) ends the vying"]
-    V2 -->|a fold| W
+    V2 -->|"all but one fold"| W
     V2 --> S["Show: chorus, fluxus, supremus, primero, numerus"]
-    S --> W["The winner takes the pot"]
-    W --> G{"Ten hands played, or someone out?"}
+    S --> W["The best hand, or the last left in, takes the pot"]
+    W --> G{"Ten hands played, or one player holds every counter?"}
     G -->|no| A
-    G -->|yes| E(["More counters wins"])`,
+    G -->|yes| E(["Most counters wins"])`,
   madiao: `flowchart TD
     D(["Eight cards each; the cut names the first leader"]) --> L["Lead any card"]
     L --> F["Each in turn, counter-clockwise: beat it face up, or throw a card face down"]
@@ -102,25 +102,25 @@ export const FLOWS = {
     G -->|no| D
     G -->|yes| E(["Highest total wins"])`,
   popejoan: `flowchart TD
-    B(["The dealer dresses the board; ten cards each and a dead hand; trumps turned"]) --> L["Lead the lowest card of a suit"]
+    B(["The dealer dresses the board; the cards dealt round three to eight players and a dead hand; trumps turned"]) --> L["Lead the lowest card of a suit"]
     L --> R["Whoever holds the next card up plays it, honours winning their wells"]
     R --> S{"A king, or the next card in the dead hand?"}
     S -->|no| R
     S -->|yes| O{"Someone out of cards?"}
     O -->|no| N["The player of the stop leads again"] --> L
     O -->|yes| G["They take Game and a counter for each card still held"]
-    G --> Q{"Four deals played?"}
+    G --> Q{"Four deals played, or eight?"}
     Q -->|no| B
     Q -->|yes| E(["Most counters wins"])`,
   faro: `flowchart TD
-    S(["The soda is burned; fifty checks"]) --> B["Bet on ranks, open or coppered, and high card"]
-    B --> T["The dealer draws the bank's card, then yours"]
-    T --> P["Bets on the bank's rank lose, on yours win; a split costs half"]
+    S(["The soda is burned; one to six punters, fifty checks each"]) --> B["Each punter in turn bets on ranks, open or coppered, and high card"]
+    B --> T["The dealer draws the bank's card, then the players' card"]
+    T --> P["Bets on the bank's rank lose, on the players' card win; a split costs half"]
     P --> Q{"Three cards left?"}
     Q -->|no| B
-    Q -->|yes| C["Call the turn, or let it go"]
+    Q -->|yes| C["Each may call the turn, or let it go"]
     C --> H["The last turn and the hock"]
-    H --> E(["More than fifty checks beats the bank"])`,
+    H --> E(["More than fifty checks beats the bank; the most checks does best"])`,
   go: `flowchart TD
     S(["Your turn: black"]) --> P["Place a stone on an empty point, or pass"]
     P --> C{"Does it take the last liberty of enemy stones?"}
@@ -151,8 +151,8 @@ export const FLOWS = {
     D --> B{"Did it close the fourth side of a box?"}
     B -->|yes| Y["The box is yours"] --> A{"Lines left?"}
     A -->|yes| D
-    B -->|no| O["The Scribe's turn"] --> S
-    A -->|no| E(["More boxes wins"])`,
+    B -->|no| O["The next player's turn, round the table"] --> S
+    A -->|no| E(["Most boxes wins"])`,
   oware: `flowchart TD
     S(["Your turn"]) --> P["Take every seed from one of your six pits"]
     P --> W["Sow them one by one, counterclockwise, skipping the emptied pit"]
@@ -260,20 +260,20 @@ export const FLOWS = {
     R -->|yes| X(["The hand is drawn"])
     R -->|no| S`,
   dominoes: `flowchart TD
-    S(["You lead with any tile"]) --> T["Your turn: play a tile matching an open end"]
+    S(["Seven tiles each, five at three or four; you lead with any tile"]) --> T["Your turn: play a tile matching an open end"]
     T --> C{"Can you play?"}
     C -->|no| B["Draw from the boneyard until you can, or pass when two are left"] --> C
     C -->|yes| P["Play it"] --> O{"Hand empty, or nobody can play?"}
-    O -->|no| N["The Scribe's turn"] --> T
-    O -->|yes| E(["Fewer pips wins, scoring the difference"])`,
+    O -->|no| N["The next player's turn, to the left"] --> T
+    O -->|yes| E(["Fewest pips wins, scoring the others' pips (at two, the difference)"])`,
   cribbage: `flowchart TD
-    D(["Deal six each"]) --> K["Each lays two aside for the dealer's crib"]
+    D(["Deal six each at two, five at three or four (partners across)"]) --> K["Two each to the dealer's crib, or one each (and one from the pack at three)"]
     K --> T["Turn up the starter: a jack pegs 2 for his heels"]
-    T --> P["The play: lay cards in turn, count up to 31, peg 15s, 31s, pairs, runs and the go"]
-    P --> S["The show: non-dealer's hand, dealer's hand, then the crib"]
-    S --> G{"Someone pegged out, 61 or 121?"}
+    T --> P["The play, from the dealer's left: lay cards in turn, count up to 31, peg 15s, 31s, pairs, runs and the go"]
+    P --> S["The show: each hand from the dealer's left, the dealer's, then the crib"]
+    S --> G{"Someone (or a side) pegged out, 61 or 121?"}
     G -->|yes| E(["They win"])
-    G -->|no| D`,
+    G -->|no| N["The deal passes to the left"] --> D`,
   whist: `flowchart TD
     D(["Thirteen cards each; the dealer's last card shows trumps"]) --> L["The dealer's left leads"]
     L --> F["Each follows suit if they can, else plays anything"]
@@ -318,7 +318,7 @@ export const FLOWS = {
     G -->|yes| E(["The higher total wins"])
     G -->|no| D`,
   scopa: `flowchart TD
-    D(["Three cards each, four on the table"]) --> P["Play a card"]
+    D(["Three cards each, four on the table; at four, scopone: nine each, partners across"]) --> P["Play a card"]
     P --> C{"A card of the same value on the table?"}
     C -->|yes| T["Take it"]
     C -->|no| S{"Cards adding up to it?"}
@@ -331,9 +331,9 @@ export const FLOWS = {
     L --> H{"Hands empty?"}
     H -->|"no"| P
     H -->|"yes, cards left in the pack"| R["Three more each"] --> P
-    H -->|"yes, pack spent"| F["Last taker takes the table; score cards, coins, settebello, primiera"]
+    H -->|"yes, pack spent"| F["Last taker takes the table; score cards, coins, settebello, primiera (partners together)"]
     F --> G{"Anyone at 11 or 21?"}
-    G -->|yes| E(["Higher score wins"])
+    G -->|yes| E(["Highest score wins"])
     G -->|no| D`,
   koikoi: `flowchart TD
     D(["Eight cards each, eight on the table"]) --> P["Play a card: take a table card of the same month, or leave yours"]
@@ -394,7 +394,7 @@ export const FLOWS = {
     Z -->|yes| DR(["The hand is drawn"])
     Z -->|no| S`,
   cassino: `flowchart TD
-    D(["Four cards each, four on the table"]) --> P["Play a card"]
+    D(["Four cards each, four on the table; two to four players, four as partners across"]) --> P["Play a card"]
     P --> K{"How?"}
     K -->|take| T["Its pairs, its builds, and sets that add up to it"]
     K -->|build| B["On a table card or build, to a total you hold"]
@@ -404,10 +404,10 @@ export const FLOWS = {
     R --> H
     H{"Hands empty?"} -->|"no"| P
     H -->|"yes, pack left"| M["Four more each"] --> P
-    H -->|"yes, pack spent"| S["The last taker takes the table; score 11: cards 3, spades 1, big cassino 2, little cassino 1, aces 1 each"]
+    H -->|"yes, pack spent"| S["The last taker takes the table; score 11: cards 3, spades 1, big cassino 2, little cassino 1, aces 1 each (partners together)"]
     S --> G{"Anyone at 21?"}
     G -->|no| D
-    G -->|yes| E(["Higher score wins"])`,
+    G -->|yes| E(["Highest score wins"])`,
   skat: `flowchart TD
     D(["Ten cards each, two in the skat"]) --> A["Middlehand bids to forehand, then rearhand to whoever is left"]
     A --> N{"Anyone bid?"}
@@ -426,6 +426,18 @@ export const FLOWS = {
     E -->|no| D
     E -->|yes| Z(["Highest score wins"])`,
   pinochle: `flowchart TD
+    H{"How many?"} -->|two| D
+    H -->|"three or four: auction"| AD(["Fifteen each and a widow of three, or twelve each with partners across"])
+    AD --> AB["From the dealer's left: bid 200 and up by tens, or pass and drop out"]
+    AB --> AW["The bidder names trumps (at three, taking the widow and burying three)"]
+    AW --> AM["Every hand counts its meld"]
+    AM --> AT["The bidder leads; every trick strictly: follow and beat, or trump"]
+    AT --> AS["Cards count 11, 10, 4, 3, 2, the last trick 10; a side keeps its meld only with a trick"]
+    AS --> AX{"The bidder's side made its bid?"}
+    AX -->|yes| AY["Meld and cards to every side"]
+    AX -->|no| AZ["The bid comes off the bidder's score"]
+    AY --> G
+    AZ --> G
     D(["Twelve cards each; turn up trumps"]) --> P["Lead and play a trick: no need to follow while the stock lasts"]
     P --> M["The winner may meld once: run, marriages, around, pinochle, the dix"]
     M --> W["Winner draws, then loser"]
@@ -435,9 +447,9 @@ export const FLOWS = {
     L --> B["Cards count 11, 10, 4, 3, 2; the last trick 10"]
     B --> G{"Anyone at 1,000?"}
     G -->|yes| E(["The higher total wins"])
-    G -->|no| D`,
+    G -->|no| H`,
   hearts: `flowchart TD
-    D(["Thirteen cards each"]) --> X["Pass three: left, right, across, or none"]
+    D(["Deal the pack round three to six: thirteen each at four"]) --> X["Pass three: left, right, across (not at three or five), or none"]
     X --> L["The two of clubs leads"]
     L --> F["Follow suit if you can; no points on the first trick"]
     F --> W["The highest of the suit led takes it, and its hearts and the queen"]
@@ -459,7 +471,7 @@ export const FLOWS = {
     W -->|no| C
     C -->|"stuck"| U(["Undo, or give up"])`,
   hazard: `flowchart TD
-    S(["The caster stakes and calls a main, 5 to 9"]) --> T["Throw two dice"]
+    S(["The caster stakes (at three or four, the others set it) and calls a main, 5 to 9"]) --> T["Throw two dice"]
     T --> N{"A nick?"}
     N -->|yes| W["The caster wins the stake"]
     N -->|"2, 3, or another 11 or 12"| L["The caster throws out and loses"]
@@ -470,10 +482,10 @@ export const FLOWS = {
     Q -->|other| R
     W --> G
     L --> X{"Three losses in a row?"}
-    X -->|yes| P["The dice pass"] --> G
+    X -->|yes| P["The dice pass, clockwise"] --> G
     X -->|no| G
-    G{"A purse empty, or 24 mains?"} -->|no| S
-    G -->|yes| E(["The fuller purse wins"])`,
+    G{"One purse left (an empty one leaves the table), or 24 mains?"} -->|no| S
+    G -->|yes| E(["The fullest purse wins"])`,
   landlord: `flowchart TD
     S(["Your turn"]) --> T["Throw two dice and move clockwise"]
     T --> M{"Passed Mother Earth?"}
@@ -487,8 +499,8 @@ export const FLOWS = {
     R --> C
     F --> C
     J --> C
-    C{"Both round five times?"} -->|no| N["The other player's turn"] --> S
-    C -->|yes| E(["The richer player wins"])`,
+    C{"Everyone round five times (or three)?"} -->|no| N["The next player's turn"] --> S
+    C -->|yes| E(["The richest player wins"])`,
   mansion: `flowchart TD
     S(["Your turn"]) --> T["Spin the teetotum and move along the spiral"]
     T --> V{"Where did you land?"}
@@ -502,16 +514,16 @@ export const FLOWS = {
     P --> G
     K --> G
     G{"Exactly on 67?"} -->|yes| E(["The Mansion of Happiness: you win"])
-    G -->|no| N["The other player's turn"] --> S`,
+    G -->|no| N["The next player's turn"] --> S`,
   lifegame: `flowchart TD
     S(["Your turn"]) --> T["Spin the teetotum: it sets the direction and the distance"]
     T --> M["Move; a pointing hand carries you on"]
     M --> P["A numbered square scores its points"]
-    P --> K{"Landed on the other counter?"}
+    P --> K{"Landed on another player's counter?"}
     K -->|yes| J["It goes back to Jail"] --> G
     K -->|no| G{"100 points?"}
     G -->|yes| E(["You win"])
-    G -->|no| N["The other player's turn"] --> S`,
+    G -->|no| N["The next player's turn"] --> S`,
   chaturaji: `flowchart TD
     S(["Yellow's turn: you"]) --> T["Throw two dice"]
     T --> U["Each die moves one piece of its kind: king or pawn, boat, horse, elephant"]
@@ -539,9 +551,9 @@ export const WIN = {
   hounds: 'All five pins at the goal', xii: 'All fifteen borne off', patolli: 'All six markers round, or the other cannot pay',
   alquerque: 'The Scribe has no piece, or none that can move', hnefatafl: 'The king reached a corner, or was taken or ringed',
   rithmo: "The Scribe's pyramid, or five of its pieces, taken", lewischess: 'Checkmate', courier: 'Checkmate', chess: 'Checkmate',
-  idraughts: 'The Scribe has no piece or no move', pachisi: 'All your pieces home', tablut: 'The king reached the edge, or was taken',
+  idraughts: 'The Scribe has no piece or no move', pachisi: 'All your pieces home (at four, both colours of your team)', tablut: 'The king reached the edge, or was taken',
   ludo: 'All four tokens home', halma: 'All your men in the far camp', chinese: 'All your marbles in the far point', shogi: 'Checkmate',
-  makruk: 'Checkmate', yut: 'All four pieces home', janggi: 'Checkmate', fanorona: 'Every enemy stone taken', nard: 'All fifteen borne off',
+  makruk: 'Checkmate', yut: 'All four pieces home (at four, your team\'s)', janggi: 'Checkmate', fanorona: 'Every enemy stone taken', nard: 'All fifteen borne off',
   tab: 'Every Scribe piece taken', chaturanga: 'Checkmate, stalemate, or a bare raja',
 };
 

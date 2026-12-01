@@ -54,7 +54,7 @@ Like scopa it is a fishing game: a card from your hand takes cards from the tabl
 
 ```mermaid
 flowchart TD
-    D(["Four cards each, four on the table"]) --> P["Play a card"]
+    D(["Four cards each, four on the table; two to four players, four as partners across"]) --> P["Play a card"]
     P --> K{"How?"}
     K -->|take| T["Its pairs, its builds, and sets that add up to it"]
     K -->|build| B["On a table card or build, to a total you hold"]
@@ -64,10 +64,10 @@ flowchart TD
     R --> H
     H{"Hands empty?"} -->|"no"| P
     H -->|"yes, pack left"| M["Four more each"] --> P
-    H -->|"yes, pack spent"| S["The last taker takes the table; score 11: cards 3, spades 1, big cassino 2, little cassino 1, aces 1 each"]
+    H -->|"yes, pack spent"| S["The last taker takes the table; score 11: cards 3, spades 1, big cassino 2, little cassino 1, aces 1 each (partners together)"]
     S --> G{"Anyone at 21?"}
     G -->|no| D
-    G -->|yes| E(["Higher score wins"])
+    G -->|yes| E(["Highest score wins"])
 ```
 
 ## The rules as played here
@@ -83,7 +83,7 @@ flowchart TD
 
 ### Rule choices
 
-- **Cassino:** two-handed, after Wikipedia and pagat.com: four cards each and four to the table, then four each until the pack is spent; pairing (court cards one at a time), combining, single builds that anyone may raise while holding the new total, and multiple builds that cannot be raised. As Hoyle recommends, the owner of a build may not trail. Combining a build with loose cards is left out. Scoring 11 a deal; sweeps are an option. Game to 21.
+- **Cassino:** two-handed, after Wikipedia and pagat.com: four cards each and four to the table, then four each until the pack is spent; pairing (court cards one at a time), combining, single builds that anyone may raise while holding the new total, and multiple builds that cannot be raised. As Hoyle recommends, the owner of a build may not trail. Combining a build with loose cards is left out. Scoring 11 a deal; sweeps are an option. Game to 21. Three play each for themselves, four in partnerships across the table.
 
 ### Sweeps
 
@@ -101,7 +101,7 @@ Chosen at the table under Options. Changing it restarts the game.
 | The Scribe | Gentle, Fair or Sharp (see [the Scribe](../scribe.md#levels)) |
 | Pass-and-play with a friend | Yes |
 | Players at one screen | 2, 3 or 4, chosen under Options; each seat beyond yours goes to the Scribe or to a friend |
-| Online with friends | Yes, at a table of 2 to 4, on their own devices; the Scribe plays any seat no person takes (see [Online play](../online.md#choosing-how-many-sit-at-the-table)) |
+| Online with friends | Yes, at a table of 2, 3 or 4, on their own devices; the Scribe plays any seat no person takes (see [Online play](../online.md#choosing-how-many-sit-at-the-table)) |
 | Undo | No |
 | Hint | No |
 | Saved and resumed | Yes |

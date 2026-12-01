@@ -51,9 +51,9 @@ flowchart TD
     M -->|yes| C["Pick a piece; where it would land is ringed"]
     C --> V["Move it"]
     V --> X
-    X{"All four pieces home?"}
+    X{"All four pieces home (at four, your team's)?"}
     X -->|yes| E(["You win"])
-    X -->|no| N["The Scribe, or a friend, throws and moves the same way"] --> S
+    X -->|no| N["Each other player in turn, the Scribe or a friend, throws and moves the same way"] --> S
 ```
 
 ## The rules as played here
@@ -69,7 +69,7 @@ flowchart TD
 
 ### Rule choices
 
-- **Yut Nori:** a piece that starts its move on a corner or the centre takes the shortcut; your own pieces stack and move together; a yut, a mo or a capture earns another throw. Each throw is moved at once rather than saved up, and there is no back-do.
+- **Yut Nori:** a piece that starts its move on a corner or the centre takes the shortcut; your own pieces stack and move together; a yut, a mo or a capture earns another throw. Each throw is moved at once rather than saved up, and there is no back-do. Four can play in two teams, red against blue; as in Korea, each team shares its four pieces.
 
 ## At the table
 
@@ -78,7 +78,7 @@ flowchart TD
 | The Scribe | Gentle, Fair or Sharp (see [the Scribe](../scribe.md#levels)) |
 | Pass-and-play with a friend | Yes |
 | Players at one screen | 2 or 4, chosen under Options; each seat beyond yours goes to the Scribe or to a friend |
-| Online with friends | Yes, at a table of 2 to 4, on their own devices; the Scribe plays any seat no person takes (see [Online play](../online.md#choosing-how-many-sit-at-the-table)) |
+| Online with friends | Yes, at a table of 2 or 4, on their own devices; the Scribe plays any seat no person takes (see [Online play](../online.md#choosing-how-many-sit-at-the-table)) |
 | Undo | No |
 | Hint | Yes |
 | Saved and resumed | No |
@@ -88,7 +88,7 @@ Keys, the move list, replays and the guide are the same at every table: see [Vis
 
 ## How the Scribe plays
 
-**Method:** Rules of thumb: scored moves for dice games. See [the Scribe](../scribe.md).
+**Method:** Rules of thumb: scored moves for dice games; Faro, as a punter beside you. See [the Scribe](../scribe.md).
 
 **Measured strength**
 

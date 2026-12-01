@@ -56,7 +56,7 @@ flowchart TD
     V --> X
     X{"Land exactly on 63?"}
     X -->|yes| E(["You win"])
-    X -->|no| N["The Scribe, or a friend, throws and moves the same way"] --> S
+    X -->|no| N["Each other player in turn, the Scribe or a friend, throws and moves the same way"] --> S
 ```
 
 ## The rules as played here
@@ -82,7 +82,7 @@ flowchart TD
 | The Scribe | Gentle, Fair or Sharp (see [the Scribe](../scribe.md#levels)) |
 | Pass-and-play with a friend | Yes |
 | Players at one screen | 2, 3 or 4, chosen under Options; each seat beyond yours goes to the Scribe or to a friend |
-| Online with friends | Yes, at a table of 2 to 4, on their own devices; the Scribe plays any seat no person takes (see [Online play](../online.md#choosing-how-many-sit-at-the-table)) |
+| Online with friends | Yes, at a table of 2, 3 or 4, on their own devices; the Scribe plays any seat no person takes (see [Online play](../online.md#choosing-how-many-sit-at-the-table)) |
 | Undo | No |
 | Hint | No |
 | Saved and resumed | No |

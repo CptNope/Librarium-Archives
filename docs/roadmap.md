@@ -29,6 +29,8 @@ timeline
     0.40–0.44 : The soundtrack · Online play · Online card tables · The entrance hall's music and the credits
     0.45–0.48 : The Games Desk · Every two-player card table online
     0.49–0.52 : Every table for three or four online · Mahjong online
+    0.53–0.56 : Print and play · More players at the race and dice tables, Chinese checkers, Halma and Dots and Boxes
+    0.57–0.64 : Pass the device at the card tables · Choose how many play at the card tables · Pachisi and Yut Nori in teams
 ```
 
 ```mermaid
@@ -44,18 +46,11 @@ pie showData
 - [ ] Hare and Hounds (the French military game), once the lines of its eleven-point board can be checked against a primary source
 - [ ] A stronger Brandubh attacker (the defenders still win most Scribe-against-Scribe games)
 - [ ] A stronger Sharp level for Janggi and Rithmomachia
-- [x] Choose how many play at Chinese checkers (2, 3, 4 or 6, and online), Halma (2 or 4) and Dots and Boxes (2 to 4); pass the device at Fox and Geese, Chaturaji and Four Seasons chess
-- [x] Pass the device at the card tables and Mahjong, behind a hand-off screen that keeps each hand hidden
-- [x] Choose how many play at Dominoes (2 to 4) and Scopa (2 to 4, four as scopone in partnerships)
-- [x] Choose how many play at Cassino and Cribbage (2 to 4, four in partnerships)
-- [x] Choose how many play at Hearts (3 to 6) and Pope Joan (3 to 8)
-- [x] Pinochle for three and four: auction pinochle, four in partnerships
-- [x] Primero for two to six
-- [x] Faro for up to six punters, and online
-- [x] Pachisi and Yut Nori as four in two teams
 
 ## Done
 
+- [x] 0.57–0.64: pass the device at the card tables and Mahjong, behind a hand-off screen that keeps each hand hidden; choose how many play at Dominoes, Scopa (four as scopone), Cassino and Cribbage (2 to 4, four in partnerships), auction Pinochle (three, or four in partnerships), Primero (2 to 6), Faro (up to six punters), Hearts (3 to 6) and Pope Joan (3 to 8); Pachisi and Yut Nori as four in two teams; all of them here and online
+- [x] 0.53–0.56: print-and-play PDFs of every table; choose how many play at the race and dice tables (2 to 4), Chinese checkers (2, 3, 4 or 6), Halma (2 or 4) and Dots and Boxes (2 to 4), here and online; pass the device at Fox and Geese, Chaturaji and Four Seasons chess
 - [x] 0.49–0.52: every table for three or four online (Bridge, Spades, Hearts, Whist, Euchre, Karnöffel, Ma Diao, Pope Joan, Skat, Ombre, Chaturaji, Four Seasons chess and Mahjong), for two to four people, with the Scribe in any seat left over
 - [x] 0.42–0.48: online play on a small Cloudflare server: the two-player boards and dice tables, then every two-player card table, the Games Desk at the entrance, and sealed saved games
 - [x] 0.40–0.44: an original soundtrack, the entrance hall's music and a credits roll

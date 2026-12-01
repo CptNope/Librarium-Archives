@@ -60,7 +60,7 @@ flowchart TD
     V --> X
     X{"All six markers round, or the other cannot pay?"}
     X -->|yes| E(["You win"])
-    X -->|no| N["The Scribe, or a friend, throws and moves the same way"] --> S
+    X -->|no| N["Each other player in turn, the Scribe or a friend, throws and moves the same way"] --> S
 ```
 
 ## The rules as played here
@@ -77,7 +77,7 @@ flowchart TD
 
 ### Rule choices
 
-- **Patolli:** the reconstruction most often given today, from Diego Durán's account. 52 houses; six markers and six treasures each; five beans (1 to 4 marks move that many, all five move 10, none costs an offering to Macuilxochitl). A 1 enters a marker on its centre house; markers run the whole circuit clockwise and leave by exact count. No landing on an occupied house except in the centre, where an enemy is sent back and its owner pays a treasure. Dark houses cost a treasure; red tips give another throw. Our choices: a treasure is paid for each completed circuit, the game is one round, and when one side has all six markers home (or after 150 throws each) the side with more treasures wins. A player who cannot pay loses.
+- **Patolli:** the reconstruction most often given today, from Diego Durán's account. 52 houses; six markers and six treasures each; five beans (1 to 4 marks move that many, all five move 10, none costs an offering to Macuilxochitl). A 1 enters a marker on its centre house; markers run the whole circuit clockwise and leave by exact count. No landing on an occupied house except in the centre, where an enemy is sent back and its owner pays a treasure. Dark houses cost a treasure; red tips give another throw. Our choices: a treasure is paid for each completed circuit, the game is one round, and when one side has all six markers home (or after 150 throws each) the side with more treasures wins. A player who cannot pay loses. Three or four can play, each from a centre house of their own: a dark house pays into the offerings, a completed circuit earns a treasure from every other player, and a player who cannot pay is out while the rest play on.
 
 ## At the table
 
@@ -86,7 +86,7 @@ flowchart TD
 | The Scribe | Gentle, Fair or Sharp (see [the Scribe](../scribe.md#levels)) |
 | Pass-and-play with a friend | Yes |
 | Players at one screen | 2, 3 or 4, chosen under Options; each seat beyond yours goes to the Scribe or to a friend |
-| Online with friends | Yes, at a table of 2 to 4, on their own devices; the Scribe plays any seat no person takes (see [Online play](../online.md#choosing-how-many-sit-at-the-table)) |
+| Online with friends | Yes, at a table of 2, 3 or 4, on their own devices; the Scribe plays any seat no person takes (see [Online play](../online.md#choosing-how-many-sit-at-the-table)) |
 | Undo | No |
 | Hint | Yes |
 | Saved and resumed | No |
@@ -96,7 +96,7 @@ Keys, the move list, replays and the guide are the same at every table: see [Vis
 
 ## How the Scribe plays
 
-**Method:** Rules of thumb: scored moves for dice games. See [the Scribe](../scribe.md).
+**Method:** Rules of thumb: scored moves for dice games; Faro, as a punter beside you. See [the Scribe](../scribe.md).
 
 **Measured strength**
 

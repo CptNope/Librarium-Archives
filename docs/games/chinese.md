@@ -49,7 +49,7 @@ flowchart TD
     P --> D["Pick where it goes, from the rings"]
     D --> W{"All your marbles in the far point?"}
     W -->|yes| E(["You win"])
-    W -->|no| N["The Scribe, or a friend, moves"] --> S
+    W -->|no| N["Each other player in turn, the Scribe or a friend, moves the same way"] --> S
 ```
 
 ## The rules as played here
@@ -65,7 +65,7 @@ flowchart TD
 
 ### Rule choices
 
-- **Chinese checkers:** ten marbles each in opposite points of the star. A move is a step or a chain of hops over single marbles of either colour; nothing is captured. A full far point with at least one of your marbles in it wins. House rule: after a hundred and fifty moves each, more marbles home wins.
+- **Chinese checkers:** ten marbles each in opposite points of the star. A move is a step or a chain of hops over single marbles of either colour; nothing is captured. A full far point with at least one of your marbles in it wins. House rule: after a hundred and fifty moves each, more marbles home wins. Three take every other point, four two pairs of facing points, six every point.
 
 ## At the table
 
@@ -74,7 +74,7 @@ flowchart TD
 | The Scribe | Gentle, Fair or Sharp (see [the Scribe](../scribe.md#levels)) |
 | Pass-and-play with a friend | Yes |
 | Players at one screen | 2, 3, 4 or 6, chosen under Options; each seat beyond yours goes to the Scribe or to a friend |
-| Online with friends | Yes, at a table of 2 to 6, on their own devices; the Scribe plays any seat no person takes (see [Online play](../online.md#choosing-how-many-sit-at-the-table)) |
+| Online with friends | Yes, at a table of 2, 3, 4 or 6, on their own devices; the Scribe plays any seat no person takes (see [Online play](../online.md#choosing-how-many-sit-at-the-table)) |
 | Undo | Yes |
 | Hint | Yes |
 | Saved and resumed | Yes |

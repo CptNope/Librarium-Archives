@@ -52,7 +52,7 @@ Microsoft Windows shipped a game of Hearts, in fact Black Lady, with every versi
 
 ```mermaid
 flowchart TD
-    D(["Thirteen cards each"]) --> X["Pass three: left, right, across, or none"]
+    D(["Deal the pack round three to six: thirteen each at four"]) --> X["Pass three: left, right, across (not at three or five), or none"]
     X --> L["The two of clubs leads"]
     L --> F["Follow suit if you can; no points on the first trick"]
     F --> W["The highest of the suit led takes it, and its hearts and the queen"]
@@ -81,7 +81,7 @@ Seats: You, West, North, East.
 
 ### Rule choices
 
-- **Hearts:** the Black Lady form as usually played today: pass three cards left, right, across, then none; the two of clubs leads; no hearts or queen of spades on the first trick; hearts may not be led until broken; hearts 1 each and the queen 13; shooting the moon gives 26 to every other player. Game to 100 or 50, lowest wins.
+- **Hearts:** the Black Lady form as usually played today: pass three cards left, right, across, then none; the two of clubs leads; no hearts or queen of spades on the first trick; hearts may not be led until broken; hearts 1 each and the queen 13; shooting the moon gives 26 to every other player. Game to 100 or 50, lowest wins. Three to six can play: the two of diamonds comes out for three, the two of spades too for five, and the threes of diamonds and spades as well for six; there is no pass across at three or five.
 
 ### Game
 
@@ -98,7 +98,7 @@ Chosen at the table under Options. Changing it restarts the game.
 | --- | --- |
 | The Scribe | Gentle, Fair or Sharp (see [the Scribe](../scribe.md#levels)) |
 | Pass-and-play with a friend | Yes |
-| Players at one screen | 3, 4, 5 or 6, chosen under Options; each seat beyond yours goes to the Scribe or to a friend |
+| Players at one screen | 3 to 6, chosen under Options; each seat beyond yours goes to the Scribe or to a friend |
 | Online with friends | Yes, at a table of 3 to 6, with 2 or more people on their own devices; the Scribe plays any seat no person takes (see [Online play](../online.md#choosing-how-many-sit-at-the-table)) |
 | Undo | No |
 | Hint | No |

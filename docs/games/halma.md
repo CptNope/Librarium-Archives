@@ -54,7 +54,7 @@ flowchart TD
     P --> D["Pick where it goes, from the rings"]
     D --> W{"All your men in the far camp?"}
     W -->|yes| E(["You win"])
-    W -->|no| N["The Scribe, or a friend, moves"] --> S
+    W -->|no| N["Each other player in turn, the Scribe or a friend, moves the same way"] --> S
 ```
 
 ## The rules as played here
@@ -71,7 +71,7 @@ flowchart TD
 
 ### Rule choices
 
-- **Halma:** a man in the far camp may not leave it, and a full far camp with at least one of your men in it wins, so neither side can block by staying home. A house rule ends the game after two hundred moves each.
+- **Halma:** a man in the far camp may not leave it, and a full far camp with at least one of your men in it wins, so neither side can block by staying home. A house rule ends the game after two hundred moves each. Four can play, one from each corner with 13 men.
 
 ## At the table
 
@@ -80,7 +80,7 @@ flowchart TD
 | The Scribe | Gentle, Fair or Sharp (see [the Scribe](../scribe.md#levels)) |
 | Pass-and-play with a friend | Yes |
 | Players at one screen | 2 or 4, chosen under Options; each seat beyond yours goes to the Scribe or to a friend |
-| Online with friends | Yes, at a table of 2 to 4, on their own devices; the Scribe plays any seat no person takes (see [Online play](../online.md#choosing-how-many-sit-at-the-table)) |
+| Online with friends | Yes, at a table of 2 or 4, on their own devices; the Scribe plays any seat no person takes (see [Online play](../online.md#choosing-how-many-sit-at-the-table)) |
 | Undo | Yes |
 | Hint | Yes |
 | Saved and resumed | Yes |

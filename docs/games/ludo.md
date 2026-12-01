@@ -54,7 +54,7 @@ flowchart TD
     X{"Another throw? A six"} -->|yes| T
     X -->|no| W{"All four tokens home?"}
     W -->|yes| E(["You win"])
-    W -->|no| N["The Scribe, or a friend, throws and moves the same way"] --> S
+    W -->|no| N["Each other player in turn, the Scribe or a friend, throws and moves the same way"] --> S
 ```
 
 ## The rules as played here
@@ -70,7 +70,7 @@ flowchart TD
 
 ### Rule choices
 
-- **Ludo:** two players, red and yellow, from opposite corners. A six brings a token out or moves one, and earns another throw; landing on an enemy token sends it to its yard; your home column is safe; the finish needs the exact throw. There are no blocks or safe squares on the track.
+- **Ludo:** two players, red and yellow, from opposite corners. A six brings a token out or moves one, and earns another throw; landing on an enemy token sends it to its yard; your home column is safe; the finish needs the exact throw. There are no blocks or safe squares on the track. Three or four can play, from the other corners.
 
 ## At the table
 
@@ -79,7 +79,7 @@ flowchart TD
 | The Scribe | Gentle, Fair or Sharp (see [the Scribe](../scribe.md#levels)) |
 | Pass-and-play with a friend | Yes |
 | Players at one screen | 2, 3 or 4, chosen under Options; each seat beyond yours goes to the Scribe or to a friend |
-| Online with friends | Yes, at a table of 2 to 4, on their own devices; the Scribe plays any seat no person takes (see [Online play](../online.md#choosing-how-many-sit-at-the-table)) |
+| Online with friends | Yes, at a table of 2, 3 or 4, on their own devices; the Scribe plays any seat no person takes (see [Online play](../online.md#choosing-how-many-sit-at-the-table)) |
 | Undo | No |
 | Hint | Yes |
 | Saved and resumed | No |
@@ -89,7 +89,7 @@ Keys, the move list, replays and the guide are the same at every table: see [Vis
 
 ## How the Scribe plays
 
-**Method:** Rules of thumb: scored moves for dice games. See [the Scribe](../scribe.md).
+**Method:** Rules of thumb: scored moves for dice games; Faro, as a punter beside you. See [the Scribe](../scribe.md).
 
 **Measured strength**
 

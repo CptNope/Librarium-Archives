@@ -50,8 +50,8 @@ flowchart TD
     D --> B{"Did it close the fourth side of a box?"}
     B -->|yes| Y["The box is yours"] --> A{"Lines left?"}
     A -->|yes| D
-    B -->|no| O["The Scribe's turn"] --> S
-    A -->|no| E(["More boxes wins"])
+    B -->|no| O["The next player's turn, round the table"] --> S
+    A -->|no| E(["Most boxes wins"])
 ```
 
 ## The rules as played here
@@ -80,7 +80,7 @@ Chosen at the table under Options. Changing it restarts the game.
 | The Scribe | Gentle, Fair or Sharp (see [the Scribe](../scribe.md#levels)) |
 | Pass-and-play with a friend | Yes |
 | Players at one screen | 2, 3 or 4, chosen under Options; each seat beyond yours goes to the Scribe or to a friend |
-| Online with friends | Yes, at a table of 2 to 4, on their own devices; the Scribe plays any seat no person takes (see [Online play](../online.md#choosing-how-many-sit-at-the-table)) |
+| Online with friends | Yes, at a table of 2, 3 or 4, on their own devices; the Scribe plays any seat no person takes (see [Online play](../online.md#choosing-how-many-sit-at-the-table)) |
 | Undo | Yes |
 | Hint | Yes |
 | Saved and resumed | Yes |

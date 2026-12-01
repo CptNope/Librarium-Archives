@@ -47,13 +47,13 @@ It is one of very few card games scored on a board. Each player moves two pegs, 
 
 ```mermaid
 flowchart TD
-    D(["Deal six each"]) --> K["Each lays two aside for the dealer's crib"]
+    D(["Deal six each at two, five at three or four (partners across)"]) --> K["Two each to the dealer's crib, or one each (and one from the pack at three)"]
     K --> T["Turn up the starter: a jack pegs 2 for his heels"]
-    T --> P["The play: lay cards in turn, count up to 31, peg 15s, 31s, pairs, runs and the go"]
-    P --> S["The show: non-dealer's hand, dealer's hand, then the crib"]
-    S --> G{"Someone pegged out, 61 or 121?"}
+    T --> P["The play, from the dealer's left: lay cards in turn, count up to 31, peg 15s, 31s, pairs, runs and the go"]
+    P --> S["The show: each hand from the dealer's left, the dealer's, then the crib"]
+    S --> G{"Someone (or a side) pegged out, 61 or 121?"}
     G -->|yes| E(["They win"])
-    G -->|no| D
+    G -->|no| N["The deal passes to the left"] --> D
 ```
 
 ## The rules as played here
@@ -68,7 +68,7 @@ flowchart TD
 
 ### Rule choices
 
-- **Cribbage:** the standard two-player six-card game. The Scribe deals first and the deal alternates; the play, the go and the show are scored for you, and pegs leapfrog along the board. One game to 61 by default, or 121 (a lurch is noted but not doubled).
+- **Cribbage:** the standard two-player six-card game. The Scribe deals first and the deal alternates; the play, the go and the show are scored for you, and pegs leapfrog along the board. One game to 61 by default, or 121 (a lurch is noted but not doubled). Three play with five cards each, one each to the crib and one from the pack; four play in partnerships, five cards each and one each to the crib.
 
 ### Game
 
@@ -86,7 +86,7 @@ Chosen at the table under Options. Changing it restarts the game.
 | The Scribe | Gentle, Fair or Sharp (see [the Scribe](../scribe.md#levels)) |
 | Pass-and-play with a friend | Yes |
 | Players at one screen | 2, 3 or 4, chosen under Options; each seat beyond yours goes to the Scribe or to a friend |
-| Online with friends | Yes, at a table of 2 to 4, on their own devices; the Scribe plays any seat no person takes (see [Online play](../online.md#choosing-how-many-sit-at-the-table)) |
+| Online with friends | Yes, at a table of 2, 3 or 4, on their own devices; the Scribe plays any seat no person takes (see [Online play](../online.md#choosing-how-many-sit-at-the-table)) |
 | Undo | No |
 | Hint | No |
 | Saved and resumed | No |

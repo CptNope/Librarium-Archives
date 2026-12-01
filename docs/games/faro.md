@@ -52,14 +52,14 @@ The dealing box was meant to keep the dealer honest, and the case keeper let eve
 
 ```mermaid
 flowchart TD
-    S(["The soda is burned; fifty checks"]) --> B["Bet on ranks, open or coppered, and high card"]
-    B --> T["The dealer draws the bank's card, then yours"]
-    T --> P["Bets on the bank's rank lose, on yours win; a split costs half"]
+    S(["The soda is burned; one to six punters, fifty checks each"]) --> B["Each punter in turn bets on ranks, open or coppered, and high card"]
+    B --> T["The dealer draws the bank's card, then the players' card"]
+    T --> P["Bets on the bank's rank lose, on the players' card win; a split costs half"]
     P --> Q{"Three cards left?"}
     Q -->|no| B
-    Q -->|yes| C["Call the turn, or let it go"]
+    Q -->|yes| C["Each may call the turn, or let it go"]
     C --> H["The last turn and the hock"]
-    H --> E(["More than fifty checks beats the bank"])
+    H --> E(["More than fifty checks beats the bank; the most checks does best"])
 ```
 
 ## The rules as played here
@@ -76,7 +76,7 @@ flowchart TD
 
 ### Rule choices
 
-- **Faro:** after Wikipedia and pagat.com: the soda burned, then twenty-four turns of the bank's card and yours, and the last turn with the hock. Bets on a rank, open or coppered (a copper reverses the bet), at most ten checks a rank, and the high card bar; a split takes half the bet on that rank (at least one). Calling the turn pays four for one, or one for one with a pair among the three. Bets split between two ranks are left out, and the bank is never short of money. The game is one deal from the box with 50 checks.
+- **Faro:** after Wikipedia and pagat.com: the soda burned, then twenty-four turns of the bank's card and yours, and the last turn with the hock. Bets on a rank, open or coppered (a copper reverses the bet), at most ten checks a rank, and the high card bar; a split takes half the bet on that rank (at least one). Calling the turn pays four for one, or one for one with a pair among the three. Bets split between two ranks are left out, and the bank is never short of money. The game is one deal from the box with 50 checks. Up to six can punt against the same bank, each with their own colour of checks, betting in turn before each turn is dealt.
 
 ## At the table
 
@@ -84,8 +84,8 @@ flowchart TD
 | --- | --- |
 | The Scribe | Alone, none: the bank only deals. With other punters, the Scribe may take any seat beyond yours, at Gentle, Fair or Sharp |
 | Pass-and-play with a friend | Yes |
-| Players at one screen | 1, 2, 3, 4, 5 or 6, chosen under Options; each seat beyond yours goes to the Scribe or to a friend |
-| Online with friends | Yes, at a table of 2 to 6, on their own devices; the Scribe plays any seat no person takes (see [Online play](../online.md#choosing-how-many-sit-at-the-table)) |
+| Players at one screen | 1 to 6 punters, chosen under Options; each seat beyond yours goes to the Scribe or to a friend |
+| Online with friends | Yes, at a table of 2 to 6 punters, on their own devices; the Scribe plays any seat no person takes (see [Online play](../online.md#choosing-how-many-sit-at-the-table)) |
 | Undo | No |
 | Hint | No |
 | Saved and resumed | Yes |

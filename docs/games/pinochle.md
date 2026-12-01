@@ -52,6 +52,18 @@ The name may come from the French binocle, eyeglasses. Today the standard form i
 
 ```mermaid
 flowchart TD
+    H{"How many?"} -->|two| D
+    H -->|"three or four: auction"| AD(["Fifteen each and a widow of three, or twelve each with partners across"])
+    AD --> AB["From the dealer's left: bid 200 and up by tens, or pass and drop out"]
+    AB --> AW["The bidder names trumps (at three, taking the widow and burying three)"]
+    AW --> AM["Every hand counts its meld"]
+    AM --> AT["The bidder leads; every trick strictly: follow and beat, or trump"]
+    AT --> AS["Cards count 11, 10, 4, 3, 2, the last trick 10; a side keeps its meld only with a trick"]
+    AS --> AX{"The bidder's side made its bid?"}
+    AX -->|yes| AY["Meld and cards to every side"]
+    AX -->|no| AZ["The bid comes off the bidder's score"]
+    AY --> G
+    AZ --> G
     D(["Twelve cards each; turn up trumps"]) --> P["Lead and play a trick: no need to follow while the stock lasts"]
     P --> M["The winner may meld once: run, marriages, around, pinochle, the dix"]
     M --> W["Winner draws, then loser"]
@@ -61,7 +73,7 @@ flowchart TD
     L --> B["Cards count 11, 10, 4, 3, 2; the last trick 10"]
     B --> G{"Anyone at 1,000?"}
     G -->|yes| E(["The higher total wins"])
-    G -->|no| D
+    G -->|no| H
 ```
 
 ## The rules as played here
@@ -77,7 +89,7 @@ flowchart TD
 
 ### Rule choices
 
-- **Pinochle:** two-handed, after pagat.com: twelve cards each, one meld after each trick won while the stock lasts (a run 150, or 110 on a royal marriage already down; marriages 20 and 40; aces, kings, queens and jacks around; the pinochle 40, double 300; the dix 10, the first exchanged for the turned-up trump), then twelve strict tricks. Cards count 11, 10, 4, 3 and 2, and 10 for the last trick. To 1,000 or one deal.
+- **Pinochle:** two-handed, after pagat.com: twelve cards each, one meld after each trick won while the stock lasts (a run 150, or 110 on a royal marriage already down; marriages 20 and 40; aces, kings, queens and jacks around; the pinochle 40, double 300; the dix 10, the first exchanged for the turned-up trump), then twelve strict tricks. Cards count 11, 10, 4, 3 and 2, and 10 for the last trick. To 1,000 or one deal. Three or four play auction pinochle (after pagat.com): three each for themselves with fifteen cards and a widow of three, four in partnerships with twelve; bids from 200 by tens; every hand counts its meld, the tricks are strict, and the bidder's side must make its bid or lose it.
 
 ### Game
 
@@ -95,7 +107,7 @@ Chosen at the table under Options. Changing it restarts the game.
 | The Scribe | Gentle, Fair or Sharp (see [the Scribe](../scribe.md#levels)) |
 | Pass-and-play with a friend | Yes |
 | Players at one screen | 2, 3 or 4, chosen under Options; each seat beyond yours goes to the Scribe or to a friend |
-| Online with friends | Yes, at a table of 2 to 4, on their own devices; the Scribe plays any seat no person takes (see [Online play](../online.md#choosing-how-many-sit-at-the-table)) |
+| Online with friends | Yes, at a table of 2, 3 or 4, on their own devices; the Scribe plays any seat no person takes (see [Online play](../online.md#choosing-how-many-sit-at-the-table)) |
 | Undo | No |
 | Hint | No |
 | Saved and resumed | Yes |

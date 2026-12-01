@@ -30,7 +30,8 @@ js/archives.js                Built from src/hall: the three.js hall, its tables
 tests/rules.test.mjs          Rule tests, simulated games and AI timing checks
 tests/e2e/hall.e2e.mjs        Browser tests (Playwright)
 tests/online.test.mjs         The online referee: every online table played out in Node (part of npm test)
-tests/online-run.mjs          npm run test:online: a local online server, two to four WebSocket players, and (--e2e) the hall, in shards with --shard=1/4
+tests/players.test.mjs        Every table where the number of players is chosen, at every size (part of npm test)
+tests/online-run.mjs          npm run test:online: a local online server, two or more WebSocket players, and (--e2e) the hall, in shards with --shard=1/4
 server/                       The online game server: a Cloudflare Worker and its rooms (docs/online.md)
 tools/build-js.mjs            Joins src/ into js/ (--check fails if js/ is out of date)
 tests/plugin-render.test.php  Renders the shortcode with stubbed WordPress functions
@@ -92,6 +93,8 @@ flowchart TB
         r["Rule tests<br/>setups, every unusual rule,<br/>perft for chess"]
         s["Simulated games<br/>every game ends,<br/>pieces and cards are conserved"]
         t["Timing<br/>each level answers<br/>within its budget"]
+        pl["Players<br/>every table at every size<br/>it can seat"]
+        on["The online referee<br/>every online table played out;<br/>no seat sees a hidden card"]
     end
     subgraph php["npm run test:plugin"]
         p1["PHP lint"]
@@ -99,13 +102,20 @@ flowchart TB
         p3["sanitise: hostile attributes cleaned"]
     end
     subgraph browser["npm run test:e2e · Playwright"]
-        b1["the hall loads; the passport"]
+        b1["the hall loads; the passport;<br/>print-and-play links; draw calls"]
         b2["chess: worker, Undo, moves, resume"]
         b3["dots: play out, replay"]
-        b4["ur with a friend; bao's guide"]
-        b5["the single-file build"]
+        b4["friends at this screen: Ur, Snakes for four,<br/>Chinese checkers, Gin's hand-off, Chaturaji"]
+        b6["card tables: Scopa's packs, Patience, Cassino's<br/>buttons, Faro's layout, Bridge's bidding"]
+        b7["bao's guide; the soundtrack and credits"]
+        b5["the single-file build; offline"]
+    end
+    subgraph onlinetests["npm run test:online · a local server"]
+        o1["WebSocket players: rooms, seats,<br/>the Games Desk, saved games"]
+        o2["--e2e: the hall against a WebSocket player,<br/>at every kind of online table"]
     end
     unit --> php --> browser
+    unit --> onlinetests
 ```
 
 - **Rule tests** pin down each game's setup and every rule that is easy to get wrong: Tablut's king capture beside the throne, Janggi's cannon screens, cribbage's 29 hand, the Landlord's Game's jail. Chess is checked by perft: 20, 400 and 8,902 positions from the start, and 48 and 2,039 from the Kiwipete position.
@@ -115,12 +125,13 @@ flowchart TB
 ### Browser tests
 
 `tests/e2e/hall.e2e.mjs` runs the page in a headless, software-rendered Chromium. It opens the page with `?debug`, jumps to tables, plays through `window.__archives`, and checks the things that span every table:
-- The hall loads and the passport has a stamp for every exhibit.
+- The hall loads and the passport has a stamp for every exhibit. A playable placard links to its print-and-play PDFs. The hall draws in few calls: static meshes are merged and far exhibits culled.
 - At chess, the Scribe answers from its worker. Undo takes back a turn and trims the move list. A game you leave is resumed.
 - Dots and Boxes is played to the end, then replayed, with the board matching each step.
-- Ur against a friend: each player throws for themselves.
-- Bao opens a first game with the guide.
-- The single-file build loads, and its Scribe thinks in a worker too.
+- Friends at this screen: Ur, each player throwing for themselves; Snakes and Ladders for four, with a Scribe and a friend; Chinese checkers for three; Gin's hand-off screen, each hand shown only to its player; a friend taking Chaturaji's black army.
+- The card tables: the Pack switch at Scopa, Patience's take-back, Cassino's choice of plays, a check on Faro's layout, Bridge's bidding.
+- Bao opens a first game with the guide. The soundtrack starts at the first click, follows the wings, and the credits roll.
+- The single-file build loads, and its Scribe thinks in a worker too. The published site works offline once loaded.
 
 Any page error fails the run. Screenshots go to `test-results/`, which CI keeps.
 

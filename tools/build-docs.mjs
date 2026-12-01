@@ -33,7 +33,10 @@ const PRINT = 'https://cptnope.github.io/Librarium-Archives/print/';
 const UNDO = setOf('UNDO_OK'), SAVE = setOf('SAVE_OK'), HOT = new Set([...setOf('HOTSEAT'), ...setOf('PASS_FOUR'), ...setOf('HIDDEN_SEATS')]), // every table a friend can join at this screen
   DICE_HINT = setOf('DICE_HINT'), ONLINE = setOf('ONLINE_GAMES');
 // Online, on the players' own devices: how many people, and who fills the other seats.
-const onlineText = g => !ONLINE.has(g.id) ? 'No' : g.seatCounts ? `Yes, at a table of ${g.seatCounts[0]} to ${g.seatCounts[g.seatCounts.length - 1]}, with 2 or more people on their own devices; the Scribe plays any seat no person takes (see [Online play](../online.md#choosing-how-many-sit-at-the-table))` : g.maxPlayers ? `Yes, at a table of 2 to ${g.maxPlayers}, on their own devices; the Scribe plays any seat no person takes (see [Online play](../online.md#choosing-how-many-sit-at-the-table))` : g.seats > 2 ? `Yes, for ${g.seats === 3 ? '2 or 3' : `2 to ${g.seats}`} people, on their own devices; the Scribe plays any seat left over${g.partnership ? ', and a friend sits as your partner or an opponent' : ''} (see [Online play](../online.md#tables-for-three-or-four))` : 'Yes, for 2 people, on their own devices (see [Online play](../online.md))';
+// How many can sit at a table where that is chosen: "2 or 4", "2, 3 or 4", "3 to 8" (a run of four or more).
+const countsOf = g => g.playerCounts || g.seatCounts || (g.maxPlayers ? Array.from({ length: g.maxPlayers - 1 }, (_, k) => k + 2) : null);
+const countText = c => (c.length >= 4 && c.every((n, k) => !k || n === c[k - 1] + 1) ? `${c[0]} to ${c[c.length - 1]}` : c.length > 2 ? `${c.slice(0, -1).join(', ')} or ${c[c.length - 1]}` : c.join(' or '));
+const onlineText = g => !ONLINE.has(g.id) ? 'No' : g.seatCounts ? `Yes, at a table of ${countText(g.seatCounts)}, with 2 or more people on their own devices; the Scribe plays any seat no person takes (see [Online play](../online.md#choosing-how-many-sit-at-the-table))` : g.maxPlayers ? `Yes, at a table of ${countText(countsOf(g).filter(n => n >= 2))}${g.id === 'faro' ? ' punters' : ''}, on their own devices; the Scribe plays any seat no person takes (see [Online play](../online.md#choosing-how-many-sit-at-the-table))` : g.seats > 2 ? `Yes, for ${g.seats === 3 ? '2 or 3' : `2 to ${g.seats}`} people, on their own devices; the Scribe plays any seat left over${g.partnership ? ', and a friend sits as your partner or an opponent' : ''} (see [Online play](../online.md#tables-for-three-or-four))` : 'Yes, for 2 people, on their own devices (see [Online play](../online.md))';
 const NO_HINT = new Set([...all.match(/const canHint = [^\n]*?\[([^\]]*)\]\.includes/)[1].matchAll(/'([\w-]+)'/g)].map(x => x[1]));
 const PACK_TABLES = Object.fromEntries([...all.match(/const PACK_TABLES = \{([^}]*)\}/)[1].matchAll(/(\w+): '(\w+)'/g)].map(x => [x[1], x[2]]));
 const canHint = g => !!g.aiPlan && (g.dice ? DICE_HINT.has(g.id) : !NO_HINT.has(g.id));
@@ -95,9 +98,10 @@ const yes = b => (b ? 'Yes' : 'No');
 
 function flowFor(st, g) {
   if (FLOWS[g.id]) return FLOWS[g.id];
-  const goal = fact(st, 'Goal', 'Win') || WIN[g.id], opp = HOT.has(g.id) ? 'The Scribe, or a friend,' : 'The Scribe';
+  const many = !!(g.maxPlayers || g.playerCounts); // a table where the number of players is chosen
+  const goal = fact(st, 'Goal', 'Win') || WIN[g.id], opp = many ? 'Each other player in turn, the Scribe or a friend,' : HOT.has(g.id) ? 'The Scribe, or a friend,' : 'The Scribe';
   const L = ['flowchart TD'];
-  if (g.first === 1) L.push(`    B(["${q(opp.replace(',', ''))} moves first"]) --> N`);
+  if (g.first === 1) L.push(`    B(["${q(many ? 'Another player' : opp.replace(',', ''))} moves first"]) --> N`);
   const win = goal ? `"${q(goal)}?"` : '"Is the game won?"';
   if (g.dice) {
     const how = fact(st, 'Moves', 'Dice', 'Throws', 'Sticks') || 'the dice';
@@ -113,7 +117,7 @@ function flowFor(st, g) {
     L.push(`    S(["Your turn"]) --> P["Pick a piece: those that can move are marked"]`, `    P --> D["Pick where it goes, from the rings"]`);
     if (g.followPrompt !== undefined) L.push(`    D --> F{"Does the move go on? A further capture or step"}`, `    F -->|yes| D`, `    F -->|no| W{${win}}`);
     else L.push(`    D --> W{${win}}`);
-    L.push(`    W -->|yes| E(["You win"])`, `    W -->|no| N["${q(opp)} moves"] --> S`);
+    L.push(`    W -->|yes| E(["You win"])`, `    W -->|no| N["${q(opp)} ${many ? 'moves the same way' : 'moves'}"] --> S`);
   }
   return L.join('\n');
 }
@@ -171,7 +175,7 @@ function page(st, i) {
     o.push('## At the table', '', '| | |', '| --- | --- |');
     o.push(`| The Scribe | ${g.solo ? (g.id === 'faro' ? 'Alone, none: the bank only deals. With other punters, the Scribe may take any seat beyond yours, at Gentle, Fair or Sharp' : 'None: Patience is played alone') : 'Gentle, Fair or Sharp (see [the Scribe](../scribe.md#levels))'} |`);
     o.push(`| Pass-and-play with a friend | ${yes(HOT.has(g.id))} |`);
-    if (g.maxPlayers || g.seatCounts) { const c = g.playerCounts || g.seatCounts || Array.from({ length: g.maxPlayers - 1 }, (_, k) => k + 2); o.push(`| Players at one screen | ${c.length > 2 ? `${c.slice(0, -1).join(', ')} or ${c[c.length - 1]}` : c.join(' or ')}, chosen under Options; each seat beyond yours goes to the Scribe or to a friend |`); }
+    if (g.maxPlayers || g.seatCounts) o.push(`| Players at one screen | ${countText(countsOf(g))}${g.id === 'faro' ? ' punters' : ''}, chosen under Options; each seat beyond yours goes to the Scribe or to a friend |`);
     if (!g.solo || g.maxPlayers) o.push(`| Online with friends | ${onlineText(g)} |`);
     o.push(`| Undo | ${yes(UNDO.has(g.id))} |`);
     o.push(`| Hint | ${yes(canHint(g))} |`);

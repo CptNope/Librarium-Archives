@@ -50,7 +50,7 @@ The table here plays Hazard, a two-dice game named in Chaucer's Canterbury Tales
 
 ```mermaid
 flowchart TD
-    S(["The caster stakes and calls a main, 5 to 9"]) --> T["Throw two dice"]
+    S(["The caster stakes (at three or four, the others set it) and calls a main, 5 to 9"]) --> T["Throw two dice"]
     T --> N{"A nick?"}
     N -->|yes| W["The caster wins the stake"]
     N -->|"2, 3, or another 11 or 12"| L["The caster throws out and loses"]
@@ -61,10 +61,10 @@ flowchart TD
     Q -->|other| R
     W --> G
     L --> X{"Three losses in a row?"}
-    X -->|yes| P["The dice pass"] --> G
+    X -->|yes| P["The dice pass, clockwise"] --> G
     X -->|no| G
-    G{"A purse empty, or 24 mains?"} -->|no| S
-    G -->|yes| E(["The fuller purse wins"])
+    G{"One purse left (an empty one leaves the table), or 24 mains?"} -->|no| S
+    G -->|yes| E(["The fullest purse wins"])
 ```
 
 ## The rules as played here
@@ -79,7 +79,7 @@ flowchart TD
 
 ### Rule choices
 
-- **Hazard** (at the first dice): English hazard as Hoyle's Games give it by 1790. Each player starts with 10 shillings; the caster stakes 1, 2 or 5 and calls a main of 5 to 9. On the first throw the main nicks, as does 11 with a main of 7 and 12 with 6 or 8; 2 and 3 always throw out, as do other 11s and 12s. Any other total is the chance, thrown for until it or the main comes up. The caster keeps the dice until three losses in a row. The game ends with an empty purse or after 24 mains. Side bets at odds are left out.
+- **Hazard** (at the first dice): English hazard as Hoyle's Games give it by 1790. Each player starts with 10 shillings; the caster stakes 1, 2 or 5 and calls a main of 5 to 9. On the first throw the main nicks, as does 11 with a main of 7 and 12 with 6 or 8; 2 and 3 always throw out, as do other 11s and 12s. Any other total is the chance, thrown for until it or the main comes up. The caster keeps the dice until three losses in a row. The game ends with an empty purse or after 24 mains. Side bets at odds are left out. Three or four can play: the others set the caster's stake, the dice pass clockwise, and an empty purse leaves the table.
 
 ## At the table
 
@@ -88,7 +88,7 @@ flowchart TD
 | The Scribe | Gentle, Fair or Sharp (see [the Scribe](../scribe.md#levels)) |
 | Pass-and-play with a friend | Yes |
 | Players at one screen | 2, 3 or 4, chosen under Options; each seat beyond yours goes to the Scribe or to a friend |
-| Online with friends | Yes, at a table of 2 to 4, on their own devices; the Scribe plays any seat no person takes (see [Online play](../online.md#choosing-how-many-sit-at-the-table)) |
+| Online with friends | Yes, at a table of 2, 3 or 4, on their own devices; the Scribe plays any seat no person takes (see [Online play](../online.md#choosing-how-many-sit-at-the-table)) |
 | Undo | No |
 | Hint | No |
 | Saved and resumed | No |

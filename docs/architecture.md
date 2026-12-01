@@ -132,7 +132,7 @@ Add `?nomerge` to the address to turn merging off and compare.
 
 ## Online play
 
-Online, the turn loop below runs on the server instead of the page. `server/referee.mjs` is the same loop without its waits and animations, for two to four people; at a table for three or four, the Scribe plays any seat nobody takes, on the server. Each player is sent the game as their seat may see it, with every card or tile they may not see sent as a back. The page (`23b-online.js`) sends the player's throw or chosen move, and plays each move the server reports with the table's own presenter, from the server's state before it to the server's state after it. `choose()` and `humanThrow()` hand over to the online module when `play.online` is set, and `startGame()` lays the table out from the server's game. See [Online play](online.md).
+Online, the turn loop below runs on the server instead of the page. `server/referee.mjs` is the same loop without its waits and animations, for two to eight people; at any table with more seats than people, the Scribe plays the seats nobody takes, on the server. Each player is sent the game as their seat may see it, with every card or tile they may not see sent as a back. The page (`23b-online.js`) sends the player's throw or chosen move, and plays each move the server reports with the table's own presenter, from the server's state before it to the server's state after it. `choose()` and `humanThrow()` hand over to the online module when `play.online` is set, and `startGame()` lays the table out from the server's game. See [Online play](online.md).
 
 ## A turn at the table
 
@@ -144,12 +144,15 @@ sequenceDiagram
     participant P as Presenter
     participant G as Rule engine
     V->>L: Play (startGame)
-    L->>G: init()
+    L->>G: players, seats, people set, then init()
     L->>P: setup(exhibit)
     L->>L: flyToPlay, then beginTurn(first)
     loop until result() or done()
-        alt visitor's turn
-            L->>G: legal(0) (or roll, then legal(0, value, roll))
+        alt a person's turn at this screen: you, or a friend passing the device
+            opt a card table with friends here
+                L-->>V: hand-off screen, then that seat's hand face up (handOff)
+            end
+            L->>G: legal(seat) (or roll, then legal(seat, value, roll))
             L->>P: meshesFor(m), ringFor(m) for each move
             P-->>V: glowing pieces and rings, or choice buttons
             V->>L: click piece, then ring (or a button)
@@ -160,27 +163,42 @@ sequenceDiagram
             opt followUp
                 L-->>V: offer the follow-up choices (same player)
             end
-        else the Scribe's turn
-            L->>G: aiPlan(1) in the Scribe's worker, on a copy of the state (on the page after a throw)
+        else the Scribe's turn, in any seat nobody plays
+            L->>G: aiPlan(seat) in the Scribe's worker, on a copy of the state (on the page after a throw)
             G-->>L: plan: one or more steps
             loop each step
                 L->>P: play(step)
             end
+        else online, anyone else's turn (a person, or the Scribe on the server)
+            L-->>V: waiting (phase remote)
+            loop each event from the server
+                L->>G: the server's state before the move
+                L->>P: play(m), then check against the state after it
+            end
         end
     end
-    L-->>V: finish(): result, record saved
+    L-->>V: finish(): result, record saved (not online, nor with a friend)
 ```
 
 ## Table phases
 
-`play.phase` drives what the visitor can do at any moment.
+`play.phase` drives what the visitor can do at any moment. Online, the page never asks the Scribe: every turn but its own is `remote`, and its own move waits as `sent` until the server's events come back.
 
 ```mermaid
 stateDiagram-v2
     [*] --> idle: startGame
-    idle --> throw: visitor's turn (dice game)
-    idle --> choose: visitor's turn
+    idle --> throw: a person's turn here (dice game)
+    idle --> choose: a person's turn here
     idle --> ai: Scribe's turn
+    idle --> handoff: a friend's turn at a card table here
+    handoff --> choose: show my hand
+    idle --> remote: online, someone else's turn
+    remote --> choose: online, your turn
+    remote --> throw: online, your turn (dice game)
+    choose --> sent: online, your move goes to the server
+    throw --> sent: online, your throw
+    sent --> remote: the server's events played out
+    remote --> over: result
     throw --> rolling: Throw
     rolling --> choose: legal moves
     rolling --> ai: no move, turn passes
@@ -188,12 +206,15 @@ stateDiagram-v2
     anim --> choose: followUp
     anim --> throw: extra throw, or thenThrow
     anim --> ai: turn over
-    ai --> choose: visitor's turn
-    ai --> throw: visitor's turn (dice game)
+    ai --> choose: a person's turn here
+    ai --> throw: a person's turn here (dice game)
     ai --> skip: skipTurn()
     skip --> ai
     skip --> choose
+    anim --> handoff: turn over, to a friend here
     anim --> over: result
+    over --> replay: Replay
+    replay --> over: back to the end
     ai --> over: result
     over --> [*]: Leave the table
 ```
@@ -204,7 +225,7 @@ stateDiagram-v2
 
 | Convention | Rule |
 | --- | --- |
-| Players | `0` is the visitor, `1` the Scribe, or a friend at the same screen in pass-and-play (`HOTSEAT` lists the eligible games; the turn loop then offers `legal(1)` instead of asking `aiPlan`, and Scribe lines read as the friend's). Mahjong, Chaturaji, Four Seasons chess and Whist seat four, with seat 0 the visitor and `1` standing for whichever Scribe is at play). At the race and dice tables where the number of players is chosen (an engine with `maxPlayers`), Options has a **Players** row (2, 3 or 4) and, beyond two, a **Seats** row giving each seat to the Scribe or to a friend at the screen (`store.players`); the turn loop then works by real seat (`play.seats`, `personAt(pl)`, the engine's `nextSeat`), offers a friend's seat its own moves, and plays each Scribe seat with `aiPlan(pl)` |
+| Players | `0` is the visitor, `1` the Scribe, or a friend at the same screen in pass-and-play (`HOTSEAT` lists the eligible games; the turn loop then offers `legal(1)` instead of asking `aiPlan`, and Scribe lines read as the friend's). The tables for three or four (Mahjong, Chaturaji, Four Seasons chess, Bridge and the rest) seat 0 the visitor; with no friend seated, `1` stands for whichever Scribe is at play. At the tables where the number of players is chosen (an engine with `maxPlayers`, or a card table with `seatCounts`: from Faro's one punter to Pope Joan's eight), Options has a **Players** row and, beyond two, a **Seats** row giving each seat to the Scribe or to a friend at the screen (`store.players`), as do the tables for three or four (`PASS_FOUR`, `HIDDEN_SEATS`). The turn loop then works by real seat (`play.seats`, `personAt(pl)`, the engine's `nextSeat`), offers a friend's seat its own moves (behind a hand-off screen where hands are hidden), and plays each Scribe seat with `aiPlan(pl)` |
 | Board rows | Row 0 is nearest the visitor; world `+z` points toward the visitor |
 | Moves | Plain objects. `label` makes a move a button instead of a piece-and-ring choice |
 | Notes | `apply()` returns `note` text in the visitor's voice ("You capture…", "The Scribe…") |
