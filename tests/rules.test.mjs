@@ -286,10 +286,14 @@ function playOut(G, maxTurns = 400) {
   }
 }
 
+// Oware can run long and still end by the rules: every capture restarts its count of 100 quiet moves, so a game
+// between two Scribes now and then passes 400 turns (most end by 250). The rules bound it: at most 24 captures (48
+// seeds, two or more each), each after fewer than 100 quiet moves, so no game reaches 2,500 turns.
+const TURN_LIMIT = { oware: 2500 };
 for (const G of [MORRIS, OWARE, BR]) {
   test(`${G.name}: AI-vs-AI games finish and the AI answers quickly`, () => {
     for (let n = 0; n < 4; n++) {
-      const { r, slowest } = playOut(G);
+      const { r, slowest } = playOut(G, TURN_LIMIT[G.id]);
       assert.ok([0, 1, -1].includes(r.winner));
       assert.ok(slowest < 2500, `${G.id} AI took ${slowest} ms`);
     }
