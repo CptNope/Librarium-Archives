@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.63.1: A Gin Rummy fix online
+
+- **Fixed (online Gin Rummy):** when both players passed on the opening upcard, the first player draws from the stock at once. The player who passed second was then told which card that was ("You draw from the stock: the king of clubs"). The draw is recorded as their pass, so they received the drawer's own note. Both players are now told only that the first player drew from the stock. The drawer sees the card arrive in their hand. This also means that at one screen, the draw after a double pass no longer names the card.
+- **For developers:** a new online test passes twice on the upcard, with each seat drawing in turn, and checks that the passer is never told the drawn card. The card-view test now pairs each seat's event with its own move. It used to look the move up by its contents, and two alike moves in one batch could be matched wrongly (at Dominoes, a Scribe drawing tile after tile; at Faro, a punter coppering twice).
+
 ## 0.63.0: Faro for up to six punters, and online
 
 - **Faro** seats one to six punters against the bank. One is the game as before, and stays the default.

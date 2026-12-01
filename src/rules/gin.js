@@ -106,9 +106,12 @@
       if (m.kind === 'pass') {
         this.passes++;
         if (this.passes === 1) { this.toMove = 1 - p; return { note: `${this.who(p)} ${p ? 'passes' : 'pass'} on the ${gnName(this.pile[this.pile.length - 1])}.`, events }; }
-        // Both passed: the first player draws from the stock.
+        // Both passed: the first player draws from the stock. The move is the second player's pass, so its note
+        // goes to the one who passed (online, the note goes to the player who moved and publicNote to the other):
+        // it must not name the card the other player drew blind. (The drawer sees it arrive in their hand.)
         this.toMove = 1 - p; this.stage = 'draw';
-        return this.apply({ pl: this.toMove, kind: 'draw', why: 'both passed' });
+        const r = this.apply({ pl: this.toMove, kind: 'draw', why: 'both passed' });
+        return Object.assign(r, { note: r.publicNote });
       }
       if (m.kind === 'take' || m.kind === 'draw') {
         const fromPile = m.kind === 'take', c = fromPile ? this.pile.pop() : this.stock.pop();

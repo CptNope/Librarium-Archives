@@ -60,6 +60,9 @@ Online play is off unless you set the shortcode's online attribute (or the widge
 
 == Changelog ==
 
+= 0.63.1 =
+* Online Gin Rummy: a player who passed on the upcard is no longer told the card the other player drew.
+
 = 0.63.0 =
 * Faro for up to six punters against the bank, here and online.
 
