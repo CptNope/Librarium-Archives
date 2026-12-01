@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.65.1: Cassino's Scribe no longer stalls at a table of three or four
+
+- **Cassino:** at a table of three or four, a seat can be left owning a build with no play for any card in its hand. The rules then let it trail, but a Scribe in that seat found no play and stopped the game, at one screen and online alike. It now trails its least valuable card. This was rare (about once in a few hundred deals), and CI caught it on main.
+- **Tests:** a rules test sets up that position at each of the Scribe's levels. A stress run of 720 to 1,200 games at every table size for Cassino, Scopa, Dominoes, Cribbage, Primero and Pinochle found no other table that stalls.
+
 ## 0.65.0: Chat in online games
 
 - **Chat:** everyone in an online room can write to everyone else in it. At the Games Desk, the chat sits under the room, so you can agree on a game before suggesting one. At the table, a **Chat** button in the top bar opens a panel where the rules and the moves open. A message that comes while the panel is shut shows for a few seconds under the bar (tap it to open the chat), the button counts what you haven't read, and in the hall a message comes as a passing note with a dot on the people button. A soft bell rings for each message from someone else.

@@ -60,6 +60,9 @@ Online play is off unless you set the shortcode's online attribute (or the widge
 
 == Changelog ==
 
+= 0.65.1 =
+* Cassino: the Scribe no longer stalls at a table of three or four when it owns a build it can't take; it trails instead.
+
 = 0.65.0 =
 * Chat in online games: everyone in a room can write to the others, at the Games Desk and at the table.
 
