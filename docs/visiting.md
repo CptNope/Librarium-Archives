@@ -101,6 +101,8 @@ Where the site has an online server, 79 tables also offer **Online** in the Oppo
 
 A dropped connection or a reload comes back to the same seat. Online games don't count toward your record, and there are no hints or take-backs. More in [Online play](online.md).
 
+Everyone in a room can **chat**: under the room at the Games Desk, and with the **Chat** button at the table. A message that comes while the chat is shut shows for a moment under the top bar, and the button counts what you haven't read. More in [Online play](online.md#chat).
+
 On the left as you come in, the **Games Desk** is where you play online: open a room, send the code, and suggest games to each other. It is also where saved games come back: the **Save** button at a table writes the game to a file, and **Open a saved game…** at the desk carries it on. The people button at the top opens the desk from anywhere. More in [Online play](online.md).
 
 ## Print and play

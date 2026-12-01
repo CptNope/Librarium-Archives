@@ -213,5 +213,34 @@ async function lobbyRoom() {
   for (const c of [th, tg]) try { c.ws.close(); } catch (e) { /* closed */ }
   console.log('games desk rooms: suggest, decline, accept, save and carry on all passed');
 }
+// Chat: a message goes to everyone in the room, the sender too, cleaned to plain text and cut to length; too
+// many too fast are refused; the room keeps the last thirty, and a player who comes back is sent them.
+{
+  const { room, host, guest, gw } = await lobbyRoom();
+  assert.deepEqual(gw.chat, [], 'a new room has no chat');
+  const pause = ms => new Promise(r => setTimeout(r, ms));
+  guest.send({ t: 'chat', text: '  hello\u0007   there <b>friend</b>\r\n\n\n\nbye ' });
+  for (const c of [host, guest]) {
+    const m = (await c.next(x => x.t === 'chat')).msg;
+    assert.equal(m.text, 'hello there <b>friend</b>\n\nbye'); assert.equal(m.seat, 1); assert.equal(m.id, 1); assert.equal(m.gameSeat, null);
+  }
+  guest.send({ t: 'chat', text: ' \u200B\n ' }); guest.send({ t: 'chat', text: 42 });
+  await pause(300); assert.ok(!host.inbox.some(m => m.t === 'chat') && !guest.inbox.some(m => m.t === 'error'), 'empty messages are dropped quietly');
+  await pause(400);
+  host.send({ t: 'chat', text: 'é'.repeat(250) + '😀'.repeat(100) });
+  const long = (await guest.next(x => x.t === 'chat')).msg.text; await host.next(x => x.t === 'chat');
+  assert.equal(Array.from(long).length, 300); assert.ok(long.endsWith('é' + '😀'.repeat(50)), 'cut at 300 characters, never inside one');
+  host.send({ t: 'chat', text: 'too soon' }); assert.match((await host.next(m => m.t === 'error')).msg, /Slow down/);
+  let sent = 1;
+  for (; sent < 40; sent++) { await pause(620); host.send({ t: 'chat', text: 'n' + sent }); const r = await host.next(m => m.t === 'chat' || m.t === 'error'); if (r.t === 'error') { assert.match(r.msg, /a lot of messages/); break; } }
+  assert.equal(sent, 12, 'twelve in thirty seconds, then a pause');
+  // Hearing from the room again, after a lost connection: the history comes with welcome.
+  guest.ws.close(); await pause(200);
+  const back = client(`${WS}/rooms/${room.code}?token=${gw.token}`); await back.opened;
+  const w = await back.next(m => m.t === 'welcome');
+  assert.ok(w.chat.length >= 12 && w.chat.length <= 30); assert.equal(w.chat[0].text, 'hello there <b>friend</b>\n\nbye');
+  for (const c of [host, back]) try { c.ws.close(); } catch (e) { /* closed */ }
+  console.log('chat: sent to everyone, cleaned, cut, slowed and kept for whoever comes back');
+}
 console.log('online server: all checks passed');
 process.exit(0);

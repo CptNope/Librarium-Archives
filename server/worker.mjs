@@ -3,7 +3,7 @@
  *   POST /rooms               { game, variant, toggles }  → { code, token, seat: 0 }   a new room for that game, you in seat 0
  *   POST /rooms               {}                          → { code, token, seat: 0 }   a room with no game yet: either player suggests one
  *   GET  /rooms/CODE          (WebSocket)  ?token=…         join, or come back to, a room
- *   GET  /health              → { ok, games }   the tables this server plays online (so an old deploy shows)
+ *   GET  /health              → { ok, lobby, chat, games }   what this server offers (so an old deploy shows)
  *
  * Each room is a Durable Object of its own (room.mjs), named by its code. Everything runs on Cloudflare's free
  * plan: see docs/online.md for what it allows and what happens at its limits. */
@@ -32,7 +32,7 @@ export default {
   async fetch(req, env) {
     const url = new URL(req.url), h = cors(req, env);
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: h });
-    if (url.pathname === '/health') return json({ ok: true, lobby: true, games: [...ONLINE] }, 200, h);
+    if (url.pathname === '/health') return json({ ok: true, lobby: true, chat: true, games: [...ONLINE] }, 200, h);
     if (!originOk(req, env)) return json({ error: 'This page may not use this server.' }, 403, h);
 
     if (url.pathname === '/rooms' && req.method === 'POST') {

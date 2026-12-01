@@ -227,7 +227,7 @@ function renderDesk() {
     if (!rejoin) { rejoin = document.createElement('button'); rejoin.className = 'btn'; rejoin.id = 'lm-onRejoin'; rejoin.type = 'button'; $('#lm-onOpen').after(rejoin); rejoin.addEventListener('click', () => onlineJoin(rejoin.dataset.code)); }
     rejoin.dataset.code = back; rejoin.textContent = `Back to room ${back}`; rejoin.hidden = false;
   } else if (rejoin) rejoin.hidden = true;
-  if (deskBtn) deskBtn.classList.toggle('asking', !!(net.proposal && net.proposal.by !== net.seat));
+  if (deskBtn) deskBtn.classList.toggle('asking', !!(net.proposal && net.proposal.by !== net.seat) || (chat.unread > 0 && !play.online));
   if (!inRoom) return;
   $('#lm-onCodeShow').textContent = net.code;
   // The game on in this room, when this page is not at its table.
@@ -343,6 +343,7 @@ async function onlineMessage(msg) {
       Object.assign(net, { seat: msg.seat, token: msg.token, game: msg.game, settings: msg.settings, friend: msg.opponent, lobby: !!msg.lobby, friendJoined: !!msg.friendJoined || (msg.seat === 1 && !(msg.players > 2)), playing: !!msg.playing, proposal: msg.proposal || null, lastCode: msg.code });
       takeRoster(msg);
       rememberRoom(msg.code, { token: msg.token, seat: msg.seat, game: msg.game });
+      chatHistory(msg.chat);
       if (net.pendingSave && net.lobby) { netSend({ t: 'propose', save: net.pendingSave }); net.pendingSave = null; }
       $('#lm-onStatus').textContent = friendStatus();
       if (!onlinePanel.hidden) renderDesk();
@@ -380,7 +381,9 @@ async function onlineMessage(msg) {
       return;
     }
     case 'saved': downloadOnlineSave(msg); return;
+    case 'chat': if (msg.msg) chatArrive(msg.msg); return;
     case 'error':
+      if (msg.about === 'chat') { chatStatus(msg.msg + '.', true); return; }
       if (play.online && mode === 'play' && onlinePanel.hidden) setMsg('Online', msg.msg + '.', true);
       else onlineError(msg.msg + '.');
       return;
@@ -430,7 +433,7 @@ function onlineSeated() {
   // At a table for three or four, where you sit stays at the head of the messages until your first turn: the
   // Scribe's seats may move first, and their notes would push it away.
   if (MULTI()) play.online.greet = play.online.seatedAs = (play.online.hello || '') + multiHello(play.game);
-  updateScore();
+  updateScore(); chatSeat();
   if (snap.phase === 'over' && snap.result) { finish(snap.result); return; }
   onlineTurnFrom(snap, true);
 }
@@ -527,7 +530,7 @@ function sameAsServer(g, state) {
 // Leaving the table, or choosing the Scribe or a friend at this screen, gives up the seat.
 function onlineLeave() {
   if (!play.online && !net.ws) return;
-  netClose(false); play.online = null; net.code = null;
+  netClose(false); play.online = null; net.code = null; chatReset();
 }
 // The player's own turn goes to the server instead of the table.
 function onlineChoose(m) {
