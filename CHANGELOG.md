@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.64.0: Pachisi and Yut Nori for four, in two teams
+
+- **Pachisi** seats two or four. At four, each player plays one colour from their own arm of the cross, and turns go anticlockwise round it. Yellow and blue (near and far) play cream and green, and a team wins when both its colours are home.
+- **Yut Nori** seats two or four. At four, two teams, red and blue, take turns from one team to the other. As in the Korean game, each team shares its four pieces, and whoever throws moves any of them.
+- **Both** take the Scribe or a friend in each seat, and play online at four with two, three or four people. Online, each Pachisi player sits at their own arm. At Yut Nori the red team sits on the near side and the blue team on the far side.
+- **For developers:** both engines keep their pieces by team (`pos[team(s)]`), while a move's `pl` is its seat. The hall hands each move to the race presenter with the team as `pl` and the seat as `seat` (`teamPresenter`, `table-pachisi.js`). That is the last of the tables on the list where the number of players is now chosen.
+- **Tests:** a Bézique rules test failed about one run in six. After a marriage in hearts, the draw that follows the meld can bring the other pack's king and queen of hearts, which are a marriage of their own. The test now checks that the king just married can't marry again.
+
 ## 0.63.1: A Gin Rummy fix online
 
 - **Fixed (online Gin Rummy):** when both players passed on the opening upcard, the first player draws from the stock at once. The player who passed second was then told which card that was ("You draw from the stock: the king of clubs"). The draw is recorded as their pass, so they received the drawer's own note. Both players are now told only that the first player drew from the stock. The drawer sees the card arrive in their hand. This also means that at one screen, the draw after a double pass no longer names the card.

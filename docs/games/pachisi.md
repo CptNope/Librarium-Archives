@@ -71,6 +71,7 @@ flowchart TD
 3. Each piece goes down the middle of its own arm, anticlockwise round the outside of the cross, and back up its own middle into the Charkoni, which needs an exact throw. No throw is 1, so a piece may not stop on the last square before home.
 4. Land on an enemy piece to send it back to the Charkoni, and throw again. Pieces on the twelve castle squares, marked with a cross, are safe, and you may not land on a castle held by the enemy.
 5. Bring all your pieces home first to win. The short game gives each colour two pieces, the full game four.
+6. Four can play in two teams (choose in Options), each with one colour: yellow and blue, from the near and far arms, against cream and green. Each throws and moves their own colour in turn, round the cross; a team wins when both its colours are home.
 
 **Source:** The common rules with six cowries (pachisi has no single standard). As in some versions, each colour's first piece may come out on any throw; later ones need a grace. Each throw is moved at once rather than collected first, and the short game uses two pieces per colour so it fits a visit to the Archives.
 
@@ -93,7 +94,8 @@ Chosen at the table under Options. Changing it restarts the game.
 | --- | --- |
 | The Scribe | Gentle, Fair or Sharp (see [the Scribe](../scribe.md#levels)) |
 | Pass-and-play with a friend | Yes |
-| Online with friends | Yes, for 2 people, on their own devices (see [Online play](../online.md)) |
+| Players at one screen | 2 or 4, chosen under Options; each seat beyond yours goes to the Scribe or to a friend |
+| Online with friends | Yes, at a table of 2 to 4, on their own devices; the Scribe plays any seat no person takes (see [Online play](../online.md#choosing-how-many-sit-at-the-table)) |
 | Undo | No |
 | Hint | Yes |
 | Saved and resumed | No |

@@ -63,6 +63,7 @@ flowchart TD
 3. A piece that starts its move on a corner or on the centre takes the shortcut across the board instead.
 4. Land on your own piece and they stack, moving together from then on. Land on the Scribe's and they all go back off the board.
 5. Throwing yut or mo, or capturing, earns another throw. A piece goes home when it moves past the start corner. Bring all four home first to win.
+6. Four can play in two teams (choose in Options), red against blue, the turn going from one team to the other. As in Korea, each team shares its four pieces: whoever throws moves any of them.
 
 **Source:** Common modern rules for two sides. Each throw is moved at once rather than saved up, and there is no back-do.
 
@@ -76,7 +77,8 @@ flowchart TD
 | --- | --- |
 | The Scribe | Gentle, Fair or Sharp (see [the Scribe](../scribe.md#levels)) |
 | Pass-and-play with a friend | Yes |
-| Online with friends | Yes, for 2 people, on their own devices (see [Online play](../online.md)) |
+| Players at one screen | 2 or 4, chosen under Options; each seat beyond yours goes to the Scribe or to a friend |
+| Online with friends | Yes, at a table of 2 to 4, on their own devices; the Scribe plays any seat no person takes (see [Online play](../online.md#choosing-how-many-sit-at-the-table)) |
 | Undo | No |
 | Hint | Yes |
 | Saved and resumed | No |

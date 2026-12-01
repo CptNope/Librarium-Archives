@@ -2452,7 +2452,10 @@ test('Bézique: melds score once per kind, and a king married once cannot marry 
   const mar = BZ.meldOptions(0).find(o => o.type === 'marriage' && o.cards.some(b => (b & 31) >> 3 === 1));
   BZ.apply(Object.assign({ pl: 0 }, mar)); assert.equal(BZ.score[0], 20); assert.equal(BZ.melds[0].length, 2);
   BZ.stage = 'meld'; BZ.toMove = 0;
-  assert.ok(!BZ.meldOptions(0).some(o => o.type === 'marriage' && o.cards.some(b => (b & 31) >> 3 === 1))); // the heart king is spent for marriages
+  // The heart king just married is spent for marriages. (The draw after the meld can bring the other pack's king
+  // and queen of hearts, a marriage of their own: so the test is of this king.)
+  const king = mar.cards.find(b => (b & 7) === 5);
+  assert.ok(!BZ.meldOptions(0).some(o => o.type === 'marriage' && o.cards.includes(king)));
   assert.ok(BZ.meldOptions(0).some(o => o.type === 'four' && o.pts === 80)); // but may still count in four kings
 });
 test('Bézique: after the close you must follow suit and win if you can', () => {
