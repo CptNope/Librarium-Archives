@@ -225,7 +225,7 @@ xychart-beta
     title "Playable tables with each feature"
     x-axis ["Scribe", "Pass-and-play", "Online", "Undo", "Hint", "Saved", "Pack"]
     y-axis "Tables" 0 --> 81
-    bar [79, 79, 79, 37, 51, 58, 17]
+    bar [79, 80, 80, 37, 51, 58, 17]
 ```
 
 ## Wing I: The Dawn of Play
@@ -377,7 +377,7 @@ flowchart TB
 | [Ombre](ombre.md) | early 1600s CE | Rules survive in print | ✓ | ✓ | ✓ | · | · | ✓ |
 | [Cribbage](cribbage.md) | 1630s CE | Still played | ✓ | ✓ | ✓ | · | · | · |
 | [Cards Not for Playing](notforplay.md) | 1685 – 1805 CE | Examples survive (display) |  |  |  |  |  |  |
-| [Faro](faro.md) | 1688 CE | Rules survive in print | · | · | · | · | · | ✓ |
+| [Faro](faro.md) | 1688 CE | Rules survive in print | · | ✓ | ✓ | · | · | ✓ |
 | [Dominoes](dominoes.md) | 18th century CE | Still played | ✓ | ✓ | ✓ | · | · | · |
 | [Scopa](scopa.md) | 18th century CE | Still played across Italy | ✓ | ✓ | ✓ | · | · | ✓ |
 | [Tablut](tablut.md) | 1732 CE | Rules partly read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |

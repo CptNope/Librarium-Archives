@@ -82,14 +82,14 @@ for (const id of MULTI) {
   });
 }
 
-test('every table for more than two names its seats and takes its count back to two', () => {
+test('every table for more than two names its seats and takes its count back to its default', () => {
   assert.ok(MULTI.length >= 8, MULTI.join(', '));
   for (const id of MULTI) {
     const g = R[id];
     g.players = Math.max(...counts(g)); g.init();
     assert.equal(g.colours.length, g.n, `${id}: a colour for every seat`);
     g.players = undefined; g.names = null; g.init();
-    assert.equal(g.n, 2, `${id}: two when nothing says otherwise (online, the server)`);
+    assert.equal(g.n, g.playersDefault || 2, `${id}: two when nothing says otherwise (online, the server), or the table's own default (Faro: one punter)`);
   }
 });
 

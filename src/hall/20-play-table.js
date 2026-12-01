@@ -40,7 +40,7 @@ async function startGame(ex) {
   const seats = play.seats = on ? null : seatsFor(g); // a table for more than two (19-sound.js)
   play.hotseat = on ? true : seats ? seats.includes('friend') : friendOn(g);
   if (!on) delete g.people; // the seats people played online, at a table for three or four, stay online
-  if (g.maxPlayers) { g.players = on ? on.n : seats ? seats.length : 2; g.names = null; } // online, the room's count (its names come with the state)
+  if (g.maxPlayers) { g.players = on ? on.n : seats ? seats.length : playersChosen(g).n; g.names = null; } // online, the room's count (its names come with the state)
   if (seatedHere(g) && !on) { g.names = null; if (seats) g.people = seats.map(k => k !== 'scribe'); } // friends here: every seat by its name, as online
   play.view = 0; // the seat whose hand this screen shows (it changes hands at a card table with friends here)
   g.init();

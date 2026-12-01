@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.63.0: Faro for up to six punters, and online
+
+- **Faro** seats one to six punters against the bank. One is the game as before, and stays the default.
+  - **Every punter** has 50 checks and their own colour of checks on the one layout.
+  - **Each bets in turn** (Done betting), and when the last has finished the turn is dealt.
+  - **Every punter is paid** on the same two cards. At the turn, each may call it.
+  - **At the end,** whoever finishes with the most checks has done best, and each is told how they did against the bank.
+- **The Scribe or a friend** can punt in each seat. Scribe punters put a check or two on ranks with cards to come, copper now and then, and call the turn when it holds a pair.
+- **Faro is online for the first time,** for two to six punters. Every punter sits on the layout's near side, and only the box is secret.
+- **For developers:** an engine can give `playersDefault` when its table's own default is not two players. Faro's per-punter fields are arrays now: `checks[s]`, `bets[s][rank]`, `high[s]`, `called[s]`.
+
 ## 0.62.0: Primero for two to six
 
 - **Primero** seats two to six. Two play the game as before. At three to six:

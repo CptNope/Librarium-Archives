@@ -3,7 +3,7 @@
 /* Counters, checks and stakes. Every chip on a table is one instance of a single mesh, so a table full of them
  * is one draw call (the threejs-performance skill's instancing). A ChipSet is laid out from a list of stacks:
  * { x, z, n, col } with col an index into CHIP_COLS; y is the table top. */
-const CHIP_COLS = [0xe8dcc0, 0xb84a2a, 0x2a4a7a, 0x2f6b2a, 0xc8901e, 0x1c1c1c];
+const CHIP_COLS = [0xe8dcc0, 0xb84a2a, 0x2a4a7a, 0x2f6b2a, 0xc8901e, 0x1c1c1c, 0x6a3a8a];
 const CHIP_H = 0.0032, chipGeo = new THREE.CylinderGeometry(0.015, 0.015, CHIP_H - 0.0002, 18);
 const chipMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4 });
 // A table's counters, made again when its presenter lays the table out again (online, the page does so whenever

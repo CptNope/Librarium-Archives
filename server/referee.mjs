@@ -26,7 +26,7 @@
 export const ONLINE = new Set(['go', 'morris', 'oware', 'brandubh', 'shatranj', 'draughts', 'reversi', 'dotsboxes', 'halma', 'alquerque', 'xiangqi', 'mutorere', 'konane', 'fanorona', 'chess', 'shogi', 'bao', 'hex', 'gomoku', 'tablut', 'makruk', 'kalah', 'morabaraba', 'janggi', 'chaturanga', 'seega', 'baghchal', 'latrunculi', 'rithmo', 'jungle', 'lewischess', 'courier', 'idraughts', 'hnefatafl', 'foxgeese',
   'ur', 'senet', 'tables', 'goose', 'snakes', 'yut', 'pachisi', 'ludo', 'tab', 'hounds', 'patolli', 'mansion', 'lifegame', 'nard', 'xii', 'hazard', 'landlord', 'chinese',
   // Card tables, each with a view below that keeps the other hand and the stock face down.
-  'gin', 'ecarte', 'scopa', 'cassino', 'conquian', 'piquet', 'dominoes', 'koikoi', 'tarocchi', 'cribbage', 'primero', 'bezique', 'pinochle',
+  'gin', 'ecarte', 'scopa', 'cassino', 'conquian', 'piquet', 'dominoes', 'koikoi', 'tarocchi', 'cribbage', 'primero', 'bezique', 'pinochle', 'faro',
   // Tables for three or four: the people the host chose, and the Scribe in the other seats.
   'hearts', 'spades', 'whist', 'euchre', 'bridge', 'karnoffel', 'madiao', 'popejoan', 'skat', 'ombre', 'chaturaji', 'fourseasons', 'mahjong']);
 
@@ -485,6 +485,17 @@ export const VIEWS = {
     hidden: (seat, st) => [['stock'], ...st.hands.map((h, s) => ['hands', s]).filter(p => p[1] !== seat)],
     public: ['variant', 'total', 'hands0', 'dealer', 'over', 'decided', 'scope', 'lastTaker', 'toMove', 'stage', 'notes', 'score', 'n', 'sides', 'colours', 'names', 'human', 'people', 'players'],
     moveCards: ['c', 'take'],
+  },
+  // Faro: every punter sees the same table. Only the box is secret: the cards still to be dealt. The soda and
+  // every card drawn are open (last, the turn just dealt, too), and so is the case keeper (left), which counts
+  // what is still to come by rank.
+  faro: {
+    deck: FRENCH,
+    epoch: () => 0, // one deal to a game
+    cards: () => [['box'], ['out'], ['soda']],
+    hidden: () => [['box']],
+    public: ['last', 'n', 'colours', 'names', 'people', 'players', 'left', 'checks', 'bets', 'high', 'copper', 'called', 'won', 'lost', 'turnNo', 'over', 'stage', 'toMove', 'notes'],
+    moveCards: [],
   },
   // Primero: the stock, the other hands, the cards marked to change and the cards changed away are secret; at the
   // showdown the hands still in are turned up (a folded hand, and the discards, stay face down).

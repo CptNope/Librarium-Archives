@@ -134,7 +134,7 @@ function page(st, i) {
   o.push(`**Wing ${WING_NAME[st.wing]} · ${wing.title}** · ${st.date} · ${st.eyebrow}`, '');
   o.push(`${prev ? `[← ${prev.title}](${slug(prev.id)})` : '[← The entrance](README.md)'} · [All games](README.md) · ${next ? `[${next.title} →](${slug(next.id)})` : '[The lectern →](README.md#the-end-of-the-hall)'}`, '');
 
-  const play = g ? (g.solo ? 'Playable, alone: there is no Scribe at this table' : HOT.has(g.id) ? 'Playable against the Scribe, or a friend on the same screen' : g.SEATS ? `Playable against the Scribe, in ${g.SEATS.length} seats` : 'Playable against the Scribe') : 'On display';
+  const play = g ? (g.id === 'faro' ? 'Playable, alone against the bank or with up to five other punters: the Scribe or friends, here or online' : g.solo ? 'Playable, alone: there is no Scribe at this table' : HOT.has(g.id) ? 'Playable against the Scribe, or a friend on the same screen' : g.SEATS ? `Playable against the Scribe, in ${g.SEATS.length} seats` : 'Playable against the Scribe') : 'On display';
   o.push('| | |', '| --- | --- |');
   o.push(`| In the Archives | ${play} |`);
   if (st.status) o.push(`| Rules | ${cell(statusText(st))} |`);
@@ -169,10 +169,10 @@ function page(st, i) {
       o.push('');
     }
     o.push('## At the table', '', '| | |', '| --- | --- |');
-    o.push(`| The Scribe | ${g.solo ? (g.id === 'faro' ? 'None: the bank only deals' : 'None: Patience is played alone') : 'Gentle, Fair or Sharp (see [the Scribe](../scribe.md#levels))'} |`);
+    o.push(`| The Scribe | ${g.solo ? (g.id === 'faro' ? 'Alone, none: the bank only deals. With other punters, the Scribe may take any seat beyond yours, at Gentle, Fair or Sharp' : 'None: Patience is played alone') : 'Gentle, Fair or Sharp (see [the Scribe](../scribe.md#levels))'} |`);
     o.push(`| Pass-and-play with a friend | ${yes(HOT.has(g.id))} |`);
     if (g.maxPlayers || g.seatCounts) { const c = g.playerCounts || g.seatCounts || Array.from({ length: g.maxPlayers - 1 }, (_, k) => k + 2); o.push(`| Players at one screen | ${c.length > 2 ? `${c.slice(0, -1).join(', ')} or ${c[c.length - 1]}` : c.join(' or ')}, chosen under Options; each seat beyond yours goes to the Scribe or to a friend |`); }
-    if (!g.solo) o.push(`| Online with friends | ${onlineText(g)} |`);
+    if (!g.solo || g.maxPlayers) o.push(`| Online with friends | ${onlineText(g)} |`);
     o.push(`| Undo | ${yes(UNDO.has(g.id))} |`);
     o.push(`| Hint | ${yes(canHint(g))} |`);
     o.push(`| Saved and resumed | ${yes(SAVE.has(g.id))} |`);

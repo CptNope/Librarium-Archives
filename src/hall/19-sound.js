@@ -119,17 +119,18 @@ setScribeLevel(store.level || 'fair');
 function toggleOn(g, t) { const v = ((store.toggles || {})[g.id] || {})[t.id]; return v === undefined ? !!t.default : !!v; }
 // Pass-and-play: two visitors share the screen at a two-player table with nothing hidden.
 // (The two-player card tables are here too: each hand shows only on its player's turn, behind a hand-off screen.)
-const HOTSEAT = new Set(['gin', 'ecarte', 'scopa', 'cassino', 'conquian', 'piquet', 'dominoes', 'koikoi', 'tarocchi', 'cribbage', 'primero', 'bezique', 'pinochle',
+const HOTSEAT = new Set(['gin', 'ecarte', 'scopa', 'cassino', 'conquian', 'piquet', 'dominoes', 'koikoi', 'tarocchi', 'cribbage', 'primero', 'bezique', 'pinochle', 'faro',
   'chinese', 'foxgeese', 'go', 'morris', 'oware', 'brandubh', 'shatranj', 'draughts', 'reversi', 'dotsboxes', 'halma', 'alquerque', 'xiangqi', 'mutorere', 'konane', 'fanorona', 'chess', 'shogi', 'bao', 'hex', 'gomoku', 'tablut', 'makruk', 'kalah', 'morabaraba', 'janggi', 'chaturanga', 'seega', 'baghchal', 'latrunculi', 'rithmo', 'jungle', 'lewischess', 'courier', 'idraughts', 'hnefatafl',
   // dice games too: each player throws for themselves
   'ur', 'senet', 'tables', 'goose', 'snakes', 'yut', 'pachisi', 'ludo', 'tab', 'hounds', 'patolli', 'mansion', 'lifegame', 'nard', 'xii', 'hazard', 'landlord']);
-const friendOn = g => HOTSEAT.has(g.id) && ((store.opponent || {})[g.id] === 'friend');
+// (At Faro a second punter may be a friend; alone at the table there is nobody to choose.)
+const friendOn = g => HOTSEAT.has(g.id) && ((store.opponent || {})[g.id] === 'friend') && !(g.playersDefault && playersChosen(g).n < 2);
 /* Tables where the number of players is chosen (an engine with maxPlayers): how many play, and for each seat
  * beyond yours whether the Scribe or a friend at this screen plays it, remembered for each table
  * (store.players[id]: { n, friends: [seats] }). At two the Opponent row decides, as at any table. */
 // (A card table for three or more whose number of seats is chosen gives seatCounts, and seatsDefault.)
 const playerCounts = g => g.playerCounts || g.seatCounts || Array.from({ length: (g.maxPlayers || 2) - 1 }, (_, k) => k + 2);
-const playersChosen = g => { const c = (store.players || {})[g.id] || {}; return { n: playerCounts(g).includes(c.n) ? c.n : g.seatsDefault || 2, friends: (c.friends || []).filter(s => !g.seatCounts || s < (playerCounts(g).includes(c.n) ? c.n : g.seatsDefault)) }; };
+const playersChosen = g => { const c = (store.players || {})[g.id] || {}; return { n: playerCounts(g).includes(c.n) ? c.n : g.seatsDefault || g.playersDefault || 2, friends: (c.friends || []).filter(s => !g.seatCounts || s < (playerCounts(g).includes(c.n) ? c.n : g.seatsDefault)) }; };
 /* Tables for three or four with fixed seats where any seat beyond yours may go to a friend at this screen: the
  * open boards for four (nothing hidden), and the card tables and Mahjong, where each hand shows only on its
  * player's turn, behind a hand-off screen. With no friend seated, a table plays as it always has. The rules then
@@ -189,14 +190,14 @@ function renderVariants(g) {
       b.addEventListener('click', () => { const f = playersChosen(g).friends.filter(x => x !== s); setPlayers(g, { friends: friend ? f : f.concat(s) }); });
       box.appendChild(b);
     });
-  } else if (HOTSEAT.has(g.id)) {
+  } else if (HOTSEAT.has(g.id) && !(g.playersDefault && playersChosen(g).n < 2)) {
     const label = document.createElement('span'); label.textContent = 'Opponent'; box.appendChild(label);
     for (const [id, text] of [['scribe', 'The Scribe'], ['friend', 'A friend']]) {
       const b = document.createElement('button'); b.textContent = text; b.setAttribute('aria-pressed', String((friendOn(g) ? 'friend' : 'scribe') === id));
       b.addEventListener('click', () => { if ((friendOn(g) ? 'friend' : 'scribe') === id) return; store.opponent = Object.assign(store.opponent || {}, { [g.id]: id }); save(); restartTable(); });
       box.appendChild(b);
     }
-  } else if (onlineOk(g)) { // a card table: here the Scribe holds the other hands (online, each stays on its own device)
+  } else if (onlineOk(g) && !g.solo) { // a card table: here the Scribe holds the other hands (online, each stays on its own device)
     const label = document.createElement('span'); label.textContent = 'Seats'; box.appendChild(label);
     const b = document.createElement('button'); b.textContent = `The Scribe${(g.seats || 2) > 2 ? ' in the others' : ''}`; b.setAttribute('aria-pressed', 'true');
     b.title = 'Hands are hidden, so friends play this table online'; box.appendChild(b);

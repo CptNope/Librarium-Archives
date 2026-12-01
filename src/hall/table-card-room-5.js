@@ -250,13 +250,15 @@ const POPEJOAN_P = {
 // cards go on a pile on your left of the box, your winning cards on your right. Checks stand on the layout,
 // coppered ones with a copper on top; the case keeper on the right shows what is still to come.
 const FARO_P = {
-  camW: 1.15,
-  intro() { const G = GAMES.faro; return `The soda, the first card out of the box, is the ${G.cardName(G.soda)}: it counts for nothing. ` + this.prompt(); },
-  prompt() { return GAMES.faro.prompt0(); },
-  choosePrompt() { return GAMES.faro.prompt0(); },
+  camW: 1.15, oneSide: true,
+  intro() { const G = GAMES.faro; return (G.n > 1 ? `${G.n} punters against the bank, each with 50 checks and a colour on the layout. ` : '') + `The soda, the first card out of the box, is the ${G.cardName(G.soda)}: it counts for nothing. ` + this.prompt(); },
+  // The punter this screen shows: online, its own; at one screen, whoever is betting now.
+  me() { const G = GAMES.faro; return play.online ? ME() : G.stage === 'done' ? 0 : G.toMove; },
+  prompt() { return GAMES.faro.prompt0(this.me()); },
+  choosePrompt() { return GAMES.faro.prompt0(this.me()); },
   setup(ex) {
     ex.group.userData.display.forEach(m => { m.visible = false; }); this.ex = ex;
-    this.chips = chipsAgain(ex.group, this.chips, 200); this.coppers = []; this.redeal();
+    this.chips = chipsAgain(ex.group, this.chips, 400); this.coppers = []; this.redeal();
   },
   leave(ex) {
     ex.group.userData.display.forEach(m => { m.visible = true; });
@@ -270,16 +272,18 @@ const FARO_P = {
   boxSpot(k) { return V3(0, this.y() + 0.004 + k * 0.0004, -0.3); },
   card(c) { const m = crCard(c); this.ex.group.add(m); this.cards.push(m); return m; },
   bets() {
-    const G = GAMES.faro, y = G.surface + 0.002, stacks = [];
+    const G = GAMES.faro, y = G.surface + 0.002, stacks = [], n = G.n || 1;
     (this.coppers || []).forEach(m => this.ex.group.remove(m)); this.coppers = [];
-    G.bets.forEach((b, r) => {
+    // Alone, your checks are blue on the layout; with others, each punter's are their own colour, side by side.
+    const col = s => (n === 1 ? 2 : [1, 2, 3, 4, 6, 0][s]), dx = s => (n === 1 ? 0 : (s - (n - 1) / 2) * 0.011);
+    G.seatList().forEach(s => G.bets[s].forEach((b, r) => {
       if (!b.n) return;
-      const p = faLayoutSpot(r); stacks.push({ x: p.x, z: p.z + 0.012, n: b.n, col: 2 });
-      if (b.copper) { const c = faCopper(); c.position.set(p.x, y + b.n * CHIP_H + 0.001, p.z + 0.012); this.ex.group.add(c); this.coppers.push(c); }
-    });
-    if (G.high) stacks.push({ x: FA_HIGH.x + 0.17, z: FA_HIGH.z, n: G.high, col: 4 });
-    if (G.stage === 'turn' && G.called) stacks.push({ x: -0.3, z: -0.12, n: 1, col: 1 });
-    stacks.push(...chipStacks(0.24, 0.33, G.checks, 0, 0.026));
+      const p = faLayoutSpot(r); stacks.push({ x: p.x + dx(s), z: p.z + 0.012, n: b.n, col: col(s) });
+      if (b.copper) { const c = faCopper(); c.position.set(p.x + dx(s), y + b.n * CHIP_H + 0.001, p.z + 0.012); this.ex.group.add(c); this.coppers.push(c); }
+    }));
+    G.seatList().forEach(s => { if (G.high[s]) stacks.push({ x: FA_HIGH.x + 0.17 + (n === 1 ? 0 : s * 0.022), z: FA_HIGH.z, n: G.high[s], col: n === 1 ? 4 : col(s) }); });
+    if (G.stage === 'turn') G.seatList().forEach(s => { if (G.called[s]) stacks.push({ x: -0.3 + s * 0.022, z: -0.12, n: 1, col: n === 1 ? 1 : col(s) }); });
+    stacks.push(...chipStacks(0.24, 0.33, G.checks[this.me()], 0, 0.026));
     this.chips.userData.lay(stacks, y);
   },
   redeal() {
@@ -323,8 +327,9 @@ const FARO_P = {
     this.bets();
     return res;
   },
+  scores() { const G = GAMES.faro; return G.n > 1 ? multiScores(s => G.checks[s] + G.staked(s), `checks, bets included · turn ${G.turnNo} of 25`) : null; },
   score() {
     const G = GAMES.faro;
-    return [['Checks', G.checks], ['On the layout', G.staked()], `turn ${G.turnNo} of 25 · won ${G.won}, lost ${G.lost}`];
+    return [['Checks', G.checks[0]], ['On the layout', G.staked(0)], `turn ${G.turnNo} of 25 · won ${G.won[0]}, lost ${G.lost[0]}`];
   },
 };

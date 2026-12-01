@@ -40,7 +40,7 @@
    * each by that name; at two, seat 0 is you and seat 1 the Scribe, as at every other table. At a table for more
    * than two a result's winner is the winning seat (-1 for none). */
   const PLAYERS = {
-    playerCount() { const c = this.playerCounts || [], n = this.players | 0 || 2; return c.length ? (c.includes(n) ? n : c[0]) : Math.max(2, Math.min(this.maxPlayers || 2, n)); },
+    playerCount() { const c = this.playerCounts || [], n = this.players | 0 || this.playersDefault || 2; return c.length ? (c.includes(n) ? n : c[0]) : Math.max(2, Math.min(this.maxPlayers || 2, n)); },
     seatList() { return Array.from({ length: this.n || 2 }, (_, s) => s); },
     others(pl) { return this.seatList().filter(s => s !== pl); },
     who(pl) { return this.names ? this.names[pl] : pl === 0 ? 'You' : 'The Scribe'; },
