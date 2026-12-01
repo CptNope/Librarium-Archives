@@ -36,6 +36,15 @@ const UNDO = setOf('UNDO_OK'), SAVE = setOf('SAVE_OK'), HOT = new Set([...setOf(
 // How many can sit at a table where that is chosen: "2 or 4", "2, 3 or 4", "3 to 8" (a run of four or more).
 const countsOf = g => g.playerCounts || g.seatCounts || (g.maxPlayers ? Array.from({ length: g.maxPlayers - 1 }, (_, k) => k + 2) : null);
 const countText = c => (c.length >= 4 && c.every((n, k) => !k || n === c[k - 1] + 1) ? `${c[0]} to ${c[c.length - 1]}` : c.length > 2 ? `${c.slice(0, -1).join(', ')} or ${c[c.length - 1]}` : c.join(' or '));
+// The first line of a game's page: who it can be played with, at this screen and online, and how many.
+function playText(g) {
+  if (g.id === 'faro') return 'Playable, alone against the bank or with up to five other punters: the Scribe or friends, at one screen or online';
+  if (g.solo) return 'Playable, alone: there is no Scribe at this table';
+  const here = HOT.has(g.id), on = ONLINE.has(g.id), c = countsOf(g);
+  const many = c ? `, ${countText(c)} players` : g.seats > 2 ? `, ${g.seats} players` : '';
+  const who = many ? 'friends' : 'a friend', friends = here && on ? `with ${who} at one screen or online` : here ? `with ${who} at one screen` : on ? `with ${who} online` : '';
+  return friends ? `Playable against the Scribe, or ${friends}${many}` : `Playable against the Scribe${many}`;
+}
 const onlineText = g => !ONLINE.has(g.id) ? 'No' : g.seatCounts ? `Yes, at a table of ${countText(g.seatCounts)}, with 2 or more people on their own devices; the Scribe plays any seat no person takes (see [Online play](../online.md#choosing-how-many-sit-at-the-table))` : g.maxPlayers ? `Yes, at a table of ${countText(countsOf(g).filter(n => n >= 2))}${g.id === 'faro' ? ' punters' : ''}, on their own devices; the Scribe plays any seat no person takes (see [Online play](../online.md#choosing-how-many-sit-at-the-table))` : g.seats > 2 ? `Yes, for ${g.seats === 3 ? '2 or 3' : `2 to ${g.seats}`} people, on their own devices; the Scribe plays any seat left over${g.partnership ? ', and a friend sits as your partner or an opponent' : ''} (see [Online play](../online.md#tables-for-three-or-four))` : 'Yes, for 2 people, on their own devices (see [Online play](../online.md))';
 const NO_HINT = new Set([...all.match(/const canHint = [^\n]*?\[([^\]]*)\]\.includes/)[1].matchAll(/'([\w-]+)'/g)].map(x => x[1]));
 const PACK_TABLES = Object.fromEntries([...all.match(/const PACK_TABLES = \{([^}]*)\}/)[1].matchAll(/(\w+): '(\w+)'/g)].map(x => [x[1], x[2]]));
@@ -138,7 +147,7 @@ function page(st, i) {
   o.push(`**Wing ${WING_NAME[st.wing]} · ${wing.title}** · ${st.date} · ${st.eyebrow}`, '');
   o.push(`${prev ? `[← ${prev.title}](${slug(prev.id)})` : '[← The entrance](README.md)'} · [All games](README.md) · ${next ? `[${next.title} →](${slug(next.id)})` : '[The lectern →](README.md#the-end-of-the-hall)'}`, '');
 
-  const play = g ? (g.id === 'faro' ? 'Playable, alone against the bank or with up to five other punters: the Scribe or friends, here or online' : g.solo ? 'Playable, alone: there is no Scribe at this table' : HOT.has(g.id) ? 'Playable against the Scribe, or a friend on the same screen' : g.SEATS ? `Playable against the Scribe, in ${g.SEATS.length} seats` : 'Playable against the Scribe') : 'On display';
+  const play = g ? playText(g) : 'On display';
   o.push('| | |', '| --- | --- |');
   o.push(`| In the Archives | ${play} |`);
   if (st.status) o.push(`| Rules | ${cell(statusText(st))} |`);

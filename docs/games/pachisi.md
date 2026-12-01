@@ -8,7 +8,7 @@
 
 | | |
 | --- | --- |
-| In the Archives | Playable against the Scribe, or a friend on the same screen |
+| In the Archives | Playable against the Scribe, or with friends at one screen or online, 2 or 4 players |
 | Rules | Still played, and the ancestor of Ludo |
 | How we know them | Still played; ancestor of Ludo |
 | Family | [Race games](README.md#race-games) |

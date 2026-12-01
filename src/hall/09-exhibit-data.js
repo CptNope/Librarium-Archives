@@ -14,7 +14,7 @@ const STOPS = [
   { id: 'lobby', wing: 1, title: 'The Games Desk', short: 'Games Desk', date: 'Play online', rail: 'Games Desk', desk: true,
     eyebrow: 'Entrance · Online play and saved games', status: null,
     body: [
-      'Play any of the two-player tables with a friend on another phone or computer. One of you opens a room here and sends the other its six-letter code, or a link. Once you are both in the room, either of you suggests a game, with its size and rules, and the other accepts or declines. Whoever suggests a game moves first, and when it ends, either of you suggests the next.',
+      'Play any table but Patience with friends on their own phones or computers. A room opened here is for two: one of you opens it and sends the other its six-letter code, or a link. For three or more people, open a room at the table itself, with Online in its Opponent row. Once you are both in a room here, either of you suggests a game, with its size and rules, and the other accepts or declines. Whoever suggests a game moves first, and when it ends, either of you suggests the next.',
       'The game is kept on the Archives\' server, which throws the dice and deals the cards, so neither of you ever sees the other\'s hand. If a connection drops, the player comes back to the same seat.',
       'Any game can be saved to a file with the table\'s Save button: an online game, a game against the Scribe, or a game played at one screen with a friend. Bring the file back here, or to the Games Desk button at the top of the screen, to carry on. An online game\'s file is sealed, so only the server can read it and the hidden cards stay hidden. Your friend accepts it before the game goes on.'
     ],

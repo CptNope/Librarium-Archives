@@ -8,7 +8,7 @@
 
 | | |
 | --- | --- |
-| In the Archives | Playable, alone against the bank or with up to five other punters: the Scribe or friends, here or online |
+| In the Archives | Playable, alone against the bank or with up to five other punters: the Scribe or friends, at one screen or online |
 | Rules | Rules survive in print |
 | How we know them | Survive in print |
 | Family | [Cards](README.md#cards) |

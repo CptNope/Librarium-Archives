@@ -8,7 +8,7 @@
 
 | | |
 | --- | --- |
-| In the Archives | Playable against the Scribe, or a friend on the same screen |
+| In the Archives | Playable against the Scribe, or with a friend at one screen or online |
 | Rules | Rules reconstructed |
 | How we know them | Reconstructed (R. C. Bell, from Alfonso X) |
 | Family | [Capture games](README.md#capture-games) |

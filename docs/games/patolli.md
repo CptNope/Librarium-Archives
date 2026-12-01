@@ -8,7 +8,7 @@
 
 | | |
 | --- | --- |
-| In the Archives | Playable against the Scribe, or a friend on the same screen |
+| In the Archives | Playable against the Scribe, or with friends at one screen or online, 2, 3 or 4 players |
 | Rules | Modern reconstruction |
 | How we know them | Partly recorded (Durán) |
 | Family | [Race games](README.md#race-games) |
