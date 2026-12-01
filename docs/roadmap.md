@@ -49,7 +49,8 @@ pie showData
 - [x] Choose how many play at Dominoes (2 to 4) and Scopa (2 to 4, four as scopone in partnerships)
 - [x] Choose how many play at Cassino and Cribbage (2 to 4, four in partnerships)
 - [x] Choose how many play at Hearts (3 to 6) and Pope Joan (3 to 8)
-- [ ] Choose how many play at more card tables: Pinochle (three- and four-handed, with bidding), Primero, and more punters at Faro; Pachisi and Yut Nori as four in two teams
+- [x] Pinochle for three and four: auction pinochle, four in partnerships
+- [ ] Choose how many play at more card tables: Primero, and more punters at Faro; Pachisi and Yut Nori as four in two teams
 
 ## Done
 

@@ -16,20 +16,285 @@
   const pnPoints = b => PN_POINTS[pnPow(b)];
   const isPnQS = b => pnSuit(b) === 0 && pnPow(b) === PN_Q, isPnJD = b => pnSuit(b) === 2 && pnPow(b) === PN_J;
   const PN_AROUND = { [PN_A]: 100, [PN_K]: 80, [PN_Q]: 60, [PN_J]: 40 };
+  /* Pinochle for three or four: auction pinochle. Three play each for themselves with fifteen cards and a widow
+   * of three; four play in partnerships (seats 0 and 2 against 1 and 3), twelve cards each and no widow. After
+   * the auction the high bidder (at three, taking up the widow and burying three in its place) names trumps;
+   * then every hand's meld is counted, and the twelve or fifteen tricks are played under the strict rules from
+   * the first: follow suit, beat the card winning the trick if you can, and if you cannot follow, trump (over
+   * any trump already in it) if you can. A side scores its meld only if it takes a trick. The bidder's side
+   * must make its bid in meld and cards together, or it loses the bid. */
+  const PN_MIN_BID = 200;
+  // The meld in a hand with trumps t (or none, t = -1), in the three classes, each card counting once in each.
+  function pnMeld(hand, t) {
+    const cnt = (su, pw) => hand.filter(b => pnSuit(b) === su && pnPow(b) === pw).length;
+    const parts = []; let pts = 0;
+    const add = (n, label) => { pts += n; parts.push(label); };
+    if (t >= 0) {
+      const runs = Math.min(...[PN_A, PN_T, PN_K, PN_Q, PN_J].map(pw => cnt(t, pw)));
+      if (runs === 2) add(1500, `a double run in ${PN_SUIT[t]}`); else if (runs === 1) add(150, `a run in ${PN_SUIT[t]}`);
+      const royal = Math.min(cnt(t, PN_K), cnt(t, PN_Q)) - runs;
+      for (let k = 0; k < royal; k++) add(40, 'a royal marriage');
+      const dix = cnt(t, PN_9); for (let k = 0; k < dix; k++) add(10, 'the dix');
+    }
+    for (let su = 0; su < 4; su++) if (su !== t) { const m = Math.min(cnt(su, PN_K), cnt(su, PN_Q)); for (let k = 0; k < m; k++) add(20, `a marriage in ${PN_SUIT[su]}`); }
+    for (const pw of [PN_A, PN_K, PN_Q, PN_J]) {
+      const k = Math.min(...[0, 1, 2, 3].map(su => cnt(su, pw)));
+      if (k >= 2) add(PN_AROUND[pw] * 10, `double ${PN_POWS[pw]} around`); else if (k === 1) add(PN_AROUND[pw], `${PN_POWS[pw]} around`);
+    }
+    const p = Math.min(hand.filter(isPnQS).length, hand.filter(isPnJD).length);
+    if (p >= 2) add(300, 'double pinochle'); else if (p === 1) add(40, 'a pinochle');
+    return { pts, parts };
+  }
+  const pnList = a => (a.length > 2 ? `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}` : a.join(' and '));
+  // A meld's parts, with any part made twice said once ("two marriages in hearts", "both dixes").
+  const pnParts = parts => [...new Set(parts)].map(x => { const k = parts.filter(y => y === x).length; return k < 2 ? x : x === 'the dix' ? 'both dixes' : x.replace(/^a /, 'two ').replace(/marriage/, 'marriages'); });
+  const PN_AUCTION = {
+    aInit() {
+      const n = this.n;
+      this.colours = n === 3 ? ['South', 'West', 'East'] : ['South', 'West', 'North', 'East'];
+      this.sides = n === 4 ? 2 : n; this.total = Array(this.sides).fill(0);
+      this.deals = 0; this.dealer = n - 2; this.over = null; this.decided = null; // so the first dealer sits on your right, and you bid first
+      this.aDeal();
+    },
+    sideOf(s) { return this.n === 4 ? s % 2 : s; },
+    sideName(t, cap) {
+      const name = s => (this.names ? this.whom(s) : s === 0 ? 'you' : 'the Scribe');
+      const w = this.n === 4 ? `${name(t)} and ${name(t + 2)}` : name(t);
+      return cap ? w[0].toUpperCase() + w.slice(1) : w;
+    },
+    plural(t) { return this.n === 4 || this.who(t) === 'You'; },
+    aDeal() {
+      const n = this.n, per = n === 3 ? 15 : 12, d = Array.from({ length: 48 }, (_, i) => i);
+      for (let i = d.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [d[i], d[j]] = [d[j], d[i]]; }
+      this.dealer = (this.dealer + 1) % n; this.deals++;
+      this.hands = this.seatList().map(s => d.slice(s * per, (s + 1) * per));
+      this.widow = d.slice(n * per); this.widowShown = []; this.buried = [];
+      this.stock = []; this.turnUp = null; this.melds = this.hands.map(() => []); this.used = {}; this.closed = true; this.dixDone = true; this.dixNote = ''; this.log = [];
+      this.won = this.hands.map(() => []); this.score = Array(this.sides).fill(0); this.trick = []; this.lastTrick = null; this.played = []; this.notes = [];
+      this.trump = -1; this.meldOf = this.hands.map(() => null);
+      this.bids = this.hands.map(() => null); this.passed = this.hands.map(() => false); this.high = 0; this.highBy = -1; this.bidder = -1; this.bid = 0;
+      this.stage = 'bid'; this.toMove = (this.dealer + 1) % n;
+      this.seatList().forEach(s => this.sortHand(s));
+    },
+    nextBid() { return this.high ? this.high + 10 : PN_MIN_BID; },
+    aPrompt(me = 0) {
+      const G = this, s = G.stage;
+      if (s === 'next') return G.notes.join(' ') + (G.decided ? ' Press See the result.' : ' Press Next deal when you are ready.');
+      if (s === 'bid') return G.highBy >= 0 ? `The bid is ${G.high}, ${G.who(G.highBy) === 'You' ? 'yours' : `${G.whose(G.highBy, true)}`}. Bid more, or pass.` : `Bid at least ${PN_MIN_BID} to name trumps, or pass. Your bid is what your ${G.n === 4 ? 'side' : 'hand'} must make in meld and cards.`;
+      if (s === 'bury') return `You took the widow. Bury ${3 - G.buried.length === 1 ? 'one more card' : `${3 - G.buried.length} cards`} face down: they count for you at the end.`;
+      if (s === 'trump') return `You won the auction at ${G.bid}. Name trumps.`;
+      const t = PN_SUIT[G.trump];
+      if (!G.trick.length) return `Lead any card. Trumps are ${t}.`;
+      return `Follow suit and beat the winning card if you can; if you have none of the suit, trump if you can. Trumps are ${t}.`;
+    },
+    // The card winning a trick so far: a trump over any other suit, else the highest of the suit led; of two the same, the first played.
+    aBest(trick = this.trick) { let b = trick[0]; for (const x of trick.slice(1)) { const same = pnSuit(x.c) === pnSuit(b.c); if (same ? pnPow(x.c) > pnPow(b.c) : pnSuit(x.c) === this.trump) b = x; } return b; },
+    aLegalCards(pl) {
+      const h = this.hands[pl]; if (!this.trick.length) return h.slice();
+      const lead = this.trick[0].c, su = pnSuit(lead), best = this.aBest().c, follow = h.filter(b => pnSuit(b) === su);
+      if (follow.length) {
+        if (pnSuit(best) !== su) return follow; // trumped already: any card of the suit
+        const beat = follow.filter(b => pnPow(b) > pnPow(best)); return beat.length ? beat : follow;
+      }
+      const trumps = h.filter(b => pnSuit(b) === this.trump);
+      if (trumps.length) { if (pnSuit(best) !== this.trump) return trumps; const over = trumps.filter(b => pnPow(b) > pnPow(best)); return over.length ? over : trumps; }
+      return h.slice();
+    },
+    aLegal(pl) {
+      if (this.over || pl !== this.toMove) return [];
+      const s = this.stage;
+      if (s === 'next') return [{ pl, kind: 'next', label: this.decided ? 'See the result' : 'Next deal' }];
+      if (s === 'bid') {
+        const n = this.nextBid(), steps = [0, 10, 20, 50, 100].map(k => n + k);
+        return [{ pl, kind: 'bid', amount: 0, label: 'Pass' }].concat(steps.map(a => ({ pl, kind: 'bid', amount: a, label: `Bid ${a}` })));
+      }
+      if (s === 'bury') return this.hands[pl].map(c => ({ pl, kind: 'bury', c }));
+      if (s === 'trump') return [0, 1, 2, 3].map(su => ({ pl, kind: 'trump', suit: su, label: PN_SUIT[su][0].toUpperCase() + PN_SUIT[su].slice(1) }));
+      return this.aLegalCards(pl).map(c => ({ pl, kind: 'play', c }));
+    },
+    aApply(m) {
+      const pl = m.pl, n = this.n, events = [], notes = [];
+      if (m.kind === 'next') {
+        if (this.decided) { this.over = this.decided; return { note: '' }; }
+        this.aDeal(); events.push({ type: 'deal' });
+        return { note: `${this.who(this.dealer)} ${this.v(this.dealer, 'deal')}. ${this.who(this.toMove)} ${this.v(this.toMove, 'bid')} first.`, events };
+      }
+      if (m.kind === 'bid') {
+        if (m.amount) { this.high = m.amount; this.highBy = pl; this.bids[pl] = m.amount; notes.push(`${this.who(pl)} ${this.v(pl, 'bid')} ${m.amount}.`); }
+        else { this.passed[pl] = true; this.bids[pl] = 'pass'; notes.push(`${this.who(pl)} ${this.v(pl, 'pass', 'passes')}.`); }
+        events.push({ type: 'bid', pl, amount: m.amount });
+        const left = this.seatList().filter(s => !this.passed[s]);
+        if (left.length === 1 && (this.highBy === left[0] || this.highBy < 0)) {
+          // The auction is over: the last left in has it, at the minimum if nobody bid.
+          const b = this.bidder = left[0]; this.bid = Math.max(this.high, PN_MIN_BID); this.highBy = b; this.high = this.bid;
+          notes.push(`${this.who(b)} ${this.v(b, 'win')} the auction at ${this.bid}${this.bids[b] === null ? ', as the last left in' : ''}.`);
+          if (n === 3) {
+            this.widowShown = this.widow.slice(); this.hands[b].push(...this.widow); this.widow = []; this.sortHand(b);
+            events.push({ type: 'widow', pl: b, cards: this.widowShown.slice() });
+            notes.push(`The widow: ${pnList(this.widowShown.map(c => 'the ' + pnName(c)))}. ${this.who(b)} ${this.v(b, 'take')} it up and ${this.v(b, 'bury', 'buries')} three.`);
+            this.stage = 'bury';
+          } else this.stage = 'trump';
+          this.toMove = b;
+        } else {
+          let nx = pl; for (let k = 1; k <= n; k++) { const s = (pl + k) % n; if (!this.passed[s]) { nx = s; break; } }
+          this.toMove = nx;
+        }
+        return this.aRes(pl, notes, events);
+      }
+      if (m.kind === 'bury') {
+        const h = this.hands[pl]; h.splice(h.indexOf(m.c), 1); this.buried.push(m.c); events.push({ type: 'bury', pl, c: m.c });
+        if (this.buried.length >= 3) { this.stage = 'trump'; notes.push(`${this.who(pl)} ${this.v(pl, 'bury', 'buries')} three cards.`); }
+        return this.aRes(pl, notes, events);
+      }
+      if (m.kind === 'trump') {
+        this.trump = m.suit; this.seatList().forEach(s => this.sortHand(s));
+        notes.push(`${this.who(pl)} ${this.v(pl, 'name')} ${PN_SUIT[m.suit]} as trumps.`);
+        for (const s of this.seatList()) {
+          const md = this.meldOf[s] = pnMeld(this.hands[s], this.trump);
+          notes.push(md.pts ? `${this.who(s)} ${this.v(s, 'meld')} ${pnList(pnParts(md.parts))}: ${md.pts}.` : `${this.who(s)} ${this.v(s, 'have', 'has')} no meld.`);
+        }
+        events.push({ type: 'trump', suit: m.suit });
+        this.stage = 'play'; this.toMove = this.bidder;
+        return this.aRes(pl, notes, events);
+      }
+      // A card to the trick.
+      const h = this.hands[pl]; h.splice(h.indexOf(m.c), 1); this.played.push(m.c); this.trick.push({ pl, c: m.c });
+      events.push({ type: 'play', pl, c: m.c });
+      if (this.trick.length < n) { this.toMove = (pl + 1) % n; return this.aRes(pl, notes, events); }
+      const w = this.aBest().pl, cards = this.trick.map(t => t.c), pts = cards.reduce((t, c) => t + pnPoints(c), 0);
+      this.won[w].push(...cards); this.lastTrick = { cards, winner: w, seats: this.trick.map(t => t.pl) }; this.trick = []; this.toMove = w;
+      this.score[this.sideOf(w)] += pts;
+      events.push({ type: 'trick', winner: w });
+      notes.push(`${this.who(w)} ${this.v(w, 'take')} the trick${pts ? ` (${pts} in cards)` : ''}.`);
+      if (this.hands.every(x => !x.length)) notes.push(this.aEnd(w));
+      return this.aRes(pl, notes, events);
+    },
+    aRes(pl, notes, events) {
+      const res = { note: notes.join(' '), events };
+      if (this.toMove === pl && !this.over && this.stage !== 'next' && (this.stage === 'bury' || this.stage === 'trump')) res.followUp = this.aLegal(pl);
+      return res;
+    },
+    aEnd(last) {
+      const notes = [], n = this.n, S = this.sides, bs = this.sideOf(this.bidder);
+      this.score[this.sideOf(last)] += 10;
+      const buried = this.buried.reduce((t, c) => t + pnPoints(c), 0);
+      if (buried) this.score[bs] += buried;
+      const tookTrick = Array.from({ length: S }, (_, t) => this.seatList().some(s => this.sideOf(s) === t && this.won[s].length));
+      const meld = Array.from({ length: S }, (_, t) => this.seatList().filter(s => this.sideOf(s) === t).reduce((x, s) => x + (this.meldOf[s] ? this.meldOf[s].pts : 0), 0));
+      notes.push(`10 to ${this.sideName(this.sideOf(last))} for the last trick.${buried ? ` The buried cards count ${buried} for ${this.sideName(bs)}.` : ''}`);
+      const deal = [];
+      for (let t = 0; t < S; t++) {
+        const m = tookTrick[t] ? meld[t] : 0, got = m + this.score[t];
+        if (t === bs) {
+          const made = got >= this.bid;
+          deal[t] = made ? got : -this.bid;
+          notes.push(made ? `${this.sideName(t, true)} ${this.plural(t) ? 'make' : 'makes'} the bid of ${this.bid}, with ${m} in meld and ${this.score[t]} in cards: ${got}.` : `${this.sideName(t, true)} ${this.plural(t) ? 'go' : 'goes'} set: ${got} is short of ${this.bid}, and the bid comes off.`);
+        } else {
+          deal[t] = got;
+          notes.push(`${this.sideName(t, true)}: ${m} in meld${meld[t] && !tookTrick[t] ? ' (lost: no trick taken)' : ''} and ${this.score[t]} in cards, ${got}.`);
+        }
+        this.total[t] += deal[t];
+      }
+      const all = Array.from({ length: S }, (_, t) => `${this.sideName(t)} ${this.total[t]}`).join(', ');
+      if (this.variant !== 'deal') notes.push(`Game: ${all}.`);
+      const done = this.variant === 'deal' || this.total.some(x => x >= this.limit);
+      if (done) {
+        // Past the mark together, the bidder's side goes out first; otherwise the highest.
+        const over = Array.from({ length: S }, (_, t) => t).filter(t => this.variant === 'deal' || this.total[t] >= this.limit);
+        const hi = Math.max(...over.map(t => this.total[t])), top = over.filter(t => this.total[t] === hi);
+        const w = over.includes(bs) && this.variant !== 'deal' && this.total[bs] >= this.limit ? bs : top.length === 1 ? top[0] : -1;
+        if (w >= 0) {
+          const nm = this.sideName(w, true);
+          this.decided = { winner: w, seats: this.seatList().filter(s => this.sideOf(s) === w), title: `${nm} ${this.plural(w) ? 'win' : 'wins'} at Pinochle`, text: `${this.variant === 'deal' ? 'After one deal' : `After ${this.deals} deal${this.deals > 1 ? 's' : ''}`}: ${all}.` };
+        } else if (this.variant === 'deal') this.decided = { winner: -1, seats: [], title: 'A drawn game', text: `Level: ${all}.` };
+        else notes.push('Level past the mark: another deal.');
+      }
+      this.notes = notes; this.stage = 'next'; this.toMove = 0;
+      return notes.join(' ');
+    },
+    /* The Scribe's auction: what its hand is worth in each suit as trumps (its meld, and a share of the cards
+     * by its trumps and aces, with the widow's hope at three and a partner's help at four), bidding while the
+     * next bid is within that, and not over its partner without a good deal more. */
+    aWorth(pl, hand = this.hands[pl]) {
+      let best = 0, suit = 0;
+      for (let t = 0; t < 4; t++) {
+        const tl = hand.filter(b => pnSuit(b) === t).length, aces = hand.filter(b => pnPow(b) === PN_A).length, tens = hand.filter(b => pnPow(b) === PN_T && pnSuit(b) === t).length;
+        const share = this.n === 3 ? Math.min(0.85, 0.12 + 0.045 * tl + 0.035 * aces + 0.02 * tens) : Math.min(0.9, 0.3 + 0.03 * tl + 0.025 * aces + 0.015 * tens);
+        const v = pnMeld(hand, t).pts + 250 * share + (this.n === 3 ? 20 : 40);
+        if (v > best) { best = v; suit = t; }
+      }
+      return { worth: best, suit };
+    },
+    aKeep(pl, b, t) { // how much a card is wanted, with trumps t
+      const h = this.hands[pl], base = pnMeld(h, t).pts, without = h.slice(); without.splice(without.indexOf(b), 1);
+      const meldLoss = base - pnMeld(without, t).pts, suitLen = h.filter(x => pnSuit(x) === pnSuit(b)).length;
+      return meldLoss * 2 + (pnSuit(b) === t ? 40 : 0) + pnPow(b) * 2 + suitLen * 3 - (pnPoints(b) >= 10 && pnSuit(b) !== t && suitLen <= 2 ? 6 : 0);
+    },
+    aPlan(pl) {
+      const s = this.stage, gentle = LEVEL.name === 'gentle';
+      if (s === 'next') return [{ pl, kind: 'next' }];
+      if (s === 'bid') {
+        const nx = this.nextBid(), { worth } = this.aWorth(pl), margin = gentle ? -20 + Math.random() * 40 : LEVEL.name === 'sharp' ? 0 : 10;
+        const partnerHigh = this.n === 4 && this.highBy >= 0 && this.sideOf(this.highBy) === this.sideOf(pl);
+        const ok = nx <= worth - margin && (!partnerHigh || nx + 50 <= worth - margin);
+        return [{ pl, kind: 'bid', amount: ok ? nx : 0 }];
+      }
+      if (s === 'bury') {
+        const { suit } = this.aWorth(pl), h = this.hands[pl].slice();
+        const order = h.map(b => [b, this.aKeep(pl, b, suit) + (gentle ? Math.random() * 20 : 0)]).sort((a, b) => a[1] - b[1]);
+        return order.slice(0, 3 - this.buried.length).map(([c]) => ({ pl, kind: 'bury', c }));
+      }
+      if (s === 'trump') return [{ pl, kind: 'trump', suit: this.aWorth(pl).suit }];
+      const ms = this.aLegalCards(pl);
+      if (ms.length === 1) return [{ pl, kind: 'play', c: ms[0] }];
+      if (gentle && Math.random() < 0.35) return [{ pl, kind: 'play', c: ms[(Math.random() * ms.length) | 0] }];
+      const low = cs => cs.reduce((x, y) => (pnPow(y) < pnPow(x) || (pnPow(y) === pnPow(x) && pnSuit(y) !== this.trump && pnSuit(x) === this.trump) ? y : x));
+      const rich = cs => cs.reduce((x, y) => (pnPoints(y) > pnPoints(x) ? y : x));
+      if (!this.trick.length) {
+        // Lead a card nothing unseen can beat; the bidder draws trumps while it holds many; else something low.
+        const gone = new Set(this.played.concat(this.hands[pl]));
+        const master = b => { if (pnSuit(b) !== this.trump && this.n > 2) { /* a trump could still take it */ }
+          for (let p = pnPow(b) + 1; p < 6; p++) for (const cp of [0, 24]) { if (!gone.has(cp + pnSuit(b) * 6 + p)) return false; } return true; };
+        const cash = ms.filter(b => master(b) && pnSuit(b) !== this.trump && pnPoints(b) >= 10);
+        if (cash.length) return [{ pl, kind: 'play', c: cash[0] }];
+        const tr = ms.filter(b => pnSuit(b) === this.trump);
+        if (this.sideOf(pl) === this.sideOf(this.bidder) && tr.length >= 4) return [{ pl, kind: 'play', c: tr.reduce((x, y) => (pnPow(y) > pnPow(x) ? y : x)) }];
+        const plain = ms.filter(b => pnSuit(b) !== this.trump && pnPoints(b) < 10);
+        return [{ pl, kind: 'play', c: low(plain.length ? plain : ms) }];
+      }
+      // Following: when the trick is its side's (and will stay so if it is the last to play), give it points;
+      // otherwise play as cheaply as the rules allow.
+      const best = this.aBest(), mine = this.sideOf(best.pl) === this.sideOf(pl) && best.pl !== pl, last = this.trick.length === this.n - 1;
+      const beats = b => (pnSuit(b) === pnSuit(best.c) ? pnPow(b) > pnPow(best.c) : pnSuit(b) === this.trump);
+      if (mine && (last || pnPow(best.c) === PN_A || pnSuit(best.c) === this.trump)) { const safe = ms.filter(b => !beats(b)); return [{ pl, kind: 'play', c: rich(safe.length ? safe : ms) }]; }
+      const winners = ms.filter(beats);
+      if (winners.length && last) return [{ pl, kind: 'play', c: rich(winners) }];
+      return [{ pl, kind: 'play', c: low(ms) }];
+    },
+  };
   const PINOCHLE = {
-    id: 'pinochle', name: 'Pinochle', dice: false, first: 1, online: false, cardName: pnName, face: pnFace,
+    ...PLAYERS, ...PN_AUCTION, maxPlayers: 4,
+    id: 'pinochle', name: 'Pinochle', dice: false, online: false, cardName: pnName, face: pnFace,
+    get first() { return this.toMove === undefined ? 1 : this.toMove; }, // at two the Scribe leads the first deal
     variants: [{ id: '1000', label: 'To 1,000' }, { id: 'deal', label: 'One deal' }], variant: '1000', variantLabel: 'Game',
     setVariant(id) { this.variant = id === 'deal' ? 'deal' : '1000'; },
     get followPrompt() { return this.prompt0(); },
+    get many() { return (this.n || 2) > 2; },
     rules: [
       'A 48-card pinochle pack: two of every card from the nine to the ace in each suit, ranking ace, ten, king, queen, jack, nine. Each of you gets twelve; the next card is turned up for trumps and the rest are the stock.',
       'While the stock lasts you need not follow suit. The higher card of the suit led wins, a trump beats any other suit, and of two identical cards the first played wins. The winner may then meld once, and draws first; the loser draws next.',
       'Melds are laid face up and can still be played to tricks. Run (ace, ten, king, queen, jack of trumps) 150. Royal marriage (king and queen of trumps) 40, other marriages 20. Aces around (one of each suit) 100, kings around 80, queens around 60, jacks around 40. Pinochle (queen of spades and jack of diamonds) 40, double pinochle 300. The dix (nine of trumps) 10; the first one shown is exchanged for the turned-up card. A card may count again in another kind of meld, never the same kind.',
       'When the stock is gone (the loser of that trick takes the turned-up card), melds return to the hand and the last twelve tricks are played strictly: follow suit and win the trick if you can; if you cannot follow, trump if you can.',
-      'Cards taken in tricks count: ace 11, ten 10, king 4, queen 3, jack 2, and 10 for the last trick. The first to 1,000 at the end of a deal wins.'
+      'Cards taken in tricks count: ace 11, ten 10, king 4, queen 3, jack 2, and 10 for the last trick. The first to 1,000 at the end of a deal wins.',
+      'Three or four can play auction pinochle instead (choose in Options). Three play each for themselves with fifteen cards each and three in a widow; four play in partnerships, you and North against West and East, twelve cards each. Starting at the dealer\'s left, each bids, at least 200 and up by tens, or passes and is out of the auction. The high bidder (at three, taking up the widow and burying three cards, which count for them) names trumps. Every hand then counts its meld at once: the same melds as above, doubled ones (a double run 1,500, double aces around 1,000 and so on) and each nine of trumps 10. The bidder leads, and every trick is played strictly: follow suit and beat the winning card if you can; if you cannot follow, trump, over any trump already played, if you can. A side keeps its meld only if it takes a trick. The bidder\'s side must make its bid in meld and cards together, or the bid comes off its score.'
     ],
     source: 'Two-handed pinochle after pagat.com, which follows the American books. One meld after each trick won, chosen from a list; the run on a royal marriage already down scores the 110 it adds, and double pinochle on a pinochle already down 260.',
-    init() { this.total = [0, 0]; this.deals = 0; this.dealer = 0; this.over = null; this.decided = null; this.deal(); },
+    init() {
+      this.n = this.playerCount();
+      if (this.n > 2) return this.aInit();
+      this.colours = ['South', 'North']; this.sides = 2;
+      this.total = [0, 0]; this.deals = 0; this.dealer = 0; this.over = null; this.decided = null; this.deal();
+    },
     deal() {
       const d = Array.from({ length: 48 }, (_, i) => i);
       for (let i = d.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [d[i], d[j]] = [d[j], d[i]]; }
@@ -41,9 +306,9 @@
     },
     // Online, a hand this seat cannot see holds backs (negative numbers), which are kept in number order, as the server sends them.
     sortHand(pl) { const t = this.trump; this.hands[pl].sort((a, b) => (a < 0 || b < 0 ? a - b : ((pnSuit(a) === t) - (pnSuit(b) === t)) || pnSuit(a) - pnSuit(b) || pnPow(a) - pnPow(b) || a - b)); },
-    who(pl) { return pl === 0 ? 'You' : 'The Scribe'; },
     get limit() { return this.variant === 'deal' ? 0 : 1000; },
-    prompt0() {
+    prompt0(me = 0) {
+      if (this.many) return this.aPrompt(me);
       if (this.stage === 'next') return this.notes.join(' ') + (this.decided ? ' Press See the result.' : ' Press Next deal when you are ready.');
       if (this.stage === 'meld') return 'You won the trick. Choose a meld to score, or none.';
       const t = PN_SUIT[this.trump];
@@ -106,6 +371,7 @@
       return out.sort((a, b) => b.pts - a.pts);
     },
     legal(pl) {
+      if (this.many) return this.aLegal(pl);
       if (this.over || pl !== this.toMove) return [];
       if (this.stage === 'next') return [{ pl, kind: 'next', label: this.decided ? 'See the result' : 'Next deal' }];
       if (this.stage === 'meld') { const opts = this.meldOptions(pl); return opts.map(m => Object.assign({ pl }, m)).concat([Object.assign({ pl, kind: 'meld', type: 'none', cards: [], pts: 0, label: 'No meld' }, opts.length ? {} : { auto: true })]); }
@@ -129,6 +395,7 @@
       return '';
     },
     apply(m) {
+      if (this.many) return this.aApply(m);
       const pl = m.pl, Y = pl === 0;
       if (m.kind === 'next') {
         if (this.decided) { this.over = this.decided; return { note: '' }; }
@@ -213,6 +480,7 @@
       return v;
     },
     aiPlan(pl) {
+      if (this.many) return this.aPlan(pl);
       if (this.stage === 'next') return [{ pl, kind: 'next' }];
       if (this.stage === 'meld') {
         const opts = this.meldOptions(pl);

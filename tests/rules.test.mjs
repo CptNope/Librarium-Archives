@@ -2746,6 +2746,27 @@ test('Pinochle: whole games between Scribes, with every card accounted for', () 
   }
 });
 
+test('Pinochle for three: the auction, the widow, the meld counted at once, and strict play', () => {
+  PN.players = 3; PN.names = null; PN.init();
+  assert.equal(PN.n, 3); assert.equal(PN.hands[0].length, 15); assert.equal(PN.widow.length, 3); assert.equal(PN.toMove, 0, 'you bid first');
+  assert.deepEqual(PN.legal(0).map(m => m.amount), [0, 200, 210, 220, 250, 300]);
+  PN.apply({ pl: 0, kind: 'bid', amount: 200 }); PN.apply({ pl: 1, kind: 'bid', amount: 0 });
+  assert.equal(PN.toMove, 2); PN.apply({ pl: 2, kind: 'bid', amount: 0 });
+  assert.equal(PN.bidder, 0); assert.equal(PN.bid, 200); assert.equal(PN.stage, 'bury'); assert.equal(PN.hands[0].length, 18);
+  for (const c of PN.hands[0].slice(0, 3)) PN.apply({ pl: 0, kind: 'bury', c });
+  assert.equal(PN.stage, 'trump'); assert.equal(PN.hands[0].length, 15);
+  // Meld: a run in hearts with an extra king and queen of hearts (a royal marriage too), aces around, a pinochle, the dix.
+  PN.hands[0] = [pn(5, 1), pn(4, 1), pn(3, 1), pn(2, 1), pn(1, 1), pn(3, 1, 1), pn(2, 1, 1), pn(5, 0), pn(5, 2), pn(5, 3), pn(2, 0, 1), pn(1, 2), pn(0, 1), pn(0, 3), pn(1, 3)];
+  PN.apply({ pl: 0, kind: 'trump', suit: 1 });
+  assert.equal(PN.meldOf[0].pts, 150 + 40 + 100 + 40 + 10);
+  // Strict play: follow suit and beat the winning card; with none of the suit, trump, over a trump already in.
+  PN.hands = [[pn(0, 0), pn(5, 0)], [pn(2, 0), pn(3, 0)], [pn(4, 2), pn(0, 1), pn(5, 1)]]; PN.trick = []; PN.toMove = 0;
+  PN.apply({ pl: 0, kind: 'play', c: pn(0, 0) });
+  assert.deepEqual(PN.legal(1).map(m => m.c).sort(), [pn(2, 0), pn(3, 0)].sort(), 'both beat the nine');
+  PN.apply({ pl: 1, kind: 'play', c: pn(3, 0) });
+  assert.deepEqual(PN.legal(2).map(m => m.c).sort(), [pn(0, 1), pn(5, 1)].sort(), 'no spades: trump');
+  PN.players = undefined; PN.init(); assert.equal(PN.n, 2);
+});
 /* ---------------------------------------------------------- Skat */
 
 const SKG = rules.skat;

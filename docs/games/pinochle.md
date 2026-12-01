@@ -71,6 +71,7 @@ flowchart TD
 3. Melds are laid face up and can still be played to tricks. Run (ace, ten, king, queen, jack of trumps) 150. Royal marriage (king and queen of trumps) 40, other marriages 20. Aces around (one of each suit) 100, kings around 80, queens around 60, jacks around 40. Pinochle (queen of spades and jack of diamonds) 40, double pinochle 300. The dix (nine of trumps) 10; the first one shown is exchanged for the turned-up card. A card may count again in another kind of meld, never the same kind.
 4. When the stock is gone (the loser of that trick takes the turned-up card), melds return to the hand and the last twelve tricks are played strictly: follow suit and win the trick if you can; if you cannot follow, trump if you can.
 5. Cards taken in tricks count: ace 11, ten 10, king 4, queen 3, jack 2, and 10 for the last trick. The first to 1,000 at the end of a deal wins.
+6. Three or four can play auction pinochle instead (choose in Options). Three play each for themselves with fifteen cards each and three in a widow; four play in partnerships, you and North against West and East, twelve cards each. Starting at the dealer's left, each bids, at least 200 and up by tens, or passes and is out of the auction. The high bidder (at three, taking up the widow and burying three cards, which count for them) names trumps. Every hand then counts its meld at once: the same melds as above, doubled ones (a double run 1,500, double aces around 1,000 and so on) and each nine of trumps 10. The bidder leads, and every trick is played strictly: follow suit and beat the winning card if you can; if you cannot follow, trump, over any trump already played, if you can. A side keeps its meld only if it takes a trick. The bidder's side must make its bid in meld and cards together, or the bid comes off its score.
 
 **Source:** Two-handed pinochle after pagat.com, which follows the American books. One meld after each trick won, chosen from a list; the run on a royal marriage already down scores the 110 it adds, and double pinochle on a pinochle already down 260.
 
@@ -93,7 +94,8 @@ Chosen at the table under Options. Changing it restarts the game.
 | --- | --- |
 | The Scribe | Gentle, Fair or Sharp (see [the Scribe](../scribe.md#levels)) |
 | Pass-and-play with a friend | Yes |
-| Online with friends | Yes, for 2 people, on their own devices (see [Online play](../online.md)) |
+| Players at one screen | 2, 3 or 4, chosen under Options; each seat beyond yours goes to the Scribe or to a friend |
+| Online with friends | Yes, at a table of 2 to 4, on their own devices; the Scribe plays any seat no person takes (see [Online play](../online.md#choosing-how-many-sit-at-the-table)) |
 | Undo | No |
 | Hint | No |
 | Saved and resumed | Yes |

@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.61.0: Pinochle for three and four
+
+- **Pinochle** seats two, three or four. Two play the two-handed game as before. Three or four play **auction pinochle**:
+  - **Three** play each for themselves: fifteen cards each and a widow of three.
+  - **Four** play in partnerships, you and North against West and East: twelve cards each.
+  - **The auction:** from the dealer's left, each bids (at least 200, up by tens) or passes and is out. The last left in takes it, at 200 if nobody bid.
+  - **The widow:** at three, the bidder turns it up for everyone, takes it into the hand and buries three cards face down. They count for the bidder.
+  - **The meld:** the bidder names trumps, and every hand's meld is counted at once, doubled melds included (a double run 1,500, double aces around 1,000).
+  - **The play:** the bidder leads, and every trick is strict: follow suit and beat the winning card if you can; if you cannot follow, trump (over any trump already played) if you can.
+  - **The score:** a side keeps its meld only if it takes a trick. The bidder's side must make its bid in meld and cards together, or the bid comes off its score.
+- **Takes the Scribe or a friend** in each seat, and plays online at every size. With friends at the screen, the hand-off screen passes the device between them.
+- **For developers:** the online card view for Pinochle hides every other hand, the widow until it is turned up, and the buried cards from everyone but the bidder. A room woken from storage now sets an engine's online flag before the deal, as a new room does, so its state comes back in the same order.
+- **Fixed (online Cassino):** a card another player had picked up and then trailed or played reached your page as a card back, so your page had to lay the table out again after almost every such move. It now arrives face up, as it is on the table. (The server counted the picked card twice, once in the hand and once as picked.)
+
 ## 0.60.0: Hearts for three to six, Pope Joan for three to eight
 
 - **Hearts** seats three, four, five or six, four by default. The pack deals evenly:
