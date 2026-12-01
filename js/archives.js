@@ -2216,6 +2216,10 @@ function buildHearts(group) {
 const CHIP_COLS = [0xe8dcc0, 0xb84a2a, 0x2a4a7a, 0x2f6b2a, 0xc8901e, 0x1c1c1c];
 const CHIP_H = 0.0032, chipGeo = new THREE.CylinderGeometry(0.015, 0.015, CHIP_H - 0.0002, 18);
 const chipMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4 });
+// A table's counters, made again when its presenter lays the table out again (online, the page does so whenever
+// its copy of the game has drifted from the server's): the old set goes first, or every re-lay would leave
+// another full set of chips in the scene, and a long online game would slow to a crawl.
+function chipsAgain(group, old, max) { if (old) { group.remove(old); if (old.dispose) old.dispose(); } return chipSet(group, max); }
 function chipSet(group, max = 240) {
   const m = new THREE.InstancedMesh(chipGeo, chipMat, max);
   // The colour buffer is made at full size before the count drops to nothing (setColorAt sizes it by count).
@@ -8863,7 +8867,7 @@ const PRIMERO_P = {
   intro() { const G = GAMES.primero; return `${G.dealer ? 'The Scribe deals' : 'You deal'}; both put a counter in the pot. ` + this.prompt(); },
   prompt() { return GAMES.primero.prompt0(ME()); },
   choosePrompt() { return GAMES.primero.prompt0(ME()); },
-  setup(ex) { ex.group.userData.display.forEach(m => { m.visible = false; }); this.ex = ex; this.chips = chipSet(ex.group, 120); this.redeal(); },
+  setup(ex) { ex.group.userData.display.forEach(m => { m.visible = false; }); this.ex = ex; this.chips = chipsAgain(ex.group, this.chips, 120); this.redeal(); },
   leave(ex) { ex.group.userData.display.forEach(m => { m.visible = true; }); (this.cards || []).forEach(m => ex.group.remove(m)); this.cards = []; if (this.chips) ex.group.remove(this.chips); this.chips = null; },
   y: () => GAMES.primero.surface + 0.001,
   card(c) { let m = this.mesh.get(c); if (!m) { m = crCard(c); m.scale.set(1.15, 1, 1.15); this.ex.group.add(m); this.cards.push(m); this.mesh.set(c, m); } m.visible = true; return m; },
@@ -8999,7 +9003,7 @@ const POPEJOAN_P = {
   intro() { const G = GAMES.popejoan; return (G.n !== 4 ? `${G.n} players, ${G.hands[0].length} cards each; the dead hand has ${G.hands[G.n].length}. ` : '') + `${G.who(G.dealer)} ${G.v(G.dealer, 'deal', 'deals')} and dresses the board; ${G.SUITS[G.trump]} are trumps. ${G.turnNote} ` + this.prompt(); },
   prompt() { return GAMES.popejoan.prompt0(ME()); },
   choosePrompt() { return GAMES.popejoan.prompt0(ME()); },
-  setup(ex) { ex.group.userData.display.forEach(m => { m.visible = false; }); this.ex = ex; this.chips = chipSet(ex.group, 260); this.redeal(); }, // up to eight purses of thirty
+  setup(ex) { ex.group.userData.display.forEach(m => { m.visible = false; }); this.ex = ex; this.chips = chipsAgain(ex.group, this.chips, 260); this.redeal(); }, // up to eight purses of thirty
   leave(ex) { ex.group.userData.display.forEach(m => { m.visible = true; }); (this.cards || []).forEach(m => ex.group.remove(m)); this.cards = []; if (this.chips) ex.group.remove(this.chips); this.chips = null; },
   y: () => GAMES.popejoan.surface + 0.001,
   card(c) { let m = this.mesh.get(c); if (!m) { m = crCard(c); this.ex.group.add(m); this.cards.push(m); this.mesh.set(c, m); } m.visible = true; return m; },
@@ -9088,7 +9092,7 @@ const FARO_P = {
   choosePrompt() { return GAMES.faro.prompt0(); },
   setup(ex) {
     ex.group.userData.display.forEach(m => { m.visible = false; }); this.ex = ex;
-    this.chips = chipSet(ex.group, 200); this.coppers = []; this.redeal();
+    this.chips = chipsAgain(ex.group, this.chips, 200); this.coppers = []; this.redeal();
   },
   leave(ex) {
     ex.group.userData.display.forEach(m => { m.visible = true; });
