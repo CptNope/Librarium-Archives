@@ -60,6 +60,9 @@ Online play is off unless you set the shortcode's online attribute (or the widge
 
 == Changelog ==
 
+= 0.64.0 =
+* Pachisi and Yut Nori for four, in two teams, here and online.
+
 = 0.63.1 =
 * Online Gin Rummy: a player who passed on the upcard is no longer told the card the other player drew.
 

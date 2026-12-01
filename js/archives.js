@@ -6189,9 +6189,12 @@ const YUT = Object.assign(R.yut, {
   score() { return [['You', this.home(0) + '/4'], ['Scribe', this.home(1) + '/4'], 'home']; },
   winText: pl => (pl === 0 ? 'All four of your pieces are home.' : 'The Scribe brought all four home first.'),
 });
-const YUT_P = Object.assign(racePresenter(YUT), {
+const YUT_P = teamPresenter(Object.assign(racePresenter(YUT), {
   leave(ex) { ex.group.userData.display.forEach(m => { m.visible = true; }); (ex.pieces || []).flat().forEach(m => { m.visible = false; }); },
-});
+  intro: () => (GAMES.yut.n === 4 ? 'Four players in two teams, red against blue, taking turns from one team to the other. Each team shares its four pieces. Throw to begin.' : `You play the ${GAMES.yut.sides[0]}, nearest to you. Throw to begin.`),
+  seatYaw: s => (GAMES.yut.n === 4 && s % 2 === 0 ? 0 : Math.PI), // online, the red team sits on the near side, the blue on the far
+  scores() { const G = GAMES.yut; return G.n === 4 && G.names ? [[`${seatTag(0)} & ${seatTag(2)}`, `${G.home(0)}/4`], [`${seatTag(1)} & ${seatTag(3)}`, `${G.home(1)}/4`], 'home'] : null; },
+}), GAMES.yut);
 { const setup = YUT_P.setup; YUT_P.setup = function (ex) { ex.group.userData.display.forEach(m => { m.visible = false; }); (ex.pieces || []).flat().forEach(m => { m.visible = true; }); setup.call(this, ex); }; }
 // Pachisi: cell positions on the cross. Arms 0 near, 1 right, 2 far, 3 left.
 const PC_SQ = 0.046, PC_D = [{ x: 0, z: 1 }, { x: 1, z: 0 }, { x: 0, z: -1 }, { x: -1, z: 0 }];
@@ -6223,10 +6226,20 @@ const PACHISI = Object.assign(R.pachisi, {
   score() { return [['You', this.home(0) + '/' + this.N], ['Scribe', this.home(1) + '/' + this.N], 'home']; },
   winText: pl => (pl === 0 ? 'All your pieces are home in the Charkoni.' : 'The Scribe brought all its pieces home first.'),
 });
-const PACHISI_P = Object.assign(racePresenter(PACHISI), {
-  intro: () => 'You play yellow, from the near arm, and blue, from the far one. Throw to begin.',
+/* A race table played by four in two teams (Pachisi, Yut Nori): the rules keep the pieces by team, while a move's pl
+ * is its seat. The race presenter finds a piece by pl, so each move is handed to it with the team as pl and the
+ * seat kept as seat (the rules name the seat in their notes). */
+function teamPresenter(P, G) {
+  const T = m => (m && G.team ? Object.assign({}, m, { pl: G.team(m.pl), seat: m.seat ?? m.pl }) : m);
+  for (const k of ['meshesFor', 'ringFor', 'fromFor', 'play']) { const f = P[k]; if (f) P[k] = function (m) { return f.call(this, T(m)); }; }
+  return P;
+}
+const PACHISI_P = teamPresenter(Object.assign(racePresenter(PACHISI), {
+  intro: () => (GAMES.pachisi.n === 4 ? `Four players in two teams: yellow and blue, from the near and far arms, against cream and green. ${GAMES.pachisi.names ? GAMES.pachisi.names[0] : 'You'} throw${GAMES.pachisi.names && GAMES.pachisi.names[0] !== 'You' ? 's' : ''} first.` : 'You play yellow, from the near arm, and blue, from the far one. Throw to begin.'),
+  seatYaw: s => (GAMES.pachisi.n === 4 ? (s * Math.PI) / 2 : Math.PI), // online, each sits at their own arm
   leave(ex) { ex.group.userData.display.forEach(m => { m.visible = true; }); (ex.pieces || []).flat().forEach(m => { m.visible = false; }); },
-});
+  scores() { const G = GAMES.pachisi; return G.n === 4 && G.names ? [[`${seatTag(0)} & ${seatTag(2)}`, `${G.home(0)}/${G.N}`], [`${seatTag(1)} & ${seatTag(3)}`, `${G.home(1)}/${G.N}`], 'home'] : null; },
+}), GAMES.pachisi);
 { const setup = PACHISI_P.setup; PACHISI_P.setup = function (ex) {
   ex.group.userData.display.forEach(m => { m.visible = false; });
   if (ex.pieces && ex.pieces[0].length !== PACHISI.N) { ex.pieces.flat().forEach(m => ex.group.remove(m)); ex.pieces = null; } // the other game size
