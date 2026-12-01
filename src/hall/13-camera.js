@@ -47,7 +47,7 @@ function flyToPlay(stop, dur = 1.4) {
   // Online, the second player sits across a board, and at a board for four each player sits at their own side
   // (P.seatYaw); a card table is laid out from each player's own seat, so their view stays on the near side
   // (SEAT_LAID, 23b-online.js).
-  const mine = play.online && play.ex === stop && !SEAT_LAID.has(stop.game) ? play.online.seat : 0;
+  const mine = play.online && play.ex === stop && !SEAT_LAID.has(stop.game) && !P.oneSide ? play.online.seat : 0; // (every punter at Faro sits on the layout's near side)
   const yaw = !mine ? 0 : P.seatYaw ? P.seatYaw(mine) : Math.PI, up = V3(0, 1, 0);
   // A card table's view is aimed a little toward the player's own side, so their hand clears the message at
   // the foot of the screen (there is room to spare above the far hand).

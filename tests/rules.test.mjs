@@ -3176,26 +3176,37 @@ test('Pope Joan: whole games, every counter accounted for', () => {
 
 const FAG = rules.faro;
 test('Faro: the bank\'s card loses, yours wins, a copper reverses, a split costs half', () => {
-  FAG.init(); FAG.checks = 50; FAG.left = Array(13).fill(4);
+  FAG.players = undefined; FAG.init(); assert.equal(FAG.n, 1, 'alone by default'); FAG.checks[0] = 50; FAG.left = Array(13).fill(4);
   FAG.box = [3 * 13 + 4, 13 + 9, 2, 13 + 5, 0 + 7, 26 + 7, 1, 2 * 13 + 1, 3 * 13 + 1];
   FAG.apply({ pl: 0, kind: 'bet', rank: 4 }); FAG.apply({ pl: 0, kind: 'bet', rank: 9 }); FAG.apply({ pl: 0, kind: 'bet', rank: 9 });
   FAG.apply({ pl: 0, kind: 'deal' }); // the bank's five, your ten
-  assert.equal(FAG.checks, 50 - 1 - 2 + 4);
+  assert.equal(FAG.checks[0], 50 - 1 - 2 + 4);
   FAG.apply({ pl: 0, kind: 'copper' }); FAG.apply({ pl: 0, kind: 'bet', rank: 2 }); FAG.apply({ pl: 0, kind: 'copper' });
   FAG.apply({ pl: 0, kind: 'deal' }); // the bank's three: a coppered bet on the three wins
-  assert.equal(FAG.checks, 51 - 1 + 2);
+  assert.equal(FAG.checks[0], 51 - 1 + 2);
   for (let k = 0; k < 4; k++) FAG.apply({ pl: 0, kind: 'bet', rank: 7 });
   FAG.apply({ pl: 0, kind: 'deal' }); // a split in eights: the bank takes two of four
-  assert.equal(FAG.bets[7].n, 2);
+  assert.equal(FAG.bets[0][7].n, 2);
 });
 test('Faro: a whole deal ends with every card out and the turn called', () => {
   for (let g = 0; g < 20; g++) {
-    FAG.init(); let n = 0;
+    FAG.players = undefined; FAG.init(); let n = 0;
     while (!FAG.over && n++ < 2000) { const m = FAG.aiPlan(0)[0]; assert.ok(FAG.legal(0).some(x => x.kind === m.kind && x.rank === m.rank), JSON.stringify(m)); FAG.apply(m); }
     assert.ok(FAG.over); assert.equal(FAG.out.length, 52); assert.ok(FAG.left.every(x => x === 0));
   }
 });
-
+test('Faro for three punters: each bets in turn, the last deals, and every punter is paid on the same cards', () => {
+  FAG.players = 3; FAG.names = ['You', 'Blue', 'The green Scribe']; FAG.init(); assert.equal(FAG.n, 3);
+  FAG.box = [3 * 13 + 4, 13 + 9, 2, 13 + 5, 0 + 7, 26 + 7, 1, 2 * 13 + 1, 3 * 13 + 1];
+  FAG.apply({ pl: 0, kind: 'bet', rank: 4 }); FAG.apply({ pl: 0, kind: 'deal' });
+  assert.equal(FAG.toMove, 1, 'the next punter bets'); assert.equal(FAG.turnNo, 0);
+  FAG.apply({ pl: 1, kind: 'bet', rank: 9 }); FAG.apply({ pl: 1, kind: 'deal' });
+  assert.equal(FAG.legal(2).find(m => m.kind === 'deal').label, 'Deal a turn');
+  const r = FAG.apply({ pl: 2, kind: 'deal' }); // the bank's five, the punters' ten
+  assert.equal(FAG.turnNo, 1); assert.deepEqual(FAG.checks, [49, 51, 50]); assert.equal(FAG.toMove, 0);
+  assert.match(r.note, /Your bet on the five loses 1\. Blue's bet on the ten wins 1\./);
+  FAG.players = undefined; FAG.names = null; FAG.init();
+});
 /* ---------------------------------------------------------- Écarté */
 
 const ECG = rules.ecarte;

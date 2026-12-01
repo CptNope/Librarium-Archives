@@ -326,10 +326,10 @@ test('faro: a check placed on the layout, a turn dealt, and the bets settled', {
   assert.ok(ok, 'every rank on the layout can be clicked');
   await page.evaluate(() => { const P = window.__archives.play; window.__archives.choose(P.moves.find(m => m.kind === 'bet')); });
   await sleep(300); await yourTurn();
-  assert.equal(await page.evaluate(() => window.__archives.play.game.checks), 49);
+  assert.equal(await page.evaluate(() => window.__archives.play.game.checks[0]), 49);
   await page.evaluate(() => { const P = window.__archives.play; window.__archives.choose(P.moves.find(m => m.kind === 'deal')); });
   await sleep(800); await yourTurn();
-  const g = await page.evaluate(() => { const G = window.__archives.play.game; return { turn: G.turnNo, total: G.checks + G.staked(), out: G.out.length }; });
+  const g = await page.evaluate(() => { const G = window.__archives.play.game; return { turn: G.turnNo, total: G.checks[0] + G.staked(0), out: G.out.length }; });
   assert.equal(g.turn, 1); assert.equal(g.out, 3); assert.ok(g.total >= 48 && g.total <= 51, JSON.stringify(g));
   await leave();
 });

@@ -60,6 +60,9 @@ Online play is off unless you set the shortcode's online attribute (or the widge
 
 == Changelog ==
 
+= 0.63.0 =
+* Faro for up to six punters against the bank, here and online.
+
 = 0.62.0 =
 * Primero for two to six, here and online.
 

@@ -2213,7 +2213,7 @@ function buildHearts(group) {
 /* Counters, checks and stakes. Every chip on a table is one instance of a single mesh, so a table full of them
  * is one draw call (the threejs-performance skill's instancing). A ChipSet is laid out from a list of stacks:
  * { x, z, n, col } with col an index into CHIP_COLS; y is the table top. */
-const CHIP_COLS = [0xe8dcc0, 0xb84a2a, 0x2a4a7a, 0x2f6b2a, 0xc8901e, 0x1c1c1c];
+const CHIP_COLS = [0xe8dcc0, 0xb84a2a, 0x2a4a7a, 0x2f6b2a, 0xc8901e, 0x1c1c1c, 0x6a3a8a];
 const CHIP_H = 0.0032, chipGeo = new THREE.CylinderGeometry(0.015, 0.015, CHIP_H - 0.0002, 18);
 const chipMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4 });
 // A table's counters, made again when its presenter lays the table out again (online, the page does so whenever
@@ -9191,13 +9191,15 @@ const POPEJOAN_P = {
 // cards go on a pile on your left of the box, your winning cards on your right. Checks stand on the layout,
 // coppered ones with a copper on top; the case keeper on the right shows what is still to come.
 const FARO_P = {
-  camW: 1.15,
-  intro() { const G = GAMES.faro; return `The soda, the first card out of the box, is the ${G.cardName(G.soda)}: it counts for nothing. ` + this.prompt(); },
-  prompt() { return GAMES.faro.prompt0(); },
-  choosePrompt() { return GAMES.faro.prompt0(); },
+  camW: 1.15, oneSide: true,
+  intro() { const G = GAMES.faro; return (G.n > 1 ? `${G.n} punters against the bank, each with 50 checks and a colour on the layout. ` : '') + `The soda, the first card out of the box, is the ${G.cardName(G.soda)}: it counts for nothing. ` + this.prompt(); },
+  // The punter this screen shows: online, its own; at one screen, whoever is betting now.
+  me() { const G = GAMES.faro; return play.online ? ME() : G.stage === 'done' ? 0 : G.toMove; },
+  prompt() { return GAMES.faro.prompt0(this.me()); },
+  choosePrompt() { return GAMES.faro.prompt0(this.me()); },
   setup(ex) {
     ex.group.userData.display.forEach(m => { m.visible = false; }); this.ex = ex;
-    this.chips = chipsAgain(ex.group, this.chips, 200); this.coppers = []; this.redeal();
+    this.chips = chipsAgain(ex.group, this.chips, 400); this.coppers = []; this.redeal();
   },
   leave(ex) {
     ex.group.userData.display.forEach(m => { m.visible = true; });
@@ -9211,16 +9213,18 @@ const FARO_P = {
   boxSpot(k) { return V3(0, this.y() + 0.004 + k * 0.0004, -0.3); },
   card(c) { const m = crCard(c); this.ex.group.add(m); this.cards.push(m); return m; },
   bets() {
-    const G = GAMES.faro, y = G.surface + 0.002, stacks = [];
+    const G = GAMES.faro, y = G.surface + 0.002, stacks = [], n = G.n || 1;
     (this.coppers || []).forEach(m => this.ex.group.remove(m)); this.coppers = [];
-    G.bets.forEach((b, r) => {
+    // Alone, your checks are blue on the layout; with others, each punter's are their own colour, side by side.
+    const col = s => (n === 1 ? 2 : [1, 2, 3, 4, 6, 0][s]), dx = s => (n === 1 ? 0 : (s - (n - 1) / 2) * 0.011);
+    G.seatList().forEach(s => G.bets[s].forEach((b, r) => {
       if (!b.n) return;
-      const p = faLayoutSpot(r); stacks.push({ x: p.x, z: p.z + 0.012, n: b.n, col: 2 });
-      if (b.copper) { const c = faCopper(); c.position.set(p.x, y + b.n * CHIP_H + 0.001, p.z + 0.012); this.ex.group.add(c); this.coppers.push(c); }
-    });
-    if (G.high) stacks.push({ x: FA_HIGH.x + 0.17, z: FA_HIGH.z, n: G.high, col: 4 });
-    if (G.stage === 'turn' && G.called) stacks.push({ x: -0.3, z: -0.12, n: 1, col: 1 });
-    stacks.push(...chipStacks(0.24, 0.33, G.checks, 0, 0.026));
+      const p = faLayoutSpot(r); stacks.push({ x: p.x + dx(s), z: p.z + 0.012, n: b.n, col: col(s) });
+      if (b.copper) { const c = faCopper(); c.position.set(p.x + dx(s), y + b.n * CHIP_H + 0.001, p.z + 0.012); this.ex.group.add(c); this.coppers.push(c); }
+    }));
+    G.seatList().forEach(s => { if (G.high[s]) stacks.push({ x: FA_HIGH.x + 0.17 + (n === 1 ? 0 : s * 0.022), z: FA_HIGH.z, n: G.high[s], col: n === 1 ? 4 : col(s) }); });
+    if (G.stage === 'turn') G.seatList().forEach(s => { if (G.called[s]) stacks.push({ x: -0.3 + s * 0.022, z: -0.12, n: 1, col: n === 1 ? 1 : col(s) }); });
+    stacks.push(...chipStacks(0.24, 0.33, G.checks[this.me()], 0, 0.026));
     this.chips.userData.lay(stacks, y);
   },
   redeal() {
@@ -9264,9 +9268,10 @@ const FARO_P = {
     this.bets();
     return res;
   },
+  scores() { const G = GAMES.faro; return G.n > 1 ? multiScores(s => G.checks[s] + G.staked(s), `checks, bets included · turn ${G.turnNo} of 25`) : null; },
   score() {
     const G = GAMES.faro;
-    return [['Checks', G.checks], ['On the layout', G.staked()], `turn ${G.turnNo} of 25 · won ${G.won}, lost ${G.lost}`];
+    return [['Checks', G.checks[0]], ['On the layout', G.staked(0)], `turn ${G.turnNo} of 25 · won ${G.won[0]}, lost ${G.lost[0]}`];
   },
 };
 // Écarté: your five cards near you and the Scribe's across the table, the talon on the left with the turned-up
@@ -9659,7 +9664,7 @@ function flyToPlay(stop, dur = 1.4) {
   // Online, the second player sits across a board, and at a board for four each player sits at their own side
   // (P.seatYaw); a card table is laid out from each player's own seat, so their view stays on the near side
   // (SEAT_LAID, 23b-online.js).
-  const mine = play.online && play.ex === stop && !SEAT_LAID.has(stop.game) ? play.online.seat : 0;
+  const mine = play.online && play.ex === stop && !SEAT_LAID.has(stop.game) && !P.oneSide ? play.online.seat : 0; // (every punter at Faro sits on the layout's near side)
   const yaw = !mine ? 0 : P.seatYaw ? P.seatYaw(mine) : Math.PI, up = V3(0, 1, 0);
   // A card table's view is aimed a little toward the player's own side, so their hand clears the message at
   // the foot of the screen (there is room to spare above the far hand).
@@ -10110,17 +10115,18 @@ setScribeLevel(store.level || 'fair');
 function toggleOn(g, t) { const v = ((store.toggles || {})[g.id] || {})[t.id]; return v === undefined ? !!t.default : !!v; }
 // Pass-and-play: two visitors share the screen at a two-player table with nothing hidden.
 // (The two-player card tables are here too: each hand shows only on its player's turn, behind a hand-off screen.)
-const HOTSEAT = new Set(['gin', 'ecarte', 'scopa', 'cassino', 'conquian', 'piquet', 'dominoes', 'koikoi', 'tarocchi', 'cribbage', 'primero', 'bezique', 'pinochle',
+const HOTSEAT = new Set(['gin', 'ecarte', 'scopa', 'cassino', 'conquian', 'piquet', 'dominoes', 'koikoi', 'tarocchi', 'cribbage', 'primero', 'bezique', 'pinochle', 'faro',
   'chinese', 'foxgeese', 'go', 'morris', 'oware', 'brandubh', 'shatranj', 'draughts', 'reversi', 'dotsboxes', 'halma', 'alquerque', 'xiangqi', 'mutorere', 'konane', 'fanorona', 'chess', 'shogi', 'bao', 'hex', 'gomoku', 'tablut', 'makruk', 'kalah', 'morabaraba', 'janggi', 'chaturanga', 'seega', 'baghchal', 'latrunculi', 'rithmo', 'jungle', 'lewischess', 'courier', 'idraughts', 'hnefatafl',
   // dice games too: each player throws for themselves
   'ur', 'senet', 'tables', 'goose', 'snakes', 'yut', 'pachisi', 'ludo', 'tab', 'hounds', 'patolli', 'mansion', 'lifegame', 'nard', 'xii', 'hazard', 'landlord']);
-const friendOn = g => HOTSEAT.has(g.id) && ((store.opponent || {})[g.id] === 'friend');
+// (At Faro a second punter may be a friend; alone at the table there is nobody to choose.)
+const friendOn = g => HOTSEAT.has(g.id) && ((store.opponent || {})[g.id] === 'friend') && !(g.playersDefault && playersChosen(g).n < 2);
 /* Tables where the number of players is chosen (an engine with maxPlayers): how many play, and for each seat
  * beyond yours whether the Scribe or a friend at this screen plays it, remembered for each table
  * (store.players[id]: { n, friends: [seats] }). At two the Opponent row decides, as at any table. */
 // (A card table for three or more whose number of seats is chosen gives seatCounts, and seatsDefault.)
 const playerCounts = g => g.playerCounts || g.seatCounts || Array.from({ length: (g.maxPlayers || 2) - 1 }, (_, k) => k + 2);
-const playersChosen = g => { const c = (store.players || {})[g.id] || {}; return { n: playerCounts(g).includes(c.n) ? c.n : g.seatsDefault || 2, friends: (c.friends || []).filter(s => !g.seatCounts || s < (playerCounts(g).includes(c.n) ? c.n : g.seatsDefault)) }; };
+const playersChosen = g => { const c = (store.players || {})[g.id] || {}; return { n: playerCounts(g).includes(c.n) ? c.n : g.seatsDefault || g.playersDefault || 2, friends: (c.friends || []).filter(s => !g.seatCounts || s < (playerCounts(g).includes(c.n) ? c.n : g.seatsDefault)) }; };
 /* Tables for three or four with fixed seats where any seat beyond yours may go to a friend at this screen: the
  * open boards for four (nothing hidden), and the card tables and Mahjong, where each hand shows only on its
  * player's turn, behind a hand-off screen. With no friend seated, a table plays as it always has. The rules then
@@ -10180,14 +10186,14 @@ function renderVariants(g) {
       b.addEventListener('click', () => { const f = playersChosen(g).friends.filter(x => x !== s); setPlayers(g, { friends: friend ? f : f.concat(s) }); });
       box.appendChild(b);
     });
-  } else if (HOTSEAT.has(g.id)) {
+  } else if (HOTSEAT.has(g.id) && !(g.playersDefault && playersChosen(g).n < 2)) {
     const label = document.createElement('span'); label.textContent = 'Opponent'; box.appendChild(label);
     for (const [id, text] of [['scribe', 'The Scribe'], ['friend', 'A friend']]) {
       const b = document.createElement('button'); b.textContent = text; b.setAttribute('aria-pressed', String((friendOn(g) ? 'friend' : 'scribe') === id));
       b.addEventListener('click', () => { if ((friendOn(g) ? 'friend' : 'scribe') === id) return; store.opponent = Object.assign(store.opponent || {}, { [g.id]: id }); save(); restartTable(); });
       box.appendChild(b);
     }
-  } else if (onlineOk(g)) { // a card table: here the Scribe holds the other hands (online, each stays on its own device)
+  } else if (onlineOk(g) && !g.solo) { // a card table: here the Scribe holds the other hands (online, each stays on its own device)
     const label = document.createElement('span'); label.textContent = 'Seats'; box.appendChild(label);
     const b = document.createElement('button'); b.textContent = `The Scribe${(g.seats || 2) > 2 ? ' in the others' : ''}`; b.setAttribute('aria-pressed', 'true');
     b.title = 'Hands are hidden, so friends play this table online'; box.appendChild(b);
@@ -10704,7 +10710,7 @@ async function startGame(ex) {
   const seats = play.seats = on ? null : seatsFor(g); // a table for more than two (19-sound.js)
   play.hotseat = on ? true : seats ? seats.includes('friend') : friendOn(g);
   if (!on) delete g.people; // the seats people played online, at a table for three or four, stay online
-  if (g.maxPlayers) { g.players = on ? on.n : seats ? seats.length : 2; g.names = null; } // online, the room's count (its names come with the state)
+  if (g.maxPlayers) { g.players = on ? on.n : seats ? seats.length : playersChosen(g).n; g.names = null; } // online, the room's count (its names come with the state)
   if (seatedHere(g) && !on) { g.names = null; if (seats) g.people = seats.map(k => k !== 'scribe'); } // friends here: every seat by its name, as online
   play.view = 0; // the seat whose hand this screen shows (it changes hands at a card table with friends here)
   g.init();
@@ -11674,7 +11680,7 @@ function clearHighlights() {
 // The tables the server will play: the same list as server/referee.mjs (a test keeps the two in step).
 const ONLINE_GAMES = new Set(['go', 'morris', 'oware', 'brandubh', 'shatranj', 'draughts', 'reversi', 'dotsboxes', 'halma', 'alquerque', 'xiangqi', 'mutorere', 'konane', 'fanorona', 'chess', 'shogi', 'bao', 'hex', 'gomoku', 'tablut', 'makruk', 'kalah', 'morabaraba', 'janggi', 'chaturanga', 'seega', 'baghchal', 'latrunculi', 'rithmo', 'jungle', 'lewischess', 'courier', 'idraughts', 'hnefatafl', 'foxgeese',
   'ur', 'senet', 'tables', 'goose', 'snakes', 'yut', 'pachisi', 'ludo', 'tab', 'hounds', 'patolli', 'mansion', 'lifegame', 'nard', 'xii', 'hazard', 'landlord', 'chinese',
-  'gin', 'ecarte', 'scopa', 'cassino', 'conquian', 'piquet', 'dominoes', 'koikoi', 'tarocchi', 'cribbage', 'primero', 'bezique', 'pinochle',
+  'gin', 'ecarte', 'scopa', 'cassino', 'conquian', 'piquet', 'dominoes', 'koikoi', 'tarocchi', 'cribbage', 'primero', 'bezique', 'pinochle', 'faro',
   'hearts', 'spades', 'whist', 'euchre', 'bridge', 'karnoffel', 'madiao', 'popejoan', 'skat', 'ombre', 'chaturaji', 'fourseasons', 'mahjong']);
 // The tables laid out from the seat at this screen (ME()): each player's own hand is always the near one, so
 // the second player's view stays on the near side, where a board game's turns round to the far side.

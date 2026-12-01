@@ -88,7 +88,7 @@ At a table for three or four, the online panel asks **who plays** before you ope
 
 ### Choosing how many sit at the table
 
-At these tables (Chinese checkers, Halma, Dots and Boxes, Dominoes, Scopa, Cassino, Cribbage, Pinochle, Primero, Hearts, Pope Joan, the Goose, Snakes and Ladders, the Mansion of Happiness, the Game of Life, Ludo, Hazard, Patolli and the Landlord's Game), the online panel's **Who plays** lists every size of table with every number of people: two people; three people; three players with two people and the Scribe in one seat; four people; and so on. It starts from the table's own **Players** row.
+At these tables (Chinese checkers, Halma, Dots and Boxes, Dominoes, Scopa, Cassino, Cribbage, Pinochle, Primero, Faro, Hearts, Pope Joan, the Goose, Snakes and Ladders, the Mansion of Happiness, the Game of Life, Ludo, Hazard, Patolli and the Landlord's Game), the online panel's **Who plays** lists every size of table with every number of people: two people; three people; three players with two people and the Scribe in one seat; four people; and so on. It starts from the table's own **Players** row.
 
 - **Seats have colours.** Every seat is named by its colour, for everyone alike ("Green throws again"), and a seat the Scribe plays as "the blue Scribe". Each player is told their colour when the game begins ("You play green. The Scribe plays blue."), and the score bar marks it "(you)".
 - **The Scribe plays at once,** on the server, its choices before the throw included: Hazard's stake and main, the Landlord's lot tickets and the way out of jail.

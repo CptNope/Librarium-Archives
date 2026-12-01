@@ -51,6 +51,7 @@ pie showData
 - [x] Choose how many play at Hearts (3 to 6) and Pope Joan (3 to 8)
 - [x] Pinochle for three and four: auction pinochle, four in partnerships
 - [x] Primero for two to six
+- [x] Faro for up to six punters, and online
 - [ ] Choose how many play at more card tables: and more punters at Faro; Pachisi and Yut Nori as four in two teams
 
 ## Done

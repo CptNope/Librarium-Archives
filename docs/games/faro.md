@@ -8,7 +8,7 @@
 
 | | |
 | --- | --- |
-| In the Archives | Playable, alone: there is no Scribe at this table |
+| In the Archives | Playable, alone against the bank or with up to five other punters: the Scribe or friends, here or online |
 | Rules | Rules survive in print |
 | How we know them | Survive in print |
 | Family | [Cards](README.md#cards) |
@@ -70,6 +70,7 @@ flowchart TD
 4. The first card out of the box, the soda, counts for nothing. Bets stay on the layout until they win or lose, and you may add to them or take them back between turns.
 5. When three cards are left, you may call the turn: guess the order of the bank's card, yours, and the last card (the hock). It pays four for one, or one for one when two of the three are a pair.
 6. The game ends when the box is empty. Finish with more than 50 checks and you have beaten the bank.
+7. Up to six can punt at once (choose in Options), each with 50 checks and their own colour of checks on the layout, against the same bank. Each bets in turn, and when the last has finished the turn is dealt. Whoever finishes with the most checks has done best against the bank.
 
 **Source:** Faro as Wikipedia and pagat.com describe the American banking game: the layout, flat and coppered bets, splits, the high card bet and calling the turn. Splits between two ranks are left out.
 
@@ -81,8 +82,10 @@ flowchart TD
 
 | | |
 | --- | --- |
-| The Scribe | None: the bank only deals |
-| Pass-and-play with a friend | No |
+| The Scribe | Alone, none: the bank only deals. With other punters, the Scribe may take any seat beyond yours, at Gentle, Fair or Sharp |
+| Pass-and-play with a friend | Yes |
+| Players at one screen | 1, 2, 3, 4, 5 or 6, chosen under Options; each seat beyond yours goes to the Scribe or to a friend |
+| Online with friends | Yes, at a table of 2 to 6, on their own devices; the Scribe plays any seat no person takes (see [Online play](../online.md#choosing-how-many-sit-at-the-table)) |
 | Undo | No |
 | Hint | No |
 | Saved and resumed | Yes |

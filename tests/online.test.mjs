@@ -62,12 +62,13 @@ test('the page offers the tables the server plays, and lays out the card tables 
   const src = readFileSync(new URL('../src/hall/23b-online.js', import.meta.url), 'utf8');
   const list = name => { const m = src.match(new RegExp(`const ${name} = new Set\\(\\[([^\\]]*)\\]\\)`)); assert.ok(m, name); return new Set([...m[1].matchAll(/'([a-z0-9]+)'/g)].map(x => x[1])); };
   assert.deepEqual([...list('ONLINE_GAMES')].sort(), [...ONLINE].sort());
-  assert.deepEqual([...list('SEAT_LAID')].sort(), Object.keys(VIEWS_).sort());
+  // (Faro keeps its box secret, but every punter sits on the layout's near side: its presenter says so, oneSide.)
+  assert.deepEqual([...list('SEAT_LAID')].sort(), Object.keys(VIEWS_).filter(id => id !== 'faro').sort());
 });
 
 test('the referee refuses tables that cannot be played online', () => {
   assert.throws(() => new Referee(R, 'patience', {}), /cannot be played online/);
-  assert.throws(() => new Referee(R, 'faro', {}), /cannot be played online/);
+  assert.throws(() => new Referee(R, 'nosuchtable', {}), /cannot be played online/);
 });
 
 test('every online table plays out between two people, surviving sleep, and the page keeps in step', { timeout: 600000 }, () => {
