@@ -8,7 +8,7 @@
 
 | | |
 | --- | --- |
-| In the Archives | Playable against the Scribe, or a friend on the same screen |
+| In the Archives | Playable against the Scribe, or with friends at one screen or online, 4 players |
 | Rules | Rules partly reconstructed |
 | How we know them | Partly reconstructed (Andrew Lo, after Pan Zhiheng and Feng Menglong) |
 | Family | [Cards](README.md#cards) |

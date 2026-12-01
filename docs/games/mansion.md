@@ -8,7 +8,7 @@
 
 | | |
 | --- | --- |
-| In the Archives | Playable against the Scribe, or a friend on the same screen |
+| In the Archives | Playable against the Scribe, or with friends at one screen or online, 2, 3 or 4 players |
 | Rules | Rules survive in print |
 | How we know them | Survive in print |
 | Family | [Roll and move on a printed track](README.md#roll-and-move-on-a-printed-track) |

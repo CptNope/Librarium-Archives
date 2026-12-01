@@ -8,7 +8,7 @@
 
 | | |
 | --- | --- |
-| In the Archives | Playable against the Scribe, or a friend on the same screen |
+| In the Archives | Playable against the Scribe, or with a friend at one screen or online |
 | Rules | Rules survive in print |
 | How we know them | Survive in print; played today as Othello |
 | Family | [Territory and enclosure](README.md#territory-and-enclosure) |

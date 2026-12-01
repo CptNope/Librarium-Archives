@@ -8,7 +8,7 @@
 
 | | |
 | --- | --- |
-| In the Archives | Playable against the Scribe, or a friend on the same screen |
+| In the Archives | Playable against the Scribe, or with a friend at one screen or online |
 | Rules | Rules survive in tradition |
 | How we know them | Survive in tradition |
 | Family | [Alignment, connection and blocking](README.md#alignment-connection-and-blocking) |

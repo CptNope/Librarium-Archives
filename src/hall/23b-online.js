@@ -218,7 +218,7 @@ function renderDesk() {
   $('#lm-onStart').hidden = inRoom || !server;
   $('#lm-onIntro').textContent = !server ? 'Online play is not switched on for this copy of the Archives. Saved games still carry on here.'
     : inRoom ? (net.lobby ? 'Suggest a game, or answer your friend\'s suggestion. You can save a game at any time and carry it on later.' : `This room is for ${gameName(net.game)}. The game begins when ${net.players > 2 ? 'everyone has joined' : 'your friend joins'}.`)
-    : g ? `Play ${g.name} with a friend on another phone or computer. Open a room for it, or join your friend's.` : 'Play any two-player table with a friend on another phone or computer.';
+    : g ? `Play ${g.name} with a friend on another phone or computer. Open a room for it, or join your friend's.` : 'Play any table but Patience with a friend on another phone or computer. For three or more people, open a room at the table itself.';
   $('#lm-onOpen').textContent = g ? `Open a room for ${g.name}` : 'Open a room';
   renderSeats(g, !inRoom && server);
   const back = lastRoom();

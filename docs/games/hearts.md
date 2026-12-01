@@ -8,7 +8,7 @@
 
 | | |
 | --- | --- |
-| In the Archives | Playable against the Scribe, or a friend on the same screen |
+| In the Archives | Playable against the Scribe, or with friends at one screen or online, 3 to 6 players |
 | Rules | Still played |
 | How we know them | Still played |
 | Family | [Cards](README.md#cards) |

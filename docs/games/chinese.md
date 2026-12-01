@@ -8,7 +8,7 @@
 
 | | |
 | --- | --- |
-| In the Archives | Playable against the Scribe, or a friend on the same screen |
+| In the Archives | Playable against the Scribe, or with friends at one screen or online, 2, 3, 4 or 6 players |
 | Rules | Rules survive in print |
 | How we know them | Still played |
 | Family | [Running and jumping races](README.md#running-and-jumping-races) |

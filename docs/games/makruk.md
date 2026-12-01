@@ -8,7 +8,7 @@
 
 | | |
 | --- | --- |
-| In the Archives | Playable against the Scribe, or a friend on the same screen |
+| In the Archives | Playable against the Scribe, or with a friend at one screen or online |
 | Rules | Still played |
 | How we know them | Still played |
 | Family | [The chess family](README.md#the-chess-family) |

@@ -8,7 +8,7 @@
 
 | | |
 | --- | --- |
-| In the Archives | Playable against the Scribe, or a friend on the same screen |
+| In the Archives | Playable against the Scribe, or with friends at one screen or online, 4 players |
 | Rules | Partly reconstructed |
 | How we know them | Partly reconstructed (Alfonso X's Book of Games) |
 | Family | [The chess family](README.md#the-chess-family) |

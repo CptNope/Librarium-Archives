@@ -8,7 +8,7 @@
 
 | | |
 | --- | --- |
-| In the Archives | Playable against the Scribe, or a friend on the same screen |
+| In the Archives | Playable against the Scribe, or with a friend at one screen or online |
 | Rules | Rules survive in modern backgammon |
 | How we know them | Modern backgammon, no cube |
 | Family | [Race games](README.md#race-games) |
