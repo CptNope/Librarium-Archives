@@ -54,17 +54,17 @@ Its hands (a prime of all four suits, a flush, four of a kind) and its betting a
 
 ```mermaid
 flowchart TD
-    A(["Both ante a counter; two cards each"]) --> V["Vie, see, vie again, pass or fold"]
-    V -->|a fold| W
+    A(["Two to six players; each antes a counter; two cards each"]) --> V["Vie round the table from the dealer's left: see, vie again, pass or fold"]
+    V -->|"all but one fold"| W
     V --> D["Two more cards each"]
     D --> X["Each may discard up to two and draw"]
     X --> V2["Vie again; the rest (three) ends the vying"]
-    V2 -->|a fold| W
+    V2 -->|"all but one fold"| W
     V2 --> S["Show: chorus, fluxus, supremus, primero, numerus"]
-    S --> W["The winner takes the pot"]
-    W --> G{"Ten hands played, or someone out?"}
+    S --> W["The best hand, or the last left in, takes the pot"]
+    W --> G{"Ten hands played, or one player holds every counter?"}
     G -->|no| A
-    G -->|yes| E(["More counters wins"])
+    G -->|yes| E(["Most counters wins"])
 ```
 
 ## The rules as played here
@@ -81,7 +81,7 @@ flowchart TD
 
 ### Rule choices
 
-- **Primero:** John Florio's English game for two, with Cardano's and Minsheu's hands and values: a 40-card pack, an ante of one, two cards and a round of vying (vie, see, vie again, pass or fold; two vies a round), two more cards, one exchange of up to two cards, and a second round in which three counters, the rest, end the vying. Hands rank chorus, fluxus, supremus (ace, six and seven of a suit, 55), primero and numerus; ties go to the elder hand. Ten hands of 30 counters each, or until one player is out.
+- **Primero:** John Florio's English game for two, with Cardano's and Minsheu's hands and values: a 40-card pack, an ante of one, two cards and a round of vying (vie, see, vie again, pass or fold; two vies a round), two more cards, one exchange of up to two cards, and a second round in which three counters, the rest, end the vying. Hands rank chorus, fluxus, supremus (ace, six and seven of a suit, 55), primero and numerus; ties go to the elder hand. Ten hands of 30 counters each, or until one player is out. Three to six can play: the vying goes round from the dealer's left, nobody may vie more than every other player still in can meet, and of equal hands the one nearer the dealer's left wins.
 
 ### Game
 
@@ -98,7 +98,7 @@ Chosen at the table under Options. Changing it restarts the game.
 | --- | --- |
 | The Scribe | Gentle, Fair or Sharp (see [the Scribe](../scribe.md#levels)) |
 | Pass-and-play with a friend | Yes |
-| Players at one screen | 2, 3, 4, 5 or 6, chosen under Options; each seat beyond yours goes to the Scribe or to a friend |
+| Players at one screen | 2 to 6, chosen under Options; each seat beyond yours goes to the Scribe or to a friend |
 | Online with friends | Yes, at a table of 2 to 6, on their own devices; the Scribe plays any seat no person takes (see [Online play](../online.md#choosing-how-many-sit-at-the-table)) |
 | Undo | No |
 | Hint | No |

@@ -58,11 +58,11 @@ flowchart TD
     S(["Your turn"]) --> T["Spin the teetotum: it sets the direction and the distance"]
     T --> M["Move; a pointing hand carries you on"]
     M --> P["A numbered square scores its points"]
-    P --> K{"Landed on the other counter?"}
+    P --> K{"Landed on another player's counter?"}
     K -->|yes| J["It goes back to Jail"] --> G
     K -->|no| G{"100 points?"}
     G -->|yes| E(["You win"])
-    G -->|no| N["The other player's turn"] --> S
+    G -->|no| N["The next player's turn"] --> S
 ```
 
 ## The rules as played here
@@ -88,7 +88,7 @@ flowchart TD
 | The Scribe | Gentle, Fair or Sharp (see [the Scribe](../scribe.md#levels)) |
 | Pass-and-play with a friend | Yes |
 | Players at one screen | 2, 3 or 4, chosen under Options; each seat beyond yours goes to the Scribe or to a friend |
-| Online with friends | Yes, at a table of 2 to 4, on their own devices; the Scribe plays any seat no person takes (see [Online play](../online.md#choosing-how-many-sit-at-the-table)) |
+| Online with friends | Yes, at a table of 2, 3 or 4, on their own devices; the Scribe plays any seat no person takes (see [Online play](../online.md#choosing-how-many-sit-at-the-table)) |
 | Undo | No |
 | Hint | Yes |
 | Saved and resumed | No |

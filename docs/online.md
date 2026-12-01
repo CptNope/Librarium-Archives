@@ -1,12 +1,16 @@
 # Online play
 
-Two people (or, at a table for four, up to four) can play a table together from their own phones or computers. One opens a room, at the **Games Desk** by the entrance or at a table, and the other joins it with the room's six-letter code or a link. The game itself is kept on a small server on Cloudflare's free plan. The server throws the dice, checks every move against the rules, and sends each player the game as they may see it.
+Friends can play a table together from their own phones or computers: two people at most tables, and up to eight at the biggest. One opens a room, at the **Games Desk** by the entrance or at a table, and the others join it with the room's six-letter code or a link. The game itself is kept on a small server on Cloudflare's free plan. The server throws the dice, deals the cards, checks every move against the rules, and sends each player the game as they may see it. The Scribe plays any seat no person takes, on the server.
 
-Online play is offered at 79 tables: the 50 that already seat two people at one screen (the board games, such as chess, go, draughts, shogi and the tafl games, and the race games, such as Ur, Senet, Tables and Pachisi); **Fox and Geese**, where one player takes the fox and the other the geese; and thirteen tables where each hand stays on its own device: **Gin Rummy**, **Écarté**, **Scopa**, **Cassino**, **Conquian**, **Piquet**, **Koi-koi**, **Tarocchi**, **Dominoes**, **Cribbage**, **Primero**, **Bézique** and **Pinochle**. That is every two-player card table.
+Online play is offered at 80 tables:
 
-Ten card tables for three or four are online too: **Contract Bridge**, **Spades**, **Hearts**, **Whist**, **Euchre**, **Karnöffel**, **Ma Diao** and **Pope Joan** for four, and **Skat** and **Ombre** for three. Two or more people play, and the Scribe plays any seat left over, on the server (see [Tables for three or four](#tables-for-three-or-four)). Two boards for four are online as well, **Chaturaji**, the dice chess of four armies, and **Four Seasons Chess**, and so is **Mahjong**, for two to four people.
+| Who plays | Tables |
+| --- | --- |
+| Two people | 33 boards: the chess family, Go, both draughts, Shogi, the tafl games, the mancala games, Morris and the rest, and **Fox and Geese**, where one player takes the fox and the other the geese. Seven race games: Ur, Senet, Hounds and Jackals, Duodecim scripta, Tables, Nard and Tâb. Seven card tables, where each hand stays on its own device: **Gin Rummy**, **Écarté**, **Conquian**, **Piquet**, **Koi-koi**, **Tarocchi** and **Bézique** |
+| As many as at one screen (see [Choosing how many sit at the table](#choosing-how-many-sit-at-the-table)) | **Chinese checkers** (2, 3, 4 or 6), **Halma** (2 or 4), **Dots and Boxes** (2 to 4); the Game of the Goose, Snakes and Ladders, the Mansion of Happiness, the Checkered Game of Life, Ludo, Hazard, Patolli and the Landlord's Game (2 to 4); **Pachisi** and **Yut Nori** (2, or 4 in two teams); **Dominoes**, **Scopa**, **Cassino**, **Cribbage** and **Pinochle** (2 to 4, four in partnerships); **Primero** (2 to 6); **Faro** (up to six punters against the bank); **Hearts** (3 to 6) and **Pope Joan** (3 to 8) |
+| Tables for three or four (see [Tables for three or four](#tables-for-three-or-four)) | **Contract Bridge**, **Spades**, **Whist**, **Euchre**, **Karnöffel** and **Ma Diao** for four; **Skat** and **Ombre** for three; the boards for four, **Chaturaji** and **Four Seasons Chess**; and **Mahjong** |
 
-Chinese checkers seats two, three, four or six online, Halma two or four, Dots and Boxes two to four, and eight race and dice tables two, three or four, as they do at one screen: **the Game of the Goose**, **Snakes and Ladders**, **the Mansion of Happiness**, **the Checkered Game of Life**, **Ludo**, **Hazard**, **Patolli** and **the Landlord's Game** (online for the first time, as is Chinese checkers). The host chooses how many sit at the table and how many of them are people, and the Scribe plays the rest (see [Choosing how many sit at the table](#choosing-how-many-sit-at-the-table)).
+At every table with more seats than people, two or more people play, and the Scribe takes the rest. Patience is the only table that isn't online: it is played alone.
 
 ## For visitors
 
@@ -66,7 +70,7 @@ At a table for three or four, the online panel asks **who plays** before you ope
 | --- | --- |
 | 2 people, as partners (the default at a partnership game) | You sit South and your friend North, across the table; the Scribe plays West and East |
 | 2 people, as opponents | You sit South and your friend West; the Scribe partners each of you |
-| 2 people at a game for each alone (Hearts, Ma Diao, Pope Joan) | South and North; the Scribe plays West and East |
+| 2 people at a game for each alone (Ma Diao) | South and North; the Scribe plays West and East |
 | 3 people at a table for four | South, West and North; the Scribe plays East |
 | 4 people | Every seat is a person |
 | 2 people at a table for three (Skat, Ombre) | You sit South, your friend next to you (West at Skat, East at Ombre), and the Scribe takes the third seat |
@@ -90,11 +94,11 @@ At a table for three or four, the online panel asks **who plays** before you ope
 
 At these tables (Chinese checkers, Halma, Dots and Boxes, Dominoes, Scopa, Cassino, Cribbage, Pinochle, Primero, Faro, Hearts, Pope Joan, Pachisi, Yut Nori, the Goose, Snakes and Ladders, the Mansion of Happiness, the Game of Life, Ludo, Hazard, Patolli and the Landlord's Game), the online panel's **Who plays** lists every size of table with every number of people: two people; three people; three players with two people and the Scribe in one seat; four people; and so on. It starts from the table's own **Players** row.
 
-- **Seats have colours.** Every seat is named by its colour, for everyone alike ("Green throws again"), and a seat the Scribe plays as "the blue Scribe". Each player is told their colour when the game begins ("You play green. The Scribe plays blue."), and the score bar marks it "(you)".
+- **Seats have names.** At the board, race and dice tables and at Faro, every seat is named by its colour, for everyone alike ("Green throws again"), and a seat the Scribe plays as "the blue Scribe". At the other card tables and Dominoes, a seat is named by its place round the table (South, West, North, East; at Hearts, Primero and Pope Joan with five or more, Southwest, Northeast and the rest). Each player is told their seat when the game begins ("You play green. The Scribe plays blue."), and the score bar marks it "(you)".
 - **The Scribe plays at once,** on the server, its choices before the throw included: Hazard's stake and main, the Landlord's lot tickets and the way out of jail.
-- **Two people at a table of four** sit across from each other (at Ludo, red and yellow).
+- **Two people at a table of four** sit across from each other (at Ludo, red and yellow). At the partnership tables (Scopa, Cassino, Cribbage, Pinochle, Pachisi and Yut Nori) that makes them partners, against the Scribe's two seats; three people take the first three seats round, and the Scribe partners the second.
 - **The result** names the winning seat; on its owner's screen it reads "You win".
-- **At the Games Desk,** a room seats two. Suggesting a table for four there asks whether your friend sits as partner or opponent, and the Scribe takes the other two seats. A saved game for three or four people carries on from a room at its table instead.
+- **At the Games Desk,** a room seats two. Suggesting a table for four there asks whether your friend sits as partner or opponent, and the Scribe takes the other two seats. A saved game for three or more people carries on from a room at its table instead.
 
 ## How it works
 

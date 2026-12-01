@@ -54,7 +54,7 @@ Scopa travelled with Italian emigrants: in Tunisia it is played as chkobba. Scop
 
 ```mermaid
 flowchart TD
-    D(["Three cards each, four on the table"]) --> P["Play a card"]
+    D(["Three cards each, four on the table; at four, scopone: nine each, partners across"]) --> P["Play a card"]
     P --> C{"A card of the same value on the table?"}
     C -->|yes| T["Take it"]
     C -->|no| S{"Cards adding up to it?"}
@@ -67,9 +67,9 @@ flowchart TD
     L --> H{"Hands empty?"}
     H -->|"no"| P
     H -->|"yes, cards left in the pack"| R["Three more each"] --> P
-    H -->|"yes, pack spent"| F["Last taker takes the table; score cards, coins, settebello, primiera"]
+    H -->|"yes, pack spent"| F["Last taker takes the table; score cards, coins, settebello, primiera (partners together)"]
     F --> G{"Anyone at 11 or 21?"}
-    G -->|yes| E(["Higher score wins"])
+    G -->|yes| E(["Highest score wins"])
     G -->|no| D
 ```
 
@@ -85,7 +85,7 @@ flowchart TD
 
 ### Rule choices
 
-- **Scopa:** two players with the 40-card Italian pack, as on pagat.com. A card must take a single card of its value if there is one, otherwise any set adding up to it; clearing the table is a scopa except on the last play. A table dealt with three or four kings is dealt again. Hands score cards, coins, the settebello and the primiera; the first to 11 (or 21) wins, and a tie at the target plays another hand.
+- **Scopa:** two players with the 40-card Italian pack, as on pagat.com. A card must take a single card of its value if there is one, otherwise any set adding up to it; clearing the table is a scopa except on the last play. A table dealt with three or four kings is dealt again. Hands score cards, coins, the settebello and the primiera; the first to 11 (or 21) wins, and a tie at the target plays another hand. Three play each for themselves; four play scopone, partners across, nine cards each and four on the table, one deal to a hand.
 
 ### Game
 
@@ -103,7 +103,7 @@ Chosen at the table under Options. Changing it restarts the game.
 | The Scribe | Gentle, Fair or Sharp (see [the Scribe](../scribe.md#levels)) |
 | Pass-and-play with a friend | Yes |
 | Players at one screen | 2, 3 or 4, chosen under Options; each seat beyond yours goes to the Scribe or to a friend |
-| Online with friends | Yes, at a table of 2 to 4, on their own devices; the Scribe plays any seat no person takes (see [Online play](../online.md#choosing-how-many-sit-at-the-table)) |
+| Online with friends | Yes, at a table of 2, 3 or 4, on their own devices; the Scribe plays any seat no person takes (see [Online play](../online.md#choosing-how-many-sit-at-the-table)) |
 | Undo | No |
 | Hint | No |
 | Saved and resumed | Yes |

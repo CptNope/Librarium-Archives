@@ -54,14 +54,14 @@ There is little skill in it: the cards run in sequences by themselves, and the o
 
 ```mermaid
 flowchart TD
-    B(["The dealer dresses the board; ten cards each and a dead hand; trumps turned"]) --> L["Lead the lowest card of a suit"]
+    B(["The dealer dresses the board; the cards dealt round three to eight players and a dead hand; trumps turned"]) --> L["Lead the lowest card of a suit"]
     L --> R["Whoever holds the next card up plays it, honours winning their wells"]
     R --> S{"A king, or the next card in the dead hand?"}
     S -->|no| R
     S -->|yes| O{"Someone out of cards?"}
     O -->|no| N["The player of the stop leads again"] --> L
     O -->|yes| G["They take Game and a counter for each card still held"]
-    G --> Q{"Four deals played?"}
+    G --> Q{"Four deals played, or eight?"}
     Q -->|no| B
     Q -->|yes| E(["Most counters wins"])
 ```
@@ -81,7 +81,7 @@ Seats: You, West, North, East.
 
 ### Rule choices
 
-- **Pope Joan:** after Parlett and Wikipedia: the dealer dresses the board (Pope 6, Matrimony and Intrigue 2, the others 1), ten cards each and ten to the dead hand, which also takes the turned-up trump. A turned honour or Pope wins its well for the dealer at once. Runs go up the suit until a king, the dead hand or the missing eight of diamonds; Matrimony and Intrigue need both their cards played by one player. The first player out takes Game and a counter for each card still held, except from the Pope's holder. Four or eight deals; unclaimed stakes stay on the board.
+- **Pope Joan:** after Parlett and Wikipedia: the dealer dresses the board (Pope 6, Matrimony and Intrigue 2, the others 1), ten cards each and ten to the dead hand, which also takes the turned-up trump. A turned honour or Pope wins its well for the dealer at once. Runs go up the suit until a king, the dead hand or the missing eight of diamonds; Matrimony and Intrigue need both their cards played by one player. The first player out takes Game and a counter for each card still held, except from the Pope's holder. Four or eight deals; unclaimed stakes stay on the board. Three to eight can play: the cards are dealt evenly round the players and the dead hand, which takes any left over.
 
 ### Game
 
@@ -98,7 +98,7 @@ Chosen at the table under Options. Changing it restarts the game.
 | --- | --- |
 | The Scribe | Gentle, Fair or Sharp (see [the Scribe](../scribe.md#levels)) |
 | Pass-and-play with a friend | Yes |
-| Players at one screen | 3, 4, 5, 6, 7 or 8, chosen under Options; each seat beyond yours goes to the Scribe or to a friend |
+| Players at one screen | 3 to 8, chosen under Options; each seat beyond yours goes to the Scribe or to a friend |
 | Online with friends | Yes, at a table of 3 to 8, with 2 or more people on their own devices; the Scribe plays any seat no person takes (see [Online play](../online.md#choosing-how-many-sit-at-the-table)) |
 | Undo | No |
 | Hint | No |

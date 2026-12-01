@@ -60,8 +60,8 @@ flowchart TD
     R --> C
     F --> C
     J --> C
-    C{"Both round five times?"} -->|no| N["The other player's turn"] --> S
-    C -->|yes| E(["The richer player wins"])
+    C{"Everyone round five times (or three)?"} -->|no| N["The next player's turn"] --> S
+    C -->|yes| E(["The richest player wins"])
 ```
 
 ## The rules as played here
@@ -96,7 +96,7 @@ Chosen at the table under Options. Changing it restarts the game.
 | The Scribe | Gentle, Fair or Sharp (see [the Scribe](../scribe.md#levels)) |
 | Pass-and-play with a friend | Yes |
 | Players at one screen | 2, 3 or 4, chosen under Options; each seat beyond yours goes to the Scribe or to a friend |
-| Online with friends | Yes, at a table of 2 to 4, on their own devices; the Scribe plays any seat no person takes (see [Online play](../online.md#choosing-how-many-sit-at-the-table)) |
+| Online with friends | Yes, at a table of 2, 3 or 4, on their own devices; the Scribe plays any seat no person takes (see [Online play](../online.md#choosing-how-many-sit-at-the-table)) |
 | Undo | No |
 | Hint | No |
 | Saved and resumed | No |
@@ -106,7 +106,7 @@ Keys, the move list, replays and the guide are the same at every table: see [Vis
 
 ## How the Scribe plays
 
-**Method:** Rules of thumb: scored moves for dice games. See [the Scribe](../scribe.md).
+**Method:** Rules of thumb: scored moves for dice games; Faro, as a punter beside you. See [the Scribe](../scribe.md).
 
 **Measured strength**
 

@@ -38,7 +38,9 @@ classDiagram
         +skipTurn(pl) string
         +preThrow(pl) Move[]
         +final() Outcome
-        +passTurn() 0|1, ended(), scribeName
+        +passTurn() seat, ended(), scribeName
+        +PLAYERS: players, playerCounts, nextSeat(s), who(s)
+        +seats, seatCounts, people, names
         +variants / setVariant(id)
         +canPass / stopLabel
         +autoMove / pipDice / oneDie
@@ -110,9 +112,9 @@ With these, `aiPlan(pl, depth)` is usually one line: `return bestPlan(this, pl, 
 | `final()` | Optional: decide the winner on points when the game ends (the Landlord's Game) |
 | `preThrow(pl)` | Optional: choices before throwing (lot tickets, paying a jail fine) |
 | `toggles`, `setToggle(id, on)` | Optional: on-off rules shown beside the variants and remembered per table (Hex's swap rule). Changing one restarts the game |
-| `passTurn()`, `ended()`, `scribeName` | Optional, for several Scribes (Chaturaji): `passTurn` moves play to the next seat and returns `0` for the visitor or `1` for a Scribe; `ended` is checked at the start of every turn; `scribeName` names the Scribe at play in the message bar |
+| `passTurn()`, `ended()`, `scribeName` | Optional, for several Scribes (Chaturaji): `passTurn` moves play to the next seat and returns it (offline at two, `0` for the visitor or `1` for a Scribe); `ended` is checked at the start of every turn; `scribeName` names the Scribe at play in the message bar |
 | `seatCounts`, `seatsDefault` | Optional, beside `seats`, for a card table whose number of seats is chosen (Hearts 3 to 6, Pope Joan 3 to 8). The hall (from its Players row) and the referee (from the room's `settings.seats`) set `seats` before `init`, `seatsDefault` when nothing says otherwise; `init` keeps it as `n`. Seats are named by their place round the table (`roundNames(n)` in `00-core.js`: South, West, Northwest…) |
-| `seats`, `people`, `who(s)` | Optional, for online play at a table for three or four: `seats` is 3 or 4, and the online referee sets `people` (one flag per seat) before `init`. The engine then numbers seats as they are: `passTurn` returns the real seat, a move's `pl` is its seat, and notes name each seat with `who(s)`. Offline, `people` is unset and nothing changes. See [Online play](online.md#how-it-works) |
+| `seats`, `people`, `who(s)` | Optional, for a table for three or more: `seats` is its number of seats, and the online referee, or the hall with friends at this screen, sets `people` (one flag per seat) before `init`. The engine then numbers seats as they are: `passTurn` returns the real seat, a move's `pl` is its seat, and notes name each seat with `who(s)`. Offline, `people` is unset and nothing changes. See [Online play](online.md#how-it-works) |
 | `maxPlayers`, `playerCounts`, `players`, `n`, `names`, `colours` | Optional, for a table where the number of players is chosen (Chinese checkers, Halma, Dots and Boxes, Dominoes, Scopa, Cassino, Cribbage, Pinochle, Primero, Faro, Pachisi, Yut Nori, and the race and dice games: the Goose, Snakes and Ladders, the Mansion of Happiness, the Game of Life, the Landlord's Game, Ludo, Hazard, Patolli). Spread `...PLAYERS` (from `00-core.js`) into the engine and give `maxPlayers` (and `playerCounts` when not every number between fits; `playersDefault` when the table's own default is not two, as Faro's one punter). The hall sets `players` before `init`, 2 when nothing says otherwise (online, the server, the tests); `init` keeps it as `n` (`this.n = this.playerCount()`) and sets `colours`, a name for each seat. A move's `pl` is then its seat, `0` to `n - 1`, at two as at four. With more than two the hall sets `names` (You, a colour, or a colour's Scribe) and notes speak of each seat with `who(pl)`, `whom(pl)`, `whose(pl)` and `v(pl, 'climb')`, which at two give "You" and "The Scribe" as before. The next seat is `nextSeat(pl)`, which skips any seat `isOut(pl)` says has left the game; a result's `winner` is the winning seat, or `-1` |
 | `auto` on a move | Optional: online, a move the rules make for a person (Mahjong's draw from the wall, Bézique's "No meld" when there is none) is played for them at once when it is their only move |
 | `aiPlan(pl, moves)` | The Scribe's pick from this throw's moves |
@@ -121,23 +123,29 @@ With these, `aiPlan(pl, depth)` is usually one line: `return bestPlan(this, pl, 
 
 ```mermaid
 flowchart TD
-    start([visitor's move m]) --> play["P.play(m) → G.apply(m)"]
+    start(["A move m, by the seat whose turn it is"]) --> play["P.play(m) → G.apply(m)"]
     play --> fu{followUp?}
-    fu -- yes --> offer["offer(followUp, note + followPrompt)"] --> start
+    fu -- yes --> offer["offer(followUp, note + followPrompt): the same seat"] --> start
     fu -- no --> pre{m.pre and thenThrow?}
-    pre -- yes --> throw[["Throw"]]
+    pre -- yes --> throw[["Throw: the same seat"]]
     pre -- no --> dice{dice game?}
-    dice -- yes --> done{"done(0)?"}
-    done -- yes --> fin([finish])
+    dice -- yes --> done{"done(seat)?"}
+    done -- yes --> fin(["finish: final(), or the seat wins"])
     done -- no --> extra{"extra(m, value)?"}
     extra -- yes --> throw
-    extra -- no --> scribe[["Scribe's turn"]]
-    dice -- no --> res{"result(1)?"}
+    extra -- no --> next
+    dice -- no --> next["The next seat: passTurn(), nextSeat(seat), or the other of two"]
+    next --> res{"result(next) (not at a dice table), or ended()?"}
     res -- yes --> fin
-    res -- no --> skip{"skipTurn(1)?"}
-    skip -- yes --> back[["visitor again"]]
-    skip -- no --> scribe
+    res -- no --> skip{"skipTurn(next)?"}
+    skip -- yes --> next
+    skip -- no --> who{"Who sits there?"}
+    who -- "you, or a friend at this screen" --> person[["Throw, or offer(legal(next)); at a card table, a hand-off screen first"]]
+    who -- "the Scribe" --> scribe[["aiTurn(next): aiPlan in the Scribe's worker"]]
+    who -- "online, anyone else" --> remote[["Wait for the server's events"]]
 ```
+
+The loop is `choose` and `beginTurn` in `src/hall/23-learning-the-game.js`. Online, the same routing runs on the server (`server/referee.mjs`), and the page plays out the moves it is sent.
 
 ### Turn order that is not simple alternation
 

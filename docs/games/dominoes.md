@@ -45,12 +45,12 @@ The European game appeared in Italy in the 18th century, perhaps first in Venice
 
 ```mermaid
 flowchart TD
-    S(["You lead with any tile"]) --> T["Your turn: play a tile matching an open end"]
+    S(["Seven tiles each, five at three or four; you lead with any tile"]) --> T["Your turn: play a tile matching an open end"]
     T --> C{"Can you play?"}
     C -->|no| B["Draw from the boneyard until you can, or pass when two are left"] --> C
     C -->|yes| P["Play it"] --> O{"Hand empty, or nobody can play?"}
-    O -->|no| N["The Scribe's turn"] --> T
-    O -->|yes| E(["Fewer pips wins, scoring the difference"])
+    O -->|no| N["The next player's turn, to the left"] --> T
+    O -->|yes| E(["Fewest pips wins, scoring the others' pips (at two, the difference)"])
 ```
 
 ## The rules as played here
@@ -65,7 +65,7 @@ flowchart TD
 
 ### Rule choices
 
-- **Dominoes:** the Draw game for two from pagat.com: seven tiles each, draw from the boneyard until you can play but never the last two, and the lower pip count wins when the hand ends. One hand is played rather than a game to 100.
+- **Dominoes:** the Draw game for two from pagat.com: seven tiles each, draw from the boneyard until you can play but never the last two, and the lower pip count wins when the hand ends. One hand is played rather than a game to 100. Three or four play with five tiles each; the hand is blocked when no one can play, and the fewest pips wins.
 
 ## At the table
 
@@ -74,7 +74,7 @@ flowchart TD
 | The Scribe | Gentle, Fair or Sharp (see [the Scribe](../scribe.md#levels)) |
 | Pass-and-play with a friend | Yes |
 | Players at one screen | 2, 3 or 4, chosen under Options; each seat beyond yours goes to the Scribe or to a friend |
-| Online with friends | Yes, at a table of 2 to 4, on their own devices; the Scribe plays any seat no person takes (see [Online play](../online.md#choosing-how-many-sit-at-the-table)) |
+| Online with friends | Yes, at a table of 2, 3 or 4, on their own devices; the Scribe plays any seat no person takes (see [Online play](../online.md#choosing-how-many-sit-at-the-table)) |
 | Undo | No |
 | Hint | No |
 | Saved and resumed | No |
