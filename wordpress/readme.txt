@@ -60,6 +60,9 @@ Online play is off unless you set the shortcode's online attribute (or the widge
 
 == Changelog ==
 
+= 0.62.0 =
+* Primero for two to six, here and online.
+
 = 0.61.0 =
 * Pinochle for three and four (auction pinochle, four in partnerships), here and online.
 

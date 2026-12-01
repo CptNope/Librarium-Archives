@@ -27,8 +27,201 @@
   const prKey = h => { const v = prValue(h); return v.type * 100 + v.pts; };
   const PR_PACK = [0, 1, 2, 3].flatMap(s => PR_RANKS.map(r => s * 13 + r));
   const prShuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  /* Primero for three to six. Each still holding counters antes one and is dealt in; the vying goes round the
+   * table from the eldest (the dealer's left) until everyone still in has acted since the last vie and owes
+   * nothing. A player may fold at any time they owe; the last left in takes the pot. Nobody may vie more than
+   * every other player still in can meet, so nobody is ever all in and there are no side pots. At the show the
+   * best hand of those still in takes the pot; equal hands go to the one nearest the eldest. A player with no
+   * counters left sits out; the game ends when one player holds them all (or after ten hands). */
+  const prList = a => (a.length > 2 ? `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}` : a.join(' and '));
+  const PR_MULTI = {
+    mInit() {
+      const n = this.n;
+      this.colours = roundNames(n).slice();
+      this.purse = Array(n).fill(30); this.handNo = 0; this.dealer = n - 2; this.over = null; this.decided = null; this.notes = [];
+      this.mDeal();
+    },
+    mNext(s, f) { const n = this.n; for (let k = 1; k <= n; k++) { const q = (s + k) % n; if (f(q)) return q; } return -1; },
+    live(q) { return !this.out[q] && !this.folded[q]; },
+    mDeal() {
+      const n = this.n;
+      this.out = this.purse.map(p => p <= 0);
+      this.stock = prShuffle(PR_PACK.slice()); this.handNo++;
+      this.dealer = this.mNext(this.dealer, q => !this.out[q]); this.eldest = this.mNext(this.dealer, q => !this.out[q]);
+      this.hands = this.seatList().map(() => []); this.discards = this.seatList().map(() => []);
+      this.pot = 0; this.marked = []; this.swapped = this.out.slice(); this.folded = this.out.slice(); this.shown = false; this.notes = [];
+      for (const q of this.seatList()) if (!this.out[q]) { this.purse[q] -= 1; this.pot += 1; }
+      const order = this.mOrder();
+      for (let k = 0; k < 2; k++) for (const q of order) this.hands[q].push(this.stock.pop());
+      this.vies = Array(n).fill(0);
+      this.mRound('bet1');
+    },
+    mOrder() { const n = this.n; return Array.from({ length: n }, (_, k) => (this.eldest + k) % n).filter(q => this.live(q)); }, // from the eldest
+    mRound(stage) {
+      this.stage = stage; this.inRound = Array(this.n).fill(0); this.acted = this.seatList().map(q => !this.live(q)); this.raises = 0; this.rest = false;
+      this.toMove = this.mOrder()[0];
+    },
+    mHigh() { return Math.max(...this.seatList().filter(q => this.live(q)).map(q => this.inRound[q])); },
+    mOwe(s) { return this.mHigh() - this.inRound[s]; },
+    // Can s vie extra on top of what it owes? Only if every other player still in could meet it.
+    mCanVie(s, extra) {
+      if (this.rest || this.raises >= 3) return false;
+      const to = this.inRound[s] + this.mOwe(s) + extra;
+      if (this.purse[s] < to - this.inRound[s]) return false;
+      return this.seatList().every(q => q === s || !this.live(q) || this.purse[q] >= to - this.inRound[q]);
+    },
+    mLegal(pl) {
+      if (this.over) return [];
+      if (this.stage === 'next') return pl === 0 ? [{ pl, kind: 'next', label: this.decided ? 'See the result' : 'Next hand' }] : [];
+      if (pl !== this.toMove) return [];
+      const p = pl;
+      if (this.stage === 'swap') {
+        const out = this.hands[p].filter(c => this.marked.includes(c) || this.marked.length < 2).map(card => ({ pl, kind: 'mark', card }));
+        out.push({ pl, kind: 'swap', cards: this.marked.slice(), label: this.marked.length ? `Exchange ${this.marked.length === 1 ? 'one card' : 'two cards'}` : 'Keep this hand' });
+        return out;
+      }
+      const o = this.mOwe(p), out = [];
+      if (o > 0) {
+        out.push({ pl, kind: 'see', label: `See (${Math.min(o, this.purse[p])})` });
+        if (this.mCanVie(p, 1)) out.push({ pl, kind: 'vie', label: 'Vie again (+1)' });
+        out.push({ pl, kind: 'fold', label: 'Fold' });
+      } else {
+        out.push({ pl, kind: 'pass', label: 'Pass' });
+        if (this.mCanVie(p, 1)) out.push({ pl, kind: 'vie', label: 'Vie (1)' });
+        if (this.stage === 'bet2' && this.mCanVie(p, 3)) out.push({ pl, kind: 'rest', label: 'Vie the rest (3)' });
+      }
+      return out;
+    },
+    mPrompt(me = 0) {
+      if (this.stage === 'next') return this.notes.join(' ') + (this.decided ? ' Press See the result.' : ' Press Next hand when you are ready.');
+      if (this.stage === 'swap') return `You may discard up to two cards and draw as many: click them, then exchange.${this.marked.length ? ` (${this.marked.length} marked)` : ''}`;
+      if (this.out[me]) return 'You have no counters left, and sit this hand out.';
+      if (this.folded[me]) return 'You have folded this hand.';
+      const o = this.mOwe(me), now = prValue(this.hands[me]);
+      const hand = this.hands[me].length === 4 ? ` You hold ${PR_TYPE_NAME[now.type]} of ${now.pts}.` : '';
+      return (o > 0 ? `The vie is ${o} to you. See it, vie again, or fold.` : 'Vie, or pass.') + hand;
+    },
+    mApply(m) {
+      const events = [];
+      if (m.kind === 'next') {
+        if (this.decided) { this.over = this.decided; return { note: '' }; }
+        this.mDeal();
+        return { note: `Hand ${this.handNo}: ${this.who(this.dealer)} ${this.v(this.dealer, 'deal')}, and each player still in puts a counter in the pot.`, events: [{ type: 'deal' }] };
+      }
+      if (m.kind === 'mark') { const i = this.marked.indexOf(m.card); if (i >= 0) this.marked.splice(i, 1); else this.marked.push(m.card); return { note: '', events: [{ type: 'mark' }] }; }
+      const s = this.toMove;
+      if (m.kind === 'swap') {
+        const out = m.cards.slice(), h = this.hands[s];
+        out.forEach(c => { h.splice(h.indexOf(c), 1); this.discards[s].push(c); });
+        const got = out.map(() => this.stock.pop()); h.push(...got);
+        this.swapped[s] = true; this.marked = [];
+        events.push({ type: 'swap', seat: s, out, got });
+        const said = out.length ? `${this.who(s)} ${this.v(s, 'exchange')} ${out.length === 1 ? 'one card' : 'two cards'}.` : `${this.who(s)} ${this.v(s, 'keep')} ${this.who(s) === 'You' ? 'your' : 'their'} hand.`;
+        const note = this.who(s) === 'You' && out.length ? `You discard ${out.length} and draw the ${got.map(prName).join(' and the ')}.` : said;
+        const nx = this.mOrder().find(q => !this.swapped[q]);
+        if (nx !== undefined) this.toMove = nx; else this.mRound('bet2');
+        return { note, publicNote: said, events };
+      }
+      let note = '';
+      if (m.kind === 'fold') {
+        this.folded[s] = true; this.acted[s] = true; events.push({ type: 'fold', seat: s });
+        note = `${this.who(s)} ${this.v(s, 'fold')}.`;
+        const left = this.mOrder();
+        if (left.length === 1) return this.mEnd(left[0], `${note} ${this.who(left[0])} ${this.v(left[0], 'are', 'is')} the last left in.`, events);
+      }
+      if (m.kind === 'pass') note = `${this.who(s)} ${this.v(s, 'pass', 'passes')}.`;
+      if (m.kind === 'see') { const o = Math.min(this.mOwe(s), this.purse[s]); this.purse[s] -= o; this.pot += o; this.inRound[s] += o; note = `${this.who(s)} ${this.v(s, 'see')}${o ? ` with ${o}` : ''}.`; events.push({ type: 'chips', seat: s, n: o }); }
+      if (m.kind === 'vie' || m.kind === 'rest') {
+        const extra = m.kind === 'rest' ? 3 : 1, before = this.mOwe(s), a = before + extra;
+        this.purse[s] -= a; this.pot += a; this.inRound[s] += a; this.raises++;
+        if (m.kind === 'rest') this.rest = true;
+        for (const q of this.seatList()) if (q !== s && this.live(q)) this.acted[q] = false; // everyone else must answer it
+        note = m.kind === 'rest' ? `${this.who(s)} ${this.v(s, 'vie')} the rest: three counters, and no more vying.` : `${this.who(s)} ${this.v(s, 'vie')}${before ? ' again' : ''}.`;
+        events.push({ type: 'chips', seat: s, n: a });
+      }
+      this.acted[s] = true;
+      const left = this.mOrder();
+      if (left.every(q => this.acted[q] && this.mOwe(q) === 0)) {
+        if (this.stage === 'bet1') {
+          for (let k = 0; k < 2; k++) for (const q of left) this.hands[q].push(this.stock.pop());
+          this.stage = 'swap'; this.toMove = left[0]; this.marked = [];
+          events.push({ type: 'deal2' });
+          return { note: `${note} Two more cards each.`, events };
+        }
+        return this.mShow(note, events);
+      }
+      this.toMove = this.mNext(s, q => this.live(q) && (!this.acted[q] || this.mOwe(q) > 0));
+      return { note, events };
+    },
+    mShow(note, events) {
+      const left = this.mOrder(), keys = left.map(q => prKey(this.hands[q]));
+      let w = left[0], best = keys[0];
+      left.forEach((q, i) => { if (keys[i] > best) { best = keys[i]; w = q; } }); // equal hands: the nearer the eldest
+      const tell = left.map(q => { const v = prValue(this.hands[q]); return `${this.who(q)} ${this.v(q, 'show')} ${PR_TYPE_NAME[v.type]} of ${v.pts}`; }).join('; ') + '.';
+      const tie = keys.filter(k => k === best).length > 1;
+      this.shown = true; events.push({ type: 'show' });
+      return this.mEnd(w, `${note} ${tell}${tie ? ' Equal hands: the one nearer the eldest wins.' : ''}`, events);
+    },
+    mEnd(w, note, events) {
+      const pot = this.pot; this.purse[w] += pot; this.pot = 0;
+      events.push({ type: 'pot', winner: w, n: pot });
+      const all = this.seatList().map(q => `${this.whom(q)} ${this.purse[q]}`).join(', ');
+      const notes = [note.trim(), `${this.who(w)} ${this.v(w, 'take')} the pot of ${pot}.`, `Counters: ${all}.`];
+      const holding = this.seatList().filter(q => this.purse[q] > 0);
+      // "Until one is out": the game ends when the first player has no counters left. In ten hands, a player with
+      // none sits out the rest, unless only one is left holding any.
+      const broke = this.seatList().filter(q => this.purse[q] <= 0);
+      if (holding.length <= 1 || (this.variant === 'out' && broke.length) || (this.variant === 'ten' && this.handNo >= 10)) {
+        const hi = Math.max(...this.purse), top = this.seatList().filter(q => this.purse[q] === hi);
+        const why = holding.length <= 1 ? `${this.who(holding[0])} ${this.v(holding[0], 'hold')} every counter. ` : this.variant === 'out' ? `${prList(broke.map(q => this.who(q)))} ${broke.length > 1 || this.who(broke[0]) === 'You' ? 'have' : 'has'} no counters left. ` : 'Ten hands played. ';
+        const text = why + `Final counters: ${all}.`;
+        this.decided = top.length === 1 ? { winner: top[0], seats: top, title: `${this.who(top[0])} ${this.v(top[0], 'win')}`, text } : { winner: -1, seats: top, title: `${top.map(q => this.who(q)).join(' and ')} share the win`, text };
+      }
+      this.notes = notes; this.stage = 'next'; this.toMove = 0;
+      return { note: notes.join(' '), events };
+    },
+    // The chance its hand beats every other still in, dealing the unseen cards out many times.
+    mEquity(s, n) {
+      const known = new Set(this.hands[s].concat(this.discards[s])), pool0 = PR_PACK.filter(c => !known.has(c));
+      const opp = this.mOrder().filter(q => q !== s);
+      let wins = 0;
+      for (let t = 0; t < n; t++) {
+        const d = prShuffle(pool0.slice());
+        let mine = this.hands[s].slice(); while (mine.length < 4) mine.push(d.pop());
+        if (!this.swapped[s]) mine = this.quickSwap(mine, d);
+        const a = prKey(mine); let beat = true;
+        for (const q of opp) {
+          let his = d.splice(0, this.hands[q].length); while (his.length < 4) his.push(d.pop());
+          if (!this.swapped[q]) his = this.quickSwap(his, d);
+          const b = prKey(his);
+          if (b > a || (b === a && this.mOrder().indexOf(q) < this.mOrder().indexOf(s))) { beat = false; break; }
+        }
+        if (beat) wins++;
+      }
+      return wins / n;
+    },
+    mPlan(pl) {
+      if (this.stage === 'next') return [{ pl: 0, kind: 'next' }];
+      const s = this.toMove;
+      if (this.stage === 'swap') { const out = this.swapChoice(s); return out.map(card => ({ pl: s, kind: 'mark', card })).concat([{ pl: s, kind: 'swap', cards: out }]); }
+      const ms = this.mLegal(s), has = k => ms.find(m => m.kind === k), pick = k => [Object.assign({}, has(k), { pl: s })];
+      if (LEVEL.name === 'gentle' && Math.random() < 0.3) return [Object.assign({}, ms[(Math.random() * ms.length) | 0], { pl: s })];
+      const sharp = LEVEL.name === 'sharp', k = this.mOrder().length - 1, fair = 1 / (k + 1);
+      const e = this.mEquity(s, sharp ? 200 : 80), o = this.mOwe(s), odds = o / (this.pot + o), bluff = Math.random() < (sharp ? 0.06 : 0.03);
+      if (o > 0) {
+        if (has('vie') && (e > Math.min(0.8, fair * 2.2) || (bluff && e > fair))) return pick('vie');
+        if (e >= odds || e > fair * 1.15) return pick('see');
+        return pick('fold');
+      }
+      if (has('rest') && e > Math.min(0.85, fair * 2.6)) return pick('rest');
+      if (has('vie') && (e > Math.min(0.66, fair * 1.7) || bluff)) return pick('vie');
+      return pick('pass');
+    },
+  };
   const PRIMERO = {
+    ...PLAYERS, ...PR_MULTI, maxPlayers: 6,
     id: 'primero', name: 'Primero', dice: false, cardName: prName,
+    get many() { return (this.n || 2) > 2; },
     SUITS: PR_SUIT, value: prValue, key: prKey, typeName: t => PR_TYPE_NAME[t],
     get first() { return this.toMove === undefined ? 0 : this.toMove; },
     variants: [{ id: 'ten', label: 'Ten hands' }, { id: 'out', label: 'Until one is out' }], variant: 'ten', variantLabel: 'Game',
@@ -40,10 +233,15 @@
       'Two more cards each. You may then discard up to two and draw as many: click the cards, then exchange them, or keep your hand.',
       'A second round of vying, where you may also vie the rest: three counters, after which there is no more vying. Then both hands are shown.',
       'Hands, high to low: chorus (four of a kind), fluxus (all four of one suit), supremus (the ace, six and seven of one suit, 55), primero (one of each suit), and numerus (the best two or three of one suit). Within a kind, the higher total wins: seven 21, six 18, ace 16, five 15, four 14, three 13, two 12, courts 10. If both are equal, the elder hand (not the dealer) wins.',
-      'The game is ten hands (or until one of you has no counters left). Whoever has more counters wins.'
+      'The game is ten hands (or until one of you has no counters left). Whoever has more counters wins.',
+      'Three to six can play (choose in Options). The vying goes round the table from the dealer\'s left until everyone still in has matched the last vie; you may fold whenever you owe, and the last left in takes the pot. Nobody may vie more than every other player still in can meet. At the show the best hand takes the pot, and of equal hands the one nearer the dealer\'s left. A player with no counters sits out, and the game ends when one player holds them all, or after ten hands.'
     ],
     source: 'Primero in the English form John Florio describes for two players (1591), with the hands, values and vying of Cardano and Minsheu, after the reconstructions of Justin du Coeur and pagat.com. The hall plays one exchange and limits each round to two vies.',
-    init() { this.purse = [30, 30]; this.handNo = 0; this.dealer = 1; this.over = null; this.decided = null; this.notes = []; this.deal(); },
+    init() {
+      this.n = this.playerCount();
+      if (this.n > 2) return this.mInit();
+      this.colours = ['South', 'North'];
+      this.purse = [30, 30]; this.handNo = 0; this.dealer = 1; this.over = null; this.decided = null; this.notes = []; this.deal(); },
     deal() {
       this.stock = prShuffle(PR_PACK.slice()); this.handNo++; this.dealer = 1 - this.dealer; this.eldest = 1 - this.dealer;
       this.hands = [[], []]; this.discards = [[], []];
@@ -54,11 +252,11 @@
       this.startRound('bet1');
     },
     startRound(stage) { this.stage = stage; this.inRound = [0, 0]; this.acted = [false, false]; this.raises = 0; this.rest = false; this.toMove = this.eldest; },
-    who(p) { return p === 0 ? 'You' : 'The Scribe'; },
     owe(p) { return this.inRound[1 - p] - this.inRound[p]; },
     put(p, n) { const a = Math.min(n, this.purse[p]); this.purse[p] -= a; this.pot += a; this.inRound[p] += a; return a; },
     // What the player in seat "me" is told (online, the second seat reads its own hand and the first seat's vies).
     prompt0(me = 0) {
+      if (this.many) return this.mPrompt(me);
       switch (this.stage) {
         case 'next': return this.notes.join(' ') + (this.decided ? ' Press See the result.' : ' Press Next hand when you are ready.');
         case 'swap': return `You may discard up to two cards and draw as many: click them, then exchange.${this.marked.length ? ` (${this.marked.length} marked)` : ''}`;
@@ -70,6 +268,7 @@
       }
     },
     legal(pl) {
+      if (this.many) return this.mLegal(pl);
       if (this.over) return [];
       if (this.stage === 'next') return pl === 0 ? [{ pl, kind: 'next', label: this.decided ? 'See the result' : 'Next hand' }] : [];
       if ((this.toMove === 0) !== (pl === 0)) return [];
@@ -94,6 +293,7 @@
       return out;
     },
     apply(m) {
+      if (this.many) return this.mApply(m);
       const p = m.pl === 0 ? 0 : 1, events = [];
       if (m.kind === 'next') { if (this.decided) { this.over = this.decided; return { note: '' }; } this.deal(); return { note: `Hand ${this.handNo}: ${this.dealer ? 'the Scribe deals' : 'you deal'}, and both put a counter in the pot.`, events: [{ type: 'deal' }] }; }
       if (m.kind === 'mark') { const i = this.marked.indexOf(m.card); if (i >= 0) this.marked.splice(i, 1); else this.marked.push(m.card); return { note: '', events: [{ type: 'mark' }] }; }
@@ -218,7 +418,8 @@
       }
       return best;
     },
-    aiPlan() {
+    aiPlan(pl) {
+      if (this.many) return this.mPlan(pl);
       if (this.stage === 'next') return [{ pl: 0, kind: 'next' }];
       const s = this.toMove;
       if (this.stage === 'swap') { const out = this.swapChoice(s); return out.map(card => ({ pl: s, kind: 'mark', card })).concat([{ pl: s, kind: 'swap', cards: out }]); }

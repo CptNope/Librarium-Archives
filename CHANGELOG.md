@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.62.0: Primero for two to six
+
+- **Primero** seats two to six. Two play the game as before. At three to six:
+  - **Everyone** starts with 30 counters and antes one a hand.
+  - **The vying** goes round the table from the dealer's left. It ends when everyone still in has answered the last vie. You may fold whenever you owe, and the last player left in takes the pot.
+  - **Nobody may vie more** than every other player still in can meet. So nobody is ever all in, and there are no side pots.
+  - **At the show,** the best hand of those still in takes the pot. Of equal hands, the one nearer the dealer's left wins.
+  - **The game ends** after ten hands, with a player who runs out sitting out the rest. With "Until one is out" it ends when the first player has no counters left. Most counters wins.
+- **The table:** the hands sit evenly round it, each purse in front of its player, with the stock, the pot and the discards in the middle. A folded hand is pushed in, face down.
+- **Takes the Scribe or a friend** in each seat, and plays online at every size. The Scribe reckons its chance of beating everyone still in.
+
 ## 0.61.0: Pinochle for three and four
 
 - **Pinochle** seats two, three or four. Two play the two-handed game as before. Three or four play **auction pinochle**:
