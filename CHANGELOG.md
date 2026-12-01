@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.65.0: Chat in online games
+
+- **Chat:** everyone in an online room can write to everyone else in it. At the Games Desk, the chat sits under the room, so you can agree on a game before suggesting one. At the table, a **Chat** button in the top bar opens a panel where the rules and the moves open. A message that comes while the panel is shut shows for a few seconds under the bar (tap it to open the chat), the button counts what you haven't read, and in the hall a message comes as a passing note with a dot on the people button. A soft bell rings for each message from someone else.
+- **Names:** you, and your friend. At a table for three or more, each person is named by their seat once a game is on.
+- **Plain text:** a message is up to 300 characters. The server takes out control characters and invisible marks, folds runs of spaces and cuts it at 300 characters without splitting an emoji. The page shows it as text, never as markup.
+- **Slowed a little:** one message every 0.6 seconds, and twelve in any 30 seconds. Past that the sender is asked to wait, and the others are not told.
+- **Kept with the room:** the room keeps its last thirty messages, so a reload or a dropped connection brings them back, and messages you had not seen still count as new. Chat is cleared with the room and never goes into a saved game.
+- **Typing:** keys typed in the chat never reach the table: an M doesn't switch the hints, and the arrows don't step a replay.
+- **Privacy:** the Games Desk's note and the plugin's readme now say that chat messages go to the server, for the others in the room.
+- **For developers:** the server handles `{t:'chat', text}` in `server/room.mjs` (`cleanChat`, the pace kept on each WebSocket's attachment, `meta.chat`) and sends `{t:'chat', msg}` to everyone, with the history in `welcome`. The page's side is `src/hall/23c-chat.js`. See the Chat section of [docs/online.md](docs/online.md).
+
 ## 0.64.0: Pachisi and Yut Nori for four, in two teams
 
 - **Pachisi** seats two or four. At four, each player plays one colour from their own arm of the cross, and turns go anticlockwise round it. Yellow and blue (near and far) play cream and green, and a team wins when both its colours are home.

@@ -72,6 +72,12 @@ const sfx = (() => {
       else { tone(0, { freq: 210 + Math.random() * 40, dur: 0.12, gain: 0.22, type: 'triangle', bend: 0.8 }); burst(0, { dur: 0.03, freq: 1800, q: 2, gain: 0.25 }); }
       if (caps) for (let k = 0; k < Math.min(caps, 4); k++) { tone(0.14 + k * 0.09, { freq: 300, dur: 0.1, gain: 0.16, type: 'triangle', bend: 0.7 }); burst(0.14 + k * 0.09, { dur: 0.03, freq: 1400, q: 2, gain: 0.2 }); }
     },
+    // A small hand bell: two notes for a friend's suggestion, one softer note for a chat message.
+    notify(soft) {
+      if (!ready()) return;
+      const notes = soft ? [880] : [784, 1047];
+      notes.forEach((f, k) => { tone(k * 0.12, { freq: f, dur: 0.5, gain: soft ? 0.05 : 0.08 }); tone(k * 0.12, { freq: f * 2.76, dur: 0.18, gain: soft ? 0.012 : 0.02 }); });
+    },
     card() { if (ready()) burst(0, { dur: 0.12, freq: 3500, q: 0.7, gain: 0.18, type: 'highpass' }); },
     // Three rising bell notes for a win, two falling for a loss, one for a draw.
     end(winner) {

@@ -100,6 +100,21 @@ At these tables (Chinese checkers, Halma, Dots and Boxes, Dominoes, Scopa, Cassi
 - **The result** names the winning seat; on its owner's screen it reads "You win".
 - **At the Games Desk,** a room seats two. Suggesting a table for four there asks whether your friend sits as partner or opponent, and the Scribe takes the other two seats. A saved game for three or more people carries on from a room at its table instead.
 
+### Chat
+
+Everyone in a room can write to everyone else in it: at the desk, before a game and between games (under the room, as **Chat**), and at the table, with the **Chat** button in the top bar.
+
+| What | How |
+| --- | --- |
+| Write | Type a line and press **Send** or Enter. A message is up to 300 characters, and only the people in the room see it |
+| At the table | **Chat** opens a panel where the rules and the moves open, and puts them away. Escape, or the ×, closes it. A message that comes while it is shut shows for a few seconds under the bar (tap it to open the chat), and the button counts the messages not yet read |
+| In the hall | A message shows as a passing note at the top, and the people button gets its dot until you open the desk |
+| Names | You, and your friend. At a table for three or more, each person is named by their seat (North, Yellow and so on) once a game is on, and before that as the host or a guest in the order they joined |
+| Coming back | The room keeps its last thirty messages, so a reload or a dropped connection brings them back. Messages you had not seen still count as new |
+| Typing | Keys typed in the chat stay there: they never move a piece or switch the hints |
+
+Messages are plain text. The server takes out control characters and invisible marks, folds runs of spaces, keeps at most two blank lines together, and cuts a message at 300 characters (never inside an emoji). The page shows a message as text, never as markup. Sending is slowed a little: one message at a time (0.6 seconds apart) and at most twelve in any 30 seconds; past that the sender is asked to wait, and nobody else is told. Chat is cleared with the room, a day after it was last used, and it is never kept in a saved game.
+
 ## How it works
 
 ```mermaid
@@ -120,6 +135,10 @@ sequenceDiagram
     R->>R: referee checks and applies the move
     R-->>A: events: move (before, after), turn
     R-->>B: events: move (before, after), turn
+    B->>R: {t: 'chat', text: 'good move'}
+    R->>R: clean, check the pace, keep the last 30
+    R-->>A: chat {seat 1, text}
+    R-->>B: chat {seat 1, text}
 ```
 
 - **The Worker** (`server/worker.mjs`) opens rooms and passes each WebSocket to its room. A room's code names its Durable Object.
@@ -128,6 +147,7 @@ sequenceDiagram
 - **The room** (`server/room.mjs`) is one Durable Object per game. It holds the seats' tokens and the referee, and saves the referee to its storage after every action. It uses the WebSocket hibernation API, so a room whose players are thinking costs nothing, and a bare `ping` is answered without waking it.
 - **The referee** (`server/referee.mjs`) runs the game as the hall's turn loop does (`beginTurn`, `humanThrow` and `choose` in `src/hall/23-learning-the-game.js`), with a second person instead of the Scribe. It loads the same `js/rules.js` as the page, gives each room an engine of its own, and has the engines draw their random numbers from `crypto.getRandomValues`.
 - **Tables for three or four.** An engine with `seats: 4` is told before the deal which seats are people (`g.people`). It then numbers seats as they are (a move's `pl` is its seat, not 0 for "you" and 1 for "the Scribe"), and names them by place in every note. A decision the rules make for a person (a move marked `auto`, such as a draw from Mahjong's wall) is played for them at once. When the turn comes to a seat nobody plays, the referee asks the engine's own Scribe for its plan (`aiPlan`) at the fair level and plays it there and then (`scribe`), before any person is asked again. The Scribe's moves reach the players as moves like any other.
+- **Chat** (`{t:'chat', text}`) is handled by the room alone, with no referee: it cleans the text (`cleanChat` in `server/room.mjs`), checks the sender's pace against the times kept on their WebSocket (`serializeAttachment`, so the limit holds while the room hibernates), keeps the message in the room's meta (`meta.chat`, the last 30), and sends it to everyone, the sender included, so every page shows the same list. The page's side is `src/hall/23c-chat.js`.
 - **The page** (`src/hall/23b-online.js`) shows the table. For each move the server reports, it sets its own copy of the game to the server's state just before the move, plays the move with the table's own animation, and then checks its copy against the server's state after it. If the two ever differ, it takes the server's and lays the table out again. In the tests, every move of every online table lands on the server's state.
 
 ### What a player is sent
@@ -164,18 +184,20 @@ On the page, a card back is drawn as a card with a back on both sides (`crCard` 
 | `{t:'withdraw'}` | Take back your own suggestion |
 | `{t:'save'}` | Save the game: the server answers with `saved`, to you alone |
 | `{t:'sync'}` | Send me the game as it is (coming back to the table from the desk) |
+| `{t:'chat', text}` | Send a chat message to everyone in the room |
 | `{t:'leave'}` | Give up your seat |
 | `ping` | Keep the connection open (answered `pong` without waking the room) |
 
 | From the server | Meaning |
 | --- | --- |
-| `welcome` | Your seat and its token, the game and the host's settings, whether this is a Games Desk room (`lobby`), whether your friend is here, and the suggestion on the table; and the room's roster: `players` (its seats for people), `joined`, and who is `here` |
+| `welcome` | Your seat and its token, the game and the host's settings, whether this is a Games Desk room (`lobby`), whether your friend is here, the suggestion on the table, and the room's last 30 chat messages (`chat`); and the room's roster: `players` (its seats for people), `joined`, and who is `here` |
 | `snapshot` | The whole game as you may see it: on starting, on Play again or a suggestion accepted (`fresh`), a saved game carried on (`resumed`), and on coming back. `snap.you` is your seat in this game |
 | `proposal` | The suggestion on the table (or none), and who `declined` or `withdrew` the last |
 | `saved` | Your saved game: the sealed text, with the game, your seat and when |
+| `chat` | A chat message, to everyone in the room: `msg` is `{id, seat, gameSeat, text, at}`, with the writer's room `seat`, their `gameSeat` once a game is on, the cleaned `text` and the time (`at`, in milliseconds) |
 | `events` | What happened, in order: `roll`, `move` (with the state before and after), `turn` (whose, and your moves if yours), `skip`, `nomove`, `over` |
 | `presence`, `left` | Someone's connection dropped or came back, or they left: their room `seat`, their `gameSeat` once a game is on, and the roster |
-| `error` | A move out of turn or not offered: refused, and a fresh `snapshot` follows |
+| `error` | A move out of turn or not offered: refused, and a fresh `snapshot` follows. A chat message sent too fast is refused with `about: 'chat'` |
 | `full`, `gone`, `replaced` | Every seat in the room is taken; there is no such room; this seat was opened in another tab |
 
 ## Setting up the server
@@ -195,7 +217,7 @@ Everything here is on Cloudflare's **free** Workers plan, which needs no card an
 
    Cloudflare deploys it, and again on every push to `main`. The free plan includes 3,000 build minutes a month ([Workers Builds limits](https://developers.cloudflare.com/workers/ci-cd/builds/limits-and-pricing/)); a deploy takes about a minute. The first time, the dashboard asks you to choose your `workers.dev` subdomain. The server's address is then `https://librarium-online.<your-subdomain>.workers.dev`, and `/health` there answers `{"ok":true, "games": [...]}`, with every table it plays online.
 
-   **Check the deploy after each merge.** If `/health` doesn't list the newest tables (or has no `games` at all), the server is older than the site. Opening a room at those tables then fails with "The game server is older than this page…". In the Cloudflare dashboard, open **Workers & Pages → librarium-online → Deployments**, and **Settings → Builds** to see whether builds from `main` run. Reconnect the repository there, or deploy from your computer (the next step).
+   **Check the deploy after each merge.** If `/health` doesn't list the newest tables (or has no `games` at all, or no `chat: true`), the server is older than the site. Opening a room at those tables then fails with "The game server is older than this page…", and the chat says it needs a newer game server. In the Cloudflare dashboard, open **Workers & Pages → librarium-online → Deployments**, and **Settings → Builds** to see whether builds from `main` run. Reconnect the repository there, or deploy from your computer (the next step).
 3. **Or deploy from your computer** instead (Node 20 or later): `cd server`, `npm install`, `npx wrangler login`, `npx wrangler deploy`.
 4. **Point the hall at it.**
    - The website: the `<meta name="librarium-online">` tag in `index.html` (set to `https://librarium-online.jca2016satx.workers.dev`). The single-file build leaves it out, as an artifact can't reach other sites.
@@ -217,8 +239,8 @@ Figures from Cloudflare's [Durable Objects pricing](https://developers.cloudflar
 | Command | What it checks |
 | --- | --- |
 | `npm test` (`tests/online.test.mjs`) | The referee, in Node: every online table played out at random by two players, packed and unpacked along the way as a sleeping room would be; moves out of turn or not offered refused; and the page's own copy landing on the server's state after every move. At the card tables: every field listed, and no seat ever sent a card it has not seen. Each table for four is played with two people as partners, two as opponents, three, and four, and only a person is ever asked to move |
-| `npm run test:online` | Starts a local server (`wrangler dev`, after `npm install` in `server/`) and plays whole games through it with two WebSocket players: rooms, seats, a refused move, a dropped connection rejoined with its token, a third player turned away, a code that was never opened, and Play again; tables for four with two, three and four people (no game until all have joined, a fifth turned away, the Scribe's seats never asked to move); then a Games Desk room: no game until one is accepted, a suggestion declined and the next accepted, the one who suggested it moving first, a game saved (sealed, to the saver alone), a changed file refused, and the file carried on in a new room with each player back in their seat |
-| `npm run test:online -- --e2e` (or `--e2e-only`, with `--shard=1/4` for a quarter of the tests) | The same, then the hall in Chromium against a WebSocket player: as host at chess (opening the room from the Opponent row), and as guest at Ur (joining by link, the camera across the table, the notes turned round, its own throws, and a reload back into the same seat); and at the card tables, joining gin, Scopa and ten more in the second seat and opening Écarté as host, with the other hand and the stock only ever backs and the view from your own hand's side; the end of a Scopa hand from each seat, with the scores read once; the two boards for four, joined across the board (the view from your own side, your own dice at Chaturaji); Ludo at a table of four with two people, joined as yellow across the board, every seat named by its colour; the ten card tables for three or four and Mahjong, joined as the second person (across the table, or beside you at a table for three), with that hand in front of you and every other hand backs; the Games Desk (a suggestion accepted, a sealed save, the table left and come back to, and the file carried on in a new room); and saved games against the Scribe (chess) and at one screen (Ur) going to a file and coming back |
+| `npm run test:online` | Starts a local server (`wrangler dev`, after `npm install` in `server/`) and plays whole games through it with two WebSocket players: rooms, seats, a refused move, a dropped connection rejoined with its token, a third player turned away, a code that was never opened, and Play again; tables for four with two, three and four people (no game until all have joined, a fifth turned away, the Scribe's seats never asked to move); then a Games Desk room: no game until one is accepted, a suggestion declined and the next accepted, the one who suggested it moving first, a game saved (sealed, to the saver alone), a changed file refused, and the file carried on in a new room with each player back in their seat; and chat: a message to everyone, the sender too, cleaned and cut at 300 characters, empty ones dropped, the thirteenth in 30 seconds refused, and the history sent again to a player who comes back |
+| `npm run test:online -- --e2e` (or `--e2e-only`, with `--shard=1/4` for a quarter of the tests) | The same, then the hall in Chromium against a WebSocket player: as host at chess (opening the room from the Opponent row), and as guest at Ur (joining by link, the camera across the table, the notes turned round, its own throws, and a reload back into the same seat); and at the card tables, joining gin, Scopa and ten more in the second seat and opening Écarté as host, with the other hand and the stock only ever backs and the view from your own hand's side; the end of a Scopa hand from each seat, with the scores read once; the two boards for four, joined across the board (the view from your own side, your own dice at Chaturaji); Ludo at a table of four with two people, joined as yellow across the board, every seat named by its colour; the ten card tables for three or four and Mahjong, joined as the second person (across the table, or beside you at a table for three), with that hand in front of you and every other hand backs; the Games Desk (a suggestion accepted, a sealed save, the table left and come back to, and the file carried on in a new room); chat at the desk and at the table (a message with markup shown as text, one sent from the page reaching the friend, one that comes with the panel shut counted and shown under the bar, and keys typed in the chat leaving the table alone); and saved games against the Scribe (chess) and at one screen (Ur) going to a file and coming back |
 
 ## What comes next
 

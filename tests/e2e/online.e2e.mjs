@@ -492,6 +492,59 @@ test('the Games Desk: a suggestion accepted, a sealed save, and the game carried
   assert.deepEqual(page.errors, []);
 });
 
+// Chat: at the desk before a game, and at the table during one. A message is shown as text, never as markup; one
+// that arrives with the panel shut counts on the Chat button and shows for a moment; typing never reaches the
+// table's keys; and what the page sends reaches the friend.
+test('chat: at the Games Desk and at the table, as text, counted while unread, typed without moving anything', { timeout: LONG * 3 }, async t => {
+  t.after(closeAll);
+  const page = await newPage(`${base}/index.html?debug`);
+  await page.evaluate(() => { window.__archives.jump('lobby'); });
+  await waitOn(page, () => [...document.querySelectorAll('#lm-placardActions .btn')].some(b => b.textContent === 'Open the Games Desk'), null, { polling: 500, timeout: LONG });
+  await page.evaluate(() => [...document.querySelectorAll('#lm-placardActions .btn')].find(b => b.textContent === 'Open the Games Desk').click());
+  await page.evaluate(() => document.getElementById('lm-onOpen').click());
+  await waitOn(page, () => /^[A-Z2-9]{6}$/.test(document.getElementById('lm-onCodeShow').textContent), null, { polling: 500, timeout: LONG });
+  const code = await page.evaluate(() => document.getElementById('lm-onCodeShow').textContent);
+  const f = friend(code); await f.opened; await f.wait(m => m.t === 'welcome');
+  // At the desk: the friend's message, markup and all, arrives as text; the desk is open, so nothing is unread.
+  f.send({ t: 'chat', text: '<img src=x onerror="window.__pwned=1">hello' });
+  await waitOn(page, () => document.querySelectorAll('#lm-onChatLog li').length === 1, null, { polling: 300, timeout: LONG });
+  const desk = await page.evaluate(() => { const li = document.querySelector('#lm-onChatLog li'); return { text: li.textContent, img: !!li.querySelector('img'), who: li.querySelector('.who span').textContent, unread: !document.getElementById('lm-chatUnread').hidden, pwned: !!window.__pwned }; });
+  assert.deepEqual(desk, { text: desk.text, img: false, who: 'Your friend', unread: false, pwned: false });
+  assert.match(desk.text, /<img src=x onerror="window.__pwned=1">hello$/);
+  await page.fill('#lm-onChatText', '  shall we play kalah?  ');
+  await page.press('#lm-onChatText', 'Enter');
+  const got = await f.wait(m => m.t === 'chat' && m.msg.seat === 0);
+  assert.equal(got.msg.text, 'shall we play kalah?');
+  await waitOn(page, () => document.querySelectorAll('#lm-onChatLog li').length === 2 && document.querySelector('#lm-onChatLog li:last-child').classList.contains('mine'), null, { polling: 300, timeout: LONG });
+  assert.equal(await page.evaluate(() => document.getElementById('lm-onChatText').value), '', 'the line is cleared once sent');
+  await page.screenshot({ path: join(OUT, 'online-chat-desk.png'), clip: { x: 0, y: 0, width: 760, height: 520 }, timeout: LONG, animations: 'disabled' });
+  // A game begins; at the table, the Chat button shows, and the history came along.
+  f.send({ t: 'propose', game: 'kalah' });
+  await waitOn(page, () => !document.getElementById('lm-onProposal').hidden && !document.getElementById('lm-onPropYes').hidden, null, { polling: 500, timeout: LONG });
+  f.auto = false;
+  await page.evaluate(() => document.getElementById('lm-onAccept').click());
+  await waitOn(page, () => { const P = window.__archives.play; return P.online && P.game.id === 'kalah' && !document.getElementById('lm-chatBtn').hidden; }, null, { polling: 500, timeout: LONG });
+  // A message with the panel shut: counted, and shown for a moment under the bar.
+  await new Promise(r => setTimeout(r, 700));
+  f.send({ t: 'chat', text: 'good luck!' });
+  await waitOn(page, () => !document.getElementById('lm-chatUnread').hidden && document.getElementById('lm-chatPeek').textContent.includes('good luck!'), null, { polling: 300, timeout: LONG });
+  assert.equal(await page.evaluate(() => [document.getElementById('lm-chatUnread').textContent, document.getElementById('lm-chatBtn').getAttribute('aria-label')].join('|')), '1|Chat, 1 new');
+  // Open it: everything so far, nothing unread; typing an M does not switch the hints off.
+  await page.evaluate(() => document.getElementById('lm-chatBtn').click());
+  const open = await page.evaluate(() => ({ items: document.querySelectorAll('#lm-chatLog li').length, unread: !document.getElementById('lm-chatUnread').hidden, rules: !document.getElementById('lm-rules').hidden, marks: document.getElementById('lm-marksBtn').getAttribute('aria-pressed') }));
+  assert.deepEqual([open.items, open.unread, open.rules], [3, false, false]);
+  await page.focus('#lm-chatText'); await page.keyboard.type('mm gg');
+  assert.equal(await page.evaluate(() => document.getElementById('lm-marksBtn').getAttribute('aria-pressed')), open.marks, 'typing M in the chat leaves the hints alone');
+  await page.keyboard.press('Enter');
+  assert.equal((await f.wait(m => m.t === 'chat' && m.msg.seat === 0)).msg.text, 'mm gg');
+  await waitOn(page, () => document.querySelectorAll('#lm-chatLog li').length === 4, null, { polling: 300, timeout: LONG });
+  await page.screenshot({ path: join(OUT, 'online-chat-table.png'), clip: { x: 0, y: 0, width: 760, height: 520 }, timeout: LONG, animations: 'disabled' });
+  // Escape puts the panel away; opening the rules would too.
+  await page.keyboard.press('Escape');
+  assert.equal(await page.evaluate(() => document.getElementById('lm-chat').hidden), true);
+  assert.deepEqual(page.errors, []);
+});
+
 // Games at one screen and against the Scribe save to a plain file and come back from the desk as they were.
 test('saved games: a chess game against the Scribe and an Ur game at one screen go to a file and come back', { timeout: LONG * 3 }, async t => {
   t.after(closeAll);

@@ -24,9 +24,14 @@
  *
  * Messages from a player:  { t: 'throw' } { t: 'choose', i } { t: 'pass' } { t: 'again' } { t: 'leave' } { t: 'sync' }
  *                          { t: 'propose', game, variant, toggles } or { t: 'propose', save } { t: 'answer', yes } { t: 'withdraw' }
- *                          { t: 'save' } and 'ping'
- * Messages to a player:    welcome, snapshot, events, proposal, saved, presence, error, full, gone, replaced, left
- *                          (see docs/online.md) */
+ *                          { t: 'save' } { t: 'chat', text } and 'ping'
+ * Messages to a player:    welcome, snapshot, events, proposal, saved, chat, presence, error, full, gone, replaced, left
+ *                          (see docs/online.md)
+ *
+ * Chat: a player's short message goes to everyone in the room, themselves included, as { t: 'chat', msg } with
+ * msg { id, seat, gameSeat, text, at }. The room keeps the last few (meta.chat) so a player who comes back sees
+ * them in welcome. Text is plain: the server strips control characters, folds runs of spaces and cuts it to
+ * CHAT_LEN; pages show it as text, never as markup. */
 import { DurableObject } from 'cloudflare:workers';
 import R from '../js/rules.js';
 import { Referee, ONLINE, cleanSettings } from './referee.mjs';
@@ -36,6 +41,18 @@ const HOUR = 3600 * 1000;
 const WAIT_FOR_FRIEND = 24 * HOUR; // an unused room, or one both players have left, is cleared after a day
 const MAX_MSG = 2000, MAX_SAVE_MSG = 200000; // a saved game's sealed text is at most about 40 KB
 const SAVE_VERSION = 1;
+const CHAT_LEN = 300, CHAT_KEEP = 30;           // a chat message's longest, and how many the room keeps
+const CHAT_GAP = 600, CHAT_BURST = 12, CHAT_WINDOW = 30000; // at most one every 0.6 s, and 12 in any 30 s
+// A chat message as the room keeps it: plain text on one line or a few, with no control characters.
+export function cleanChat(text) {
+  if (typeof text !== 'string') return '';
+  let t = text.normalize('NFC').replace(/\r\n?/g, '\n')
+    .replace(/[\u0000-\u0008\u000B-\u001F\u007F-\u009F\u200B-\u200F\u202A-\u202E\u2060-\u2069\uFEFF]/g, '')
+    .replace(/[ \t\u00A0]+/g, ' ').replace(/ *\n */g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+  const chars = Array.from(t); // never cut a character in two
+  if (chars.length > CHAT_LEN) t = chars.slice(0, CHAT_LEN).join('').trimEnd();
+  return t;
+}
 const randomToken = () => { const a = new Uint8Array(18); crypto.getRandomValues(a); return btoa(String.fromCharCode(...a)).replace(/[+/=]/g, ''); };
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 
@@ -146,7 +163,7 @@ export class Room extends DurableObject {
     server.serializeAttachment({ seat });
     this.meta.left[seat] = false; await this.saveMeta();
     this.send(server, Object.assign({ t: 'welcome', seat, token: this.meta.tokens[seat], code: this.meta.code, game: this.meta.game, settings: this.meta.settings, lobby: !!this.meta.lobby,
-      opponent: this.others(seat).some(s => this.online(s)), friendJoined: this.full(), playing: !!this.ref && this.ref.phase !== 'over', proposal: this.proposalView() }, this.roster()));
+      opponent: this.others(seat).some(s => this.online(s)), friendJoined: this.full(), playing: !!this.ref && this.ref.phase !== 'over', proposal: this.proposalView(), chat: this.meta.chat || [] }, this.roster()));
     this.sendOthers(seat, Object.assign({ t: 'presence', seat, gameSeat: this.ref ? this.gs(seat) : null, online: true }, this.roster()));
     if (!this.ref && this.full() && !this.meta.lobby) await this.begin(this.meta.game, this.meta.settings, 0); // a table's room: the game begins
     else if (this.ref) this.send(server, { t: 'snapshot', snap: this.snapshotFor(seat) }); // the game as it is (the page decides whether to sit down)
@@ -165,6 +182,21 @@ export class Room extends DurableObject {
     let msg; try { msg = JSON.parse(raw); } catch (e) { return; }
     if (!msg || typeof msg !== 'object' || (msg.t !== 'propose' && raw.length > MAX_MSG)) return;
     const refuse = text => this.send(ws, { t: 'error', msg: text });
+    // A chat message, to everyone in the room (the one who sent it too, so every page shows the same).
+    if (msg.t === 'chat') {
+      const text = cleanChat(msg.text);
+      if (!text) return;
+      const now = Date.now(), times = (att.chat || []).filter(x => now - x < CHAT_WINDOW);
+      if (times.length && now - times[times.length - 1] < CHAT_GAP) return this.send(ws, { t: 'error', about: 'chat', msg: 'Slow down a little: one message at a time' });
+      if (times.length >= CHAT_BURST) return this.send(ws, { t: 'error', about: 'chat', msg: 'That is a lot of messages. Wait a few seconds before sending another' });
+      times.push(now); ws.serializeAttachment(Object.assign(att, { chat: times }));
+      const chat = this.meta.chat || (this.meta.chat = []);
+      const m = { id: (chat.length ? chat[chat.length - 1].id : 0) + 1, seat, gameSeat: this.ref ? this.gs(seat) : null, text, at: now };
+      chat.push(m); if (chat.length > CHAT_KEEP) chat.splice(0, chat.length - CHAT_KEEP);
+      await this.saveMeta();
+      for (const s of this.everyone()) this.sendTo(s, { t: 'chat', msg: m });
+      return;
+    }
     if (msg.t === 'leave') { this.meta.left[seat] = true; await this.saveMeta(); this.sendOthers(seat, { t: 'left', seat, gameSeat: this.ref ? this.gs(seat) : null }); try { ws.close(1000, 'left'); } catch (e) { /* gone */ } return; }
 
     // The game as it is, for a page coming back to the table (or the room's suggestion, when there is no game).

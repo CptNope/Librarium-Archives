@@ -79,7 +79,7 @@ $('#lm-movesBtn').addEventListener('click', () => {
   hudMenu(false);
   const box = $('#lm-moves'), on = box.hidden;
   box.hidden = !on; $('#lm-movesBtn').setAttribute('aria-expanded', String(on));
-  if (on) { $('#lm-rules').hidden = true; renderMoves(play.phase === 'replay' ? play.replayAt : undefined); }
+  if (on) { $('#lm-rules').hidden = true; chatShow(false); renderMoves(play.phase === 'replay' ? play.replayAt : undefined); }
 });
 
 /* Replay: once the game is over, step through it position by position. */
@@ -108,7 +108,7 @@ function endReplay() {
 }
 $('#lm-replayBtn').addEventListener('click', startReplay);
 addEventListener('keydown', e => {
-  if (mode !== 'play' || play.phase !== 'replay') return;
+  if (mode !== 'play' || play.phase !== 'replay' || (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))) return;
   if (e.code === 'ArrowLeft' || e.code === 'ArrowRight') { e.preventDefault(); e.stopImmediatePropagation(); } // the arrows step the replay, nothing else
   if (e.code === 'ArrowLeft' && play.replayAt > 0) showReplay(play.replayAt - 1);
   else if (e.code === 'ArrowRight' && play.replayAt < play.history.length - 1) showReplay(play.replayAt + 1);
@@ -260,7 +260,7 @@ function leaveGame() {
   play.token++; clearHighlights(); clearLastMove(); $('#lm-choices').hidden = true;
   if (play.P && play.P.leave) play.P.leave(play.ex);
   $('#lm-coach').hidden = true; $('#lm-moves').hidden = true; $('#lm-choices').classList.remove('replaybar'); hudMenu(false);
-  mode = 'gallery'; packNow = 'french';
+  mode = 'gallery'; packNow = 'french'; chatSeat();
   $('#lm-hud').hidden = true; rail.hidden = false; $('#lm-hint').style.opacity = 1;
   root.classList.remove('playing');
   resetView(false); updateJoy();
@@ -269,9 +269,9 @@ function leaveGame() {
 $('#lm-leaveBtn').addEventListener('click', leaveGame);
 $('#lm-winLeave').addEventListener('click', leaveGame);
 $('#lm-againBtn').addEventListener('click', () => (play.online ? onlineAgain() : restartTable()));
-$('#lm-rulesBtn').addEventListener('click', () => { hudMenu(false); $('#lm-rules').hidden = !$('#lm-rules').hidden; if (!$('#lm-rules').hidden) { $('#lm-moves').hidden = true; $('#lm-movesBtn').setAttribute('aria-expanded', 'false'); } });
+$('#lm-rulesBtn').addEventListener('click', () => { hudMenu(false); $('#lm-rules').hidden = !$('#lm-rules').hidden; if (!$('#lm-rules').hidden) { $('#lm-moves').hidden = true; $('#lm-movesBtn').setAttribute('aria-expanded', 'false'); chatShow(false); } });
 // The Rules button shows whether the panel is open, however it was opened (the first visit, the help button, Escape).
-new MutationObserver(() => { $('#lm-rulesBtn').setAttribute('aria-expanded', String(!$('#lm-rules').hidden)); if (typeof coachAside === 'function') coachAside(); }).observe($('#lm-rules'), { attributes: true, attributeFilter: ['hidden'] });
+new MutationObserver(() => { $('#lm-rulesBtn').setAttribute('aria-expanded', String(!$('#lm-rules').hidden)); if (!$('#lm-rules').hidden && !$('#lm-chat').hidden) chatShow(false); if (typeof coachAside === 'function') coachAside(); }).observe($('#lm-rules'), { attributes: true, attributeFilter: ['hidden'] });
 $('#lm-movesClose').addEventListener('click', () => { $('#lm-moves').hidden = true; $('#lm-movesBtn').setAttribute('aria-expanded', 'false'); $('#lm-movesBtn').focus({ preventScroll: true }); });
 
 /* The play screen's layout. Compact (a phone, or a window too short for the full bar) folds the secondary
@@ -280,12 +280,12 @@ const hudMore = $('#lm-hudMore'), hudMenuBtn = $('#lm-hudMenuBtn');
 function hudMenu(on) {
   if (hudMore.classList.contains('open') === on) return;
   hudMore.classList.toggle('open', on); hudMenuBtn.setAttribute('aria-expanded', String(on));
-  if (on) { $('#lm-rules').hidden = true; $('#lm-moves').hidden = true; $('#lm-movesBtn').setAttribute('aria-expanded', 'false'); }
+  if (on) { $('#lm-rules').hidden = true; $('#lm-moves').hidden = true; $('#lm-movesBtn').setAttribute('aria-expanded', 'false'); chatShow(false); }
   coachAside();
 }
 // While the rules, the moves or the Options sheet are open, the guide's card waits out of the way.
 function coachAside() {
-  const busy = hudMore.classList.contains('open') || !$('#lm-rules').hidden || !$('#lm-moves').hidden;
+  const busy = hudMore.classList.contains('open') || !$('#lm-rules').hidden || !$('#lm-moves').hidden || !$('#lm-chat').hidden;
   $('#lm-coach').classList.toggle('aside', busy);
 }
 new MutationObserver(coachAside).observe($('#lm-moves'), { attributes: true, attributeFilter: ['hidden'] });
