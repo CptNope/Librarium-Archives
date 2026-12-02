@@ -67,6 +67,7 @@ No bundler, no framework: a static page on three.js, with every sound effect syn
 | [Development](docs/development.md) | Scripts, debug mode, tests, CI and deployment, workflow |
 | [Sources](docs/sources.md) | Historical notes and the sources behind the placards |
 | [Roadmap](docs/roadmap.md) | What's next, and how the Archives grew |
+| [Proposed exhibits](docs/proposed-exhibits.md) | Games suggested for the hall, researched, with the decisions still to make |
 | [Changelog](CHANGELOG.md) | Every release |
 
 ## Quick start
