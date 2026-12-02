@@ -31,18 +31,18 @@ timeline
     0.49–0.52 : Every table for three or four online · Mahjong online
     0.53–0.56 : Print and play · More players at the race and dice tables, Chinese checkers, Halma and Dots and Boxes
     0.57–0.64 : Pass the device at the card tables · Choose how many play at the card tables · Pachisi and Yut Nori in teams
+    0.65–0.66 : Chat online · Five new exhibits: Nain Jaune · Bell and Hammer · L'Attaque · Ganjifa · Zohn Ahl
 ```
 
 ```mermaid
 pie showData
     title Exhibits
-    "Playable" : 81
-    "On display" : 7
+    "Playable" : 86
+    "On display" : 6
 ```
 
 ## Open
 
-- [ ] Proposed exhibits, researched and waiting on a few decisions: [Nain Jaune](proposed-exhibits.md#nain-jaune-the-yellow-dwarf) beside Pope Joan, and [Bell and Hammer](proposed-exhibits.md#bell-and-hammer-glocke-und-hammer) with the dice tables (see [Proposed exhibits](proposed-exhibits.md))
 - [ ] Swap the type-set wordmark for Librarium's logo files
 - [ ] Hare and Hounds (the French military game), once the lines of its eleven-point board can be checked against a primary source
 - [ ] A stronger Brandubh attacker (the defenders still win most Scribe-against-Scribe games)
@@ -50,6 +50,7 @@ pie showData
 
 ## Done
 
+- [x] 0.65–0.66: chat in every online room; five exhibits suggested by Librarium Games, all playable: Nain Jaune beside Pope Joan, Bell and Hammer, L'Attaque, Zohn Ahl, and Ganjifa's pack brought to the table as a reconstruction
 - [x] 0.57–0.64: pass the device at the card tables and Mahjong, behind a hand-off screen that keeps each hand hidden; choose how many play at Dominoes, Scopa (four as scopone), Cassino and Cribbage (2 to 4, four in partnerships), auction Pinochle (three, or four in partnerships), Primero (2 to 6), Faro (up to six punters), Hearts (3 to 6) and Pope Joan (3 to 8); Pachisi and Yut Nori as four in two teams; all of them here and online
 - [x] 0.53–0.56: print-and-play PDFs of every table; choose how many play at the race and dice tables (2 to 4), Chinese checkers (2, 3, 4 or 6), Halma (2 or 4) and Dots and Boxes (2 to 4), here and online; pass the device at Fox and Geese, Chaturaji and Four Seasons chess
 - [x] 0.49–0.52: every table for three or four online (Bridge, Spades, Hearts, Whist, Euchre, Karnöffel, Ma Diao, Pope Joan, Skat, Ombre, Chaturaji, Four Seasons chess and Mahjong), for two to four people, with the Scribe in any seat left over

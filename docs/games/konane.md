@@ -4,7 +4,7 @@
 
 **Wing VI · Games of the World** · by 1778–79 · Hawaiʻi
 
-[← Jungle](jungle.md) · [All games](README.md) · [Yut Nori →](yut.md)
+[← Zohn Ahl](zohnahl.md) · [All games](README.md) · [Yut Nori →](yut.md)
 
 | | |
 | --- | --- |

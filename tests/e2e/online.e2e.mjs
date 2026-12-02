@@ -277,7 +277,7 @@ for (const id of ['cassino', 'conquian', 'piquet', 'dominoes', 'koikoi', 'tarocc
 // in the other seats); this page joins, across the table at a table for four (seat 2), on the left at one for
 // three (seat 1). Its own hand is in front of it, face up; every other hand is backs (at Karnöffel, partners'
 // hands are open to each other); the Scribe's seats move by themselves on the server.
-const MULTI_SEATS = { spades: [2, 'North'], hearts: [2, 'North'], whist: [2, 'North'], euchre: [2, 'North'], bridge: [2, 'North'], karnoffel: [2, 'North'], madiao: [2, 'North'], popejoan: [2, 'North'], nainjaune: [2, 'North'], skat: [1, 'West'], ombre: [1, 'East'] };
+const MULTI_SEATS = { spades: [2, 'North'], hearts: [2, 'North'], whist: [2, 'North'], euchre: [2, 'North'], bridge: [2, 'North'], karnoffel: [2, 'North'], madiao: [2, 'North'], popejoan: [2, 'North'], nainjaune: [2, 'North'], skat: [1, 'West'], ombre: [1, 'East'], ganjifa: [1, 'East'] };
 for (const [id, [seatWant, placeWant]] of Object.entries(MULTI_SEATS)) {
   test(`online, ${seatWant === 2 ? 'four' : 'three'} seats: join a ${id} room for two as the friend ${seatWant === 2 ? 'across the table' : 'beside you'}`, { timeout: LONG * 3 }, async t => {
     t.after(closeAll);

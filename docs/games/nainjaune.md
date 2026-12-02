@@ -108,6 +108,12 @@ Chosen at the table under Options. Changing it restarts the game.
 
 Keys, the move list, replays and the guide are the same at every table: see [Visiting the Archives](../visiting.md#at-a-table).
 
+## How the Scribe plays
+
+**Method:** Sampling the unseen cards: deals what it cannot see at random and plays each deal out, as Tarocchi's Sharp does. See [the Scribe](../scribe.md).
+
+**Games with hidden cards and tiles:** Starts the run its hand can play furthest, honours first, and plays its follow cards with it. Sharp deals the unseen hands many times and plays each start out
+
 ## Sources
 
 Checked in [the placard fact-check](../fact-check.md):

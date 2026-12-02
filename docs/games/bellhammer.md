@@ -91,6 +91,10 @@ flowchart TD
 
 Keys, the move list, replays and the guide are the same at every table: see [Visiting the Archives](../visiting.md#at-a-table).
 
+## How the Scribe plays
+
+**Games with hidden cards and tiles:** Values each card by throwing the eight dice many times for the counters it would bring, and bids up to a share of that worth (Fair four fifths, Sharp nearly all of it, Gentle a share drawn at random, now and then more than the card is worth), raising by about half the room left
+
 ## Sources
 
 Checked in [the placard fact-check](../fact-check.md):

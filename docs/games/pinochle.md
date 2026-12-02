@@ -118,7 +118,7 @@ Keys, the move list, replays and the guide are the same at every table: see [Vis
 
 ## How the Scribe plays
 
-**Method:** Hidden information: plays only from what it can see. See [the Scribe](../scribe.md).
+**Method:** Hidden information: plays only from what it can see; L'Attaque, from the fights it has seen. See [the Scribe](../scribe.md).
 
 **Games with hidden cards and tiles:** Bézique's Scribe with pinochle's melds and card points: keeps aces, tens, trumps and the cards of melds it can still make, wins a trick cheaply for points or a meld, and plays the last twelve by the strict rules
 

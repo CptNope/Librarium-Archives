@@ -277,6 +277,27 @@ export const GAMES = {
       'Walk any animal into the enemy den, or take all its animals, to win. You may never enter your own den.',
     ],
   },
+  lattaque: {
+    players: 'For two players',
+    board: () => {
+      const L = R.lattaque.LAKE;
+      return B.grid({ cols: 9, rows: 10, sq: 19, labels: false, color: (c, r) => (L.has(r * 9 + c) ? '#9cc3df' : r < 4 || r > 5 ? '#efe6cc' : '#f7f2e4') });
+    },
+    boardNote: 'Each side sets out its army on the four shaded rows nearest it. The blue squares are the three lakes.',
+    pieces: () => {
+      const L = [['10', 'Commander', 1], ['9', 'General', 1], ['8', 'Colonel', 2], ['7', 'Commandant', 2], ['6', 'Captain', 4], ['5', 'Lieutenant', 4], ['4', 'Sergeant', 4], ['3', 'Sapper', 4], ['2', 'Scout', 8], ['Spy', 'Spy', 1], ['⚑', 'Flag', 1], ['✹', 'Mine', 4]];
+      return [['red', 'Red'], ['blue', 'Blue']].map(([s, n]) => ({ label: `${n}: 36 pieces, ${L.map(([, nm, k]) => `${k} ${nm}`).join(', ')}`, d: 17,
+        items: L.flatMap(([g, nm, k]) => repeat(k, tile(17, s, g, { size: g.length > 2 ? 5.5 : 7.5, dy: -1.5, sub: nm }))) }));
+    },
+    needs: ['Something to stand each piece in, rank towards its owner: a folded strip of card, a bulldog clip or a lump of putty'],
+    rules: [
+      'Each side has 36 pieces, and only its owner may see their ranks. Set them out in secret on your four rows, ranks facing you. Red moves first.',
+      'On your turn move one piece one square forward, back or sideways, never into a lake. Scouts may run any distance forward or sideways over empty squares. The Flag and the Mines never move.',
+      'To attack, move onto an enemy piece directly in front of yours or beside it. Both are shown: the lower rank is taken, and equal ranks are both taken. A Scout that wins stays where it stood.',
+      'The Spy takes the Commander-in-chief, but only when the Spy attacks. A Mine takes any piece that attacks it, except a Sapper, who clears it. Scouts cannot take each other.',
+      'Take the enemy Flag, or leave the enemy no piece that can move, to win.',
+    ],
+  },
   shogi: {
     players: 'For two players',
     board: () => B.grid({ cols: 9, rows: 9, sq: 20, color: () => '#ecd9a8', labels: true, files: ['9', '8', '7', '6', '5', '4', '3', '2', '1'], ranks: ['一', '二', '三', '四', '五', '六', '七', '八', '九'],

@@ -536,6 +536,31 @@ export const GAMES = {
       'The game ends when a throw takes exactly what is left in the pot. Whoever has most counters wins.',
     ],
   },
+  zohnahl: {
+    players: 'For two players',
+    board: () => {
+      // Forty stones in four tens round the ahl stone; creeks across the gaps at top and bottom, dry branches at the sides.
+      const W = 180, H = 180, cx = 90, cy = 90, r = 66, step = 360 / 44.8, gap = step * 2.2, o = [frame(W, H)];
+      const ang = k => (gap / 2 + (k - 1) * step + Math.floor((k - 1) / 10) * (gap - step)) * Math.PI / 180;
+      for (const a of [0, Math.PI]) { const p = [-1, 1].map(s => [cx + Math.sin(a) * (r + s * 16), cy + Math.cos(a) * (r + s * 16)]); o.push(`<path d="M${f(p[0][0])} ${f(p[0][1])} Q${f(cx + Math.sin(a) * r + 6)} ${f(cy + Math.cos(a) * r)} ${f(p[1][0])} ${f(p[1][1])}" stroke="#4a7aaa" stroke-width="4" fill="none" stroke-linecap="round"/>`); }
+      for (const a of [Math.PI / 2, -Math.PI / 2]) { const x = cx + Math.sin(a) * r, y = cy; o.push(`<path d="M${f(x - 14 * Math.sign(Math.sin(a)))} ${f(y)}L${f(x + 14 * Math.sign(Math.sin(a)))} ${f(y)}M${f(x)} ${f(y)}l4 -5M${f(x)} ${f(y)}l-3 -6" stroke="#8a6a3a" stroke-width="1.4" fill="none" stroke-linecap="round"/>`); }
+      for (let k = 1; k <= 40; k++) { const a = -ang(k); const x = cx + Math.sin(a) * r, y = cy + Math.cos(a) * r; o.push(`<circle cx="${f(x)}" cy="${f(y)}" r="3.4" fill="#c8bca8" stroke="${INK}" stroke-width="0.35"/>`); if (k % 5 === 0) o.push(text(cx + Math.sin(a) * (r - 9), cy + Math.cos(a) * (r - 9), String(k), 3.2, { fill: RED })); }
+      o.push(`<ellipse cx="${cx}" cy="${cy}" rx="18" ry="14" fill="#b8b0a0" stroke="${INK}" stroke-width="0.4"/>`, text(cx, cy, 'ahl stone', 3.4));
+      o.push(text(cx, cy + r + 20, 'start: both awls by this creek', 3.4), text(cx - 30, cy + r + 13, '← red', 3.2, { fill: RED }), text(cx + 30, cy + r + 13, 'blue →', 3.2, { fill: '#24407e' }));
+      return { w: W, h: H, body: o.join('') };
+    },
+    boardNote: 'Red counts the stones from 1 to 40 round to the left, blue round to the right; the red numbers are red\'s count. Each side\'s 20th stone is the near bank of the far creek.',
+    pieces: () => [...pawns(1, [['red', 'Red awl'], ['blue', 'Blue awl']], 14), { label: 'Counters: 16', d: 10, items: repeat(16, disc(10, 'yellow', '')) }],
+    needs: ['Four flat sticks (craft sticks will do), marked on one side only; one marked in green: the sahe'],
+    rules: [
+      'Forty stones lie in a circle, in four tens. A creek runs across two opposite gaps; the other two gaps are dry branches, and mean nothing. Both awls start beside the same creek: red goes round to the left, blue to the right. Share out the counters: four each, or eight.',
+      'Throw the four sticks against the ahl stone in the middle and count the marked sides that land up: none counts 10; one, two or three count as many. With the green sahe among them, one counts 1, two count 2, three count 3 and all four count 6. A throw of 10, of 6, or of 1 or 3 with the sahe earns another throw.',
+      'Move your awl that many stones on your own count. Land on your 20th stone and you fall into the creek: back to the start, and give the other side a counter. The same on your 40th stone. The other side\'s 20th is the far bank, and safe.',
+      'Land on the stone where the other awl stands and you whip it back to its start; its side gives you a counter.',
+      'Go right round, past your 40th stone, and the other side gives you a counter; go on round with the rest of the throw.',
+      'Win all the counters to win.',
+    ],
+  },
   dice: {
     players: 'For two players',
     pieces: () => [{ label: 'Shillings: 10 each, and spares', d: 16, items: repeat(30, disc(16, 'yellow', 's', { size: 8, weight: 700 })) }],

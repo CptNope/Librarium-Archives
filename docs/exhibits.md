@@ -2,7 +2,7 @@
 
 The Archives are one long hall in six wings, walked in date order from the first board games to games still played around the world today. Each exhibit has a placard (history, dates and how sure we are of the rules) and, where the rules are known well enough, a table where the visitor plays the Scribe.
 
-**88 exhibits, 81 of them playable.** Each one also has [a page of its own](games/README.md), with a turn diagram, the rules as played and the Scribe's notes. The hall ends at a lectern featuring Librarium's own games (Phoenix Farm, Calendra, The Great Chase and Royal Threadcount) under an arch signed *Different fables for different tables*.
+**92 exhibits, 86 of them playable.** Each one also has [a page of its own](games/README.md), with a turn diagram, the rules as played and the Scribe's notes. The hall ends at a lectern featuring Librarium's own games (Phoenix Farm, Calendra, The Great Chase and Royal Threadcount) under an arch signed *Different fables for different tables*.
 
 ```mermaid
 pie showData
@@ -247,7 +247,7 @@ timeline
     late 19th century CE : Dots and Boxes
     1892 CE : Chinese checkers
     1904 CE : The Landlord's Game
-    1909 CE : Gin Rummy
+    1909 CE : L'Attaque : Gin Rummy
     1925 CE : Contract Bridge
     late 1930s CE : Spades
     1940 CE : Kalah
@@ -267,6 +267,7 @@ timeline
 | Dots and Boxes | late 19th century CE | Survive in print (Lucas's *pipopipette*) | Playable, on a 4 × 4 or 5 × 5 grid of boxes |
 | Chinese checkers (Stern-Halma) | 1892 CE | Still played | Playable, for two, three, four or six, with ten marbles each |
 | The Landlord's Game | 1904 CE | Survive in the patent | Playable, on a board read from the patent drawing |
+| L'Attaque | 1909 CE (Edan's patent) | Survive in print | Playable: 36 pieces a side with hidden ranks, against the Scribe, with a friend at this screen, or online |
 | Gin Rummy | 1909 CE (New York) | Still played | Playable: two-handed, knocking, gin and undercuts, to 100 or 50 |
 | Contract Bridge | 1925 CE (Vanderbilt's scoring) | Still played | Playable: four seats, a full auction, dummy, Chicago or a rubber |
 | Spades | late 1930s CE (Cincinnati) | Still played | Playable: four seats in partnerships, bidding with nil, bags, to 500 or 250 |
@@ -286,6 +287,7 @@ Rule choices:
 - **Dots and Boxes:** closing a box scores it and you must draw again. The Scribe plays the whole of its turn, so it may take several boxes in a row.
 - **Chinese checkers:** ten marbles each in opposite points of the star. A move is a step or a chain of hops over single marbles of either colour; nothing is captured. A full far point with at least one of your marbles in it wins. House rule: after a hundred and fifty moves each, more marbles home wins. Three take every other point, four two pairs of facing points, six every point.
 - **The Landlord's Game** follows U.S. Patent 748,626 (1904). The board's forty spaces, prices, rents and taxes are read from the patent drawing: Mother Earth, 22 lots priced at ten times their number, four absolute necessities, four railroads, three luxuries, two franchises, Legacy, the Public Park and poorhouse, the jail, and Lord Blueblood's No Trespassing corner. The rules are the patent's, for two players: lot tickets at the start, buy or rent, $100 wages, $5 taxes and fares, $50 luxuries worth $60 at the end, franchise charters, jail with a $50 fine or a double, railroad rides on a double, Bank notes at $5 interest, and the poorhouse. It is three times round by default, or five as in the patent (a table variant). The patent's rule for two checkers sharing a lot is left out, and loans and repayments are made for you.
+- **L'Attaque** follows Hermance Edan's game as Gibsons sold it, after Wikipedia and a translation of the French rules: a 9 × 10 board with three lakes of two squares, 36 pieces a side (a Commander-in-chief, a Brigadier General, two Colonels, two Commandants, four each of Captains, Lieutenants, Sergeants and Sappers, eight Scouts, a Spy, the Flag and four Mines), set out on each side's four rows with the ranks hidden. A piece moves one square forward, back or sideways; Scouts may run any distance forward or sideways. A piece attacks only the square in front of it or beside it; both are shown, the lower rank is taken and equal ranks both; the Spy takes the Commander-in-chief when it attacks, a Mine takes any attacker but a Sapper, Scouts cannot take each other, and a Scout that wins stays where it stood. Take the Flag, or leave the other side nothing that moves. The board's lakes in columns two, five and eight, and the draw after 200 moves without a capture, are the hall's. With a friend at this screen each army is shown only behind a hand-off screen; online, the server sends each side the other army as backs until a fight shows them.
 - **Kalah:** sow anticlockwise past your own store but never the Scribe's; a last seed in your store moves again, and one in your own empty pit captures the pit opposite (if it holds seeds). When a side is empty, the other side keeps its seeds.
 - **Hex:** red (you) joins the near and far edges, blue the sides, and you always move first. The swap rule is off by default, so the first move's advantage is yours; turn it on above the board and the Scribe may take your first stone, reflected across the board into blue, after which you move again.
 - **Gin Rummy:** Wikipedia's standard game: ten cards each, the upcard offered first to the non-dealer, a draw and a discard each turn (not the card just taken from the pile), a knock at 10 or less, gin with none. The defender lays off on the knocker's melds (found for you, and never on a gin). The knocker scores the difference; gin scores 25 more; an undercut scores the difference and 25. A hand with two cards left in the stock is void. To 100 (or 50), with 100 for the game and 25 for each hand won.
@@ -294,7 +296,7 @@ Rule choices:
 
 ## Wing VI: Games of the World
 
-Games from the Pacific, Africa and Asia that the long road of the earlier wings passes by, grouped by where they are played rather than by date.
+Games from the Pacific, Africa, Asia and the Great Plains that the long road of the earlier wings passes by, grouped by where they are played rather than by date.
 
 ```mermaid
 mindmap
@@ -323,6 +325,8 @@ mindmap
       Tâb
     Iran and the Caucasus
       Nard
+    The Great Plains
+      Zohn Ahl
 ```
 
 | Exhibit | Date | Rules | In the Archives |
@@ -331,9 +335,10 @@ mindmap
 | Shogi | oldest pieces c. 1058 CE (Kōfuku-ji) | Unbroken tradition | Playable, with drops |
 | Gomoku | named renju in 1899 | Still played | Playable, freestyle on 15 × 15 |
 | Hanafuda (koi-koi) | Edo period onward | Still played | Playable: koi-koi, with flower cards drawn in our own style |
-| Ganjifa | 16th century CE (Mughal India) | Still painted by hand | Display: round lacquered cards of all eight Mughal suits, with mir and wazir, and two Dashavatara cards |
+| Ganjifa | 16th century CE (Mughal India) | Partly reconstructed (Chatto, Wilkins, McLeod) | Playable: three players with the 96-card Mughal pack, by day or by night |
 | Ma Diao | by c. 1600 CE (late Ming) | Partly reconstructed (Andrew Lo, after Pan Zhiheng and Feng Menglong) | Playable: a banker against three, eight tricks, with money cards drawn in our own style |
 | Jungle (dou shou qi) | 20th century | Still played | Playable on the 7 × 9 board with two rivers |
+| Zohn Ahl | recorded in the 1890s (Culin) | Recorded by Culin (1898, 1907) | Playable: two awls round forty stones, with eight or sixteen counters |
 | Makruk | traditional | Still played | Playable, with the counting rules kept for you |
 | Bagh-chal | traditional | Still played | Playable as either side |
 | Kōnane | by 1778–79 (Cook's expedition) | Still played | Playable on an 8 × 8 papamū |
@@ -351,8 +356,10 @@ Rule choices:
 - **Mū tōrere:** a man may move into the centre only from an arm next to an enemy man, the rule most often given today (without it the first player can win at once). House rule: thirty moves each is a draw; perfect play draws anyway.
 - **Shogi:** drops follow the full rules (no second unpromoted pawn on a file, no dead pieces, no pawn-drop mate). Promotion is automatic whenever it is allowed, and a 150-move limit replaces the repetition rule.
 - **Gomoku:** freestyle: five or more in a row wins, with none of renju's restrictions on black.
+- **Ganjifa:** a modern reconstruction after the accounts Wikipedia gathers (Chatto 1848, Wilkins 2002, McLeod, Maudranalay): three players, 32 cards each from the 96-card Mughal pack, no trumps. Mir and wazir top every suit; the numerals run ten down to one in slaves, crowns, swords and white gold, and one down to ten in red gold, harps, bills and cloth. The holder of the mir of red gold (by day) or white gold (by night) plays it with a card of their choice, and the others throw two each to it, as the first trick. A leader holding a hukm (the highest unplayed card of a suit) must lead one; with none, the lead is drawn at random from their hand, as the player on their right draws it unseen. A player who can beat the winning card must; otherwise any card may be played. Each deal, every player pays each player with more tricks the difference; four deals. The deni lead, the akheri and the final challenge game are left out.
 - **Ma Diao:** after the summaries of Andrew Lo's work on Wikipedia and The World of Playing Cards: four players with the 40 money cards, eight each and eight in the stock, counter-clockwise play, a banker who must take two tricks, and each player banking once. No need to follow suit; a card of the suit led that beats the trick is played face up, any other face down. The payments kept are the banker's minimum, three or more tricks, tricks taken with a suit's top card, the Hundred Myriads taking exactly two tricks, and all eight; the hands that end a deal at once, and the card under the stock, are left out.
 - **Jungle:** modern Chinese rules. Blue moves first; animals step one square orthogonally and take equal or lower ranks; the rat takes the elephant (only from land), swims, and blocks leaps; the lion and the tiger both leap the rivers along rows and columns (some sets allow only the lion sideways). An animal in an enemy trap has no rank. Win by entering the den or taking every animal. A threefold repetition, a side with no move, or 50 moves each without a capture is a draw.
+- **Zohn Ahl:** after Culin's account as Wikipedia gives it: forty stones in four tens, creeks at two opposite gaps and dry branches at the other two; four staves, none flat counting 10, one to three flat counting as many, and with the green sahe flat 1, 2, 3 or 6; 10, 6, and 1 or 3 with the sahe throw again. The two awls start at the same creek and go opposite ways; landing on your own 20th or 40th stone falls in (back to the start, a counter to the other side); landing on the other awl whips it back for a counter; going right round takes a counter. Win them all. How many counters there were is not fixed: eight or sixteen here. Two players only, not the teams the Kiowa also played in.
 - **Makruk:** Thai rules: no castling, no double pawn step, promotion on the sixth rank to a met, stalemate drawn. The counts: once no unpromoted pawn is left, mate must come within 64 moves; once a side has only its khun, the other must mate within a limit set by its pieces (8 with two rueas, 16 with one, 22 with two khons, 32 with two horses, 44 with one khon, otherwise 64), counted from the number of pieces on the board.
 - **Kōnane:** black lifts a stone from the centre or a corner, white lifts one beside the gap, and from then on every move is a capture. Multiple jumps run in a straight line and may stop anywhere. The first player who cannot capture loses.
 - **Yut Nori:** a piece that starts its move on a corner or the centre takes the shortcut; your own pieces stack and move together; a yut, a mo or a capture earns another throw. Each throw is moved at once rather than saved up, and there is no back-do. Four can play in two teams, red against blue; as in Korea, each team shares its four pieces.

@@ -76,6 +76,9 @@ Each exhibit's page in [games/](games/README.md) repeats its placard, the rules 
 - Wikipedia: Pope Joan (card game); David Parlett, Pope Joan (parlettgames.uk)
 - Wikipedia: Bell and Hammer, and Glocke und Hammer (German), after Glonnegger and Ravensburger's rules of 1974; V&A: The Game of Schimmell or Bell and Hammer (J. Buckland, 1816)
 - Wikipedia: Nain Jaune, after *L'Avantcoureur* (1760) and the *Encyclopédie méthodique* (1789); David Parlett, Pope Joan (parlettgames.uk)
+- Wikipedia: L'Attaque and Hermance Edan, after Depaulis and R. C. Bell; the French rules in translation (rulespal.com)
+- Wikipedia: Ganjifa, after Chatto (1848), Wilkins (2002), McLeod and Maudranalay; pagat.com: Ganjifa
+- Wikipedia: Zohn Ahl, after Stewart Culin, Chess and Playing-Cards (1898) and Games of the North American Indians (1907)
 - Wikipedia: Madiao, after Andrew Lo's studies of Pan Zhiheng and Feng Menglong; The World of Playing Cards: Madiao
 - Wikipedia: Écarté; pagat.com: Écarté
 - Wikipedia: Gin rummy; pagat.com: Gin Rummy

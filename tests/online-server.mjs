@@ -140,7 +140,7 @@ async function multiRoom(game, players, partners, maxActions, seats) {
   return { actions, over: T[0].phase === 'over' };
 }
 for (const [game, players, partners, max, seats] of [['whist', 4, undefined, 3000, [0, 1, 2, 3]], ['euchre', 2, false, 3000, [0, 1]], ['spades', 2, true, 400, [0, 2]], ['hearts', 3, undefined, 300, [0, 1, 2]], ['bridge', 2, true, 300, [0, 2]],
-  ['karnoffel', 2, true, 3000, [0, 2]], ['madiao', 4, undefined, 300, [0, 1, 2, 3]], ['popejoan', 2, undefined, 300, [0, 2]], ['nainjaune', 2, undefined, 300, [0, 2]], ['skat', 3, undefined, 300, [0, 1, 2]], ['ombre', 2, undefined, 300, [0, 1]],
+  ['karnoffel', 2, true, 3000, [0, 2]], ['madiao', 4, undefined, 300, [0, 1, 2, 3]], ['popejoan', 2, undefined, 300, [0, 2]], ['nainjaune', 2, undefined, 300, [0, 2]], ['skat', 3, undefined, 300, [0, 1, 2]], ['ombre', 2, undefined, 300, [0, 1]], ['ganjifa', 2, undefined, 300, [0, 1]],
   ['chaturaji', 3, undefined, 600, [0, 1, 2]], ['fourseasons', 2, undefined, 300, [0, 2]],
   ['mahjong', 3, undefined, 600, [0, 1, 2]]]) {
   const { actions, over } = await multiRoom(game, players, partners, max, seats);

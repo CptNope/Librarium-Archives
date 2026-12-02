@@ -150,8 +150,8 @@ function buildPatience(group) {
   return y;
 }
 /* Ganjifa: round, hand-painted cards. A Mughal pack's eight suits, each with its own ground colour, shown with
- * numerals and its two court cards, the mir (king) and the wazir (minister); and two Dashavatara cards. Our own
- * paintings after the style, not copies of any pack. */
+ * numerals and its two court cards, the mir (king) and the wazir (minister); and two Dashavatara cards, on display
+ * only. Our own paintings after the style, not copies of any pack. */
 const GJ_SUITS = [
   { name: 'Slaves', ground: '#c9a33a', ink: '#3a1e0a' }, { name: 'Crowns', ground: '#7a2a1e', ink: '#f2d27a' },
   { name: 'Swords', ground: '#2a3a5a', ink: '#e8e0c8' }, { name: 'Red gold', ground: '#9a1e1a', ink: '#f6c04a' },
@@ -200,25 +200,42 @@ function gjAvatar(kind) { // two Dashavatara suits: the fish (Matsya) and the to
     else { g.beginPath(); g.ellipse(w / 2, h / 2, 64, 48, 0, 0, TAU); g.fill(); g.stroke(); g.strokeStyle = 'rgba(58,30,10,.6)'; for (let i = -1; i <= 1; i++) { g.beginPath(); g.moveTo(w / 2 + i * 30, h / 2 - 44); g.lineTo(w / 2 + i * 30, h / 2 + 44); g.stroke(); } g.fillStyle = '#e8b83a'; g.beginPath(); g.arc(w / 2 + 80, h / 2, 16, 0, TAU); g.fill(); }
   });
 }
+// A round card to play with: lacquered, its face painted, its back a gold rosette on dark red. c < 0 is a back
+// (online, a card this screen may not see).
+const GJ_R = 0.045, gjGeo = new THREE.CylinderGeometry(GJ_R, GJ_R, 0.0016, 36);
+const gjEdgeMat = new THREE.MeshStandardMaterial({ color: 0x2a1a0c, roughness: 0.4 });
+let gjBackMat = null; const gjFaceMats = {};
+function gjBack() {
+  if (!gjBackMat) gjBackMat = new THREE.MeshStandardMaterial({ roughness: 0.35, map: tex(128, 128, (g, w, h) => {
+    g.fillStyle = '#1a120a'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#6a1a12'; g.beginPath(); g.arc(w / 2, h / 2, w / 2 - 2, 0, TAU); g.fill();
+    g.strokeStyle = '#d8b04a'; g.lineWidth = 3; g.beginPath(); g.arc(w / 2, h / 2, w / 2 - 7, 0, TAU); g.stroke();
+    g.fillStyle = '#d8b04a'; for (let k = 0; k < 8; k++) { const a = k * TAU / 8; g.beginPath(); g.ellipse(w / 2 + Math.cos(a) * 20, h / 2 + Math.sin(a) * 20, 14, 6, a, 0, TAU); g.fill(); }
+    g.fillStyle = '#6a1a12'; g.beginPath(); g.arc(w / 2, h / 2, 9, 0, TAU); g.fill();
+  }) });
+  return gjBackMat;
+}
+function gjCard(c) {
+  if (c >= 0 && !gjFaceMats[c]) { const su = (c / 12) | 0, r = c % 12; gjFaceMats[c] = new THREE.MeshStandardMaterial({ map: gjFace(su, r === 11 ? 12 : r === 10 ? 11 : r + 1), roughness: 0.35 }); }
+  const m = new THREE.Mesh(gjGeo, [gjEdgeMat, c >= 0 ? gjFaceMats[c] : gjBack(), gjBack()]);
+  m.userData.c = c; m.userData.mats = c >= 0 ? [gjFaceMats[c]] : [];
+  return m;
+}
 function buildGanjifa(group) {
-  const base = new THREE.Mesh(new THREE.BoxGeometry(1.25, 0.04, 0.78), new THREE.MeshLambertMaterial({ color: 0x241008 }));
-  base.position.y = TOP + 0.02; group.add(base);
-  const y0 = TOP + 0.041, edge = new THREE.MeshStandardMaterial({ color: 0x2a1a0c, roughness: 0.4 });
-  // A sloped board in dark cloth, so the round faces look at you: three rows of nine.
-  const board = new THREE.Group(); board.position.set(0, TOP + 0.21, -0.05); board.rotation.x = -0.5; group.add(board);
-  board.add(new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.36, 0.02), new THREE.MeshStandardMaterial({ color: 0x1a2a3a, roughness: 0.95 })));
+  // A low table spread with a dark cloth, as the game was played sitting round a cloth.
+  const y = cardTable(group, ['#1e2c3e', '#1a2636', '#24344a', '#16202e'], 1.3, 1.0), shown = [];
+  // On display: each suit's mir, wazir and a numeral, in three rows, and a lacquered box for the pack.
   const faces = [];
   GJ_SUITS.forEach((S, k) => { faces.push(gjFace(k, 12), gjFace(k, 11), gjFace(k, [1, 3, 5, 7, 9, 4, 6, 10][k])); });
   faces.push(gjAvatar(0), gjAvatar(1), gjFace(3, 10));
   faces.forEach((map, i) => {
-    const r = 0.052, m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.003, 40), [edge, new THREE.MeshStandardMaterial({ map, roughness: 0.35, metalness: 0.05 }), edge]);
-    m.rotation.x = Math.PI / 2; m.rotation.y = rand(-0.3, 0.3);
-    m.position.set(-0.48 + (i % 9) * 0.12, 0.115 - Math.floor(i / 9) * 0.115, 0.013); board.add(m);
+    const r = 0.045, m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.003, 40), [gjEdgeMat, new THREE.MeshStandardMaterial({ map, roughness: 0.35, metalness: 0.05 }), gjEdgeMat]);
+    m.rotation.y = rand(-0.3, 0.3);
+    m.position.set(-0.44 + (i % 9) * 0.11, y + 0.0015, -0.2 + Math.floor(i / 9) * 0.11); group.add(m); shown.push(m);
   });
-  // A lacquered box for the pack, on the cloth in front.
-  const box = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.05, 0.14), new THREE.MeshStandardMaterial({ color: 0x6a1a10, roughness: 0.35 })); box.position.set(0.4, y0 + 0.025, 0.28); group.add(box);
-  glassCase(group, 1.3, 0.44, 0.85);
-  return y0;
+  const box = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.05, 0.14), new THREE.MeshStandardMaterial({ color: 0x6a1a10, roughness: 0.35 })); box.position.set(0.4, y + 0.025, 0.3); group.add(box); shown.push(box);
+  group.userData.display = shown;
+  return y;
 }
 
 /* --- Card batch three. Karnöffel (Wing III), Ombre and Cassino (Wing IV), Conquian (Wing V). */

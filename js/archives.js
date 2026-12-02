@@ -1439,6 +1439,74 @@ function buildJungle(group) {
   return y;
 }
 
+/* --- Zohn Ahl (Wing VI): the Kiowa stave game, as Stewart Culin recorded it. A blanket with forty stones laid in a
+ * circle in four tens; a creek drawn across two opposite gaps and a dry branch at the other two; the flat ahl
+ * stone in the middle, which the staves are thrown against; the two awls; and the counting sticks. Drawn for the
+ * hall after Culin's description, not copied from any one board. */
+const ZA_R = 0.34, ZA_STEP = 360 / 44.8, ZA_GAP = ZA_STEP * 2.2; // degrees: 36 steps within the tens and 4 gaps make the circle
+// Where a side's stone k (1-40) lies: side 0 counts to the left from the near creek, side 1 to the right.
+function zaStoneAngle(k) { return (ZA_GAP / 2 + (k - 1) * ZA_STEP + Math.floor((k - 1) / 10) * (ZA_GAP - ZA_STEP)) * Math.PI / 180; }
+function zaAt(pl, k, r = ZA_R) { const a = zaStoneAngle(k) * (pl ? 1 : -1); return V3(Math.sin(a) * r, 0, Math.cos(a) * r); }
+const ZA_AWL = [0xb8321e, 0x2a5a9a];
+function zaAwl(pl) {
+  const g = new THREE.Group(), mat = new THREE.MeshStandardMaterial({ color: ZA_AWL[pl], roughness: 0.5 });
+  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.01, 0.08, 10), mat); shaft.position.y = 0.04; g.add(shaft);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.014, 12, 8), new THREE.MeshStandardMaterial({ color: 0xe8d8b0, roughness: 0.6 })); head.position.y = 0.084; g.add(head);
+  g.userData.mats = [mat];
+  return g;
+}
+// A stave: a split stick, round on one side and flat on the other, the flat side marked with a groove (red, or
+// green on the sahe). Up: the flat side.
+const ZA_STAVE_L = 0.13;
+function zaStave(sahe) {
+  const flat = new THREE.MeshStandardMaterial({ roughness: 0.6, map: tex(32, 256, (g, w, h) => {
+    g.fillStyle = '#d8b880'; g.fillRect(0, 0, w, h);
+    g.strokeStyle = 'rgba(90,60,20,.25)'; for (let y = 0; y < h; y += 9) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y + 4); g.stroke(); }
+    g.fillStyle = sahe ? '#2a7a4a' : '#b0281a'; g.fillRect(w / 2 - 4, 12, 8, h - 24);
+  }) });
+  const round = new THREE.MeshStandardMaterial({ color: 0x7a5228, roughness: 0.7 });
+  const m = new THREE.Mesh(new THREE.BoxGeometry(0.017, 0.008, ZA_STAVE_L), [round, round, flat, round, round, round]);
+  m.userData.mats = [flat];
+  return m;
+}
+// Counting sticks: thin peeled twigs, laid side by side.
+const zaStickGeo = new THREE.CylinderGeometry(0.0025, 0.0025, 0.11, 6), zaStickMat = new THREE.MeshStandardMaterial({ color: 0xd8c49a, roughness: 0.7 });
+function zaStickSpot(pl, k) { return V3((pl ? 0.5 : -0.5) + (k % 8) * 0.011 * (pl ? -1 : 1), 0.0025 + Math.floor(k / 8) * 0.005, pl ? -0.3 : 0.3); }
+function buildZohnahl(group) {
+  const W = 1.3, D = 0.95;
+  // The blanket: dark wool with a woven border.
+  topPlane(group, W, D, TOP + 0.003, tex(640, 468, (g, w, h) => {
+    g.fillStyle = '#5a2a1a'; g.fillRect(0, 0, w, h); speckle(g, w, h, 5000, ['#4e2416', '#663222', '#542818'], 1.3);
+    for (const [i, c] of [[0, '#c89a4a'], [1, '#2a3a5a'], [2, '#c89a4a']]) { g.strokeStyle = c; g.lineWidth = 6; g.strokeRect(12 + i * 9, 12 + i * 9, w - 24 - i * 18, h - 24 - i * 18); }
+    // The two creeks and the two dry branches, across the gaps between the tens.
+    const cx = w / 2, cy = h / 2, s = w / W, r1 = (ZA_R - 0.06) * s, r2 = (ZA_R + 0.07) * s;
+    for (const a of [0, Math.PI]) { // creeks: near and far
+      g.strokeStyle = '#3a6a9a'; g.lineWidth = 14; g.lineCap = 'round'; g.beginPath();
+      for (let k = 0; k <= 12; k++) { const r = r1 + (r2 - r1) * k / 12, wob = Math.sin(k * 1.3) * 6; g.lineTo(cx + Math.sin(a) * r + Math.cos(a) * wob, cy + Math.cos(a) * r - Math.sin(a) * wob); }
+      g.stroke(); g.strokeStyle = 'rgba(200,225,250,.5)'; g.lineWidth = 3; g.stroke();
+    }
+    for (const a of [Math.PI / 2, -Math.PI / 2]) { // dry branches: a forked twig
+      g.strokeStyle = '#8a6a3a'; g.lineWidth = 5; g.lineCap = 'round';
+      const p = r => [cx + Math.sin(a) * r, cy + Math.cos(a) * r];
+      g.beginPath(); g.moveTo(...p(r1)); g.lineTo(...p(r2)); g.stroke();
+      const [mx, my] = p((r1 + r2) / 2); g.beginPath(); g.moveTo(mx, my); g.lineTo(mx + 14, my - 14); g.moveTo(mx, my); g.lineTo(mx - 12, my - 16); g.stroke();
+    }
+  }), { roughness: 0.98 });
+  const y = TOP + 0.004, stoneGeo = new THREE.SphereGeometry(0.014, 12, 8), shown = [];
+  const stoneMats = [0x2a2622, 0x35302b, 0x403a33].map(color => new THREE.MeshStandardMaterial({ color, roughness: 0.9 })); // river stones, dark under the light
+  for (let k = 1; k <= 40; k++) {
+    const st = new THREE.Mesh(stoneGeo, stoneMats[k % 3]);
+    const at = zaAt(0, k); st.scale.set(1, 0.45, 1 + Math.random() * 0.2); st.rotation.y = Math.random() * 3; st.position.set(at.x, y + 0.005, at.z); group.add(st);
+  }
+  const ahl = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.085, 0.022, 20), new THREE.MeshStandardMaterial({ color: 0x4a443c, roughness: 0.95 }));
+  ahl.scale.z = 0.8; ahl.position.y = y + 0.011; group.add(ahl); group.userData.ahlTop = y + 0.022;
+  // On display: the staves as just thrown against the ahl stone, the awls part way round, and the counters.
+  [1, 0, 1, 1].forEach((up, k) => { const s = zaStave(k === 3); s.position.set(-0.04 + k * 0.026, y + 0.026, 0.01 * (k % 2)); s.rotation.set(0, 0.2 - k * 0.08, up ? 0 : Math.PI); group.add(s); shown.push(s); });
+  [[0, 7], [1, 13]].forEach(([pl, k]) => { const a = zaAwl(pl), at = zaAt(pl, k, ZA_R - 0.035 + pl * 0.07); a.position.set(at.x, y, at.z); group.add(a); shown.push(a); });
+  for (const pl of [0, 1]) for (let k = 0; k < 4; k++) { const st = new THREE.Mesh(zaStickGeo, zaStickMat); st.rotation.x = Math.PI / 2; const at = zaStickSpot(pl, k); st.position.set(at.x, y + at.y, at.z); group.add(st); shown.push(st); }
+  group.userData.display = shown;
+  return y;
+}
 /* --- Wing VI: Bagh-chal, the tiger game of Nepal, on a lined board */
 const BC_S = 0.11;
 function bcCell(i) { const r = (i / 5) | 0, c = i % 5; return { x: (c - 2) * BC_S, z: (2 - r) * BC_S }; }
@@ -2042,8 +2110,8 @@ function buildPatience(group) {
   return y;
 }
 /* Ganjifa: round, hand-painted cards. A Mughal pack's eight suits, each with its own ground colour, shown with
- * numerals and its two court cards, the mir (king) and the wazir (minister); and two Dashavatara cards. Our own
- * paintings after the style, not copies of any pack. */
+ * numerals and its two court cards, the mir (king) and the wazir (minister); and two Dashavatara cards, on display
+ * only. Our own paintings after the style, not copies of any pack. */
 const GJ_SUITS = [
   { name: 'Slaves', ground: '#c9a33a', ink: '#3a1e0a' }, { name: 'Crowns', ground: '#7a2a1e', ink: '#f2d27a' },
   { name: 'Swords', ground: '#2a3a5a', ink: '#e8e0c8' }, { name: 'Red gold', ground: '#9a1e1a', ink: '#f6c04a' },
@@ -2092,25 +2160,42 @@ function gjAvatar(kind) { // two Dashavatara suits: the fish (Matsya) and the to
     else { g.beginPath(); g.ellipse(w / 2, h / 2, 64, 48, 0, 0, TAU); g.fill(); g.stroke(); g.strokeStyle = 'rgba(58,30,10,.6)'; for (let i = -1; i <= 1; i++) { g.beginPath(); g.moveTo(w / 2 + i * 30, h / 2 - 44); g.lineTo(w / 2 + i * 30, h / 2 + 44); g.stroke(); } g.fillStyle = '#e8b83a'; g.beginPath(); g.arc(w / 2 + 80, h / 2, 16, 0, TAU); g.fill(); }
   });
 }
+// A round card to play with: lacquered, its face painted, its back a gold rosette on dark red. c < 0 is a back
+// (online, a card this screen may not see).
+const GJ_R = 0.045, gjGeo = new THREE.CylinderGeometry(GJ_R, GJ_R, 0.0016, 36);
+const gjEdgeMat = new THREE.MeshStandardMaterial({ color: 0x2a1a0c, roughness: 0.4 });
+let gjBackMat = null; const gjFaceMats = {};
+function gjBack() {
+  if (!gjBackMat) gjBackMat = new THREE.MeshStandardMaterial({ roughness: 0.35, map: tex(128, 128, (g, w, h) => {
+    g.fillStyle = '#1a120a'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#6a1a12'; g.beginPath(); g.arc(w / 2, h / 2, w / 2 - 2, 0, TAU); g.fill();
+    g.strokeStyle = '#d8b04a'; g.lineWidth = 3; g.beginPath(); g.arc(w / 2, h / 2, w / 2 - 7, 0, TAU); g.stroke();
+    g.fillStyle = '#d8b04a'; for (let k = 0; k < 8; k++) { const a = k * TAU / 8; g.beginPath(); g.ellipse(w / 2 + Math.cos(a) * 20, h / 2 + Math.sin(a) * 20, 14, 6, a, 0, TAU); g.fill(); }
+    g.fillStyle = '#6a1a12'; g.beginPath(); g.arc(w / 2, h / 2, 9, 0, TAU); g.fill();
+  }) });
+  return gjBackMat;
+}
+function gjCard(c) {
+  if (c >= 0 && !gjFaceMats[c]) { const su = (c / 12) | 0, r = c % 12; gjFaceMats[c] = new THREE.MeshStandardMaterial({ map: gjFace(su, r === 11 ? 12 : r === 10 ? 11 : r + 1), roughness: 0.35 }); }
+  const m = new THREE.Mesh(gjGeo, [gjEdgeMat, c >= 0 ? gjFaceMats[c] : gjBack(), gjBack()]);
+  m.userData.c = c; m.userData.mats = c >= 0 ? [gjFaceMats[c]] : [];
+  return m;
+}
 function buildGanjifa(group) {
-  const base = new THREE.Mesh(new THREE.BoxGeometry(1.25, 0.04, 0.78), new THREE.MeshLambertMaterial({ color: 0x241008 }));
-  base.position.y = TOP + 0.02; group.add(base);
-  const y0 = TOP + 0.041, edge = new THREE.MeshStandardMaterial({ color: 0x2a1a0c, roughness: 0.4 });
-  // A sloped board in dark cloth, so the round faces look at you: three rows of nine.
-  const board = new THREE.Group(); board.position.set(0, TOP + 0.21, -0.05); board.rotation.x = -0.5; group.add(board);
-  board.add(new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.36, 0.02), new THREE.MeshStandardMaterial({ color: 0x1a2a3a, roughness: 0.95 })));
+  // A low table spread with a dark cloth, as the game was played sitting round a cloth.
+  const y = cardTable(group, ['#1e2c3e', '#1a2636', '#24344a', '#16202e'], 1.3, 1.0), shown = [];
+  // On display: each suit's mir, wazir and a numeral, in three rows, and a lacquered box for the pack.
   const faces = [];
   GJ_SUITS.forEach((S, k) => { faces.push(gjFace(k, 12), gjFace(k, 11), gjFace(k, [1, 3, 5, 7, 9, 4, 6, 10][k])); });
   faces.push(gjAvatar(0), gjAvatar(1), gjFace(3, 10));
   faces.forEach((map, i) => {
-    const r = 0.052, m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.003, 40), [edge, new THREE.MeshStandardMaterial({ map, roughness: 0.35, metalness: 0.05 }), edge]);
-    m.rotation.x = Math.PI / 2; m.rotation.y = rand(-0.3, 0.3);
-    m.position.set(-0.48 + (i % 9) * 0.12, 0.115 - Math.floor(i / 9) * 0.115, 0.013); board.add(m);
+    const r = 0.045, m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.003, 40), [gjEdgeMat, new THREE.MeshStandardMaterial({ map, roughness: 0.35, metalness: 0.05 }), gjEdgeMat]);
+    m.rotation.y = rand(-0.3, 0.3);
+    m.position.set(-0.44 + (i % 9) * 0.11, y + 0.0015, -0.2 + Math.floor(i / 9) * 0.11); group.add(m); shown.push(m);
   });
-  // A lacquered box for the pack, on the cloth in front.
-  const box = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.05, 0.14), new THREE.MeshStandardMaterial({ color: 0x6a1a10, roughness: 0.35 })); box.position.set(0.4, y0 + 0.025, 0.28); group.add(box);
-  glassCase(group, 1.3, 0.44, 0.85);
-  return y0;
+  const box = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.05, 0.14), new THREE.MeshStandardMaterial({ color: 0x6a1a10, roughness: 0.35 })); box.position.set(0.4, y + 0.025, 0.3); group.add(box); shown.push(box);
+  group.userData.display = shown;
+  return y;
 }
 
 /* --- Card batch three. Karnöffel (Wing III), Ombre and Cassino (Wing IV), Conquian (Wing V). */
@@ -3447,6 +3532,118 @@ function buildLandlord(group) {
   return TOP + 0.021;
 }
 
+/* --- L'Attaque (Wing V): Hermance Edan's battle game of 1909. A board of 9 x 10 squares with three lakes across
+ * the middle, and two armies of 36 cardboard pieces standing upright in tin stands, each showing its rank to its
+ * owner only. The pieces here are our own: a rank and a plain emblem on the face, the army's colour on the back. */
+const AT_S = 0.07; // one square
+// Where square q stands, seen from the seat at this screen (view): that seat's own rows are always the near ones.
+function atCell(q, view = 0) { const r = (q / 9) | 0, c = q % 9, k = view ? -1 : 1; return { x: k * (c - 4) * AT_S, z: k * (r - 4.5) * AT_S }; }
+const AT_ARMY_COL = ['#a8281e', '#24508e'];
+const AT_SHORT = ['Flag', 'Spy', 'Scout', 'Sapper', 'Sergeant', 'Lieutenant', 'Captain', 'Commandant', 'Colonel', 'General', 'Commander', 'Mine'];
+const atTexCache = {};
+function atEmblem(g, rank, cx, cy, ink) {
+  g.save(); g.translate(cx, cy); g.fillStyle = ink; g.strokeStyle = ink; g.lineWidth = 4; g.lineJoin = 'round';
+  if (rank === 0) { // a flag on its staff
+    g.fillRect(-22, -30, 4, 62);
+    g.beginPath(); g.moveTo(-18, -30); g.quadraticCurveTo(4, -40, 26, -28); g.lineTo(26, 0); g.quadraticCurveTo(4, -10, -18, -2); g.closePath(); g.fill();
+  } else if (rank === 11) { // a mine: a ball with its fuse and horns
+    g.beginPath(); g.arc(0, 4, 22, 0, TAU); g.fill();
+    for (let k = 0; k < 6; k++) { const a = k * TAU / 6; g.fillRect(Math.cos(a) * 24 - 3, 4 + Math.sin(a) * 24 - 3, 6, 6); }
+    g.beginPath(); g.moveTo(0, -18); g.quadraticCurveTo(10, -32, 20, -30); g.stroke();
+  } else if (rank === 1) { // the spy's eye
+    g.beginPath(); g.moveTo(-28, 0); g.quadraticCurveTo(0, -24, 28, 0); g.quadraticCurveTo(0, 24, -28, 0); g.closePath(); g.stroke();
+    g.beginPath(); g.arc(0, 0, 9, 0, TAU); g.fill();
+  } else { // the rank, large
+    g.font = `700 ${rank === 10 ? 50 : 58}px "Almendra SC",Georgia,serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(String(rank), 0, 4);
+  }
+  g.restore();
+}
+function atFace(owner, rank) {
+  const key = owner * 20 + rank;
+  if (!atTexCache[key]) atTexCache[key] = tex(128, 148, (g, w, h) => {
+    g.fillStyle = '#f1e6cc'; g.fillRect(0, 0, w, h);
+    g.strokeStyle = AT_ARMY_COL[owner]; g.lineWidth = 10; g.strokeRect(5, 5, w - 10, h - 10);
+    atEmblem(g, rank, w / 2, 64, rank === 11 ? '#2a2420' : AT_ARMY_COL[owner]);
+    g.fillStyle = '#2a2420'; g.font = `700 ${AT_SHORT[rank].length > 8 ? 15 : 18}px "Montserrat",sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(AT_SHORT[rank].toUpperCase(), w / 2, h - 26);
+  });
+  return atTexCache[key];
+}
+function atBack(owner) {
+  const key = 'b' + owner;
+  if (!atTexCache[key]) atTexCache[key] = tex(128, 148, (g, w, h) => {
+    g.fillStyle = AT_ARMY_COL[owner]; g.fillRect(0, 0, w, h);
+    g.strokeStyle = 'rgba(255,240,210,.22)'; g.lineWidth = 3;
+    for (let k = -h; k < w + h; k += 18) { g.beginPath(); g.moveTo(k, 0); g.lineTo(k + h, h); g.moveTo(k + h, 0); g.lineTo(k, h); g.stroke(); }
+    g.strokeStyle = 'rgba(255,240,210,.7)'; g.lineWidth = 5; g.strokeRect(9, 9, w - 18, h - 18);
+    g.fillStyle = AT_ARMY_COL[owner]; g.beginPath(); g.arc(w / 2, h / 2, 26, 0, TAU); g.fill();
+    g.strokeStyle = 'rgba(255,240,210,.8)'; g.lineWidth = 4; g.stroke();
+    g.fillStyle = 'rgba(255,240,210,.9)'; g.font = '700 24px "Almendra SC",Georgia,serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('L\'A', w / 2, h / 2 + 1);
+  });
+  return atTexCache[key];
+}
+const AT_TILE_W = 0.05, AT_TILE_H = 0.058, AT_TILE_D = 0.006;
+const atTileGeo = new THREE.BoxGeometry(AT_TILE_W, AT_TILE_H, AT_TILE_D), atStandGeo = new THREE.BoxGeometry(0.054, 0.007, 0.02);
+const atEdge = new THREE.MeshStandardMaterial({ color: 0xd8ccb0, roughness: 0.8 }), atTin = new THREE.MeshStandardMaterial({ color: 0x8a8c90, metalness: 0.6, roughness: 0.4 });
+/* One piece: a card in a tin stand. Its front (+z) faces its owner. owner is the army; rank is -1 when this screen
+ * may not know it (online, the other army's pieces come as backs). */
+function atPiece(owner) {
+  const g = new THREE.Group();
+  const stand = new THREE.Mesh(atStandGeo, atTin); stand.position.y = 0.0035; g.add(stand);
+  const tile = new THREE.Mesh(atTileGeo, [atEdge, atEdge, atEdge, atEdge, null, null]); g.add(tile);
+  g.userData.tile = tile; g.userData.owner = owner; atLean(g, true);
+  return g;
+}
+// A piece leans a little in its stand, toward the far side of the board as this screen sees it, so the side that
+// faces the visitor (a face, or the other army's backs) tilts up to be read. near: its front faces the visitor.
+function atLean(p, near) {
+  const t = p.userData.tile, a = near ? -0.4 : 0.4;
+  t.rotation.set(a, 0, 0); t.position.set(0, 0.006 + AT_TILE_H / 2 * Math.cos(a), AT_TILE_H / 2 * Math.sin(a) * 0.6);
+}
+// Paint a piece: its front shows the rank to its owner (when this screen knows it); its back shows the rank too
+// once a fight has shown it, or else the army's colour.
+function atPaint(p, rank, shown) {
+  const t = p.userData.tile, o = p.userData.owner, face = rank >= 0 ? atFace(o, rank) : null;
+  const key = `${rank}:${shown}`; if (p.userData.painted === key) return; p.userData.painted = key;
+  t.material[4] = new THREE.MeshStandardMaterial({ map: face || atBack(o), roughness: 0.7 });
+  t.material[5] = new THREE.MeshStandardMaterial({ map: shown && face ? face : atBack(o), roughness: 0.7 });
+}
+function buildLattaque(group) {
+  const W = 9 * AT_S + 0.08, D = 10 * AT_S + 0.08;
+  const board = new THREE.Mesh(new THREE.BoxGeometry(W, 0.02, D), new THREE.MeshStandardMaterial({ color: 0x4a3a22, roughness: 0.6 }));
+  board.position.y = TOP + 0.01; group.add(board);
+  const pw = 900, ph = Math.round(pw * D / W), sc = pw / W, st = AT_S * sc, ox = pw / 2 - 4.5 * st, oy = ph / 2 - 5 * st;
+  const R = window.LibrariumRules.lattaque;
+  topPlane(group, W, D, TOP + 0.0205, tex(pw, ph, g => {
+    g.fillStyle = '#4a3a22'; g.fillRect(0, 0, pw, ph);
+    for (let q = 0; q < 90; q++) {
+      const r = (q / 9) | 0, c = q % 9, x = ox + c * st, y = oy + r * st; // row 0 at the top of the canvas: the far side
+      g.fillStyle = R.LAKE.has(q) ? '#4a86b4' : (r + c) % 2 ? '#c9c08e' : '#d3cb9a';
+      g.fillRect(x, y, st, st);
+      if (R.LAKE.has(q)) {
+        g.strokeStyle = 'rgba(225,240,255,.55)'; g.lineWidth = 3;
+        for (const f of [0.3, 0.55, 0.8]) { g.beginPath(); for (let k = 0; k <= 8; k++) { const xx = x + 6 + k * (st - 12) / 8, yy = y + f * st + Math.sin(k * 1.7 + r) * 4; k ? g.lineTo(xx, yy) : g.moveTo(xx, yy); } g.stroke(); }
+      }
+      g.strokeStyle = 'rgba(60,44,20,.45)'; g.lineWidth = 2; g.strokeRect(x, y, st, st);
+    }
+    // The no man's land of the two middle rows, between the lakes.
+    g.strokeStyle = '#3a2c18'; g.lineWidth = 4; g.setLineDash([12, 8]);
+    for (const r of [4, 6]) { g.beginPath(); g.moveTo(ox, oy + r * st); g.lineTo(ox + 9 * st, oy + r * st); g.stroke(); }
+    g.setLineDash([]); g.lineWidth = 6; g.strokeRect(ox, oy, 9 * st, 10 * st);
+  }), { roughness: 0.75 });
+  const y = TOP + 0.021, shown = [];
+  // On display: both armies set out, the near one's ranks to the visitor.
+  R.init();
+  R.board.forEach((id, q) => {
+    if (id === null) return;
+    const o = R.owner(id), p = atPiece(o), c = atCell(q);
+    atPaint(p, R.rank(id), false); atLean(p, !o); p.position.set(c.x, y, c.z); p.rotation.y = o ? Math.PI : 0;
+    group.add(p); shown.push(p);
+  });
+  group.userData.display = shown;
+  return y;
+}
 /* --- New tables: Chinese checkers, Hex, Gomoku and Dominoes */
 const CC_D = 0.058;
 function ccCell(i) { const [x, , z] = window.LibrariumRules.chinese.CELLS[i]; return { x: CC_D * (x + z / 2), z: CC_D * z * 0.866 }; }
@@ -4737,9 +4934,9 @@ const STOPS = [
     eyebrow: 'Wing IV · Librarium Archives', status: null, begin: 'foxgeese',
     body: [
       'Printing changed how people played. Rules were set down in books, boards were sold as printed sheets, and court games became family games at the kitchen table. This wing follows chess\'s new queen and the rise of draughts, and games that travelled from India and China into parlours around the world.',
-      'Twenty-three tables are open: Fox and Geese, where you play the fox; modern chess, at the New Queen; Draughts; Primero, the ancestor of poker; International draughts on its board of a hundred squares; Pachisi; the Game of the Goose; Ombre, at its three-cornered table; Cribbage; Faro, against the bank; Dominoes; Scopa; Tablut; Pope Joan, on its board of eight compartments; Whist, with a Scribe as your partner; Patience, played alone; Cassino; Skat; Écarté; Snakes and Ladders; Bézique; Ludo; and Mahjong, with three Scribes.'
+      'Twenty-five tables are open: Fox and Geese, where you play the fox; modern chess, at the New Queen; Draughts; Primero, the ancestor of poker; International draughts on its board of a hundred squares; Pachisi; the Game of the Goose; Ombre, at its three-cornered table; Cribbage; Faro, against the bank; Dominoes; Scopa; Tablut; Pope Joan, on its board of eight compartments; Whist, with a Scribe as your partner; Nain Jaune, the yellow dwarf; Patience, played alone; Cassino; Skat; Bell and Hammer, with its auction of five cards; Écarté; Snakes and Ladders; Bézique; Ludo; and Mahjong, with three Scribes.'
     ],
-    facts: [['Tables', 'Fox and Geese, Chess, Draughts, Primero, International draughts, Pachisi, the Goose, Ombre, Cribbage, Faro, Dominoes, Scopa, Tablut, Pope Joan, Whist, Patience, Cassino, Skat, Écarté, Snakes and Ladders, Bézique, Ludo, Mahjong']],
+    facts: [['Tables', 'Fox and Geese, Chess, Draughts, Primero, International draughts, Pachisi, the Goose, Ombre, Cribbage, Faro, Dominoes, Scopa, Tablut, Pope Joan, Whist, Nain Jaune, Patience, Cassino, Skat, Bell and Hammer, Écarté, Snakes and Ladders, Bézique, Ludo, Mahjong']],
   },
   { id: 'foxgeese', wing: 4, title: 'Fox and Geese', date: 'by c. 1300 CE', rail: 'Fox and Geese',
     eyebrow: 'Northern Europe · Middle Ages', status: ['known', 'Rules survive in tradition'], game: 'foxgeese',
@@ -4996,9 +5193,9 @@ const STOPS = [
     eyebrow: 'Wing V · Librarium Archives', status: null, begin: 'mansion',
     body: [
       'With cheap colour printing, board games became products. Publishers in Salem, Springfield, London and Ravensburg sold games about virtue, money and getting ahead, and inventors patented their ideas. This wing runs from the first American board games to the ancestors of games still on the shelf, and ends with Librarium\'s own.',
-      'All sixteen tables are open: the Mansion of Happiness, Euchre, Conquian, the Checkered Game of Life, Pinochle, Reversi, Halma, Hearts, Dots and Boxes, Chinese checkers, the Landlord\'s Game, Gin Rummy, Contract Bridge, Spades, Kalah and Hex.'
+      'All seventeen tables are open: the Mansion of Happiness, Euchre, Conquian, the Checkered Game of Life, Pinochle, Reversi, Halma, Hearts, Dots and Boxes, Chinese checkers, the Landlord\'s Game, L\'Attaque, Gin Rummy, Contract Bridge, Spades, Kalah and Hex.'
     ],
-    facts: [['Tables', 'Mansion of Happiness, Euchre, Conquian, Checkered Game of Life, Pinochle, Reversi, Halma, Hearts, Dots and Boxes, Chinese checkers, the Landlord\'s Game, Gin Rummy, Contract Bridge, Spades, Kalah, Hex']],
+    facts: [['Tables', 'Mansion of Happiness, Euchre, Conquian, Checkered Game of Life, Pinochle, Reversi, Halma, Hearts, Dots and Boxes, Chinese checkers, the Landlord\'s Game, L\'Attaque, Gin Rummy, Contract Bridge, Spades, Kalah, Hex']],
   },
   { id: 'mansion', wing: 5, title: 'The Mansion of Happiness', date: '1843 CE', rail: 'Mansion of Happiness',
     eyebrow: 'Salem, Massachusetts', status: ['known', 'Rules survive in print'], game: 'mansion',
@@ -5100,6 +5297,16 @@ const STOPS = [
     ],
     facts: [['Patent', 'U.S. 748,626, 1904'], ['Inventor', 'Lizzie Magie'], ['Descendant', 'Monopoly (1935)']],
     build: buildLandlord },
+  { id: 'lattaque', wing: 5, title: 'L\'Attaque', date: '1909 CE', rail: 'L\'Attaque',
+    eyebrow: 'France, then Britain', status: ['known', 'Rules survive in print'], game: 'lattaque',
+    note: 'The pieces are painted for the hall, not copied from the printed figures, and where the lakes lie and the draw after 200 quiet moves are the hall\'s rules. With a friend at this screen, each army is shown only behind a hand-off screen.',
+    body: [
+      'Hermance Edan filed a French patent on 26 November 1908 for a "jeu de bataille avec pièces mobiles sur damier", a battle game with moving pieces on a chequered board, and it was granted in 1909. The historian Thierry Depaulis traces it to a game Edan had worked out in the 1880s. From 1910 the firm Au Jeu Retrouvé sold it as L\'Attaque, and it reached Britain before the First World War.',
+      'Its idea was new to Western board games: each side sees only its own ranks. A piece is shown only when it fights, so a player bluffs, probes with Scouts and remembers what every fight revealed. The armies are those of the Belle Époque, from a Commander-in-chief down to sergeants, with sappers who clear mines and a spy who alone can take the commander.',
+      'In 1925 H. P. Gibson & Sons of London bought the rights and sold it for some fifty years, first as L\'Attaque and later as The Attack; their Tri-tactics of 1932 joined it to its sea and air cousins, Dover Patrol and Aviation. Stratego, first published in the Netherlands in 1946, is very nearly the same game with more pieces. L\'Attaque has been called a descendant of the Chinese animal game Jungle, in Wing VI, but R. C. Bell pointed out that Jungle was first published in the twentieth century, too late to be its parent.'
+    ],
+    facts: [['Patent', 'France, filed 1908, granted 1909'], ['Inventor', 'Hermance Edan'], ['Board', '9 × 10 squares, with three lakes'], ['Descendant', 'Stratego (1946)']],
+    build: buildLattaque },
   { id: 'gin', wing: 5, title: 'Gin Rummy', date: '1909 CE', rail: 'Gin Rummy',
     eyebrow: 'New York, then Hollywood', status: ['known', 'Still played'], game: 'gin',
     body: [
@@ -5147,10 +5354,10 @@ const STOPS = [
   { id: 'wing6', wing: 6, title: 'Games of the World', short: 'Wing VI', date: 'Across the oceans', rail: 'Wing VI',
     eyebrow: 'Wing VI · Librarium Archives', status: null, begin: 'mutorere',
     body: [
-      'The other wings follow one long road, from Egypt and Mesopotamia through Europe to the shop shelf. But play has many homelands. This wing gathers games from the Pacific, Africa and Asia: some ancient, some first written down by visitors, all still played today.',
-      'All seventeen tables are open: Mū tōrere from Aotearoa New Zealand, Shogi, Gomoku and Hanafuda from Japan, Ma Diao and Jungle from China, Nard from Iran and the Caucasus, Makruk from Thailand, Bagh-chal from Nepal, Kōnane from Hawaiʻi, Yut Nori and Janggi from Korea, Fanorona from Madagascar, Bao from the Swahili coast, Morabaraba from southern Africa, and Seega and Tâb from Egypt.'
+      'The other wings follow one long road, from Egypt and Mesopotamia through Europe to the shop shelf. But play has many homelands. This wing gathers games from the Pacific, Africa, Asia and the Great Plains: some ancient, some first written down by visitors, most still played today.',
+      'All nineteen tables are open: Mū tōrere from Aotearoa New Zealand, Shogi, Gomoku and Hanafuda from Japan, Ganjifa from Mughal India, Ma Diao and Jungle from China, Zohn Ahl from the Kiowa, Nard from Iran and the Caucasus, Makruk from Thailand, Bagh-chal from Nepal, Kōnane from Hawaiʻi, Yut Nori and Janggi from Korea, Fanorona from Madagascar, Bao from the Swahili coast, Morabaraba from southern Africa, and Seega and Tâb from Egypt.'
     ],
-    facts: [['Tables', 'Mū tōrere, Shogi, Gomoku, Hanafuda, Ma Diao, Jungle, Nard, Makruk, Bagh-chal, Kōnane, Yut Nori, Janggi, Fanorona, Bao, Morabaraba, Seega, Tâb']],
+    facts: [['Tables', 'Mū tōrere, Shogi, Gomoku, Hanafuda, Ganjifa, Ma Diao, Jungle, Zohn Ahl, Nard, Makruk, Bagh-chal, Kōnane, Yut Nori, Janggi, Fanorona, Bao, Morabaraba, Seega, Tâb']],
   },
   { id: 'mutorere', wing: 6, title: 'Mū tōrere', date: 'first described in 1917', rail: 'Mū tōrere',
     eyebrow: 'Aotearoa New Zealand · Māori', status: ['known', 'Still played'], game: 'mutorere',
@@ -5186,14 +5393,14 @@ const STOPS = [
     facts: [['Cards', '48, four for each month'], ['Kinds', 'Brights, animals, ribbons, plain'], ['Maker', 'Nintendo, founded 1889 for hanafuda'], ['Game here', 'Koi-koi, for two']],
     build: buildKoikoi },
   { id: 'ganjifa', wing: 6, title: 'Ganjifa', date: '16th century CE', rail: 'Ganjifa',
-    eyebrow: 'Persia and Mughal India', status: ['known', 'Still painted by hand'],
-    note: 'Our own paintings after the style of Mughal packs. The rules of play are not recorded well enough to set out a table here, so this pack stays behind glass.',
+    eyebrow: 'Persia and Mughal India', status: ['recon', 'Rules partly reconstructed'], game: 'ganjifa',
+    note: 'Our own paintings after the style of Mughal packs. The game at this table is a modern reconstruction from English and Indian accounts of the 19th to the 21st centuries: the order of the cards, the opening by the mir, the hukm and the rule of following are theirs, but how they scored and some of the leads are not recorded well, and the hall fills those gaps.',
     body: [
       'Ganjifa are round cards, painted by hand and lacquered. They came to India from Persia and were popular at the Mughal court in the 16th century: in 1527 the emperor Babur sent a pack as a gift. Court packs were made of ivory inlaid with stones, or of tortoiseshell; bazaar packs of wood, palm leaf, stiffened cloth or pasteboard.',
       'A Mughal pack has 96 cards in eight suits of twelve: ten numerals and two court cards, the mir (king) and the wazir (minister). The suits are slaves, crowns, swords, red gold coins, harps, bills of exchange, white gold coins and cloth. In Dashavatara packs the ten suits are the ten avatars of Vishnu, from the fish and the tortoise onwards.',
       'The game is for three or more players, each for themselves, taking tricks without trumps. In half the suits the numerals rank backwards, the ace highest, and which suit leads depends on whether the game is played by day or by night. Western cards and their games pushed ganjifa aside in the 20th century, but it is still painted in Sawantwadi, Odisha and Bishnupur, among other places.'
     ],
-    facts: [['Mughal pack', '96 cards, eight suits'], ['Court cards', 'Mir and wazir'], ['Dashavatara', 'Ten suits, the avatars of Vishnu'], ['Players', 'Three or more']],
+    facts: [['Mughal pack', '96 cards, eight suits'], ['Court cards', 'Mir and wazir'], ['Dashavatara', 'Ten suits, the avatars of Vishnu'], ['Game here', 'Three players, by day or by night']],
     build: buildGanjifa },
   { id: 'madiao', wing: 6, title: 'Ma Diao', date: 'by c. 1600 CE', rail: 'Ma Diao',
     eyebrow: 'China · the late Ming', status: ['recon', 'Rules partly reconstructed'], game: 'madiao',
@@ -5231,6 +5438,16 @@ const STOPS = [
     ],
     facts: [['Board', '7 × 9, with two rivers'], ['Animals', 'Eight each, elephant down to rat'], ['Win', 'Enter the enemy den']],
     build: buildJungle },
+  { id: 'zohnahl', wing: 6, title: 'Zohn Ahl', date: 'recorded in the 1890s', rail: 'Zohn Ahl',
+    eyebrow: 'The Kiowa, on the southern Great Plains', status: ['known', 'Rules recorded by Culin'], game: 'zohnahl',
+    note: 'The blanket, stones and staves are drawn for the hall from Culin\'s description, not copied from a Kiowa board. The game as the Kiowa play and remember it may differ from Culin\'s account; the Kiowa Tribe is the authority on its own games.',
+    body: [
+      'Zohn Ahl (in Kiowa, tsòñ:áugyà) was played by the Kiowa people on a blanket or a cotton cloth. Forty stones were laid in a circle, in four tens, and a flat stone, the ahl stone, was set in the middle: each player threw a handful of four staves down hard against it, and counted how they fell.',
+      'The staves were split sticks of willow or elm, round on one side and flat on the other; three were marked on the flat side in red, and the fourth, the sahe, in blue, black or green. Two gaps across the circle were creeks, and a marker that landed at the near bank fell in and went back to the start; the other two gaps were dry branches, and meant nothing. The two sides\' awls ran round in opposite ways, and an awl that landed on the other side\'s whipped it back. Counters changed hands with every fall and every whipping, and a side that won them all won the game.',
+      'Stewart Culin, of the University of Pennsylvania\'s museum and later the Brooklyn Museum, described the game in Chess and Playing-Cards (1898) and in Games of the North American Indians (1907), his survey of games across the continent. Games of this kind, a circle of counting places and thrown staves, were played by many peoples of the Plains and the Southwest, and Zohn Ahl is often given as the example of them all.'
+    ],
+    facts: [['People', 'Kiowa'], ['Board', 'Forty stones round the ahl stone, with two creeks'], ['Throws', 'Four staves, one marked as the sahe'], ['Recorded by', 'Stewart Culin, 1898 and 1907']],
+    build: buildZohnahl },
   { id: 'konane', wing: 6, title: 'Kōnane', date: 'by 1778–79', rail: 'Kōnane',
     eyebrow: 'Hawaiʻi', status: ['known', 'Still played'], game: 'konane',
     body: [
@@ -5367,7 +5584,7 @@ const SENET = Object.assign(SENET_RULES, {
   pieceH: 0,
 });
 const R = window.LibrariumRules;
-const GAMES = { ur: UR, senet: SENET, morris: R.morris, oware: R.oware, brandubh: R.brandubh, tables: R.tables, shatranj: R.shatranj, foxgeese: R.foxgeese, draughts: R.draughts, goose: R.goose, reversi: R.reversi, dotsboxes: R.dotsboxes, halma: R.halma, go: R.go, alquerque: R.alquerque, xiangqi: R.xiangqi, snakes: R.snakes, tarocchi: R.tarocchi, mutorere: R.mutorere, konane: R.konane, fanorona: R.fanorona, chess: R.chess, shogi: R.shogi, yut: R.yut, pachisi: R.pachisi, mahjong: R.mahjong, bao: R.bao, landlord: R.landlord, chinese: R.chinese, hex: R.hex, gomoku: R.gomoku, dominoes: R.dominoes, tablut: R.tablut, makruk: R.makruk, kalah: R.kalah, cribbage: R.cribbage, morabaraba: R.morabaraba, ludo: R.ludo, janggi: R.janggi, chaturaji: R.chaturaji, seega: R.seega, tab: R.tab, baghchal: R.baghchal, fourseasons: R.fourseasons, hounds: R.hounds, latrunculi: R.latrunculi, patolli: R.patolli, mansion: R.mansion, lifegame: R.lifegame, jungle: R.jungle, chaturanga: R.chaturanga, whist: R.whist, rithmo: R.rithmo, lewischess: R.lewischess, courier: R.courier, hazard: R.hazard, piquet: R.piquet, bezique: R.bezique, scopa: R.scopa, euchre: R.euchre, patience: R.patience, karnoffel: R.karnoffel, ombre: R.ombre, conquian: R.conquian, cassino: R.cassino, hearts: R.hearts, pinochle: R.pinochle, skat: R.skat, nard: R.nard, xii: R.xii, koikoi: R.koikoi, idraughts: R.idraughts, hnefatafl: R.hnefatafl, primero: R.primero, madiao: R.madiao, popejoan: R.popejoan, nainjaune: R.nainjaune, bellhammer: R.bellhammer, faro: R.faro, ecarte: R.ecarte, gin: R.gin, spades: R.spades, bridge: R.bridge };
+const GAMES = { ur: UR, senet: SENET, morris: R.morris, oware: R.oware, brandubh: R.brandubh, tables: R.tables, shatranj: R.shatranj, foxgeese: R.foxgeese, draughts: R.draughts, goose: R.goose, reversi: R.reversi, dotsboxes: R.dotsboxes, halma: R.halma, go: R.go, alquerque: R.alquerque, xiangqi: R.xiangqi, snakes: R.snakes, tarocchi: R.tarocchi, mutorere: R.mutorere, konane: R.konane, fanorona: R.fanorona, chess: R.chess, shogi: R.shogi, yut: R.yut, pachisi: R.pachisi, mahjong: R.mahjong, bao: R.bao, landlord: R.landlord, chinese: R.chinese, hex: R.hex, gomoku: R.gomoku, dominoes: R.dominoes, tablut: R.tablut, makruk: R.makruk, kalah: R.kalah, cribbage: R.cribbage, morabaraba: R.morabaraba, ludo: R.ludo, janggi: R.janggi, chaturaji: R.chaturaji, seega: R.seega, tab: R.tab, baghchal: R.baghchal, fourseasons: R.fourseasons, hounds: R.hounds, latrunculi: R.latrunculi, patolli: R.patolli, mansion: R.mansion, lifegame: R.lifegame, jungle: R.jungle, chaturanga: R.chaturanga, whist: R.whist, rithmo: R.rithmo, lewischess: R.lewischess, courier: R.courier, hazard: R.hazard, piquet: R.piquet, bezique: R.bezique, scopa: R.scopa, euchre: R.euchre, patience: R.patience, karnoffel: R.karnoffel, ombre: R.ombre, conquian: R.conquian, cassino: R.cassino, hearts: R.hearts, pinochle: R.pinochle, skat: R.skat, nard: R.nard, xii: R.xii, koikoi: R.koikoi, idraughts: R.idraughts, hnefatafl: R.hnefatafl, primero: R.primero, madiao: R.madiao, popejoan: R.popejoan, nainjaune: R.nainjaune, bellhammer: R.bellhammer, lattaque: R.lattaque, ganjifa: R.ganjifa, zohnahl: R.zohnahl, faro: R.faro, ecarte: R.ecarte, gin: R.gin, spades: R.spades, bridge: R.bridge };
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
 
 /* --------------------------------------------------------- tweens */
@@ -6655,6 +6872,83 @@ const LANDLORD_P = {
   score: () => { const G = GAMES.landlord; return [['You', '$' + G.worth(0)], ['Scribe', '$' + G.worth(1)], 'worth']; },
   scores: () => { const G = GAMES.landlord; return multiScores(s => '$' + G.worth(s), 'worth'); },
 };
+// L'Attaque: the pieces stand on their squares facing their owners. The seat at this screen (ME()) always has
+// its army on the near side and sees its own ranks; the other army shows its backs until a fight shows a piece.
+// Taken pieces lie face up beside the board, on the side of the army that lost them.
+const LATTAQUE_P = {
+  camW: 0.95, camD: 0.7, camElev: 60,
+  intro() {
+    const G = GAMES.lattaque;
+    return (G.stage === 'setup' ? `You command ${ME() ? 'blue' : 'red'}, at the near side. Your army is set out at random: swap pieces until you like it, then press Ready. ` : '') + this.prompt();
+  },
+  prompt() { return GAMES.lattaque.prompt0(); },
+  setup(ex) {
+    const G = GAMES.lattaque;
+    ex.group.userData.display.forEach(m => { m.visible = false; });
+    (ex.pieces || []).forEach(m => ex.group.remove(m)); ex.pieces = [];
+    this.ex = ex; this.cell = Array(90).fill(null); this.lost = [0, 0];
+    G.board.forEach((id, q) => { if (id === null) return; const p = this.make(id); p.position.copy(this.pos(q)); p.rotation.y = this.yaw(id); atLean(p, this.ownerOf(id) === ME()); this.cell[q] = p; });
+    for (const id of G.dead) { const o = G.owner(id), p = this.make(id); this.layLost(p, o, this.lost[o]++); }
+    this.paint();
+  },
+  leave(ex) { ex.group.userData.display.forEach(m => { m.visible = true; }); (ex.pieces || []).forEach(m => ex.group.remove(m)); ex.pieces = []; this.cell = null; },
+  make(id) { const p = atPiece(this.ownerOf(id)); p.userData.id = id; this.ex.group.add(p); this.ex.pieces.push(p); return p; },
+  // A back (a negative id) is always the other army's.
+  ownerOf(id) { return id < 0 ? 1 - ME() : GAMES.lattaque.owner(id); },
+  yaw(id) { return this.ownerOf(id) === ME() ? 0 : Math.PI; },
+  pos(q) { const c = atCell(q, ME()); return V3(c.x, GAMES.lattaque.surface, c.z); },
+  lostSpot(owner, k) { const s = owner === ME() ? 1 : -1; return V3(s * (0.4 + (k % 4) * 0.056), GAMES.lattaque.surface + 0.0035, s * (0.3 - ((k / 4) | 0) * 0.068)); },
+  // A taken piece lies face up, out of its stand, reading the right way up from this seat.
+  layLost(p, owner, k) { p.position.copy(this.lostSpot(owner, k)); p.rotation.set(-Math.PI / 2, 0, 0); const t = p.userData.tile; t.position.set(0, 0, 0); t.rotation.x = 0; p.children[0].visible = false; },
+  // Faces: a piece's own side sees its rank; anyone sees it once it has fought, or when the game is over.
+  paint() {
+    const G = GAMES.lattaque;
+    for (const p of this.ex.pieces) {
+      const id = p.userData.id, rank = id >= 0 ? G.rank(id) : -1, dead = G.dead.includes(id);
+      const mine = this.ownerOf(id) === ME(), shown = dead || G.known.includes(id) || !!G.over;
+      atPaint(p, mine || shown ? rank : -1, shown);
+    }
+  },
+  meshesFor(m) { return m.from !== undefined && this.cell ? [this.cell[m.from]] : []; },
+  ringFor(m) { return m.to !== undefined ? this.pos(m.to) : null; },
+  fromFor(m) { return m.from !== undefined ? this.pos(m.from) : null; },
+  ringTone: m => (m.kind === 'attack' ? 'ember' : 'gold'),
+  // While setting out, a click on the second piece swaps it with the first (its ring stands under it).
+  ringOnMesh(m, mesh) { return m.kind === 'swap' && this.cell[m.to] === mesh; },
+  async play(m) {
+    const G = GAMES.lattaque, tok = play.token;
+    if (m.kind === 'swap') {
+      const a = this.cell[m.from], b = this.cell[m.to];
+      const res = G.apply(m);
+      this.cell[m.from] = b; this.cell[m.to] = a;
+      await Promise.all([hop(a, this.pos(m.to), 0.3, 0.06), b && hop(b, this.pos(m.from), 0.3, 0.06)]);
+      return res;
+    }
+    if (m.kind !== 'move' && m.kind !== 'attack') { const res = G.apply(m); this.setup(this.ex); return res; }
+    const mesh = this.cell[m.from], victim = this.cell[m.to];
+    const res = G.apply(m), ev = (res.events || []).find(e => e.type === 'attack');
+    if (!ev) { this.cell[m.from] = null; this.cell[m.to] = mesh; await hop(mesh, this.pos(m.to), 0.3, 0.03); return res; }
+    // An attack: the attacker steps up to the defender, both are shown, and the loser leaves the board.
+    const half = this.pos(m.from).lerp(this.pos(m.to), 0.45);
+    await hop(mesh, half, 0.25, 0.02); if (tok !== play.token) return res;
+    // The real ids, now known to both sides (online the page's backs became ranks in the state before the move).
+    mesh.userData.id = ev.a; victim.userData.id = ev.d; this.paint();
+    await wait(800); if (tok !== play.token) return res;
+    const out = p => { const o = this.ownerOf(p.userData.id); this.layLost(p, o, this.lost[o]++); };
+    this.cell[m.from] = null; this.cell[m.to] = null;
+    if (ev.res === 'att' || ev.res === 'both') out(victim);
+    if (ev.res === 'def' || ev.res === 'both') out(mesh);
+    if (ev.res === 'att' && !ev.scout) { this.cell[m.to] = mesh; await hop(mesh, this.pos(m.to), 0.2, 0.02); }
+    else if (ev.res !== 'def' && ev.res !== 'both') { this.cell[m.from] = mesh; await hop(mesh, this.pos(m.from), 0.2, 0.02); }
+    if (ev.res === 'def' || ev.res === 'none') this.cell[m.to] = victim;
+    if (tok !== play.token) return res;
+    this.paint();
+    return res;
+  },
+  onFinish() { if (this.ex) this.setup(this.ex); }, // every piece shown (online, the referee shows the other army at the end)
+  count(pl) { const G = GAMES.lattaque; return G.board.filter(id => id !== null && this.ownerOf(id) === pl).length; },
+  score() { return [['You', this.count(0)], ['Scribe', this.count(1)], 'pieces standing']; },
+};
 const CHINESE_P = {
   camW: 1.08, ringScale: 0.45,
   intro() { return `You play red, from the point of the star nearest you, and move first${GAMES.chinese.n > 2 ? `; the others follow clockwise round the star` : ''}. ` + this.prompt(); },
@@ -7440,6 +7734,69 @@ const JUNGLE_P = {
     return res;
   },
   score: () => { const G = GAMES.jungle; return [['You', G.count(0)], ['Scribe', G.count(1)], 'animals']; },
+};
+// Zohn Ahl: each awl stands beside its stone (yours on the inside of the circle, the Scribe's on the outside, so
+// both show on one stone); the staves fall on the ahl stone; each side's counting sticks lie at its own corner.
+const ZOHNAHL_P = {
+  camW: 1.2, camD: 0.72,
+  intro() { return `You play red. Both awls start beside the creek nearest you: yours goes round to the left, the Scribe's to the right. Each side has ${GAMES.zohnahl.cnt[0]} counters. ` + this.prompt(); },
+  prompt: () => 'Throw the staves when you are ready.',
+  setup(ex) {
+    const G = GAMES.zohnahl, y = G.surface;
+    ex.group.userData.display.forEach(m => { m.visible = false; });
+    this.ex = ex;
+    if (!this.awls || this.awls[0].parent !== ex.group) {
+      this.awls = [0, 1].map(pl => { const a = zaAwl(pl); ex.group.add(a); return a; });
+      this.staves = [0, 1, 2, 3].map(k => { const s = zaStave(k === 3); ex.group.add(s); return s; });
+      this.sticks = Array.from({ length: 16 }, () => { const s = new THREE.Mesh(zaStickGeo, zaStickMat); s.rotation.x = Math.PI / 2; ex.group.add(s); return s; });
+    }
+    [...this.awls, ...this.staves].forEach(m => { m.visible = true; });
+    G.seatList().forEach(pl => this.awls[pl].position.copy(this.local(pl, G.pos[pl][0])));
+    this.layStaves([0, 0, 0, 0], true);
+    this.laySticks();
+  },
+  leave(ex) {
+    ex.group.userData.display.forEach(m => { m.visible = true; });
+    [...(this.awls || []), ...(this.staves || []), ...(this.sticks || [])].forEach(m => { m.visible = false; });
+  },
+  local(pl, k) { const at = zaAt(pl, k, ZA_R - 0.035 + pl * 0.07); at.y = GAMES.zohnahl.surface; return at; },
+  staveSpot(k) { return V3(-0.04 + k * 0.026, this.ex.group.userData.ahlTop + 0.004, (k % 2) * 0.012 - 0.006); },
+  layStaves(faces, instant) {
+    this.staves.forEach((s, k) => { s.position.copy(this.staveSpot(k)); s.rotation.set(0, 0.25 - k * 0.09 + (instant ? 0 : (Math.random() - 0.5) * 0.3), faces[k] ? 0 : Math.PI); });
+  },
+  async throwStaves(faces) {
+    const tok = play.token;
+    await Promise.all(this.staves.map((s, k) => {
+      const to = this.staveSpot(k), spin = (Math.random() - 0.5) * 4, from = V3(0.1 - k * 0.02, to.y + 0.15, 0.3);
+      return tween(0.55 + k * 0.04, t => {
+        s.position.lerpVectors(from, to, t); s.position.y = to.y + Math.sin(t * Math.PI) * 0.06 * (1 - t) + (1 - t) * 0.12;
+        s.rotation.set(0, spin * (1 - t) + 0.25 - k * 0.09, (faces[k] ? 0 : Math.PI) + (1 - t) * 8);
+      });
+    }));
+    if (tok === play.token) this.layStaves(faces);
+  },
+  laySticks() {
+    const G = GAMES.zohnahl; let i = 0;
+    for (const pl of [0, 1]) for (let k = 0; k < G.cnt[pl]; k++) { const s = this.sticks[i++], at = zaStickSpot(pl, k); s.visible = true; s.position.set(at.x, G.surface + at.y, at.z); }
+    for (; i < this.sticks.length; i++) this.sticks[i].visible = false;
+  },
+  meshesFor(m) { return [this.awls[m.pl]]; },
+  ringFor(m) { return this.local(m.pl, m.to); },
+  fromFor(m) { return this.local(m.pl, m.from); },
+  async play(m) {
+    const G = GAMES.zohnahl, tok = play.token, awl = this.awls[m.pl];
+    if (m.faces) await this.throwStaves(m.faces);
+    for (const k of G.steps(m)) {
+      if (tok !== play.token) return {};
+      const back = k === 1 && m.lose;
+      await hop(awl, this.local(m.pl, k), back ? 0.45 : 0.13, back ? 0.1 : 0.03);
+    }
+    const res = G.apply(m);
+    for (const o of res.moved) { if (tok !== play.token) return res; await hop(this.awls[o.pl], this.local(o.pl, G.pos[o.pl][0]), 0.45, 0.1); }
+    this.laySticks();
+    return res;
+  },
+  score() { const G = GAMES.zohnahl; return [['You', G.cnt[0]], ['Scribe', G.cnt[1]], 'counters']; },
 };
 const CHATURANGA_P = {
   camW: 1.2,
@@ -8634,6 +8991,90 @@ const OMBRE_P = {
     const G = GAMES.ombre, T = G.trump >= 0 ? asPack(G.SUITS[G.trump]) + ' trumps' : 'bidding';
     const who = G.ombre < 0 ? '' : ` · Ombre: ${G.ombre === ME() ? 'you' : G.who(G.ombre)}`, n = seatLabels(G, ['You', 'East', 'West']);
     return [[n[0], G.bank[0]], [n[1], G.bank[1]], [n[2], G.bank[2]], `deal ${Math.min(G.deals + 1, G.limit)} of ${G.limit} · ${T}${who} · tricks ${G.tricks.join('–')}`];
+  },
+};
+// Ganjifa, for three round a cloth: you at the near side, East on your right and West on your left; play goes
+// to the right. Online, the table turns so that the seat at this screen (ME()) sits at the near side. Your hand
+// lies face up in two rows; the others' face down along their sides; each player's tricks are stacked beside them.
+const gjAt = s => (s - ME() + 3) % 3;
+const GANJIFA_P = {
+  camW: 1.0, camD: 0.74,
+  intro() { const G = GAMES.ganjifa; return `You sit South; East is on your right and West on your left, and play goes to the right. It is played by ${G.variant}: the mir of ${G.SUITS[G.leadSuit]} opens. ` + this.prompt(); },
+  prompt() { return GAMES.ganjifa.prompt0(ME()); },
+  choosePrompt() { return GAMES.ganjifa.prompt0(ME()); },
+  setup(ex) { ex.group.userData.display.forEach(m => { m.visible = false; }); this.ex = ex; this.redeal(); },
+  leave(ex) { ex.group.userData.display.forEach(m => { m.visible = true; }); (this.cards || []).forEach(m => ex.group.remove(m)); this.cards = []; },
+  y: () => GAMES.ganjifa.surface + 0.001,
+  card(c) { let m = this.mesh.get(c); if (!m) { m = gjCard(c); this.ex.group.add(m); this.cards.push(m); this.mesh.set(c, m); } return m; },
+  // Where a seat's cards lie, by its place at this screen (0 near, 1 right, 2 left).
+  handSpot(at, i, n) {
+    const y = this.y() + i * 0.0003;
+    if (at === 0) { const rows = n > 16 ? 2 : 1, per = Math.ceil(n / rows), row = (i / per) | 0, k = i % per; return V3((k - (per - 1) / 2) * 0.05, y + row * 0.002, 0.4 - (rows - 1 - row) * 0.08); }
+    const t = (i - (n - 1) / 2) * 0.017, x = at === 1 ? 0.55 : -0.55;
+    return V3(x, y, at === 1 ? -t : t);
+  },
+  trickSpot(at, j) { const o = [[0, 0.1], [0.17, -0.04], [-0.17, -0.04]][at]; return V3(o[0] + j * 0.034, this.y() + 0.003 + j * 0.0004, o[1] - j * 0.012); },
+  pileSpot(at, k) { const o = [[0.44, 0.2], [0.36, -0.36], [-0.36, -0.36]][at]; return V3(o[0], this.y() + k * 0.0005, o[1]); },
+  down(m) { m.rotation.set(Math.PI, 0, 0); },
+  up(m) { m.rotation.set(0, (Math.random() - 0.5) * 0.4, 0); },
+  redeal() {
+    const G = GAMES.ganjifa;
+    (this.cards || []).forEach(m => this.ex.group.remove(m));
+    this.cards = []; this.mesh = new Map(); this.piles = [0, 0, 0]; this.cardsIn = [0, 0, 0];
+    for (let s = 0; s < 3; s++) this.layHand(s, true);
+    // A resumed game: the cards played go to the piles of those who won tricks (in order: their exact tricks are not kept).
+    const done = G.played.slice(0, G.played.length - G.trick.length), left = G.tricks.slice();
+    let k = 0;
+    for (let t = 0; k < done.length; t++) {
+      let w = left.findIndex(n => n > 0); if (w < 0) w = 0; left[w]--;
+      const size = t === 0 ? 6 : 3, to = this.pileSpot(gjAt(w), this.piles[w]++);
+      done.slice(k, k + size).forEach((c, j) => { const m = this.card(c); this.down(m); m.position.set(to.x, to.y + j * 0.0004, to.z); });
+      k += size;
+    }
+    G.trick.forEach((t, j) => { const m = this.card(t.card); this.up(m); m.position.copy(this.trickSpot(gjAt(t.seat), j)); });
+  },
+  layHand(seat, instant) {
+    const G = GAMES.ganjifa, h = G.hands[seat], at = gjAt(seat), jobs = [];
+    h.forEach((c, i) => {
+      const m = this.card(c), to = this.handSpot(at, i, h.length);
+      if (seat === ME() && c >= 0) m.rotation.set(0, 0, 0); else this.down(m);
+      if (instant) m.position.copy(to); else jobs.push(hop(m, to, 0.2, 0.008));
+    });
+    return Promise.all(jobs);
+  },
+  meshesFor(m) { return ['play', 'open', 'throw'].includes(m.kind) && m.seat === ME() ? [this.mesh.get(m.card)] : []; },
+  ringFor: () => null,
+  fromFor: () => null,
+  async play(m) {
+    const G = GAMES.ganjifa, tok = play.token, before = G.trick.length;
+    const res = G.apply(m);
+    let j = before;
+    for (const e of res.events || []) {
+      if (tok !== play.token) return res;
+      if (e.type === 'deal') { this.redeal(); continue; }
+      if (e.type === 'play') {
+        const mc = this.card(e.card), at = this.trickSpot(gjAt(e.seat), j++);
+        sfx.card();
+        const turn = mc.rotation.x !== 0;
+        if (turn) tween(0.3, k => { mc.rotation.x = Math.PI * (1 - k); });
+        await hop(mc, at, 0.3, 0.05);
+        this.up(mc);
+        if (G.need !== 'throw' || e.seat !== m.seat) await this.layHand(e.seat);
+      }
+      if (e.type === 'trick') {
+        await wait(m.kind === 'throw' ? 900 : 700); if (tok !== play.token) return res;
+        const to = this.pileSpot(gjAt(e.winner), this.piles[e.winner]++);
+        const cards = G.lastTrick.cards.map(c => this.card(c));
+        await Promise.all(cards.map((mc, i) => { tween(0.3, t => { mc.rotation.x = Math.PI * t; }); return hop(mc, V3(to.x, to.y + i * 0.0004, to.z), 0.35, 0.03); }));
+        cards.forEach(mc => this.down(mc));
+        await this.layHand(e.winner);
+      }
+    }
+    return res;
+  },
+  score() {
+    const G = GAMES.ganjifa, n = seatLabels(G, ['You', 'East', 'West']);
+    return [[n[0], G.bank[0]], [n[1], G.bank[1]], [n[2], G.bank[2]], `deal ${Math.min(G.deals + 1, G.limit)} of ${G.limit} · tricks ${G.tricks.join('–')}`];
   },
 };
 // Conquian: your hand near you and the Scribe's across the table, each player's melds laid out in front of
@@ -9985,7 +10426,7 @@ const BEZIQUE_P = {
     return [['You', G.total[0] + live * G.score[0]], ['Scribe', G.total[1] + live * G.score[1]], `${G.variant === 'deal' ? 'one deal' : 'to 1,000'} · trumps ${trumps} · stock ${G.stock.length + (G.turnUp === null ? 0 : 1)}`];
   },
 };
-const PRES = { ur: racePresenter(UR), senet: racePresenter(SENET), morris: MORRIS_P, oware: OWARE_P, brandubh: BRANDUBH_P, tables: TABLES_P, shatranj: SHATRANJ_P, foxgeese: FOXGEESE_P, draughts: DRAUGHTS_P, goose: racePresenter(GOOSE), reversi: REVERSI_P, dotsboxes: DOTS_P, halma: HALMA_P, go: GO_P, alquerque: ALQUERQUE_P, xiangqi: XIANGQI_P, snakes: racePresenter(SNAKES), tarocchi: TAROCCHI_P, mutorere: MUTORERE_P, konane: KONANE_P, fanorona: FANORONA_P, chess: CHESS_P, shogi: SHOGI_P, yut: YUT_P, pachisi: PACHISI_P, mahjong: MAHJONG_P, bao: BAO_P, landlord: LANDLORD_P, chinese: CHINESE_P, hex: HEX_P, gomoku: GOMOKU_P, dominoes: DOMINOES_P, tablut: TABLUT_P, makruk: MAKRUK_P, kalah: KALAH_P, cribbage: CRIBBAGE_P, morabaraba: MORABARABA_P, ludo: LUDO_P, janggi: JANGGI_P, chaturaji: CHATURAJI_P, seega: SEEGA_P, tab: TAB_P, baghchal: BAGHCHAL_P, fourseasons: FOURSEASONS_P, hounds: HOUNDS_P, latrunculi: LATRUNCULI_P, patolli: PATOLLI_P, mansion: MANSION_P, lifegame: LIFEGAME_P, jungle: JUNGLE_P, chaturanga: CHATURANGA_P, whist: WHIST_P, rithmo: RITHMO_P, lewischess: LEWIS_P, courier: COURIER_P, hazard: HAZARD_P, piquet: PIQUET_P, bezique: BEZIQUE_P, scopa: SCOPA_P, euchre: EUCHRE_P, patience: PATIENCE_P, karnoffel: KARNOFFEL_P, ombre: OMBRE_P, conquian: CONQUIAN_P, cassino: CASSINO_P, hearts: HEARTS_P, pinochle: PINOCHLE_P, skat: SKAT_P, nard: NARD_P, xii: XII_P, koikoi: KOIKOI_P, idraughts: IDRAUGHTS_P, hnefatafl: HNEFATAFL_P, primero: PRIMERO_P, madiao: MADIAO_P, popejoan: POPEJOAN_P, nainjaune: NAINJAUNE_P, bellhammer: BELLHAMMER_P, faro: FARO_P, ecarte: ECARTE_P, gin: GIN_P, spades: SPADES_P, bridge: BRIDGE_P };
+const PRES = { ur: racePresenter(UR), senet: racePresenter(SENET), morris: MORRIS_P, oware: OWARE_P, brandubh: BRANDUBH_P, tables: TABLES_P, shatranj: SHATRANJ_P, foxgeese: FOXGEESE_P, draughts: DRAUGHTS_P, goose: racePresenter(GOOSE), reversi: REVERSI_P, dotsboxes: DOTS_P, halma: HALMA_P, go: GO_P, alquerque: ALQUERQUE_P, xiangqi: XIANGQI_P, snakes: racePresenter(SNAKES), tarocchi: TAROCCHI_P, mutorere: MUTORERE_P, konane: KONANE_P, fanorona: FANORONA_P, chess: CHESS_P, shogi: SHOGI_P, yut: YUT_P, pachisi: PACHISI_P, mahjong: MAHJONG_P, bao: BAO_P, landlord: LANDLORD_P, chinese: CHINESE_P, hex: HEX_P, gomoku: GOMOKU_P, dominoes: DOMINOES_P, tablut: TABLUT_P, makruk: MAKRUK_P, kalah: KALAH_P, cribbage: CRIBBAGE_P, morabaraba: MORABARABA_P, ludo: LUDO_P, janggi: JANGGI_P, chaturaji: CHATURAJI_P, seega: SEEGA_P, tab: TAB_P, baghchal: BAGHCHAL_P, fourseasons: FOURSEASONS_P, hounds: HOUNDS_P, latrunculi: LATRUNCULI_P, patolli: PATOLLI_P, mansion: MANSION_P, lifegame: LIFEGAME_P, jungle: JUNGLE_P, chaturanga: CHATURANGA_P, whist: WHIST_P, rithmo: RITHMO_P, lewischess: LEWIS_P, courier: COURIER_P, hazard: HAZARD_P, piquet: PIQUET_P, bezique: BEZIQUE_P, scopa: SCOPA_P, euchre: EUCHRE_P, patience: PATIENCE_P, karnoffel: KARNOFFEL_P, ombre: OMBRE_P, conquian: CONQUIAN_P, cassino: CASSINO_P, hearts: HEARTS_P, pinochle: PINOCHLE_P, skat: SKAT_P, nard: NARD_P, xii: XII_P, koikoi: KOIKOI_P, idraughts: IDRAUGHTS_P, hnefatafl: HNEFATAFL_P, primero: PRIMERO_P, madiao: MADIAO_P, popejoan: POPEJOAN_P, nainjaune: NAINJAUNE_P, bellhammer: BELLHAMMER_P, lattaque: LATTAQUE_P, ganjifa: GANJIFA_P, zohnahl: ZOHNAHL_P, faro: FARO_P, ecarte: ECARTE_P, gin: GIN_P, spades: SPADES_P, bridge: BRIDGE_P };
 
 /* --------------------------------------------------------- camera */
 const cam = { pos: new THREE.Vector3(0, 1.62, 2.4), yaw: 0, pitch: -0.02 };
@@ -10494,9 +10935,9 @@ function toggleOn(g, t) { const v = ((store.toggles || {})[g.id] || {})[t.id]; r
 // Pass-and-play: two visitors share the screen at a two-player table with nothing hidden.
 // (The two-player card tables are here too: each hand shows only on its player's turn, behind a hand-off screen.)
 const HOTSEAT = new Set(['gin', 'ecarte', 'scopa', 'cassino', 'conquian', 'piquet', 'dominoes', 'koikoi', 'tarocchi', 'cribbage', 'primero', 'bezique', 'pinochle', 'faro',
-  'chinese', 'foxgeese', 'go', 'morris', 'oware', 'brandubh', 'shatranj', 'draughts', 'reversi', 'dotsboxes', 'halma', 'alquerque', 'xiangqi', 'mutorere', 'konane', 'fanorona', 'chess', 'shogi', 'bao', 'hex', 'gomoku', 'tablut', 'makruk', 'kalah', 'morabaraba', 'janggi', 'chaturanga', 'seega', 'baghchal', 'latrunculi', 'rithmo', 'jungle', 'lewischess', 'courier', 'idraughts', 'hnefatafl',
+  'chinese', 'foxgeese', 'go', 'morris', 'oware', 'brandubh', 'shatranj', 'draughts', 'reversi', 'dotsboxes', 'halma', 'alquerque', 'xiangqi', 'mutorere', 'konane', 'fanorona', 'chess', 'shogi', 'bao', 'hex', 'gomoku', 'tablut', 'makruk', 'kalah', 'morabaraba', 'janggi', 'chaturanga', 'seega', 'baghchal', 'latrunculi', 'rithmo', 'jungle', 'lewischess', 'courier', 'idraughts', 'hnefatafl', 'lattaque',
   // dice games too: each player throws for themselves
-  'ur', 'senet', 'tables', 'goose', 'snakes', 'yut', 'pachisi', 'ludo', 'tab', 'hounds', 'patolli', 'mansion', 'lifegame', 'nard', 'xii', 'hazard', 'landlord']);
+  'ur', 'senet', 'tables', 'goose', 'snakes', 'yut', 'pachisi', 'ludo', 'tab', 'hounds', 'patolli', 'mansion', 'lifegame', 'nard', 'xii', 'hazard', 'landlord', 'zohnahl']);
 // (At Faro a second punter may be a friend; alone at the table there is nobody to choose.)
 const friendOn = g => HOTSEAT.has(g.id) && ((store.opponent || {})[g.id] === 'friend') && !(g.playersDefault && playersChosen(g).n < 2);
 /* Tables where the number of players is chosen (an engine with maxPlayers): how many play, and for each seat
@@ -10510,7 +10951,7 @@ const playersChosen = g => { const c = (store.players || {})[g.id] || {}; return
  * player's turn, behind a hand-off screen. With no friend seated, a table plays as it always has. The rules then
  * work by real seat, as online (g.people). */
 const PASS_FOUR = new Set(['chaturaji', 'fourseasons']);
-const HIDDEN_SEATS = new Set(['hearts', 'spades', 'whist', 'euchre', 'bridge', 'karnoffel', 'madiao', 'popejoan', 'nainjaune', 'skat', 'ombre', 'mahjong']);
+const HIDDEN_SEATS = new Set(['hearts', 'spades', 'whist', 'euchre', 'bridge', 'karnoffel', 'madiao', 'popejoan', 'nainjaune', 'skat', 'ombre', 'ganjifa', 'mahjong']);
 const seatedHere = g => PASS_FOUR.has(g.id) || HIDDEN_SEATS.has(g.id);
 // A seat's name as the rules give it with people seated (South, West… or an army's colour).
 const seatColour = (g, s) => { if (g.colours || g.SEATS) return (g.colours || g.SEATS)[s]; const t = Object.create(g); t.people = Array(g.seats).fill(true); return t.who(s); };
@@ -11149,7 +11590,7 @@ const UNDO_OK = new Set(['patience', 'chess', 'xiangqi', 'janggi', 'makruk', 'sh
 // At dice tables the Hint weighs the moves this throw allows; where the moves are fixed (the Goose, Snakes and
 // Ladders, the Mansion, Hazard's bets) there is nothing to weigh.
 const DICE_HINT = new Set(['ur', 'senet', 'tables', 'nard', 'xii', 'yut', 'pachisi', 'ludo', 'patolli', 'tab', 'hounds', 'lifegame']);
-const canHint = g => !!g.aiPlan && (g.dice ? DICE_HINT.has(g.id) : !['mahjong', 'landlord', 'cribbage', 'tarocchi', 'dominoes', 'piquet', 'bezique', 'scopa', 'euchre', 'karnoffel', 'ombre', 'conquian', 'cassino', 'hearts', 'pinochle', 'skat', 'primero', 'madiao', 'popejoan', 'nainjaune', 'bellhammer', 'faro', 'ecarte', 'gin', 'spades', 'bridge', 'fourseasons', 'chaturaji'].includes(g.id));
+const canHint = g => !!g.aiPlan && (g.dice ? DICE_HINT.has(g.id) : !['mahjong', 'landlord', 'cribbage', 'tarocchi', 'dominoes', 'piquet', 'bezique', 'scopa', 'euchre', 'karnoffel', 'ombre', 'ganjifa', 'conquian', 'cassino', 'hearts', 'pinochle', 'skat', 'primero', 'madiao', 'popejoan', 'nainjaune', 'bellhammer', 'faro', 'ecarte', 'gin', 'spades', 'bridge', 'fourseasons', 'chaturaji'].includes(g.id));
 function copyState(g) {
   const out = {}, d = Object.getOwnPropertyDescriptors(g);
   for (const k of Object.keys(d)) if ('value' in d[k] && typeof d[k].value !== 'function' && k !== 'rules' && k !== 'source' && k !== 'surface') out[k] = d[k].value;
@@ -11213,7 +11654,7 @@ $('#lm-hintBtn').addEventListener('click', async () => {
  * A long game against the Scribe is kept in this browser at the start of each of
  * your turns (between tricks, at card tables), and comes back when you sit down
  * again. Only the engine's own state is kept; the table is rebuilt from it. */
-const SAVE_OK = new Set(['ecarte', 'gin', 'spades', 'bridge', 'primero', 'madiao', 'popejoan', 'nainjaune', 'bellhammer', 'faro', 'hearts', 'pinochle', 'skat', 'karnoffel', 'ombre', 'conquian', 'cassino', 'chess', 'xiangqi', 'janggi', 'makruk', 'shatranj', 'chaturanga', 'lewischess', 'courier', 'rithmo', 'whist', 'piquet', 'bezique', 'scopa', 'euchre', 'patience', 'draughts', 'tablut', 'halma', 'reversi', 'idraughts', 'hnefatafl', 'jungle', 'mutorere', 'oware', 'kalah', 'go', 'morris', 'morabaraba', 'brandubh', 'foxgeese', 'dotsboxes', 'alquerque', 'konane', 'fanorona', 'shogi', 'bao', 'chinese', 'hex', 'gomoku', 'seega', 'baghchal', 'latrunculi', 'mahjong']);
+const SAVE_OK = new Set(['ecarte', 'gin', 'spades', 'bridge', 'primero', 'madiao', 'popejoan', 'nainjaune', 'bellhammer', 'lattaque', 'faro', 'hearts', 'pinochle', 'skat', 'karnoffel', 'ombre', 'ganjifa', 'conquian', 'cassino', 'chess', 'xiangqi', 'janggi', 'makruk', 'shatranj', 'chaturanga', 'lewischess', 'courier', 'rithmo', 'whist', 'piquet', 'bezique', 'scopa', 'euchre', 'patience', 'draughts', 'tablut', 'halma', 'reversi', 'idraughts', 'hnefatafl', 'jungle', 'mutorere', 'oware', 'kalah', 'go', 'morris', 'morabaraba', 'brandubh', 'foxgeese', 'dotsboxes', 'alquerque', 'konane', 'fanorona', 'shogi', 'bao', 'chinese', 'hex', 'gomoku', 'seega', 'baghchal', 'latrunculi', 'mahjong']);
 const SAVE_VERSION = 1;
 // Mahjong is kept only when it is your turn to discard: the table is laid out again from the hands, melds and discards.
 GAMES.mahjong.saveable = function () { return this.need.type === 'discard' && this.need.seat === 0 && this.winner === null; };
@@ -11657,6 +12098,10 @@ function renderDice(g, r, shaking = false) {
       const e = document.createElementNS(ns, 'ellipse'); e.setAttribute('cx', '15'); e.setAttribute('cy', '15'); e.setAttribute('rx', '8'); e.setAttribute('ry', '12');
       e.setAttribute('fill', '#1d140c'); e.setAttribute('stroke', '#a8977a'); e.setAttribute('stroke-width', '1.2'); svg.appendChild(e);
       if (r && f) { const c = document.createElementNS(ns, 'circle'); c.setAttribute('cx', '15'); c.setAttribute('cy', '15'); c.setAttribute('r', '4'); c.setAttribute('fill', '#f2ead8'); svg.appendChild(c); }
+    } else if (g.id === 'zohnahl') { // a stave: the flat side up shows its groove, red, or green on the sahe (the fourth)
+      const p = document.createElementNS(ns, 'rect'); p.setAttribute('x', '10'); p.setAttribute('y', '2'); p.setAttribute('width', '10'); p.setAttribute('height', '26'); p.setAttribute('rx', '4');
+      p.setAttribute('fill', r && f ? '#e2c48a' : '#6a4422'); p.setAttribute('stroke', '#a8977a'); p.setAttribute('stroke-width', '1.2'); svg.appendChild(p);
+      if (r && f) { const l = document.createElementNS(ns, 'rect'); l.setAttribute('x', '13.6'); l.setAttribute('y', '5'); l.setAttribute('width', '2.8'); l.setAttribute('height', '20'); l.setAttribute('fill', d.children.length === 3 ? '#2a7a4a' : '#b0281a'); svg.appendChild(l); }
     } else if (g.id === 'ur') {
       const p = document.createElementNS(ns, 'path'); p.setAttribute('d', 'M15 3 L27 26 L3 26 Z');
       p.setAttribute('fill', '#2a2018'); p.setAttribute('stroke', '#a8977a'); p.setAttribute('stroke-width', '1.4'); svg.appendChild(p);
@@ -11732,13 +12177,13 @@ const turnName = () => (play.online ? (play.cur === play.online.seat ? 'Your tur
  * table until the next player says they hold it; only then is their hand laid face up. */
 const SEAT_LAID_HERE = g => SEAT_LAID.has(g.id) && !play.online && play.hotseat;
 function handOff(pl, go) {
-  const g = play.game, tok = play.token, two = !play.seats;
+  const g = play.game, tok = play.token, two = !play.seats, hand = g.handWord || 'hand'; // (L'Attaque hides an army)
   const name = two ? 'your friend' : g.names[pl];
   play.phase = 'handoff'; $('#lm-choices').hidden = true; clearHighlights();
   $('#lm-handoffTitle').textContent = two && pl === 0 ? 'Pass the device back' : `Pass to ${name}`;
-  $('#lm-handoffText').textContent = two ? (pl === 1 ? 'Hand the device to your friend. Their hand is shown on the next screen, so look away.' : 'Hand the device back. Your hand is shown on the next screen.')
-    : `Hand the device to ${name}. The next screen shows ${name}'s hand, so everyone else looks away.`;
-  $('#lm-handoffBtn').textContent = two ? 'Show my hand' : `I am ${name}: show my hand`;
+  $('#lm-handoffText').textContent = two ? (pl === 1 ? `Hand the device to your friend. Their ${hand} is shown on the next screen, so look away.` : `Hand the device back. Your ${hand} is shown on the next screen.`)
+    : `Hand the device to ${name}. The next screen shows ${name}'s ${hand}, so everyone else looks away.`;
+  $('#lm-handoffBtn').textContent = two ? `Show my ${hand}` : `I am ${name}: show my ${hand}`;
   const box = $('#lm-handoff'); box.hidden = false; $('#lm-handoffBtn').focus({ preventScroll: true });
   $('#lm-handoffBtn').onclick = () => {
     box.hidden = true; if (tok !== play.token) return;
@@ -12056,13 +12501,13 @@ function clearHighlights() {
  * (?join=CODE). Each seat has a token, kept in this browser, so a dropped connection or a reload comes back to
  * the same seat. */
 // The tables the server will play: the same list as server/referee.mjs (a test keeps the two in step).
-const ONLINE_GAMES = new Set(['go', 'morris', 'oware', 'brandubh', 'shatranj', 'draughts', 'reversi', 'dotsboxes', 'halma', 'alquerque', 'xiangqi', 'mutorere', 'konane', 'fanorona', 'chess', 'shogi', 'bao', 'hex', 'gomoku', 'tablut', 'makruk', 'kalah', 'morabaraba', 'janggi', 'chaturanga', 'seega', 'baghchal', 'latrunculi', 'rithmo', 'jungle', 'lewischess', 'courier', 'idraughts', 'hnefatafl', 'foxgeese',
-  'ur', 'senet', 'tables', 'goose', 'snakes', 'yut', 'pachisi', 'ludo', 'tab', 'hounds', 'patolli', 'mansion', 'lifegame', 'nard', 'xii', 'hazard', 'landlord', 'chinese', 'bellhammer',
+const ONLINE_GAMES = new Set(['go', 'morris', 'oware', 'brandubh', 'shatranj', 'draughts', 'reversi', 'dotsboxes', 'halma', 'alquerque', 'xiangqi', 'mutorere', 'konane', 'fanorona', 'chess', 'shogi', 'bao', 'hex', 'gomoku', 'tablut', 'makruk', 'kalah', 'morabaraba', 'janggi', 'chaturanga', 'seega', 'baghchal', 'latrunculi', 'rithmo', 'jungle', 'lewischess', 'courier', 'idraughts', 'hnefatafl', 'foxgeese', 'lattaque',
+  'ur', 'senet', 'tables', 'goose', 'snakes', 'yut', 'pachisi', 'ludo', 'tab', 'hounds', 'patolli', 'mansion', 'lifegame', 'nard', 'xii', 'hazard', 'landlord', 'chinese', 'bellhammer', 'zohnahl',
   'gin', 'ecarte', 'scopa', 'cassino', 'conquian', 'piquet', 'dominoes', 'koikoi', 'tarocchi', 'cribbage', 'primero', 'bezique', 'pinochle', 'faro',
-  'hearts', 'spades', 'whist', 'euchre', 'bridge', 'karnoffel', 'madiao', 'popejoan', 'nainjaune', 'skat', 'ombre', 'chaturaji', 'fourseasons', 'mahjong']);
+  'hearts', 'spades', 'whist', 'euchre', 'bridge', 'karnoffel', 'madiao', 'popejoan', 'nainjaune', 'skat', 'ombre', 'ganjifa', 'chaturaji', 'fourseasons', 'mahjong']);
 // The tables laid out from the seat at this screen (ME()): each player's own hand is always the near one, so
 // the second player's view stays on the near side, where a board game's turns round to the far side.
-const SEAT_LAID = new Set(['gin', 'ecarte', 'scopa', 'cassino', 'conquian', 'piquet', 'dominoes', 'koikoi', 'tarocchi', 'cribbage', 'primero', 'bezique', 'pinochle', 'hearts', 'spades', 'whist', 'euchre', 'bridge', 'karnoffel', 'madiao', 'popejoan', 'nainjaune', 'skat', 'ombre', 'mahjong']);
+const SEAT_LAID = new Set(['lattaque', 'gin', 'ecarte', 'scopa', 'cassino', 'conquian', 'piquet', 'dominoes', 'koikoi', 'tarocchi', 'cribbage', 'primero', 'bezique', 'pinochle', 'hearts', 'spades', 'whist', 'euchre', 'bridge', 'karnoffel', 'madiao', 'popejoan', 'nainjaune', 'skat', 'ombre', 'ganjifa', 'mahjong']);
 // The seat at this screen: 0 against the Scribe, or online the seat this player took. A card table shows this
 // seat's hand face up, and the other face down (online, as card backs: the page is never sent those cards).
 // At this screen it is 0, or at a card table with friends here, the seat whose turn it is (play.view, changed
@@ -12829,6 +13274,9 @@ function resolveTarget(hit) {
 }
 function activateTarget(t) {
   if (play.rings.includes(t)) return choose(t.userData.move);
+  // (A move whose ring stands under another piece that can itself be picked, a swap while setting out an army, is
+  // played by a click on that piece: P.ringOnMesh.)
+  if (play.selected && t !== play.selected && play.P.ringOnMesh) { const r = play.rings.find(x => play.P.ringOnMesh(x.userData.move, t)); if (r) return choose(r.userData.move); }
   const list = play.byMesh.get(t);
   if (!list) return;
   if (!play.twoStep || (list.length === 1 && play.P.oneClick)) return choose(list[0]); // (oneClick: a piece with one move goes there at once)
@@ -13189,6 +13637,7 @@ const PRINT_ART = {
   madiao: c => { mdFaceCache.delete(c); return mdFace(c); },
   tarot: c => { tcFaceCache.delete(c); return tcFace(c); },
   hanafuda: c => { hfFaceCache.delete(c); return hfFace(c); },
+  ganjifa: c => { const r = c % 12; return gjFace((c / 12) | 0, r === 11 ? 12 : r === 10 ? 11 : r + 1); }, // drawn afresh each time
 };
 function printArt(kind, args, scale, type) {
   TEX_SCALE = scale || 4;

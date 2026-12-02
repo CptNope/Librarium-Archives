@@ -211,6 +211,7 @@ Saved games store the engine's plain data fields as JSON. Typed-array boards, Se
 | --- | --- | --- | --- | --- |
 | Senet | `senet` | Race, sticks | Heuristic | `extra` on throws of 1, 4 and 5 |
 | Hazard | `hazard` | Dice, stakes | Calls a main of 7; stakes by level | `preThrow` and `aiPre` for stake and main, `extra` while the chance is open, `passTurn` for the caster |
+| Bell and Hammer | `bellhammer` | Dice: eight one-faced dice, an auction of five cards, a pot | Bids up to each card's worth by sampled throws | `PLAYERS`, auction moves with bid steps, the throw's faces drawn when the throw is offered (so every page plays the same throw) |
 | Royal Game of Ur | `ur` | Race, dice | Heuristic | `extra` on rosettes |
 | Hounds and Jackals | `hounds` | Race, sticks (modern reconstruction) | Heuristic | `extra` on holes 15 and 25, `steps` with slides |
 | Weiqi (Go) | `go` | Placement | MCTS with RAVE | `canPass` |
@@ -234,6 +235,7 @@ Saved games store the engine's plain data fields as JSON. Typed-array boards, Se
 | Euchre | `euchre` | Cards: four seats, partnerships, bowers | Bidding by hand worth; trick play by masters and partner | `passTurn`, `variants`, `scribeName` per seat, labelled bidding choices |
 | Karnöffel | `karnoffel` | Cards: four seats, partnerships, a chosen suit with powers, no need to follow | Heuristic with open partner hands; Sharp samples the unseen cards | `passTurn`, `variants`, `scribeName` per seat |
 | Ombre | `ombre` | Cards: three seats, bidding, exchange, matadors | Bidding by hand worth; Sharp samples the hidden hands in play | `passTurn`, `variants`, labelled bids and a marked exchange |
+| Ganjifa | `ganjifa` | Cards: three seats, 96 cards in eight suits, no trumps, an opening trick of six | Leads the hukm of its longest suit; beats when it must with its surest card; Sharp as Fair | `passTurn`, `variants` (day or night), a labelled blind lead with `moveFacts` |
 | Conquian | `conquian` | Cards: melding (rummy) | Meld-and-keep heuristic | `variants`, every meld offered as a labelled choice |
 | Cassino | `cassino` | Cards: fishing with builds | Take, build and trail weighed; Sharp counts the cards taken | `variants`, a pick stage when a card has several plays |
 | Skat | `skat` | Cards: three seats, an auction, the skat, suit, grand and null | Strength by game; Sharp samples the hidden hands in play | `passTurn`, `variants`, a `first` getter (a Scribe may open), labelled bids and a marked discard |
@@ -242,6 +244,7 @@ Saved games store the engine's plain data fields as JSON. Typed-array boards, Se
 | Primero | `primero` | Cards: vying (betting) and an exchange, two players | Win chances by sampling the unseen cards; Sharp reads vies and tries each exchange | `variants`, a `first` getter, labelled vies and a marked exchange |
 | Ma Diao | `madiao` | Cards: four seats, a banker against three, no need to follow | Cheap wins against the banker, partners left alone; Sharp samples the unseen cards | `passTurn`, `scribeName`, a `first` getter, face-down plays |
 | Pope Joan | `popejoan` | Cards: four seats and a dead hand, runs, a staking board | Longest run and honours first; Sharp samples the unseen hands | `passTurn`, `variants`, a `first` getter; runs played out in one move |
+| Nain Jaune | `nainjaune` | Cards: three to eight seats, runs up the ranks in any suit, a board of five compartments | The longest run its hand can play, honours first; Sharp samples the unseen hands | `passTurn`, `seatCounts`, `variants`; runs played out in one move with the follow cards; `moveFacts` names who holds the next rank |
 | Faro | `faro` | Cards: betting against a bank that only deals | None (the bank does not choose) | `solo`, labelled bets on the layout's ranks, coppers and calls |
 | Écarté | `ecarte` | Cards: two players, proposals and exchange, a duty to head the trick | Hand worth; Sharp solves sampled deals exactly | a `first` getter, labelled proposals and a marked exchange |
 | Gin Rummy | `gin` | Cards: rummy with knocking | Least deadwood, then a safe discard (Sharp as Fair) | `variants`, a `first` getter, a labelled knock that then takes a card |
@@ -272,12 +275,14 @@ Saved games store the engine's plain data fields as JSON. Typed-array boards, Se
 | Dots and Boxes | `dotsboxes` | Lines | Exact endgame solver | `followUp`, `variants` |
 | Chinese checkers | `chinese` | Race on a board | Search | `skipTurn` |
 | The Landlord's Game | `landlord` | Race, dice, money | Heuristic | `preThrow`, `final`, `variants` |
+| L'Attaque | `lattaque` | Hidden ranks, a setting-out stage, fights | Weighs fights by the odds of what an unknown piece may be, and walks towards pieces worth attacking; Sharp minds threats more | a `setup` stage of swaps, `moveFacts` for a fresh arrangement, ids as cards for the online view |
 | Kalah | `kalah` | Sowing | Search over move chains | `followUp`, `variants` |
 | Hex | `hex` | Connection | MCTS with RAVE | `toggles` (the swap rule, off by default), `variants` |
 | Mū tōrere | `mutorere` | Blocking | Search | |
 | Shogi | `shogi` | Chess family | Search | drops |
 | Gomoku | `gomoku` | Placement | Threat search | |
 | Jungle | `jungle` | Animal ranks, rivers and dens | Search | threefold repetition is a draw |
+| Zohn Ahl | `zohnahl` | Race, four staves, two awls going opposite ways, counters | None needed | `PLAYERS`, `extra` on rethrows, `final` when one side has every counter |
 | Makruk | `makruk` | Chess family | Search | endgame counts |
 | Kōnane | `konane` | Captures | Search | |
 | Yut Nori | `yut` | Race, sticks | Heuristic | `extra`, stacking |

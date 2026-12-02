@@ -109,7 +109,7 @@ Keys, the move list, replays and the guide are the same at every table: see [Vis
 
 ## How the Scribe plays
 
-**Method:** Hidden information: plays only from what it can see. See [the Scribe](../scribe.md).
+**Method:** Hidden information: plays only from what it can see; L'Attaque, from the fights it has seen. See [the Scribe](../scribe.md).
 
 **Games with hidden cards and tiles:** Bids by the worth of its hand in each suit (bowers, the Joker, aces, length) against a bar that Gentle sets high and Sharp low, and is a little bolder without the Joker. Goes alone only with a strong hand holding two sure tricks (never at Gentle). In play it draws trumps when it holds the best one, cashes sure winners, throws its least card when its partner has the trick, and otherwise wins as cheaply as it can. Gentle plays some cards at random
 

@@ -28,6 +28,7 @@ build-seega.js
 build-tab.js
 build-whist.js
 build-jungle.js
+build-zohnahl.js
 build-bagh-chal.js
 build-four-seasons-chess.js
 build-shatranj-board-and-pieces.js
@@ -53,6 +54,7 @@ build-reversi.js
 build-halma.js
 build-dots-and-boxes.js
 build-the-landlords-game.js
+build-lattaque.js
 build-new-tables.js
 build-more-tables.js
 build-international-draughts.js
@@ -95,6 +97,7 @@ table-pachisi.js
 table-mahjong.js
 table-bao.js
 table-landlord.js
+table-lattaque.js
 table-chinese.js
 table-hex.js
 table-gomoku.js
@@ -114,6 +117,7 @@ table-patolli.js
 table-mansion.js
 table-lifegame.js
 table-jungle.js
+table-zohnahl.js
 table-chaturanga.js
 table-whist.js
 table-rithmo.js
@@ -135,6 +139,7 @@ table-euchre.js
 table-patience.js
 table-karnoffel.js
 table-ombre.js
+table-ganjifa.js
 table-conquian.js
 table-cassino.js
 table-hearts.js

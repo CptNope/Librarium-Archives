@@ -23,11 +23,12 @@ mindmap
       plays only from what it can see
       Tarocchi · Dominoes · Cribbage · Mahjong
       Whist · Piquet · Euchre · Bézique · Scopa · Hanafuda
-      Conquian · Cassino · Pinochle · Gin Rummy
+      Conquian · Cassino · Pinochle · Gin Rummy · Ganjifa
+      L'Attaque, from the fights it has seen
     Sampling the unseen cards
       deals what it cannot see at random and plays each deal out, as Tarocchi's Sharp does
       Karnöffel · Ombre · Skat · Hearts
-      Primero · Ma Diao · Pope Joan
+      Primero · Ma Diao · Pope Joan · Nain Jaune
       Écarté · Spades · Contract Bridge
     Rules of thumb
       scored moves for dice games
@@ -35,9 +36,10 @@ mindmap
       Yut Nori · Pachisi · Ludo · Landlord's Game · Tâb
       Hounds and Jackals · Patolli
       Faro, as a punter beside you
+      Bell and Hammer, bidding up to each card's sampled worth
     Nothing to choose
       the throw moves your one counter
-      Game of the Goose · Snakes and Ladders · Mansion of Happiness
+      Game of the Goose · Snakes and Ladders · Mansion of Happiness · Zohn Ahl
     Every way to use the throw
       both dice tried in both orders, scored by danger and threats
       Chaturaji, three Scribes at once
@@ -117,11 +119,15 @@ The Scribe never looks at the visitor's hand or the deck. Each game's Scribe wor
 | Bézique | Values each card for what it can still meld (marriages, bézique, fours, the sequence, the seven of trumps) and for brisques. While the stock lasts it leads its least useful card, and wins a trick cheaply when there is a brisque to take or a meld to show; Sharp plays for the big melds. In the last eight it leads cards nothing unseen can beat. Gentle sometimes skips a meld or plays at random |
 | Scopa | Scores each play for the cards taken (coins, sevens, the settebello) and a sweep, less the chance the other player can sweep what is left or take a seven, from the cards it has not seen. Sharp counts every card already taken; Fair remembers only the table. Gentle often plays at random |
 | Hazard | Always calls a main of 7, the caster's best. Fair stakes 2; Sharp stakes 1, since the caster has the worse of every bet, unless it is behind near the end |
+| Bell and Hammer | Values each card by throwing the eight dice many times for the counters it would bring, and bids up to a share of that worth (Fair four fifths, Sharp nearly all of it, Gentle a share drawn at random, now and then more than the card is worth), raising by about half the room left |
 | Nard, Duodecim scripta | Every legal full turn, scored for the race, points held ahead of the enemy (Nard), lone pieces the enemy can reach weighed by what a hit would cost, and, in Duodecim scripta, pieces spread over the last six spaces so exact throws can bear them off |
 | Hanafuda (koi-koi) | Takes the most valuable cards and yaku in the making; a card that will not match goes to the table only if its month is spent. Sharp also weighs each card a play leaves on the field by the chance you hold one of its month (counted from the cards it cannot see) and the yaku it would build for you. It stops at 7 points or with few cards left; Sharp calls koi-koi when it is ahead and the visitor is far from a yaku |
 | Primero | Deals out the cards it cannot see many times (its own cards to come, and a hand for you, each improved by a quick exchange) to judge how often its hand wins. It vies when it expects to win well over half the time, vies the rest when far ahead, sees when the pot pays for the risk, and vies on nothing now and then. In the exchange it tries every discard of up to two cards against many draws. Sharp deals more often, reads your vies (a player who vies twice is seldom weak) and bluffs a little more; Gentle often plays at random |
 | Ma Diao | The three players work together against the banker: each beats the banker's card with its cheapest winner, leaves a partner's winning card alone and throws its weakest card face down. The banker wins tricks cheaply until it has its two. Anyone leads a top card it holds, as a sure trick. Sharp deals the unseen cards (the other hands, the stock and the cards thrown face down) many times, plays each deal out and picks the card that pays it most |
 | Pope Joan | The only choice is which suit to lead. Fair leads the suit that lets it play the most cards in a row, above all a run up to its own king or through the honours it holds. Sharp deals the unseen hands, the dead hand included, many times and plays the deal out from each choice, to see which wins it most counters. Gentle often leads at random |
+| Nain Jaune | Starts the run its hand can play furthest, honours first, and plays its follow cards with it. Sharp deals the unseen hands many times and plays each start out |
+| Ganjifa | Throws its weakest cards to the opening: those furthest from ever being a hukm. Leads the hukm of its longest suit, so the next card down may become a hukm in turn. Following, it plays the hukm of the suit when it holds it, the cheapest winner when it plays last, and otherwise its highest winner; when it cannot win it throws its least useful card. With no hukm the lead is drawn at random, as the rules say, so the cards decide much: Sharp plays as Fair, since playing sampled deals out did no better |
+| L'Attaque | Sees only what you would: its own ranks, the pieces fights have shown, and which of your pieces have moved (and so are neither the Flag nor a Mine). It weighs an attack on an unknown piece by the chances of what it might be, from the pieces it has not yet seen, with a bonus for learning one; it walks each piece towards the nearest enemy piece it would expect to beat (a Sapper towards known Mines), keeps strong pieces away from known stronger ones, and avoids going round in circles. Sharp minds every threat to the piece it moves
 | Faro | There is no Scribe against you: the bank only deals. Beside you, a Scribe punter puts a check or two on ranks with at least two cards still to come, now and then coppers a bet or bets the high card, and calls the turn when two of the last three cards are a pair (otherwise only now and then) |
 | Écarté | Counts its hand (trumps by rank, side kings, guarded queens) and plays without proposing, or refuses, when that promises three tricks; in an exchange it keeps trumps and kings. The rules leave few choices in play: it leads its best trump when long in them, otherwise its strongest side card, and follows as cheaply as allowed. Sharp deals your hand at random many times, solves each deal exactly from both sides, and plays (or proposes, or refuses) by how often it wins the point |
 | Gin Rummy | Takes the upcard or the discard when it fits a meld or nearly does; throws the card that leaves least deadwood, keeping pairs and near-runs, and avoids feeding you cards next to those you took from the pile. Knocks as soon as it can. Sharp plays as Fair: a one-draw look-ahead and searches that played whole hands out were tried, and none played better |
@@ -162,6 +168,7 @@ Every Scribe is checked by simulation, playing level against level with seats sw
 | Checkered Game of Life | 71% | 50% | 1,000 each; the spin decides most games |
 | Latrunculi | 4–1, 1 draw | 6–0, 1 draw | 6 and 7; with captures played out, the new Sharp beat the old one 7–0, with 7 draws |
 | Jungle | 12–0 | 7–3, 2 draws | 12 each |
+| L'Attaque | 26–3, 1 draw | 12–11, 7 draws | 30 each, colours swapped; two cautious Scribes often lock each other out and draw by the quiet-move rule |
 | Medieval chess (Lewis chessmen) | 6–0 | 1–0, 5 draws | 6 each; with only checkmate winning, many games are drawn |
 | Courier chess | 5–0, 1 draw | 5–0, 1 draw | 6 each |
 | Piquet | 74% | 55% | 400 parties of six deals each |
@@ -176,11 +183,14 @@ Every Scribe is checked by simulation, playing level against level with seats sw
 | Primero | 160–33, 7 even | 165–123, 12 even | 200 and 300 games of ten hands, seats swapped |
 | Ma Diao (one seat at the level, three at the level below) | +2.8 stakes a game, wins 36% | +1.5 stakes a game, wins 30% | 300 and 200 games of four deals; an even seat wins about 1 in 4 |
 | Pope Joan (one seat at the level, three at the level below) | +4.4 counters a game | +2.0 counters a game | 400 and 200 games of four deals; the cards decide most of it |
+| Nain Jaune (one seat at the level, three at the level below) | +23 counters a game, top in 31% | +33 counters a game, top in 35% | 200 and 60 games of four players, a deal each; an even seat is top in about 1 in 4 |
+| Ganjifa (one seat at the level, two at the level below) | +16.5 counters a game, top in 62% | as Fair | 150 games of four deals; an even seat is top in about 1 in 3 |
 | Écarté | 165–135 | 170–130 | 300 games each, to 5; the deal decides much |
 | Gin Rummy | 147–53 | as Fair | 200 games to 100; at gin Sharp plays as Fair |
 | Spades (both seats of a side at one level) | 73–27 | 44–16 | 100 and 60 games to 250 |
 | Contract Bridge (both seats of a side at one level) | 41–17, 2 level | 28–12 | 60 and 40 Chicago games of four deals |
 | Hazard | about 50% | 56% | 4,000 each; the dice decide almost everything |
+| Bell and Hammer (one seat at the level, three at the level below) | +5.5 counters a game, top in 28% | +6.2 counters a game, top in 26% | 200 and 80 games of four; the dice decide most of it |
 | Nard | 58% | 59% | 100 each |
 | Duodecim scripta | 59% | 56% | 100 each |
 | Hanafuda (koi-koi) | 77% | 53% to 43% | 400 and 800 games of six months; Sharp also weighs what a play leaves on the field for you, and when to call koi-koi |

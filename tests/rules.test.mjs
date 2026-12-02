@@ -3524,3 +3524,173 @@ test('Contract Bridge: whole Chicago games and a rubber between Scribes', () => 
   }
   BRG.setVariant('chicago');
 });
+
+/* -------------------------------------------------------------- L'Attaque */
+const ATG = rules.lattaque;
+const at = (r, c) => r * 9 + c;
+const atId = (pl, rank, k = 0) => pl * 36 + ATG.ARMY.map((x, i) => [x, i]).filter(([x]) => x === rank)[k][1];
+const atSet = (pieces, toMove = 0) => { // pieces: [square, id]
+  ATG.init(); ATG.board.fill(null); ATG.stage = 'play'; ATG.ready = [true, true]; ATG.toMove = toMove;
+  for (const [q, id] of pieces) ATG.board[q] = id;
+};
+test('L\'Attaque: each army is set out on its own four rows, Flag on the back row; both say Ready', () => {
+  for (let n = 0; n < 20; n++) {
+    ATG.init();
+    for (const pl of [0, 1]) {
+      const sq = ATG.board.map((id, q) => [id, q]).filter(([id]) => id !== null && ATG.owner(id) === pl);
+      assert.equal(sq.length, 36);
+      assert.ok(sq.every(([, q]) => ATG.rows(pl).includes((q / 9) | 0)));
+      const flag = sq.find(([id]) => ATG.rank(id) === 0)[1];
+      assert.equal((flag / 9) | 0, pl ? 0 : 9, 'the Flag on the back row');
+    }
+  }
+  ATG.init();
+  assert.equal(ATG.stage, 'setup');
+  const ms = ATG.legal(0);
+  assert.equal(ms.filter(m => m.kind === 'swap').length, 36 * 35);
+  const sw = ms.find(m => m.kind === 'swap'), a = ATG.board[sw.from], b = ATG.board[sw.to];
+  ATG.apply(sw); assert.equal(ATG.board[sw.to], a); assert.equal(ATG.board[sw.from], b);
+  // A fresh arrangement, carried with the move, lands the same on another copy (the page online).
+  const res = ATG.apply({ pl: 0, kind: 'shuffle' });
+  const copy = Object.create(ATG); copy.board = ATG.board.slice(); copy.rows = ATG.rows;
+  copy.board.fill(null, 54); copy.apply({ pl: 0, kind: 'shuffle', layout: res.moveFacts.layout });
+  assert.deepEqual(copy.board.slice(54), ATG.board.slice(54));
+  ATG.apply({ pl: 0, kind: 'ready' }); assert.equal(ATG.toMove, 1); assert.equal(ATG.stage, 'setup');
+  ATG.apply({ pl: 1, kind: 'ready' }); assert.equal(ATG.stage, 'play'); assert.equal(ATG.toMove, 0);
+});
+test('L\'Attaque: who wins a fight', () => {
+  const f = (ra, rd) => ATG.fight(atId(0, ra), atId(1, rd));
+  assert.equal(f(6, 5), 'att'); assert.equal(f(5, 6), 'def'); assert.equal(f(7, 7), 'both');
+  assert.equal(f(1, 10), 'att', 'the Spy attacking takes the Commander-in-chief');
+  assert.equal(ATG.fight(atId(1, 10), atId(0, 1)), 'att', 'but not when the Commander-in-chief attacks it');
+  assert.equal(f(3, 11), 'att', 'a Sapper clears a Mine'); assert.equal(f(10, 11), 'def', 'a Mine takes anyone else');
+  assert.equal(f(2, 2), 'none', 'Scouts cannot take each other');
+  assert.equal(f(2, 0), 'att', 'anyone takes the Flag');
+});
+test('L\'Attaque: Scouts run forward and sideways; attacks only on the square in front or beside', () => {
+  const scout = atId(0, 2), sgt = atId(0, 4);
+  atSet([[at(8, 4), scout], [at(9, 0), sgt], [at(0, 0), atId(1, 0)], [at(0, 8), atId(1, 11)]]);
+  const to = ATG.legal(0).filter(m => m.from === at(8, 4)).map(m => m.to).sort((a, b) => a - b);
+  // Forward up the file to row 6 (row 5 and 4 at column 4 are a lake), sideways along row 8, and one square back.
+  assert.deepEqual(to, [at(6, 4), at(7, 4), at(8, 0), at(8, 1), at(8, 2), at(8, 3), at(8, 5), at(8, 6), at(8, 7), at(8, 8), at(9, 4)].sort((a, b) => a - b));
+  const enemy = atId(1, 6);
+  atSet([[at(8, 4), scout], [at(8, 8), enemy], [at(9, 4), atId(1, 5)], [at(0, 0), atId(1, 0)], [at(9, 0), atId(0, 0)]]);
+  const att = ATG.legal(0).filter(m => m.kind === 'attack');
+  assert.deepEqual(att, [], 'no attack at the end of a run, and none backwards');
+  // A Scout that wins stays where it stood.
+  const weak = atId(1, 1);
+  atSet([[at(8, 4), scout], [at(7, 4), weak], [at(0, 0), atId(1, 0)], [at(9, 0), atId(0, 0)], [at(0, 5), atId(1, 4)]]);
+  const r = ATG.apply({ pl: 0, kind: 'attack', from: at(8, 4), to: at(7, 4) });
+  assert.match(r.note, /Spy is taken/);
+  assert.equal(ATG.board[at(8, 4)], scout); assert.equal(ATG.board[at(7, 4)], null);
+  assert.ok(ATG.known.includes(scout) && ATG.dead.includes(weak));
+});
+test('L\'Attaque: taking the Flag wins, and so does leaving the enemy nothing that moves', () => {
+  atSet([[at(1, 0), atId(0, 5)], [at(0, 0), atId(1, 0)], [at(0, 5), atId(1, 4)], [at(9, 0), atId(0, 0)]]);
+  ATG.apply({ pl: 0, kind: 'attack', from: at(1, 0), to: at(0, 0) });
+  assert.equal(ATG.over.winner, 0);
+  atSet([[at(1, 0), atId(0, 5)], [at(0, 0), atId(1, 0)], [at(1, 5), atId(1, 11)], [at(9, 0), atId(0, 0)], [at(6, 6), atId(0, 4)]]);
+  ATG.apply({ pl: 0, kind: 'move', from: at(6, 6), to: at(5, 6) });
+  assert.equal(ATG.over.winner, 0, 'Flag and Mines alone cannot move');
+});
+test('L\'Attaque: Scribes play each other to an end, at every level', { timeout: 120000 }, () => {
+  for (const lv of ['gentle', 'fair', 'sharp']) {
+    rules.setLevel(lv);
+    for (let n = 0; n < 3; n++) {
+      ATG.init(); let t = 0;
+      while (!ATG.over && t++ < 3000) {
+        const pl = ATG.passTurn();
+        for (const m of ATG.aiPlan(pl)) { assert.ok(ATG.legal(pl).some(x => x.kind === m.kind && x.from === m.from && x.to === m.to), `${lv}: a legal move`); ATG.apply(m); }
+      }
+      assert.ok(ATG.over, `${lv}: the game ends`);
+    }
+  }
+  rules.setLevel('fair');
+});
+
+/* ---------------------------------------------------------------- Ganjifa */
+const GJG = rules.ganjifa;
+const gj = (su, r) => su * 12 + r; // r 0-9 the numerals one to ten, 10 the wazir, 11 the mir
+test('Ganjifa: 32 cards each; the mir of red gold opens by day, of white gold by night', () => {
+  for (const [v, su] of [['day', 3], ['night', 6]]) {
+    GJG.setVariant(v); GJG.init();
+    assert.ok(GJG.hands.every(h => h.length === 32));
+    assert.ok(GJG.hands[GJG.opener].includes(gj(su, 11)));
+    assert.equal(GJG.toMove, GJG.opener); assert.equal(GJG.need, 'open');
+    assert.ok(GJG.legal(GJG.opener === 0 ? 0 : 1).every(m => m.kind === 'open' && m.card !== gj(su, 11)));
+  }
+  GJG.setVariant('day');
+});
+test('Ganjifa: the numerals run backwards in the weak suits; the hukm is the best card still unplayed', () => {
+  assert.ok(GJG.power(gj(0, 9)) > GJG.power(gj(0, 0)), 'slaves: ten above one');
+  assert.ok(GJG.power(gj(3, 0)) > GJG.power(gj(3, 9)), 'red gold: one above ten');
+  assert.ok(GJG.power(gj(5, 11)) > GJG.power(gj(5, 10)) && GJG.power(gj(5, 10)) > GJG.power(gj(5, 0)), 'mir, wazir, then the numerals');
+  GJG.init(); GJG.played = [gj(4, 11), gj(4, 10)];
+  assert.equal(GJG.hukm(4), gj(4, 0), 'harps: with mir and wazir gone, the one');
+  GJG.played = [gj(0, 11)]; assert.equal(GJG.hukm(0), gj(0, 10));
+});
+test('Ganjifa: the opening trick of six, then a hukm led, or the hand shuffled and the lead drawn', () => {
+  GJG.init();
+  const o = GJG.opener, pl = s => (s === 0 ? 0 : 1), mir = gj(3, 11);
+  const extra = GJG.hands[o].find(c => c !== mir);
+  GJG.apply({ pl: pl(o), seat: o, kind: 'open', card: extra });
+  for (let k = 0; k < 4; k++) { const s = GJG.toMove; assert.notEqual(s, o); GJG.apply({ pl: pl(s), seat: s, kind: 'throw', card: GJG.hands[s][0] }); }
+  assert.equal(GJG.tricks[o], 1); assert.equal(GJG.lastTrick.cards.length, 6); assert.equal(GJG.toMove, o); assert.equal(GJG.need, 'play');
+  assert.ok(GJG.hands.every(h => h.length === 30));
+  // A leader with hukms must lead one of them.
+  GJG.hands[o] = [gj(0, 11), gj(1, 2)]; let ms = GJG.legal(pl(o));
+  assert.deepEqual(ms.map(m => m.card), [gj(0, 11)]);
+  // With none, a single choice: the hand shuffled, and a card drawn from it.
+  GJG.hands[o] = [gj(0, 2), gj(1, 2)]; ms = GJG.legal(pl(o));
+  assert.equal(ms.length, 1); assert.equal(ms[0].kind, 'blind');
+  const r = GJG.apply(ms[0]);
+  assert.ok([gj(0, 2), gj(1, 2)].includes(r.moveFacts.card)); assert.equal(GJG.trick[0].card, r.moveFacts.card);
+  assert.match(r.note, /no hukm/);
+});
+test('Ganjifa: beat the winning card if you can; otherwise play anything', () => {
+  GJG.init(); GJG.need = 'play'; GJG.hands = [[gj(0, 5)], [gj(0, 7), gj(0, 3), gj(2, 0)], [gj(1, 1)]];
+  GJG.trick = [{ seat: 0, card: gj(0, 5) }]; GJG.toMove = 1;
+  assert.deepEqual(GJG.legal(1).map(m => m.card), [gj(0, 7)], 'only the higher slave');
+  GJG.trick = [{ seat: 0, card: gj(0, 9) }];
+  assert.equal(GJG.legal(1).length, 3, 'nothing beats the ten: any card');
+});
+test('Ganjifa: each pays every player with more tricks the difference', () => {
+  GJG.init(); GJG.tricks = [15, 10, 6]; GJG.endDeal([]);
+  assert.deepEqual(GJG.bank, [5 + 9, -5 + 4, -9 - 4]);
+});
+test('Ganjifa: Scribes play four deals to an end', { timeout: 120000 }, () => {
+  for (const lv of ['gentle', 'fair']) {
+    rules.setLevel(lv); GJG.init(); let t = 0;
+    while (!GJG.over && t++ < 2000) { const pl = GJG.passTurn(); for (const m of GJG.aiPlan(pl)) { assert.ok(GJG.legal(pl).some(x => x.kind === m.kind && x.card === m.card), `${lv}: legal`); GJG.apply(m); } }
+    assert.ok(GJG.over && GJG.deals === 4);
+  }
+  rules.setLevel('fair');
+});
+
+/* --------------------------------------------------------------- Zohn Ahl */
+const ZAG = rules.zohnahl;
+const zaRoll = f => { const was = Math.random; const q = f.slice(); Math.random = () => (q.shift() ? 0.2 : 0.8); try { return ZAG.roll(); } finally { Math.random = was; } };
+test('Zohn Ahl: the staves count, the sahe and the throws again', () => {
+  const t = f => { const r = zaRoll(f); return [r.value, r.again]; };
+  assert.deepEqual(t([0, 0, 0, 0]), [10, true], 'no flat side: 10, and again');
+  assert.deepEqual(t([1, 0, 0, 0]), [1, false]); assert.deepEqual(t([1, 1, 0, 0]), [2, false]); assert.deepEqual(t([1, 1, 1, 0]), [3, false]);
+  assert.deepEqual(t([0, 0, 0, 1]), [1, true], 'the sahe alone: 1 and again'); assert.deepEqual(t([1, 0, 0, 1]), [2, false]);
+  assert.deepEqual(t([1, 1, 0, 1]), [3, true]); assert.deepEqual(t([1, 1, 1, 1]), [6, true], 'all four: 6 and again');
+});
+test('Zohn Ahl: falling into the creek, whipping, and going right round', () => {
+  ZAG.setVariant('4'); ZAG.init();
+  const go = (pl, value) => { const m = ZAG.legal(pl, value, { faces: [0, 0, 0, 0], value, again: false })[0]; ZAG.apply(m); return m; };
+  ZAG.pos = [[17], [1]]; go(0, 3);
+  assert.equal(ZAG.pos[0][0], 1, 'the 20th stone: back to the start'); assert.deepEqual(ZAG.cnt, [3, 5]);
+  ZAG.init(); ZAG.pos = [[37], [1]]; go(0, 3); assert.equal(ZAG.pos[0][0], 1, 'the 40th too'); assert.deepEqual(ZAG.cnt, [3, 5]);
+  ZAG.init(); ZAG.pos = [[5], [30]]; go(0, 6); // red's 11th stone is blue's 30th
+  assert.equal(ZAG.pos[1][0], 1, 'whipped back'); assert.deepEqual(ZAG.cnt, [5, 3]); assert.equal(ZAG.pos[0][0], 11);
+  ZAG.init(); ZAG.pos = [[36], [5]]; go(0, 10); assert.equal(ZAG.pos[0][0], 6, 'round and on'); assert.deepEqual(ZAG.cnt, [5, 3]);
+  ZAG.init(); ZAG.pos = [[3], [19]]; go(1, 1); assert.equal(ZAG.pos[1][0], 1); assert.deepEqual(ZAG.cnt, [5, 3], 'blue falls in at its own 20th');
+});
+test('Zohn Ahl: the side that wins every counter wins', () => {
+  ZAG.setVariant('4'); ZAG.init(); ZAG.cnt = [7, 1]; ZAG.pos = [[5], [30]];
+  ZAG.apply(ZAG.legal(0, 6, { faces: [0, 0, 0, 0], value: 6, again: false })[0]);
+  assert.ok(ZAG.done(0)); assert.equal(ZAG.final().winner, 0);
+  ZAG.setVariant('8'); ZAG.init(); assert.deepEqual(ZAG.cnt, [8, 8]); ZAG.setVariant('4');
+});

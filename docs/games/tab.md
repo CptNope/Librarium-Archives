@@ -93,7 +93,7 @@ Keys, the move list, replays and the guide are the same at every table: see [Vis
 
 ## How the Scribe plays
 
-**Method:** Rules of thumb: scored moves for dice games; Faro, as a punter beside you. See [the Scribe](../scribe.md).
+**Method:** Rules of thumb: scored moves for dice games; Faro, as a punter beside you; Bell and Hammer, bidding up to each card's sampled worth. See [the Scribe](../scribe.md).
 
 **Measured strength**
 

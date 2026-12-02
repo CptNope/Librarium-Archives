@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.66.0: Five new exhibits
+
+Five games suggested by Librarium Games, each researched, placarded and playable against the Scribe, with friends at one screen and online, with a print-and-play PDF.
+
+- **Nain Jaune** (Wing IV, beside Pope Joan): the French game of the yellow dwarf, first printed in 1760, played by the rules of 1789 that are still played. Three to eight players, a board of five compartments for the stakes, runs up the ranks in any suit, *bête* and the Opera. A deal each, or two.
+- **Bell and Hammer** (Wing IV): the Viennese dice game of the early 1800s (Glocke und Hammer, the Schimmel). Two to six players auction five picture cards, then throw eight dice, each marked on one face only, for the pot; the Schimmel and the Inn take their dues.
+- **L'Attaque** (Wing V): Hermance Edan's battle game, patented in 1908–09, the parent of Stratego. Two armies of 36 pieces with hidden ranks on a board of 9 × 10 squares with three lakes; set out your army, then attack to see what you face. Each army stands in tin stands facing its owner; online the other army comes as backs until a fight shows a piece, and at one screen a hand-off screen hides each army in turn.
+- **Ganjifa** (Wing VI) leaves its glass case: three players with the 96 round cards of a Mughal pack, as a modern reconstruction from Chatto, Wilkins and McLeod. The mir of red gold opens by day, of white gold by night; a leader holding a hukm must lead one, and one with none has the lead drawn from their hand; beat the winning card if you can, or play anything.
+- **Zohn Ahl** (Wing VI): the Kiowa stave game Stewart Culin recorded, on a blanket with forty stones round the ahl stone. Throw four staves (one the green sahe), run your awl round against the Scribe's, fall into the creek, whip the other awl, and win every counter. The placard says the Kiowa Tribe is the authority on its own game.
+- **Online:** 85 tables. A move can now carry what it settled from cards a page may not see (`moveFacts`): who holds the next rank at Nain Jaune, a fresh arrangement at L'Attaque, a lead drawn blind at Ganjifa.
+- **Docs:** each new exhibit in the exhibits guide, fact-check, sources, the engines and Scribe guides, with its turn diagram; the proposed exhibits are all built.
+- **Tests:** rules tests for each new game; the online tests play each one out between people and check that no seat ever sees a card or piece it should not.
+
 ## 0.65.1: Cassino's Scribe no longer stalls at a table of three or four
 
 - **Cassino:** at a table of three or four, a seat can be left owning a build with no play for any card in its hand. The rules then let it trail, but a Scribe in that seat found no play and stopped the game, at one screen and online alike. It now trails its least valuable card. This was rare (about once in a few hundred deals), and CI caught it on main.

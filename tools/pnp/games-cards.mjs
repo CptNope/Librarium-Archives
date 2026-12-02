@@ -405,6 +405,20 @@ export const GAMES = {
       'After four deals, the most stakes wins.',
     ],
   },
+  ganjifa: {
+    players: 'For three players',
+    cards: { kind: 'ganjifa', ids: Array.from({ length: 96 }, (_, i) => i), h: 46, label: 'Round cards (cut round each)' },
+    pieces: () => [chips(90)],
+    needs: ['Nothing else'],
+    rules: [
+      '96 round cards in eight suits of twelve: slaves, crowns, swords, red gold, harps, bills, white gold and cloth, each with a mir (king), a wazir (minister) and the numerals one to ten, shown by the number of signs. There are no trumps. Deal 32 to each player, four at a time, to the right; play also goes to the right.',
+      'In every suit the mir is highest, then the wazir. In slaves, crowns, swords and white gold the numerals run ten (highest) down to one; in red gold, harps, bills and cloth they run backwards, one highest.',
+      'By day the player holding the mir of red gold opens; by night, the mir of white gold. They play it with one other card of their choice, and the others each throw two cards to it. The opener takes the six cards as the first trick, and leads.',
+      'A hukm is the highest card of a suit still unplayed: it must win. A leader who holds a hukm must lead one. A leader with none shuffles their hand face down and the player on their right draws the card to lead.',
+      'If you can beat the card winning the trick, with a higher card of the suit led, you must. If you cannot, play any card: you need not follow suit. The highest card of the suit led wins the trick, and its taker leads.',
+      'After each deal every player pays each player who took more tricks one counter for every trick of difference. Play four deals, each player in turn dealing; the most counters wins.',
+    ],
+  },
   mahjong: {
     players: 'For four players',
     cards: { kind: 'tile', ids: Array.from({ length: 136 }, (_, i) => i >> 2), h: 29, cols: 8, rows: 8, label: 'Tiles', back: false },

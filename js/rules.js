@@ -11941,6 +11941,509 @@
       return [bids.filter(m => m.n <= aim).pop() || bids[0]];
     },
   };
+  /* --------------------------------------------------------------- L'Attaque
+   * Hermance Edan's battle game, patented in France in 1908–09 and sold from 1910: two armies of 36 pieces on a
+   * board of 9 × 10 squares, each piece showing its rank to its owner only. You are red, at the near side (rows 6
+   * to 9); the Scribe is blue (rows 0 to 3). Squares are r * 9 + c, row 0 the far side. Three lakes of two squares
+   * each cross the middle rows (4 and 5) in columns 1, 4 and 7.
+   *
+   * Every piece has an id, 0 to 35 red and 36 to 71 blue; its rank is ARMY[id % 36]. The board holds ids (null for
+   * an empty square). Online a seat is sent the other army's ids as backs (negative numbers, server/referee.mjs)
+   * until a fight shows them: any negative number on the board is an enemy piece whose rank this seat does not know.
+   * Ranks: 0 the Flag, 1 the Spy, 2 a Scout, 3 a Sapper, 4 Sergeant ... 10 the Commander-in-chief, 11 a Mine. */
+  const AT_W = 9, AT_H = 10, AT_N = AT_W * AT_H;
+  const AT_LAKE = new Set([4 * 9 + 1, 5 * 9 + 1, 4 * 9 + 4, 5 * 9 + 4, 4 * 9 + 7, 5 * 9 + 7]);
+  const AT_FLAG = 0, AT_SPY = 1, AT_SCOUT = 2, AT_SAPPER = 3, AT_SERGEANT = 4, AT_CHIEF = 10, AT_MINE = 11;
+  const AT_RANK_NAME = ['Flag', 'Spy', 'Scout', 'Sapper', 'Sergeant', 'Lieutenant', 'Captain', 'Commandant', 'Colonel', 'Brigadier General', 'Commander-in-chief', 'Mine'];
+  // One army, strongest first: 1 Commander-in-chief, 1 Brigadier General, 2 Colonels, 2 Commandants, 4 Captains,
+  // 4 Lieutenants, 4 Sergeants, 4 Sappers, 8 Scouts, 1 Spy, 1 Flag and 4 Mines.
+  const AT_ARMY = [10, 9, 8, 8, 7, 7, 6, 6, 6, 6, 5, 5, 5, 5, 4, 4, 4, 4, 3, 3, 3, 3, 2, 2, 2, 2, 2, 2, 2, 2, 1, 0, 11, 11, 11, 11];
+  const AT_VALUE = [1000, 30, 8, 22, 12, 18, 26, 36, 50, 70, 95, 14];
+  const AT_TARGETS = { key: null, q: [] }; // the Scribe's last look (not game state)
+  const AT_QUIET = 200; // moves without a capture before the game is called a draw (the hall's rule)
+  const atRank = id => (id != null && id >= 0 ? AT_ARMY[id % 36] : -1);
+  const atOwner = id => (id == null || id < 0 ? -1 : id < 36 ? 0 : 1);
+  const atRow = q => (q / AT_W) | 0, atCol = q => q % AT_W;
+  const atName = id => AT_RANK_NAME[atRank(id)];
+  const atShuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const LATTAQUE = {
+    id: 'lattaque', name: 'L\'Attaque', dice: false, first: 0, W: AT_W, H: AT_H, LAKE: AT_LAKE, RANK_NAME: AT_RANK_NAME, ARMY: AT_ARMY, handWord: 'army',
+    sides: ['red', 'blue'], rank: atRank, owner: atOwner,
+    cardName: id => atName(id), // the online views treat each piece as a card
+    rules: [
+      'Each side has 36 pieces, and only its owner sees their ranks: a Commander-in-chief (10), a Brigadier General (9), two Colonels (8), two Commandants (7), four Captains (6), four Lieutenants (5), four Sergeants (4), four Sappers (3), eight Scouts (2), a Spy (1), a Flag and four Mines.',
+      'First set out your army on your four rows: click two of your pieces, or a piece and a square, to swap them, and press Ready. The blue army is set out in secret.',
+      'A piece moves one square forward, back or sideways, never into a lake. Scouts may also run any distance forward or sideways over empty squares. The Flag and the Mines never move.',
+      'Move onto an enemy piece in front of you or beside you to attack it (a Scout that wins stays where it stood). Both pieces are shown: the lower rank is taken, and equal ranks are both taken.',
+      'The Spy takes the Commander-in-chief, but only when the Spy attacks. A Mine takes any piece that attacks it, except a Sapper, who clears it. Scouts cannot take each other.',
+      'Take the enemy Flag, or leave the enemy no piece that can move, to win. After 200 moves without a capture the game is drawn.'
+    ],
+    source: 'L\'Attaque as Hermance Edan patented it and Gibsons sold it, after Wikipedia and a translation of the French rules: attacks only on the square in front or beside, Scouts that run forward or sideways and attack from where they stand, the Spy against the Commander-in-chief. Where the three lakes lie on the 9 × 10 board, and the draw after 200 quiet moves, are the hall\'s.',
+    init() {
+      this.board = Array(AT_N).fill(null); this.known = []; this.dead = []; this.moved = []; this.ready = [false, false];
+      this.stage = 'setup'; this.toMove = 0; this.moves = 0; this.quiet = 0; this.over = null; this.last = null; this.trail = [[], []];
+      this.arrange(0); this.arrange(1);
+    },
+    rows(pl) { return pl === 0 ? [6, 7, 8, 9] : [0, 1, 2, 3]; },
+    back(pl) { return pl === 0 ? 9 : 0; },
+    fwd(pl) { return pl === 0 ? -1 : 1; },
+    // A sensible army, set out at random: the Flag on the back row with Mines beside or in front of it, the
+    // Scouts and Sergeants towards the front, the rest shuffled.
+    arrange(pl) {
+      const base = pl * 36, ids = AT_ARMY.map((r, i) => base + i), sq = this.rows(pl).flatMap(r => Array.from({ length: AT_W }, (_, c) => r * AT_W + c));
+      for (const q of sq) this.board[q] = null;
+      const put = (q, id) => { this.board[q] = id; ids.splice(ids.indexOf(id), 1); };
+      const fc = (Math.random() * AT_W) | 0, flagQ = this.back(pl) * AT_W + fc;
+      put(flagQ, base + 31);
+      const guard = [flagQ + this.fwd(pl) * AT_W, fc > 0 ? flagQ - 1 : -1, fc < AT_W - 1 ? flagQ + 1 : -1].filter(q => sq.includes(q) && this.board[q] === null);
+      const mines = ids.filter(id => atRank(id) === AT_MINE);
+      guard.forEach((q, k) => put(q, mines[k]));
+      const front = sq.filter(q => atRow(q) === (pl === 0 ? 6 : 3) && this.board[q] === null);
+      const light = atShuffle(ids.filter(id => atRank(id) === AT_SCOUT || atRank(id) === AT_SERGEANT)).slice(0, 5);
+      atShuffle(front).slice(0, light.length).forEach((q, k) => put(q, light[k]));
+      const rest = atShuffle(sq.filter(q => this.board[q] === null));
+      ids.slice().forEach((id, k) => put(rest[k], id));
+    },
+    get followPrompt() { return this.prompt0(); },
+    prompt0(pl = 0) {
+      if (this.stage === 'setup') return 'Set out your army: click a piece, then another piece or square of your four rows, to swap them. Press Ready when you are done.';
+      return 'Click one of your pieces, then where it goes.';
+    },
+    // What this seat knows of a square's piece: its rank, or -1 for an enemy piece not yet shown.
+    seen(id) { return atRank(id); },
+    isEnemy(id, pl) { return id != null && (id < 0 || atOwner(id) !== pl); },
+    legal(pl) {
+      if (this.over || pl !== this.toMove) return [];
+      if (this.stage === 'setup') {
+        const mine = this.rows(pl).flatMap(r => Array.from({ length: AT_W }, (_, c) => r * AT_W + c)), out = [];
+        for (const a of mine) for (const b of mine) if (a !== b) out.push({ pl, kind: 'swap', from: a, to: b });
+        out.push({ pl, kind: 'shuffle', label: 'Another arrangement' }, { pl, kind: 'ready', label: 'Ready' });
+        return out;
+      }
+      return this.movesFor(pl);
+    },
+    movesFor(pl) {
+      const out = [], f = this.fwd(pl);
+      for (let q = 0; q < AT_N; q++) {
+        const id = this.board[q]; if (atOwner(id) !== pl) continue;
+        const r = atRank(id); if (r === AT_FLAG || r === AT_MINE) continue;
+        const R = atRow(q), C = atCol(q);
+        // forward, left, right (attacks allowed), and back (a move only)
+        for (const [dr, dc, back] of [[f, 0, false], [0, -1, false], [0, 1, false], [-f, 0, true]]) {
+          let rr = R + dr, cc = C + dc;
+          for (let step = 1; rr >= 0 && rr < AT_H && cc >= 0 && cc < AT_W; step++, rr += dr, cc += dc) {
+            const t = rr * AT_W + cc; if (AT_LAKE.has(t)) break;
+            const o = this.board[t];
+            if (o === null) { out.push({ pl, kind: 'move', from: q, to: t }); if (r !== AT_SCOUT || back) break; continue; }
+            if (!back && step === 1 && this.isEnemy(o, pl)) out.push({ pl, kind: 'attack', from: q, to: t });
+            break;
+          }
+        }
+      }
+      return out;
+    },
+    // A fight: who survives. 'att', 'def', 'both' (equal ranks), or 'none' (Scout against Scout).
+    fight(a, d) {
+      const ra = atRank(a), rd = atRank(d);
+      if (rd === AT_FLAG) return 'att';
+      if (rd === AT_MINE) return ra === AT_SAPPER ? 'att' : 'def';
+      if (ra === AT_SPY && rd === AT_CHIEF) return 'att';
+      if (ra === AT_SCOUT && rd === AT_SCOUT) return 'none';
+      return ra > rd ? 'att' : ra < rd ? 'def' : 'both';
+    },
+    side(pl, cap) { const w = this.who(pl); return cap ? w : w === 'You' ? 'your' : 'the Scribe\'s'; },
+    who(pl) { return pl === 0 ? 'You' : 'The Scribe'; },
+    piece(pl, id) { return `${pl === 0 ? 'your' : 'the Scribe\'s'} ${atName(id)}`; },
+    apply(m) {
+      const pl = m.pl;
+      if (m.kind === 'swap') { const a = this.board[m.from]; this.board[m.from] = this.board[m.to]; this.board[m.to] = a; return { note: '' }; }
+      if (m.kind === 'shuffle') { // a fresh arrangement, drawn here (online, by the referee, and sent with the move)
+        const sq = this.rows(pl).flatMap(r => Array.from({ length: AT_W }, (_, c) => r * AT_W + c));
+        if (m.layout) sq.forEach((q, k) => { this.board[q] = m.layout[k]; }); else this.arrange(pl);
+        return { note: '', events: [{ type: 'arrange' }], moveFacts: { layout: sq.map(q => this.board[q]) } };
+      }
+      if (m.kind === 'ready') {
+        this.ready[pl] = true;
+        if (this.ready[1 - pl]) { this.stage = 'play'; this.toMove = 0; return { note: `${pl === 0 ? 'You are' : 'The Scribe is'} ready. The battle begins: red moves first.`, events: [{ type: 'begin' }] }; }
+        this.toMove = 1 - pl;
+        return { note: pl === 0 ? 'You are ready. The Scribe sets out its army.' : 'The Scribe is ready.' };
+      }
+      const a = this.board[m.from], events = [];
+      this.moves++; this.quiet++; this.trail[pl] = this.trail[pl].concat(m.from).slice(-8);
+      if (!this.moved.includes(a)) this.moved.push(a);
+      if (m.kind === 'move') {
+        this.board[m.to] = a; this.board[m.from] = null;
+        events.push({ type: 'move', from: m.from, to: m.to });
+        this.last = { from: m.from, to: m.to };
+        this.toMove = 1 - pl; this.checkEnd();
+        return { note: pl === 0 ? '' : 'The Scribe moves a piece.', events };
+      }
+      // An attack: both pieces are shown, and stay known.
+      const d = this.board[m.to], res = this.fight(a, d), scout = atRank(a) === AT_SCOUT;
+      for (const id of [a, d]) if (!this.known.includes(id)) this.known.push(id);
+      const A = this.piece(pl, a), D = this.piece(1 - pl, d);
+      let note = `${A[0].toUpperCase() + A.slice(1)} attacks ${D}: `;
+      if (res === 'none') note += 'Scouts cannot take each other.';
+      if (res === 'att') {
+        this.dead.push(d); this.board[m.to] = null; this.quiet = 0;
+        if (!scout) { this.board[m.to] = a; this.board[m.from] = null; }
+        note += atRank(d) === AT_FLAG ? 'the Flag is taken!' : atRank(d) === AT_MINE ? 'the Sapper clears the Mine.' : `the ${atName(d)} is taken.`;
+      }
+      if (res === 'def') { this.dead.push(a); this.board[m.from] = null; this.quiet = 0; note += atRank(d) === AT_MINE ? `the Mine takes the ${atName(a)}.` : `the ${atName(a)} is taken.`; }
+      if (res === 'both') { this.dead.push(a, d); this.board[m.from] = null; this.board[m.to] = null; this.quiet = 0; note += 'equal ranks: both are taken.'; }
+      events.push({ type: 'attack', from: m.from, to: m.to, a, d, res, scout });
+      this.last = { from: m.from, to: m.to, res };
+      this.toMove = 1 - pl;
+      if (res === 'att' && atRank(d) === AT_FLAG) this.over = { winner: pl, text: pl === 0 ? 'You take the Scribe\'s Flag.' : 'The Scribe takes your Flag.' };
+      else this.checkEnd();
+      return { note, events };
+    },
+    checkEnd() {
+      if (this.over || this.stage !== 'play') return;
+      // (A page online that holds the other army as backs cannot tell whether those pieces can move: the referee
+      // says, and at the end shows every piece.)
+      if (!this.movesFor(this.toMove).length && !this.board.some(id => id !== null && id < 0)) {
+        const w = 1 - this.toMove;
+        this.over = { winner: w, text: this.toMove === 0 ? 'None of your pieces can move: the Scribe wins.' : 'None of the Scribe\'s pieces can move: you win.' };
+      } else if (this.quiet >= AT_QUIET) this.over = { winner: -1, title: 'A draw', text: `${AT_QUIET} moves without a capture: the armies stand off, and the game is drawn.` };
+    },
+    passTurn() { return this.over ? 0 : this.toMove; },
+    ended() { return !!this.over; },
+    final() { return this.over; },
+    result() { return this.over || null; },
+    /* The Scribe plays fair: it sees only what you would, its own ranks, the pieces fights have shown, and which of
+     * your pieces have moved (so are neither Flag nor Mine). It weighs each move: a fight against a known piece by
+     * the rules; against an unknown one, by the chances of what it might be, from the pieces not yet shown. It
+     * keeps its strong pieces away from known stronger ones, probes with Scouts, and pushes on towards pieces on
+     * your back rows that have never moved, where the Flag will be. Sharp also looks at what you could do to the
+     * piece it has just moved. */
+    odds(pl, id) { // what an enemy piece might be: { rank: count } over the enemy pieces this seat has not seen
+      if (id >= 0 && this.known.includes(id)) return { [atRank(id)]: 1 };
+      const enemy = 1 - pl, seenIds = new Set(this.known.filter(x => atOwner(x) === enemy).concat(this.dead.filter(x => atOwner(x) === enemy)));
+      const counts = {};
+      AT_ARMY.forEach((r, i) => { if (!seenIds.has(enemy * 36 + i)) counts[r] = (counts[r] || 0) + 1; });
+      if (this.moved.includes(id)) { delete counts[AT_FLAG]; delete counts[AT_MINE]; }
+      return counts;
+    },
+    attackValue(pl, a, d) {
+      const odds = this.odds(pl, d), tot = Object.values(odds).reduce((x, y) => x + y, 0) || 1;
+      let v = 0;
+      for (const [r, n] of Object.entries(odds)) {
+        const dr = +r, p = n / tot, fake = 1 - pl === 0 ? AT_ARMY.indexOf(dr) : 36 + AT_ARMY.indexOf(dr);
+        const res = this.fight(a, fake);
+        v += p * (res === 'att' ? AT_VALUE[dr] + (dr === AT_FLAG ? 5000 : 0) : res === 'def' ? -AT_VALUE[atRank(a)] : res === 'both' ? AT_VALUE[dr] - AT_VALUE[atRank(a)] : -4);
+      }
+      return v;
+    },
+    threat(pl, q, id) { // the worst a known enemy piece next to square q could do to this piece
+      let worst = 0;
+      for (const [dr, dc] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const r = atRow(q) + dr, c = atCol(q) + dc; if (r < 0 || r >= AT_H || c < 0 || c >= AT_W) continue;
+        const e = this.board[r * AT_W + c]; if (!this.isEnemy(e, pl)) continue;
+        if (e >= 0 && this.known.includes(e) && atRank(e) !== AT_MINE && atRank(e) !== AT_FLAG && this.fight(e, id) === 'att') worst = Math.max(worst, AT_VALUE[atRank(id)]);
+        else if (!(e >= 0 && this.known.includes(e)) && atRank(id) >= 7) worst = Math.max(worst, AT_VALUE[atRank(id)] * 0.25);
+      }
+      return worst;
+    },
+    targets(pl, id) { // the squares of enemy pieces this piece would expect to gain by attacking
+      const key = id + ':' + this.known.length + ':' + this.moved.length + ':' + this.board.join(','); if (AT_TARGETS.key === key) return AT_TARGETS.q;
+      const out = [];
+      for (let q = 0; q < AT_N; q++) { const e = this.board[q]; if (this.isEnemy(e, pl) && this.attackValue(pl, id, e) > 0) out.push(q); }
+      AT_TARGETS.key = key; AT_TARGETS.q = out; return out;
+    },
+    score(pl, m) {
+      if (m.kind !== 'move' && m.kind !== 'attack') return 0;
+      const id = this.board[m.from], r = atRank(id), f = this.fwd(pl);
+      let v = 0;
+      if (m.kind === 'attack') { const d = this.board[m.to]; v += this.attackValue(pl, id, d) + (d >= 0 && this.known.includes(d) ? 0 : r <= 4 ? 6 : 2); } // a fight also tells what an unknown piece is
+      else {
+        // Towards unmoved enemy pieces at the back (where the Flag is), and forward in general, Scouts most.
+        const ahead = (atRow(m.from) - atRow(m.to)) * -f;
+        v += ahead * (r === AT_SCOUT ? 1.6 : r <= 4 ? 1.0 : 0.6);
+        // Towards the nearest enemy piece worth attacking with this one (a Sapper towards known Mines, say).
+        const near = d => Math.min(12, ...this.targets(pl, id).map(q => Math.abs(atRow(q) - atRow(d)) + Math.abs(atCol(q) - atCol(d))));
+        v += (near(m.from) - near(m.to)) * (r <= 6 ? 1.2 : 0.8);
+        v -= this.trail[pl].filter(q => q === m.to).length * 2.5; // no going round in circles
+        if (r >= 8) v -= 1.5; // the high officers stay back until they are needed
+      }
+      const to = m.kind === 'attack' && !(r === AT_SCOUT) ? m.to : m.kind === 'move' ? m.to : m.from;
+      v -= this.threat(pl, to, id) * (LEVEL.name === 'sharp' ? 1 : 0.6);
+      return v + Math.random() * (LEVEL.name === 'gentle' ? 6 : 0.8);
+    },
+    aiPlan(pl) {
+      if (this.stage === 'setup') return [{ pl, kind: 'ready' }];
+      const ms = this.movesFor(pl); if (!ms.length) return [];
+      if (LEVEL.name === 'gentle' && Math.random() < 0.3) return [ms[(Math.random() * ms.length) | 0]];
+      const sc = ms.map(m => this.score(pl, m));
+      return [ms[sc.indexOf(Math.max(...sc))]];
+    },
+  };
+  /* --------------------------------------------------------------- Ganjifa
+   * The Mughal game of round cards, for three, each for themselves: tricks without trumps, as the English and
+   * Indian accounts give it (Chatto 1848, Wilkins 2002, John McLeod's notes on pagat.com, after Wikipedia). A
+   * modern reconstruction: the old accounts agree on the pack, the order of the cards, who leads and the rule of
+   * following, but leave gaps, filled here as said in the source line.
+   *
+   * Seats as at Ombre: 0 you (South), 1 East, on your right, 2 West; play goes to the right, 0, 1, 2. The 96
+   * cards are numbered suit * 12 + rank: rank 0-9 the numerals one to ten, 10 the wazir, 11 the mir. Suits:
+   * 0 slaves, 1 crowns, 2 swords, 3 red gold, 4 harps, 5 bills, 6 white gold, 7 cloth. In the four "weak" suits
+   * (red gold, harps, bills, cloth) the numerals run backwards, the one highest. */
+  const GJ_SUIT = ['slaves', 'crowns', 'swords', 'red gold', 'harps', 'bills', 'white gold', 'cloth'];
+  const GJ_SUIT_ONE = ['slave', 'crown', 'sword', 'red gold coin', 'harp', 'bill', 'white gold coin', 'cloth'];
+  const GJ_WEAK = [false, false, false, true, true, true, false, true];
+  const GJ_NUM = ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+  const GJ_SEAT = ['You', 'East', 'West'];
+  const gjSuit = c => (c / 12) | 0, gjRank = c => c % 12;
+  const gjName = c => `${gjRank(c) === 11 ? 'mir' : gjRank(c) === 10 ? 'wazir' : GJ_NUM[gjRank(c)]} of ${GJ_SUIT[gjSuit(c)]}`;
+  // A card's strength in its suit: the mir 20, the wazir 19; the numerals 10 down to 1, or 1 down to 10 when weak.
+  const gjPower = c => { const r = gjRank(c); return r === 11 ? 20 : r === 10 ? 19 : GJ_WEAK[gjSuit(c)] ? 10 - r : r + 1; };
+  const GJ_PACK = Array.from({ length: 96 }, (_, i) => i);
+  const GJ_LEAD = { day: 3, night: 6 }; // the suit whose mir leads: red gold by day, white gold by night
+  const GANJIFA = {
+    id: 'ganjifa', name: 'Ganjifa', dice: false, cardName: c => gjName(c), seats: 3,
+    get first() { return this.people ? this.toMove : 0; },
+    SEATS: GJ_SEAT, SUITS: GJ_SUIT, WEAK: GJ_WEAK, power: gjPower, suit: gjSuit, rank: gjRank,
+    variants: [{ id: 'day', label: 'By day' }, { id: 'night', label: 'By night' }], variant: 'day', variantLabel: 'Played',
+    setVariant(id) { this.variant = id === 'night' ? 'night' : 'day'; },
+    get leadSuit() { return GJ_LEAD[this.variant]; },
+    limit: 4,
+    get followPrompt() { return this.prompt0(); },
+    rules: [
+      'Three players: you, and East and West, played by the Scribe; each for themselves. 96 round cards in eight suits of twelve: the mir (king), the wazir (minister) and the numerals one to ten. There are no trumps. Each player is dealt 32.',
+      'In slaves, crowns, swords and white gold the numerals rank ten (highest) down to one; in red gold, harps, bills and cloth they run backwards, one highest. The mir and then the wazir are above them in every suit.',
+      'By day the player holding the mir of red gold opens; by night, the mir of white gold. They play it with one other card of their choice, and the others each throw two cards to it: the opener takes those six cards as the first trick.',
+      'The player who wins a trick leads the next. A leader who holds a hukm, a card that must win (the highest card of its suit still unplayed), must lead one. With none, the leader shuffles their hand and the player on their right draws the card to lead, unseen.',
+      'If you can beat the card winning the trick, you must, with a higher card of the suit led. If you cannot, play any card you like: you need not follow suit. The highest card of the suit led wins.',
+      'After each deal every player pays each player who took more tricks the difference, one counter a trick. After four deals the most counters wins.'
+    ],
+    source: 'The Mughal pack and its order, the opening by the mir of red gold (day) or white gold (night), the hukm and the rule of following, after Wikipedia (Chatto 1848, Wilkins 2002, McLeod on pagat.com, Maudranalay). Leading a hukm when you hold one stands for the old leads (the winning sequence and utari); the deni lead, the akheri and the final challenge game are left out, and the payment of the difference in tricks between every two players is the hall\'s reading of "the loser pays the difference".',
+    init() { this.bank = [0, 0, 0]; this.over = null; this.decided = null; this.dealer = 2; this.deals = 0; this.notes = []; this.deal(); },
+    deal() {
+      const d = GJ_PACK.slice();
+      for (let i = d.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [d[i], d[j]] = [d[j], d[i]]; }
+      // Dealt to the right, four at a time, starting with the dealer's right-hand neighbour.
+      this.hands = [[], [], []];
+      for (let k = 0; k < 96; k++) this.hands[(this.dealer + 1 + ((k / 4) | 0)) % 3].push(d[k]);
+      this.trick = []; this.tricks = [0, 0, 0]; this.played = []; this.lastTrick = null; this.nTricks = 0;
+      const mir = this.leadSuit * 12 + 11;
+      this.opener = [0, 1, 2].find(s => this.hands[s].includes(mir));
+      this.need = 'open'; this.toMove = this.opener; this.thrown = [0, 0, 0]; this.notes = [];
+      this.sortAll();
+      this.shuffles = (this.shuffles || 0) + 1; // online, each deal's card backs are drawn afresh
+    },
+    who(s) { return isYou(this, s) ? 'You' : this.people ? ['South', 'East', 'West'][s] : GJ_SEAT[s]; },
+    v(s, verb, verbs) { return isYou(this, s) ? verb : verbs; },
+    right(s) { return (s + 1) % 3; },
+    // Online, a hand this seat cannot see holds backs (negative numbers), kept in number order as the server sends them.
+    sortAll() { this.hands.forEach(h => h.sort((a, b) => (a < 0 || b < 0) ? a - b : gjSuit(a) - gjSuit(b) || gjPower(a) - gjPower(b))); },
+    // The hukm of a suit: its highest card not yet played (every player can tell, from the cards seen).
+    hukm(su) { let best = -1; for (let r = 0; r < 12; r++) { const c = su * 12 + r; if (!this.played.includes(c) && (best < 0 || gjPower(c) > gjPower(best))) best = c; } return best; },
+    hukms(hand) { return hand.filter(c => c >= 0 && this.hukm(gjSuit(c)) === c); },
+    best() { let b = this.trick[0]; for (const t of this.trick) if (gjSuit(t.card) === gjSuit(b.card) && gjPower(t.card) > gjPower(b.card)) b = t; return b; },
+    // A follower who can beat the winning card must; anyone else may play any card.
+    legalCards(hand) {
+      if (!this.trick.length) return hand.slice();
+      const b = this.best().card, win = hand.filter(c => gjSuit(c) === gjSuit(b) && gjPower(c) > gjPower(b));
+      return win.length ? win : hand.slice();
+    },
+    prompt0(me = 0) {
+      const lead = `the mir of ${GJ_SUIT[this.leadSuit]}`;
+      switch (this.need) {
+        case 'open': return `You hold ${lead}, and open: choose a card to play with it.`;
+        case 'throw': return `${this.who(this.opener)} ${this.v(this.opener, 'open', 'opens')} with ${lead}. Throw a card to it (${2 - this.thrown[me]} to go).`;
+        case 'next': return this.notes.join(' ') + (this.decided ? ' Press See the result.' : ' Press Next deal when you are ready.');
+        default: {
+          if (!this.trick.length) return this.hukms(this.hands[me]).length ? 'Lead a hukm: one of your cards that glows must win its trick.' : `You hold no hukm: shuffle your hand, and ${this.who(this.right(me)).replace('You', 'you')} will draw your lead.`;
+          const b = this.best().card, can = this.hands[me].some(c => gjSuit(c) === gjSuit(b) && gjPower(c) > gjPower(b));
+          return can ? `You can beat the ${gjName(b)}, so you must: play a higher ${GJ_SUIT_ONE[gjSuit(b)]}.` : `You cannot beat the ${gjName(b)}: play any card.`;
+        }
+      }
+    },
+    legal(pl) {
+      if (this.over) return [];
+      if (this.need === 'next') return pl === 0 ? [{ pl, kind: 'next', label: this.decided ? 'See the result' : 'Next deal' }] : [];
+      const s = this.toMove; if (!seatPlays(this, s, pl)) return [];
+      const h = this.hands[s], mir = this.leadSuit * 12 + 11;
+      if (this.need === 'open') return h.filter(c => c !== mir).map(card => ({ pl, seat: s, kind: 'open', card }));
+      if (this.need === 'throw') return h.map(card => ({ pl, seat: s, kind: 'throw', card }));
+      if (!this.trick.length) {
+        const hk = this.hukms(h);
+        return hk.length ? hk.map(card => ({ pl, seat: s, kind: 'play', card })) : [{ pl, seat: s, kind: 'blind', label: 'Shuffle my hand' }];
+      }
+      return this.legalCards(h).map(card => ({ pl, seat: s, kind: 'play', card }));
+    },
+    toTrick(s, c, events) {
+      const h = this.hands[s]; h.splice(h.indexOf(c), 1);
+      this.trick.push({ seat: s, card: c }); this.played.push(c);
+      events.push({ type: 'play', seat: s, card: c });
+    },
+    apply(m) {
+      const s = m.seat, events = [], Y = isYou(this, s);
+      if (m.kind === 'next') {
+        if (this.decided) { this.over = this.decided; return { note: '' }; }
+        this.dealer = (this.dealer + 1) % 3; this.deal();
+        return { note: `${this.who(this.dealer)} ${this.v(this.dealer, 'deal', 'deals')}. ${this.who(this.opener)} ${this.v(this.opener, 'hold', 'holds')} the mir of ${GJ_SUIT[this.leadSuit]}.`, events: [{ type: 'deal' }] };
+      }
+      if (m.kind === 'open') {
+        const mir = this.leadSuit * 12 + 11;
+        this.toTrick(s, mir, events); this.toTrick(s, m.card, events);
+        this.need = 'throw'; this.toMove = this.right(s);
+        return { note: `${this.who(s)} ${this.v(s, 'open', 'opens')} with the mir of ${GJ_SUIT[this.leadSuit]} and the ${gjName(m.card)}.`, events };
+      }
+      if (m.kind === 'throw') {
+        this.toTrick(s, m.card, events); this.thrown[s]++;
+        if (this.thrown[s] < 2) return { note: '', events };
+        const nx = this.right(s);
+        if (nx !== this.opener) { this.toMove = nx; return { note: '', events }; }
+        // The opener takes the six cards as the first trick, and leads.
+        const o = this.opener;
+        this.tricks[o]++; this.nTricks++; this.lastTrick = { cards: this.trick.map(x => x.card), winner: o };
+        this.trick = []; this.toMove = o; this.need = 'play';
+        events.push({ type: 'trick', winner: o });
+        return { note: `${this.who(o)} ${this.v(o, 'take', 'takes')} the opening trick.`, events };
+      }
+      let card = m.card, note = '';
+      if (m.kind === 'blind') {
+        // The player on the right draws the lead, unseen (online, the referee draws it and the move carries it).
+        const h = this.hands[s]; if (card === undefined || !h.includes(card)) card = h[(Math.random() * h.length) | 0];
+        note = `${this.who(s)} ${this.v(s, 'hold', 'holds')} no hukm; ${this.who(this.right(s)).replace(/^You$/, 'you')} ${this.v(this.right(s), 'draw', 'draws')} the ${gjName(card)} to lead.`;
+      }
+      this.toTrick(s, card, events);
+      const res = { note, events };
+      if (m.kind === 'blind') res.moveFacts = { card };
+      if (this.trick.length < 3) { this.toMove = this.right(s); return res; }
+      const w = this.best().seat;
+      this.tricks[w]++; this.nTricks++; this.lastTrick = { cards: this.trick.map(x => x.card), winner: w };
+      this.trick = []; this.toMove = w;
+      events.push({ type: 'trick', winner: w });
+      const notes = [`${this.who(w)} ${this.v(w, 'take', 'takes')} the trick.`];
+      if (!this.hands[0].length) this.endDeal(notes);
+      res.note = (note ? note + ' ' : '') + notes.join(' ');
+      return res;
+    },
+    endDeal(notes) {
+      const t = this.tricks, line = `Tricks: ${[0, 1, 2].map(k => `${this.who(k)} ${t[k]}`).join(', ')}.`;
+      for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) if (t[a] > t[b]) { this.bank[b] -= t[a] - t[b]; this.bank[a] += t[a] - t[b]; }
+      this.deals++;
+      const each = () => [0, 1, 2].map(k => `${isYou(this, k) ? 'you' : this.who(k)} ${this.bank[k]}`).join(', ');
+      notes.push(line, `Each pays every player with more tricks the difference. Counters: ${each()}.`);
+      if (this.deals >= this.limit) {
+        const hi = Math.max(...this.bank), win = this.bank.indexOf(hi), tie = this.bank.filter(x => x === hi).length > 1;
+        this.decided = { winner: tie && this.bank[0] === hi ? 2 : win === 0 ? 0 : 1, seats: [0, 1, 2].filter(k => this.bank[k] === hi), title: tie ? 'Level at the top' : isYou(this, win) ? 'You win the game' : `${this.who(win)} wins the game`, text: `After ${this.deals} deals: ${each()}.` };
+      }
+      this.notes = notes.slice(); this.need = 'next'; this.toMove = 0;
+    },
+    passTurn() { if (this.over) return 0; this.seat = this.toMove; return this.people ? this.seat : this.seat === 0 ? 0 : 1; },
+    get scribeName() { return GJ_SEAT[this.seat] || 'The Scribe'; },
+    ended() { return !!this.over; },
+    final() { return this.over; },
+    result() { return this.over || null; },
+    /* The Scribe. It throws its weakest cards to the opening; it leads the hukm of its longest suit, so that the
+     * next card down may become a hukm in turn; following, it plays a sure winner if it holds one, the lowest card
+     * that wins if it is last, and otherwise its highest winner; when it cannot win, it throws away the weakest card
+     * of a suit where it has no hope of a hukm. Sharp plays as Fair: with blind leads the cards decide so much that
+     * playing sampled deals out did not do better. */
+    keep(hand, c) { // how much a card is worth keeping: a hukm most, then how near it is to becoming one
+      const su = gjSuit(c), above = GJ_PACK.filter(x => gjSuit(x) === su && gjPower(x) > gjPower(c) && !this.played.includes(x));
+      const mine = above.filter(x => hand.includes(x)).length;
+      return 20 - (above.length - mine) * 2 + gjPower(c) * 0.1;
+    },
+    aiPlan() {
+      if (this.need === 'next') return [{ pl: 0, kind: 'next' }];
+      const s = this.toMove, hand = this.hands[s], pl = this.people ? s : s === 0 ? 0 : 1, mv = o => [Object.assign({ pl, seat: s }, o)];
+      const weakest = a => a.reduce((x, y) => (this.keep(hand, y) < this.keep(hand, x) ? y : x));
+      const mir = this.leadSuit * 12 + 11;
+      if (this.need === 'open') return mv({ kind: 'open', card: weakest(hand.filter(c => c !== mir)) });
+      if (this.need === 'throw') return mv({ kind: 'throw', card: weakest(hand) });
+      const ms = this.legal(pl);
+      if (ms.length === 1) return [ms[0]];
+      if (LEVEL.name === 'gentle' && Math.random() < 0.35) return [ms[(Math.random() * ms.length) | 0]];
+      const cards = ms.map(m => m.card);
+      return mv({ kind: 'play', card: this.choose(s, cards) });
+    },
+    choose(s, cards) {
+      const hand = this.hands[s], count = su => hand.filter(c => gjSuit(c) === su).length;
+      if (!this.trick.length) return cards.reduce((x, y) => (count(gjSuit(y)) > count(gjSuit(x)) ? y : x));
+      const b = this.best().card, win = cards.filter(c => gjSuit(c) === gjSuit(b) && gjPower(c) > gjPower(b));
+      if (win.length) {
+        const sure = win.find(c => this.hukm(gjSuit(c)) === c); if (sure !== undefined) return sure;
+        return this.trick.length === 2 ? win.reduce((x, y) => (gjPower(y) < gjPower(x) ? y : x)) : win.reduce((x, y) => (gjPower(y) > gjPower(x) ? y : x));
+      }
+      return cards.reduce((x, y) => (this.keep(hand, y) < this.keep(hand, x) ? y : x));
+    },
+  };
+  /* --------------------------------------------------------------- Zohn Ahl
+   * The Kiowa stave game, as Stewart Culin recorded it (1898, 1907): forty stones laid in a circle on a blanket,
+   * in four tens, with a creek across the circle at two opposite gaps and a dry branch at the other two. Each
+   * side's awl (a counter) starts at the same creek and runs round the circle the other way: yours counter-
+   * clockwise, the Scribe's clockwise. A side counts the stones from 1 to 40 along its own way round, so its 20 is
+   * the near bank of the far creek and its 40 the near bank of the creek it started from; the other side's 20 is
+   * the far bank, and safe. Stone k on your count is stone 41 - k on the Scribe's.
+   *
+   * The four staves: flat (marked) side up or round side up; the fourth, the sahe, is marked in green. */
+  const ZA_N = 40;
+  // The throw: the number of flat sides up, and whether the sahe is one of them.
+  const zaCount = f => {
+    const n = f.reduce((a, b) => a + b, 0), sahe = !!f[3];
+    if (sahe) return n === 1 ? { value: 1, again: true } : n === 2 ? { value: 2, again: false } : n === 3 ? { value: 3, again: true } : { value: 6, again: true };
+    return n === 0 ? { value: 10, again: true } : { value: n, again: false };
+  };
+  const ZOHNAHL = {
+    ...PLAYERS,
+    id: 'zohnahl', name: 'Zohn Ahl', dice: true, first: 0, N: 1, autoMove: true, sides: ['red', 'blue'],
+    variants: [{ id: '4', label: '8 counters' }, { id: '8', label: '16 counters' }], variant: '4', variantLabel: 'Game',
+    setVariant(id) { this.variant = id === '8' ? '8' : '4'; },
+    rules: [
+      'Forty stones lie in a circle, in four tens. A creek runs across the circle at two opposite gaps; the other two gaps are dry branches, and mean nothing. Both awls start beside the same creek: yours goes round to the left, the Scribe\'s to the right. Each side starts with half the counters.',
+      'Throw the four staves and count the flat, marked sides that land up: none counts 10, and one, two or three count as many. The fourth stave, the sahe, is marked in green: with it among the flat sides, one counts 1, two count 2, three count 3 and all four count 6. A throw of 10, 6, or a 1 or 3 with the sahe earns another throw.',
+      'Move your awl that many stones. Land on your 20th stone, at the near bank of the far creek, and you fall in: your awl goes back to the start and you give the other side a counter. The same if you land on your 40th stone, at the creek you started from. (The far bank, the other side\'s 20th, is safe.)',
+      'Land on the stone where the other side\'s awl stands and you whip it: it goes back to the start, and they give you a counter.',
+      'Go right round, past your 40th stone, and the other side gives you a counter; go on round with the rest of your throw.',
+      'Win all the counters to win the game.'
+    ],
+    source: 'Zohn Ahl as Stewart Culin described it in Games of the North American Indians (1907), after Wikipedia: the board, the staves and their counts, falling in, whipping and the counters. How many counters there are was not fixed; the hall plays with eight or sixteen. Two players only (the Kiowa also played in teams).',
+    init() { this.n = 2; this.pos = [[1], [1]]; const k = +this.variant; this.cnt = [k, k]; this.over = null; this.lastThrow = null; },
+    // A side's stone k, as the stone it is on the other side's count.
+    across: k => ZA_N + 1 - k,
+    roll() { const f = [0, 0, 0, 0].map(() => (Math.random() < 0.5 ? 1 : 0)); const t = zaCount(f); return { faces: f, value: t.value, again: t.again }; },
+    rollName(r) { return `${r.value}${r.faces[3] ? ', with the sahe' : ''}`; },
+    plan(pl, roll) {
+      const from = this.pos[pl][0], v = roll.value, o = 1 - pl, you = this.who(pl), notes = [], path = [];
+      let to = from + v, gain = 0, lose = 0, whip = false;
+      for (let k = from + 1; k <= from + v; k++) path.push(((k - 1) % ZA_N) + 1);
+      if (to > ZA_N) { to -= ZA_N; gain = 1; notes.push(`${you} ${this.v(pl, 'go', 'goes')} right round, and ${this.whom(o)} ${this.v(o, 'give', 'gives')} ${this.whom(pl).replace(/^you$/, 'you')} a counter.`); }
+      if (to === 20 || to === ZA_N) {
+        lose = 1; notes.push(to === 20 ? `${you} ${this.v(pl, 'fall', 'falls')} into the creek at the 20th stone, ${this.v(pl, 'go', 'goes')} back to the start and ${this.v(pl, 'give', 'gives')} up a counter.` : `${you} ${this.v(pl, 'fall', 'falls')} into the creek at the 40th stone, ${this.v(pl, 'go', 'goes')} back to the start and ${this.v(pl, 'give', 'gives')} up a counter.`);
+        path.push(1); to = 1;
+      } else if (this.across(this.pos[o][0]) === to) {
+        whip = true; notes.push(`${you} ${this.v(pl, 'whip', 'whips')} ${this.whom(o) === 'you' ? 'your' : this.whose(o, true)} awl back to the start, and ${this.whom(o)} ${this.v(o, 'give', 'gives')} up a counter.`);
+      }
+      return { pl, i: 0, from, to, path, gain, lose, whip, again: !!roll.again, faces: roll.faces.slice(), notes };
+    },
+    legal(pl, value, roll) { return this.over ? [] : [this.plan(pl, roll || { faces: [0, 0, 0, 0], value, again: false })]; },
+    steps(m) { return m.path; },
+    apply(m) {
+      const pl = m.pl, o = 1 - pl, moved = [];
+      this.pos[pl][0] = m.to;
+      const take = (a, b, n) => { const k = Math.min(n, this.cnt[b]); this.cnt[b] -= k; this.cnt[a] += k; };
+      if (m.gain) take(pl, o, 1);
+      if (m.lose) take(o, pl, 1);
+      if (m.whip) { this.pos[o][0] = 1; take(pl, o, 1); moved.push({ pl: o, i: 0 }); }
+      this.lastThrow = { pl, value: m.to };
+      const loser = [0, 1].find(s => this.cnt[s] === 0);
+      if (loser !== undefined) this.over = { winner: 1 - loser, text: `${this.who(1 - loser)} ${this.v(1 - loser, 'win', 'wins')} every counter.` };
+      let note = m.notes.join(' ');
+      if (note) note += ` Counters: ${this.who(0) === 'You' ? 'you' : this.who(0)} ${this.cnt[0]}, ${this.whom(1)} ${this.cnt[1]}.`;
+      return { moved, note };
+    },
+    extra(m) { return !this.over && !!m.again; },
+    extraNote: 'Throw again.',
+    done() { return !!this.over; },
+    final() { return this.over; },
+    home(pl) { return this.cnt[pl]; },
+    // Nothing to choose: the awl goes where the throw takes it.
+    aiPlan(pl, moves) { return [moves[0]]; },
+  };
   /* -------------------------------------------------------------------- Faro
    * The banking game of 18th-century Europe and the American West, "bucking the tiger". One to six punters bet
    * against the bank, which only deals. A full French pack in the dealing box, numbered suit * 13 + rank (rank
@@ -13477,7 +13980,7 @@
     const out = {}; for (const k of Object.keys(v)) out[k] = unpackState(v[k]); return out;
   }
 
-  const api = { DICE_P, LEVELS, setLevel, packState, unpackState, level: () => LEVEL.name, ur: UR, senet: SENET, morris: MORRIS, oware: OWARE, brandubh: BRANDUBH, tables: TABLES, shatranj: SHATRANJ, foxgeese: FOXGEESE, draughts: DRAUGHTS, goose: GOOSE, reversi: REVERSI, dotsboxes: DOTSBOXES, halma: HALMA, go: GO, alquerque: ALQUERQUE, snakes: SNAKES, xiangqi: XIANGQI, tarocchi: TAROCCHI, mutorere: MUTORERE, konane: KONANE, fanorona: FANORONA, chess: CHESS, shogi: SHOGI, yut: YUT, pachisi: PACHISI, mahjong: MAHJONG, bao: BAO, landlord: LANDLORD, chinese: CHINESE, hex: HEX, gomoku: GOMOKU, dominoes: DOMINOES, tablut: TABLUT, makruk: MAKRUK, kalah: KALAH, cribbage: CRIBBAGE, morabaraba: MORABARABA, ludo: LUDO, janggi: JANGGI, chaturaji: CHATURAJI, seega: SEEGA, tab: TAB, baghchal: BAGHCHAL, fourseasons: FOURSEASONS, hounds: HOUNDS, latrunculi: LATRUNCULI, patolli: PATOLLI, mansion: MANSION, lifegame: LIFEGAME, jungle: JUNGLE, chaturanga: CHATURANGA, whist: WHIST, euchre: EUCHRE, patience: PATIENCE, karnoffel: KARNOFFEL, ombre: OMBRE, conquian: CONQUIAN, cassino: CASSINO, hearts: HEARTS, pinochle: PINOCHLE, skat: SKAT, rithmo: RITHMO, lewischess: LEWISCHESS, courier: COURIER, hazard: HAZARD, piquet: PIQUET, bezique: BEZIQUE, scopa: SCOPA, nard: NARD, xii: XII, koikoi: KOIKOI, idraughts: IDRAUGHTS, hnefatafl: HNEFATAFL, primero: PRIMERO, madiao: MADIAO, popejoan: POPEJOAN, nainjaune: NAINJAUNE, bellhammer: BELLHAMMER, faro: FARO, gin: GIN, ecarte: ECARTE, spades: SPADES, bridge: BRIDGE };
+  const api = { DICE_P, LEVELS, setLevel, packState, unpackState, level: () => LEVEL.name, ur: UR, senet: SENET, morris: MORRIS, oware: OWARE, brandubh: BRANDUBH, tables: TABLES, shatranj: SHATRANJ, foxgeese: FOXGEESE, draughts: DRAUGHTS, goose: GOOSE, reversi: REVERSI, dotsboxes: DOTSBOXES, halma: HALMA, go: GO, alquerque: ALQUERQUE, snakes: SNAKES, xiangqi: XIANGQI, tarocchi: TAROCCHI, mutorere: MUTORERE, konane: KONANE, fanorona: FANORONA, chess: CHESS, shogi: SHOGI, yut: YUT, pachisi: PACHISI, mahjong: MAHJONG, bao: BAO, landlord: LANDLORD, chinese: CHINESE, hex: HEX, gomoku: GOMOKU, dominoes: DOMINOES, tablut: TABLUT, makruk: MAKRUK, kalah: KALAH, cribbage: CRIBBAGE, morabaraba: MORABARABA, ludo: LUDO, janggi: JANGGI, chaturaji: CHATURAJI, seega: SEEGA, tab: TAB, baghchal: BAGHCHAL, fourseasons: FOURSEASONS, hounds: HOUNDS, latrunculi: LATRUNCULI, patolli: PATOLLI, mansion: MANSION, lifegame: LIFEGAME, jungle: JUNGLE, chaturanga: CHATURANGA, whist: WHIST, euchre: EUCHRE, patience: PATIENCE, karnoffel: KARNOFFEL, ombre: OMBRE, conquian: CONQUIAN, cassino: CASSINO, hearts: HEARTS, pinochle: PINOCHLE, skat: SKAT, rithmo: RITHMO, lewischess: LEWISCHESS, courier: COURIER, hazard: HAZARD, piquet: PIQUET, bezique: BEZIQUE, scopa: SCOPA, nard: NARD, xii: XII, koikoi: KOIKOI, idraughts: IDRAUGHTS, hnefatafl: HNEFATAFL, primero: PRIMERO, madiao: MADIAO, popejoan: POPEJOAN, nainjaune: NAINJAUNE, bellhammer: BELLHAMMER, lattaque: LATTAQUE, ganjifa: GANJIFA, zohnahl: ZOHNAHL, faro: FARO, gin: GIN, ecarte: ECARTE, spades: SPADES, bridge: BRIDGE };
   // Where this file came from, so the hall can start a worker that loads the very same rules:
   // its address when it is a file of its own, its text when it is written into the page.
   const here = typeof document !== 'undefined' && document.currentScript;
