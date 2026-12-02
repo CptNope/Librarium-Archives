@@ -42,6 +42,7 @@ pie showData
 
 ## Open
 
+- [ ] Proposed exhibits, researched and waiting on a few decisions: [Nain Jaune](proposed-exhibits.md#nain-jaune-the-yellow-dwarf) beside Pope Joan, and [Bell and Hammer](proposed-exhibits.md#bell-and-hammer-glocke-und-hammer) with the dice tables (see [Proposed exhibits](proposed-exhibits.md))
 - [ ] Swap the type-set wordmark for Librarium's logo files
 - [ ] Hare and Hounds (the French military game), once the lines of its eleven-point board can be checked against a primary source
 - [ ] A stronger Brandubh attacker (the defenders still win most Scribe-against-Scribe games)
