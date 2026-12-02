@@ -6,7 +6,7 @@
 export const FAMILIES = [
   ['Race games', 'Dice or sticks decide how far; the first home wins.', ['senet', 'mehen', 'ur', 'hounds', 'liubo', 'xii', 'patolli', 'tables', 'nard', 'pachisi', 'ludo', 'yut', 'tab']],
   ['Roll and move on a printed track', 'One counter each on a printed course, with squares that help or hinder.', ['goose', 'snakes', 'mansion', 'lifegame', 'landlord']],
-  ['Dice games', 'The dice themselves, and betting on them.', ['basur', 'dice']],
+  ['Dice games', 'The dice themselves, and betting on them.', ['basur', 'dice', 'bellhammer']],
   ['The chess family', 'Armies with a king (or general) to trap.', ['chaturanga', 'shatranj', 'xiangqi', 'chaturaji', 'lewis', 'courier', 'fourseasons', 'newqueen', 'shogi', 'makruk', 'janggi', 'jungle', 'rithmo']],
   ['Hunt and tafl games', 'Unequal sides: a king escaping a larger army, or hunters against a flock.', ['brandubh', 'hnefatafl', 'tablut', 'foxgeese', 'baghchal']],
   ['Capture games', 'Equal armies that take by jumping or by trapping between two.', ['petteia', 'latrunculi', 'seega', 'alquerque', 'draughts', 'idraughts', 'fanorona', 'konane']],
@@ -20,7 +20,7 @@ export const FAMILIES = [
 
 // Other names an exhibit goes by in docs/exhibits.md and docs/scribe.md, beyond its title and its engine's name.
 export const ALIASES = {
-  ur: ['Ur', 'Royal Game of Ur'], scopa: ['Scopa'], euchre: ['Euchre'], bezique: ['Bézique'], karnoffel: ['Karnöffel'], ombre: ['Ombre'], conquian: ['Conquian'], cassino: ['Cassino'], skat: ['Skat'], pinochle: ['Pinochle'], hearts: ['Hearts'], primero: ['Primero', 'Primiera'], faro: ['Faro', 'Pharaon'], popejoan: ['Pope Joan'], nainjaune: ['Nain Jaune', 'Yellow Dwarf'], madiao: ['Ma Diao', 'Madiao'], ecarte: ['Écarté', 'Ecarte'], gin: ['Gin Rummy', 'Gin'], bridge: ['Contract Bridge', 'Bridge'], spades: ['Spades'],
+  ur: ['Ur', 'Royal Game of Ur'], scopa: ['Scopa'], euchre: ['Euchre'], bezique: ['Bézique'], karnoffel: ['Karnöffel'], ombre: ['Ombre'], conquian: ['Conquian'], cassino: ['Cassino'], skat: ['Skat'], pinochle: ['Pinochle'], hearts: ['Hearts'], primero: ['Primero', 'Primiera'], faro: ['Faro', 'Pharaon'], popejoan: ['Pope Joan'], nainjaune: ['Nain Jaune', 'Yellow Dwarf'], bellhammer: ['Bell and Hammer', 'Glocke und Hammer', 'Schimmel'], madiao: ['Ma Diao', 'Madiao'], ecarte: ['Écarté', 'Ecarte'], gin: ['Gin Rummy', 'Gin'], bridge: ['Contract Bridge', 'Bridge'], spades: ['Spades'],
   dice: ['Hazard', 'The first dice'], hounds: ['Hounds and Jackals'], go: ['Go', 'Weiqi'], latrunculi: ['Latrunculi', 'Ludus latrunculorum'],
   xii: ['Duodecim scripta', 'Ludus duodecim scriptorum'], morris: ['Morris', "Nine Men's Morris"], oware: ['Oware', 'Mancala'],
   lewis: ['Medieval chess', 'Lewis chessmen'], cards: ['Piquet', 'Playing cards'], tarot: ['Tarocchi', 'Tarot'], newqueen: ['Chess', 'The New Queen'],
@@ -112,6 +112,18 @@ export const FLOWS = {
     G --> Q{"Four deals played, or eight?"}
     Q -->|no| B
     Q -->|yes| E(["Most counters wins"])`,
+  bellhammer: `flowchart TD
+    S(["Two to six players, 36 counters each; everyone puts 4 into the pot"]) --> A["Auction a card: bid in turn or pass; the top bid buys it and goes into the pot"]
+    A --> M{"All five cards sold?"}
+    M -->|no| A
+    M -->|yes| T["Throw all eight dice"]
+    T --> P{"Any pips?"}
+    P -->|no| H["The Schimmel is paid 1: by the thrower, or by the card whose symbol shows"] --> N
+    P -->|yes| Q{"More than the pot?"}
+    Q -->|no| K["The thrower, or the card whose symbol shows, takes the pips from the pot"] --> X{"The pot empty?"}
+    Q -->|yes| I["The Inn opens, and is paid the difference"] --> N
+    X -->|no| N["The next player throws"] --> T
+    X -->|yes| E(["Most counters wins"])`,
   nainjaune: `flowchart TD
     B(["Everyone stakes 1 to 5 on the board; the cards dealt round three to eight, the rest to the talon"]) --> L["Start a run with any card"]
     L --> R["Go on up the ranks in any suit while you can; an honour takes its compartment"]

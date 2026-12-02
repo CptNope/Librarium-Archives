@@ -4,7 +4,7 @@
 
 **Wing IV · Printed Boards and Parlour Tables** · c. 1810 CE · Altenburg, Saxony
 
-[← Cassino](cassino.md) · [All games](README.md) · [Écarté →](ecarte.md)
+[← Cassino](cassino.md) · [All games](README.md) · [Bell and Hammer →](bellhammer.md)
 
 | | |
 | --- | --- |

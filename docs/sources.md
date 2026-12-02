@@ -74,6 +74,7 @@ Each exhibit's page in [games/](games/README.md) repeats its placard, the rules 
 - Wikipedia: Primero; Justin du Coeur, a reconstruction of Primero after Cardano, Florio and Minsheu; pagat.com: Primero
 - Wikipedia: Faro (card game); pagat.com: Faro
 - Wikipedia: Pope Joan (card game); David Parlett, Pope Joan (parlettgames.uk)
+- Wikipedia: Bell and Hammer, and Glocke und Hammer (German), after Glonnegger and Ravensburger's rules of 1974; V&A: The Game of Schimmell or Bell and Hammer (J. Buckland, 1816)
 - Wikipedia: Nain Jaune, after *L'Avantcoureur* (1760) and the *Encyclopédie méthodique* (1789); David Parlett, Pope Joan (parlettgames.uk)
 - Wikipedia: Madiao, after Andrew Lo's studies of Pan Zhiheng and Feng Menglong; The World of Playing Cards: Madiao
 - Wikipedia: Écarté; pagat.com: Écarté

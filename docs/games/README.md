@@ -2,7 +2,7 @@
 
 # Game by game
 
-One page for each of the hall's **89 exhibits**, 82 of them playable, in the order you walk them. Each page has the placard's history, a diagram of a turn, the rules as the table plays them and where they come from, what the table offers (the Scribe, a friend, Undo, Hint, saved games), how the Scribe plays and how strong it is, and the files that make it.
+One page for each of the hall's **90 exhibits**, 83 of them playable, in the order you walk them. Each page has the placard's history, a diagram of a turn, the rules as the table plays them and where they come from, what the table offers (the Scribe, a friend, Undo, Hint, saved games), how the Scribe plays and how strong it is, and the files that make it.
 
 The pages are written from the code and the other guides by `tools/build-docs.mjs`, so they change when the games do. For the reasoning behind the rule choices see [the exhibits guide](../exhibits.md); for the AI, [the Scribe](../scribe.md).
 
@@ -34,6 +34,7 @@ mindmap
     f2["Dice games"]
       basur["Başur Höyük Pieces (display)"]
       dice["The First Dice"]
+      bellhammer["Bell and Hammer"]
     f3["The chess family"]
       chaturanga["Chaturanga"]
       shatranj["Shatranj"]
@@ -130,7 +131,7 @@ One counter each on a printed course, with squares that help or hinder.
 
 The dice themselves, and betting on them.
 
-[The Başur Höyük Pieces](basur.md) (display) · [The First Dice](dice.md)
+[The Başur Höyük Pieces](basur.md) (display) · [The First Dice](dice.md) · [Bell and Hammer](bellhammer.md)
 
 ### The chess family
 
@@ -190,9 +191,9 @@ Dominoes and mahjong.
 
 ```mermaid
 pie showData
-    title Rules status of the 89 exhibits
+    title Rules status of the 90 exhibits
     "Still played" : 26
-    "Rules survive in print" : 14
+    "Rules survive in print" : 15
     "Modern reconstruction" : 7
     "Rules survive in writing" : 6
     "Rules reconstructed" : 5
@@ -226,8 +227,8 @@ pie showData
 xychart-beta
     title "Playable tables with each feature"
     x-axis ["Scribe", "Pass-and-play", "Online", "Undo", "Hint", "Saved", "Pack"]
-    y-axis "Tables" 0 --> 82
-    bar [80, 81, 81, 37, 51, 59, 18]
+    y-axis "Tables" 0 --> 83
+    bar [81, 81, 82, 37, 51, 60, 18]
 ```
 
 ## Wing I: The Dawn of Play
@@ -353,11 +354,11 @@ flowchart TB
     end
     subgraph r4[" "]
         direction LR
-        cassino["Cassino<br/>1792 CE"] --> skat["Skat<br/>c. 1810 CE"] --> ecarte["Écarté<br/>19th century CE"] --> snakes["Snakes and Ladders<br/>18th–19th century CE"] --> bezique["Bézique<br/>1847 CE"]
+        cassino["Cassino<br/>1792 CE"] --> skat["Skat<br/>c. 1810 CE"] --> bellhammer["Bell and Hammer<br/>early 1800s CE"] --> ecarte["Écarté<br/>19th century CE"] --> snakes["Snakes and Ladders<br/>18th–19th century CE"]
     end
     subgraph r5[" "]
         direction LR
-        ludo["Ludo<br/>1896 CE"] --> mahjong["Mahjong<br/>mid-1800s CE"] --> out(["On to Wing V"])
+        bezique["Bézique<br/>1847 CE"] --> ludo["Ludo<br/>1896 CE"] --> mahjong["Mahjong<br/>mid-1800s CE"] --> out(["On to Wing V"])
     end
     r0 --> r1
     r1 --> r2
@@ -389,6 +390,7 @@ flowchart TB
 | [Patience](patience.md) | 1788 CE | Still played | · | · | · | ✓ | ✓ | ✓ |
 | [Cassino](cassino.md) | 1792 CE | Rules survive in print | ✓ | ✓ | ✓ | · | · | ✓ |
 | [Skat](skat.md) | c. 1810 CE | Still played | ✓ | ✓ | ✓ | · | · | ✓ |
+| [Bell and Hammer](bellhammer.md) | early 1800s CE | Rules survive in print | ✓ | · | ✓ | · | · | ✓ |
 | [Écarté](ecarte.md) | 19th century CE | Rules survive in print | ✓ | ✓ | ✓ | · | · | ✓ |
 | [Snakes and Ladders](snakes.md) | 18th–19th century CE | Still played today | ✓ | ✓ | ✓ | · | · | · |
 | [Bézique](bezique.md) | 1847 CE | Still played | ✓ | ✓ | ✓ | · | · | ✓ |

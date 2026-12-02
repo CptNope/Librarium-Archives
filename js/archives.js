@@ -2591,6 +2591,120 @@ function buildNainjaune(group) {
   group.userData.display = shown;
   return y;
 }
+/* --- Bell and Hammer (Wing IV): the Viennese dice game of the early 1800s. A baize table with the five picture
+ * cards in a row, a turned wooden bowl for the pot, the auctioneer's little hammer, and the eight dice, each
+ * blank on five faces. The pictures are our own, painted in the manner of the hand-coloured sets, not copied. */
+const BH_CARD_W = 0.11, BH_CARD_H = 0.15;
+const BH_ORDER = ['bell', 'hammer', 'both', 'schimmel', 'inn']; // left to right along the far side
+const bhCardSpot = card => V3(-0.32 + BH_ORDER.indexOf(card) * 0.16, 0, -0.26);
+// The seat colours as counters: Red, Blue, Green, Yellow, White, Black (CHIP_COLS indices).
+const BH_CHIP = [1, 2, 3, 4, 0, 5];
+function bhPaintBell(g, cx, cy, s, col = '#d8a628') {
+  g.save(); g.translate(cx, cy); g.scale(s, s);
+  g.fillStyle = col; g.strokeStyle = '#4a3010'; g.lineWidth = 3;
+  g.beginPath(); g.moveTo(-34, 30); g.quadraticCurveTo(-30, -36, 0, -40); g.quadraticCurveTo(30, -36, 34, 30); g.quadraticCurveTo(0, 40, -34, 30); g.closePath(); g.fill(); g.stroke();
+  g.beginPath(); g.ellipse(0, 30, 34, 8, 0, 0, TAU); g.fill(); g.stroke();
+  g.fillStyle = '#4a3010'; g.beginPath(); g.arc(0, 42, 7, 0, TAU); g.fill(); // the clapper
+  g.beginPath(); g.arc(0, -44, 6, 0, TAU); g.lineWidth = 4; g.stroke(); // the loop
+  g.restore();
+}
+function bhPaintHammer(g, cx, cy, s, a = -0.6) {
+  g.save(); g.translate(cx, cy); g.rotate(a); g.scale(s, s);
+  g.fillStyle = '#8a5a2a'; g.strokeStyle = '#3a2008'; g.lineWidth = 3;
+  g.fillRect(-5, -10, 10, 70); g.strokeRect(-5, -10, 10, 70); // the handle
+  g.fillStyle = '#5a3a1a'; g.fillRect(-26, -30, 52, 22); g.strokeRect(-26, -30, 52, 22); // the head
+  g.restore();
+}
+function bhPaintHorse(g, cx, cy, s) {
+  // A white horse standing, in profile: our own outline.
+  g.save(); g.translate(cx, cy); g.scale(s, s);
+  g.fillStyle = '#f6f2ea'; g.strokeStyle = '#3a3a3a'; g.lineWidth = 3;
+  g.beginPath();
+  g.moveTo(-50, -2); g.quadraticCurveTo(-46, -22, -20, -20); g.lineTo(26, -20); g.lineTo(40, -46); g.quadraticCurveTo(52, -56, 62, -44); g.lineTo(66, -30);
+  g.quadraticCurveTo(60, -26, 54, -30); g.lineTo(46, -8); g.quadraticCurveTo(44, 6, 36, 8);
+  g.lineTo(38, 44); g.lineTo(30, 44); g.lineTo(26, 10); g.lineTo(-24, 10); g.lineTo(-28, 44); g.lineTo(-36, 44); g.lineTo(-40, 8); g.quadraticCurveTo(-52, 6, -50, -2);
+  g.closePath(); g.fill(); g.stroke();
+  g.strokeStyle = '#8a8a8a'; g.beginPath(); g.moveTo(-50, -4); g.quadraticCurveTo(-66, 6, -60, 26); g.stroke(); // the tail
+  g.fillStyle = '#3a3a3a'; g.beginPath(); g.arc(52, -42, 2.5, 0, TAU); g.fill();
+  g.restore();
+}
+function bhPaintInn(g, cx, cy, s) {
+  g.save(); g.translate(cx, cy); g.scale(s, s);
+  g.fillStyle = '#c89a6a'; g.strokeStyle = '#3a2008'; g.lineWidth = 3;
+  g.fillRect(-46, -10, 92, 56); g.strokeRect(-46, -10, 92, 56); // the house
+  g.fillStyle = '#8a2a1a'; g.beginPath(); g.moveTo(-56, -8); g.lineTo(0, -52); g.lineTo(56, -8); g.closePath(); g.fill(); g.stroke(); // the roof
+  g.fillStyle = '#4a2a10'; g.fillRect(-10, 16, 20, 30); // the door
+  g.fillStyle = '#f0d070'; g.fillRect(-36, 4, 16, 14); g.fillRect(20, 4, 16, 14); // lit windows
+  g.strokeStyle = '#3a2008'; g.beginPath(); g.moveTo(46, 0); g.lineTo(66, 0); g.stroke(); // the sign's bracket
+  g.fillStyle = '#e8d8a8'; g.fillRect(56, 2, 18, 14); g.strokeRect(56, 2, 18, 14);
+  g.restore();
+}
+const BH_TITLE = { bell: 'Die Glocke', hammer: 'Der Hammer', both: 'Glocke und Hammer', schimmel: 'Der Schimmel', inn: 'Das Wirtshaus' };
+function bhCardTexture(card) {
+  return tex(256, 350, (g, w, h) => {
+    g.fillStyle = '#efe4c8'; g.fillRect(0, 0, w, h);
+    g.strokeStyle = '#6a4a20'; g.lineWidth = 6; g.strokeRect(10, 10, w - 20, h - 20);
+    g.fillStyle = card === 'schimmel' ? '#7aa06a' : card === 'inn' ? '#8ab0d0' : '#d8c8a0'; g.fillRect(22, 46, w - 44, h - 110);
+    const cx = w / 2, cy = 46 + (h - 110) / 2;
+    if (card === 'bell') bhPaintBell(g, cx, cy, 1.6);
+    if (card === 'hammer') bhPaintHammer(g, cx, cy + 6, 1.7);
+    if (card === 'both') { bhPaintBell(g, cx - 22, cy + 6, 1.1); bhPaintHammer(g, cx + 30, cy, 1.15, 0.5); }
+    if (card === 'schimmel') bhPaintHorse(g, cx - 6, cy + 4, 1.45);
+    if (card === 'inn') bhPaintInn(g, cx - 8, cy + 10, 1.5);
+    g.fillStyle = '#3a2008'; g.font = '600 26px "Almendra SC",serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(BH_TITLE[card], cx, h - 38);
+  });
+}
+// A die blank on five faces and marked on the top one (+y): 1 to 6 pips, or a bell, or a hammer.
+const BH_DIE = 0.03, bhBlank = '#efe6d2';
+let bhBlankTex = null;
+function bhDieFace(mark) {
+  if (typeof mark === 'number') return pipFace(mark, bhBlank, '#2a1a10');
+  return tex(128, 128, (g, w) => {
+    g.fillStyle = bhBlank; g.fillRect(0, 0, w, w);
+    if (mark === 'bell') bhPaintBell(g, w / 2, w / 2, 0.95, '#c8901e');
+    else bhPaintHammer(g, w / 2 + 6, w / 2 + 2, 0.95);
+  });
+}
+function bhDie(mark) {
+  if (!bhBlankTex) bhBlankTex = tex(32, 32, (g, w) => { g.fillStyle = bhBlank; g.fillRect(0, 0, w, w); g.fillStyle = 'rgba(0,0,0,.12)'; g.fillRect(0, 0, w, 2); g.fillRect(0, 0, 2, w); });
+  const blank = new THREE.MeshStandardMaterial({ map: bhBlankTex, roughness: 0.7 });
+  const mats = [blank, blank, new THREE.MeshStandardMaterial({ map: bhDieFace(mark), roughness: 0.7 }), blank, blank, blank];
+  return new THREE.Mesh(new THREE.BoxGeometry(BH_DIE, BH_DIE, BH_DIE), mats);
+}
+const BH_MARKS = [1, 2, 3, 4, 5, 6, 'bell', 'hammer'];
+function bhBowl() {
+  const wood = new THREE.MeshStandardMaterial({ color: 0x6a3a1a, roughness: 0.4 });
+  const pts = [[0.0, 0], [0.07, 0], [0.085, 0.01], [0.09, 0.035], [0.084, 0.036], [0.076, 0.012], [0.0, 0.008]].map(([x, y]) => new THREE.Vector2(x, y));
+  return new THREE.Mesh(new THREE.LatheGeometry(pts, 40), wood);
+}
+function bhGavel() {
+  const g = new THREE.Group(), wood = new THREE.MeshStandardMaterial({ color: 0x5a3418, roughness: 0.45 });
+  const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.0045, 0.0055, 0.13, 10), wood); handle.rotation.z = Math.PI / 2; handle.position.set(0.05, 0.012, 0); g.add(handle);
+  const head = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.05, 16), wood); head.position.set(-0.02, 0.014, 0); g.add(head);
+  return g;
+}
+function buildBellhammer(group) {
+  const y = cardTable(group, ['#2c5a34', '#27512f', '#33653c', '#224a2a'], 1.12, 0.9), shown = [];
+  for (const card of BH_ORDER) {
+    const edge = new THREE.MeshStandardMaterial({ color: 0xe8dcc0, roughness: 0.7 });
+    const m = new THREE.Mesh(new THREE.BoxGeometry(BH_CARD_W, 0.002, BH_CARD_H), [edge, edge, new THREE.MeshStandardMaterial({ map: bhCardTexture(card), roughness: 0.6 }), new THREE.MeshStandardMaterial({ color: 0x6a4a20 }), edge, edge]);
+    const at = bhCardSpot(card); m.position.set(at.x, y + 0.001, at.z); group.add(m);
+  }
+  const bowl = bhBowl(); bowl.position.set(-0.08, y, -0.07); group.add(bowl); group.userData.bowl = bowl;
+  const gavel = bhGavel(); gavel.position.set(0.12, y, -0.08); gavel.rotation.y = 0.4; group.add(gavel); group.userData.gavel = gavel;
+  // On display: the dice as just thrown (a three, a five and the bell up, the rest blank), and counters in the bowl.
+  BH_MARKS.forEach((mk, k) => {
+    const d = bhDie(mk), up = mk === 3 || mk === 5 || mk === 'bell';
+    d.position.set(-0.1 + (k % 4) * 0.055, y + BH_DIE / 2, 0.08 + ((k / 4) | 0) * 0.06);
+    d.rotation.set(up ? 0 : Math.PI / 2, k * 0.7, 0);
+    group.add(d); shown.push(d);
+  });
+  const chips = chipSet(group, 40); chips.userData.lay([{ x: -0.1, z: -0.08, n: 8, col: 4 }, { x: -0.07, z: -0.05, n: 7, col: 1 }, { x: -0.06, z: -0.09, n: 6, col: 2 }], y + 0.008);
+  shown.push(chips);
+  group.userData.display = shown;
+  return y;
+}
 /* --- Tarocchi cards for the table: original faces in an old Italian manner */
 const TC_W = 0.07, TC_H = 0.11;
 const tcGeo = new THREE.BoxGeometry(TC_W, 0.0016, TC_H);
@@ -4823,6 +4937,16 @@ const STOPS = [
     ],
     facts: [['Pack', '32 cards'], ['Players', 'Three: a declarer against two'], ['Trumps', 'The four jacks, then the suit'], ['To win', '61 of 120 card points']],
     build: buildSkat },
+  { id: 'bellhammer', wing: 4, title: 'Bell and Hammer', short: 'Bell and Hammer', date: 'early 1800s CE', rail: 'Bell & Hammer',
+    eyebrow: 'Vienna, then all Europe · Glocke und Hammer', status: ['known', 'Rules survive in print'], game: 'bellhammer',
+    note: 'Ravensburger\'s rules of 1974, the last of its printings. Choose how many play in Options, two to six.',
+    body: [
+      'Glocke und Hammer, bell and hammer, began in Vienna at the start of the 19th century; the art dealer Heinrich Friedrich Müller did much to spread it, though nothing shows he invented it. Within a few decades it was played across Europe as Klok en Hamer, Cloche et Marteau or le jeu du cheval blanc, and in England as Bell and Hammer, or Schimmel. J. Buckland published an English set in 1816.',
+      'Its eight dice are blank on five faces each: six carry 1 to 6 pips on the sixth, one a bell and one a hammer. Five picture cards, the Bell, the Hammer, the Bell and Hammer, the Schimmel (the white horse) and the Inn, are auctioned at the start, and then collect from the pot, or pay one another, on every throw.',
+      'In Jewish families it was a favourite at Hanukkah, beside the dreidel. It nearly disappeared after the Second World War; Ravensburger\'s edition of 1974 was the last, and it is played today from old sets and home-made ones.'
+    ],
+    facts: [['Dice', 'Eight, each marked on one face'], ['Cards', 'Bell, Hammer, Bell and Hammer, Schimmel, Inn'], ['Players', 'Two to six'], ['Win', 'Most counters when the pot is emptied exactly']],
+    build: buildBellhammer },
   { id: 'ecarte', wing: 4, title: 'Écarté', date: '19th century CE', rail: 'Écarté',
     eyebrow: 'France, the salons and the clubs', status: ['known', 'Rules survive in print'], game: 'ecarte',
     note: 'Holding the king of trumps is announced for you.',
@@ -5243,7 +5367,7 @@ const SENET = Object.assign(SENET_RULES, {
   pieceH: 0,
 });
 const R = window.LibrariumRules;
-const GAMES = { ur: UR, senet: SENET, morris: R.morris, oware: R.oware, brandubh: R.brandubh, tables: R.tables, shatranj: R.shatranj, foxgeese: R.foxgeese, draughts: R.draughts, goose: R.goose, reversi: R.reversi, dotsboxes: R.dotsboxes, halma: R.halma, go: R.go, alquerque: R.alquerque, xiangqi: R.xiangqi, snakes: R.snakes, tarocchi: R.tarocchi, mutorere: R.mutorere, konane: R.konane, fanorona: R.fanorona, chess: R.chess, shogi: R.shogi, yut: R.yut, pachisi: R.pachisi, mahjong: R.mahjong, bao: R.bao, landlord: R.landlord, chinese: R.chinese, hex: R.hex, gomoku: R.gomoku, dominoes: R.dominoes, tablut: R.tablut, makruk: R.makruk, kalah: R.kalah, cribbage: R.cribbage, morabaraba: R.morabaraba, ludo: R.ludo, janggi: R.janggi, chaturaji: R.chaturaji, seega: R.seega, tab: R.tab, baghchal: R.baghchal, fourseasons: R.fourseasons, hounds: R.hounds, latrunculi: R.latrunculi, patolli: R.patolli, mansion: R.mansion, lifegame: R.lifegame, jungle: R.jungle, chaturanga: R.chaturanga, whist: R.whist, rithmo: R.rithmo, lewischess: R.lewischess, courier: R.courier, hazard: R.hazard, piquet: R.piquet, bezique: R.bezique, scopa: R.scopa, euchre: R.euchre, patience: R.patience, karnoffel: R.karnoffel, ombre: R.ombre, conquian: R.conquian, cassino: R.cassino, hearts: R.hearts, pinochle: R.pinochle, skat: R.skat, nard: R.nard, xii: R.xii, koikoi: R.koikoi, idraughts: R.idraughts, hnefatafl: R.hnefatafl, primero: R.primero, madiao: R.madiao, popejoan: R.popejoan, nainjaune: R.nainjaune, faro: R.faro, ecarte: R.ecarte, gin: R.gin, spades: R.spades, bridge: R.bridge };
+const GAMES = { ur: UR, senet: SENET, morris: R.morris, oware: R.oware, brandubh: R.brandubh, tables: R.tables, shatranj: R.shatranj, foxgeese: R.foxgeese, draughts: R.draughts, goose: R.goose, reversi: R.reversi, dotsboxes: R.dotsboxes, halma: R.halma, go: R.go, alquerque: R.alquerque, xiangqi: R.xiangqi, snakes: R.snakes, tarocchi: R.tarocchi, mutorere: R.mutorere, konane: R.konane, fanorona: R.fanorona, chess: R.chess, shogi: R.shogi, yut: R.yut, pachisi: R.pachisi, mahjong: R.mahjong, bao: R.bao, landlord: R.landlord, chinese: R.chinese, hex: R.hex, gomoku: R.gomoku, dominoes: R.dominoes, tablut: R.tablut, makruk: R.makruk, kalah: R.kalah, cribbage: R.cribbage, morabaraba: R.morabaraba, ludo: R.ludo, janggi: R.janggi, chaturaji: R.chaturaji, seega: R.seega, tab: R.tab, baghchal: R.baghchal, fourseasons: R.fourseasons, hounds: R.hounds, latrunculi: R.latrunculi, patolli: R.patolli, mansion: R.mansion, lifegame: R.lifegame, jungle: R.jungle, chaturanga: R.chaturanga, whist: R.whist, rithmo: R.rithmo, lewischess: R.lewischess, courier: R.courier, hazard: R.hazard, piquet: R.piquet, bezique: R.bezique, scopa: R.scopa, euchre: R.euchre, patience: R.patience, karnoffel: R.karnoffel, ombre: R.ombre, conquian: R.conquian, cassino: R.cassino, hearts: R.hearts, pinochle: R.pinochle, skat: R.skat, nard: R.nard, xii: R.xii, koikoi: R.koikoi, idraughts: R.idraughts, hnefatafl: R.hnefatafl, primero: R.primero, madiao: R.madiao, popejoan: R.popejoan, nainjaune: R.nainjaune, bellhammer: R.bellhammer, faro: R.faro, ecarte: R.ecarte, gin: R.gin, spades: R.spades, bridge: R.bridge };
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
 
 /* --------------------------------------------------------- tweens */
@@ -9665,7 +9789,7 @@ const NAINJAUNE_P = {
     const G = GAMES.nainjaune, h = G.hands[seat], jobs = [];
     h.forEach((c, i) => {
       const m = this.card(c), to = rtHand(seat, G.n, i, h.length, this.y());
-      m.rotation.set(0, this.yaw(seat), seat === ME() ? 0 : Math.PI);
+      m.rotation.set(0, this.yaw(seat), seat === ME() || G.need === 'next' ? 0 : Math.PI); // the hands left are shown to be counted
       if (instant) m.position.copy(to); else jobs.push(hop(m, to, 0.18, 0.008));
     });
     return Promise.all(jobs);
@@ -9688,6 +9812,7 @@ const NAINJAUNE_P = {
         this.layHand(e.seat);
         await wait(120); if (tok !== play.token) return res;
       }
+      if (e.type === 'out') for (const s of G.seatList()) this.layHand(s);
       if (e.type === 'win' || e.type === 'out' || e.type === 'bete') { this.counters(); await wait(350); if (tok !== play.token) return res; }
       if (e.type === 'stop' || e.type === 'pass') await wait(200);
     }
@@ -9697,6 +9822,81 @@ const NAINJAUNE_P = {
     const G = GAMES.nainjaune, n = seatLabels(G, G.SEATS.slice(0, G.purse.length));
     return G.purse.map((x, s) => [n[s], x]).concat([`deal ${G.dealNo} of ${G.limit} · Dwarf ${G.board.dwarf}, King ${G.board.king}, Queen ${G.board.queen}, Jack ${G.board.jack}, Ten ${G.board.ten}`]);
   },
+};
+// Bell and Hammer: the cards along the far side, each with a counter of its owner's colour on it once sold; the
+// pot in the bowl; each player's counters in front of their seat; the eight dice thrown in the middle.
+const BELLHAMMER_P = {
+  camW: 1.05,
+  intro() { const G = GAMES.bellhammer; return G.stage === 'auction' ? `Everyone has put 4 counters into the pot. The five cards are auctioned one by one, ${G.CARD_NAME[G.order[0]]} first. ` + this.prompt() : this.prompt(); },
+  prompt() { return GAMES.bellhammer.prompt0(); },
+  choosePrompt() { return GAMES.bellhammer.prompt0(); },
+  setup(ex) {
+    const G = GAMES.bellhammer;
+    ex.group.userData.display.forEach(m => { m.visible = false; });
+    this.ex = ex;
+    if (!this.dice || this.dice[0].parent !== ex.group) { this.dice = BH_MARKS.map(mk => { const d = bhDie(mk); ex.group.add(d); return d; }); }
+    this.dice.forEach((d, k) => { d.visible = true; this.restDie(d, k, G.last ? G.last.faces[k] : 0); });
+    this.chips = chipsAgain(ex.group, this.chips, 480);
+    this.owners = chipsAgain(ex.group, this.owners, 10);
+    this.lay();
+  },
+  leave(ex) {
+    ex.group.userData.display.forEach(m => { m.visible = true; });
+    (this.dice || []).forEach(d => { d.visible = false; });
+    for (const k of ['chips', 'owners']) { if (this[k]) ex.group.remove(this[k]); this[k] = null; }
+  },
+  y: () => GAMES.bellhammer.surface,
+  // Where die k comes to rest: two rows in the middle of the table; up shows its mark, otherwise a blank face.
+  dieSpot(k) { return V3(-0.1 + (k % 4) * 0.055, this.y() + BH_DIE / 2, 0.08 + ((k / 4) | 0) * 0.06); },
+  restDie(d, k, up) { d.position.copy(this.dieSpot(k)); d.rotation.set(up ? 0 : Math.PI / 2, k * 0.7, 0); },
+  // Each purse in front of its seat, clockwise from yours (on your left first); the far side is kept for the cards,
+  // so a seat across the table keeps its purse in a far corner.
+  PURSES: { 2: [[0, 0.33], [0.44, -0.33]], 3: [[0, 0.33], [-0.45, 0], [0.45, 0]], 4: [[0, 0.33], [-0.45, 0], [-0.44, -0.33], [0.45, 0]],
+    5: [[0, 0.33], [-0.45, 0.12], [-0.44, -0.33], [0.44, -0.33], [0.45, 0.12]], 6: [[0, 0.33], [-0.45, 0.2], [-0.45, -0.08], [0.44, -0.33], [0.45, -0.08], [0.45, 0.2]] },
+  purseSpot(seat) { const G = GAMES.bellhammer, rel = (seat - ME() + G.n) % G.n, [x, z] = this.PURSES[G.n][rel]; return V3(x, 0, z); },
+  lay() {
+    const G = GAMES.bellhammer, y = this.y(), stacks = [];
+    // Each purse in stacks of ten; the pot in the bowl, a little higher.
+    for (const s of G.seatList()) { const p = this.purseSpot(s); stacks.push(...chipStacks(p.x - 0.045, p.z - 0.015, G.purse[s], BH_CHIP[s], 0.03)); }
+    this.chips.userData.lay(stacks, y);
+    if (!this.potChips || this.potChips.parent !== this.ex.group) this.potChips = chipSet(this.ex.group, 260);
+    const bowl = this.ex.group.userData.bowl, pot = [];
+    for (let n = G.pot, k = 0; n > 0; k++) { const a = k * 2.4, r = k ? 0.028 + (k % 2) * 0.016 : 0; pot.push({ x: bowl.position.x + Math.cos(a) * r, z: bowl.position.z + Math.sin(a) * r, n: Math.min(10, n), col: 4 }); n -= 10; }
+    this.potChips.userData.lay(pot, y + 0.008);
+    // A counter of the owner's colour on each card sold.
+    this.owners.userData.lay(G.CARDS.filter(c => G.owner[c] >= 0).map(c => { const at = bhCardSpot(c); return { x: at.x + BH_CARD_W / 2 - 0.018, z: at.z + BH_CARD_H / 2 - 0.018, n: 1, col: BH_CHIP[G.owner[c]] }; }), y + 0.002);
+  },
+  async gavel() {
+    const g = this.ex.group.userData.gavel; if (!g) return;
+    await tween(0.12, t => { g.rotation.z = -0.5 * t; }); sfx.card && sfx.card(); await tween(0.12, t => { g.rotation.z = -0.5 * (1 - t); });
+  },
+  async throwDice(faces) {
+    const y = this.y();
+    sfx.roll(GAMES.bellhammer);
+    await Promise.all(this.dice.map((d, k) => {
+      const to = this.dieSpot(k).add(V3((Math.random() - 0.5) * 0.02, 0, (Math.random() - 0.5) * 0.02)), from = V3(0.25, y + 0.08, 0.3), spin = Math.random() * TAU;
+      const rx = faces[k] ? 0 : Math.PI / 2;
+      return tween(0.6 + k * 0.03, t => {
+        d.position.lerpVectors(from, to, t); d.position.y = to.y + Math.sin(t * Math.PI) * 0.07 * (1 - t);
+        d.rotation.set(rx + (1 - t) * 9, spin * t + k * 0.7, (1 - t) * 5);
+      });
+    }));
+    this.dice.forEach((d, k) => { d.rotation.set(faces[k] ? 0 : Math.PI / 2, d.rotation.y, 0); });
+  },
+  meshesFor: () => [],
+  ringFor: () => null,
+  fromFor: () => null,
+  async play(m) {
+    const G = GAMES.bellhammer, tok = play.token;
+    if (m.kind === 'throw' && m.faces) await this.throwDice(m.faces);
+    if (tok !== play.token) return { note: '' };
+    const res = G.apply(m);
+    for (const e of res.events || []) if (e.type === 'sold') { await this.gavel(); if (tok !== play.token) return res; }
+    this.lay();
+    return res;
+  },
+  score() { const G = GAMES.bellhammer; return [['You', G.purse[0]], ['Scribe', G.purse[1]], `counters · pot ${G.pot}${G.innOpen ? ' · the Inn is open' : ''}`]; },
+  scores() { const G = GAMES.bellhammer; return multiScores(s => G.purse[s], `counters · pot ${G.pot}${G.innOpen ? ' · the Inn is open' : ''}`); },
 };
 // Bézique: two packs on one table. Each hand of eight, the melds laid face up in front of it, the stock with the
 // trump card turned across it at the side, the trick in the middle and each player's tricks in a pile on the right.
@@ -9785,7 +9985,7 @@ const BEZIQUE_P = {
     return [['You', G.total[0] + live * G.score[0]], ['Scribe', G.total[1] + live * G.score[1]], `${G.variant === 'deal' ? 'one deal' : 'to 1,000'} · trumps ${trumps} · stock ${G.stock.length + (G.turnUp === null ? 0 : 1)}`];
   },
 };
-const PRES = { ur: racePresenter(UR), senet: racePresenter(SENET), morris: MORRIS_P, oware: OWARE_P, brandubh: BRANDUBH_P, tables: TABLES_P, shatranj: SHATRANJ_P, foxgeese: FOXGEESE_P, draughts: DRAUGHTS_P, goose: racePresenter(GOOSE), reversi: REVERSI_P, dotsboxes: DOTS_P, halma: HALMA_P, go: GO_P, alquerque: ALQUERQUE_P, xiangqi: XIANGQI_P, snakes: racePresenter(SNAKES), tarocchi: TAROCCHI_P, mutorere: MUTORERE_P, konane: KONANE_P, fanorona: FANORONA_P, chess: CHESS_P, shogi: SHOGI_P, yut: YUT_P, pachisi: PACHISI_P, mahjong: MAHJONG_P, bao: BAO_P, landlord: LANDLORD_P, chinese: CHINESE_P, hex: HEX_P, gomoku: GOMOKU_P, dominoes: DOMINOES_P, tablut: TABLUT_P, makruk: MAKRUK_P, kalah: KALAH_P, cribbage: CRIBBAGE_P, morabaraba: MORABARABA_P, ludo: LUDO_P, janggi: JANGGI_P, chaturaji: CHATURAJI_P, seega: SEEGA_P, tab: TAB_P, baghchal: BAGHCHAL_P, fourseasons: FOURSEASONS_P, hounds: HOUNDS_P, latrunculi: LATRUNCULI_P, patolli: PATOLLI_P, mansion: MANSION_P, lifegame: LIFEGAME_P, jungle: JUNGLE_P, chaturanga: CHATURANGA_P, whist: WHIST_P, rithmo: RITHMO_P, lewischess: LEWIS_P, courier: COURIER_P, hazard: HAZARD_P, piquet: PIQUET_P, bezique: BEZIQUE_P, scopa: SCOPA_P, euchre: EUCHRE_P, patience: PATIENCE_P, karnoffel: KARNOFFEL_P, ombre: OMBRE_P, conquian: CONQUIAN_P, cassino: CASSINO_P, hearts: HEARTS_P, pinochle: PINOCHLE_P, skat: SKAT_P, nard: NARD_P, xii: XII_P, koikoi: KOIKOI_P, idraughts: IDRAUGHTS_P, hnefatafl: HNEFATAFL_P, primero: PRIMERO_P, madiao: MADIAO_P, popejoan: POPEJOAN_P, nainjaune: NAINJAUNE_P, faro: FARO_P, ecarte: ECARTE_P, gin: GIN_P, spades: SPADES_P, bridge: BRIDGE_P };
+const PRES = { ur: racePresenter(UR), senet: racePresenter(SENET), morris: MORRIS_P, oware: OWARE_P, brandubh: BRANDUBH_P, tables: TABLES_P, shatranj: SHATRANJ_P, foxgeese: FOXGEESE_P, draughts: DRAUGHTS_P, goose: racePresenter(GOOSE), reversi: REVERSI_P, dotsboxes: DOTS_P, halma: HALMA_P, go: GO_P, alquerque: ALQUERQUE_P, xiangqi: XIANGQI_P, snakes: racePresenter(SNAKES), tarocchi: TAROCCHI_P, mutorere: MUTORERE_P, konane: KONANE_P, fanorona: FANORONA_P, chess: CHESS_P, shogi: SHOGI_P, yut: YUT_P, pachisi: PACHISI_P, mahjong: MAHJONG_P, bao: BAO_P, landlord: LANDLORD_P, chinese: CHINESE_P, hex: HEX_P, gomoku: GOMOKU_P, dominoes: DOMINOES_P, tablut: TABLUT_P, makruk: MAKRUK_P, kalah: KALAH_P, cribbage: CRIBBAGE_P, morabaraba: MORABARABA_P, ludo: LUDO_P, janggi: JANGGI_P, chaturaji: CHATURAJI_P, seega: SEEGA_P, tab: TAB_P, baghchal: BAGHCHAL_P, fourseasons: FOURSEASONS_P, hounds: HOUNDS_P, latrunculi: LATRUNCULI_P, patolli: PATOLLI_P, mansion: MANSION_P, lifegame: LIFEGAME_P, jungle: JUNGLE_P, chaturanga: CHATURANGA_P, whist: WHIST_P, rithmo: RITHMO_P, lewischess: LEWIS_P, courier: COURIER_P, hazard: HAZARD_P, piquet: PIQUET_P, bezique: BEZIQUE_P, scopa: SCOPA_P, euchre: EUCHRE_P, patience: PATIENCE_P, karnoffel: KARNOFFEL_P, ombre: OMBRE_P, conquian: CONQUIAN_P, cassino: CASSINO_P, hearts: HEARTS_P, pinochle: PINOCHLE_P, skat: SKAT_P, nard: NARD_P, xii: XII_P, koikoi: KOIKOI_P, idraughts: IDRAUGHTS_P, hnefatafl: HNEFATAFL_P, primero: PRIMERO_P, madiao: MADIAO_P, popejoan: POPEJOAN_P, nainjaune: NAINJAUNE_P, bellhammer: BELLHAMMER_P, faro: FARO_P, ecarte: ECARTE_P, gin: GIN_P, spades: SPADES_P, bridge: BRIDGE_P };
 
 /* --------------------------------------------------------- camera */
 const cam = { pos: new THREE.Vector3(0, 1.62, 2.4), yaw: 0, pitch: -0.02 };
@@ -10949,7 +11149,7 @@ const UNDO_OK = new Set(['patience', 'chess', 'xiangqi', 'janggi', 'makruk', 'sh
 // At dice tables the Hint weighs the moves this throw allows; where the moves are fixed (the Goose, Snakes and
 // Ladders, the Mansion, Hazard's bets) there is nothing to weigh.
 const DICE_HINT = new Set(['ur', 'senet', 'tables', 'nard', 'xii', 'yut', 'pachisi', 'ludo', 'patolli', 'tab', 'hounds', 'lifegame']);
-const canHint = g => !!g.aiPlan && (g.dice ? DICE_HINT.has(g.id) : !['mahjong', 'landlord', 'cribbage', 'tarocchi', 'dominoes', 'piquet', 'bezique', 'scopa', 'euchre', 'karnoffel', 'ombre', 'conquian', 'cassino', 'hearts', 'pinochle', 'skat', 'primero', 'madiao', 'popejoan', 'nainjaune', 'faro', 'ecarte', 'gin', 'spades', 'bridge', 'fourseasons', 'chaturaji'].includes(g.id));
+const canHint = g => !!g.aiPlan && (g.dice ? DICE_HINT.has(g.id) : !['mahjong', 'landlord', 'cribbage', 'tarocchi', 'dominoes', 'piquet', 'bezique', 'scopa', 'euchre', 'karnoffel', 'ombre', 'conquian', 'cassino', 'hearts', 'pinochle', 'skat', 'primero', 'madiao', 'popejoan', 'nainjaune', 'bellhammer', 'faro', 'ecarte', 'gin', 'spades', 'bridge', 'fourseasons', 'chaturaji'].includes(g.id));
 function copyState(g) {
   const out = {}, d = Object.getOwnPropertyDescriptors(g);
   for (const k of Object.keys(d)) if ('value' in d[k] && typeof d[k].value !== 'function' && k !== 'rules' && k !== 'source' && k !== 'surface') out[k] = d[k].value;
@@ -11013,7 +11213,7 @@ $('#lm-hintBtn').addEventListener('click', async () => {
  * A long game against the Scribe is kept in this browser at the start of each of
  * your turns (between tricks, at card tables), and comes back when you sit down
  * again. Only the engine's own state is kept; the table is rebuilt from it. */
-const SAVE_OK = new Set(['ecarte', 'gin', 'spades', 'bridge', 'primero', 'madiao', 'popejoan', 'nainjaune', 'faro', 'hearts', 'pinochle', 'skat', 'karnoffel', 'ombre', 'conquian', 'cassino', 'chess', 'xiangqi', 'janggi', 'makruk', 'shatranj', 'chaturanga', 'lewischess', 'courier', 'rithmo', 'whist', 'piquet', 'bezique', 'scopa', 'euchre', 'patience', 'draughts', 'tablut', 'halma', 'reversi', 'idraughts', 'hnefatafl', 'jungle', 'mutorere', 'oware', 'kalah', 'go', 'morris', 'morabaraba', 'brandubh', 'foxgeese', 'dotsboxes', 'alquerque', 'konane', 'fanorona', 'shogi', 'bao', 'chinese', 'hex', 'gomoku', 'seega', 'baghchal', 'latrunculi', 'mahjong']);
+const SAVE_OK = new Set(['ecarte', 'gin', 'spades', 'bridge', 'primero', 'madiao', 'popejoan', 'nainjaune', 'bellhammer', 'faro', 'hearts', 'pinochle', 'skat', 'karnoffel', 'ombre', 'conquian', 'cassino', 'chess', 'xiangqi', 'janggi', 'makruk', 'shatranj', 'chaturanga', 'lewischess', 'courier', 'rithmo', 'whist', 'piquet', 'bezique', 'scopa', 'euchre', 'patience', 'draughts', 'tablut', 'halma', 'reversi', 'idraughts', 'hnefatafl', 'jungle', 'mutorere', 'oware', 'kalah', 'go', 'morris', 'morabaraba', 'brandubh', 'foxgeese', 'dotsboxes', 'alquerque', 'konane', 'fanorona', 'shogi', 'bao', 'chinese', 'hex', 'gomoku', 'seega', 'baghchal', 'latrunculi', 'mahjong']);
 const SAVE_VERSION = 1;
 // Mahjong is kept only when it is your turn to discard: the table is laid out again from the hands, melds and discards.
 GAMES.mahjong.saveable = function () { return this.need.type === 'discard' && this.need.seat === 0 && this.winner === null; };
@@ -11857,7 +12057,7 @@ function clearHighlights() {
  * the same seat. */
 // The tables the server will play: the same list as server/referee.mjs (a test keeps the two in step).
 const ONLINE_GAMES = new Set(['go', 'morris', 'oware', 'brandubh', 'shatranj', 'draughts', 'reversi', 'dotsboxes', 'halma', 'alquerque', 'xiangqi', 'mutorere', 'konane', 'fanorona', 'chess', 'shogi', 'bao', 'hex', 'gomoku', 'tablut', 'makruk', 'kalah', 'morabaraba', 'janggi', 'chaturanga', 'seega', 'baghchal', 'latrunculi', 'rithmo', 'jungle', 'lewischess', 'courier', 'idraughts', 'hnefatafl', 'foxgeese',
-  'ur', 'senet', 'tables', 'goose', 'snakes', 'yut', 'pachisi', 'ludo', 'tab', 'hounds', 'patolli', 'mansion', 'lifegame', 'nard', 'xii', 'hazard', 'landlord', 'chinese',
+  'ur', 'senet', 'tables', 'goose', 'snakes', 'yut', 'pachisi', 'ludo', 'tab', 'hounds', 'patolli', 'mansion', 'lifegame', 'nard', 'xii', 'hazard', 'landlord', 'chinese', 'bellhammer',
   'gin', 'ecarte', 'scopa', 'cassino', 'conquian', 'piquet', 'dominoes', 'koikoi', 'tarocchi', 'cribbage', 'primero', 'bezique', 'pinochle', 'faro',
   'hearts', 'spades', 'whist', 'euchre', 'bridge', 'karnoffel', 'madiao', 'popejoan', 'nainjaune', 'skat', 'ombre', 'chaturaji', 'fourseasons', 'mahjong']);
 // The tables laid out from the seat at this screen (ME()): each player's own hand is always the near one, so

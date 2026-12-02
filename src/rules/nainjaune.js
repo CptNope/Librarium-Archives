@@ -84,12 +84,15 @@
       const r = njRank(c);
       if (r === 12) { this.need = 'lead'; this.toMove = s; this.cur = -1; events.push({ type: 'stop', seat: s }); note += ` A king ends the run: ${isYou(this, s) ? 'you start' : this.who(s) + ' starts'} another.`; return { note, events }; }
       // The next rank up: the player goes on if they hold it, otherwise the first to their left who does.
+      // (Online, a page plays the server's move with the seat it found, m.next: the page cannot see the hands.)
       let k = -1;
-      for (let i = 0; i < this.n; i++) { const t = (s + i) % this.n; if (this.holds(t, r + 1)) { k = t; break; } }
-      if (k < 0) { this.need = 'lead'; this.toMove = s; this.cur = -1; events.push({ type: 'stop', seat: s }); note += ` Nobody has ${/^[ae]/.test(NJ_RANK[r + 1]) ? 'an' : 'a'} ${NJ_RANK[r + 1]}: ${isYou(this, s) ? 'you start' : this.who(s) + ' starts'} another run.`; return { note, events }; }
+      if (m.next != null) k = m.next;
+      else for (let i = 0; i < this.n; i++) { const t = (s + i) % this.n; if (this.holds(t, r + 1)) { k = t; break; } }
+      const moveFacts = { next: k };
+      if (k < 0) { this.need = 'lead'; this.toMove = s; this.cur = -1; events.push({ type: 'stop', seat: s }); note += ` Nobody has ${/^[ae]/.test(NJ_RANK[r + 1]) ? 'an' : 'a'} ${NJ_RANK[r + 1]}: ${isYou(this, s) ? 'you start' : this.who(s) + ' starts'} another run.`; return { note, events, moveFacts }; }
       this.need = 'follow'; this.cur = r; this.toMove = k;
       if (k !== s) { events.push({ type: 'pass', seat: s, to: k }); note += ` ${isYou(this, s) ? 'You are' : this.who(s) + ' is'} sans ${NJ_RANK[r + 1]}; ${this.who(k)} ${this.v(k, 'go', 'goes')} on.`; }
-      return { note, events };
+      return { note, events, moveFacts };
     },
     endDeal(w, events) {
       const opera = !this.others && w === this.opener, lines = [];

@@ -4,7 +4,7 @@
 
 **Wing IV · Printed Boards and Parlour Tables** · 19th century CE · France, the salons and the clubs
 
-[← Skat](skat.md) · [All games](README.md) · [Snakes and Ladders →](snakes.md)
+[← Bell and Hammer](bellhammer.md) · [All games](README.md) · [Snakes and Ladders →](snakes.md)
 
 | | |
 | --- | --- |

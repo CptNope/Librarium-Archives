@@ -51,7 +51,7 @@ const NAINJAUNE_P = {
     const G = GAMES.nainjaune, h = G.hands[seat], jobs = [];
     h.forEach((c, i) => {
       const m = this.card(c), to = rtHand(seat, G.n, i, h.length, this.y());
-      m.rotation.set(0, this.yaw(seat), seat === ME() ? 0 : Math.PI);
+      m.rotation.set(0, this.yaw(seat), seat === ME() || G.need === 'next' ? 0 : Math.PI); // the hands left are shown to be counted
       if (instant) m.position.copy(to); else jobs.push(hop(m, to, 0.18, 0.008));
     });
     return Promise.all(jobs);
@@ -74,6 +74,7 @@ const NAINJAUNE_P = {
         this.layHand(e.seat);
         await wait(120); if (tok !== play.token) return res;
       }
+      if (e.type === 'out') for (const s of G.seatList()) this.layHand(s);
       if (e.type === 'win' || e.type === 'out' || e.type === 'bete') { this.counters(); await wait(350); if (tok !== play.token) return res; }
       if (e.type === 'stop' || e.type === 'pass') await wait(200);
     }

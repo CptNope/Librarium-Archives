@@ -504,6 +504,16 @@ const STOPS = [
     ],
     facts: [['Pack', '32 cards'], ['Players', 'Three: a declarer against two'], ['Trumps', 'The four jacks, then the suit'], ['To win', '61 of 120 card points']],
     build: buildSkat },
+  { id: 'bellhammer', wing: 4, title: 'Bell and Hammer', short: 'Bell and Hammer', date: 'early 1800s CE', rail: 'Bell & Hammer',
+    eyebrow: 'Vienna, then all Europe · Glocke und Hammer', status: ['known', 'Rules survive in print'], game: 'bellhammer',
+    note: 'Ravensburger\'s rules of 1974, the last of its printings. Choose how many play in Options, two to six.',
+    body: [
+      'Glocke und Hammer, bell and hammer, began in Vienna at the start of the 19th century; the art dealer Heinrich Friedrich Müller did much to spread it, though nothing shows he invented it. Within a few decades it was played across Europe as Klok en Hamer, Cloche et Marteau or le jeu du cheval blanc, and in England as Bell and Hammer, or Schimmel. J. Buckland published an English set in 1816.',
+      'Its eight dice are blank on five faces each: six carry 1 to 6 pips on the sixth, one a bell and one a hammer. Five picture cards, the Bell, the Hammer, the Bell and Hammer, the Schimmel (the white horse) and the Inn, are auctioned at the start, and then collect from the pot, or pay one another, on every throw.',
+      'In Jewish families it was a favourite at Hanukkah, beside the dreidel. It nearly disappeared after the Second World War; Ravensburger\'s edition of 1974 was the last, and it is played today from old sets and home-made ones.'
+    ],
+    facts: [['Dice', 'Eight, each marked on one face'], ['Cards', 'Bell, Hammer, Bell and Hammer, Schimmel, Inn'], ['Players', 'Two to six'], ['Win', 'Most counters when the pot is emptied exactly']],
+    build: buildBellhammer },
   { id: 'ecarte', wing: 4, title: 'Écarté', date: '19th century CE', rail: 'Écarté',
     eyebrow: 'France, the salons and the clubs', status: ['known', 'Rules survive in print'], game: 'ecarte',
     note: 'Holding the king of trumps is announced for you.',

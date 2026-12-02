@@ -3198,6 +3198,85 @@ test('Pope Joan: whole games, every counter accounted for', () => {
   }
 });
 
+/* ---------------------------------------------------------- Bell and Hammer */
+
+const BHG = rules.bellhammer;
+// Faces: the six number dice (1 to 6 pips), then the bell, then the hammer; 1 where the mark is up.
+const bhF = (pips = [], bell = 0, hammer = 0) => [1, 2, 3, 4, 5, 6].map(k => (pips.includes(k) ? 1 : 0)).concat([bell, hammer]);
+const bhThrowSet = (pot, owner, purse = [20, 20, 20, 20]) => {
+  BHG.players = 4; BHG.names = ['You', 'The blue Scribe', 'The green Scribe', 'The yellow Scribe']; BHG.init();
+  Object.assign(BHG, { stage: 'throw', pot, purse, owner, seed: 12345, innOpen: false, throws: 0 });
+};
+test('Bell and Hammer: the auction sells each card to the highest bid, into the pot; a card nobody bids for goes to the auctioneer for 1', () => {
+  BHG.players = 3; BHG.names = null; BHG.init();
+  assert.equal(BHG.pot, 12); assert.deepEqual(BHG.purse, [32, 32, 32]);
+  const card = BHG.card; assert.equal(BHG.toMove, 1);
+  BHG.apply({ pl: 1, kind: 'bid', n: 3 });
+  assert.equal(BHG.toMove, 2); BHG.apply({ pl: 2, kind: 'bid', n: 5 });
+  assert.equal(BHG.toMove, 0); BHG.apply({ pl: 0, kind: 'pass' });
+  assert.equal(BHG.toMove, 1); BHG.apply({ pl: 1, kind: 'pass' });
+  assert.equal(BHG.owner[card], 2); assert.equal(BHG.purse[2], 27); assert.equal(BHG.pot, 17); assert.equal(BHG.lot, 1);
+  const next = BHG.card;
+  for (const s of [1, 2, 0]) BHG.apply({ pl: s, kind: 'pass' });
+  assert.equal(BHG.owner[next], 0, 'nobody bid: the auctioneer has it'); assert.equal(BHG.purse[0], 31); assert.equal(BHG.pot, 18);
+  for (let k = 0; k < 3; k++) for (const s of [1, 2, 0]) BHG.apply({ pl: s, kind: 'pass' });
+  assert.equal(BHG.stage, 'throw'); assert.ok(BHG.CARDS.every(c => BHG.owner[c] >= 0));
+  BHG.players = undefined; BHG.names = null;
+});
+test('Bell and Hammer: the dice come from the seed, the same on every page; each shows its mark one throw in six', () => {
+  bhThrowSet(40, { bell: 1, hammer: 2, both: 3, schimmel: 1, inn: 2 });
+  const a = BHG.legal(BHG.toMove)[0].faces, b = BHG.legal(BHG.toMove)[0].faces;
+  assert.deepEqual(a, b); assert.equal(a.length, 8);
+  let up = 0, n = 0; BHG.seed = 99;
+  for (let k = 0; k < 3000; k++) { const f = BHG.legal(BHG.toMove)[0].faces; up += f.reduce((x, y) => x + y, 0); n += 8; BHG.seed = (BHG.seed * 1664525 + 1013904223) >>> 0; }
+  assert.ok(Math.abs(up / n - 1 / 6) < 0.02, `marks up ${(up / n).toFixed(3)}`);
+});
+test('Bell and Hammer: a throw with pips takes from the pot for the thrower, or for the owner of the symbol that shows', () => {
+  bhThrowSet(40, { bell: 1, hammer: 2, both: 3, schimmel: 1, inn: 2 });
+  BHG.apply({ pl: 0, kind: 'throw', faces: bhF([2, 5]) });
+  assert.equal(BHG.pot, 33); assert.equal(BHG.purse[0], 27);
+  BHG.apply({ pl: 1, kind: 'throw', faces: bhF([4], 0, 1) }); // the hammer: green's card takes 4
+  assert.equal(BHG.pot, 29); assert.equal(BHG.purse[2], 24); assert.equal(BHG.purse[1], 20);
+  BHG.apply({ pl: 2, kind: 'throw', faces: bhF([1, 6], 1, 1) }); // both: yellow's Bell and Hammer takes 7
+  assert.equal(BHG.pot, 22); assert.equal(BHG.purse[3], 27);
+});
+test('Bell and Hammer: a throw of no pips pays the Schimmel, from the thrower or the symbol\'s owner; nobody pays themselves', () => {
+  bhThrowSet(40, { bell: 3, hammer: 2, both: 3, schimmel: 1, inn: 2 });
+  BHG.apply({ pl: 0, kind: 'throw', faces: bhF() });
+  assert.deepEqual(BHG.purse, [19, 21, 20, 20]);
+  BHG.apply({ pl: 2, kind: 'throw', faces: bhF([], 1, 0) }); // the bell: yellow pays
+  assert.deepEqual(BHG.purse, [19, 22, 20, 19]);
+  BHG.apply({ pl: 1, kind: 'throw', faces: bhF() }); // the Schimmel's owner throws blanks: nothing
+  assert.deepEqual(BHG.purse, [19, 22, 20, 19]); assert.equal(BHG.pot, 40);
+});
+test('Bell and Hammer: a throw worth more than the pot opens the Inn and pays it the difference; an exact throw empties the pot and ends the game', () => {
+  bhThrowSet(5, { bell: 3, hammer: 2, both: 3, schimmel: 1, inn: 2 });
+  const r = BHG.apply({ pl: 0, kind: 'throw', faces: bhF([3, 6]) });
+  assert.ok(BHG.innOpen); assert.equal(BHG.pot, 5); assert.deepEqual(BHG.purse, [16, 20, 24, 20]); assert.match(r.note, /the Inn opens/);
+  BHG.apply({ pl: 1, kind: 'throw', faces: bhF([4], 1) }); // 4 for yellow's Bell
+  assert.equal(BHG.pot, 1); assert.ok(!BHG.over);
+  BHG.apply({ pl: 2, kind: 'throw', faces: bhF([2]) }); // more than the pot, but green keeps the Inn: nothing
+  assert.deepEqual(BHG.purse, [16, 20, 24, 24]);
+  BHG.apply({ pl: 3, kind: 'throw', faces: bhF([1]) });
+  assert.equal(BHG.pot, 0); assert.ok(BHG.over); assert.equal(BHG.over.winner, 3);
+});
+test('Bell and Hammer: whole games at every size, every counter accounted for', () => {
+  for (const level of ['gentle', 'fair', 'sharp']) {
+    rules.setLevel(level);
+    for (const n of [2, 3, 4, 6]) for (let g = 0; g < 4; g++) {
+      BHG.players = n; BHG.names = null; BHG.init(); let steps = 0;
+      while (!BHG.over && steps++ < 3000) {
+        const pl = BHG.passTurn();
+        for (const m of BHG.aiPlan(pl)) { assert.ok(BHG.legal(m.pl).some(x => x.kind === m.kind && x.n === m.n), JSON.stringify(m)); BHG.apply(m); }
+        assert.equal(BHG.purse.reduce((a, b) => a + b, 0) + BHG.pot, 36 * n);
+        assert.ok(BHG.purse.every(p => p >= 0));
+      }
+      assert.ok(BHG.over, `${level}, ${n}: the game ends`);
+    }
+  }
+  rules.setLevel('fair'); BHG.players = undefined;
+});
+
 /* ---------------------------------------------------------- Nain Jaune */
 
 const NJG = rules.nainjaune;
