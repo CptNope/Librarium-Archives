@@ -42,6 +42,17 @@ function popeJoanBoard() {
   return { w: 2 * c, h: 2 * c, body: o.join('') };
 }
 
+// Nain Jaune's board: the four honours in the corners and the Yellow Dwarf, the seven of diamonds, in the middle.
+function nainJauneBoard() {
+  const S = 180, e = 42, o = [`<rect x="1" y="1" width="${S - 2}" height="${S - 2}" rx="4" fill="#ecc85a" stroke="${INK}" stroke-width="0.7"/>`];
+  const well = (x, y, r, top, bottom, col) => o.push(`<circle cx="${x}" cy="${y}" r="${r}" fill="#f6e6b4" stroke="${INK}" stroke-width="0.6"/>`, text(x, y - 3, top, 9, { fill: col, weight: 700 }), text(x, y + 9, bottom, 3.4, { fill: '#6b5a48' }));
+  [[e, e, '10 ♦', 'the Ten · stake 1', RED], [S - e, e, 'J ♣', 'the Jack · stake 2', INK], [S - e, S - e, 'Q ♠', 'the Queen · stake 3', INK], [e, S - e, 'K ♥', 'the King · stake 4', RED]]
+    .forEach(([x, y, t, b, col]) => well(x, y, 24, t, b, col));
+  well(S / 2, S / 2, 28, '7 ♦', 'the Dwarf · stake 5', RED);
+  o.push(text(S / 2, 12, 'Le Nain Jaune', 7, { fill: INK, family: '"Almendra SC", Georgia, serif' }));
+  return { w: S, h: S, body: o.join('') };
+}
+
 // Faro's layout: one suit, ace to king, in two rows round the box, with a row for the case keeper's count.
 function faroBoard() {
   const cw = 22, ch = 30, o = [], top = ['K', 'Q', 'J', '10', '9', '8'], bot = ['A', '2', '3', '4', '5', '6'], W = 13 * 14.6 + 14, H = 2 * ch + 70, x0 = (W - (7 * (cw + 4) - 4)) / 2;
@@ -56,6 +67,14 @@ function faroBoard() {
 }
 
 const PATIENCE_NOTE = 'Klondike, the patience most people know.';
+const NAINJAUNE_RULES = [
+  'Each player starts with 40 counters (or more: 120 each in the hall). At every deal each player stakes 1 on the Ten, 2 on the Jack, 3 on the Queen, 4 on the King and 5 on the Dwarf. Stakes nobody wins stay for the next deal.',
+  'Deal in threes from a full pack, aces low, keeping a talon nobody plays: 15 cards each for three players and 7 to the talon; 12 each for four, 4 over; 9 for five, 7 over; 8 for six, 4 over; 7 for seven, 3 over; 6 for eight, 4 over.',
+  'The player left of the dealer plays any card and calls it, then goes on up the ranks in any suit (an ace, a two, a three…) for as long as they can. When they cannot, they say "sans" (without) the next rank, and the first player to their left who holds it carries on. A king always ends the run, and so does a rank nobody holds: then the last to play starts a new run with any card.',
+  'Play one of the five honours and take its compartment.',
+  'The first to play their last card wins the deal. Every other player pays them what is left in hand: 10 for each court card, 1 for an ace, the number for the rest. Whoever still holds an honour also pays its compartment as much again. To play out your whole hand at your first turn, before anyone else plays, is an Opera: you also sweep the board.',
+  'Play a deal each (or two), or stop when someone cannot stake; whoever has most counters wins.',
+];
 export const GAMES = {
   cards: {
     source: 'Piquet as Cavendish set out its rules in 1882, after pagat.com.',
@@ -190,6 +209,15 @@ export const GAMES = {
       'The first to play their last card takes Game, and a counter from each other player for every card they still hold; whoever still holds the Pope pays nothing.',
       'After four deals (or eight), whoever has most counters wins.',
     ],
+  },
+  nainjaune: {
+    players: 'For three to eight players (four is usual)',
+    cards: { pack: 'french', ids: FULL },
+    board: nainJauneBoard,
+    boardNote: 'Nain Jaune\'s board: the four honours in the corners and the Yellow Dwarf, the seven of diamonds, in the middle. Every player stakes 1 to 5 on them at each deal.',
+    pieces: () => [chips(160)],
+    needs: ['Nothing else'],
+    rules: NAINJAUNE_RULES,
   },
   whist: {
     players: 'For four players, in two partnerships',

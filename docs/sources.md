@@ -74,6 +74,7 @@ Each exhibit's page in [games/](games/README.md) repeats its placard, the rules 
 - Wikipedia: Primero; Justin du Coeur, a reconstruction of Primero after Cardano, Florio and Minsheu; pagat.com: Primero
 - Wikipedia: Faro (card game); pagat.com: Faro
 - Wikipedia: Pope Joan (card game); David Parlett, Pope Joan (parlettgames.uk)
+- Wikipedia: Nain Jaune, after *L'Avantcoureur* (1760) and the *Encyclopédie méthodique* (1789); David Parlett, Pope Joan (parlettgames.uk)
 - Wikipedia: Madiao, after Andrew Lo's studies of Pan Zhiheng and Feng Menglong; The World of Playing Cards: Madiao
 - Wikipedia: Écarté; pagat.com: Écarté
 - Wikipedia: Gin rummy; pagat.com: Gin Rummy

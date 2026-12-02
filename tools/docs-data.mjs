@@ -14,13 +14,13 @@ export const FAMILIES = [
   ['Territory and enclosure', 'Surround, close in or flip to own the most of the board.', ['go', 'dotsboxes', 'reversi']],
   ['Running and jumping races', 'Move a whole army across the board by steps and chains of hops.', ['halma', 'chinese']],
   ['Mancala', 'Sow seeds round a row of pits and capture by count.', ['oware', 'kalah', 'bao']],
-  ['Cards', 'Tricks, bidding, melds, rummy, fishing, combinations and patience, and cards made for other uses.', ['cards', 'karnoffel', 'tarot', 'primero', 'courtcards', 'ombre', 'cribbage', 'notforplay', 'faro', 'scopa', 'popejoan', 'whist', 'patience', 'cassino', 'skat', 'ecarte', 'bezique', 'euchre', 'conquian', 'pinochle', 'hearts', 'gin', 'bridge', 'spades', 'koikoi', 'ganjifa', 'madiao']],
+  ['Cards', 'Tricks, bidding, melds, rummy, fishing, combinations and patience, and cards made for other uses.', ['cards', 'karnoffel', 'tarot', 'primero', 'courtcards', 'ombre', 'cribbage', 'notforplay', 'faro', 'scopa', 'popejoan', 'whist', 'nainjaune', 'patience', 'cassino', 'skat', 'ecarte', 'bezique', 'euchre', 'conquian', 'pinochle', 'hearts', 'gin', 'bridge', 'spades', 'koikoi', 'ganjifa', 'madiao']],
   ['Tiles', 'Dominoes and mahjong.', ['dominoes', 'mahjong']],
 ];
 
 // Other names an exhibit goes by in docs/exhibits.md and docs/scribe.md, beyond its title and its engine's name.
 export const ALIASES = {
-  ur: ['Ur', 'Royal Game of Ur'], scopa: ['Scopa'], euchre: ['Euchre'], bezique: ['Bézique'], karnoffel: ['Karnöffel'], ombre: ['Ombre'], conquian: ['Conquian'], cassino: ['Cassino'], skat: ['Skat'], pinochle: ['Pinochle'], hearts: ['Hearts'], primero: ['Primero', 'Primiera'], faro: ['Faro', 'Pharaon'], popejoan: ['Pope Joan'], madiao: ['Ma Diao', 'Madiao'], ecarte: ['Écarté', 'Ecarte'], gin: ['Gin Rummy', 'Gin'], bridge: ['Contract Bridge', 'Bridge'], spades: ['Spades'],
+  ur: ['Ur', 'Royal Game of Ur'], scopa: ['Scopa'], euchre: ['Euchre'], bezique: ['Bézique'], karnoffel: ['Karnöffel'], ombre: ['Ombre'], conquian: ['Conquian'], cassino: ['Cassino'], skat: ['Skat'], pinochle: ['Pinochle'], hearts: ['Hearts'], primero: ['Primero', 'Primiera'], faro: ['Faro', 'Pharaon'], popejoan: ['Pope Joan'], nainjaune: ['Nain Jaune', 'Yellow Dwarf'], madiao: ['Ma Diao', 'Madiao'], ecarte: ['Écarté', 'Ecarte'], gin: ['Gin Rummy', 'Gin'], bridge: ['Contract Bridge', 'Bridge'], spades: ['Spades'],
   dice: ['Hazard', 'The first dice'], hounds: ['Hounds and Jackals'], go: ['Go', 'Weiqi'], latrunculi: ['Latrunculi', 'Ludus latrunculorum'],
   xii: ['Duodecim scripta', 'Ludus duodecim scriptorum'], morris: ['Morris', "Nine Men's Morris"], oware: ['Oware', 'Mancala'],
   lewis: ['Medieval chess', 'Lewis chessmen'], cards: ['Piquet', 'Playing cards'], tarot: ['Tarocchi', 'Tarot'], newqueen: ['Chess', 'The New Queen'],
@@ -112,6 +112,17 @@ export const FLOWS = {
     G --> Q{"Four deals played, or eight?"}
     Q -->|no| B
     Q -->|yes| E(["Most counters wins"])`,
+  nainjaune: `flowchart TD
+    B(["Everyone stakes 1 to 5 on the board; the cards dealt round three to eight, the rest to the talon"]) --> L["Start a run with any card"]
+    L --> R["Go on up the ranks in any suit while you can; an honour takes its compartment"]
+    R --> O{"Out of cards?"}
+    O -->|no| K{"A king, or a rank nobody holds?"}
+    K -->|yes| L
+    K -->|no| S["Sans: the first player to the left with the next rank goes on"] --> R
+    O -->|yes| P["The others pay for every card left; an honour still held pays its compartment again; out at the first turn is an Opera, which sweeps the board"]
+    P --> G{"A deal each played, or someone cannot stake?"}
+    G -->|no| B
+    G -->|yes| E(["Most counters wins"])`,
   faro: `flowchart TD
     S(["The soda is burned; one to six punters, fifty checks each"]) --> B["Each punter in turn bets on ranks, open or coppered, and high card"]
     B --> T["The dealer draws the bank's card, then the players' card"]

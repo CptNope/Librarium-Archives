@@ -4,7 +4,7 @@
 
 **Wing IV · Printed Boards and Parlour Tables** · 1788 CE · Germany, France, England
 
-[← Whist](whist.md) · [All games](README.md) · [Cassino →](cassino.md)
+[← Nain Jaune](nainjaune.md) · [All games](README.md) · [Cassino →](cassino.md)
 
 | | |
 | --- | --- |

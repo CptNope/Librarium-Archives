@@ -150,3 +150,13 @@ The date of gin rummy is given as 1909 (Wikipedia) and about 1911 (pagat.com), s
 - [Contract bridge](https://en.wikipedia.org/wiki/Contract_bridge), Wikipedia, and [Bridge history myths](https://acbl.org/bridge-history-myths/), ACBL
 - [Spades (card game)](https://en.wikipedia.org/wiki/Spades_(card_game)), Wikipedia
 
+
+## Five suggested by Librarium Games (0.66.0)
+
+| Placard | Claims | Source |
+| --- | --- | --- |
+| Nain Jaune | Named after Madame d'Aulnoy's fairy tale *Le Nain jaune* (1698); the Dwarf the seven of diamonds; rules first printed in *L'Avantcoureur*, 27 October and 3 November 1760, as a game from Lorraine; the story of Nicolas Ferry, "Bébé", at the court of Stanislas; a game of stops (hocs) like Pope Joan, which is mentioned in English in 1732; the simpler rules of the *Encyclopédie méthodique* (1789) the ones still played; out of fashion under the Second Empire, back between the wars, a classic French family game | Wikipedia, Nain Jaune (citing *L'Avantcoureur*, the *Encyclopédie méthodique*, Lacombe 1792, Parlett, Theimer); David Parlett, Pope Joan |
+
+Which game came first is left open: Pope Joan is mentioned in 1732, before the earliest Nain Jaune rules of 1760, and Parlett calls the two equivalents without saying which borrowed from which. The queen and king honours are the queen of spades and the king of hearts in the French sources; one English summary (catsatcards.com) swaps the suits, and the hall follows the French.
+
+- [Nain Jaune](https://en.wikipedia.org/wiki/Nain_Jaune), Wikipedia, and [Pope Joan](https://www.parlettgames.uk/histocs/popejoan.html), David Parlett

@@ -3198,6 +3198,85 @@ test('Pope Joan: whole games, every counter accounted for', () => {
   }
 });
 
+/* ---------------------------------------------------------- Nain Jaune */
+
+const NJG = rules.nainjaune;
+const nj = (r, su) => su * 13 + r; // ace 0 (low) ... king 12; spades, hearts, diamonds, clubs
+const njSet = (hands, need = 'lead', toMove = 0) => {
+  NJG.seats = hands.length; NJG.init(); NJG.hands = hands; NJG.talon = []; NJG.played = []; NJG.playedBy = []; NJG.run = []; NJG.claimed = [];
+  NJG.board = { ten: 4, jack: 8, queen: 12, king: 16, dwarf: 20 }; NJG.purse = hands.map(() => 100); NJG.need = need; NJG.toMove = toMove; NJG.opener = toMove; NJG.others = false; NJG.cur = -1; NJG.dealNo = 1;
+};
+test('Nain Jaune: the deal at every size, the stakes, and the talon nobody plays', () => {
+  for (const [n, k] of [[3, 15], [4, 12], [5, 9], [6, 8], [7, 7], [8, 6]]) {
+    NJG.seats = n; NJG.init();
+    assert.equal(NJG.n, n); assert.ok(NJG.hands.every(h => h.length === k), `${n}: ${k} each`);
+    assert.equal(NJG.talon.length, 52 - n * k);
+    assert.deepEqual(NJG.board, { ten: n, jack: 2 * n, queen: 3 * n, king: 4 * n, dwarf: 5 * n }, `${n}: everyone stakes 1 to 5`);
+    assert.ok(NJG.purse.every(p => p === 105));
+  }
+  NJG.seats = 4; NJG.init();
+});
+test('Nain Jaune: a run goes up the ranks in any suit, to the left when a player is sans; a king ends it', () => {
+  njSet([[nj(2, 0), nj(3, 3), nj(12, 2), nj(9, 0)], [nj(4, 1), nj(0, 2)], [nj(4, 2), nj(5, 0)], [nj(6, 3), nj(1, 1)]]);
+  assert.equal(NJG.legal(0).length, 4, 'a run starts with any card');
+  NJG.apply({ pl: 0, seat: 0, kind: 'lead', card: nj(2, 0) }); // a three of spades: you hold the four of clubs too
+  assert.equal(NJG.toMove, 0); assert.equal(NJG.need, 'follow');
+  assert.deepEqual(NJG.legal(0).map(m => m.card), [nj(3, 3)]);
+  const r = NJG.apply({ pl: 0, seat: 0, kind: 'follow', card: nj(3, 3) });
+  // You are sans five: West holds the five of hearts, North the five of diamonds; West, on your left, goes on.
+  assert.equal(NJG.toMove, 1); assert.match(r.note, /sans five; West goes on/);
+  NJG.apply({ pl: 1, seat: 1, kind: 'follow', card: nj(4, 1) });
+  assert.equal(NJG.toMove, 2, 'nobody else has a five of the same suit: North has a six');
+  NJG.apply({ pl: 1, seat: 2, kind: 'follow', card: nj(5, 0) });
+  assert.equal(NJG.toMove, 3); NJG.apply({ pl: 1, seat: 3, kind: 'follow', card: nj(6, 3) });
+  assert.equal(NJG.need, 'lead'); assert.equal(NJG.toMove, 3, 'nobody holds an eight: the last to play starts again');
+  njSet([[nj(11, 1), nj(12, 3), nj(4, 0)], [nj(0, 0)], [nj(0, 1)], [nj(0, 3)]]);
+  NJG.apply({ pl: 0, seat: 0, kind: 'lead', card: nj(11, 1) }); NJG.apply({ pl: 0, seat: 0, kind: 'follow', card: nj(12, 3) });
+  assert.equal(NJG.need, 'lead'); assert.equal(NJG.toMove, 0, 'after a king, its player starts again');
+});
+test('Nain Jaune: honours take their compartments; the first out is paid for every card left, and an honour still held pays again', () => {
+  njSet([[nj(9, 2), nj(10, 3)], [nj(11, 0), nj(0, 1), nj(12, 2)], [nj(6, 2), nj(3, 1)], [nj(4, 0)]]);
+  NJG.others = true; // others have played this deal, so going out is not an Opera
+  NJG.apply({ pl: 0, seat: 0, kind: 'lead', card: nj(9, 2) }); // the ten of diamonds: the Ten
+  assert.equal(NJG.board.ten, 0); assert.equal(NJG.purse[0], 104);
+  const r = NJG.apply({ pl: 0, seat: 0, kind: 'follow', card: nj(10, 3) }); // the jack of clubs: the Jack, and out
+  assert.equal(NJG.need, 'next');
+  // West: queen 10 + ace 1 + king 10 = 21, and holds the Queen (12) so pays 12 more onto it; North: seven 7 + four 4 = 11,
+  // and the Dwarf (20) again; East: five 5.
+  assert.equal(NJG.purse[0], 104 + 8 + 21 + 11 + 5);
+  assert.equal(NJG.purse[1], 100 - 21 - 12); assert.equal(NJG.board.queen, 24);
+  assert.equal(NJG.purse[2], 100 - 11 - 20); assert.equal(NJG.board.dwarf, 40);
+  assert.equal(NJG.purse[3], 95);
+  assert.match(r.note, /holds the queen of spades and pays the Queen 12 more/);
+  assert.ok(!/Opera/.test(r.note));
+});
+test('Nain Jaune: out at the first turn, before anyone else plays, is an Opera and sweeps the board', () => {
+  njSet([[nj(10, 0), nj(11, 1), nj(12, 3)], [nj(2, 1)], [nj(3, 1)], [nj(4, 1)]]);
+  for (const c of [nj(10, 0), nj(11, 1), nj(12, 3)]) NJG.apply({ pl: 0, seat: 0, kind: NJG.need, card: c });
+  assert.equal(NJG.need, 'next'); assert.ok(Object.values(NJG.board).every(v => v === 0));
+  assert.equal(NJG.purse[0], 100 + 60 + 3 + 4 + 5);
+});
+test('Nain Jaune: whole games at every size, every counter accounted for, every Scribe step legal', () => {
+  for (const level of ['gentle', 'fair', 'sharp']) {
+    rules.setLevel(level);
+    for (const n of [3, 4, 6, 8]) for (const v of ['round', 'two']) {
+      if (level === 'sharp' && v === 'two') continue;
+      NJG.seats = n; NJG.setVariant(v); NJG.init(); let steps = 0;
+      while (!NJG.over && steps++ < 5000) {
+        const pl = NJG.passTurn();
+        for (const m of NJG.aiPlan(pl)) {
+          assert.ok(NJG.legal(m.pl).some(x => x.kind === m.kind && x.card === m.card), `${n}: ${JSON.stringify(m)} (${NJG.need})`);
+          const r = NJG.apply(m); assert.doesNotMatch(r.note || '', /undefined|NaN/);
+        }
+        assert.equal(NJG.purse.reduce((a, b) => a + b, 0) + Object.values(NJG.board).reduce((a, b) => a + b, 0), 120 * n);
+      }
+      assert.ok(NJG.over, `${level}, ${n}, ${v}: the game ends`);
+      assert.ok(NJG.dealNo === NJG.limit || NJG.purse.some(p => p < 15));
+    }
+  }
+  rules.setLevel('fair'); NJG.seats = 4; NJG.setVariant('round');
+});
+
 /* ---------------------------------------------------------- Faro */
 
 const FAG = rules.faro;

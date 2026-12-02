@@ -2,7 +2,7 @@
 
 # Game by game
 
-One page for each of the hall's **88 exhibits**, 81 of them playable, in the order you walk them. Each page has the placard's history, a diagram of a turn, the rules as the table plays them and where they come from, what the table offers (the Scribe, a friend, Undo, Hint, saved games), how the Scribe plays and how strong it is, and the files that make it.
+One page for each of the hall's **89 exhibits**, 82 of them playable, in the order you walk them. Each page has the placard's history, a diagram of a turn, the rules as the table plays them and where they come from, what the table offers (the Scribe, a friend, Undo, Hint, saved games), how the Scribe plays and how strong it is, and the files that make it.
 
 The pages are written from the code and the other guides by `tools/build-docs.mjs`, so they change when the games do. For the reasoning behind the rule choices see [the exhibits guide](../exhibits.md); for the AI, [the Scribe](../scribe.md).
 
@@ -93,6 +93,7 @@ mindmap
       scopa["Scopa"]
       popejoan["Pope Joan"]
       whist["Whist"]
+      nainjaune["Nain Jaune"]
       patience["Patience"]
       cassino["Cassino"]
       skat["Skat"]
@@ -177,7 +178,7 @@ Sow seeds round a row of pits and capture by count.
 
 Tricks, bidding, melds, rummy, fishing, combinations and patience, and cards made for other uses.
 
-[Playing Cards](cards.md) · [Karnöffel](karnoffel.md) · [Tarot (Tarocchi)](tarot.md) · [Primero](primero.md) · [Court Cards](courtcards.md) (display) · [Ombre](ombre.md) · [Cribbage](cribbage.md) · [Cards Not for Playing](notforplay.md) (display) · [Faro](faro.md) · [Scopa](scopa.md) · [Pope Joan](popejoan.md) · [Whist](whist.md) · [Patience](patience.md) · [Cassino](cassino.md) · [Skat](skat.md) · [Écarté](ecarte.md) · [Bézique](bezique.md) · [Euchre](euchre.md) · [Conquian](conquian.md) · [Pinochle](pinochle.md) · [Hearts](hearts.md) · [Gin Rummy](gin.md) · [Contract Bridge](bridge.md) · [Spades](spades.md) · [Hanafuda](koikoi.md) · [Ganjifa](ganjifa.md) (display) · [Ma Diao](madiao.md)
+[Playing Cards](cards.md) · [Karnöffel](karnoffel.md) · [Tarot (Tarocchi)](tarot.md) · [Primero](primero.md) · [Court Cards](courtcards.md) (display) · [Ombre](ombre.md) · [Cribbage](cribbage.md) · [Cards Not for Playing](notforplay.md) (display) · [Faro](faro.md) · [Scopa](scopa.md) · [Pope Joan](popejoan.md) · [Whist](whist.md) · [Nain Jaune](nainjaune.md) · [Patience](patience.md) · [Cassino](cassino.md) · [Skat](skat.md) · [Écarté](ecarte.md) · [Bézique](bezique.md) · [Euchre](euchre.md) · [Conquian](conquian.md) · [Pinochle](pinochle.md) · [Hearts](hearts.md) · [Gin Rummy](gin.md) · [Contract Bridge](bridge.md) · [Spades](spades.md) · [Hanafuda](koikoi.md) · [Ganjifa](ganjifa.md) (display) · [Ma Diao](madiao.md)
 
 ### Tiles
 
@@ -189,7 +190,7 @@ Dominoes and mahjong.
 
 ```mermaid
 pie showData
-    title Rules status of the 88 exhibits
+    title Rules status of the 89 exhibits
     "Still played" : 26
     "Rules survive in print" : 14
     "Modern reconstruction" : 7
@@ -213,6 +214,7 @@ pie showData
     "Still played across Italy" : 1
     "Rules partly read" : 1
     "Rules in print since 1742" : 1
+    "Rules in print since 1760" : 1
     "Still played, as Chinese checkers" : 1
     "Rules survive in the patent" : 1
     "Still painted by hand" : 1
@@ -224,8 +226,8 @@ pie showData
 xychart-beta
     title "Playable tables with each feature"
     x-axis ["Scribe", "Pass-and-play", "Online", "Undo", "Hint", "Saved", "Pack"]
-    y-axis "Tables" 0 --> 81
-    bar [79, 80, 80, 37, 51, 58, 17]
+    y-axis "Tables" 0 --> 82
+    bar [80, 81, 81, 37, 51, 59, 18]
 ```
 
 ## Wing I: The Dawn of Play
@@ -347,15 +349,15 @@ flowchart TB
     end
     subgraph r3[" "]
         direction LR
-        tablut["Tablut<br/>1732 CE"] --> popejoan["Pope Joan<br/>1732 CE"] --> whist["Whist<br/>1742 CE"] --> patience["Patience<br/>1788 CE"] --> cassino["Cassino<br/>1792 CE"]
+        tablut["Tablut<br/>1732 CE"] --> popejoan["Pope Joan<br/>1732 CE"] --> whist["Whist<br/>1742 CE"] --> nainjaune["Nain Jaune<br/>1760 CE"] --> patience["Patience<br/>1788 CE"]
     end
     subgraph r4[" "]
         direction LR
-        skat["Skat<br/>c. 1810 CE"] --> ecarte["Écarté<br/>19th century CE"] --> snakes["Snakes and Ladders<br/>18th–19th century CE"] --> bezique["Bézique<br/>1847 CE"] --> ludo["Ludo<br/>1896 CE"]
+        cassino["Cassino<br/>1792 CE"] --> skat["Skat<br/>c. 1810 CE"] --> ecarte["Écarté<br/>19th century CE"] --> snakes["Snakes and Ladders<br/>18th–19th century CE"] --> bezique["Bézique<br/>1847 CE"]
     end
     subgraph r5[" "]
         direction LR
-        mahjong["Mahjong<br/>mid-1800s CE"] --> out(["On to Wing V"])
+        ludo["Ludo<br/>1896 CE"] --> mahjong["Mahjong<br/>mid-1800s CE"] --> out(["On to Wing V"])
     end
     r0 --> r1
     r1 --> r2
@@ -383,6 +385,7 @@ flowchart TB
 | [Tablut](tablut.md) | 1732 CE | Rules partly read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | [Pope Joan](popejoan.md) | 1732 CE | Rules survive in print | ✓ | ✓ | ✓ | · | · | ✓ |
 | [Whist](whist.md) | 1742 CE | Rules in print since 1742 | ✓ | ✓ | ✓ | · | ✓ | ✓ |
+| [Nain Jaune](nainjaune.md) | 1760 CE | Rules in print since 1760 | ✓ | ✓ | ✓ | · | · | ✓ |
 | [Patience](patience.md) | 1788 CE | Still played | · | · | · | ✓ | ✓ | ✓ |
 | [Cassino](cassino.md) | 1792 CE | Rules survive in print | ✓ | ✓ | ✓ | · | · | ✓ |
 | [Skat](skat.md) | c. 1810 CE | Still played | ✓ | ✓ | ✓ | · | · | ✓ |

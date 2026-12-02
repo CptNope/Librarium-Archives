@@ -464,6 +464,16 @@ const STOPS = [
     ],
     facts: [['Players', 'Four, in two partnerships'], ['Deck', '52 cards, thirteen each'], ['Trumps', 'The dealer\'s last card, turned up'], ['Game', '5 points, short whist']],
     build: buildWhist },
+  { id: 'nainjaune', wing: 4, title: 'Nain Jaune', date: '1760 CE', rail: 'Nain Jaune',
+    eyebrow: 'France · the Yellow Dwarf', status: ['known', 'Rules in print since 1760'], game: 'nainjaune',
+    note: 'The rules played in France since 1789. Runs go up the ranks in any suit; the 1760 game, with runs in suit, is told here but not played.',
+    body: [
+      'Nain jaune, the yellow dwarf, takes its name from Madame d\'Aulnoy\'s fairy tale Le Nain jaune (1698), and its Dwarf is the seven of diamonds in the middle of the board. Its rules were first printed in the periodical L\'Avantcoureur in October and November 1760, as a game from Lorraine; a story ties it to Nicolas Ferry, called Bébé, the dwarf at the court of Stanislas, Duke of Lorraine.',
+      'It is a cousin of the English Pope Joan, just back along this wing: both are games of stops, played on a board of compartments, where the cards run in sequence until nobody can go on. Pope Joan is the older on record (it is mentioned in English in 1732), and it grew three more wells, Matrimony, Intrigue and Game. Which game borrowed from which, nobody knows.',
+      'The first rules had runs in suit and permanent stops called hocs. The simpler game in the Encyclopédie méthodique of 1789 is the one still played. It went out of fashion under the Second Empire, came back between the wars, and is a classic French family game today.'
+    ],
+    facts: [['Pack', '52 cards, aces low'], ['Players', 'Three to eight, four here'], ['Board', 'Ten ♦, Jack ♣, Queen ♠, King ♥, and the Dwarf, 7 ♦'], ['Win', 'Most counters after a deal each']],
+    build: buildNainjaune },
   { id: 'patience', wing: 4, title: 'Patience', date: '1788 CE', rail: 'Patience',
     eyebrow: 'Germany, France, England', status: ['known', 'Still played'], game: 'patience',
     note: 'The one table with no Scribe: you play alone. Undo and Hint are there if you want them.',

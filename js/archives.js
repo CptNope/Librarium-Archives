@@ -1736,7 +1736,7 @@ const PACK_WORDS = {
   latin: { suits: ['swords', 'cups', 'coins', 'batons'], courts: [['knave', 'knaves'], ['knight', 'knights'], ['king', 'kings']] },
 };
 // The tables that offer the switch, and the pack each game is played with by default.
-const PACK_TABLES = { piquet: 'french', whist: 'french', cribbage: 'french', bezique: 'french', scopa: 'latin', euchre: 'french', karnoffel: 'german', ombre: 'french', conquian: 'french', cassino: 'french', hearts: 'french', pinochle: 'french', skat: 'french', primero: 'french', popejoan: 'french', ecarte: 'french', gin: 'french' };
+const PACK_TABLES = { piquet: 'french', whist: 'french', cribbage: 'french', bezique: 'french', scopa: 'latin', euchre: 'french', karnoffel: 'german', ombre: 'french', conquian: 'french', cassino: 'french', hearts: 'french', pinochle: 'french', skat: 'french', primero: 'french', popejoan: 'french', nainjaune: 'french', ecarte: 'french', gin: 'french' };
 let packNow = 'french';
 const packFor = g => (PACK_TABLES[g.id] ? ((store.packs || {})[g.id] || PACK_TABLES[g.id]) : 'french');
 function packText(text, from, to) {
@@ -2525,6 +2525,69 @@ function buildBridge(group) {
   dummy.forEach((c, i) => put(c, bridgeDummySpot(2, i, 13, y + 0.001), 0, false));
   for (const s of [0, 1, 3]) for (let i = 0; i < (s === 1 ? 12 : 13); i++) put(0, wsHandSpot(s, i, s === 1 ? 12 : 13, y + 0.001), wsYaw(s), true);
   put(13 + 10, wsTrickSpot(1, y + 0.002), wsYaw(1), false); // West's opening lead
+  group.userData.display = shown;
+  return y;
+}
+/* --- Card batch seven: Nain Jaune (Wing IV), beside Pope Joan. */
+
+/* Nain Jaune: the board. French boards of the 1800s were square trays, often of painted tin or wood, with a
+ * compartment in each corner for the four honours and a round one in the middle for the Yellow Dwarf himself,
+ * the seven of diamonds. Ours is our own: a lacquered tray in yellow and black, each well marked with its card
+ * in the French way (V for valet, D for dame, R for roi), and a little dwarf in a yellow coat in the middle. */
+const NJ_BOARD = 0.28; // the side of the tray
+// The wells in the engine's order (ten, jack, queen, king, dwarf): the corners clockwise from the far left, then
+// the middle.
+const NJ_WELLS = [[-0.083, -0.083], [0.083, -0.083], [0.083, 0.083], [-0.083, 0.083], [0, 0]];
+function njWell(k, y) { const [x, z] = NJ_WELLS[k]; return V3(x, y, z); }
+function njPaintDwarf(g, cx, cy, s) {
+  // A small dwarf in a yellow coat and a red cap, with a stick: drawn, not copied from any board.
+  g.save(); g.translate(cx, cy); g.scale(s, s);
+  g.fillStyle = '#f0c419'; g.beginPath(); g.moveTo(-26, 40); g.lineTo(-18, -6); g.lineTo(18, -6); g.lineTo(26, 40); g.closePath(); g.fill(); // coat
+  g.strokeStyle = '#3a2208'; g.lineWidth = 3; g.stroke();
+  g.fillStyle = '#e8c9a0'; g.beginPath(); g.arc(0, -18, 13, 0, TAU); g.fill(); g.stroke(); // face
+  g.fillStyle = '#c8321e'; g.beginPath(); g.moveTo(-14, -26); g.quadraticCurveTo(0, -60, 22, -44); g.lineTo(12, -28); g.closePath(); g.fill(); g.stroke(); // cap
+  g.fillStyle = '#f4f0e6'; g.beginPath(); g.moveTo(-11, -12); g.quadraticCurveTo(0, 14, 11, -12); g.closePath(); g.fill(); // beard
+  g.strokeStyle = '#5a3a18'; g.lineWidth = 4; g.beginPath(); g.moveTo(30, -10); g.lineTo(36, 44); g.stroke(); // stick
+  g.restore();
+}
+function buildNjBoard(group, y) {
+  const S = NJ_BOARD, wood = new THREE.MeshStandardMaterial({ color: 0x1a1208, roughness: 0.25, metalness: 0.05 });
+  const base = new THREE.Mesh(new THREE.BoxGeometry(S, 0.014, S), wood); base.position.y = y + 0.007; group.add(base);
+  const labels = [['10', '♦', '#b8231a'], ['V', '♣', '#1a1a1a'], ['D', '♠', '#1a1a1a'], ['R', '♥', '#b8231a']];
+  const face = topPlane(group, S - 0.012, S - 0.012, y + 0.0142, tex(512, 512, (g, w, h) => {
+    g.fillStyle = '#1a1208'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#e3b02a'; g.fillRect(14, 14, w - 28, h - 28);
+    g.strokeStyle = '#1a1208'; g.lineWidth = 5; g.strokeRect(26, 26, w - 52, h - 52);
+    const px = v => w / 2 + (v / (S - 0.012)) * w; // a place on the tray, in metres from its centre, to pixels
+    NJ_WELLS.slice(0, 4).forEach(([x, z], k) => {
+      const cx = px(x), cy = px(z), r = 70;
+      g.fillStyle = '#2a1a0a'; g.beginPath(); g.arc(cx, cy, r, 0, TAU); g.fill();
+      g.strokeStyle = '#c8901e'; g.lineWidth = 6; g.stroke();
+      const [t, su, col] = labels[k];
+      g.fillStyle = '#f4ead2'; g.fillRect(cx - 26, cy - 36, 52, 72); g.strokeStyle = '#3a2208'; g.lineWidth = 2; g.strokeRect(cx - 26, cy - 36, 52, 72);
+      g.fillStyle = col; g.font = '700 30px "Amethysta",Georgia,serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText(t, cx, cy - 12); g.font = '30px "Amethysta",Georgia,serif'; g.fillText(su, cx, cy + 18);
+    });
+    const cx = w / 2, cy = h / 2;
+    g.fillStyle = '#2a1a0a'; g.beginPath(); g.arc(cx, cy, 92, 0, TAU); g.fill(); g.strokeStyle = '#c8901e'; g.lineWidth = 7; g.stroke();
+    njPaintDwarf(g, cx, cy + 4, 1.1);
+    g.fillStyle = '#1a1208'; g.font = '600 30px "Almendra SC",serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText('Le Nain Jaune', cx, 52); g.fillText('7 ♦', cx, h - 50);
+  }), { roughness: 0.35 });
+  return [base, face, y + 0.015];
+}
+function buildNainjaune(group) {
+  const y = cardTable(group, ['#3a1e14', '#331a10', '#43241a', '#2c160c'], 1.1, 0.96), shown = [];
+  const [, , by] = buildNjBoard(group, y); group.userData.boardY = by;
+  const put = (c, at, ry, down) => { const m = crCard(c, c, 'french'); m.position.copy(at); m.position.y += shown.length * 0.0002; m.rotation.set(0, ry, down ? Math.PI : 0); group.add(m); shown.push(m); return m; };
+  // On display: four hands of twelve face down, a run being played (a four, a five, a six and the Dwarf), and
+  // the talon of four in the far corner.
+  for (let s = 0; s < 4; s++) for (let i = 0; i < 12; i++) put(0, wsHandSpot(s, i, 12, y + 0.001), wsYaw(s), true);
+  [0 * 13 + 3, 3 * 13 + 4, 1 * 13 + 5, 2 * 13 + 6].forEach((c, k) => put(c, V3(-0.12 + k * 0.024, y + 0.002, 0.15), 0, false));
+  for (let k = 0; k < 4; k++) put(0, V3(-0.46, y + 0.001 + k * 0.0016, -0.36), 0.1, true);
+  const chips = chipSet(group, 60);
+  chips.userData.lay([1, 2, 3, 4, 5].map((n, k) => { const p = njWell(k, 0); return { x: p.x, z: p.z, n: n * 4, col: k % 3 + 2 }; }), by);
+  shown.push(chips);
   group.userData.display = shown;
   return y;
 }
@@ -4720,6 +4783,16 @@ const STOPS = [
     ],
     facts: [['Players', 'Four, in two partnerships'], ['Deck', '52 cards, thirteen each'], ['Trumps', 'The dealer\'s last card, turned up'], ['Game', '5 points, short whist']],
     build: buildWhist },
+  { id: 'nainjaune', wing: 4, title: 'Nain Jaune', date: '1760 CE', rail: 'Nain Jaune',
+    eyebrow: 'France · the Yellow Dwarf', status: ['known', 'Rules in print since 1760'], game: 'nainjaune',
+    note: 'The rules played in France since 1789. Runs go up the ranks in any suit; the 1760 game, with runs in suit, is told here but not played.',
+    body: [
+      'Nain jaune, the yellow dwarf, takes its name from Madame d\'Aulnoy\'s fairy tale Le Nain jaune (1698), and its Dwarf is the seven of diamonds in the middle of the board. Its rules were first printed in the periodical L\'Avantcoureur in October and November 1760, as a game from Lorraine; a story ties it to Nicolas Ferry, called Bébé, the dwarf at the court of Stanislas, Duke of Lorraine.',
+      'It is a cousin of the English Pope Joan, just back along this wing: both are games of stops, played on a board of compartments, where the cards run in sequence until nobody can go on. Pope Joan is the older on record (it is mentioned in English in 1732), and it grew three more wells, Matrimony, Intrigue and Game. Which game borrowed from which, nobody knows.',
+      'The first rules had runs in suit and permanent stops called hocs. The simpler game in the Encyclopédie méthodique of 1789 is the one still played. It went out of fashion under the Second Empire, came back between the wars, and is a classic French family game today.'
+    ],
+    facts: [['Pack', '52 cards, aces low'], ['Players', 'Three to eight, four here'], ['Board', 'Ten ♦, Jack ♣, Queen ♠, King ♥, and the Dwarf, 7 ♦'], ['Win', 'Most counters after a deal each']],
+    build: buildNainjaune },
   { id: 'patience', wing: 4, title: 'Patience', date: '1788 CE', rail: 'Patience',
     eyebrow: 'Germany, France, England', status: ['known', 'Still played'], game: 'patience',
     note: 'The one table with no Scribe: you play alone. Undo and Hint are there if you want them.',
@@ -5170,7 +5243,7 @@ const SENET = Object.assign(SENET_RULES, {
   pieceH: 0,
 });
 const R = window.LibrariumRules;
-const GAMES = { ur: UR, senet: SENET, morris: R.morris, oware: R.oware, brandubh: R.brandubh, tables: R.tables, shatranj: R.shatranj, foxgeese: R.foxgeese, draughts: R.draughts, goose: R.goose, reversi: R.reversi, dotsboxes: R.dotsboxes, halma: R.halma, go: R.go, alquerque: R.alquerque, xiangqi: R.xiangqi, snakes: R.snakes, tarocchi: R.tarocchi, mutorere: R.mutorere, konane: R.konane, fanorona: R.fanorona, chess: R.chess, shogi: R.shogi, yut: R.yut, pachisi: R.pachisi, mahjong: R.mahjong, bao: R.bao, landlord: R.landlord, chinese: R.chinese, hex: R.hex, gomoku: R.gomoku, dominoes: R.dominoes, tablut: R.tablut, makruk: R.makruk, kalah: R.kalah, cribbage: R.cribbage, morabaraba: R.morabaraba, ludo: R.ludo, janggi: R.janggi, chaturaji: R.chaturaji, seega: R.seega, tab: R.tab, baghchal: R.baghchal, fourseasons: R.fourseasons, hounds: R.hounds, latrunculi: R.latrunculi, patolli: R.patolli, mansion: R.mansion, lifegame: R.lifegame, jungle: R.jungle, chaturanga: R.chaturanga, whist: R.whist, rithmo: R.rithmo, lewischess: R.lewischess, courier: R.courier, hazard: R.hazard, piquet: R.piquet, bezique: R.bezique, scopa: R.scopa, euchre: R.euchre, patience: R.patience, karnoffel: R.karnoffel, ombre: R.ombre, conquian: R.conquian, cassino: R.cassino, hearts: R.hearts, pinochle: R.pinochle, skat: R.skat, nard: R.nard, xii: R.xii, koikoi: R.koikoi, idraughts: R.idraughts, hnefatafl: R.hnefatafl, primero: R.primero, madiao: R.madiao, popejoan: R.popejoan, faro: R.faro, ecarte: R.ecarte, gin: R.gin, spades: R.spades, bridge: R.bridge };
+const GAMES = { ur: UR, senet: SENET, morris: R.morris, oware: R.oware, brandubh: R.brandubh, tables: R.tables, shatranj: R.shatranj, foxgeese: R.foxgeese, draughts: R.draughts, goose: R.goose, reversi: R.reversi, dotsboxes: R.dotsboxes, halma: R.halma, go: R.go, alquerque: R.alquerque, xiangqi: R.xiangqi, snakes: R.snakes, tarocchi: R.tarocchi, mutorere: R.mutorere, konane: R.konane, fanorona: R.fanorona, chess: R.chess, shogi: R.shogi, yut: R.yut, pachisi: R.pachisi, mahjong: R.mahjong, bao: R.bao, landlord: R.landlord, chinese: R.chinese, hex: R.hex, gomoku: R.gomoku, dominoes: R.dominoes, tablut: R.tablut, makruk: R.makruk, kalah: R.kalah, cribbage: R.cribbage, morabaraba: R.morabaraba, ludo: R.ludo, janggi: R.janggi, chaturaji: R.chaturaji, seega: R.seega, tab: R.tab, baghchal: R.baghchal, fourseasons: R.fourseasons, hounds: R.hounds, latrunculi: R.latrunculi, patolli: R.patolli, mansion: R.mansion, lifegame: R.lifegame, jungle: R.jungle, chaturanga: R.chaturanga, whist: R.whist, rithmo: R.rithmo, lewischess: R.lewischess, courier: R.courier, hazard: R.hazard, piquet: R.piquet, bezique: R.bezique, scopa: R.scopa, euchre: R.euchre, patience: R.patience, karnoffel: R.karnoffel, ombre: R.ombre, conquian: R.conquian, cassino: R.cassino, hearts: R.hearts, pinochle: R.pinochle, skat: R.skat, nard: R.nard, xii: R.xii, koikoi: R.koikoi, idraughts: R.idraughts, hnefatafl: R.hnefatafl, primero: R.primero, madiao: R.madiao, popejoan: R.popejoan, nainjaune: R.nainjaune, faro: R.faro, ecarte: R.ecarte, gin: R.gin, spades: R.spades, bridge: R.bridge };
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
 
 /* --------------------------------------------------------- tweens */
@@ -9539,6 +9612,92 @@ const BRIDGE_P = fourHandsPresenter('bridge', {
     return [[l0, f(G.total[0])], [l1, f(G.total[1])], `${v} · ${c} · tricks ${G.tricks[0]}–${G.tricks[1]}`];
   },
 });
+// Nain Jaune: the board in the middle, the hands round it, the talon face down in the far corner. Each card
+// played is laid face up in a row in front of its player; each player's counters sit beside them.
+const NAINJAUNE_P = {
+  camW: 1.15,
+  intro() { const G = GAMES.nainjaune; return `${G.n !== 4 ? `${G.n} players, ${G.hands[0].length} cards each, and a talon of ${G.talon.length}. ` : ''}${G.who(G.dealer)} ${G.v(G.dealer, 'deal', 'deals')}; everyone stakes on the board. ` + this.prompt(); },
+  prompt() { return GAMES.nainjaune.prompt0(ME()); },
+  choosePrompt() { return GAMES.nainjaune.prompt0(ME()); },
+  setup(ex) { ex.group.userData.display.forEach(m => { m.visible = false; }); this.ex = ex; this.chips = chipsAgain(ex.group, this.chips, 400); this.redeal(); }, // up to eight purses
+  leave(ex) {
+    ex.group.userData.display.forEach(m => { m.visible = true; });
+    (this.cards || []).forEach(m => ex.group.remove(m)); this.cards = [];
+    for (const k of ['chips', 'boardChips']) { if (this[k]) ex.group.remove(this[k]); this[k] = null; }
+  },
+  y: () => GAMES.nainjaune.surface + 0.001,
+  card(c) { let m = this.mesh.get(c); if (!m) { m = crCard(c); this.ex.group.add(m); this.cards.push(m); this.mesh.set(c, m); } m.visible = true; return m; },
+  talonSpot: k => V3(-0.47, GAMES.nainjaune.surface + 0.001 + k * 0.0016, GAMES.nainjaune.n === 4 ? -0.36 : -0.4),
+  seatAt: seat => rtSeat(seat, GAMES.nainjaune.n),
+  yaw: seat => rtYaw(seat, GAMES.nainjaune.n),
+  // Played cards: an overlapping row in front of each player, between the hand and the board (two rows when long).
+  playedSpot(seat, k) {
+    const p = this.seatAt(seat), many = p.n > 4, row = k >= 9 ? 1 : 0, i = k % 9;
+    const t = (many ? -0.07 : -0.1) + i * (many ? 0.016 : 0.022);
+    return rtAt(p, 0.205 + row * 0.04, 0.205 + row * 0.04, t, this.y() + 0.001 + k * 0.0004);
+  },
+  purseSpot(seat) {
+    const p = this.seatAt(seat), G = GAMES.nainjaune;
+    if (p.n === 4) return rtAt(p, 0.3, 0.3, -0.36, 0);
+    const half = ((G.hands[seat].length || 1) - 1) * rtGap(p, G.hands[seat].length) / 2;
+    return p.rel === 0 ? rtAt(p, 0, 0.36, -half - 0.08, 0) : rtAt(p, 0.3, 0.26, -0.13, 0);
+  },
+  counters() {
+    const G = GAMES.nainjaune, y = G.surface + 0.001, by = this.ex.group.userData.boardY;
+    // A purse of 120 shows as up to five stacks of ten: one counter on the cloth for every three in the purse.
+    const purses = G.seatList().flatMap(s => { const p = this.purseSpot(s); return chipStacks(p.x - 0.03, p.z - 0.012, Math.ceil(G.purse[s] / 3), s === ME() ? 0 : 1, 0.03).map(st => Object.assign(st, { y })); });
+    const wells = G.BOX.map((b, k) => { const p = njWell(k, 0); return { x: p.x, z: p.z, n: Math.min(G.board[b], 16), col: k % 3 + 2 }; });
+    this.chips.userData.lay(purses, y);
+    if (!this.boardChips) this.boardChips = chipSet(this.ex.group, 100);
+    this.boardChips.userData.lay(wells, by);
+  },
+  redeal() {
+    const G = GAMES.nainjaune;
+    (this.cards || []).forEach(m => this.ex.group.remove(m));
+    if (this.boardChips) { this.ex.group.remove(this.boardChips); this.boardChips = null; }
+    this.cards = []; this.mesh = new Map(); this.nPlayed = G.purse.map(() => 0);
+    (G.talon || []).forEach((c, k) => { const m = this.card(c); m.position.copy(this.talonSpot(k)); m.rotation.set(0, 0.1, Math.PI); });
+    for (const s of G.seatList()) this.layHand(s, true);
+    (G.playedBy || []).forEach(p => { const m = this.card(p.card); m.position.copy(this.playedSpot(p.seat, this.nPlayed[p.seat]++)); m.rotation.set(0, this.yaw(p.seat), 0); });
+    this.counters();
+  },
+  layHand(seat, instant) {
+    const G = GAMES.nainjaune, h = G.hands[seat], jobs = [];
+    h.forEach((c, i) => {
+      const m = this.card(c), to = rtHand(seat, G.n, i, h.length, this.y());
+      m.rotation.set(0, this.yaw(seat), seat === ME() ? 0 : Math.PI);
+      if (instant) m.position.copy(to); else jobs.push(hop(m, to, 0.18, 0.008));
+    });
+    return Promise.all(jobs);
+  },
+  meshesFor(m) { return (m.kind === 'lead' || m.kind === 'follow') && m.seat === ME() ? [this.mesh.get(m.card)] : []; },
+  ringFor: () => null,
+  fromFor: () => null,
+  async play(m) {
+    const G = GAMES.nainjaune, tok = play.token;
+    const res = G.apply(m);
+    for (const e of res.events || []) {
+      if (tok !== play.token) return res;
+      if (e.type === 'deal') { this.redeal(); sfx.card(); continue; }
+      if (e.type === 'play') {
+        const mc = this.card(e.card), flip = mc.rotation.z !== 0;
+        sfx.card();
+        if (flip) tween(0.25, k => { mc.rotation.z = Math.PI * (1 - k); });
+        await hop(mc, this.playedSpot(e.seat, this.nPlayed[e.seat]++), 0.26, 0.04);
+        mc.rotation.set(0, this.yaw(e.seat), 0);
+        this.layHand(e.seat);
+        await wait(120); if (tok !== play.token) return res;
+      }
+      if (e.type === 'win' || e.type === 'out' || e.type === 'bete') { this.counters(); await wait(350); if (tok !== play.token) return res; }
+      if (e.type === 'stop' || e.type === 'pass') await wait(200);
+    }
+    return res;
+  },
+  score() {
+    const G = GAMES.nainjaune, n = seatLabels(G, G.SEATS.slice(0, G.purse.length));
+    return G.purse.map((x, s) => [n[s], x]).concat([`deal ${G.dealNo} of ${G.limit} · Dwarf ${G.board.dwarf}, King ${G.board.king}, Queen ${G.board.queen}, Jack ${G.board.jack}, Ten ${G.board.ten}`]);
+  },
+};
 // Bézique: two packs on one table. Each hand of eight, the melds laid face up in front of it, the stock with the
 // trump card turned across it at the side, the trick in the middle and each player's tricks in a pile on the right.
 const BEZIQUE_P = {
@@ -9626,7 +9785,7 @@ const BEZIQUE_P = {
     return [['You', G.total[0] + live * G.score[0]], ['Scribe', G.total[1] + live * G.score[1]], `${G.variant === 'deal' ? 'one deal' : 'to 1,000'} · trumps ${trumps} · stock ${G.stock.length + (G.turnUp === null ? 0 : 1)}`];
   },
 };
-const PRES = { ur: racePresenter(UR), senet: racePresenter(SENET), morris: MORRIS_P, oware: OWARE_P, brandubh: BRANDUBH_P, tables: TABLES_P, shatranj: SHATRANJ_P, foxgeese: FOXGEESE_P, draughts: DRAUGHTS_P, goose: racePresenter(GOOSE), reversi: REVERSI_P, dotsboxes: DOTS_P, halma: HALMA_P, go: GO_P, alquerque: ALQUERQUE_P, xiangqi: XIANGQI_P, snakes: racePresenter(SNAKES), tarocchi: TAROCCHI_P, mutorere: MUTORERE_P, konane: KONANE_P, fanorona: FANORONA_P, chess: CHESS_P, shogi: SHOGI_P, yut: YUT_P, pachisi: PACHISI_P, mahjong: MAHJONG_P, bao: BAO_P, landlord: LANDLORD_P, chinese: CHINESE_P, hex: HEX_P, gomoku: GOMOKU_P, dominoes: DOMINOES_P, tablut: TABLUT_P, makruk: MAKRUK_P, kalah: KALAH_P, cribbage: CRIBBAGE_P, morabaraba: MORABARABA_P, ludo: LUDO_P, janggi: JANGGI_P, chaturaji: CHATURAJI_P, seega: SEEGA_P, tab: TAB_P, baghchal: BAGHCHAL_P, fourseasons: FOURSEASONS_P, hounds: HOUNDS_P, latrunculi: LATRUNCULI_P, patolli: PATOLLI_P, mansion: MANSION_P, lifegame: LIFEGAME_P, jungle: JUNGLE_P, chaturanga: CHATURANGA_P, whist: WHIST_P, rithmo: RITHMO_P, lewischess: LEWIS_P, courier: COURIER_P, hazard: HAZARD_P, piquet: PIQUET_P, bezique: BEZIQUE_P, scopa: SCOPA_P, euchre: EUCHRE_P, patience: PATIENCE_P, karnoffel: KARNOFFEL_P, ombre: OMBRE_P, conquian: CONQUIAN_P, cassino: CASSINO_P, hearts: HEARTS_P, pinochle: PINOCHLE_P, skat: SKAT_P, nard: NARD_P, xii: XII_P, koikoi: KOIKOI_P, idraughts: IDRAUGHTS_P, hnefatafl: HNEFATAFL_P, primero: PRIMERO_P, madiao: MADIAO_P, popejoan: POPEJOAN_P, faro: FARO_P, ecarte: ECARTE_P, gin: GIN_P, spades: SPADES_P, bridge: BRIDGE_P };
+const PRES = { ur: racePresenter(UR), senet: racePresenter(SENET), morris: MORRIS_P, oware: OWARE_P, brandubh: BRANDUBH_P, tables: TABLES_P, shatranj: SHATRANJ_P, foxgeese: FOXGEESE_P, draughts: DRAUGHTS_P, goose: racePresenter(GOOSE), reversi: REVERSI_P, dotsboxes: DOTS_P, halma: HALMA_P, go: GO_P, alquerque: ALQUERQUE_P, xiangqi: XIANGQI_P, snakes: racePresenter(SNAKES), tarocchi: TAROCCHI_P, mutorere: MUTORERE_P, konane: KONANE_P, fanorona: FANORONA_P, chess: CHESS_P, shogi: SHOGI_P, yut: YUT_P, pachisi: PACHISI_P, mahjong: MAHJONG_P, bao: BAO_P, landlord: LANDLORD_P, chinese: CHINESE_P, hex: HEX_P, gomoku: GOMOKU_P, dominoes: DOMINOES_P, tablut: TABLUT_P, makruk: MAKRUK_P, kalah: KALAH_P, cribbage: CRIBBAGE_P, morabaraba: MORABARABA_P, ludo: LUDO_P, janggi: JANGGI_P, chaturaji: CHATURAJI_P, seega: SEEGA_P, tab: TAB_P, baghchal: BAGHCHAL_P, fourseasons: FOURSEASONS_P, hounds: HOUNDS_P, latrunculi: LATRUNCULI_P, patolli: PATOLLI_P, mansion: MANSION_P, lifegame: LIFEGAME_P, jungle: JUNGLE_P, chaturanga: CHATURANGA_P, whist: WHIST_P, rithmo: RITHMO_P, lewischess: LEWIS_P, courier: COURIER_P, hazard: HAZARD_P, piquet: PIQUET_P, bezique: BEZIQUE_P, scopa: SCOPA_P, euchre: EUCHRE_P, patience: PATIENCE_P, karnoffel: KARNOFFEL_P, ombre: OMBRE_P, conquian: CONQUIAN_P, cassino: CASSINO_P, hearts: HEARTS_P, pinochle: PINOCHLE_P, skat: SKAT_P, nard: NARD_P, xii: XII_P, koikoi: KOIKOI_P, idraughts: IDRAUGHTS_P, hnefatafl: HNEFATAFL_P, primero: PRIMERO_P, madiao: MADIAO_P, popejoan: POPEJOAN_P, nainjaune: NAINJAUNE_P, faro: FARO_P, ecarte: ECARTE_P, gin: GIN_P, spades: SPADES_P, bridge: BRIDGE_P };
 
 /* --------------------------------------------------------- camera */
 const cam = { pos: new THREE.Vector3(0, 1.62, 2.4), yaw: 0, pitch: -0.02 };
@@ -10151,7 +10310,7 @@ const playersChosen = g => { const c = (store.players || {})[g.id] || {}; return
  * player's turn, behind a hand-off screen. With no friend seated, a table plays as it always has. The rules then
  * work by real seat, as online (g.people). */
 const PASS_FOUR = new Set(['chaturaji', 'fourseasons']);
-const HIDDEN_SEATS = new Set(['hearts', 'spades', 'whist', 'euchre', 'bridge', 'karnoffel', 'madiao', 'popejoan', 'skat', 'ombre', 'mahjong']);
+const HIDDEN_SEATS = new Set(['hearts', 'spades', 'whist', 'euchre', 'bridge', 'karnoffel', 'madiao', 'popejoan', 'nainjaune', 'skat', 'ombre', 'mahjong']);
 const seatedHere = g => PASS_FOUR.has(g.id) || HIDDEN_SEATS.has(g.id);
 // A seat's name as the rules give it with people seated (South, West… or an army's colour).
 const seatColour = (g, s) => { if (g.colours || g.SEATS) return (g.colours || g.SEATS)[s]; const t = Object.create(g); t.people = Array(g.seats).fill(true); return t.who(s); };
@@ -10790,7 +10949,7 @@ const UNDO_OK = new Set(['patience', 'chess', 'xiangqi', 'janggi', 'makruk', 'sh
 // At dice tables the Hint weighs the moves this throw allows; where the moves are fixed (the Goose, Snakes and
 // Ladders, the Mansion, Hazard's bets) there is nothing to weigh.
 const DICE_HINT = new Set(['ur', 'senet', 'tables', 'nard', 'xii', 'yut', 'pachisi', 'ludo', 'patolli', 'tab', 'hounds', 'lifegame']);
-const canHint = g => !!g.aiPlan && (g.dice ? DICE_HINT.has(g.id) : !['mahjong', 'landlord', 'cribbage', 'tarocchi', 'dominoes', 'piquet', 'bezique', 'scopa', 'euchre', 'karnoffel', 'ombre', 'conquian', 'cassino', 'hearts', 'pinochle', 'skat', 'primero', 'madiao', 'popejoan', 'faro', 'ecarte', 'gin', 'spades', 'bridge', 'fourseasons', 'chaturaji'].includes(g.id));
+const canHint = g => !!g.aiPlan && (g.dice ? DICE_HINT.has(g.id) : !['mahjong', 'landlord', 'cribbage', 'tarocchi', 'dominoes', 'piquet', 'bezique', 'scopa', 'euchre', 'karnoffel', 'ombre', 'conquian', 'cassino', 'hearts', 'pinochle', 'skat', 'primero', 'madiao', 'popejoan', 'nainjaune', 'faro', 'ecarte', 'gin', 'spades', 'bridge', 'fourseasons', 'chaturaji'].includes(g.id));
 function copyState(g) {
   const out = {}, d = Object.getOwnPropertyDescriptors(g);
   for (const k of Object.keys(d)) if ('value' in d[k] && typeof d[k].value !== 'function' && k !== 'rules' && k !== 'source' && k !== 'surface') out[k] = d[k].value;
@@ -10854,7 +11013,7 @@ $('#lm-hintBtn').addEventListener('click', async () => {
  * A long game against the Scribe is kept in this browser at the start of each of
  * your turns (between tricks, at card tables), and comes back when you sit down
  * again. Only the engine's own state is kept; the table is rebuilt from it. */
-const SAVE_OK = new Set(['ecarte', 'gin', 'spades', 'bridge', 'primero', 'madiao', 'popejoan', 'faro', 'hearts', 'pinochle', 'skat', 'karnoffel', 'ombre', 'conquian', 'cassino', 'chess', 'xiangqi', 'janggi', 'makruk', 'shatranj', 'chaturanga', 'lewischess', 'courier', 'rithmo', 'whist', 'piquet', 'bezique', 'scopa', 'euchre', 'patience', 'draughts', 'tablut', 'halma', 'reversi', 'idraughts', 'hnefatafl', 'jungle', 'mutorere', 'oware', 'kalah', 'go', 'morris', 'morabaraba', 'brandubh', 'foxgeese', 'dotsboxes', 'alquerque', 'konane', 'fanorona', 'shogi', 'bao', 'chinese', 'hex', 'gomoku', 'seega', 'baghchal', 'latrunculi', 'mahjong']);
+const SAVE_OK = new Set(['ecarte', 'gin', 'spades', 'bridge', 'primero', 'madiao', 'popejoan', 'nainjaune', 'faro', 'hearts', 'pinochle', 'skat', 'karnoffel', 'ombre', 'conquian', 'cassino', 'chess', 'xiangqi', 'janggi', 'makruk', 'shatranj', 'chaturanga', 'lewischess', 'courier', 'rithmo', 'whist', 'piquet', 'bezique', 'scopa', 'euchre', 'patience', 'draughts', 'tablut', 'halma', 'reversi', 'idraughts', 'hnefatafl', 'jungle', 'mutorere', 'oware', 'kalah', 'go', 'morris', 'morabaraba', 'brandubh', 'foxgeese', 'dotsboxes', 'alquerque', 'konane', 'fanorona', 'shogi', 'bao', 'chinese', 'hex', 'gomoku', 'seega', 'baghchal', 'latrunculi', 'mahjong']);
 const SAVE_VERSION = 1;
 // Mahjong is kept only when it is your turn to discard: the table is laid out again from the hands, melds and discards.
 GAMES.mahjong.saveable = function () { return this.need.type === 'discard' && this.need.seat === 0 && this.winner === null; };
@@ -11700,10 +11859,10 @@ function clearHighlights() {
 const ONLINE_GAMES = new Set(['go', 'morris', 'oware', 'brandubh', 'shatranj', 'draughts', 'reversi', 'dotsboxes', 'halma', 'alquerque', 'xiangqi', 'mutorere', 'konane', 'fanorona', 'chess', 'shogi', 'bao', 'hex', 'gomoku', 'tablut', 'makruk', 'kalah', 'morabaraba', 'janggi', 'chaturanga', 'seega', 'baghchal', 'latrunculi', 'rithmo', 'jungle', 'lewischess', 'courier', 'idraughts', 'hnefatafl', 'foxgeese',
   'ur', 'senet', 'tables', 'goose', 'snakes', 'yut', 'pachisi', 'ludo', 'tab', 'hounds', 'patolli', 'mansion', 'lifegame', 'nard', 'xii', 'hazard', 'landlord', 'chinese',
   'gin', 'ecarte', 'scopa', 'cassino', 'conquian', 'piquet', 'dominoes', 'koikoi', 'tarocchi', 'cribbage', 'primero', 'bezique', 'pinochle', 'faro',
-  'hearts', 'spades', 'whist', 'euchre', 'bridge', 'karnoffel', 'madiao', 'popejoan', 'skat', 'ombre', 'chaturaji', 'fourseasons', 'mahjong']);
+  'hearts', 'spades', 'whist', 'euchre', 'bridge', 'karnoffel', 'madiao', 'popejoan', 'nainjaune', 'skat', 'ombre', 'chaturaji', 'fourseasons', 'mahjong']);
 // The tables laid out from the seat at this screen (ME()): each player's own hand is always the near one, so
 // the second player's view stays on the near side, where a board game's turns round to the far side.
-const SEAT_LAID = new Set(['gin', 'ecarte', 'scopa', 'cassino', 'conquian', 'piquet', 'dominoes', 'koikoi', 'tarocchi', 'cribbage', 'primero', 'bezique', 'pinochle', 'hearts', 'spades', 'whist', 'euchre', 'bridge', 'karnoffel', 'madiao', 'popejoan', 'skat', 'ombre', 'mahjong']);
+const SEAT_LAID = new Set(['gin', 'ecarte', 'scopa', 'cassino', 'conquian', 'piquet', 'dominoes', 'koikoi', 'tarocchi', 'cribbage', 'primero', 'bezique', 'pinochle', 'hearts', 'spades', 'whist', 'euchre', 'bridge', 'karnoffel', 'madiao', 'popejoan', 'nainjaune', 'skat', 'ombre', 'mahjong']);
 // The seat at this screen: 0 against the Scribe, or online the seat this player took. A card table shows this
 // seat's hand face up, and the other face down (online, as card backs: the page is never sent those cards).
 // At this screen it is 0, or at a card table with friends here, the seat whose turn it is (play.view, changed

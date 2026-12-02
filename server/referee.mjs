@@ -28,7 +28,7 @@ export const ONLINE = new Set(['go', 'morris', 'oware', 'brandubh', 'shatranj', 
   // Card tables, each with a view below that keeps the other hand and the stock face down.
   'gin', 'ecarte', 'scopa', 'cassino', 'conquian', 'piquet', 'dominoes', 'koikoi', 'tarocchi', 'cribbage', 'primero', 'bezique', 'pinochle', 'faro',
   // Tables for three or four: the people the host chose, and the Scribe in the other seats.
-  'hearts', 'spades', 'whist', 'euchre', 'bridge', 'karnoffel', 'madiao', 'popejoan', 'skat', 'ombre', 'chaturaji', 'fourseasons', 'mahjong']);
+  'hearts', 'spades', 'whist', 'euchre', 'bridge', 'karnoffel', 'madiao', 'popejoan', 'nainjaune', 'skat', 'ombre', 'chaturaji', 'fourseasons', 'mahjong']);
 
 // A table's settings as a page sends them (the host's variant and on-off rules; at a table for three or four,
 // how many people play and whether two friends are partners), kept to plain, short values.
@@ -635,6 +635,17 @@ export const VIEWS = {
     hidden: (seat, st) => st.hands.map((h, s) => s).filter(s => s !== seat).map(s => ['hands', s]), // the other players' and the dead hand (the last)
     public: ['variant', 'purse', 'board', 'dealNo', 'dealer', 'over', 'decided', 'notes', 'trump', 'playedBy', 'honours', 'claimed', 'run', 'dressed', 'turnNote', 'need', 'toMove', 'people', 'seat', 'seats', 'n'],
     sortHidden: ['hands'], sort: (G, h) => h.sort((a, b) => a - b),
+    moveCards: ['card'],
+  },
+  // Nain Jaune: each hand and the talon are secret. Every card played is face up, and the page plays each one
+  // from the cards it has just been shown.
+  nainjaune: {
+    deck: FRENCH,
+    epoch: st => st.dealNo,
+    cards: st => st.hands.map((h, s) => ['hands', s]).concat([['talon'], ['played']], (st.playedBy || []).map((p, i) => ['playedBy', i, 'card']), (st.run || []).map((p, i) => ['run', i, 'card'])),
+    hidden: (seat, st) => st.hands.map((h, s) => s).filter(s => s !== seat).map(s => ['hands', s]).concat([['talon']]),
+    public: ['variant', 'purse', 'board', 'dealNo', 'dealer', 'over', 'decided', 'notes', 'playedBy', 'claimed', 'run', 'cur', 'opener', 'others', 'need', 'toMove', 'people', 'seat', 'seats', 'n'],
+    sortHidden: ['hands'], sort: (G, h) => h.sort((a, b) => a % 13 - b % 13 || a - b),
     moveCards: ['card'],
   },
   // Skat, for three. Each hand is its owner's; the skat is face down until the deal is over, and the two the
