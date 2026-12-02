@@ -6,6 +6,9 @@ Games suggested for the Archives that aren't built yet. Each one is written up w
 | --- | --- | --- | --- | --- |
 | [Nain Jaune](#nain-jaune-the-yellow-dwarf) | rules printed 1760 | Cards and counters, a board of five compartments | The card room, beside Pope Joan | Proposed: researched, rules to settle |
 | [Bell and Hammer (Glocke und Hammer)](#bell-and-hammer-glocke-und-hammer) | early 1800s; English edition 1816 | Eight special dice, five auctioned cards, counters | The dice tables | Proposed: researched, rule set to choose |
+| [L'Attaque](#lattaque) | patented 1908–09, sold from 1910 | A battle game of hidden ranks on a 9 × 10 board | Wing V, the Modern Board Game | Proposed: researched |
+| [Ganjifa, playable](#ganjifa-a-table-for-the-pack-already-on-show) | 16th century (rules from c. 1600 to the 1800s) | Round cards, 96 in eight suits, tricks without trumps | Wing VI, where the pack is already on show | Proposed: researched, rules to assemble |
+| [Zohn Ahl](#zohn-ahl) | recorded by the 1890s | A race round a circle of 40 places, thrown with four staves | Wing VI, Games of the World | Proposed: researched; consult the Kiowa first |
 
 ## Nain Jaune (the Yellow Dwarf)
 
@@ -169,3 +172,170 @@ Choosing one rule set, and offering the other as a variant, is the main decision
 - [The Game of Schimmell or Bell and Hammer](https://collections.vam.ac.uk/item/O96266/the-game-of-schimmell-or-table-game-j-buckland/), Victoria and Albert Museum (J. Buckland, 1816)
 - [Bell and Hammer](https://averweij.web.cern.ch/hammer.htm), a collector's page on the dice, cards and editions
 - [Bell and Hammer](https://collections.penn.museum/collections/object/293752), Penn Museum, and [Game, Glocke & Hammer](https://collections.ushmm.org/search/catalog/irn737536), United States Holocaust Memorial Museum, a set kept by the Moses and Grunwald families (sets, for the model)
+
+## L'Attaque
+
+Suggested by Librarium Games: the game between Jungle and Stratego, which would let the hall tell the story of a modern classic without using Stratego itself.
+
+### What the sources say
+
+- **Inventor.** Hermance Edan, a Frenchwoman. She filed a patent for a "jeu de bataille avec pièces mobiles sur damier" (a battle game with movable pieces on a chequered board) on 26 November 1908 (no. 396.795, granted 1909).
+- **The 1880s.** The historian Thierry Depaulis connects the patent to a game Edan had worked on since the 1880s. So the 1880s are when it was invented, if Depaulis is right, but 1908–09 is the first date on record.
+- **Sales.** From 1910, by Au Jeu Retrouvé, and at La Samaritaine in Paris. H. P. Gibson & Sons bought the rights in 1925 and sold it in Britain into the 1970s, later as *The Attack*.
+- **Stratego.** First published in the Netherlands in 1946, and in the United States in 1961. Fred Horn and Alex de Voogt say its idea probably came from L'Attaque, and the two are nearly the same game.
+- **Jungle is a cousin, not a parent.** R. C. Bell notes that Jungle (Dou Shou Qi) was first published in the 20th century, so it can't be L'Attaque's ancestor. The Archives' Jungle placard already calls it a modern game of the 1900s. The three games still make a fine row, because they share the idea of ranked pieces where the weakest can beat the strongest. Jungle's rat kills the elephant; L'Attaque's spy kills the commander-in-chief. Japan's Gunjin Shōgi (a military chess of the 19th century) has hidden ranks too. The story is "one idea in three places", not a line of descent.
+- **Tafl.** The suggestion calls it the most modern take on a tafl game. Tafl is about surrounding a king, with nothing hidden; L'Attaque is about pieces whose ranks the enemy can't see. It belongs with Jungle and the war games rather than with tafl. The placard could compare them as games about protecting one piece (a flag, a king).
+
+### The game
+
+- **The board:** 9 × 10 squares, with three lakes of two squares each in the middle.
+- **Each army:** 36 pieces, red or blue, each showing its rank to its owner only. Each player sets their army up in secret on their own four rows.
+
+  | Rank | Piece | Count |
+  | --- | --- | --- |
+  | 10 | Commander-in-chief | 1 |
+  | 9 | Brigadier General | 1 |
+  | 8 | Colonel | 2 |
+  | 7 | Commandant | 2 |
+  | 6 | Captain | 4 |
+  | 5 | Lieutenant | 4 |
+  | 4 | Sergeant | 4 |
+  | 3 | Sapper | 4 |
+  | 2 | Scout | 8 |
+  | 1 | Spy | 1 |
+  | — | Flag | 1 |
+  | — | Mine | 4 |
+- **A move:** one piece, one square forward, back or sideways, never into a lake. Scouts move any distance in a straight line, but not past a piece or a lake.
+- **An attack:** move onto an enemy piece. Both are shown, and the lower rank is taken; equal ranks are both taken.
+- **The exceptions:**
+  - the Spy takes the Commander-in-chief, but only when the Spy attacks;
+  - a Mine takes any attacker except a Sapper, who clears it;
+  - Mines and the Flag never move.
+- **To win:** take the enemy Flag, or every piece the enemy can move.
+
+### In the Archives
+
+- **Where:** Wing V, the Modern Board Game, after the Landlord's Game (1904), with its placard pointing back to Jungle in Wing VI and on to Stratego in words.
+- **The table:** a 9 × 10 board of the period, with cardboard pieces on wooden stands, printed with soldiers in uniforms from before 1914. Their backs face the enemy, so only their owner sees their faces.
+- **Rules from the patent's era.** The ranks and their names are L'Attaque's own, not Stratego's later ones (marshal, general, bomb). The art is our own, so nothing in the exhibit borrows from Stratego.
+- **Hidden ranks** are new to the boards in the Archives. They work the way the hidden cards do at the card tables:
+  - at one screen, a hand-off screen between turns;
+  - online, the server sends each player only what they may see.
+- **Setup:** a deployment step before play. Drag pieces onto your four rows, or take one of a few classic setups.
+- **The Scribe:** keeps track of what it knows about each enemy piece (moved, so not a Mine or the Flag; seen in an attack; a Scout because it moved far). It attacks pieces it can beat, probes with Scouts, and guards its Flag. Gentle, Fair and Sharp as usual.
+
+### To check before building
+
+- **The name.** Gibsons still sells *L'Attaque*, so the name may be a current trademark in Britain. The rules aren't protected and the patent expired long ago, but the Archives should name the game as history, with its own art, and check with Gibsons if it's sold or used in marketing.
+- **Which rules.** The original French rules of 1909–10, or Gibsons' later ones, if they differ.
+- **The 1880s claim.** Find Depaulis's article itself before putting a date earlier than 1908 on the placard.
+
+### Sources
+
+- [L'Attaque](https://en.wikipedia.org/wiki/L%27Attaque) and [Hermance Edan](https://en.wikipedia.org/wiki/Hermance_Edan), Wikipedia (citing Depaulis, Horn and de Voogt, and R. C. Bell)
+- [L'Attaque board game](https://collections.vam.ac.uk/item/O1155344/lattaque-board-game-hp-gibson), Victoria and Albert Museum (a Gibsons set)
+
+## Ganjifa: a table for the pack already on show
+
+Suggested by Librarium Games: the round cards already stand in Wing VI, behind glass. Rules have been published since, so the pack could be played.
+
+### What the sources say
+
+- **Dates.** The earliest mention of *kanjafah* is from Mamluk Egypt (Ibn Taghribirdi, about a sultan who played it for money before 1412). In Persia, Ahli Shirazi (d. 1535) mentions it. In India, Babur sent a pack as a gift in 1527 (the *Baburnama*), and Abu'l-Fazl's *Ain-i-Akbari* (about 1590) describes the Mughal pack and its play. The suggestion's 1514 isn't in these sources; it may come from Ahli Shirazi's lifetime. The placard keeps "16th century" and Babur's 1527.
+- **The rules.**
+  - The *Ain-i-Akbari* gives a sketch.
+  - The fullest accounts are from the 1800s and 1900s: Chatto (1848), Rudolf von Leyden's studies of Indian cards, and the players of Sawantwadi and Bishnupur, where the cards are still painted.
+  - Modern write-ups (John McLeod at pagat.com; Wilkins, 2002) collect them.
+  - So a playable table is possible, but it pieces together sources over three centuries. It would be marked **a modern reconstruction**, as Patolli is.
+
+### The game (Mughal ganjifa, as the sources give it)
+
+- **Players:** three each for themselves (the usual game), or four, two against two.
+- **The pack:** 96 cards, eight suits of twelve: the mir (king), the wazir (minister), and 10 to 1.
+  - **Strong suits:** the numerals rank 10 down to 1.
+  - **Weak suits:** reversed, 1 the highest below the courts.
+  - Which suits are which differed between India and Iran. The sources give an Indian list.
+- **The deal:** anticlockwise, in batches. With three, the whole pack is dealt, 32 each.
+- **The lead:**
+  - By day, the player holding the mir of red gold coins (zar-e surkh) leads. By night, the player holding the mir of white gold coins (zar-e safid) leads.
+  - The leader plays the mir with a low card, and the others each discard two low cards.
+- **Tricks:** a trick is won only by a card of the suit led. A player who can't win needn't follow suit.
+- **Leading on:** a player leads a run of winning cards while they can. They may call for a card they need, or pass the lead.
+- **Scoring:** count tricks at the end. In play for stakes, the loser pays the stake times the difference in tricks.
+
+### In the Archives
+
+- **Where:** the same stand in Wing VI. The glass comes off, and the cards already painted for the case become the pack in play. They need only backs and a table: a floor cloth with bolsters, as the cards were played sitting on the floor.
+- **The engine:** a trick-taking game for three, like the other card tables. It has no trumps; strong and weak suits rank differently; the day or night lead follows the time of day where the visitor is. Pass-the-device and online like the other hidden-hand tables.
+- **The placard:** the existing text, with its line that "the rules of play are not recorded well enough" changed to say the table plays a reconstruction and from which sources.
+- **The Scribe:** plays its winning cards as runs and keeps low cards to throw away. Gentle, Fair and Sharp as usual.
+
+### To check before building
+
+- **Settle the rules from the fuller sources.** The *Ain-i-Akbari* translation, Chatto, pagat.com's ganjifa pages and von Leyden: the discards at the lead, when a card can be called for, and the end of a hand.
+- **Strong and weak suits.** Which ranking each of the eight suits gets in the Indian version (the sources list barat, zar-e surkh, qomash and chang as the reversed ones in India).
+- **Where 1514 comes from,** if Librarium Games has a source.
+
+### Sources
+
+- [Ganjifa](https://en.wikipedia.org/wiki/Ganjifa), Wikipedia (citing:
+  - the *Baburnama*, Ibn Taghribirdi and the *Ain-i-Akbari*;
+  - Chatto (1848) and Dummett (1980);
+  - Wilkins (2002), McLeod and von Leyden)
+- [Ganjifa](https://pagat.com/class/ganjifa.html), pagat.com: the pack and the Hamrang and Ekrang trick games
+
+## Zohn Ahl
+
+Suggested by Librarium Games, as a first step in finding more games from Indigenous America. Today the hall has Patolli from Mesoamerica and Kōnane from Hawaiʻi, but nothing yet from the Plains.
+
+### What the sources say
+
+- **People.** Zohn Ahl is a game of the **Kiowa**, of the southern Plains.
+- **Where its rules come from.** The account is Stewart Culin's, in *Games of the North American Indians* (Bureau of American Ethnology, 1907, pp. 124–130), after his earlier report of 1898. So the game was recorded by the 1890s. The suggestion's "1700s" isn't in these sources, though games of this kind are certainly far older than their recording. The placard would say "recorded in the 1890s" and that the game is older.
+- **The awl game.** Culin also describes Tsoñä, the "awl game", which may be the same game or a close variant. The Wikipedia article combines the two accounts because each fills gaps in the other, and R. C. Bell, H. J. R. Murray and David Parlett treat it too. The Penn Museum has a set catalogued as the "Awl Game = Zohn Ahl".
+
+### The game
+
+- **The board:** a circle of 40 places marked on cloth, broken by a creek. The ahl stone, a flat stone in the middle, is what the staves are thrown against.
+- **Players:** two players, or two teams, each with an awl as its marker. The two sides go round in opposite directions.
+- **The staves:** four split sticks, flat on one side and round on the other, one of them marked on its flat side.
+
+  | Flat sides up | Moves | With the marked stave up |
+  | --- | --- | --- |
+  | 0 | 10, and throw again | — |
+  | 1 | 1 | 1, and throw again |
+  | 2 | 2 | 2 |
+  | 3 | 3 | 3, and throw again |
+  | 4 | — | 6, and throw again |
+- **The creek:**
+  - land on the creek bank at your own 20th place and you fall in: back to the start, and lose a counter;
+  - landing exactly on your own 40th place does the same.
+- **Landing on the other side's awl** "whips" it back to the start, and its side loses a counter.
+- **Counters:** each side starts with half of eight counters and wins one for each full circuit. Whoever holds all of them wins.
+
+### In the Archives
+
+- **Where:** Wing VI, Games of the World, with the other living games (Yut Nori, Kōnane). Its board on a painted cloth, the stones of the circle, the ahl stone, the staves and the awls, all modelled after collection pieces.
+- **The engine:** a race game like the others with staves (Yut Nori, Senet), for two or two teams, here and online. The staves bounce off the centre stone.
+- **The Scribe:** chooses nothing (the throw decides the move) except, in teams, which marker of its side to move.
+
+### Before building: consult the Kiowa
+
+- **Ask the Kiowa Tribe first.** A game of a living nation should be shown in a way its people recognise. Before building, it's worth writing to the Kiowa Tribe's cultural preservation office about:
+  - the name and how to spell it;
+  - whether the game is still played;
+  - anything in Culin's account that's wrong or not for public display;
+  - how they'd like it described.
+
+  Culin's work is valuable but is an outsider's record of its time.
+- **Settle the rules:** Zohn Ahl and Tsoñä, Culin's text itself (rather than the summary), and the team rules.
+- **The 1700s:** if Librarium Games has a source for that date, add it; otherwise the placard says "recorded in the 1890s".
+- **Look for more.** Culin's book describes hundreds of games from across North America, grouped as games of chance (dice, stick games) and games of dexterity. It's the natural place to look for more games from the continent, with the same care about who to ask.
+
+### Sources
+
+- [Zohn Ahl](https://en.wikipedia.org/wiki/Zohn_Ahl), Wikipedia (citing Culin 1898 and 1907, Bell, Murray and Parlett)
+- Stewart Culin, [*Games of the North American Indians*](https://ia802703.us.archive.org/7/items/gamesofnorthamer00culirich/gamesofnorthamer00culirich.pdf) (1907), Internet Archive
+- [Awl Game = Zohn Ahl](https://collections.penn.museum/collections/object/23753), Penn Museum
+- [Zohn Ahl](https://ludii.games/data.php?gameId=118), the Ludii game database
+
