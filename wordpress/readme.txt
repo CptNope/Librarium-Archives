@@ -60,6 +60,9 @@ Online play is off unless you set the shortcode's online attribute (or the widge
 
 == Changelog ==
 
+= 0.69.0 =
+* A Components button in the rules of twenty-one tables shows every kind of piece, card or tile, pictured, with its English name, its name in its own language, how many there are and what it does.
+
 = 0.68.0 =
 * Hanafuda repainted after the traditional designs, with an English caption on each card.
 

@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.69.0: A components list in the rules
+
+From Librarium Games' notes: in a game's rule book, a way to see the pieces and what they are called.
+
+- **Components**, a button in the rules of twenty-one tables, lists every kind of piece, card or tile: a picture of it as the table draws it, its English name and its name in its own language (Sanskrit for Chaturanga and Chaturaji, Persian and Arabic for Shatranj, Thai for Makruk, Chinese, Korean and Japanese readings for Xiangqi, Janggi, Shogi, Jungle, Mahjong, Ma Diao and Hanafuda, Persian for Ganjifa, Italian for Tarocchi), how many each side has, and what it does. Carved pieces are photographed from the table's own builders by a small second renderer; painted faces (discs, tiles and cards) are shown as painted, promoted shogi pieces beside their unpromoted sides. **Back to the rules** returns.
+- The tables: Chess, Chaturanga, Chaturaji, Shatranj, the Lewis chessmen, Courier chess, Four Seasons chess, Xiangqi, Janggi, Shogi, Makruk, Jungle, Brandubh, Hnefatafl, Tablut, L'Attaque, Mahjong, Ma Diao, Hanafuda, Ganjifa and Tarocchi.
+- **Docs:** the visiting guide describes the list.
+- **Tests:** a hall test opens Shogi's list and checks its eight kinds of piece, each pictured, with Japanese names, and the way back.
+
 ## 0.68.0: Hanafuda in its traditional dress
 
 From Librarium Games' notes from playing ("it's almost harder to learn the game in English than it is in Japanese right now"): the 48 Hanafuda cards are repainted after the traditional designs of the Edo-period packs, from scratch for the hall, not copied from any printed pack. Each month has its plant in its customary colours (pine and crane with the red sun, plum and the bush warbler, the cherry curtain, wisteria and the cuckoo, iris and the eight-plank bridge, peony and butterflies, bush clover and the boar, the pampas moon and geese, chrysanthemum and the sake cup, maple and the deer, the rain man, swallow and lightning of the willow, and the paulownia phoenix), and the red poem, red and blue ribbons where they belong. A small caption along the foot of each card gives its month, what it shows and its worth (20, 10, 5 or 1). The scoring chart, the print-and-play cards and the placard's display use the same faces.
