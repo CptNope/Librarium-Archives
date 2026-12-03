@@ -480,15 +480,23 @@ function assignPool(pool, sources, at) {
 }
 const fade = d => Math.max(0, Math.min(1, (22 - d) / 8));
 let poolClock = 0;
+// The lamp hangs a little toward whoever is looking, as it does over the near seat: from the far seat (online,
+// the second player looks across from the other side) a lamp left over the near side would shine straight back
+// off glossy pieces, and black discs would read as white.
+const lampSide = new THREE.Vector3();
 function aimLamp(group) {
   if (!lamp.light) return;
-  lamp.light.position.copy(group.localToWorld(V3(0, TOP + 1.55, 0.35)));
+  lampSide.copy(cam.pos); group.worldToLocal(lampSide); lampSide.y = 0;
+  if (lampSide.lengthSq() < 1e-6) lampSide.set(0, 0, 1);
+  lampSide.normalize().multiplyScalar(0.35);
+  lamp.light.position.copy(group.localToWorld(V3(lampSide.x, TOP + 1.55, lampSide.z)));
   lamp.light.target.position.copy(group.localToWorld(V3(0, TOP, 0)));
   lamp.light.target.updateMatrixWorld();
 }
 function updateLights(dt, time) {
   const seated = mode === 'play' && play.ex;
-  if (seated && lamp.at !== play.ex) { lamp.at = play.ex; lamp.k = 0; aimLamp(play.ex.group); }
+  if (seated && lamp.at !== play.ex) { lamp.at = play.ex; lamp.k = 0; }
+  if (seated) aimLamp(play.ex.group); // follows the view round the table
   lamp.k = reduceMotion ? +!!seated : Math.max(0, Math.min(1, lamp.k + (seated ? dt : -dt) * 1.6));
   if (lamp.light) lamp.light.intensity = 0.8 * lamp.k;
   const hallDim = 1 - 0.35 * lamp.k;
@@ -842,7 +850,8 @@ function woodGrain(g, w, h, base, line) {
 const GO9_S = 0.08; // the 9 x 9 grid fills the same block as the 17 x 17 one
 function goCell(p) { const r = (p / 9) | 0, c = p % 9; return { x: (c - 4) * GO9_S, z: (4 - r) * GO9_S }; }
 const go9StoneGeo = new THREE.SphereGeometry(0.036, 24, 12);
-const GO9_MATS = [new THREE.MeshStandardMaterial({ color: 0x151515, roughness: 0.32 }), new THREE.MeshStandardMaterial({ color: 0xefe9dc, roughness: 0.28 })];
+// Black slate and white shell. (Colours are linear here: the black is nearly nought so that it reads as black.)
+const GO9_MATS = [new THREE.MeshStandardMaterial({ color: 0x050505, roughness: 0.4 }), new THREE.MeshStandardMaterial({ color: 0xefe9dc, roughness: 0.28 })];
 function buildGo(group) {
   const N = 17, S = 0.04, W = (N - 1) * S + 0.08;
   const kaya = new THREE.MeshStandardMaterial({ color: 0xc79a5c, roughness: 0.55 });
@@ -875,7 +884,7 @@ function buildGo(group) {
   const display = [];
   group.userData.go = { face17, face9, display };
   const stoneGeo = new THREE.SphereGeometry(0.0185, 18, 10);
-  const black = new THREE.MeshStandardMaterial({ color: 0x151515, roughness: 0.32 });
+  const black = GO9_MATS[0];
   const white = new THREE.MeshStandardMaterial({ color: 0xefe9dc, roughness: 0.28 });
   const R = seeded(548), board = new Map();
   const put = (x, y, c) => {
@@ -3351,7 +3360,9 @@ function buildReversiBoard(group) {
 }
 // A two-coloured disc: dark on top for the visitor, flipped over for the Scribe.
 const rvDiscGeo = new THREE.CylinderGeometry(0.038, 0.038, 0.012, 32);
-const RV_MATS = [new THREE.MeshStandardMaterial({ color: 0x1a1512, roughness: 0.35 }), new THREE.MeshStandardMaterial({ color: 0xeee6d6, roughness: 0.35 })];
+// (Colours here are linear: a dark brown such as 0x1a1512 shows as a light tan under the table lamp, so the dark
+// side is nearly black, and matt enough not to flash the lamp back.)
+const RV_MATS = [new THREE.MeshStandardMaterial({ color: 0x040302, roughness: 0.85 }), new THREE.MeshStandardMaterial({ color: 0xeee6d6, roughness: 0.5 })];
 function rvDisc() { const m = new THREE.Mesh(rvDiscGeo, [new THREE.MeshStandardMaterial({ color: 0x7a6a5a, roughness: 0.5 }), RV_MATS[0], RV_MATS[1]]); return m; }
 
 /* --- Wing V: Halma (display) */
@@ -5383,10 +5394,10 @@ const STOPS = [
     ],
     facts: [['Board', '15 × 15, or a Go board'], ['Renju', 'Named by Kuroiwa Ruikō, 1899'], ['Solved', 'A first-player win (Allis, 1994)']],
     build: buildGomoku },
-  { id: 'koikoi', wing: 6, title: 'Hanafuda', short: 'Hanafuda (Koi-koi)', date: 'Edo period onward', rail: 'Hanafuda',
+  { id: 'koikoi', wing: 6, title: 'Hanafuda', short: 'Hanafuda (Koi-koi)', date: 'by 1816 CE (Edo period)', rail: 'Hanafuda',
     eyebrow: 'Japan', status: ['known', 'Still played'], game: 'koikoi',
     body: [
-      'Hanafuda, "flower cards", emerged in Edo-period Japan after repeated bans on Western-style playing cards. There are no numbers and no suits as Europe knew them: forty-eight small cards in twelve suits, one for each month, each shown by its plant, from the pine of January to the paulownia of December. By the 19th century the twelve-month pack was standard.',
+      'Hanafuda, "flower cards", emerged in Edo-period Japan after repeated bans on Western-style playing cards. The earliest record is from 1816, when hana-awase, its forerunner, was banned as a gambling game. There are no numbers and no suits as Europe knew them: forty-eight small cards in twelve suits, one for each month, each shown by its plant, from the pine of January to the paulownia of December. By the 19th century the twelve-month pack was standard.',
       'Each month has four cards, some worth more than others: brights such as the crane and the moon, animals such as the boar and the deer, poem ribbons, and plain cards. In 1889 a small company in Kyoto was founded to make hanafuda packs. It was called Nintendo.',
       'Koi-koi, the game at this table, is a two-player matching game: collect combinations, then decide whether to stop or to call "koi-koi" and push your luck. These cards are drawn in our own simple style, not copied from a printed pack.'
     ],
@@ -11811,10 +11822,10 @@ function showReplay(k) {
   Object.assign(g, structuredClone(e.state)); P.setup(play.ex); updateScore();
   if (e.m) { try { markLastMove(P.fromFor ? P.fromFor(e.m) : null, P.ringFor(e.m)); } catch (err) { /* a move with no spot */ } }
   const who = e.pl >= 0 && play.game.names ? play.game.names[e.pl] : e.pl === 0 ? 'You' : e.pl === 1 ? asFriend('The Scribe') : '';
-  setMsg('Replay', k === 0 ? `${e.text}. Step through the game with the arrows.` : `Move ${k} of ${h.length - 1}. ${who}${e.text ? ': ' + e.text : ''}.${e.note ? ' ' + asFriend(e.note) : ''}`);
+  setMsg('Reviewing turns played', k === 0 ? `${e.text}. Step through the game with the arrows.` : `Move ${k} of ${h.length - 1}. ${who}${e.text ? ': ' + e.text : ''}.${e.note ? ' ' + asFriend(e.note) : ''}`);
   const box = $('#lm-choices'); box.innerHTML = ''; box.hidden = false; box.classList.add('replaybar');
   const add = (label, aria, to, off) => { const b = document.createElement('button'); b.className = 'btn'; b.textContent = label; b.setAttribute('aria-label', aria); b.disabled = off; b.addEventListener('click', () => (to === 'done' ? endReplay() : showReplay(to))); box.appendChild(b); };
-  add('⏮', 'Back to the start', 0, k === 0); add('◀', 'Previous move', k - 1, k === 0); add('▶', 'Next move', k + 1, k === h.length - 1); add('Done', 'Leave the replay', 'done', false);
+  add('⏮', 'Back to the start', 0, k === 0); add('◀', 'Previous move', k - 1, k === 0); add('▶', 'Next move', k + 1, k === h.length - 1); add('Done', 'Stop reviewing', 'done', false);
   if (!$('#lm-moves').hidden) renderMoves(k);
 }
 function startReplay() {

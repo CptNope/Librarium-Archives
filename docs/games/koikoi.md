@@ -2,7 +2,7 @@
 
 # Hanafuda
 
-**Wing VI · Games of the World** · Edo period onward · Japan
+**Wing VI · Games of the World** · by 1816 CE (Edo period) · Japan
 
 [← Gomoku](gomoku.md) · [All games](README.md) · [Ganjifa →](ganjifa.md)
 
@@ -41,7 +41,7 @@ mindmap
 
 ## The placard
 
-Hanafuda, "flower cards", emerged in Edo-period Japan after repeated bans on Western-style playing cards. There are no numbers and no suits as Europe knew them: forty-eight small cards in twelve suits, one for each month, each shown by its plant, from the pine of January to the paulownia of December. By the 19th century the twelve-month pack was standard.
+Hanafuda, "flower cards", emerged in Edo-period Japan after repeated bans on Western-style playing cards. The earliest record is from 1816, when hana-awase, its forerunner, was banned as a gambling game. There are no numbers and no suits as Europe knew them: forty-eight small cards in twelve suits, one for each month, each shown by its plant, from the pine of January to the paulownia of December. By the 19th century the twelve-month pack was standard.
 
 Each month has four cards, some worth more than others: brights such as the crane and the moon, animals such as the boar and the deer, poem ribbons, and plain cards. In 1889 a small company in Kyoto was founded to make hanafuda packs. It was called Nintendo.
 
@@ -117,6 +117,10 @@ Keys, the move list, replays and the guide are the same at every table: see [Vis
 | 77% | 53% to 43% | 400 and 800 games of six months; Sharp also weighs what a play leaves on the field for you, and when to call koi-koi |
 
 ## Sources
+
+Checked in [the placard fact-check](../fact-check.md):
+
+- **Claims:** The earliest record from 1816, when hana-awase, its forerunner, was banned as a gambling game; the Edo-period bans on Western-style cards; Nintendo founded in 1889 to make hanafuda **Source:** Wikipedia, Hanafuda
 
 The sources for every placard are listed in [Historical notes and sources](../sources.md).
 

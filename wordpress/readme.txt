@@ -60,6 +60,9 @@ Online play is off unless you set the shortcode's online attribute (or the widge
 
 == Changelog ==
 
+= 0.66.1 =
+* The table lamp follows the player, so pieces read from the far seat online; "Review turns played" at the end of a game; Hanafuda dated by 1816.
+
 = 0.66.0 =
 * Five new exhibits, all playable: Nain Jaune, Bell and Hammer, L'Attaque, Zohn Ahl, and Ganjifa's round cards brought to the table. Each plays against the Scribe, with friends at one screen, and online.
 

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.66.1: The lamp, the review button, and a date for Hanafuda
+
+From Librarium Games' notes from playing:
+
+- **The table lamp follows you.** It hung over the near side of every table, so from the far seat (online, the second player) it shone straight back off glossy pieces, and Reversi's black discs looked almost white. It now hangs toward whoever is looking. Reversi's dark discs and the black Go and Gomoku stones are darker and less glossy too: their colours were lighter than they looked in the code.
+- **Review turns played.** The button at the end of a game that steps back through it was called "Replay the game", and was easy to take for a new game.
+- **Hanafuda** is dated by 1816: the year hana-awase, its forerunner, was banned as a gambling game, the earliest record.
+
 ## 0.66.0: Five new exhibits
 
 Five games suggested by Librarium Games, each researched, placarded and playable against the Scribe, with friends at one screen and online, with a print-and-play PDF.

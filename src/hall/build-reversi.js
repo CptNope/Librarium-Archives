@@ -21,6 +21,8 @@ function buildReversiBoard(group) {
 }
 // A two-coloured disc: dark on top for the visitor, flipped over for the Scribe.
 const rvDiscGeo = new THREE.CylinderGeometry(0.038, 0.038, 0.012, 32);
-const RV_MATS = [new THREE.MeshStandardMaterial({ color: 0x1a1512, roughness: 0.35 }), new THREE.MeshStandardMaterial({ color: 0xeee6d6, roughness: 0.35 })];
+// (Colours here are linear: a dark brown such as 0x1a1512 shows as a light tan under the table lamp, so the dark
+// side is nearly black, and matt enough not to flash the lamp back.)
+const RV_MATS = [new THREE.MeshStandardMaterial({ color: 0x040302, roughness: 0.85 }), new THREE.MeshStandardMaterial({ color: 0xeee6d6, roughness: 0.5 })];
 function rvDisc() { const m = new THREE.Mesh(rvDiscGeo, [new THREE.MeshStandardMaterial({ color: 0x7a6a5a, roughness: 0.5 }), RV_MATS[0], RV_MATS[1]]); return m; }
 
