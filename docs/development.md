@@ -161,7 +161,11 @@ Its measurements drive the layout rules in the stylesheet:
 
 ## Print and play
 
-`node tools/build-pnp.mjs` writes a PDF for every playable table into `dist/print/`, on US Letter and on A4 (`<exhibit>-letter.pdf`, `<exhibit>-a4.pdf`). `node tools/build-pnp.mjs ur hearts` builds only those. The Pages workflow builds them all and publishes them under `print/` beside the site. Each placard's Print and play link points there, and so does each game page.
+`node tools/build-pnp.mjs` writes a PDF for every playable table into `dist/print/`, on US Letter and on A4 (`<exhibit>-letter.pdf`, `<exhibit>-a4.pdf`). `node tools/build-pnp.mjs ur hearts` builds only those. Each placard's Print and play link points to them under `print/` beside the site, and so does each game page.
+
+Building them all takes about half an hour, so they have their own workflow, `print.yml`. It builds them, zips them, and publishes the zip on the GitHub Release named **print-and-play**, replacing the one before. Then it starts the Pages deploy, which downloads the zip and serves the PDFs under `print/`. Every other deploy downloads the same zip, so it takes a minute or two instead of forty.
+
+`print.yml` runs when the print tools change (`tools/pnp/`, `tools/build-pnp.mjs`, `tools/fetch-fonts.mjs`, `src/hall/26b-print-art.js`), every Monday, and by hand. After a change to how a table's cards, tiles or pieces are drawn, run it from the Actions tab (**Print-and-play PDFs › Run workflow**) so that the PDFs match the hall. Until the release first exists, the Pages deploy builds the PDFs itself, as it used to.
 
 - **The games:** `tools/pnp/games*.mjs` give each game its rules, written for a real table, and what to print. The files are split by kind: boards of squares, points and lines, races and tracks, and cards. Where an engine's own start position helps, it is printed on the board in pale signs.
 - **The pages:** `tools/pnp/sheet.mjs` lays them out: the rules page, the board, the sheets of pieces, and the card sheets with a sheet of backs.
@@ -210,11 +214,18 @@ flowchart LR
     main(["push to main"]) --> pages
     subgraph pages["pages.yml"]
         direction TB
-        d1["npm test"] --> d2["collect the site<br/>index.html, embed-demo.html, css, js"] --> d3[["deploy to GitHub Pages"]]
+        d1["download print-and-play.zip<br/>from the release"] --> d2["collect the site<br/>index.html, embed-demo.html, css, js, print/"] --> d3[["deploy to GitHub Pages"]]
     end
+    tools(["print tools change, Mondays, or by hand"]) --> print
+    subgraph print["print.yml"]
+        direction TB
+        r1["Playwright + Chromium<br/>fonts, Noto CJK"] --> r2["build-pnp: every table,<br/>Letter and A4"] --> r3[["print-and-play.zip<br/>on the release"]]
+    end
+    r3 --> d1
 ```
 
-- **GitHub Pages** deploys `main` after the tests pass. In the repository's **Settings › Pages**, set **Source** to **GitHub Actions** once.
+- **GitHub Pages** deploys `main` on every push. It doesn't run the tests itself: CI runs them on the same push. In the repository's **Settings › Pages**, set **Source** to **GitHub Actions** once.
+- **Print-and-play PDFs** (`print.yml`) builds the PDFs and publishes them on the **print-and-play** release, then deploys the site again with them. See [Print and play](#print-and-play).
 - **CI** runs on every push and pull request. It uploads the plugin zip as the `librarium-archives-plugin` artifact and the browser tests' screenshots as `browser-screenshots`.
 - **Online server** (`online.yml`) runs when the server, the rules or the online tests change: a local server and players as WebSockets (`npm run test:online`), in a few minutes.
 - **Online in the browser** (`online-browser.yml`) runs the hall in Chromium against a local server (`npm run test:online -- --e2e-only`). The tests are split across four jobs that run side by side, each taking every fourth test (`--shard=2/4`, which sets `E2E_SHARD`). It runs when the online page (`src/hall/23b-online.js`), the server or these tests change, every night on `main`, and by hand from the Actions tab. A change to a table's own drawing can still break online play, and the nightly run is what catches it.

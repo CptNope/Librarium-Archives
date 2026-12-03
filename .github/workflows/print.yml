@@ -1,0 +1,64 @@
+name: Print-and-play PDFs
+
+# The print-and-play PDFs (tools/build-pnp.mjs) take about half an hour: the hall is opened in Chromium and every
+# playable table is printed on Letter and on A4. They are built here, on their own, and kept as one zip on the
+# GitHub Release "print-and-play". The Pages deploy downloads the latest zip instead of printing them again.
+#
+# They are rebuilt when the print tools change, once a week, and by hand (Actions › Print-and-play PDFs › Run
+# workflow) after a change to how a table's cards, tiles or pieces are drawn. When they are rebuilt, the site is
+# deployed again so that it serves them.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'tools/pnp/**'
+      - 'tools/build-pnp.mjs'
+      - 'tools/fetch-fonts.mjs'
+      - 'src/hall/26b-print-art.js'
+      - '.github/workflows/print.yml'
+  schedule:
+    - cron: '17 7 * * 1' # Mondays, early morning (UTC)
+  workflow_dispatch:
+
+permissions:
+  contents: write # to publish the zip on the release
+  actions: write  # to start the Pages deploy afterwards
+
+concurrency:
+  group: print
+  cancel-in-progress: true
+
+jobs:
+  pdfs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      # The Archives' typefaces, and Noto CJK for the Chinese, Japanese and Korean pieces.
+      - name: Build the PDFs
+        run: |
+          mkdir -p vendor
+          curl -sSfL https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js -o vendor/three.min.js
+          node tools/fetch-fonts.mjs
+          sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+          node tools/build-pnp.mjs
+          ls dist/print/*.pdf | wc -l
+      - name: Publish them on the print-and-play release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          (cd dist/print && zip -q -9 ../print-and-play.zip *.pdf)
+          gh release view print-and-play >/dev/null 2>&1 || gh release create print-and-play --title "Print-and-play PDFs" --latest=false \
+            --notes "Every playable table on US Letter and A4, built by the Print-and-play PDFs workflow. The Pages deploy serves them under print/. This release is replaced in place; it is not a version of the Archives."
+          gh release upload print-and-play dist/print-and-play.zip --clobber
+          gh release edit print-and-play --notes "Every playable table on US Letter and A4, built by the Print-and-play PDFs workflow from ${GITHUB_SHA::7} on $(date -u +%Y-%m-%d). The Pages deploy serves them under print/. This release is replaced in place; it is not a version of the Archives."
+      - name: Deploy the site with them
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run pages.yml --ref main

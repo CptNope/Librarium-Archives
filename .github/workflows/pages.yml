@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: read # also lets it download the PDFs from the release
   pages: write
   id-token: write
 
@@ -25,11 +25,25 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - run: npm test
-      # Print and play: a PDF for every playable table (tools/build-pnp.mjs), drawn by the hall in Chromium, with
-      # the Archives' typefaces and Noto CJK for the Chinese, Japanese and Korean pieces. If it fails, the site
-      # still deploys, without new PDFs.
-      - name: Build the print-and-play PDFs
+      # The tests run in CI on the same push (ci.yml); they are not run again here.
+      # Print and play: the PDFs are built by their own workflow (print.yml) and kept as a zip on the
+      # "print-and-play" release, so the deploy only downloads them. Before that release first exists, they are
+      # built here, as they used to be; if that fails, the site still deploys, without PDFs.
+      - name: Fetch the print-and-play PDFs
+        id: pdfs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p dist/print
+          if gh release download print-and-play -p print-and-play.zip -D dist --clobber; then
+            unzip -q -o dist/print-and-play.zip -d dist/print && echo "found=true" >> "$GITHUB_OUTPUT"
+            ls dist/print/*.pdf | wc -l
+          else
+            echo "No print-and-play release yet: building the PDFs here."
+            echo "found=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Build the print-and-play PDFs (first time only)
+        if: steps.pdfs.outputs.found != 'true'
         continue-on-error: true
         run: |
           mkdir -p vendor
