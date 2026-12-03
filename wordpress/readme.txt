@@ -60,6 +60,9 @@ Online play is off unless you set the shortcode's online attribute (or the widge
 
 == Changelog ==
 
+= 0.68.0 =
+* Hanafuda repainted after the traditional designs, with an English caption on each card.
+
 = 0.67.0 =
 * A Scoring chart at eighteen card and tile tables: every way to score, with the cards themselves.
 
