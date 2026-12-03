@@ -9,6 +9,8 @@ import { Referee, ONLINE, VIEWS as VIEWS_ } from '../server/referee.mjs';
 
 const R = createRequire(import.meta.url)('../js/rules.js');
 const pick = a => a[(Math.random() * a.length) | 0];
+// A move at random; but while an army is set out at L'Attaque (over a thousand swaps on offer), Ready now and then.
+const anyMove = moves => { const r = moves.findIndex(m => m.kind === 'ready'); return r >= 0 && Math.random() < 0.05 ? r : (Math.random() * moves.length) | 0; };
 
 function playOut(id, { maxActions = 1500, repackEvery = 37, settings = {} } = {}) {
   let ref = new Referee(R, id, settings);
@@ -44,7 +46,7 @@ function playOut(id, { maxActions = 1500, repackEvery = 37, settings = {} } = {}
     // Moving the other player's piece, or out of turn, is refused (at a table for more, another person's).
     assert.ok(ref.seats.includes(seat), `${id}: only a person is asked to move`);
     assert.throws(() => ref.choose(ref.seats.find(s => s !== seat), 0), /not your turn/);
-    seen(ref.choose(seat, (Math.random() * ref.moves.length) | 0));
+    seen(ref.choose(seat, anyMove(ref.moves)));
   }
   return { ref, actions, moves, matched };
 }
@@ -117,7 +119,7 @@ test('tables where the number is chosen, for three or more: people and the Scrib
 
 test('card tables whose seats are chosen: every size, with people and the Scribe', { timeout: 900000 }, () => {
   const tables = [...ONLINE].filter(id => R[id].seatCounts);
-  assert.deepEqual(tables.sort(), ['hearts', 'popejoan']);
+  assert.deepEqual(tables.sort(), ['hearts', 'nainjaune', 'popejoan']);
   for (const id of tables) for (const t of R[id].seatCounts) for (const k of [...new Set([2, t])]) {
     const { ref } = playOut(id, { settings: { seats: t, players: k }, maxActions: 1500 });
     assert.equal(ref.n, t, `${id}: the table's size`);
@@ -246,7 +248,7 @@ test('card tables: no card a seat has not seen ever reaches it, and its page kee
         for (const k of Object.keys(ref.state())) assert.ok(known.has(k), `${id}: the field "${k}" is not listed as cards or public`);
         const s = ref.cur;
         if (ref.phase === 'throw') deliver(ref.throw(s));
-        else if (ref.moves.length) deliver(ref.choose(s, (Math.random() * ref.moves.length) | 0));
+        else if (ref.moves.length) deliver(ref.choose(s, anyMove(ref.moves)));
         else deliver(ref.choose(s, 0, true));
       }
       if (ref.phase === 'over') games++;

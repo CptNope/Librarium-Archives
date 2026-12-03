@@ -23,12 +23,12 @@
 
 // The tables two people can play online: those that seat two at one screen, and the card tables that have a
 // view (VIEWS, below) keeping each player's hidden cards from the other.
-export const ONLINE = new Set(['go', 'morris', 'oware', 'brandubh', 'shatranj', 'draughts', 'reversi', 'dotsboxes', 'halma', 'alquerque', 'xiangqi', 'mutorere', 'konane', 'fanorona', 'chess', 'shogi', 'bao', 'hex', 'gomoku', 'tablut', 'makruk', 'kalah', 'morabaraba', 'janggi', 'chaturanga', 'seega', 'baghchal', 'latrunculi', 'rithmo', 'jungle', 'lewischess', 'courier', 'idraughts', 'hnefatafl', 'foxgeese',
-  'ur', 'senet', 'tables', 'goose', 'snakes', 'yut', 'pachisi', 'ludo', 'tab', 'hounds', 'patolli', 'mansion', 'lifegame', 'nard', 'xii', 'hazard', 'landlord', 'chinese',
+export const ONLINE = new Set(['go', 'morris', 'oware', 'brandubh', 'shatranj', 'draughts', 'reversi', 'dotsboxes', 'halma', 'alquerque', 'xiangqi', 'mutorere', 'konane', 'fanorona', 'chess', 'shogi', 'bao', 'hex', 'gomoku', 'tablut', 'makruk', 'kalah', 'morabaraba', 'janggi', 'chaturanga', 'seega', 'baghchal', 'latrunculi', 'rithmo', 'jungle', 'lewischess', 'courier', 'idraughts', 'hnefatafl', 'foxgeese', 'lattaque',
+  'ur', 'senet', 'tables', 'goose', 'snakes', 'yut', 'pachisi', 'ludo', 'tab', 'hounds', 'patolli', 'mansion', 'lifegame', 'nard', 'xii', 'hazard', 'landlord', 'chinese', 'bellhammer', 'zohnahl',
   // Card tables, each with a view below that keeps the other hand and the stock face down.
   'gin', 'ecarte', 'scopa', 'cassino', 'conquian', 'piquet', 'dominoes', 'koikoi', 'tarocchi', 'cribbage', 'primero', 'bezique', 'pinochle', 'faro',
   // Tables for three or four: the people the host chose, and the Scribe in the other seats.
-  'hearts', 'spades', 'whist', 'euchre', 'bridge', 'karnoffel', 'madiao', 'popejoan', 'skat', 'ombre', 'chaturaji', 'fourseasons', 'mahjong']);
+  'hearts', 'spades', 'whist', 'euchre', 'bridge', 'karnoffel', 'madiao', 'popejoan', 'nainjaune', 'skat', 'ombre', 'ganjifa', 'chaturaji', 'fourseasons', 'mahjong']);
 
 // A table's settings as a page sends them (the host's variant and on-off rules; at a table for three or four,
 // how many people play and whether two friends are partners), kept to plain, short values.
@@ -204,7 +204,9 @@ export class Referee {
   applyMove(seat, m, auto, ev) {
     const g = this.g, before = this.state(); // the turn's own bookkeeping (skips, cached plays) happens before the move
     const res = fair(() => g.apply(Object.assign({}, m))) || {};
-    ev.push({ type: 'move', seat, move: plain(m), auto: !!auto, note: res.note || '', publicNote: res.publicNote, before, state: this.state() });
+    // A move can carry what playing it settled from cards a page may not see (moveFacts): at Nain Jaune, who goes
+    // on with the next rank. The page plays the move with it, and lands where the server did.
+    ev.push({ type: 'move', seat, move: Object.assign(plain(m), res.moveFacts || {}), auto: !!auto, note: res.note || '', publicNote: res.publicNote, before, state: this.state() });
     return res;
   }
   /* A seat the Scribe plays, at a table for three or four: it plans and plays at once, and the game goes on to
@@ -637,6 +639,18 @@ export const VIEWS = {
     sortHidden: ['hands'], sort: (G, h) => h.sort((a, b) => a - b),
     moveCards: ['card'],
   },
+  // Nain Jaune: each hand and the talon are secret. Every card played is face up, and the page plays each one
+  // from the cards it has just been shown. When a deal is won, the hands left are shown to be counted (the
+  // talon stays face down).
+  nainjaune: {
+    deck: FRENCH,
+    epoch: st => st.dealNo,
+    cards: st => st.hands.map((h, s) => ['hands', s]).concat([['talon'], ['played']], (st.playedBy || []).map((p, i) => ['playedBy', i, 'card']), (st.run || []).map((p, i) => ['run', i, 'card'])),
+    hidden: (seat, st) => (st.need === 'next' ? [] : st.hands.map((h, s) => s).filter(s => s !== seat).map(s => ['hands', s])).concat([['talon']]),
+    public: ['variant', 'purse', 'board', 'dealNo', 'dealer', 'over', 'decided', 'notes', 'playedBy', 'claimed', 'run', 'cur', 'opener', 'others', 'need', 'toMove', 'people', 'seat', 'seats', 'n'],
+    sortHidden: ['hands'], sort: (G, h) => h.sort((a, b) => a % 13 - b % 13 || a - b),
+    moveCards: ['card'],
+  },
   // Skat, for three. Each hand is its owner's; the skat is face down until the deal is over, and the two the
   // declarer lays away are the declarer's alone until then. While the declarer chooses two to lay away, the
   // cards marked are theirs alone. The declarer's twelve (dcards, counted for the matadors) are the declarer's,
@@ -663,6 +677,34 @@ export const VIEWS = {
     public: ['variant', 'bank', 'over', 'decided', 'dealer', 'deals', 'notes', 'trump', 'ombre', 'bid', 'passed', 'trick', 'tricks', 'lastTrick', 'nTricks', 'forehand', 'toMove', 'need', 'exchangers', 'plan', 'shuffles', 'washed', 'people', 'seat'],
     sortHidden: ['hands'], sort: (G, h) => h.sort((a, b) => a - b),
     moveCards: ['card', 'cards'],
+  },
+  // L'Attaque: every piece is a card. Each army's ranks are its own until a fight shows a piece (known, dead),
+  // so the other army's squares on the board, and its pieces in the list of those that have moved, go as backs
+  // (one back for each piece all game: the pieces stand on the board in plain sight, so a back tells where a
+  // piece has been, as the board does, and nothing of its rank). At the end every piece is shown. An army set
+  // out afresh comes with the move, as backs (layout).
+  lattaque: {
+    deck: Array.from({ length: 72 }, (_, i) => i),
+    epoch: () => 0,
+    cards: st => st.board.map((v, q) => ['board', q]).concat(st.moved.length ? st.moved.map((v, i) => ['moved', i]) : [['moved']], [['known'], ['dead']]),
+    hidden: (seat, st) => {
+      if (st.over) return [];
+      const theirs = id => id !== null && id >= 0 && (id < 36 ? 0 : 1) !== seat && !st.known.includes(id);
+      return st.board.map((v, q) => (theirs(v) ? ['board', q] : null)).concat(st.moved.map((v, i) => (theirs(v) ? ['moved', i] : null))).filter(Boolean);
+    },
+    public: ['ready', 'stage', 'toMove', 'moves', 'quiet', 'over', 'last', 'trail'],
+    moveCards: ['layout'],
+  },
+  // Ganjifa, for three. Each hand is its owner's; every card played, the opening trick's six included, is seen
+  // face up. A blind lead is drawn by the referee and comes with the move.
+  ganjifa: {
+    deck: Array.from({ length: 96 }, (_, i) => i),
+    epoch: st => st.shuffles,
+    cards: st => [0, 1, 2].map(s => ['hands', s]).concat([['played']], st.trick.map((t, i) => ['trick', i, 'card']), st.lastTrick ? [['lastTrick', 'cards']] : []),
+    hidden: (seat, st) => [0, 1, 2].filter(s => s !== seat).map(s => ['hands', s]),
+    public: ['variant', 'bank', 'over', 'decided', 'dealer', 'deals', 'notes', 'trick', 'tricks', 'lastTrick', 'nTricks', 'opener', 'need', 'toMove', 'thrown', 'shuffles', 'people', 'seat'],
+    sortHidden: ['hands'], sort: (G, h) => h.sort((a, b) => a - b),
+    moveCards: ['card'],
   },
   // Mahjong, for two to four people (the Scribe plays any other seats). Each hand is its owner's, and the wall
   // is never seen; discards and melds lie face up. When someone goes out, every hand is shown.

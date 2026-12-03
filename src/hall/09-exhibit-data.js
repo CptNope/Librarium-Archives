@@ -304,9 +304,9 @@ const STOPS = [
     eyebrow: 'Wing IV · Librarium Archives', status: null, begin: 'foxgeese',
     body: [
       'Printing changed how people played. Rules were set down in books, boards were sold as printed sheets, and court games became family games at the kitchen table. This wing follows chess\'s new queen and the rise of draughts, and games that travelled from India and China into parlours around the world.',
-      'Twenty-three tables are open: Fox and Geese, where you play the fox; modern chess, at the New Queen; Draughts; Primero, the ancestor of poker; International draughts on its board of a hundred squares; Pachisi; the Game of the Goose; Ombre, at its three-cornered table; Cribbage; Faro, against the bank; Dominoes; Scopa; Tablut; Pope Joan, on its board of eight compartments; Whist, with a Scribe as your partner; Patience, played alone; Cassino; Skat; Écarté; Snakes and Ladders; Bézique; Ludo; and Mahjong, with three Scribes.'
+      'Twenty-five tables are open: Fox and Geese, where you play the fox; modern chess, at the New Queen; Draughts; Primero, the ancestor of poker; International draughts on its board of a hundred squares; Pachisi; the Game of the Goose; Ombre, at its three-cornered table; Cribbage; Faro, against the bank; Dominoes; Scopa; Tablut; Pope Joan, on its board of eight compartments; Whist, with a Scribe as your partner; Nain Jaune, the yellow dwarf; Patience, played alone; Cassino; Skat; Bell and Hammer, with its auction of five cards; Écarté; Snakes and Ladders; Bézique; Ludo; and Mahjong, with three Scribes.'
     ],
-    facts: [['Tables', 'Fox and Geese, Chess, Draughts, Primero, International draughts, Pachisi, the Goose, Ombre, Cribbage, Faro, Dominoes, Scopa, Tablut, Pope Joan, Whist, Patience, Cassino, Skat, Écarté, Snakes and Ladders, Bézique, Ludo, Mahjong']],
+    facts: [['Tables', 'Fox and Geese, Chess, Draughts, Primero, International draughts, Pachisi, the Goose, Ombre, Cribbage, Faro, Dominoes, Scopa, Tablut, Pope Joan, Whist, Nain Jaune, Patience, Cassino, Skat, Bell and Hammer, Écarté, Snakes and Ladders, Bézique, Ludo, Mahjong']],
   },
   { id: 'foxgeese', wing: 4, title: 'Fox and Geese', date: 'by c. 1300 CE', rail: 'Fox and Geese',
     eyebrow: 'Northern Europe · Middle Ages', status: ['known', 'Rules survive in tradition'], game: 'foxgeese',
@@ -464,6 +464,16 @@ const STOPS = [
     ],
     facts: [['Players', 'Four, in two partnerships'], ['Deck', '52 cards, thirteen each'], ['Trumps', 'The dealer\'s last card, turned up'], ['Game', '5 points, short whist']],
     build: buildWhist },
+  { id: 'nainjaune', wing: 4, title: 'Nain Jaune', date: '1760 CE', rail: 'Nain Jaune',
+    eyebrow: 'France · the Yellow Dwarf', status: ['known', 'Rules in print since 1760'], game: 'nainjaune',
+    note: 'The rules played in France since 1789. Runs go up the ranks in any suit; the 1760 game, with runs in suit, is told here but not played.',
+    body: [
+      'Nain jaune, the yellow dwarf, takes its name from Madame d\'Aulnoy\'s fairy tale Le Nain jaune (1698), and its Dwarf is the seven of diamonds in the middle of the board. Its rules were first printed in the periodical L\'Avantcoureur in October and November 1760, as a game from Lorraine; a story ties it to Nicolas Ferry, called Bébé, the dwarf at the court of Stanislas, Duke of Lorraine.',
+      'It is a cousin of the English Pope Joan, just back along this wing: both are games of stops, played on a board of compartments, where the cards run in sequence until nobody can go on. Pope Joan is the older on record (it is mentioned in English in 1732), and it grew three more wells, Matrimony, Intrigue and Game. Which game borrowed from which, nobody knows.',
+      'The first rules had runs in suit and permanent stops called hocs. The simpler game in the Encyclopédie méthodique of 1789 is the one still played. It went out of fashion under the Second Empire, came back between the wars, and is a classic French family game today.'
+    ],
+    facts: [['Pack', '52 cards, aces low'], ['Players', 'Three to eight, four here'], ['Board', 'Ten ♦, Jack ♣, Queen ♠, King ♥, and the Dwarf, 7 ♦'], ['Win', 'Most counters after a deal each']],
+    build: buildNainjaune },
   { id: 'patience', wing: 4, title: 'Patience', date: '1788 CE', rail: 'Patience',
     eyebrow: 'Germany, France, England', status: ['known', 'Still played'], game: 'patience',
     note: 'The one table with no Scribe: you play alone. Undo and Hint are there if you want them.',
@@ -494,6 +504,16 @@ const STOPS = [
     ],
     facts: [['Pack', '32 cards'], ['Players', 'Three: a declarer against two'], ['Trumps', 'The four jacks, then the suit'], ['To win', '61 of 120 card points']],
     build: buildSkat },
+  { id: 'bellhammer', wing: 4, title: 'Bell and Hammer', short: 'Bell and Hammer', date: 'early 1800s CE', rail: 'Bell & Hammer',
+    eyebrow: 'Vienna, then all Europe · Glocke und Hammer', status: ['known', 'Rules survive in print'], game: 'bellhammer',
+    note: 'Ravensburger\'s rules of 1974, the last of its printings. Choose how many play in Options, two to six.',
+    body: [
+      'Glocke und Hammer, bell and hammer, began in Vienna at the start of the 19th century; the art dealer Heinrich Friedrich Müller did much to spread it, though nothing shows he invented it. Within a few decades it was played across Europe as Klok en Hamer, Cloche et Marteau or le jeu du cheval blanc, and in England as Bell and Hammer, or Schimmel. J. Buckland published an English set in 1816.',
+      'Its eight dice are blank on five faces each: six carry 1 to 6 pips on the sixth, one a bell and one a hammer. Five picture cards, the Bell, the Hammer, the Bell and Hammer, the Schimmel (the white horse) and the Inn, are auctioned at the start, and then collect from the pot, or pay one another, on every throw.',
+      'In Jewish families it was a favourite at Hanukkah, beside the dreidel. It nearly disappeared after the Second World War; Ravensburger\'s edition of 1974 was the last, and it is played today from old sets and home-made ones.'
+    ],
+    facts: [['Dice', 'Eight, each marked on one face'], ['Cards', 'Bell, Hammer, Bell and Hammer, Schimmel, Inn'], ['Players', 'Two to six'], ['Win', 'Most counters when the pot is emptied exactly']],
+    build: buildBellhammer },
   { id: 'ecarte', wing: 4, title: 'Écarté', date: '19th century CE', rail: 'Écarté',
     eyebrow: 'France, the salons and the clubs', status: ['known', 'Rules survive in print'], game: 'ecarte',
     note: 'Holding the king of trumps is announced for you.',
@@ -543,9 +563,9 @@ const STOPS = [
     eyebrow: 'Wing V · Librarium Archives', status: null, begin: 'mansion',
     body: [
       'With cheap colour printing, board games became products. Publishers in Salem, Springfield, London and Ravensburg sold games about virtue, money and getting ahead, and inventors patented their ideas. This wing runs from the first American board games to the ancestors of games still on the shelf, and ends with Librarium\'s own.',
-      'All sixteen tables are open: the Mansion of Happiness, Euchre, Conquian, the Checkered Game of Life, Pinochle, Reversi, Halma, Hearts, Dots and Boxes, Chinese checkers, the Landlord\'s Game, Gin Rummy, Contract Bridge, Spades, Kalah and Hex.'
+      'All seventeen tables are open: the Mansion of Happiness, Euchre, Conquian, the Checkered Game of Life, Pinochle, Reversi, Halma, Hearts, Dots and Boxes, Chinese checkers, the Landlord\'s Game, L\'Attaque, Gin Rummy, Contract Bridge, Spades, Kalah and Hex.'
     ],
-    facts: [['Tables', 'Mansion of Happiness, Euchre, Conquian, Checkered Game of Life, Pinochle, Reversi, Halma, Hearts, Dots and Boxes, Chinese checkers, the Landlord\'s Game, Gin Rummy, Contract Bridge, Spades, Kalah, Hex']],
+    facts: [['Tables', 'Mansion of Happiness, Euchre, Conquian, Checkered Game of Life, Pinochle, Reversi, Halma, Hearts, Dots and Boxes, Chinese checkers, the Landlord\'s Game, L\'Attaque, Gin Rummy, Contract Bridge, Spades, Kalah, Hex']],
   },
   { id: 'mansion', wing: 5, title: 'The Mansion of Happiness', date: '1843 CE', rail: 'Mansion of Happiness',
     eyebrow: 'Salem, Massachusetts', status: ['known', 'Rules survive in print'], game: 'mansion',
@@ -647,6 +667,16 @@ const STOPS = [
     ],
     facts: [['Patent', 'U.S. 748,626, 1904'], ['Inventor', 'Lizzie Magie'], ['Descendant', 'Monopoly (1935)']],
     build: buildLandlord },
+  { id: 'lattaque', wing: 5, title: 'L\'Attaque', date: '1909 CE', rail: 'L\'Attaque',
+    eyebrow: 'France, then Britain', status: ['known', 'Rules survive in print'], game: 'lattaque',
+    note: 'The pieces are painted for the hall, not copied from the printed figures, and where the lakes lie and the draw after 200 quiet moves are the hall\'s rules. With a friend at this screen, each army is shown only behind a hand-off screen.',
+    body: [
+      'Hermance Edan filed a French patent on 26 November 1908 for a "jeu de bataille avec pièces mobiles sur damier", a battle game with moving pieces on a chequered board, and it was granted in 1909. The historian Thierry Depaulis traces it to a game Edan had worked out in the 1880s. From 1910 the firm Au Jeu Retrouvé sold it as L\'Attaque, and it reached Britain before the First World War.',
+      'Its idea was new to Western board games: each side sees only its own ranks. A piece is shown only when it fights, so a player bluffs, probes with Scouts and remembers what every fight revealed. The armies are those of the Belle Époque, from a Commander-in-chief down to sergeants, with sappers who clear mines and a spy who alone can take the commander.',
+      'In 1925 H. P. Gibson & Sons of London bought the rights and sold it for some fifty years, first as L\'Attaque and later as The Attack; their Tri-tactics of 1932 joined it to its sea and air cousins, Dover Patrol and Aviation. Stratego, first published in the Netherlands in 1946, is very nearly the same game with more pieces. L\'Attaque has been called a descendant of the Chinese animal game Jungle, in Wing VI, but R. C. Bell pointed out that Jungle was first published in the twentieth century, too late to be its parent.'
+    ],
+    facts: [['Patent', 'France, filed 1908, granted 1909'], ['Inventor', 'Hermance Edan'], ['Board', '9 × 10 squares, with three lakes'], ['Descendant', 'Stratego (1946)']],
+    build: buildLattaque },
   { id: 'gin', wing: 5, title: 'Gin Rummy', date: '1909 CE', rail: 'Gin Rummy',
     eyebrow: 'New York, then Hollywood', status: ['known', 'Still played'], game: 'gin',
     body: [
@@ -694,10 +724,10 @@ const STOPS = [
   { id: 'wing6', wing: 6, title: 'Games of the World', short: 'Wing VI', date: 'Across the oceans', rail: 'Wing VI',
     eyebrow: 'Wing VI · Librarium Archives', status: null, begin: 'mutorere',
     body: [
-      'The other wings follow one long road, from Egypt and Mesopotamia through Europe to the shop shelf. But play has many homelands. This wing gathers games from the Pacific, Africa and Asia: some ancient, some first written down by visitors, all still played today.',
-      'All seventeen tables are open: Mū tōrere from Aotearoa New Zealand, Shogi, Gomoku and Hanafuda from Japan, Ma Diao and Jungle from China, Nard from Iran and the Caucasus, Makruk from Thailand, Bagh-chal from Nepal, Kōnane from Hawaiʻi, Yut Nori and Janggi from Korea, Fanorona from Madagascar, Bao from the Swahili coast, Morabaraba from southern Africa, and Seega and Tâb from Egypt.'
+      'The other wings follow one long road, from Egypt and Mesopotamia through Europe to the shop shelf. But play has many homelands. This wing gathers games from the Pacific, Africa, Asia and the Great Plains: some ancient, some first written down by visitors, most still played today.',
+      'All nineteen tables are open: Mū tōrere from Aotearoa New Zealand, Shogi, Gomoku and Hanafuda from Japan, Ganjifa from Mughal India, Ma Diao and Jungle from China, Zohn Ahl from the Kiowa, Nard from Iran and the Caucasus, Makruk from Thailand, Bagh-chal from Nepal, Kōnane from Hawaiʻi, Yut Nori and Janggi from Korea, Fanorona from Madagascar, Bao from the Swahili coast, Morabaraba from southern Africa, and Seega and Tâb from Egypt.'
     ],
-    facts: [['Tables', 'Mū tōrere, Shogi, Gomoku, Hanafuda, Ma Diao, Jungle, Nard, Makruk, Bagh-chal, Kōnane, Yut Nori, Janggi, Fanorona, Bao, Morabaraba, Seega, Tâb']],
+    facts: [['Tables', 'Mū tōrere, Shogi, Gomoku, Hanafuda, Ganjifa, Ma Diao, Jungle, Zohn Ahl, Nard, Makruk, Bagh-chal, Kōnane, Yut Nori, Janggi, Fanorona, Bao, Morabaraba, Seega, Tâb']],
   },
   { id: 'mutorere', wing: 6, title: 'Mū tōrere', date: 'first described in 1917', rail: 'Mū tōrere',
     eyebrow: 'Aotearoa New Zealand · Māori', status: ['known', 'Still played'], game: 'mutorere',
@@ -733,14 +763,14 @@ const STOPS = [
     facts: [['Cards', '48, four for each month'], ['Kinds', 'Brights, animals, ribbons, plain'], ['Maker', 'Nintendo, founded 1889 for hanafuda'], ['Game here', 'Koi-koi, for two']],
     build: buildKoikoi },
   { id: 'ganjifa', wing: 6, title: 'Ganjifa', date: '16th century CE', rail: 'Ganjifa',
-    eyebrow: 'Persia and Mughal India', status: ['known', 'Still painted by hand'],
-    note: 'Our own paintings after the style of Mughal packs. The rules of play are not recorded well enough to set out a table here, so this pack stays behind glass.',
+    eyebrow: 'Persia and Mughal India', status: ['recon', 'Rules partly reconstructed'], game: 'ganjifa',
+    note: 'Our own paintings after the style of Mughal packs. The game at this table is a modern reconstruction from English and Indian accounts of the 19th to the 21st centuries: the order of the cards, the opening by the mir, the hukm and the rule of following are theirs, but how they scored and some of the leads are not recorded well, and the hall fills those gaps.',
     body: [
       'Ganjifa are round cards, painted by hand and lacquered. They came to India from Persia and were popular at the Mughal court in the 16th century: in 1527 the emperor Babur sent a pack as a gift. Court packs were made of ivory inlaid with stones, or of tortoiseshell; bazaar packs of wood, palm leaf, stiffened cloth or pasteboard.',
       'A Mughal pack has 96 cards in eight suits of twelve: ten numerals and two court cards, the mir (king) and the wazir (minister). The suits are slaves, crowns, swords, red gold coins, harps, bills of exchange, white gold coins and cloth. In Dashavatara packs the ten suits are the ten avatars of Vishnu, from the fish and the tortoise onwards.',
       'The game is for three or more players, each for themselves, taking tricks without trumps. In half the suits the numerals rank backwards, the ace highest, and which suit leads depends on whether the game is played by day or by night. Western cards and their games pushed ganjifa aside in the 20th century, but it is still painted in Sawantwadi, Odisha and Bishnupur, among other places.'
     ],
-    facts: [['Mughal pack', '96 cards, eight suits'], ['Court cards', 'Mir and wazir'], ['Dashavatara', 'Ten suits, the avatars of Vishnu'], ['Players', 'Three or more']],
+    facts: [['Mughal pack', '96 cards, eight suits'], ['Court cards', 'Mir and wazir'], ['Dashavatara', 'Ten suits, the avatars of Vishnu'], ['Game here', 'Three players, by day or by night']],
     build: buildGanjifa },
   { id: 'madiao', wing: 6, title: 'Ma Diao', date: 'by c. 1600 CE', rail: 'Ma Diao',
     eyebrow: 'China · the late Ming', status: ['recon', 'Rules partly reconstructed'], game: 'madiao',
@@ -778,6 +808,16 @@ const STOPS = [
     ],
     facts: [['Board', '7 × 9, with two rivers'], ['Animals', 'Eight each, elephant down to rat'], ['Win', 'Enter the enemy den']],
     build: buildJungle },
+  { id: 'zohnahl', wing: 6, title: 'Zohn Ahl', date: 'recorded in the 1890s', rail: 'Zohn Ahl',
+    eyebrow: 'The Kiowa, on the southern Great Plains', status: ['known', 'Rules recorded by Culin'], game: 'zohnahl',
+    note: 'The blanket, stones and staves are drawn for the hall from Culin\'s description, not copied from a Kiowa board. The game as the Kiowa play and remember it may differ from Culin\'s account; the Kiowa Tribe is the authority on its own games.',
+    body: [
+      'Zohn Ahl (in Kiowa, tsòñ:áugyà) was played by the Kiowa people on a blanket or a cotton cloth. Forty stones were laid in a circle, in four tens, and a flat stone, the ahl stone, was set in the middle: each player threw a handful of four staves down hard against it, and counted how they fell.',
+      'The staves were split sticks of willow or elm, round on one side and flat on the other; three were marked on the flat side in red, and the fourth, the sahe, in blue, black or green. Two gaps across the circle were creeks, and a marker that landed at the near bank fell in and went back to the start; the other two gaps were dry branches, and meant nothing. The two sides\' awls ran round in opposite ways, and an awl that landed on the other side\'s whipped it back. Counters changed hands with every fall and every whipping, and a side that won them all won the game.',
+      'Stewart Culin, of the University of Pennsylvania\'s museum and later the Brooklyn Museum, described the game in Chess and Playing-Cards (1898) and in Games of the North American Indians (1907), his survey of games across the continent. Games of this kind, a circle of counting places and thrown staves, were played by many peoples of the Plains and the Southwest, and Zohn Ahl is often given as the example of them all.'
+    ],
+    facts: [['People', 'Kiowa'], ['Board', 'Forty stones round the ahl stone, with two creeks'], ['Throws', 'Four staves, one marked as the sahe'], ['Recorded by', 'Stewart Culin, 1898 and 1907']],
+    build: buildZohnahl },
   { id: 'konane', wing: 6, title: 'Kōnane', date: 'by 1778–79', rail: 'Kōnane',
     eyebrow: 'Hawaiʻi', status: ['known', 'Still played'], game: 'konane',
     body: [

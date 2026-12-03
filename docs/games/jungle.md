@@ -4,7 +4,7 @@
 
 **Wing VI · Games of the World** · 20th century · China
 
-[← Bagh-chal](baghchal.md) · [All games](README.md) · [Kōnane →](konane.md)
+[← Bagh-chal](baghchal.md) · [All games](README.md) · [Zohn Ahl →](zohnahl.md)
 
 | | |
 | --- | --- |

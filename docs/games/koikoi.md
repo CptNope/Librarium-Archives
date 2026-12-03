@@ -106,7 +106,7 @@ Keys, the move list, replays and the guide are the same at every table: see [Vis
 
 ## How the Scribe plays
 
-**Method:** Hidden information: plays only from what it can see. See [the Scribe](../scribe.md).
+**Method:** Hidden information: plays only from what it can see; L'Attaque, from the fights it has seen. See [the Scribe](../scribe.md).
 
 **Games with hidden cards and tiles:** Takes the most valuable cards and yaku in the making; a card that will not match goes to the table only if its month is spent. Sharp also weighs each card a play leaves on the field by the chance you hold one of its month (counted from the cards it cannot see) and the yaku it would build for you. It stops at 7 points or with few cards left; Sharp calls koi-koi when it is ahead and the visitor is far from a yaku
 

@@ -376,6 +376,10 @@ function renderDice(g, r, shaking = false) {
       const e = document.createElementNS(ns, 'ellipse'); e.setAttribute('cx', '15'); e.setAttribute('cy', '15'); e.setAttribute('rx', '8'); e.setAttribute('ry', '12');
       e.setAttribute('fill', '#1d140c'); e.setAttribute('stroke', '#a8977a'); e.setAttribute('stroke-width', '1.2'); svg.appendChild(e);
       if (r && f) { const c = document.createElementNS(ns, 'circle'); c.setAttribute('cx', '15'); c.setAttribute('cy', '15'); c.setAttribute('r', '4'); c.setAttribute('fill', '#f2ead8'); svg.appendChild(c); }
+    } else if (g.id === 'zohnahl') { // a stave: the flat side up shows its groove, red, or green on the sahe (the fourth)
+      const p = document.createElementNS(ns, 'rect'); p.setAttribute('x', '10'); p.setAttribute('y', '2'); p.setAttribute('width', '10'); p.setAttribute('height', '26'); p.setAttribute('rx', '4');
+      p.setAttribute('fill', r && f ? '#e2c48a' : '#6a4422'); p.setAttribute('stroke', '#a8977a'); p.setAttribute('stroke-width', '1.2'); svg.appendChild(p);
+      if (r && f) { const l = document.createElementNS(ns, 'rect'); l.setAttribute('x', '13.6'); l.setAttribute('y', '5'); l.setAttribute('width', '2.8'); l.setAttribute('height', '20'); l.setAttribute('fill', d.children.length === 3 ? '#2a7a4a' : '#b0281a'); svg.appendChild(l); }
     } else if (g.id === 'ur') {
       const p = document.createElementNS(ns, 'path'); p.setAttribute('d', 'M15 3 L27 26 L3 26 Z');
       p.setAttribute('fill', '#2a2018'); p.setAttribute('stroke', '#a8977a'); p.setAttribute('stroke-width', '1.4'); svg.appendChild(p);
@@ -451,13 +455,13 @@ const turnName = () => (play.online ? (play.cur === play.online.seat ? 'Your tur
  * table until the next player says they hold it; only then is their hand laid face up. */
 const SEAT_LAID_HERE = g => SEAT_LAID.has(g.id) && !play.online && play.hotseat;
 function handOff(pl, go) {
-  const g = play.game, tok = play.token, two = !play.seats;
+  const g = play.game, tok = play.token, two = !play.seats, hand = g.handWord || 'hand'; // (L'Attaque hides an army)
   const name = two ? 'your friend' : g.names[pl];
   play.phase = 'handoff'; $('#lm-choices').hidden = true; clearHighlights();
   $('#lm-handoffTitle').textContent = two && pl === 0 ? 'Pass the device back' : `Pass to ${name}`;
-  $('#lm-handoffText').textContent = two ? (pl === 1 ? 'Hand the device to your friend. Their hand is shown on the next screen, so look away.' : 'Hand the device back. Your hand is shown on the next screen.')
-    : `Hand the device to ${name}. The next screen shows ${name}'s hand, so everyone else looks away.`;
-  $('#lm-handoffBtn').textContent = two ? 'Show my hand' : `I am ${name}: show my hand`;
+  $('#lm-handoffText').textContent = two ? (pl === 1 ? `Hand the device to your friend. Their ${hand} is shown on the next screen, so look away.` : `Hand the device back. Your ${hand} is shown on the next screen.`)
+    : `Hand the device to ${name}. The next screen shows ${name}'s ${hand}, so everyone else looks away.`;
+  $('#lm-handoffBtn').textContent = two ? `Show my ${hand}` : `I am ${name}: show my ${hand}`;
   const box = $('#lm-handoff'); box.hidden = false; $('#lm-handoffBtn').focus({ preventScroll: true });
   $('#lm-handoffBtn').onclick = () => {
     box.hidden = true; if (tok !== play.token) return;

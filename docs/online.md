@@ -2,13 +2,13 @@
 
 Friends can play a table together from their own phones or computers: two people at most tables, and up to eight at the biggest. One opens a room, at the **Games Desk** by the entrance or at a table, and the others join it with the room's six-letter code or a link. The game itself is kept on a small server on Cloudflare's free plan. The server throws the dice, deals the cards, checks every move against the rules, and sends each player the game as they may see it. The Scribe plays any seat no person takes, on the server.
 
-Online play is offered at 80 tables:
+Online play is offered at 85 tables:
 
 | Who plays | Tables |
 | --- | --- |
-| Two people | 33 boards: the chess family, Go, both draughts, Shogi, the tafl games, the mancala games, Morris and the rest, and **Fox and Geese**, where one player takes the fox and the other the geese. Seven race games: Ur, Senet, Hounds and Jackals, Duodecim scripta, Tables, Nard and Tâb. Seven card tables, where each hand stays on its own device: **Gin Rummy**, **Écarté**, **Conquian**, **Piquet**, **Koi-koi**, **Tarocchi** and **Bézique** |
-| As many as at one screen (see [Choosing how many sit at the table](#choosing-how-many-sit-at-the-table)) | **Chinese checkers** (2, 3, 4 or 6), **Halma** (2 or 4), **Dots and Boxes** (2 to 4); the Game of the Goose, Snakes and Ladders, the Mansion of Happiness, the Checkered Game of Life, Ludo, Hazard, Patolli and the Landlord's Game (2 to 4); **Pachisi** and **Yut Nori** (2, or 4 in two teams); **Dominoes**, **Scopa**, **Cassino**, **Cribbage** and **Pinochle** (2 to 4, four in partnerships); **Primero** (2 to 6); **Faro** (up to six punters against the bank); **Hearts** (3 to 6) and **Pope Joan** (3 to 8) |
-| Tables for three or four (see [Tables for three or four](#tables-for-three-or-four)) | **Contract Bridge**, **Spades**, **Whist**, **Euchre**, **Karnöffel** and **Ma Diao** for four; **Skat** and **Ombre** for three; the boards for four, **Chaturaji** and **Four Seasons Chess**; and **Mahjong** |
+| Two people | 34 boards: the chess family, Go, both draughts, Shogi, the tafl games, the mancala games, Morris and the rest, **Fox and Geese**, where one player takes the fox and the other the geese, and **L'Attaque**, where each army's ranks stay on its own device until a fight shows them. Eight race games: Ur, Senet, Hounds and Jackals, Duodecim scripta, Tables, Nard, Tâb and Zohn Ahl. Seven card tables, where each hand stays on its own device: **Gin Rummy**, **Écarté**, **Conquian**, **Piquet**, **Koi-koi**, **Tarocchi** and **Bézique** |
+| As many as at one screen (see [Choosing how many sit at the table](#choosing-how-many-sit-at-the-table)) | **Chinese checkers** (2, 3, 4 or 6), **Halma** (2 or 4), **Dots and Boxes** (2 to 4); the Game of the Goose, Snakes and Ladders, the Mansion of Happiness, the Checkered Game of Life, Ludo, Hazard, Patolli and the Landlord's Game (2 to 4); **Pachisi** and **Yut Nori** (2, or 4 in two teams); **Dominoes**, **Scopa**, **Cassino**, **Cribbage** and **Pinochle** (2 to 4, four in partnerships); **Primero** (2 to 6); **Faro** (up to six punters against the bank); **Hearts** (3 to 6), **Pope Joan** and **Nain Jaune** (3 to 8); **Bell and Hammer** (2 to 6) |
+| Tables for three or four (see [Tables for three or four](#tables-for-three-or-four)) | **Contract Bridge**, **Spades**, **Whist**, **Euchre**, **Karnöffel** and **Ma Diao** for four; **Skat**, **Ombre** and **Ganjifa** for three; the boards for four, **Chaturaji** and **Four Seasons Chess**; and **Mahjong** |
 
 At every table with more seats than people, two or more people play, and the Scribe takes the rest. Patience is the only table that isn't online: it is played alone.
 
@@ -75,7 +75,7 @@ At a table for three or four, the online panel asks **who plays** before you ope
 | 4 people | Every seat is a person |
 | 2 people at a table for three (Skat, Ombre) | You sit South, your friend next to you (West at Skat, East at Ombre), and the Scribe takes the third seat |
 | 3 people at a table for three | Every seat is a person |
-| At Hearts (three to six) and Pope Joan (three to eight), any size of table | The people take the first seats round from South (two people at a table of four sit across); the Scribe plays the rest |
+| At Hearts (three to six), and Pope Joan and Nain Jaune (three to eight), any size of table | The people take the first seats round from South (two people at a table of four sit across); the Scribe plays the rest |
 
 - **The game begins when everyone has joined.** Send the code or the link to each friend. The panel counts who is in ("2 of 4 players have joined"), and a fifth person is told the room is full.
 - **Your hand is always the near one.** The table turns so each player sits at the near side, with the others where they really sit: partner across, left and right opponents to the sides.
@@ -92,7 +92,7 @@ At a table for three or four, the online panel asks **who plays** before you ope
 
 ### Choosing how many sit at the table
 
-At these tables (Chinese checkers, Halma, Dots and Boxes, Dominoes, Scopa, Cassino, Cribbage, Pinochle, Primero, Faro, Hearts, Pope Joan, Pachisi, Yut Nori, the Goose, Snakes and Ladders, the Mansion of Happiness, the Game of Life, Ludo, Hazard, Patolli and the Landlord's Game), the online panel's **Who plays** lists every size of table with every number of people: two people; three people; three players with two people and the Scribe in one seat; four people; and so on. It starts from the table's own **Players** row.
+At these tables (Chinese checkers, Halma, Dots and Boxes, Dominoes, Scopa, Cassino, Cribbage, Pinochle, Primero, Faro, Hearts, Pope Joan, Nain Jaune, Bell and Hammer, Pachisi, Yut Nori, the Goose, Snakes and Ladders, the Mansion of Happiness, the Game of Life, Ludo, Hazard, Patolli and the Landlord's Game), the online panel's **Who plays** lists every size of table with every number of people: two people; three people; three players with two people and the Scribe in one seat; four people; and so on. It starts from the table's own **Players** row.
 
 - **Seats have names.** At the board, race and dice tables and at Faro, every seat is named by its colour, for everyone alike ("Green throws again"), and a seat the Scribe plays as "the blue Scribe". At the other card tables and Dominoes, a seat is named by its place round the table (South, West, North, East; at Hearts, Primero and Pope Joan with five or more, Southwest, Northeast and the rest). Each player is told their seat when the game begins ("You play green. The Scribe plays blue."), and the score bar marks it "(you)".
 - **The Scribe plays at once,** on the server, its choices before the throw included: Hazard's stake and main, the Landlord's lot tickets and the way out of jail.
@@ -165,6 +165,8 @@ Every state and move a player is sent is that seat's view (`snapshotFor` and `ev
 - **Rules that would need the other hand.** Online, the page plays each move itself, so the rules must reach the same state from what that seat can see. Two tables were changed for it:
   - Cribbage keeps each player's cards for the crib apart (`laid`) until the show, so each player still sees their own; at three, the crib's card from the pack (`extra`) is hidden from everyone until then. A person who cannot play says **Go** themselves, where for the Scribe (and a lone person against it) the go is said for them.
   - Bézique and Pinochle keep a hand of backs in number order (`sortHand`), as the server sorts it.
+- **What a move settled from hidden cards** comes with the move (`moveFacts`, merged into the move the page is sent). At Nain Jaune, who holds the next rank (the next player may be anyone round the table); at L'Attaque, an army set out afresh (as backs, to the other side); at Ganjifa, the card drawn blind from a leader's hand. A page also leaves to the referee what it cannot judge: at L'Attaque, whether an army of backs has any piece left that can move.
+- **L'Attaque's pieces are cards.** Each piece is one card of a deck of 72, and the other army's pieces on the board, and in the list of those that have moved, go as backs until a fight shows them. The backs stay the same all game: the pieces stand in plain sight, so a back tells where a piece has been, as the board does, and nothing of its rank. At the end every piece is shown.
 
 Each card table lists, in `VIEWS` in `server/referee.mjs`, where its cards can be, which places are hidden from whom and when (Gin shows both hands after a knock), and every other field of its state as public. The tests play every card table out at random and fail if any field is unlisted, or if a seat is ever sent a card it has not seen, by value, by back, in a move, or by name in any text.
 

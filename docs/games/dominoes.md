@@ -84,7 +84,7 @@ Keys, the move list, replays and the guide are the same at every table: see [Vis
 
 ## How the Scribe plays
 
-**Method:** Hidden information: plays only from what it can see. See [the Scribe](../scribe.md).
+**Method:** Hidden information: plays only from what it can see; L'Attaque, from the fights it has seen. See [the Scribe](../scribe.md).
 
 **Games with hidden cards and tiles:** Sheds heavy tiles and doubles. Sharp also keeps tiles that match the ends it leaves, and leaves ends you have shown you cannot match (you drew or passed on them)
 

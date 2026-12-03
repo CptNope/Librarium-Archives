@@ -3198,6 +3198,164 @@ test('Pope Joan: whole games, every counter accounted for', () => {
   }
 });
 
+/* ---------------------------------------------------------- Bell and Hammer */
+
+const BHG = rules.bellhammer;
+// Faces: the six number dice (1 to 6 pips), then the bell, then the hammer; 1 where the mark is up.
+const bhF = (pips = [], bell = 0, hammer = 0) => [1, 2, 3, 4, 5, 6].map(k => (pips.includes(k) ? 1 : 0)).concat([bell, hammer]);
+const bhThrowSet = (pot, owner, purse = [20, 20, 20, 20]) => {
+  BHG.players = 4; BHG.names = ['You', 'The blue Scribe', 'The green Scribe', 'The yellow Scribe']; BHG.init();
+  Object.assign(BHG, { stage: 'throw', pot, purse, owner, seed: 12345, innOpen: false, throws: 0 });
+};
+test('Bell and Hammer: the auction sells each card to the highest bid, into the pot; a card nobody bids for goes to the auctioneer for 1', () => {
+  BHG.players = 3; BHG.names = null; BHG.init();
+  assert.equal(BHG.pot, 12); assert.deepEqual(BHG.purse, [32, 32, 32]);
+  const card = BHG.card; assert.equal(BHG.toMove, 1);
+  BHG.apply({ pl: 1, kind: 'bid', n: 3 });
+  assert.equal(BHG.toMove, 2); BHG.apply({ pl: 2, kind: 'bid', n: 5 });
+  assert.equal(BHG.toMove, 0); BHG.apply({ pl: 0, kind: 'pass' });
+  assert.equal(BHG.toMove, 1); BHG.apply({ pl: 1, kind: 'pass' });
+  assert.equal(BHG.owner[card], 2); assert.equal(BHG.purse[2], 27); assert.equal(BHG.pot, 17); assert.equal(BHG.lot, 1);
+  const next = BHG.card;
+  for (const s of [1, 2, 0]) BHG.apply({ pl: s, kind: 'pass' });
+  assert.equal(BHG.owner[next], 0, 'nobody bid: the auctioneer has it'); assert.equal(BHG.purse[0], 31); assert.equal(BHG.pot, 18);
+  for (let k = 0; k < 3; k++) for (const s of [1, 2, 0]) BHG.apply({ pl: s, kind: 'pass' });
+  assert.equal(BHG.stage, 'throw'); assert.ok(BHG.CARDS.every(c => BHG.owner[c] >= 0));
+  BHG.players = undefined; BHG.names = null;
+});
+test('Bell and Hammer: the dice come from the seed, the same on every page; each shows its mark one throw in six', () => {
+  bhThrowSet(40, { bell: 1, hammer: 2, both: 3, schimmel: 1, inn: 2 });
+  const a = BHG.legal(BHG.toMove)[0].faces, b = BHG.legal(BHG.toMove)[0].faces;
+  assert.deepEqual(a, b); assert.equal(a.length, 8);
+  let up = 0, n = 0; BHG.seed = 99;
+  for (let k = 0; k < 3000; k++) { const f = BHG.legal(BHG.toMove)[0].faces; up += f.reduce((x, y) => x + y, 0); n += 8; BHG.seed = (BHG.seed * 1664525 + 1013904223) >>> 0; }
+  assert.ok(Math.abs(up / n - 1 / 6) < 0.02, `marks up ${(up / n).toFixed(3)}`);
+});
+test('Bell and Hammer: a throw with pips takes from the pot for the thrower, or for the owner of the symbol that shows', () => {
+  bhThrowSet(40, { bell: 1, hammer: 2, both: 3, schimmel: 1, inn: 2 });
+  BHG.apply({ pl: 0, kind: 'throw', faces: bhF([2, 5]) });
+  assert.equal(BHG.pot, 33); assert.equal(BHG.purse[0], 27);
+  BHG.apply({ pl: 1, kind: 'throw', faces: bhF([4], 0, 1) }); // the hammer: green's card takes 4
+  assert.equal(BHG.pot, 29); assert.equal(BHG.purse[2], 24); assert.equal(BHG.purse[1], 20);
+  BHG.apply({ pl: 2, kind: 'throw', faces: bhF([1, 6], 1, 1) }); // both: yellow's Bell and Hammer takes 7
+  assert.equal(BHG.pot, 22); assert.equal(BHG.purse[3], 27);
+});
+test('Bell and Hammer: a throw of no pips pays the Schimmel, from the thrower or the symbol\'s owner; nobody pays themselves', () => {
+  bhThrowSet(40, { bell: 3, hammer: 2, both: 3, schimmel: 1, inn: 2 });
+  BHG.apply({ pl: 0, kind: 'throw', faces: bhF() });
+  assert.deepEqual(BHG.purse, [19, 21, 20, 20]);
+  BHG.apply({ pl: 2, kind: 'throw', faces: bhF([], 1, 0) }); // the bell: yellow pays
+  assert.deepEqual(BHG.purse, [19, 22, 20, 19]);
+  BHG.apply({ pl: 1, kind: 'throw', faces: bhF() }); // the Schimmel's owner throws blanks: nothing
+  assert.deepEqual(BHG.purse, [19, 22, 20, 19]); assert.equal(BHG.pot, 40);
+});
+test('Bell and Hammer: a throw worth more than the pot opens the Inn and pays it the difference; an exact throw empties the pot and ends the game', () => {
+  bhThrowSet(5, { bell: 3, hammer: 2, both: 3, schimmel: 1, inn: 2 });
+  const r = BHG.apply({ pl: 0, kind: 'throw', faces: bhF([3, 6]) });
+  assert.ok(BHG.innOpen); assert.equal(BHG.pot, 5); assert.deepEqual(BHG.purse, [16, 20, 24, 20]); assert.match(r.note, /the Inn opens/);
+  BHG.apply({ pl: 1, kind: 'throw', faces: bhF([4], 1) }); // 4 for yellow's Bell
+  assert.equal(BHG.pot, 1); assert.ok(!BHG.over);
+  BHG.apply({ pl: 2, kind: 'throw', faces: bhF([2]) }); // more than the pot, but green keeps the Inn: nothing
+  assert.deepEqual(BHG.purse, [16, 20, 24, 24]);
+  BHG.apply({ pl: 3, kind: 'throw', faces: bhF([1]) });
+  assert.equal(BHG.pot, 0); assert.ok(BHG.over); assert.equal(BHG.over.winner, 3);
+});
+test('Bell and Hammer: whole games at every size, every counter accounted for', () => {
+  for (const level of ['gentle', 'fair', 'sharp']) {
+    rules.setLevel(level);
+    for (const n of [2, 3, 4, 6]) for (let g = 0; g < 4; g++) {
+      BHG.players = n; BHG.names = null; BHG.init(); let steps = 0;
+      while (!BHG.over && steps++ < 3000) {
+        const pl = BHG.passTurn();
+        for (const m of BHG.aiPlan(pl)) { assert.ok(BHG.legal(m.pl).some(x => x.kind === m.kind && x.n === m.n), JSON.stringify(m)); BHG.apply(m); }
+        assert.equal(BHG.purse.reduce((a, b) => a + b, 0) + BHG.pot, 36 * n);
+        assert.ok(BHG.purse.every(p => p >= 0));
+      }
+      assert.ok(BHG.over, `${level}, ${n}: the game ends`);
+    }
+  }
+  rules.setLevel('fair'); BHG.players = undefined;
+});
+
+/* ---------------------------------------------------------- Nain Jaune */
+
+const NJG = rules.nainjaune;
+const nj = (r, su) => su * 13 + r; // ace 0 (low) ... king 12; spades, hearts, diamonds, clubs
+const njSet = (hands, need = 'lead', toMove = 0) => {
+  NJG.seats = hands.length; NJG.init(); NJG.hands = hands; NJG.talon = []; NJG.played = []; NJG.playedBy = []; NJG.run = []; NJG.claimed = [];
+  NJG.board = { ten: 4, jack: 8, queen: 12, king: 16, dwarf: 20 }; NJG.purse = hands.map(() => 100); NJG.need = need; NJG.toMove = toMove; NJG.opener = toMove; NJG.others = false; NJG.cur = -1; NJG.dealNo = 1;
+};
+test('Nain Jaune: the deal at every size, the stakes, and the talon nobody plays', () => {
+  for (const [n, k] of [[3, 15], [4, 12], [5, 9], [6, 8], [7, 7], [8, 6]]) {
+    NJG.seats = n; NJG.init();
+    assert.equal(NJG.n, n); assert.ok(NJG.hands.every(h => h.length === k), `${n}: ${k} each`);
+    assert.equal(NJG.talon.length, 52 - n * k);
+    assert.deepEqual(NJG.board, { ten: n, jack: 2 * n, queen: 3 * n, king: 4 * n, dwarf: 5 * n }, `${n}: everyone stakes 1 to 5`);
+    assert.ok(NJG.purse.every(p => p === 105));
+  }
+  NJG.seats = 4; NJG.init();
+});
+test('Nain Jaune: a run goes up the ranks in any suit, to the left when a player is sans; a king ends it', () => {
+  njSet([[nj(2, 0), nj(3, 3), nj(12, 2), nj(9, 0)], [nj(4, 1), nj(0, 2)], [nj(4, 2), nj(5, 0)], [nj(6, 3), nj(1, 1)]]);
+  assert.equal(NJG.legal(0).length, 4, 'a run starts with any card');
+  NJG.apply({ pl: 0, seat: 0, kind: 'lead', card: nj(2, 0) }); // a three of spades: you hold the four of clubs too
+  assert.equal(NJG.toMove, 0); assert.equal(NJG.need, 'follow');
+  assert.deepEqual(NJG.legal(0).map(m => m.card), [nj(3, 3)]);
+  const r = NJG.apply({ pl: 0, seat: 0, kind: 'follow', card: nj(3, 3) });
+  // You are sans five: West holds the five of hearts, North the five of diamonds; West, on your left, goes on.
+  assert.equal(NJG.toMove, 1); assert.match(r.note, /sans five; West goes on/);
+  NJG.apply({ pl: 1, seat: 1, kind: 'follow', card: nj(4, 1) });
+  assert.equal(NJG.toMove, 2, 'nobody else has a five of the same suit: North has a six');
+  NJG.apply({ pl: 1, seat: 2, kind: 'follow', card: nj(5, 0) });
+  assert.equal(NJG.toMove, 3); NJG.apply({ pl: 1, seat: 3, kind: 'follow', card: nj(6, 3) });
+  assert.equal(NJG.need, 'lead'); assert.equal(NJG.toMove, 3, 'nobody holds an eight: the last to play starts again');
+  njSet([[nj(11, 1), nj(12, 3), nj(4, 0)], [nj(0, 0)], [nj(0, 1)], [nj(0, 3)]]);
+  NJG.apply({ pl: 0, seat: 0, kind: 'lead', card: nj(11, 1) }); NJG.apply({ pl: 0, seat: 0, kind: 'follow', card: nj(12, 3) });
+  assert.equal(NJG.need, 'lead'); assert.equal(NJG.toMove, 0, 'after a king, its player starts again');
+});
+test('Nain Jaune: honours take their compartments; the first out is paid for every card left, and an honour still held pays again', () => {
+  njSet([[nj(9, 2), nj(10, 3)], [nj(11, 0), nj(0, 1), nj(12, 2)], [nj(6, 2), nj(3, 1)], [nj(4, 0)]]);
+  NJG.others = true; // others have played this deal, so going out is not an Opera
+  NJG.apply({ pl: 0, seat: 0, kind: 'lead', card: nj(9, 2) }); // the ten of diamonds: the Ten
+  assert.equal(NJG.board.ten, 0); assert.equal(NJG.purse[0], 104);
+  const r = NJG.apply({ pl: 0, seat: 0, kind: 'follow', card: nj(10, 3) }); // the jack of clubs: the Jack, and out
+  assert.equal(NJG.need, 'next');
+  // West: queen 10 + ace 1 + king 10 = 21, and holds the Queen (12) so pays 12 more onto it; North: seven 7 + four 4 = 11,
+  // and the Dwarf (20) again; East: five 5.
+  assert.equal(NJG.purse[0], 104 + 8 + 21 + 11 + 5);
+  assert.equal(NJG.purse[1], 100 - 21 - 12); assert.equal(NJG.board.queen, 24);
+  assert.equal(NJG.purse[2], 100 - 11 - 20); assert.equal(NJG.board.dwarf, 40);
+  assert.equal(NJG.purse[3], 95);
+  assert.match(r.note, /holds the queen of spades and pays the Queen 12 more/);
+  assert.ok(!/Opera/.test(r.note));
+});
+test('Nain Jaune: out at the first turn, before anyone else plays, is an Opera and sweeps the board', () => {
+  njSet([[nj(10, 0), nj(11, 1), nj(12, 3)], [nj(2, 1)], [nj(3, 1)], [nj(4, 1)]]);
+  for (const c of [nj(10, 0), nj(11, 1), nj(12, 3)]) NJG.apply({ pl: 0, seat: 0, kind: NJG.need, card: c });
+  assert.equal(NJG.need, 'next'); assert.ok(Object.values(NJG.board).every(v => v === 0));
+  assert.equal(NJG.purse[0], 100 + 60 + 3 + 4 + 5);
+});
+test('Nain Jaune: whole games at every size, every counter accounted for, every Scribe step legal', () => {
+  for (const level of ['gentle', 'fair', 'sharp']) {
+    rules.setLevel(level);
+    for (const n of [3, 4, 6, 8]) for (const v of ['round', 'two']) {
+      if (level === 'sharp' && v === 'two') continue;
+      NJG.seats = n; NJG.setVariant(v); NJG.init(); let steps = 0;
+      while (!NJG.over && steps++ < 5000) {
+        const pl = NJG.passTurn();
+        for (const m of NJG.aiPlan(pl)) {
+          assert.ok(NJG.legal(m.pl).some(x => x.kind === m.kind && x.card === m.card), `${n}: ${JSON.stringify(m)} (${NJG.need})`);
+          const r = NJG.apply(m); assert.doesNotMatch(r.note || '', /undefined|NaN/);
+        }
+        assert.equal(NJG.purse.reduce((a, b) => a + b, 0) + Object.values(NJG.board).reduce((a, b) => a + b, 0), 120 * n);
+      }
+      assert.ok(NJG.over, `${level}, ${n}, ${v}: the game ends`);
+      assert.ok(NJG.dealNo === NJG.limit || NJG.purse.some(p => p < 15));
+    }
+  }
+  rules.setLevel('fair'); NJG.seats = 4; NJG.setVariant('round');
+});
+
 /* ---------------------------------------------------------- Faro */
 
 const FAG = rules.faro;
@@ -3365,4 +3523,174 @@ test('Contract Bridge: whole Chicago games and a rubber between Scribes', () => 
     assert.ok(BRG.over, v); if (v === 'chicago') assert.equal(BRG.dealNo, 4);
   }
   BRG.setVariant('chicago');
+});
+
+/* -------------------------------------------------------------- L'Attaque */
+const ATG = rules.lattaque;
+const at = (r, c) => r * 9 + c;
+const atId = (pl, rank, k = 0) => pl * 36 + ATG.ARMY.map((x, i) => [x, i]).filter(([x]) => x === rank)[k][1];
+const atSet = (pieces, toMove = 0) => { // pieces: [square, id]
+  ATG.init(); ATG.board.fill(null); ATG.stage = 'play'; ATG.ready = [true, true]; ATG.toMove = toMove;
+  for (const [q, id] of pieces) ATG.board[q] = id;
+};
+test('L\'Attaque: each army is set out on its own four rows, Flag on the back row; both say Ready', () => {
+  for (let n = 0; n < 20; n++) {
+    ATG.init();
+    for (const pl of [0, 1]) {
+      const sq = ATG.board.map((id, q) => [id, q]).filter(([id]) => id !== null && ATG.owner(id) === pl);
+      assert.equal(sq.length, 36);
+      assert.ok(sq.every(([, q]) => ATG.rows(pl).includes((q / 9) | 0)));
+      const flag = sq.find(([id]) => ATG.rank(id) === 0)[1];
+      assert.equal((flag / 9) | 0, pl ? 0 : 9, 'the Flag on the back row');
+    }
+  }
+  ATG.init();
+  assert.equal(ATG.stage, 'setup');
+  const ms = ATG.legal(0);
+  assert.equal(ms.filter(m => m.kind === 'swap').length, 36 * 35);
+  const sw = ms.find(m => m.kind === 'swap'), a = ATG.board[sw.from], b = ATG.board[sw.to];
+  ATG.apply(sw); assert.equal(ATG.board[sw.to], a); assert.equal(ATG.board[sw.from], b);
+  // A fresh arrangement, carried with the move, lands the same on another copy (the page online).
+  const res = ATG.apply({ pl: 0, kind: 'shuffle' });
+  const copy = Object.create(ATG); copy.board = ATG.board.slice(); copy.rows = ATG.rows;
+  copy.board.fill(null, 54); copy.apply({ pl: 0, kind: 'shuffle', layout: res.moveFacts.layout });
+  assert.deepEqual(copy.board.slice(54), ATG.board.slice(54));
+  ATG.apply({ pl: 0, kind: 'ready' }); assert.equal(ATG.toMove, 1); assert.equal(ATG.stage, 'setup');
+  ATG.apply({ pl: 1, kind: 'ready' }); assert.equal(ATG.stage, 'play'); assert.equal(ATG.toMove, 0);
+});
+test('L\'Attaque: who wins a fight', () => {
+  const f = (ra, rd) => ATG.fight(atId(0, ra), atId(1, rd));
+  assert.equal(f(6, 5), 'att'); assert.equal(f(5, 6), 'def'); assert.equal(f(7, 7), 'both');
+  assert.equal(f(1, 10), 'att', 'the Spy attacking takes the Commander-in-chief');
+  assert.equal(ATG.fight(atId(1, 10), atId(0, 1)), 'att', 'but not when the Commander-in-chief attacks it');
+  assert.equal(f(3, 11), 'att', 'a Sapper clears a Mine'); assert.equal(f(10, 11), 'def', 'a Mine takes anyone else');
+  assert.equal(f(2, 2), 'none', 'Scouts cannot take each other');
+  assert.equal(f(2, 0), 'att', 'anyone takes the Flag');
+});
+test('L\'Attaque: Scouts run forward and sideways; attacks only on the square in front or beside', () => {
+  const scout = atId(0, 2), sgt = atId(0, 4);
+  atSet([[at(8, 4), scout], [at(9, 0), sgt], [at(0, 0), atId(1, 0)], [at(0, 8), atId(1, 11)]]);
+  const to = ATG.legal(0).filter(m => m.from === at(8, 4)).map(m => m.to).sort((a, b) => a - b);
+  // Forward up the file to row 6 (row 5 and 4 at column 4 are a lake), sideways along row 8, and one square back.
+  assert.deepEqual(to, [at(6, 4), at(7, 4), at(8, 0), at(8, 1), at(8, 2), at(8, 3), at(8, 5), at(8, 6), at(8, 7), at(8, 8), at(9, 4)].sort((a, b) => a - b));
+  const enemy = atId(1, 6);
+  atSet([[at(8, 4), scout], [at(8, 8), enemy], [at(9, 4), atId(1, 5)], [at(0, 0), atId(1, 0)], [at(9, 0), atId(0, 0)]]);
+  const att = ATG.legal(0).filter(m => m.kind === 'attack');
+  assert.deepEqual(att, [], 'no attack at the end of a run, and none backwards');
+  // A Scout that wins stays where it stood.
+  const weak = atId(1, 1);
+  atSet([[at(8, 4), scout], [at(7, 4), weak], [at(0, 0), atId(1, 0)], [at(9, 0), atId(0, 0)], [at(0, 5), atId(1, 4)]]);
+  const r = ATG.apply({ pl: 0, kind: 'attack', from: at(8, 4), to: at(7, 4) });
+  assert.match(r.note, /Spy is taken/);
+  assert.equal(ATG.board[at(8, 4)], scout); assert.equal(ATG.board[at(7, 4)], null);
+  assert.ok(ATG.known.includes(scout) && ATG.dead.includes(weak));
+});
+test('L\'Attaque: taking the Flag wins, and so does leaving the enemy nothing that moves', () => {
+  atSet([[at(1, 0), atId(0, 5)], [at(0, 0), atId(1, 0)], [at(0, 5), atId(1, 4)], [at(9, 0), atId(0, 0)]]);
+  ATG.apply({ pl: 0, kind: 'attack', from: at(1, 0), to: at(0, 0) });
+  assert.equal(ATG.over.winner, 0);
+  atSet([[at(1, 0), atId(0, 5)], [at(0, 0), atId(1, 0)], [at(1, 5), atId(1, 11)], [at(9, 0), atId(0, 0)], [at(6, 6), atId(0, 4)]]);
+  ATG.apply({ pl: 0, kind: 'move', from: at(6, 6), to: at(5, 6) });
+  assert.equal(ATG.over.winner, 0, 'Flag and Mines alone cannot move');
+});
+test('L\'Attaque: Scribes play each other to an end, at every level', { timeout: 120000 }, () => {
+  for (const lv of ['gentle', 'fair', 'sharp']) {
+    rules.setLevel(lv);
+    for (let n = 0; n < 3; n++) {
+      ATG.init(); let t = 0;
+      while (!ATG.over && t++ < 3000) {
+        const pl = ATG.passTurn();
+        for (const m of ATG.aiPlan(pl)) { assert.ok(ATG.legal(pl).some(x => x.kind === m.kind && x.from === m.from && x.to === m.to), `${lv}: a legal move`); ATG.apply(m); }
+      }
+      assert.ok(ATG.over, `${lv}: the game ends`);
+    }
+  }
+  rules.setLevel('fair');
+});
+
+/* ---------------------------------------------------------------- Ganjifa */
+const GJG = rules.ganjifa;
+const gj = (su, r) => su * 12 + r; // r 0-9 the numerals one to ten, 10 the wazir, 11 the mir
+test('Ganjifa: 32 cards each; the mir of red gold opens by day, of white gold by night', () => {
+  for (const [v, su] of [['day', 3], ['night', 6]]) {
+    GJG.setVariant(v); GJG.init();
+    assert.ok(GJG.hands.every(h => h.length === 32));
+    assert.ok(GJG.hands[GJG.opener].includes(gj(su, 11)));
+    assert.equal(GJG.toMove, GJG.opener); assert.equal(GJG.need, 'open');
+    assert.ok(GJG.legal(GJG.opener === 0 ? 0 : 1).every(m => m.kind === 'open' && m.card !== gj(su, 11)));
+  }
+  GJG.setVariant('day');
+});
+test('Ganjifa: the numerals run backwards in the weak suits; the hukm is the best card still unplayed', () => {
+  assert.ok(GJG.power(gj(0, 9)) > GJG.power(gj(0, 0)), 'slaves: ten above one');
+  assert.ok(GJG.power(gj(3, 0)) > GJG.power(gj(3, 9)), 'red gold: one above ten');
+  assert.ok(GJG.power(gj(5, 11)) > GJG.power(gj(5, 10)) && GJG.power(gj(5, 10)) > GJG.power(gj(5, 0)), 'mir, wazir, then the numerals');
+  GJG.init(); GJG.played = [gj(4, 11), gj(4, 10)];
+  assert.equal(GJG.hukm(4), gj(4, 0), 'harps: with mir and wazir gone, the one');
+  GJG.played = [gj(0, 11)]; assert.equal(GJG.hukm(0), gj(0, 10));
+});
+test('Ganjifa: the opening trick of six, then a hukm led, or the hand shuffled and the lead drawn', () => {
+  GJG.init();
+  const o = GJG.opener, pl = s => (s === 0 ? 0 : 1), mir = gj(3, 11);
+  const extra = GJG.hands[o].find(c => c !== mir);
+  GJG.apply({ pl: pl(o), seat: o, kind: 'open', card: extra });
+  for (let k = 0; k < 4; k++) { const s = GJG.toMove; assert.notEqual(s, o); GJG.apply({ pl: pl(s), seat: s, kind: 'throw', card: GJG.hands[s][0] }); }
+  assert.equal(GJG.tricks[o], 1); assert.equal(GJG.lastTrick.cards.length, 6); assert.equal(GJG.toMove, o); assert.equal(GJG.need, 'play');
+  assert.ok(GJG.hands.every(h => h.length === 30));
+  // A leader with hukms must lead one of them.
+  GJG.hands[o] = [gj(0, 11), gj(1, 2)]; let ms = GJG.legal(pl(o));
+  assert.deepEqual(ms.map(m => m.card), [gj(0, 11)]);
+  // With none, a single choice: the hand shuffled, and a card drawn from it.
+  GJG.hands[o] = [gj(0, 2), gj(1, 2)]; ms = GJG.legal(pl(o));
+  assert.equal(ms.length, 1); assert.equal(ms[0].kind, 'blind');
+  const r = GJG.apply(ms[0]);
+  assert.ok([gj(0, 2), gj(1, 2)].includes(r.moveFacts.card)); assert.equal(GJG.trick[0].card, r.moveFacts.card);
+  assert.match(r.note, /no hukm/);
+});
+test('Ganjifa: beat the winning card if you can; otherwise play anything', () => {
+  GJG.init(); GJG.need = 'play'; GJG.hands = [[gj(0, 5)], [gj(0, 7), gj(0, 3), gj(2, 0)], [gj(1, 1)]];
+  GJG.trick = [{ seat: 0, card: gj(0, 5) }]; GJG.toMove = 1;
+  assert.deepEqual(GJG.legal(1).map(m => m.card), [gj(0, 7)], 'only the higher slave');
+  GJG.trick = [{ seat: 0, card: gj(0, 9) }];
+  assert.equal(GJG.legal(1).length, 3, 'nothing beats the ten: any card');
+});
+test('Ganjifa: each pays every player with more tricks the difference', () => {
+  GJG.init(); GJG.tricks = [15, 10, 6]; GJG.endDeal([]);
+  assert.deepEqual(GJG.bank, [5 + 9, -5 + 4, -9 - 4]);
+});
+test('Ganjifa: Scribes play four deals to an end', { timeout: 120000 }, () => {
+  for (const lv of ['gentle', 'fair']) {
+    rules.setLevel(lv); GJG.init(); let t = 0;
+    while (!GJG.over && t++ < 2000) { const pl = GJG.passTurn(); for (const m of GJG.aiPlan(pl)) { assert.ok(GJG.legal(pl).some(x => x.kind === m.kind && x.card === m.card), `${lv}: legal`); GJG.apply(m); } }
+    assert.ok(GJG.over && GJG.deals === 4);
+  }
+  rules.setLevel('fair');
+});
+
+/* --------------------------------------------------------------- Zohn Ahl */
+const ZAG = rules.zohnahl;
+const zaRoll = f => { const was = Math.random; const q = f.slice(); Math.random = () => (q.shift() ? 0.2 : 0.8); try { return ZAG.roll(); } finally { Math.random = was; } };
+test('Zohn Ahl: the staves count, the sahe and the throws again', () => {
+  const t = f => { const r = zaRoll(f); return [r.value, r.again]; };
+  assert.deepEqual(t([0, 0, 0, 0]), [10, true], 'no flat side: 10, and again');
+  assert.deepEqual(t([1, 0, 0, 0]), [1, false]); assert.deepEqual(t([1, 1, 0, 0]), [2, false]); assert.deepEqual(t([1, 1, 1, 0]), [3, false]);
+  assert.deepEqual(t([0, 0, 0, 1]), [1, true], 'the sahe alone: 1 and again'); assert.deepEqual(t([1, 0, 0, 1]), [2, false]);
+  assert.deepEqual(t([1, 1, 0, 1]), [3, true]); assert.deepEqual(t([1, 1, 1, 1]), [6, true], 'all four: 6 and again');
+});
+test('Zohn Ahl: falling into the creek, whipping, and going right round', () => {
+  ZAG.setVariant('4'); ZAG.init();
+  const go = (pl, value) => { const m = ZAG.legal(pl, value, { faces: [0, 0, 0, 0], value, again: false })[0]; ZAG.apply(m); return m; };
+  ZAG.pos = [[17], [1]]; go(0, 3);
+  assert.equal(ZAG.pos[0][0], 1, 'the 20th stone: back to the start'); assert.deepEqual(ZAG.cnt, [3, 5]);
+  ZAG.init(); ZAG.pos = [[37], [1]]; go(0, 3); assert.equal(ZAG.pos[0][0], 1, 'the 40th too'); assert.deepEqual(ZAG.cnt, [3, 5]);
+  ZAG.init(); ZAG.pos = [[5], [30]]; go(0, 6); // red's 11th stone is blue's 30th
+  assert.equal(ZAG.pos[1][0], 1, 'whipped back'); assert.deepEqual(ZAG.cnt, [5, 3]); assert.equal(ZAG.pos[0][0], 11);
+  ZAG.init(); ZAG.pos = [[36], [5]]; go(0, 10); assert.equal(ZAG.pos[0][0], 6, 'round and on'); assert.deepEqual(ZAG.cnt, [5, 3]);
+  ZAG.init(); ZAG.pos = [[3], [19]]; go(1, 1); assert.equal(ZAG.pos[1][0], 1); assert.deepEqual(ZAG.cnt, [5, 3], 'blue falls in at its own 20th');
+});
+test('Zohn Ahl: the side that wins every counter wins', () => {
+  ZAG.setVariant('4'); ZAG.init(); ZAG.cnt = [7, 1]; ZAG.pos = [[5], [30]];
+  ZAG.apply(ZAG.legal(0, 6, { faces: [0, 0, 0, 0], value: 6, again: false })[0]);
+  assert.ok(ZAG.done(0)); assert.equal(ZAG.final().winner, 0);
+  ZAG.setVariant('8'); ZAG.init(); assert.deepEqual(ZAG.cnt, [8, 8]); ZAG.setVariant('4');
 });

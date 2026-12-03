@@ -19,6 +19,20 @@ const wrap = (x, y, s, size, n, opts) => {
 const STICKS = 'Four flat sticks (lolly sticks or strips of card), marked on one side; or four coins, heads for the marked side';
 
 // Senet: three rows of ten, read in a snake (1 to 10 left to right, 11 to 20 back, 21 to 30 on), with its marked houses.
+// Bell and Hammer's five picture cards, each with a simple emblem.
+function bellHammerCards() {
+  const cw = 52, ch = 74, gap = 8, W = 5 * cw + 6 * gap, H = ch + 2 * gap, o = [];
+  const bell = (x, y, k = 1) => `<path d="M${f(x - 10 * k)} ${f(y + 8 * k)}Q${f(x - 9 * k)} ${f(y - 10 * k)} ${f(x)} ${f(y - 11 * k)}Q${f(x + 9 * k)} ${f(y - 10 * k)} ${f(x + 10 * k)} ${f(y + 8 * k)}Z" fill="#d8a628" stroke="${INK}" stroke-width="0.5"/><circle cx="${f(x)}" cy="${f(y + 10 * k)}" r="${f(2 * k)}" fill="${INK}"/>`;
+  const hammer = (x, y, k = 1) => `<g transform="translate(${f(x)} ${f(y)}) rotate(-30)"><rect x="${f(-1.5 * k)}" y="${f(-3 * k)}" width="${f(3 * k)}" height="${f(20 * k)}" fill="#8a5a2a" stroke="${INK}" stroke-width="0.4"/><rect x="${f(-8 * k)}" y="${f(-9 * k)}" width="${f(16 * k)}" height="${f(7 * k)}" fill="#5a3a1a" stroke="${INK}" stroke-width="0.4"/></g>`;
+  const horse = (x, y) => `<path d="M${f(x - 14)} ${f(y)}Q${f(x - 13)} ${f(y - 6)} ${f(x - 6)} ${f(y - 6)}L${f(x + 7)} ${f(y - 6)}L${f(x + 11)} ${f(y - 13)}Q${f(x + 15)} ${f(y - 16)} ${f(x + 17)} ${f(y - 12)}L${f(x + 18)} ${f(y - 8)}L${f(x + 13)} ${f(y - 2)}L${f(x + 10)} ${f(y + 2)}L${f(x + 11)} ${f(y + 12)}L${f(x + 8)} ${f(y + 12)}L${f(x + 7)} ${f(y + 3)}L${f(x - 7)} ${f(y + 3)}L${f(x - 8)} ${f(y + 12)}L${f(x - 11)} ${f(y + 12)}L${f(x - 12)} ${f(y + 2)}Z" fill="#fff" stroke="${INK}" stroke-width="0.5"/>`;
+  const inn = (x, y) => `<rect x="${f(x - 12)}" y="${f(y - 2)}" width="24" height="15" fill="#c89a6a" stroke="${INK}" stroke-width="0.5"/><path d="M${f(x - 15)} ${f(y - 2)}L${f(x)} ${f(y - 14)}L${f(x + 15)} ${f(y - 2)}Z" fill="#8a2a1a" stroke="${INK}" stroke-width="0.5"/><rect x="${f(x - 3)}" y="${f(y + 5)}" width="6" height="8" fill="#4a2a10"/>`;
+  [['The Bell', c => bell(c.x, c.y)], ['The Hammer', c => hammer(c.x, c.y)], ['Bell and Hammer', c => bell(c.x - 7, c.y, 0.7) + hammer(c.x + 9, c.y - 2, 0.7)], ['The Schimmel', c => horse(c.x, c.y)], ['The Inn', c => inn(c.x, c.y)]].forEach(([name, draw], k) => {
+    const x = gap + k * (cw + gap), y = gap;
+    o.push(`<rect x="${f(x)}" y="${f(y)}" width="${cw}" height="${ch}" rx="2" fill="#efe4c8" stroke="${INK}" stroke-width="0.6"/>`, draw({ x: x + cw / 2, y: y + ch / 2 - 4 }), text(x + cw / 2, y + ch - 8, name, 4.2, { fill: INK, family: '"Almendra SC", Georgia, serif' }));
+  });
+  return { w: W, h: H, body: o.join('') };
+}
+
 function senetBoard() {
   const s = 18.5, m = 6, w = 10 * s + 2 * m, h = 3 * s + 2 * m, o = [frame(w, h, '#efe2c2')];
   const at = n => { const r = Math.floor((n - 1) / 10), k = (n - 1) % 10; return [m + (r === 1 ? 9 - k : k) * s, m + r * s]; };
@@ -504,6 +518,47 @@ export const GAMES = {
       'Land on an enemy piece to take it. You may not land on your own.',
       'Once in its life a piece may go on into the enemy\'s home row instead of round the middle; it then comes back to the middle rows. A piece in the enemy\'s row cannot move while you still have pieces in your own home row.',
       'Take all the other player\'s pieces to win.',
+    ],
+  },
+  bellhammer: {
+    players: 'For two to six players (three to five is best)',
+    board: bellHammerCards,
+    boardNote: 'The five picture cards: cut them out. They are auctioned at the start of the game.',
+    pieces: () => [{ label: 'Labels for eight dice: stick each on one face of an ordinary die', d: 12, items: ['1', '2', '3', '4', '5', '6', 'bell', 'hammer'].map(t => disc(12, 'light', t, { size: t.length > 1 ? 2.6 : 6, weight: 700 })) },
+      { label: 'Counters: 36 each for up to six players', d: 10, items: repeat(216, disc(10, 'yellow', '')) }],
+    needs: ['Eight ordinary dice: the face with its label is the marked face, and the five others count as blank'],
+    rules: [
+      'Everyone starts with 36 counters and puts 4 into the pot. The five picture cards are auctioned one by one, shuffled face down and turned up in turn: the Bell, the Hammer, the Bell and Hammer, the Schimmel (the white horse) and the Inn. Bid in turn or pass; the highest bid buys the card and goes into the pot. If nobody bids, the auctioneer (the first player) takes the card for 1.',
+      'Then everyone in turn throws all eight dice. Each die counts only its marked face: six have 1 to 6 pips, one a bell, one a hammer. Every other face is blank.',
+      'A throw with pips takes that many counters from the pot: for the thrower, or, if a bell or hammer shows, for the owner of that card (the Bell and Hammer when both show).',
+      'A throw with no pips pays one counter to the Schimmel: from the thrower, or from the owner of the card whose symbol shows.',
+      'The first throw worth more than the pot opens the Inn. From then on, whoever would take a throw worth more than the pot pays the difference to the Inn instead. Nobody ever pays themselves.',
+      'The game ends when a throw takes exactly what is left in the pot. Whoever has most counters wins.',
+    ],
+  },
+  zohnahl: {
+    players: 'For two players',
+    board: () => {
+      // Forty stones in four tens round the ahl stone; creeks across the gaps at top and bottom, dry branches at the sides.
+      const W = 180, H = 180, cx = 90, cy = 90, r = 66, step = 360 / 44.8, gap = step * 2.2, o = [frame(W, H)];
+      const ang = k => (gap / 2 + (k - 1) * step + Math.floor((k - 1) / 10) * (gap - step)) * Math.PI / 180;
+      for (const a of [0, Math.PI]) { const p = [-1, 1].map(s => [cx + Math.sin(a) * (r + s * 16), cy + Math.cos(a) * (r + s * 16)]); o.push(`<path d="M${f(p[0][0])} ${f(p[0][1])} Q${f(cx + Math.sin(a) * r + 6)} ${f(cy + Math.cos(a) * r)} ${f(p[1][0])} ${f(p[1][1])}" stroke="#4a7aaa" stroke-width="4" fill="none" stroke-linecap="round"/>`); }
+      for (const a of [Math.PI / 2, -Math.PI / 2]) { const x = cx + Math.sin(a) * r, y = cy; o.push(`<path d="M${f(x - 14 * Math.sign(Math.sin(a)))} ${f(y)}L${f(x + 14 * Math.sign(Math.sin(a)))} ${f(y)}M${f(x)} ${f(y)}l4 -5M${f(x)} ${f(y)}l-3 -6" stroke="#8a6a3a" stroke-width="1.4" fill="none" stroke-linecap="round"/>`); }
+      for (let k = 1; k <= 40; k++) { const a = -ang(k); const x = cx + Math.sin(a) * r, y = cy + Math.cos(a) * r; o.push(`<circle cx="${f(x)}" cy="${f(y)}" r="3.4" fill="#c8bca8" stroke="${INK}" stroke-width="0.35"/>`); if (k % 5 === 0) o.push(text(cx + Math.sin(a) * (r - 9), cy + Math.cos(a) * (r - 9), String(k), 3.2, { fill: RED })); }
+      o.push(`<ellipse cx="${cx}" cy="${cy}" rx="18" ry="14" fill="#b8b0a0" stroke="${INK}" stroke-width="0.4"/>`, text(cx, cy, 'ahl stone', 3.4));
+      o.push(text(cx, cy + r + 20, 'start: both awls by this creek', 3.4), text(cx - 30, cy + r + 13, '← red', 3.2, { fill: RED }), text(cx + 30, cy + r + 13, 'blue →', 3.2, { fill: '#24407e' }));
+      return { w: W, h: H, body: o.join('') };
+    },
+    boardNote: 'Red counts the stones from 1 to 40 round to the left, blue round to the right; the red numbers are red\'s count. Each side\'s 20th stone is the near bank of the far creek.',
+    pieces: () => [...pawns(1, [['red', 'Red awl'], ['blue', 'Blue awl']], 14), { label: 'Counters: 16', d: 10, items: repeat(16, disc(10, 'yellow', '')) }],
+    needs: ['Four flat sticks (craft sticks will do), marked on one side only; one marked in green: the sahe'],
+    rules: [
+      'Forty stones lie in a circle, in four tens. A creek runs across two opposite gaps; the other two gaps are dry branches, and mean nothing. Both awls start beside the same creek: red goes round to the left, blue to the right. Share out the counters: four each, or eight.',
+      'Throw the four sticks against the ahl stone in the middle and count the marked sides that land up: none counts 10; one, two or three count as many. With the green sahe among them, one counts 1, two count 2, three count 3 and all four count 6. A throw of 10, of 6, or of 1 or 3 with the sahe earns another throw.',
+      'Move your awl that many stones on your own count. Land on your 20th stone and you fall into the creek: back to the start, and give the other side a counter. The same on your 40th stone. The other side\'s 20th is the far bank, and safe.',
+      'Land on the stone where the other awl stands and you whip it back to its start; its side gives you a counter.',
+      'Go right round, past your 40th stone, and the other side gives you a counter; go on round with the rest of the throw.',
+      'Win all the counters to win.',
     ],
   },
   dice: {

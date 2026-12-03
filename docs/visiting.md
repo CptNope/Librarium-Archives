@@ -77,9 +77,9 @@ flowchart LR
 | Option | Where | Choices |
 | --- | --- | --- |
 | The Scribe's level | every table | Gentle · Fair (default) · Sharp |
-| Players | Chinese checkers (2 · 3 · 4 · 6), Halma (2 · 4), Scopa (2 · 3 · 4, four as scopone in partnerships), Cassino and Cribbage (2 · 3 · 4, four in partnerships), Pinochle (2 · 3 · 4: auction pinochle at three and four, four in partnerships), Primero (2 to 6), Faro (1 to 6 punters), Pachisi and Yut Nori (2 · 4, four in two teams), Hearts (3 · 4 · 5 · 6), Pope Joan (3 to 8), Dominoes, Dots and Boxes, the Game of the Goose, Snakes and Ladders, the Mansion of Happiness, the Game of Life, the Landlord's Game, Ludo, Hazard and Patolli (2 · 3 · 4) | How many play. At the board, race and dice tables and at Faro, every seat has its own colour and is named by it; at the other card tables and Dominoes, by its place round the table (South, West, North, East, and Southwest and the rest at the bigger Hearts and Pope Joan tables) |
+| Players | Chinese checkers (2 · 3 · 4 · 6), Halma (2 · 4), Scopa (2 · 3 · 4, four as scopone in partnerships), Cassino and Cribbage (2 · 3 · 4, four in partnerships), Pinochle (2 · 3 · 4: auction pinochle at three and four, four in partnerships), Primero (2 to 6), Faro (1 to 6 punters), Pachisi and Yut Nori (2 · 4, four in two teams), Hearts (3 · 4 · 5 · 6), Pope Joan and Nain Jaune (3 to 8), Bell and Hammer (2 to 6), Dominoes, Dots and Boxes, the Game of the Goose, Snakes and Ladders, the Mansion of Happiness, the Game of Life, the Landlord's Game, Ludo, Hazard and Patolli (2 · 3 · 4) | How many play. At the board, race and dice tables and at Faro, every seat has its own colour and is named by it; at the other card tables and Dominoes, by its place round the table (South, West, North, East, and Southwest and the rest at the bigger Hearts and Pope Joan tables) |
 | Play | every table with an online server | **Here**: the Scribe, or friends passing the device. **Online**: friends on their own phones or computers ([Online play](online.md)). Online, the rooms at the tables above seat as many as here, with the Scribe in any seat no person takes |
-| Opponent | every two-player table: the boards, the dice games (each player throws for themselves) and the card tables | The Scribe · A friend (pass-and-play on one screen; the Scribe's level is hidden and the game is not added to your record). At a card table a hand-off screen covers the table before each turn, and only the player holding the device sees their hand · Online, with friends on their own phones or computers, where the site has an online server (see [Playing online](#playing-online) below) |
+| Opponent | every two-player table: the boards, the dice games (each player throws for themselves) and the card tables | The Scribe · A friend (pass-and-play on one screen; the Scribe's level is hidden and the game is not added to your record). At a card table, and at L'Attaque, a hand-off screen covers the table before each turn, and only the player holding the device sees their hand (or army) · Online, with friends on their own phones or computers, where the site has an online server (see [Playing online](#playing-online) below) |
 | Seats | the tables above for three or more, the boards for four (Chaturaji, Four Seasons chess), the card tables for three or four, and Mahjong | For each seat beyond yours: the Scribe, or a friend taking turns at this screen. Where hands are hidden, the hand-off screen passes the device between the people seated |
 | Board size | Dots and Boxes | 4 × 4 · 5 × 5 |
 | | Hex | 7 × 7 · 9 × 9 · 11 × 11 |
@@ -88,12 +88,14 @@ flowchart LR
 | | Cribbage | to 61 · to 121 |
 | Seeds | Kalah | 3 · 4 · 6 a pit |
 | Months | Hanafuda (koi-koi) | 3 · 6 (default) · 12 |
+| Played | Ganjifa | by day (the mir of red gold opens) · by night (white gold) |
+| Counters | Zohn Ahl | 8 · 16 |
 
 Choosing a variant, an opponent or how many play restarts the game, and every choice is remembered.
 
 ## Playing online
 
-Where the site has an online server, 80 tables also offer **Online** in the Opponent row: friends on their own phones or computers. That is every two-player board and dice table, every card table but Patience, Mahjong, Chaturaji and Four Seasons chess. At the tables where the number of players is chosen (the Players row above), the room seats as many as here, up to eight at Pope Joan, with the Scribe in any seat no person takes. One of you opens a room and sends the others its six-letter code or link.
+Where the site has an online server, 85 tables also offer **Online** in the Opponent row: friends on their own phones or computers. That is every two-player board and dice table, every card table but Patience, Mahjong, Chaturaji and Four Seasons chess. At the tables where the number of players is chosen (the Players row above), the room seats as many as here, up to eight at Pope Joan, with the Scribe in any seat no person takes. One of you opens a room and sends the others its six-letter code or link.
 
 - **Two players.** Your friend sits across the table, and you take turns, each throwing your own dice.
 - **Card tables.** Each of you sees only your own hand, at the near edge of the table, and only backs for anyone else's.

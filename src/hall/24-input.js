@@ -16,6 +16,9 @@ function resolveTarget(hit) {
 }
 function activateTarget(t) {
   if (play.rings.includes(t)) return choose(t.userData.move);
+  // (A move whose ring stands under another piece that can itself be picked, a swap while setting out an army, is
+  // played by a click on that piece: P.ringOnMesh.)
+  if (play.selected && t !== play.selected && play.P.ringOnMesh) { const r = play.rings.find(x => play.P.ringOnMesh(x.userData.move, t)); if (r) return choose(r.userData.move); }
   const list = play.byMesh.get(t);
   if (!list) return;
   if (!play.twoStep || (list.length === 1 && play.P.oneClick)) return choose(list[0]); // (oneClick: a piece with one move goes there at once)

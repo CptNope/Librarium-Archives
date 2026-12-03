@@ -15,6 +15,7 @@ const PRINT_ART = {
   madiao: c => { mdFaceCache.delete(c); return mdFace(c); },
   tarot: c => { tcFaceCache.delete(c); return tcFace(c); },
   hanafuda: c => { hfFaceCache.delete(c); return hfFace(c); },
+  ganjifa: c => { const r = c % 12; return gjFace((c / 12) | 0, r === 11 ? 12 : r === 10 ? 11 : r + 1); }, // drawn afresh each time
 };
 function printArt(kind, args, scale, type) {
   TEX_SCALE = scale || 4;
