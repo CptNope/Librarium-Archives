@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.67.0: Scoring charts
+
+From Librarium Games' notes from playing: at the tables that score by combinations, a **Scoring** button beside the score opens a chart of every way to score, with its points and the cards themselves, drawn from the table's own faces in the pack you chose. At Hanafuda the cards you have already taken are bright and the rest dimmed, so you can see how near each yaku is. Eighteen tables: Hanafuda, Mahjong (the winning hands), Scopa, Cassino, Gin Rummy, Conquian, Cribbage, Primero, Bézique, Pinochle, Piquet, Pope Joan and Nain Jaune (their boards), Hearts, Skat, Tarocchi, Ma Diao and Faro.
+
 ## 0.66.1: The lamp, the review button, and a date for Hanafuda
 
 From Librarium Games' notes from playing:

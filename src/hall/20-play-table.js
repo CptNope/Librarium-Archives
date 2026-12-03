@@ -73,7 +73,7 @@ async function startGame(ex) {
   $('#lm-saveBtn').hidden = !(on ? net.lobby : SAVE_OK.has(g.id) || HOTSEAT.has(g.id)); // online, a desk room's game is saved by the server, sealed
   $('#lm-winLeave').textContent = on && net.lobby ? 'Back to the room' : 'Back to the hall';
   refreshAids();
-  renderRules(g);
+  renderRules(g); scoringFor(g);
   if (!store.rulesSeen[g.id]) { $('#lm-rules').hidden = false; store.rulesSeen[g.id] = true; save(); }
   clearLastMove();
   if (g.dice) renderDice(g, null);
