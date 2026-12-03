@@ -3637,7 +3637,9 @@ test('Ganjifa: the opening trick of six, then a hukm led, or the hand shuffled a
   for (let k = 0; k < 4; k++) { const s = GJG.toMove; assert.notEqual(s, o); GJG.apply({ pl: pl(s), seat: s, kind: 'throw', card: GJG.hands[s][0] }); }
   assert.equal(GJG.tricks[o], 1); assert.equal(GJG.lastTrick.cards.length, 6); assert.equal(GJG.toMove, o); assert.equal(GJG.need, 'play');
   assert.ok(GJG.hands.every(h => h.length === 30));
-  // A leader with hukms must lead one of them.
+  // A leader with hukms must lead one of them. (Forget the opening trick's cards: by chance it can hold the slaves' mir,
+  // and then the mir is no longer the hukm of its suit.)
+  GJG.played = [];
   GJG.hands[o] = [gj(0, 11), gj(1, 2)]; let ms = GJG.legal(pl(o));
   assert.deepEqual(ms.map(m => m.card), [gj(0, 11)]);
   // With none, a single choice: the hand shuffled, and a card drawn from it.
