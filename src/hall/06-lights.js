@@ -50,15 +50,23 @@ function assignPool(pool, sources, at) {
 }
 const fade = d => Math.max(0, Math.min(1, (22 - d) / 8));
 let poolClock = 0;
+// The lamp hangs a little toward whoever is looking, as it does over the near seat: from the far seat (online,
+// the second player looks across from the other side) a lamp left over the near side would shine straight back
+// off glossy pieces, and black discs would read as white.
+const lampSide = new THREE.Vector3();
 function aimLamp(group) {
   if (!lamp.light) return;
-  lamp.light.position.copy(group.localToWorld(V3(0, TOP + 1.55, 0.35)));
+  lampSide.copy(cam.pos); group.worldToLocal(lampSide); lampSide.y = 0;
+  if (lampSide.lengthSq() < 1e-6) lampSide.set(0, 0, 1);
+  lampSide.normalize().multiplyScalar(0.35);
+  lamp.light.position.copy(group.localToWorld(V3(lampSide.x, TOP + 1.55, lampSide.z)));
   lamp.light.target.position.copy(group.localToWorld(V3(0, TOP, 0)));
   lamp.light.target.updateMatrixWorld();
 }
 function updateLights(dt, time) {
   const seated = mode === 'play' && play.ex;
-  if (seated && lamp.at !== play.ex) { lamp.at = play.ex; lamp.k = 0; aimLamp(play.ex.group); }
+  if (seated && lamp.at !== play.ex) { lamp.at = play.ex; lamp.k = 0; }
+  if (seated) aimLamp(play.ex.group); // follows the view round the table
   lamp.k = reduceMotion ? +!!seated : Math.max(0, Math.min(1, lamp.k + (seated ? dt : -dt) * 1.6));
   if (lamp.light) lamp.light.intensity = 0.8 * lamp.k;
   const hallDim = 1 - 0.35 * lamp.k;

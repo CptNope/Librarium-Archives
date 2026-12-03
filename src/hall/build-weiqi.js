@@ -2,7 +2,8 @@
 const GO9_S = 0.08; // the 9 x 9 grid fills the same block as the 17 x 17 one
 function goCell(p) { const r = (p / 9) | 0, c = p % 9; return { x: (c - 4) * GO9_S, z: (4 - r) * GO9_S }; }
 const go9StoneGeo = new THREE.SphereGeometry(0.036, 24, 12);
-const GO9_MATS = [new THREE.MeshStandardMaterial({ color: 0x151515, roughness: 0.32 }), new THREE.MeshStandardMaterial({ color: 0xefe9dc, roughness: 0.28 })];
+// Black slate and white shell. (Colours are linear here: the black is nearly nought so that it reads as black.)
+const GO9_MATS = [new THREE.MeshStandardMaterial({ color: 0x050505, roughness: 0.4 }), new THREE.MeshStandardMaterial({ color: 0xefe9dc, roughness: 0.28 })];
 function buildGo(group) {
   const N = 17, S = 0.04, W = (N - 1) * S + 0.08;
   const kaya = new THREE.MeshStandardMaterial({ color: 0xc79a5c, roughness: 0.55 });
@@ -35,7 +36,7 @@ function buildGo(group) {
   const display = [];
   group.userData.go = { face17, face9, display };
   const stoneGeo = new THREE.SphereGeometry(0.0185, 18, 10);
-  const black = new THREE.MeshStandardMaterial({ color: 0x151515, roughness: 0.32 });
+  const black = GO9_MATS[0];
   const white = new THREE.MeshStandardMaterial({ color: 0xefe9dc, roughness: 0.28 });
   const R = seeded(548), board = new Map();
   const put = (x, y, c) => {

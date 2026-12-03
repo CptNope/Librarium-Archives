@@ -454,7 +454,7 @@ The other wings follow one long road, from Egypt and Mesopotamia through Europe 
 flowchart TB
     subgraph r0[" "]
         direction LR
-        in(["From Wing V"]) --> mutorere["Mū tōrere<br/>first described in 1917"] --> shogi["Shogi (Japanese Chess)<br/>oldest pieces c. 1058 CE"] --> gomoku["Gomoku<br/>named renju in 1899"] --> koikoi["Hanafuda (Koi-koi)<br/>Edo period onward"]
+        in(["From Wing V"]) --> mutorere["Mū tōrere<br/>first described in 1917"] --> shogi["Shogi (Japanese Chess)<br/>oldest pieces c. 1058 CE"] --> gomoku["Gomoku<br/>named renju in 1899"] --> koikoi["Hanafuda (Koi-koi)<br/>by 1816 CE (Edo period)"]
     end
     subgraph r1[" "]
         direction LR
@@ -483,7 +483,7 @@ flowchart TB
 | [Mū tōrere](mutorere.md) | first described in 1917 | Still played | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | [Shogi](shogi.md) | oldest pieces c. 1058 CE | Still played | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | [Gomoku](gomoku.md) | named renju in 1899 | Still played | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| [Hanafuda](koikoi.md) | Edo period onward | Still played | ✓ | ✓ | ✓ | · | ✓ | · |
+| [Hanafuda](koikoi.md) | by 1816 CE (Edo period) | Still played | ✓ | ✓ | ✓ | · | ✓ | · |
 | [Ganjifa](ganjifa.md) | 16th century CE | Rules partly reconstructed | ✓ | ✓ | ✓ | · | · | ✓ |
 | [Ma Diao](madiao.md) | by c. 1600 CE | Rules partly reconstructed | ✓ | ✓ | ✓ | · | · | ✓ |
 | [Makruk](makruk.md) | traditional | Still played | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
