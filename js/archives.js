@@ -12387,6 +12387,7 @@ function cpRenderer() {
   return cpR;
 }
 function cpPhoto(obj) {
+  obj.position.set(0, 0, 0); obj.updateMatrixWorld(true); // every part placed before it is measured
   const R = cpRenderer(), box = new THREE.Box3().setFromObject(obj), c = box.getCenter(new THREE.Vector3()), s = box.getSize(new THREE.Vector3());
   const span = Math.max(s.x, s.y, s.z) || 0.05;
   obj.position.sub(c); R.scene.add(obj);
