@@ -1,6 +1,7 @@
 
-// Hanafuda cards, painted after the traditional designs (hanafuda-art.js), with a small caption along the foot in
-// English: the month, what the card shows, and its worth (bright 20, animal 10, ribbon 5, plain 1).
+// Hanafuda cards, painted after the traditional designs (hanafuda-art.js), with a small caption along the foot:
+// the month, what the card shows, and its worth (bright 20, animal 10, ribbon 5, plain 1). The caption is in English
+// unless the Labels switch asks for Japanese: the month and its plant, and the kind of card with its reading.
 const HF_W = 0.056, HF_H = 0.09;
 const HF_MONTH_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const hfFaceCache = new Map();
@@ -9,20 +10,25 @@ function hfCaption(c) {
   const what = kind === 'k' ? (name === 'lightning' ? 'lightning' : 'plain') : kind === 'rp' ? 'poem ribbon' : name;
   return { top: `${HF_MONTH_SHORT[mo]} · ${R.MONTH[mo]}`, low: what, pts: kind === 'b' ? '20' : kind === 'a' ? '10' : kind[0] === 'r' ? '5' : '1', bright: kind === 'b' };
 }
+const HF_MONTH_JA = ['一月 · 松', '二月 · 梅', '三月 · 桜', '四月 · 藤', '五月 · 菖蒲', '六月 · 牡丹', '七月 · 萩', '八月 · 芒', '九月 · 菊', '十月 · 紅葉', '十一月 · 柳', '十二月 · 桐'];
+const HF_KIND_JA = { b: '光 hikari', a: '種 tane', rp: '赤短 akatan', rb: '青短 aotan', rr: '短冊 tanzaku', k: 'カス kasu' };
+const HF_CJK = '"Noto Serif CJK JP","Noto Sans CJK JP","Hiragino Mincho ProN","Yu Mincho","SimSun",serif';
 function hfFace(c) {
-  if (hfFaceCache.has(c)) return hfFaceCache.get(c);
+  const en = labelsEn('en'), key = en ? c : 'j' + c;
+  if (hfFaceCache.has(key)) return hfFaceCache.get(key);
   const map = cardTex((g, w, h) => {
     g.save(); g.scale(w / 128, h / 206); hfArt(g, c); g.restore();
     const cap = hfCaption(c), s = w / 128;
+    if (!en) { const K = window.LibrariumRules.koikoi; cap.top = HF_MONTH_JA[c >> 2]; cap.low = HF_KIND_JA[K.kind(c)] || ''; }
     g.save(); g.scale(s, s);
     g.fillStyle = 'rgba(246,240,222,.92)'; g.fillRect(7, 172, 114, 27); g.strokeStyle = HFA.ink; g.lineWidth = 1; g.strokeRect(7, 172, 114, 27);
     g.fillStyle = HFA.ink; g.textAlign = 'left'; g.textBaseline = 'middle';
-    g.font = '600 9.5px "Montserrat",sans-serif'; g.fillText(cap.top, 11, 180);
-    g.font = '700 10px "Montserrat",sans-serif'; g.fillText(cap.low, 11, 191.5);
+    g.font = en ? '600 9.5px "Montserrat",sans-serif' : `600 9.5px ${HF_CJK}`; g.fillText(cap.top, 11, 180);
+    g.font = en ? '700 10px "Montserrat",sans-serif' : `700 10px ${HF_CJK}`; g.fillText(cap.low, 11, 191.5);
     g.textAlign = 'right'; g.fillStyle = cap.bright ? HFA.red : HFA.ink; g.font = '700 13px "Montserrat",sans-serif'; g.fillText(cap.pts, 117, 186);
     g.restore();
   }, 192, 309);
-  hfFaceCache.set(c, map); return map;
+  hfFaceCache.set(key, labelled(map, () => hfFace(c))); return map;
 }
 const hfGeo = new THREE.BoxGeometry(HF_W, 0.0016, HF_H);
 const hfBackMat = new THREE.MeshStandardMaterial({ roughness: 0.6, map: cardTex((g, w, h) => { g.fillStyle = '#1a1210'; g.fillRect(0, 0, w, h); g.fillStyle = '#8a1a12'; g.fillRect(12, 12, w - 24, h - 24); }, 64, 104) });

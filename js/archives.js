@@ -105,13 +105,17 @@ const runnerTex = () => tex(256, 1024, (g, w, h) => {
 }, [1, 8]);
 
 /* Original or English labels. At the tables whose pieces and cards carry words in another script or language,
- * a switch beside the table redraws them in English: 歩 becomes PAWN, 帥 GENERAL, Il Bagatto The Magician. The
- * choice is kept for each table. A face drawn for either setting registers how to draw itself again (labelled),
- * so relabel() can swap every face on a table in place, as the Pack switch does for cards. */
-const LABEL_TABLES = new Set(['shogi', 'xiangqi', 'janggi', 'madiao', 'tarocchi']);
-let labelsNow = 'orig';
-const labelsEn = () => labelsNow === 'en';
-const labelsFor = g => (LABEL_TABLES.has(g.id) && store.labels && store.labels[g.id] === 'en' ? 'en' : 'orig');
+ * a switch beside the table redraws them: 歩 becomes PAWN, 帥 GENERAL, Il Bagatto The Magician, and Hanafuda's
+ * captions read in Japanese or in English. The choice is kept for each table. Each table has its own default
+ * (LABEL_DEFAULT): the original, except Hanafuda, whose cards were made with English captions.
+ * Outside a game labelsNow is null, and every face is drawn in its table's default. A face drawn for either setting
+ * registers how to draw itself again (labelled), so relabel() can swap every face on a table in place, as the Pack
+ * switch does for cards. */
+const LABEL_TABLES = new Set(['shogi', 'xiangqi', 'janggi', 'madiao', 'tarocchi', 'koikoi']);
+const LABEL_DEFAULT = { koikoi: 'en' };
+let labelsNow = null;
+const labelsEn = (dflt = 'orig') => (labelsNow || dflt) === 'en';
+const labelsFor = g => (LABEL_TABLES.has(g.id) ? (store.labels && store.labels[g.id]) || LABEL_DEFAULT[g.id] || 'orig' : null);
 const RELABEL = new WeakMap();
 function labelled(t, again) { RELABEL.set(t, again); return t; }
 function relabel(group) {
@@ -6223,8 +6227,9 @@ function hfArt(g, c) {
   g.strokeStyle = HFA.ink; g.lineWidth = 6; g.strokeRect(3, 3, 122, 200);
 }
 
-// Hanafuda cards, painted after the traditional designs (hanafuda-art.js), with a small caption along the foot in
-// English: the month, what the card shows, and its worth (bright 20, animal 10, ribbon 5, plain 1).
+// Hanafuda cards, painted after the traditional designs (hanafuda-art.js), with a small caption along the foot:
+// the month, what the card shows, and its worth (bright 20, animal 10, ribbon 5, plain 1). The caption is in English
+// unless the Labels switch asks for Japanese: the month and its plant, and the kind of card with its reading.
 const HF_W = 0.056, HF_H = 0.09;
 const HF_MONTH_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const hfFaceCache = new Map();
@@ -6233,20 +6238,25 @@ function hfCaption(c) {
   const what = kind === 'k' ? (name === 'lightning' ? 'lightning' : 'plain') : kind === 'rp' ? 'poem ribbon' : name;
   return { top: `${HF_MONTH_SHORT[mo]} · ${R.MONTH[mo]}`, low: what, pts: kind === 'b' ? '20' : kind === 'a' ? '10' : kind[0] === 'r' ? '5' : '1', bright: kind === 'b' };
 }
+const HF_MONTH_JA = ['一月 · 松', '二月 · 梅', '三月 · 桜', '四月 · 藤', '五月 · 菖蒲', '六月 · 牡丹', '七月 · 萩', '八月 · 芒', '九月 · 菊', '十月 · 紅葉', '十一月 · 柳', '十二月 · 桐'];
+const HF_KIND_JA = { b: '光 hikari', a: '種 tane', rp: '赤短 akatan', rb: '青短 aotan', rr: '短冊 tanzaku', k: 'カス kasu' };
+const HF_CJK = '"Noto Serif CJK JP","Noto Sans CJK JP","Hiragino Mincho ProN","Yu Mincho","SimSun",serif';
 function hfFace(c) {
-  if (hfFaceCache.has(c)) return hfFaceCache.get(c);
+  const en = labelsEn('en'), key = en ? c : 'j' + c;
+  if (hfFaceCache.has(key)) return hfFaceCache.get(key);
   const map = cardTex((g, w, h) => {
     g.save(); g.scale(w / 128, h / 206); hfArt(g, c); g.restore();
     const cap = hfCaption(c), s = w / 128;
+    if (!en) { const K = window.LibrariumRules.koikoi; cap.top = HF_MONTH_JA[c >> 2]; cap.low = HF_KIND_JA[K.kind(c)] || ''; }
     g.save(); g.scale(s, s);
     g.fillStyle = 'rgba(246,240,222,.92)'; g.fillRect(7, 172, 114, 27); g.strokeStyle = HFA.ink; g.lineWidth = 1; g.strokeRect(7, 172, 114, 27);
     g.fillStyle = HFA.ink; g.textAlign = 'left'; g.textBaseline = 'middle';
-    g.font = '600 9.5px "Montserrat",sans-serif'; g.fillText(cap.top, 11, 180);
-    g.font = '700 10px "Montserrat",sans-serif'; g.fillText(cap.low, 11, 191.5);
+    g.font = en ? '600 9.5px "Montserrat",sans-serif' : `600 9.5px ${HF_CJK}`; g.fillText(cap.top, 11, 180);
+    g.font = en ? '700 10px "Montserrat",sans-serif' : `700 10px ${HF_CJK}`; g.fillText(cap.low, 11, 191.5);
     g.textAlign = 'right'; g.fillStyle = cap.bright ? HFA.red : HFA.ink; g.font = '700 13px "Montserrat",sans-serif'; g.fillText(cap.pts, 117, 186);
     g.restore();
   }, 192, 309);
-  hfFaceCache.set(c, map); return map;
+  hfFaceCache.set(key, labelled(map, () => hfFace(c))); return map;
 }
 const hfGeo = new THREE.BoxGeometry(HF_W, 0.0016, HF_H);
 const hfBackMat = new THREE.MeshStandardMaterial({ roughness: 0.6, map: cardTex((g, w, h) => { g.fillStyle = '#1a1210'; g.fillRect(0, 0, w, h); g.fillStyle = '#8a1a12'; g.fillRect(12, 12, w - 24, h - 24); }, 64, 104) });
@@ -11319,7 +11329,7 @@ function renderVariants(g) {
   if (LABEL_TABLES.has(g.id)) { // the pieces' words in their own script and language, or in English: redrawn in place
     box.hidden = false;
     const label = document.createElement('span'); label.textContent = 'Labels'; box.appendChild(label);
-    for (const [st, text, tip] of [['orig', 'Original', g.id === 'tarocchi' ? 'The Italian names, as on the old Milanese packs' : 'The characters as the pieces carry them'], ['en', 'English', 'The English names, with the original small beneath where it fits']]) {
+    for (const [st, text, tip] of [['orig', 'Original', g.id === 'tarocchi' ? 'The Italian names, as on the old Milanese packs' : g.id === 'koikoi' ? 'Captions in Japanese: the month, its plant, and the kind of card' : 'The characters as the pieces carry them'], ['en', 'English', g.id === 'koikoi' ? 'Captions in English: the month, what the card shows, and its worth' : 'The English names, with the original small beneath where it fits']]) {
       const b = document.createElement('button'); b.textContent = text; b.title = tip; b.setAttribute('aria-pressed', String(labelsNow === st));
       b.addEventListener('click', () => {
         if (labelsNow === st) return;
@@ -11846,7 +11856,7 @@ async function startGame(ex) {
   if (on) Object.assign(g, R.unpackState(on.snap.state));
   renderVariants(g);
   P.setup(ex);
-  if (labelsNow !== 'orig') relabel(ex.group); // any display piece the table reuses
+  if (labelsNow) relabel(ex.group); // any display piece the table reuses
   play.turnNo = 0; play.coachSeen = new Set(); $('#lm-coach').hidden = true; $('#lm-choices').classList.remove('replaybar');
   $('#lm-replayBtn').hidden = true; startHistory();
   showPlacard(false); $('#lm-hint').style.opacity = 0; rail.hidden = true; index.hidden = true; indexBtn.setAttribute('aria-expanded', 'false');
@@ -12817,7 +12827,7 @@ function leaveGame() {
   play.token++; clearHighlights(); clearLastMove(); $('#lm-choices').hidden = true;
   if (play.P && play.P.leave) play.P.leave(play.ex);
   $('#lm-coach').hidden = true; $('#lm-moves').hidden = true; showScoring(false); $('#lm-choices').classList.remove('replaybar'); hudMenu(false);
-  if (labelsNow !== 'orig') { labelsNow = 'orig'; relabel(play.ex.group); } // the exhibit on display is labelled as it was made
+  if (labelsNow) { labelsNow = null; relabel(play.ex.group); } // the exhibit on display goes back to its own default
   mode = 'gallery'; packNow = 'french'; chatSeat();
   $('#lm-hud').hidden = true; rail.hidden = false; $('#lm-hint').style.opacity = 1;
   root.classList.remove('playing');

@@ -61,7 +61,7 @@ Online play is off unless you set the shortcode's online attribute (or the widge
 == Changelog ==
 
 = 0.70.0 =
-* A Labels switch at Shogi, Xiangqi, Janggi, Ma Diao and Tarocchi redraws the pieces and cards in English (歩 becomes PAWN) or in their original script and language.
+* A Labels switch at Shogi, Xiangqi, Janggi, Ma Diao, Tarocchi and Hanafuda redraws the pieces and cards in English (歩 becomes PAWN) or in their original script and language; Hanafuda's captions can read in Japanese.
 
 = 0.69.0 =
 * A Components button in the rules of twenty-one tables shows every kind of piece, card or tile, pictured, with its English name, its name in its own language, how many there are and what it does.

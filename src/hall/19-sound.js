@@ -228,7 +228,7 @@ function renderVariants(g) {
   if (LABEL_TABLES.has(g.id)) { // the pieces' words in their own script and language, or in English: redrawn in place
     box.hidden = false;
     const label = document.createElement('span'); label.textContent = 'Labels'; box.appendChild(label);
-    for (const [st, text, tip] of [['orig', 'Original', g.id === 'tarocchi' ? 'The Italian names, as on the old Milanese packs' : 'The characters as the pieces carry them'], ['en', 'English', 'The English names, with the original small beneath where it fits']]) {
+    for (const [st, text, tip] of [['orig', 'Original', g.id === 'tarocchi' ? 'The Italian names, as on the old Milanese packs' : g.id === 'koikoi' ? 'Captions in Japanese: the month, its plant, and the kind of card' : 'The characters as the pieces carry them'], ['en', 'English', g.id === 'koikoi' ? 'Captions in English: the month, what the card shows, and its worth' : 'The English names, with the original small beneath where it fits']]) {
       const b = document.createElement('button'); b.textContent = text; b.title = tip; b.setAttribute('aria-pressed', String(labelsNow === st));
       b.addEventListener('click', () => {
         if (labelsNow === st) return;

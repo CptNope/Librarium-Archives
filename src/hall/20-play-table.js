@@ -59,7 +59,7 @@ async function startGame(ex) {
   if (on) Object.assign(g, R.unpackState(on.snap.state));
   renderVariants(g);
   P.setup(ex);
-  if (labelsNow !== 'orig') relabel(ex.group); // any display piece the table reuses
+  if (labelsNow) relabel(ex.group); // any display piece the table reuses
   play.turnNo = 0; play.coachSeen = new Set(); $('#lm-coach').hidden = true; $('#lm-choices').classList.remove('replaybar');
   $('#lm-replayBtn').hidden = true; startHistory();
   showPlacard(false); $('#lm-hint').style.opacity = 0; rail.hidden = true; index.hidden = true; indexBtn.setAttribute('aria-expanded', 'false');
