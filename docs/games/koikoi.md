@@ -45,7 +45,7 @@ Hanafuda, "flower cards", emerged in Edo-period Japan after repeated bans on Wes
 
 Each month has four cards, some worth more than others: brights such as the crane and the moon, animals such as the boar and the deer, poem ribbons, and plain cards. In 1889 a small company in Kyoto was founded to make hanafuda packs. It was called Nintendo.
 
-Koi-koi, the game at this table, is a two-player matching game: collect combinations, then decide whether to stop or to call "koi-koi" and push your luck. These cards are drawn in our own simple style, not copied from a printed pack.
+Koi-koi, the game at this table, is a two-player matching game: collect combinations, then decide whether to stop or to call "koi-koi" and push your luck. These cards are painted for the hall after the traditional designs of the Edo-period packs, each month's plant in its customary colours, not copied from any printed pack; a caption on each gives its month, what it shows and its worth.
 
 ## A turn
 

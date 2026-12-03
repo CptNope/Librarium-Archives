@@ -758,7 +758,7 @@ const STOPS = [
     body: [
       'Hanafuda, "flower cards", emerged in Edo-period Japan after repeated bans on Western-style playing cards. The earliest record is from 1816, when hana-awase, its forerunner, was banned as a gambling game. There are no numbers and no suits as Europe knew them: forty-eight small cards in twelve suits, one for each month, each shown by its plant, from the pine of January to the paulownia of December. By the 19th century the twelve-month pack was standard.',
       'Each month has four cards, some worth more than others: brights such as the crane and the moon, animals such as the boar and the deer, poem ribbons, and plain cards. In 1889 a small company in Kyoto was founded to make hanafuda packs. It was called Nintendo.',
-      'Koi-koi, the game at this table, is a two-player matching game: collect combinations, then decide whether to stop or to call "koi-koi" and push your luck. These cards are drawn in our own simple style, not copied from a printed pack.'
+      'Koi-koi, the game at this table, is a two-player matching game: collect combinations, then decide whether to stop or to call "koi-koi" and push your luck. These cards are painted for the hall after the traditional designs of the Edo-period packs, each month\'s plant in its customary colours, not copied from any printed pack; a caption on each gives its month, what it shows and its worth.'
     ],
     facts: [['Cards', '48, four for each month'], ['Kinds', 'Brights, animals, ribbons, plain'], ['Maker', 'Nintendo, founded 1889 for hanafuda'], ['Game here', 'Koi-koi, for two']],
     build: buildKoikoi },

@@ -1,28 +1,27 @@
 
-// Hanafuda cards, drawn here in our own simple style: the month's plant, its emblem and a label.
+// Hanafuda cards, painted after the traditional designs (hanafuda-art.js), with a small caption along the foot in
+// English: the month, what the card shows, and its worth (bright 20, animal 10, ribbon 5, plain 1).
 const HF_W = 0.056, HF_H = 0.09;
-const HF_PLANT = ['松', '梅', '桜', '藤', '菖', '牡丹', '萩', '芒', '菊', '紅葉', '柳', '桐'];
-const HF_COLOR = ['#2f6b3a', '#b0305a', '#e58aa8', '#7a5aa8', '#4a5ab0', '#c0304a', '#a05a8a', '#c8b070', '#d8a020', '#c8401a', '#5a8a3a', '#7a4a9a'];
-const HF_EMBLEM = { crane: '鶴', curtain: '幕', moon: '月', 'rain man': '雨', phoenix: '鳳凰', 'bush warbler': '鶯', cuckoo: '時鳥', 'eight-plank bridge': '八橋', butterflies: '蝶', boar: '猪', geese: '雁', 'sake cup': '盃', deer: '鹿', swallow: '燕' };
+const HF_MONTH_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const hfFaceCache = new Map();
+function hfCaption(c) {
+  const R = window.LibrariumRules.koikoi, mo = c >> 2, kind = R.kind(c), name = R.cardName(c).slice(R.MONTH[mo].length + 1);
+  const what = kind === 'k' ? (name === 'lightning' ? 'lightning' : 'plain') : kind === 'rp' ? 'poem ribbon' : name;
+  return { top: `${HF_MONTH_SHORT[mo]} · ${R.MONTH[mo]}`, low: what, pts: kind === 'b' ? '20' : kind === 'a' ? '10' : kind[0] === 'r' ? '5' : '1', bright: kind === 'b' };
+}
 function hfFace(c) {
   if (hfFaceCache.has(c)) return hfFaceCache.get(c);
-  const R = window.LibrariumRules.koikoi, mo = c >> 2, kind = R.kind(c), name = R.cardName(c).slice(R.MONTH[mo].length + 1);
   const map = cardTex((g, w, h) => {
-    g.fillStyle = '#f3ead2'; g.fillRect(0, 0, w, h); g.strokeStyle = '#1a1410'; g.lineWidth = 8; g.strokeRect(4, 4, w - 8, h - 8);
-    g.fillStyle = HF_COLOR[mo]; g.globalAlpha = 0.85; g.fillRect(10, h * 0.62, w - 20, h * 0.3); g.globalAlpha = 1; // the month's colour, low on the card
-    g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#1a1410';
-    g.font = `bold ${HF_PLANT[mo].length > 1 ? 46 : 64}px "Noto Serif CJK JP","Noto Serif CJK SC","Yu Mincho","MS Mincho",serif`; g.fillText(HF_PLANT[mo], w / 2, h * 0.17);
-    if (kind === 'b') { g.fillStyle = '#c8281e'; g.beginPath(); g.arc(w / 2, h * 0.42, 34, 0, TAU); g.fill(); g.fillStyle = '#f3ead2'; g.font = `bold ${HF_EMBLEM[name].length > 1 ? 26 : 40}px "Noto Serif CJK JP","Noto Serif CJK SC",serif`; g.fillText(HF_EMBLEM[name], w / 2, h * 0.42); }
-    else if (kind === 'a') { g.fillStyle = '#1a1410'; g.font = `bold ${HF_EMBLEM[name].length > 1 ? 34 : 50}px "Noto Serif CJK JP","Noto Serif CJK SC",serif`; g.fillText(HF_EMBLEM[name], w / 2, h * 0.42); }
-    else if (kind[0] === 'r') {
-      g.fillStyle = kind === 'rb' ? '#2a46a0' : '#c8281e'; g.fillRect(w / 2 - 17, h * 0.27, 34, h * 0.34);
-      if (kind === 'rp') { g.fillStyle = '#1a1410'; g.font = 'bold 18px "Noto Serif CJK JP","Noto Serif CJK SC",serif'; [...(mo === 2 ? 'みよしの' : 'あかよろし')].forEach((ch, k) => g.fillText(ch, w / 2, h * 0.3 + k * 17)); }
-    } else if (name === 'lightning') { g.strokeStyle = '#c8281e'; g.lineWidth = 6; g.beginPath(); g.moveTo(w * 0.6, h * 0.28); g.lineTo(w * 0.42, h * 0.42); g.lineTo(w * 0.56, h * 0.44); g.lineTo(w * 0.38, h * 0.58); g.stroke(); }
-    g.fillStyle = '#f3ead2'; g.font = '600 15px "Montserrat",sans-serif'; g.fillText(R.MONTH[mo], w / 2, h * 0.71);
-    g.font = '600 13px "Montserrat",sans-serif'; g.fillText(name, w / 2, h * 0.82);
-    g.fillStyle = '#1a1410'; g.font = '700 14px "Montserrat",sans-serif'; g.fillText(kind === 'b' ? '20' : kind === 'a' ? '10' : kind[0] === 'r' ? '5' : '1', w - 22, h - 22);
-  }, 128, 206);
+    g.save(); g.scale(w / 128, h / 206); hfArt(g, c); g.restore();
+    const cap = hfCaption(c), s = w / 128;
+    g.save(); g.scale(s, s);
+    g.fillStyle = 'rgba(246,240,222,.92)'; g.fillRect(7, 172, 114, 27); g.strokeStyle = HFA.ink; g.lineWidth = 1; g.strokeRect(7, 172, 114, 27);
+    g.fillStyle = HFA.ink; g.textAlign = 'left'; g.textBaseline = 'middle';
+    g.font = '600 9.5px "Montserrat",sans-serif'; g.fillText(cap.top, 11, 180);
+    g.font = '700 10px "Montserrat",sans-serif'; g.fillText(cap.low, 11, 191.5);
+    g.textAlign = 'right'; g.fillStyle = cap.bright ? HFA.red : HFA.ink; g.font = '700 13px "Montserrat",sans-serif'; g.fillText(cap.pts, 117, 186);
+    g.restore();
+  }, 192, 309);
   hfFaceCache.set(c, map); return map;
 }
 const hfGeo = new THREE.BoxGeometry(HF_W, 0.0016, HF_H);

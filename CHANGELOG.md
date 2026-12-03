@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.68.0: Hanafuda in its traditional dress
+
+From Librarium Games' notes from playing ("it's almost harder to learn the game in English than it is in Japanese right now"): the 48 Hanafuda cards are repainted after the traditional designs of the Edo-period packs, from scratch for the hall, not copied from any printed pack. Each month has its plant in its customary colours (pine and crane with the red sun, plum and the bush warbler, the cherry curtain, wisteria and the cuckoo, iris and the eight-plank bridge, peony and butterflies, bush clover and the boar, the pampas moon and geese, chrysanthemum and the sake cup, maple and the deer, the rain man, swallow and lightning of the willow, and the paulownia phoenix), and the red poem, red and blue ribbons where they belong. A small caption along the foot of each card gives its month, what it shows and its worth (20, 10, 5 or 1). The scoring chart, the print-and-play cards and the placard's display use the same faces.
+
 ## 0.67.0: Scoring charts
 
 From Librarium Games' notes from playing: at the tables that score by combinations, a **Scoring** button beside the score opens a chart of every way to score, with its points and the cards themselves, drawn from the table's own faces in the pack you chose. At Hanafuda the cards you have already taken are bright and the rest dimmed, so you can see how near each yaku is. Eighteen tables: Hanafuda, Mahjong (the winning hands), Scopa, Cassino, Gin Rummy, Conquian, Cribbage, Primero, Bézique, Pinochle, Piquet, Pope Joan and Nain Jaune (their boards), Hearts, Skat, Tarocchi, Ma Diao and Faro.
