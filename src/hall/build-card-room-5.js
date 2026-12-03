@@ -86,8 +86,9 @@ function mdFigure(g, x, y, s, col) { // a hero, our own simple figure: head, top
 }
 const mdFaceCache = new Map();
 function mdFace(c) {
-  if (mdFaceCache.has(c)) return mdFaceCache.get(c);
-  const R = window.LibrariumRules.madiao, su = R.suit(c), p = R.power(c), red = MD_RED.has(c), cjk = mdHasCJK();
+  const en = labelsEn(), key = en ? 'e' + c : c; // in English, the words a reader without Chinese fonts already sees
+  if (mdFaceCache.has(key)) return mdFaceCache.get(key);
+  const R = window.LibrariumRules.madiao, su = R.suit(c), p = R.power(c), red = MD_RED.has(c), cjk = !en && mdHasCJK();
   const ink = '#1c120a', hi = red ? '#a3261e' : ink;
   const map = cardTex((g, w, h) => {
     g.fillStyle = '#f2e8cf'; g.fillRect(0, 0, w, h); speckle(g, w, h, 90, ['#d9c89e'], 1);
@@ -103,7 +104,7 @@ function mdFace(c) {
       }
     } else if (su === 1) { // Strings: a cord of coins
       const n = p + 1;
-      word(cjk ? MD_DIGIT[n] + '索' : n + ' strings', 30, cjk ? 22 : 15);
+      word(cjk ? MD_DIGIT[n] + '索' : n + (n === 1 ? ' string' : ' strings'), 30, cjk ? 22 : 15);
       const cols = n > 5 ? 2 : 1;
       for (let k = 0; k < cols; k++) {
         const x = cols > 1 ? w / 2 + (k ? 16 : -16) : w / 2, cnt = cols > 1 ? (k ? Math.floor(n / 2) : Math.ceil(n / 2)) : n;
@@ -122,7 +123,7 @@ function mdFace(c) {
       word(cjk ? '萬' : 'myriads', 230, cjk ? 30 : 14);
     }
   }, 90, 260);
-  mdFaceCache.set(c, map);
+  mdFaceCache.set(key, labelled(map, () => mdFace(c)));
   return map;
 }
 function mdCard(c) { const face = new THREE.MeshStandardMaterial({ map: mdFace(c), roughness: 0.55 }); const m = new THREE.Mesh(mdGeo, [tcEdgeMat, tcEdgeMat, face, mdBackMat, tcEdgeMat, tcEdgeMat]); m.userData.mats = [face]; m.userData.c = c; return m; }

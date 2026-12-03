@@ -225,6 +225,21 @@ function renderVariants(g) {
       box.appendChild(b);
     }
   }
+  if (LABEL_TABLES.has(g.id)) { // the pieces' words in their own script and language, or in English: redrawn in place
+    box.hidden = false;
+    const label = document.createElement('span'); label.textContent = 'Labels'; box.appendChild(label);
+    for (const [st, text, tip] of [['orig', 'Original', g.id === 'tarocchi' ? 'The Italian names, as on the old Milanese packs' : g.id === 'koikoi' ? 'Captions in Japanese: the month, its plant, and the kind of card' : 'The characters as the pieces carry them'], ['en', 'English', g.id === 'koikoi' ? 'Captions in English: the month, what the card shows, and its worth' : 'The English names, with the original small beneath where it fits']]) {
+      const b = document.createElement('button'); b.textContent = text; b.title = tip; b.setAttribute('aria-pressed', String(labelsNow === st));
+      b.addEventListener('click', () => {
+        if (labelsNow === st) return;
+        store.labels = Object.assign(store.labels || {}, { [g.id]: st }); save();
+        labelsNow = st; relabel(play.ex.group); renderVariants(g);
+        if (!$('#lm-scoring').hidden) renderScoring();
+        if (typeof renderComponents === 'function' && !$('#lm-rules').hidden && $('#lm-rules').classList.contains('cp')) renderComponents(g); // the components list, where there is one
+      });
+      box.appendChild(b);
+    }
+  }
   if (play.resumed) { const b = document.createElement('button'); b.textContent = 'New game'; b.addEventListener('click', restartTable); box.appendChild(b); }
   // On-off rules, such as Hex's swap rule. Changing one restarts the game, like a variant.
   for (const t of g.toggles || []) {

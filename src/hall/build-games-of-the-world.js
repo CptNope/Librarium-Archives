@@ -77,9 +77,16 @@ const shogiShape = new THREE.Shape(); shogiShape.moveTo(-0.022, -0.026); shogiSh
 const shogiGeo = new THREE.ExtrudeGeometry(shogiShape, { depth: 0.01, bevelEnabled: false });
 const shogiLabelGeo = new THREE.PlaneGeometry(0.03, 0.03);
 const shogiKanji = {};
+// In English, a piece reads as Western shogi books name it; a promoted piece is red, with + where the name stays the same.
+const SHOGI_EN = { '歩': 'PAWN', '香': 'LANCE', '桂': 'KNIGHT', '銀': 'SILVER', '金': 'GOLD', '角': 'BISHOP', '飛': 'ROOK', '王': 'KING', '玉': 'KING', 'と': 'TOKIN', '杏': '+LANCE', '圭': '+KNIGHT', '全': '+SILVER', '馬': 'HORSE', '龍': 'DRAGON' };
 function shogiFace(ch, red) {
-  const key = ch + (red ? 'r' : '');
-  return shogiKanji[key] || (shogiKanji[key] = tex(64, 64, (g) => { g.fillStyle = '#ead2a0'; g.fillRect(0, 0, 64, 64); g.fillStyle = red ? '#b0201a' : '#1a1008'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `600 40px ${W6_CJK}`; g.fillText(ch, 32, 34); }));
+  const en = labelsEn(), key = ch + (red ? 'r' : '') + (en ? 'e' : '');
+  if (en) return shogiKanji[key] || (shogiKanji[key] = labelled(tex(128, 128, (g) => {
+    g.fillStyle = '#ead2a0'; g.fillRect(0, 0, 128, 128); g.fillStyle = red ? '#b0201a' : '#1a1008'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.font = '700 24px "Montserrat",sans-serif'; g.fillText(SHOGI_EN[ch] || ch, 64, 54, 120);
+    g.font = `600 28px ${W6_CJK}`; g.fillText(ch, 64, 92);
+  }), () => shogiFace(ch, red)));
+  return shogiKanji[key] || (shogiKanji[key] = labelled(tex(64, 64, (g) => { g.fillStyle = '#ead2a0'; g.fillRect(0, 0, 64, 64); g.fillStyle = red ? '#b0201a' : '#1a1008'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `600 40px ${W6_CJK}`; g.fillText(ch, 32, 34); }), () => shogiFace(ch, red)));
 }
 function shogiPiece(ch, far, red) {
   const wood = new THREE.MeshStandardMaterial({ color: 0xead2a0, roughness: 0.5 });

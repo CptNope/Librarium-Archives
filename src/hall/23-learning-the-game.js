@@ -264,6 +264,7 @@ function leaveGame() {
   play.token++; clearHighlights(); clearLastMove(); $('#lm-choices').hidden = true;
   if (play.P && play.P.leave) play.P.leave(play.ex);
   $('#lm-coach').hidden = true; $('#lm-moves').hidden = true; showScoring(false); $('#lm-choices').classList.remove('replaybar'); hudMenu(false);
+  if (labelsNow) { labelsNow = null; relabel(play.ex.group); } // the exhibit on display goes back to its own default
   mode = 'gallery'; packNow = 'french'; chatSeat();
   $('#lm-hud').hidden = true; rail.hidden = false; $('#lm-hint').style.opacity = 1;
   root.classList.remove('playing');

@@ -104,6 +104,28 @@ const runnerTex = () => tex(256, 1024, (g, w, h) => {
   speckle(g, w, h, 4000, ['#000', '#6a2a1e'], 1.4);
 }, [1, 8]);
 
+/* Original or English labels. At the tables whose pieces and cards carry words in another script or language,
+ * a switch beside the table redraws them: 歩 becomes PAWN, 帥 GENERAL, Il Bagatto The Magician, and Hanafuda's
+ * captions read in Japanese or in English. The choice is kept for each table. Each table has its own default
+ * (LABEL_DEFAULT): the original, except Hanafuda, whose cards were made with English captions.
+ * Outside a game labelsNow is null, and every face is drawn in its table's default. A face drawn for either setting
+ * registers how to draw itself again (labelled), so relabel() can swap every face on a table in place, as the Pack
+ * switch does for cards. */
+const LABEL_TABLES = new Set(['shogi', 'xiangqi', 'janggi', 'madiao', 'tarocchi', 'koikoi']);
+const LABEL_DEFAULT = { koikoi: 'en' };
+let labelsNow = null;
+const labelsEn = (dflt = 'orig') => (labelsNow || dflt) === 'en';
+const labelsFor = g => (LABEL_TABLES.has(g.id) ? (store.labels && store.labels[g.id]) || LABEL_DEFAULT[g.id] || 'orig' : null);
+const RELABEL = new WeakMap();
+function labelled(t, again) { RELABEL.set(t, again); return t; }
+function relabel(group) {
+  group.traverse(o => {
+    for (const m of [].concat(o.material || [])) {
+      const again = m.map && RELABEL.get(m.map);
+      if (again) { m.map = again(); m.needsUpdate = true; }
+    }
+  });
+}
 /* -------------------------------------------------------------- materials */
 const MAT = {
   floor: new THREE.MeshStandardMaterial({ map: floorTex(), roughness: 0.85, metalness: 0 }),
@@ -2390,8 +2412,9 @@ function mdFigure(g, x, y, s, col) { // a hero, our own simple figure: head, top
 }
 const mdFaceCache = new Map();
 function mdFace(c) {
-  if (mdFaceCache.has(c)) return mdFaceCache.get(c);
-  const R = window.LibrariumRules.madiao, su = R.suit(c), p = R.power(c), red = MD_RED.has(c), cjk = mdHasCJK();
+  const en = labelsEn(), key = en ? 'e' + c : c; // in English, the words a reader without Chinese fonts already sees
+  if (mdFaceCache.has(key)) return mdFaceCache.get(key);
+  const R = window.LibrariumRules.madiao, su = R.suit(c), p = R.power(c), red = MD_RED.has(c), cjk = !en && mdHasCJK();
   const ink = '#1c120a', hi = red ? '#a3261e' : ink;
   const map = cardTex((g, w, h) => {
     g.fillStyle = '#f2e8cf'; g.fillRect(0, 0, w, h); speckle(g, w, h, 90, ['#d9c89e'], 1);
@@ -2407,7 +2430,7 @@ function mdFace(c) {
       }
     } else if (su === 1) { // Strings: a cord of coins
       const n = p + 1;
-      word(cjk ? MD_DIGIT[n] + '索' : n + ' strings', 30, cjk ? 22 : 15);
+      word(cjk ? MD_DIGIT[n] + '索' : n + (n === 1 ? ' string' : ' strings'), 30, cjk ? 22 : 15);
       const cols = n > 5 ? 2 : 1;
       for (let k = 0; k < cols; k++) {
         const x = cols > 1 ? w / 2 + (k ? 16 : -16) : w / 2, cnt = cols > 1 ? (k ? Math.floor(n / 2) : Math.ceil(n / 2)) : n;
@@ -2426,7 +2449,7 @@ function mdFace(c) {
       word(cjk ? '萬' : 'myriads', 230, cjk ? 30 : 14);
     }
   }, 90, 260);
-  mdFaceCache.set(c, map);
+  mdFaceCache.set(key, labelled(map, () => mdFace(c)));
   return map;
 }
 function mdCard(c) { const face = new THREE.MeshStandardMaterial({ map: mdFace(c), roughness: 0.55 }); const m = new THREE.Mesh(mdGeo, [tcEdgeMat, tcEdgeMat, face, mdBackMat, tcEdgeMat, tcEdgeMat]); m.userData.mats = [face]; m.userData.c = c; return m; }
@@ -2814,8 +2837,11 @@ const tcBackMat = new THREE.MeshStandardMaterial({ roughness: 0.6, map: cardTex(
   for (let k = -h; k < w + h; k += 22) { g.beginPath(); g.moveTo(k, 0); g.lineTo(k + h, h); g.stroke(); g.beginPath(); g.moveTo(k + h, 0); g.lineTo(k, h); g.stroke(); }
 }, 140, 220) });
 const tcFaceCache = new Map();
+// The trumps by their English names, in the order of the Italian names above.
+const TC_TRUMPS_EN = ['The Magician', 'The Popess', 'The Empress', 'The Emperor', 'The Pope', 'The Lovers', 'The Chariot', 'Justice', 'The Hermit', 'The Wheel', 'Strength', 'The Hanged Man', 'Death', 'Temperance', 'The Devil', 'The Tower', 'The Star', 'The Moon', 'The Sun', 'Judgement', 'The World'];
 function tcFace(c) {
-  if (tcFaceCache.has(c)) return tcFaceCache.get(c);
+  const en = labelsEn(), key = en ? 'e' + c : c;
+  if (tcFaceCache.has(key)) return tcFaceCache.get(key);
   const T = window.LibrariumRules.tarocchi, su = T.suit(c), rk = T.rank(c);
   const map = cardTex((g, w, h) => {
     if (su === 4 || c === T.FOOL) {
@@ -2829,18 +2855,18 @@ function tcFace(c) {
       g.beginPath(); g.arc(w / 2, h * 0.52, 34, 0, TAU); g.fill(); g.stroke();
       for (let i = 0; i < (rk % 8) + 4; i++) { const a = i / ((rk % 8) + 4) * TAU; g.beginPath(); g.moveTo(w / 2 + Math.cos(a) * 40, h * 0.52 + Math.sin(a) * 40); g.lineTo(w / 2 + Math.cos(a) * 52, h * 0.52 + Math.sin(a) * 52); g.stroke(); }
       g.font = '17px "Amethysta",Georgia,serif'; g.fillStyle = '#3a2410';
-      g.fillText(c === T.FOOL ? 'Il Matto' : TC_TRUMPS[rk - 1], w / 2, h - 30, w - 20);
+      g.fillText(c === T.FOOL ? (en ? 'The Fool' : 'Il Matto') : (en ? TC_TRUMPS_EN : TC_TRUMPS)[rk - 1], w / 2, h - 30, w - 20);
       return;
     }
     const suit = TC_SUITS[su], col = TC_SUIT_COL[suit];
     g.fillStyle = '#f2e8cf'; g.fillRect(0, 0, w, h); speckle(g, w, h, 200, ['#c9b68e'], 1.2);
     g.strokeStyle = '#3a2a1a'; g.lineWidth = 5; g.strokeRect(6, 6, w - 12, h - 12);
     g.fillStyle = col; g.textAlign = 'left'; g.textBaseline = 'top';
-    const label = rk > 10 ? ['F', 'C', 'D', 'R'][rk - 11] : String(rk); // fante, cavallo, donna, re
+    const label = rk > 10 ? (en ? ['J', 'Kn', 'Q', 'K'] : ['F', 'C', 'D', 'R'])[rk - 11] : String(rk); // fante, cavallo, donna, re
     g.font = '700 30px "Montserrat",sans-serif'; g.fillText(label, 16, 14);
     if (rk > 10) {
       g.textAlign = 'center'; g.font = '600 26px "Amethysta",Georgia,serif';
-      g.fillText(['Fante', 'Cavallo', 'Regina', 'Re'][rk - 11], w / 2, h - 52);
+      g.fillText((en ? ['Jack', 'Knight', 'Queen', 'King'] : ['Fante', 'Cavallo', 'Regina', 'Re'])[rk - 11], w / 2, h - 52);
       suitMark(g, suit, w / 2, h * 0.45, 70, col);
       g.strokeStyle = col; g.lineWidth = 3; g.beginPath(); g.moveTo(w / 2 - 40, h * 0.2); g.lineTo(w / 2 - 22, h * 0.13); g.lineTo(w / 2, h * 0.19); g.lineTo(w / 2 + 22, h * 0.13); g.lineTo(w / 2 + 40, h * 0.2); g.stroke();
     } else {
@@ -2851,7 +2877,7 @@ function tcFace(c) {
       }
     }
   }, 140, 220);
-  tcFaceCache.set(c, map); return map;
+  tcFaceCache.set(key, labelled(map, () => tcFace(c))); return map;
 }
 function tcCard(c) {
   // A card the player may not see (online, a negative number): the back on both sides.
@@ -4055,16 +4081,22 @@ function buildLudo(group) {
 const JG_CHARS = [[null, '楚', '士', '象', '馬', '車', '包', '卒'], [null, '漢', '士', '象', '馬', '車', '包', '兵']];
 const JG_R = [0, 0.036, 0.024, 0.03, 0.03, 0.031, 0.03, 0.024];
 const jgTex = {};
+const JG_EN = [null, 'GENERAL', 'GUARD', 'ELEPHANT', 'HORSE', 'CHARIOT', 'CANNON', 'SOLDIER'];
 function jgFace(pl, t) {
-  const key = pl * 8 + t;
-  if (!jgTex[key]) jgTex[key] = tex(128, 128, (g, w) => {
+  const en = labelsEn(), key = en ? 'e' + (pl * 8 + t) : pl * 8 + t;
+  if (!jgTex[key]) jgTex[key] = labelled(tex(128, 128, (g, w) => {
     g.fillStyle = '#f0e6cc'; g.fillRect(0, 0, w, w);
     const ink = pl ? '#b0201a' : '#14506a';
     g.fillStyle = ink; g.textAlign = 'center'; g.textBaseline = 'middle';
+    if (en) {
+      g.font = `700 ${t === 1 ? 22 : 19}px "Montserrat",sans-serif`; g.fillText(JG_EN[t], 64, 56, 92);
+      g.font = '26px "Noto Serif CJK KR","Noto Serif CJK SC","Batang","SimSun",serif'; g.fillText(JG_CHARS[pl][t], 64, 88);
+      return;
+    }
     g.font = `${t === 1 ? 'bold 74px' : '62px'} "Noto Serif CJK KR","Noto Serif CJK SC","Batang","SimSun",serif`;
     g.fillText(JG_CHARS[pl][t], 64, 60);
     g.font = '600 15px "Montserrat",sans-serif'; g.fillText(XQ_LATIN[t], 64, 108);
-  });
+  }), () => jgFace(pl, t));
   return jgTex[key];
 }
 const jgSideMat = new THREE.MeshStandardMaterial({ color: 0xd9c9a0, roughness: 0.5 });
@@ -4271,17 +4303,24 @@ function xqCell(i) { const r = (i / 9) | 0, c = i % 9; return { x: (c - 4) * XQ_
 const XQ_CHARS = [[null, '帥', '仕', '相', '傌', '俥', '炮', '兵'], [null, '將', '士', '象', '馬', '車', '砲', '卒']];
 const XQ_LATIN = [null, 'G', 'A', 'E', 'H', 'R', 'C', 'S'];
 const xqTexCache = {};
+const XQ_EN = [null, 'GENERAL', 'ADVISOR', 'ELEPHANT', 'HORSE', 'CHARIOT', 'CANNON', 'SOLDIER'];
+const XQ_CJK = '"Noto Serif CJK SC","Noto Sans CJK SC","Songti SC","SimSun","PingFang SC","Microsoft YaHei",serif';
 function xqFace(pl, t) {
-  const key = pl * 8 + t;
-  if (!xqTexCache[key]) xqTexCache[key] = tex(128, 128, (g, w) => {
+  const en = labelsEn(), key = en ? 'e' + (pl * 8 + t) : pl * 8 + t;
+  if (!xqTexCache[key]) xqTexCache[key] = labelled(tex(128, 128, (g, w) => {
     g.fillStyle = '#efe2c2'; g.fillRect(0, 0, w, w);
     const ink = pl ? '#1a1a1a' : '#b0201a';
     g.strokeStyle = ink; g.lineWidth = 5; g.beginPath(); g.arc(64, 64, 52, 0, TAU); g.stroke();
     g.fillStyle = ink; g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.font = 'bold 64px "Noto Serif CJK SC","Noto Sans CJK SC","Songti SC","SimSun","PingFang SC","Microsoft YaHei",serif';
+    if (en) { // the English name large, the character small beneath it
+      g.font = '700 20px "Montserrat",sans-serif'; g.fillText(XQ_EN[t], 64, 56, 86);
+      g.font = `bold 26px ${XQ_CJK}`; g.fillText(XQ_CHARS[pl][t], 64, 88);
+      return;
+    }
+    g.font = `bold 64px ${XQ_CJK}`;
     g.fillText(XQ_CHARS[pl][t], 64, 62);
     g.font = '600 15px "Montserrat",sans-serif'; g.fillText(XQ_LATIN[t], 64, 106); // a small letter for readers without Chinese fonts
-  });
+  }), () => xqFace(pl, t));
   return xqTexCache[key];
 }
 const xqDiscGeo = new THREE.CylinderGeometry(0.03, 0.03, 0.016, 32);
@@ -4438,9 +4477,16 @@ const shogiShape = new THREE.Shape(); shogiShape.moveTo(-0.022, -0.026); shogiSh
 const shogiGeo = new THREE.ExtrudeGeometry(shogiShape, { depth: 0.01, bevelEnabled: false });
 const shogiLabelGeo = new THREE.PlaneGeometry(0.03, 0.03);
 const shogiKanji = {};
+// In English, a piece reads as Western shogi books name it; a promoted piece is red, with + where the name stays the same.
+const SHOGI_EN = { '歩': 'PAWN', '香': 'LANCE', '桂': 'KNIGHT', '銀': 'SILVER', '金': 'GOLD', '角': 'BISHOP', '飛': 'ROOK', '王': 'KING', '玉': 'KING', 'と': 'TOKIN', '杏': '+LANCE', '圭': '+KNIGHT', '全': '+SILVER', '馬': 'HORSE', '龍': 'DRAGON' };
 function shogiFace(ch, red) {
-  const key = ch + (red ? 'r' : '');
-  return shogiKanji[key] || (shogiKanji[key] = tex(64, 64, (g) => { g.fillStyle = '#ead2a0'; g.fillRect(0, 0, 64, 64); g.fillStyle = red ? '#b0201a' : '#1a1008'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `600 40px ${W6_CJK}`; g.fillText(ch, 32, 34); }));
+  const en = labelsEn(), key = ch + (red ? 'r' : '') + (en ? 'e' : '');
+  if (en) return shogiKanji[key] || (shogiKanji[key] = labelled(tex(128, 128, (g) => {
+    g.fillStyle = '#ead2a0'; g.fillRect(0, 0, 128, 128); g.fillStyle = red ? '#b0201a' : '#1a1008'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.font = '700 24px "Montserrat",sans-serif'; g.fillText(SHOGI_EN[ch] || ch, 64, 54, 120);
+    g.font = `600 28px ${W6_CJK}`; g.fillText(ch, 64, 92);
+  }), () => shogiFace(ch, red)));
+  return shogiKanji[key] || (shogiKanji[key] = labelled(tex(64, 64, (g) => { g.fillStyle = '#ead2a0'; g.fillRect(0, 0, 64, 64); g.fillStyle = red ? '#b0201a' : '#1a1008'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `600 40px ${W6_CJK}`; g.fillText(ch, 32, 34); }), () => shogiFace(ch, red)));
 }
 function shogiPiece(ch, far, red) {
   const wood = new THREE.MeshStandardMaterial({ color: 0xead2a0, roughness: 0.5 });
@@ -6181,8 +6227,9 @@ function hfArt(g, c) {
   g.strokeStyle = HFA.ink; g.lineWidth = 6; g.strokeRect(3, 3, 122, 200);
 }
 
-// Hanafuda cards, painted after the traditional designs (hanafuda-art.js), with a small caption along the foot in
-// English: the month, what the card shows, and its worth (bright 20, animal 10, ribbon 5, plain 1).
+// Hanafuda cards, painted after the traditional designs (hanafuda-art.js), with a small caption along the foot:
+// the month, what the card shows, and its worth (bright 20, animal 10, ribbon 5, plain 1). The caption is in English
+// unless the Labels switch asks for Japanese: the month and its plant, and the kind of card with its reading.
 const HF_W = 0.056, HF_H = 0.09;
 const HF_MONTH_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const hfFaceCache = new Map();
@@ -6191,20 +6238,25 @@ function hfCaption(c) {
   const what = kind === 'k' ? (name === 'lightning' ? 'lightning' : 'plain') : kind === 'rp' ? 'poem ribbon' : name;
   return { top: `${HF_MONTH_SHORT[mo]} · ${R.MONTH[mo]}`, low: what, pts: kind === 'b' ? '20' : kind === 'a' ? '10' : kind[0] === 'r' ? '5' : '1', bright: kind === 'b' };
 }
+const HF_MONTH_JA = ['一月 · 松', '二月 · 梅', '三月 · 桜', '四月 · 藤', '五月 · 菖蒲', '六月 · 牡丹', '七月 · 萩', '八月 · 芒', '九月 · 菊', '十月 · 紅葉', '十一月 · 柳', '十二月 · 桐'];
+const HF_KIND_JA = { b: '光 hikari', a: '種 tane', rp: '赤短 akatan', rb: '青短 aotan', rr: '短冊 tanzaku', k: 'カス kasu' };
+const HF_CJK = '"Noto Serif CJK JP","Noto Sans CJK JP","Hiragino Mincho ProN","Yu Mincho","SimSun",serif';
 function hfFace(c) {
-  if (hfFaceCache.has(c)) return hfFaceCache.get(c);
+  const en = labelsEn('en'), key = en ? c : 'j' + c;
+  if (hfFaceCache.has(key)) return hfFaceCache.get(key);
   const map = cardTex((g, w, h) => {
     g.save(); g.scale(w / 128, h / 206); hfArt(g, c); g.restore();
     const cap = hfCaption(c), s = w / 128;
+    if (!en) { const K = window.LibrariumRules.koikoi; cap.top = HF_MONTH_JA[c >> 2]; cap.low = HF_KIND_JA[K.kind(c)] || ''; }
     g.save(); g.scale(s, s);
     g.fillStyle = 'rgba(246,240,222,.92)'; g.fillRect(7, 172, 114, 27); g.strokeStyle = HFA.ink; g.lineWidth = 1; g.strokeRect(7, 172, 114, 27);
     g.fillStyle = HFA.ink; g.textAlign = 'left'; g.textBaseline = 'middle';
-    g.font = '600 9.5px "Montserrat",sans-serif'; g.fillText(cap.top, 11, 180);
-    g.font = '700 10px "Montserrat",sans-serif'; g.fillText(cap.low, 11, 191.5);
+    g.font = en ? '600 9.5px "Montserrat",sans-serif' : `600 9.5px ${HF_CJK}`; g.fillText(cap.top, 11, 180);
+    g.font = en ? '700 10px "Montserrat",sans-serif' : `700 10px ${HF_CJK}`; g.fillText(cap.low, 11, 191.5);
     g.textAlign = 'right'; g.fillStyle = cap.bright ? HFA.red : HFA.ink; g.font = '700 13px "Montserrat",sans-serif'; g.fillText(cap.pts, 117, 186);
     g.restore();
   }, 192, 309);
-  hfFaceCache.set(c, map); return map;
+  hfFaceCache.set(key, labelled(map, () => hfFace(c))); return map;
 }
 const hfGeo = new THREE.BoxGeometry(HF_W, 0.0016, HF_H);
 const hfBackMat = new THREE.MeshStandardMaterial({ roughness: 0.6, map: cardTex((g, w, h) => { g.fillStyle = '#1a1210'; g.fillRect(0, 0, w, h); g.fillStyle = '#8a1a12'; g.fillRect(12, 12, w - 24, h - 24); }, 64, 104) });
@@ -11274,6 +11326,21 @@ function renderVariants(g) {
       box.appendChild(b);
     }
   }
+  if (LABEL_TABLES.has(g.id)) { // the pieces' words in their own script and language, or in English: redrawn in place
+    box.hidden = false;
+    const label = document.createElement('span'); label.textContent = 'Labels'; box.appendChild(label);
+    for (const [st, text, tip] of [['orig', 'Original', g.id === 'tarocchi' ? 'The Italian names, as on the old Milanese packs' : g.id === 'koikoi' ? 'Captions in Japanese: the month, its plant, and the kind of card' : 'The characters as the pieces carry them'], ['en', 'English', g.id === 'koikoi' ? 'Captions in English: the month, what the card shows, and its worth' : 'The English names, with the original small beneath where it fits']]) {
+      const b = document.createElement('button'); b.textContent = text; b.title = tip; b.setAttribute('aria-pressed', String(labelsNow === st));
+      b.addEventListener('click', () => {
+        if (labelsNow === st) return;
+        store.labels = Object.assign(store.labels || {}, { [g.id]: st }); save();
+        labelsNow = st; relabel(play.ex.group); renderVariants(g);
+        if (!$('#lm-scoring').hidden) renderScoring();
+        if (typeof renderComponents === 'function' && !$('#lm-rules').hidden && $('#lm-rules').classList.contains('cp')) renderComponents(g); // the components list, where there is one
+      });
+      box.appendChild(b);
+    }
+  }
   if (play.resumed) { const b = document.createElement('button'); b.textContent = 'New game'; b.addEventListener('click', restartTable); box.appendChild(b); }
   // On-off rules, such as Hex's swap rule. Changing one restarts the game, like a variant.
   for (const t of g.toggles || []) {
@@ -11758,6 +11825,7 @@ async function startGame(ex) {
   const g = GAMES[ex.game], P = PRES[ex.game];
   play.ex = ex; play.game = g; play.P = P; play.token++;
   packNow = packFor(g); // the cards are drawn in the pack chosen for this table
+  labelsNow = labelsFor(g); // and the pieces with the labels chosen for it
   play.phase = 'idle'; play.moves = []; play.selected = null; // nothing from the last table carries over during the glide
   $('#lm-choices').hidden = true;
   g.surface = ex.surface;
@@ -11788,6 +11856,7 @@ async function startGame(ex) {
   if (on) Object.assign(g, R.unpackState(on.snap.state));
   renderVariants(g);
   P.setup(ex);
+  if (labelsNow) relabel(ex.group); // any display piece the table reuses
   play.turnNo = 0; play.coachSeen = new Set(); $('#lm-coach').hidden = true; $('#lm-choices').classList.remove('replaybar');
   $('#lm-replayBtn').hidden = true; startHistory();
   showPlacard(false); $('#lm-hint').style.opacity = 0; rail.hidden = true; index.hidden = true; indexBtn.setAttribute('aria-expanded', 'false');
@@ -12758,6 +12827,7 @@ function leaveGame() {
   play.token++; clearHighlights(); clearLastMove(); $('#lm-choices').hidden = true;
   if (play.P && play.P.leave) play.P.leave(play.ex);
   $('#lm-coach').hidden = true; $('#lm-moves').hidden = true; showScoring(false); $('#lm-choices').classList.remove('replaybar'); hudMenu(false);
+  if (labelsNow) { labelsNow = null; relabel(play.ex.group); } // the exhibit on display goes back to its own default
   mode = 'gallery'; packNow = 'french'; chatSeat();
   $('#lm-hud').hidden = true; rail.hidden = false; $('#lm-hint').style.opacity = 1;
   root.classList.remove('playing');

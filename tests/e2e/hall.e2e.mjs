@@ -279,6 +279,29 @@ test('shogi: the rules open a components list, each piece pictured and named in 
   await leave();
 });
 
+test('shogi: the Labels switch redraws the pieces in English and back, and the exhibit leaves in kanji', { timeout: LONG * 2 }, async () => {
+  const onShow = () => page.evaluate(() => { const ex = window.__archives.STOPS.find(x => x.id === 'shogi'); let n = 0; ex.group.traverse(o => { const m = o.material; if (m && !Array.isArray(m) && m.map && m.map.image && m.map.image.width === 128 && m.map.image.height === 128 && o.geometry && o.geometry.type === 'PlaneGeometry') n++; }); return n; });
+  const shown = await onShow();
+  await sit('shogi'); await sleep(1500);
+  // English faces are drawn at 128 pixels, the kanji at 64: count the label faces of each size on the table.
+  const sizes = () => page.evaluate(() => { const n = { 64: 0, 128: 0 }; window.__archives.play.ex.group.traverse(o => { const m = o.material; if (m && !Array.isArray(m) && m.map && m.map.image && o.geometry && o.geometry.type === 'PlaneGeometry' && m.map.image.height === m.map.image.width && n[m.map.image.width] !== undefined && o.parent && o.parent.visible) n[m.map.image.width]++; }); return n; });
+  const click = t => page.evaluate(t => [...document.querySelectorAll('#lm-variant button')].find(b => b.textContent === t).click(), t);
+  const before = await sizes();
+  assert.ok(before[64] >= 40, `forty kanji faces to start (${JSON.stringify(before)})`);
+  await click('English'); await sleep(300);
+  const en = await sizes();
+  assert.ok(en[64] === 0 && en[128] === before[128] + before[64], `every face in English (${JSON.stringify(en)})`);
+  assert.equal(await page.evaluate(() => [...document.querySelectorAll('#lm-variant button')].find(b => b.textContent === 'English').getAttribute('aria-pressed')), 'true');
+  await click('Original'); await sleep(300);
+  assert.deepEqual(await sizes(), before, 'and back to kanji');
+  await click('English'); await sleep(300);
+  await leave();
+  assert.equal(await onShow(), shown, 'the exhibit on display is back in kanji');
+  await sit('shogi'); await sleep(1500); // the choice is kept for the table; put it back for the tests that follow
+  assert.equal((await sizes())[64], 0, 'English again on sitting down');
+  await click('Original'); await leave();
+});
+
 // No screenshot here: a software-rendered frame of Bao's sixty-four seeds took from one to five minutes to capture, depending on the machine's load.
 test('bao: the guide opens a first game', { timeout: LONG * 2 }, async t => {
   let t0 = Date.now(); const lap = n => { t.diagnostic(`${n} ${((Date.now() - t0) / 1000).toFixed(1)} s`); t0 = Date.now(); }; // timings, to see a slow step in CI

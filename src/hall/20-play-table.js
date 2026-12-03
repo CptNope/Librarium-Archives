@@ -28,6 +28,7 @@ async function startGame(ex) {
   const g = GAMES[ex.game], P = PRES[ex.game];
   play.ex = ex; play.game = g; play.P = P; play.token++;
   packNow = packFor(g); // the cards are drawn in the pack chosen for this table
+  labelsNow = labelsFor(g); // and the pieces with the labels chosen for it
   play.phase = 'idle'; play.moves = []; play.selected = null; // nothing from the last table carries over during the glide
   $('#lm-choices').hidden = true;
   g.surface = ex.surface;
@@ -58,6 +59,7 @@ async function startGame(ex) {
   if (on) Object.assign(g, R.unpackState(on.snap.state));
   renderVariants(g);
   P.setup(ex);
+  if (labelsNow) relabel(ex.group); // any display piece the table reuses
   play.turnNo = 0; play.coachSeen = new Set(); $('#lm-coach').hidden = true; $('#lm-choices').classList.remove('replaybar');
   $('#lm-replayBtn').hidden = true; startHistory();
   showPlacard(false); $('#lm-hint').style.opacity = 0; rail.hidden = true; index.hidden = true; indexBtn.setAttribute('aria-expanded', 'false');
