@@ -265,6 +265,20 @@ test('chaturaji: a friend takes the black army at this screen', { timeout: LONG 
   await leave();
 });
 
+test('shogi: the rules open a components list, each piece pictured and named in both languages', { timeout: LONG * 2 }, async () => {
+  await sit('shogi'); await sleep(1500);
+  const got = await page.evaluate(() => {
+    const rb = document.getElementById('lm-rulesBtn'); if (document.getElementById('lm-rules').hidden) rb.click(); document.getElementById('lm-componentsBtn').click();
+    const r = document.getElementById('lm-rules'), li = [...r.querySelectorAll('.cplist li')];
+    return { shown: !r.hidden, n: li.length, pics: li.filter(x => x.querySelector('.cpimg')).length, text: r.textContent, focus: document.activeElement === r.querySelector('h3') };
+  });
+  assert.ok(got.shown && got.n === 8 && got.pics === 8, `eight kinds of piece, each with a picture (${got.n}, ${got.pics})`);
+  assert.match(got.text, /Pawn ×9/); assert.match(got.text, /歩兵 fuhyō/); assert.ok(got.focus, 'the heading takes the focus');
+  const back = await page.evaluate(() => { [...document.querySelectorAll('#lm-rules .hudbtn')].find(b => b.textContent === 'Back to the rules').click(); return document.getElementById('lm-rules').textContent; });
+  assert.match(back, /How to play Shogi/);
+  await leave();
+});
+
 // No screenshot here: a software-rendered frame of Bao's sixty-four seeds took from one to five minutes to capture, depending on the machine's load.
 test('bao: the guide opens a first game', { timeout: LONG * 2 }, async t => {
   let t0 = Date.now(); const lap = n => { t.diagnostic(`${n} ${((Date.now() - t0) / 1000).toFixed(1)} s`); t0 = Date.now(); }; // timings, to see a slow step in CI

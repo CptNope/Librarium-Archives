@@ -72,6 +72,7 @@ flowchart LR
 - **The table lamp:** sitting down brings up a warm light over the board while the hall's candles ease back; it fades when you leave.
 - **Esc** clears a selection, or leaves the table.
 - **Rules** reopens the *How to play* panel, which ends with a note on where the rules come from.
+- **Components**, in the rules of twenty-one tables (the chess family from Chaturanga to Courier chess, Xiangqi, Janggi, Shogi, Makruk, Jungle, Brandubh, Hnefatafl, Tablut, L'Attaque, Mahjong, Ma Diao, Hanafuda, Ganjifa and Tarocchi), lists every kind of piece, card or tile: a picture of it as the table draws it, its English name and its name in its own language, how many each side has, and what it does. **Back to the rules** returns to the rules.
 
 ## Table options
 

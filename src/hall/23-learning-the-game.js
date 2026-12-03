@@ -238,7 +238,7 @@ $('#lm-coachOff').addEventListener('click', () => {
   $('#lm-coach').hidden = true; renderRules(play.game);
 });
 function renderRules(g) {
-  const r = $('#lm-rules'); r.innerHTML = '';
+  const r = $('#lm-rules'); r.innerHTML = ''; r.classList.remove('cp');
   const x = document.createElement('button'); x.className = 'panelclose'; x.id = 'lm-rulesClose'; x.setAttribute('aria-label', 'Close the rules'); x.textContent = '×';
   x.addEventListener('click', () => { r.hidden = true; $('#lm-rulesBtn').focus({ preventScroll: true }); }); r.appendChild(x);
   const h = document.createElement('h3'); h.textContent = 'How to play ' + g.name; r.appendChild(h);
@@ -250,6 +250,10 @@ function renderRules(g) {
     const on = coachOn(g), gb = document.createElement('button'); gb.className = 'hudbtn'; gb.textContent = on ? 'Guide: on' : 'Guide: off'; gb.setAttribute('aria-pressed', String(on));
     gb.addEventListener('click', () => { store.guide = Object.assign(store.guide || {}, { [g.id]: !on }); save(); if (on) $('#lm-coach').hidden = true; else coachCheck(); renderRules(g); });
     r.appendChild(gb); r.appendChild(document.createTextNode(' '));
+  }
+  if (COMPONENTS[g.id]) { // the pieces, cards or tiles, by name
+    const cb = document.createElement('button'); cb.className = 'hudbtn'; cb.id = 'lm-componentsBtn'; cb.textContent = 'Components';
+    cb.addEventListener('click', () => { renderComponents(g); r.scrollTop = 0; r.querySelector('h3').focus({ preventScroll: true }); }); r.appendChild(cb); r.appendChild(document.createTextNode(' '));
   }
   const close = document.createElement('button'); close.className = 'hudbtn'; close.textContent = 'Got it';
   close.addEventListener('click', () => { r.hidden = true; }); r.appendChild(close);

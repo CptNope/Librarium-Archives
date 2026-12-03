@@ -280,6 +280,20 @@
 #lm-app .sccards{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px}
 #lm-app .scthumb{border-radius:3px;box-shadow:0 1px 3px rgba(0,0,0,.55);background:#f2e8cf}
 #lm-app .scthumb.dim{opacity:.32}
+/* The components list: a picture of each piece beside its names and what it does. */
+#lm-app .rules.cp{width:min(440px,calc(100vw - 32px))}
+#lm-app .rules.cp h3{padding-right:40px;outline:none}
+#lm-app .rules ul.cplist{list-style:none;padding:0;margin:10px 0 0;display:flex;flex-direction:column;gap:10px}
+#lm-app .rules .cplist li{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;margin:0;padding:8px 0;border-top:1px solid var(--line)}
+#lm-app .rules .cplist li:first-child{border-top:0}
+#lm-app .cppics{display:flex;gap:4px;align-items:center;min-width:64px}
+#lm-app .cpimg{display:block;flex:none;border-radius:2px}
+#lm-app .cpimg.face{box-shadow:0 1px 3px rgba(0,0,0,.45)}
+#lm-app .cptext{display:flex;flex-direction:column;gap:2px;min-width:0}
+#lm-app .cptext b{font-weight:600;color:var(--parchment)}
+#lm-app .cpnative{font-size:15px;color:var(--gold)}
+#lm-app .cprole{font-size:13px;line-height:1.4;color:var(--dust)}
+@media (max-width:420px){#lm-app .rules .cplist li{grid-template-columns:1fr}}
 #lm-app .win{position:absolute;inset:0;display:grid;place-items:center;background:rgba(6,4,3,.55);padding:16px}
 #lm-app .win .card{background:var(--panel);border:1px solid var(--gold);padding:28px 30px;max-width:420px;text-align:center}
 #lm-app .win h3{font-family:var(--f-display);font-weight:400;color:var(--gold);font-size:34px;margin:0}
