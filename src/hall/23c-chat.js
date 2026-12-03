@@ -99,7 +99,7 @@ function chatShow(on) {
   if (on && !(play.online && mode === 'play')) return;
   chatPanel.hidden = !on; chatBtn.setAttribute('aria-expanded', String(on));
   if (on) {
-    hudMenu(false); $('#lm-rules').hidden = true; $('#lm-moves').hidden = true; $('#lm-movesBtn').setAttribute('aria-expanded', 'false');
+    hudMenu(false); $('#lm-rules').hidden = true; $('#lm-moves').hidden = true; showScoring(false); $('#lm-movesBtn').setAttribute('aria-expanded', 'false');
     chatPeekHide(true); chatRead();
     const log = $('#lm-chatLog'); log.scrollTop = log.scrollHeight;
     if (!matchMedia('(pointer: coarse)').matches) $('#lm-chatText').focus({ preventScroll: true }); // a phone keeps its keyboard down until asked

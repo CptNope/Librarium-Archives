@@ -120,6 +120,7 @@
     <div class="hudtop">
       <div class="hudtitle" id="lm-hudTitle"></div>
       <div class="score" id="lm-score"></div>
+      <button class="hudbtn" id="lm-scoringBtn" hidden aria-expanded="false" aria-controls="lm-scoring" title="What scores at this table, with the cards themselves">Scoring</button>
       <button class="hudbtn hudmenu" id="lm-hudMenuBtn" aria-expanded="false" aria-controls="lm-hudMore"><svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Options</button>
       <div class="hudmore" id="lm-hudMore">
         <div class="level" id="lm-level" role="group" aria-label="How hard the Scribe plays">
@@ -138,6 +139,7 @@
       <button class="hudbtn" id="lm-leaveBtn">Leave<span class="long"> the table</span></button>
     </div>
     <div class="rules" id="lm-rules" role="region" aria-label="Rules of this game" hidden></div>
+    <div class="rules scoring" id="lm-scoring" role="region" aria-label="What scores at this table" hidden></div>
     <div class="rules moves" id="lm-moves" role="region" aria-label="Moves so far" hidden>
       <button class="panelclose" id="lm-movesClose" aria-label="Close the moves">×</button>
       <h3>Moves</h3>

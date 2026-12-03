@@ -60,6 +60,9 @@ Online play is off unless you set the shortcode's online attribute (or the widge
 
 == Changelog ==
 
+= 0.67.0 =
+* A Scoring chart at eighteen card and tile tables: every way to score, with the cards themselves.
+
 = 0.66.1 =
 * The table lamp follows the player, so pieces read from the far seat online; "Review turns played" at the end of a game; Hanafuda dated by 1816.
 

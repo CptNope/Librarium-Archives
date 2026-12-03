@@ -287,6 +287,12 @@ test('scopa: the Pack switch redraws the cards in place, and a hand goes on', { 
   assert.notEqual(await faces(), before, 'the cards were not redrawn');
   assert.equal(await page.evaluate(() => window.__archives.play.moves.length), moves, 'switching the pack restarted the hand');
   assert.doesNotMatch(await page.evaluate(() => document.getElementById('lm-rules').textContent + document.getElementById('lm-msg').textContent), /\b(swords|batons)\b/);
+  // The scoring chart opens beside the score, drawn with the table's own cards, in the pack now chosen.
+  await page.evaluate(() => document.getElementById('lm-scoringBtn').click()); await sleep(300);
+  const chart = await page.evaluate(() => ({ shown: !document.getElementById('lm-scoring').hidden, thumbs: document.querySelectorAll('#lm-scoring canvas.scthumb').length, text: document.getElementById('lm-scoring').textContent }));
+  assert.ok(chart.shown && chart.thumbs >= 8, 'the scoring chart did not open with its cards');
+  assert.match(chart.text, /Settebello/); assert.doesNotMatch(chart.text, /\b(swords|batons)\b/);
+  await page.evaluate(() => document.getElementById('lm-scoringBtn').click());
   await playAny(); await sleep(400); await yourTurn();
   await page.evaluate(() => [...document.querySelectorAll('#lm-variant button')].find(b => b.textContent === 'Latin').click());
   await leave();

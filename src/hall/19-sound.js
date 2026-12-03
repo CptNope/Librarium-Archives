@@ -219,6 +219,7 @@ function renderVariants(g) {
         store.packs = Object.assign(store.packs || {}, { [g.id]: st }); save();
         packNow = st; reskinCards(play.ex.group, st); renderVariants(g); updateScore();
         renderRules(g); // open or not, so it names the cards as they are now
+        if (!$('#lm-scoring').hidden) renderScoring();
         if (play.phase === 'choose') { renderChoices(play.moves); setMsg(turnName(), (play.P.prompt ? play.P.prompt() : '')); }
       });
       box.appendChild(b);
