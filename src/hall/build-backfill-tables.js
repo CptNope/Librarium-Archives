@@ -23,17 +23,24 @@ function xqCell(i) { const r = (i / 9) | 0, c = i % 9; return { x: (c - 4) * XQ_
 const XQ_CHARS = [[null, '帥', '仕', '相', '傌', '俥', '炮', '兵'], [null, '將', '士', '象', '馬', '車', '砲', '卒']];
 const XQ_LATIN = [null, 'G', 'A', 'E', 'H', 'R', 'C', 'S'];
 const xqTexCache = {};
+const XQ_EN = [null, 'GENERAL', 'ADVISOR', 'ELEPHANT', 'HORSE', 'CHARIOT', 'CANNON', 'SOLDIER'];
+const XQ_CJK = '"Noto Serif CJK SC","Noto Sans CJK SC","Songti SC","SimSun","PingFang SC","Microsoft YaHei",serif';
 function xqFace(pl, t) {
-  const key = pl * 8 + t;
-  if (!xqTexCache[key]) xqTexCache[key] = tex(128, 128, (g, w) => {
+  const en = labelsEn(), key = en ? 'e' + (pl * 8 + t) : pl * 8 + t;
+  if (!xqTexCache[key]) xqTexCache[key] = labelled(tex(128, 128, (g, w) => {
     g.fillStyle = '#efe2c2'; g.fillRect(0, 0, w, w);
     const ink = pl ? '#1a1a1a' : '#b0201a';
     g.strokeStyle = ink; g.lineWidth = 5; g.beginPath(); g.arc(64, 64, 52, 0, TAU); g.stroke();
     g.fillStyle = ink; g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.font = 'bold 64px "Noto Serif CJK SC","Noto Sans CJK SC","Songti SC","SimSun","PingFang SC","Microsoft YaHei",serif';
+    if (en) { // the English name large, the character small beneath it
+      g.font = '700 20px "Montserrat",sans-serif'; g.fillText(XQ_EN[t], 64, 56, 86);
+      g.font = `bold 26px ${XQ_CJK}`; g.fillText(XQ_CHARS[pl][t], 64, 88);
+      return;
+    }
+    g.font = `bold 64px ${XQ_CJK}`;
     g.fillText(XQ_CHARS[pl][t], 64, 62);
     g.font = '600 15px "Montserrat",sans-serif'; g.fillText(XQ_LATIN[t], 64, 106); // a small letter for readers without Chinese fonts
-  });
+  }), () => xqFace(pl, t));
   return xqTexCache[key];
 }
 const xqDiscGeo = new THREE.CylinderGeometry(0.03, 0.03, 0.016, 32);

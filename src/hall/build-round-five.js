@@ -64,16 +64,22 @@ function buildLudo(group) {
 const JG_CHARS = [[null, '楚', '士', '象', '馬', '車', '包', '卒'], [null, '漢', '士', '象', '馬', '車', '包', '兵']];
 const JG_R = [0, 0.036, 0.024, 0.03, 0.03, 0.031, 0.03, 0.024];
 const jgTex = {};
+const JG_EN = [null, 'GENERAL', 'GUARD', 'ELEPHANT', 'HORSE', 'CHARIOT', 'CANNON', 'SOLDIER'];
 function jgFace(pl, t) {
-  const key = pl * 8 + t;
-  if (!jgTex[key]) jgTex[key] = tex(128, 128, (g, w) => {
+  const en = labelsEn(), key = en ? 'e' + (pl * 8 + t) : pl * 8 + t;
+  if (!jgTex[key]) jgTex[key] = labelled(tex(128, 128, (g, w) => {
     g.fillStyle = '#f0e6cc'; g.fillRect(0, 0, w, w);
     const ink = pl ? '#b0201a' : '#14506a';
     g.fillStyle = ink; g.textAlign = 'center'; g.textBaseline = 'middle';
+    if (en) {
+      g.font = `700 ${t === 1 ? 22 : 19}px "Montserrat",sans-serif`; g.fillText(JG_EN[t], 64, 56, 92);
+      g.font = '26px "Noto Serif CJK KR","Noto Serif CJK SC","Batang","SimSun",serif'; g.fillText(JG_CHARS[pl][t], 64, 88);
+      return;
+    }
     g.font = `${t === 1 ? 'bold 74px' : '62px'} "Noto Serif CJK KR","Noto Serif CJK SC","Batang","SimSun",serif`;
     g.fillText(JG_CHARS[pl][t], 64, 60);
     g.font = '600 15px "Montserrat",sans-serif'; g.fillText(XQ_LATIN[t], 64, 108);
-  });
+  }), () => jgFace(pl, t));
   return jgTex[key];
 }
 const jgSideMat = new THREE.MeshStandardMaterial({ color: 0xd9c9a0, roughness: 0.5 });

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.70.0: Original or English labels
+
+From Librarium Games' notes: a way to read the pieces and cards of a game in their own language or in English.
+
+- **Labels**, a switch beside the board at Shogi, Xiangqi, Janggi, Ma Diao and Tarocchi, redraws every piece or card in place. In English, a shogi pawn reads PAWN with 歩 small beneath it, as in the sketch that came with the notes. Xiangqi and Janggi pieces read GENERAL, ADVISOR or GUARD, ELEPHANT, HORSE, CHARIOT, CANNON and SOLDIER, with their characters beneath. Promoted shogi pieces read TOKIN, +LANCE, +KNIGHT, +SILVER, HORSE and DRAGON in red. Ma Diao's money cards are worded in English, and Tarocchi's trumps and court cards are named in English instead of Italian.
+- The choice is kept for each table. The game is not restarted, the scoring chart follows it, and the exhibit on display keeps its original labels when you leave.
+- **Ma Diao:** a single string now reads "1 string".
+- **Docs:** the visiting guide describes the switch.
+- **Tests:** a hall test switches Shogi's labels to English and back, and checks that the exhibit on display leaves in kanji and that the choice is kept.
+
 ## 0.69.0: A components list in the rules
 
 From Librarium Games' notes: in a game's rule book, a way to see the pieces and what they are called.

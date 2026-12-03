@@ -13,8 +13,11 @@ const tcBackMat = new THREE.MeshStandardMaterial({ roughness: 0.6, map: cardTex(
   for (let k = -h; k < w + h; k += 22) { g.beginPath(); g.moveTo(k, 0); g.lineTo(k + h, h); g.stroke(); g.beginPath(); g.moveTo(k + h, 0); g.lineTo(k, h); g.stroke(); }
 }, 140, 220) });
 const tcFaceCache = new Map();
+// The trumps by their English names, in the order of the Italian names above.
+const TC_TRUMPS_EN = ['The Magician', 'The Popess', 'The Empress', 'The Emperor', 'The Pope', 'The Lovers', 'The Chariot', 'Justice', 'The Hermit', 'The Wheel', 'Strength', 'The Hanged Man', 'Death', 'Temperance', 'The Devil', 'The Tower', 'The Star', 'The Moon', 'The Sun', 'Judgement', 'The World'];
 function tcFace(c) {
-  if (tcFaceCache.has(c)) return tcFaceCache.get(c);
+  const en = labelsEn(), key = en ? 'e' + c : c;
+  if (tcFaceCache.has(key)) return tcFaceCache.get(key);
   const T = window.LibrariumRules.tarocchi, su = T.suit(c), rk = T.rank(c);
   const map = cardTex((g, w, h) => {
     if (su === 4 || c === T.FOOL) {
@@ -28,18 +31,18 @@ function tcFace(c) {
       g.beginPath(); g.arc(w / 2, h * 0.52, 34, 0, TAU); g.fill(); g.stroke();
       for (let i = 0; i < (rk % 8) + 4; i++) { const a = i / ((rk % 8) + 4) * TAU; g.beginPath(); g.moveTo(w / 2 + Math.cos(a) * 40, h * 0.52 + Math.sin(a) * 40); g.lineTo(w / 2 + Math.cos(a) * 52, h * 0.52 + Math.sin(a) * 52); g.stroke(); }
       g.font = '17px "Amethysta",Georgia,serif'; g.fillStyle = '#3a2410';
-      g.fillText(c === T.FOOL ? 'Il Matto' : TC_TRUMPS[rk - 1], w / 2, h - 30, w - 20);
+      g.fillText(c === T.FOOL ? (en ? 'The Fool' : 'Il Matto') : (en ? TC_TRUMPS_EN : TC_TRUMPS)[rk - 1], w / 2, h - 30, w - 20);
       return;
     }
     const suit = TC_SUITS[su], col = TC_SUIT_COL[suit];
     g.fillStyle = '#f2e8cf'; g.fillRect(0, 0, w, h); speckle(g, w, h, 200, ['#c9b68e'], 1.2);
     g.strokeStyle = '#3a2a1a'; g.lineWidth = 5; g.strokeRect(6, 6, w - 12, h - 12);
     g.fillStyle = col; g.textAlign = 'left'; g.textBaseline = 'top';
-    const label = rk > 10 ? ['F', 'C', 'D', 'R'][rk - 11] : String(rk); // fante, cavallo, donna, re
+    const label = rk > 10 ? (en ? ['J', 'Kn', 'Q', 'K'] : ['F', 'C', 'D', 'R'])[rk - 11] : String(rk); // fante, cavallo, donna, re
     g.font = '700 30px "Montserrat",sans-serif'; g.fillText(label, 16, 14);
     if (rk > 10) {
       g.textAlign = 'center'; g.font = '600 26px "Amethysta",Georgia,serif';
-      g.fillText(['Fante', 'Cavallo', 'Regina', 'Re'][rk - 11], w / 2, h - 52);
+      g.fillText((en ? ['Jack', 'Knight', 'Queen', 'King'] : ['Fante', 'Cavallo', 'Regina', 'Re'])[rk - 11], w / 2, h - 52);
       suitMark(g, suit, w / 2, h * 0.45, 70, col);
       g.strokeStyle = col; g.lineWidth = 3; g.beginPath(); g.moveTo(w / 2 - 40, h * 0.2); g.lineTo(w / 2 - 22, h * 0.13); g.lineTo(w / 2, h * 0.19); g.lineTo(w / 2 + 22, h * 0.13); g.lineTo(w / 2 + 40, h * 0.2); g.stroke();
     } else {
@@ -50,7 +53,7 @@ function tcFace(c) {
       }
     }
   }, 140, 220);
-  tcFaceCache.set(c, map); return map;
+  tcFaceCache.set(key, labelled(map, () => tcFace(c))); return map;
 }
 function tcCard(c) {
   // A card the player may not see (online, a negative number): the back on both sides.

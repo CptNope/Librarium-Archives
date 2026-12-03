@@ -2,6 +2,7 @@
 01-host.js
 02-renderer.js
 03-textures.js
+03b-labels.js
 04-materials.js
 04b-merge.js
 05-hall.js
