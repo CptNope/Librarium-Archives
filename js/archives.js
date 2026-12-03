@@ -12391,7 +12391,7 @@ function cpPhoto(obj) {
   const R = cpRenderer(), box = new THREE.Box3().setFromObject(obj), c = box.getCenter(new THREE.Vector3()), s = box.getSize(new THREE.Vector3());
   const span = Math.max(s.x, s.y, s.z) || 0.05;
   obj.position.sub(c); R.scene.add(obj);
-  R.cam.position.set(span * 0.5, span * 1.1, span * 2.5); // a three-quarter view, a little from above R.cam.lookAt(0, 0, 0);
+  R.cam.position.set(span * 0.5, span * 1.1, span * 2.5); R.cam.lookAt(0, 0, 0); // a three-quarter view, a little from above
   R.r.render(R.scene, R.cam); R.scene.remove(obj);
   const cv = document.createElement('canvas'); cv.width = cv.height = 160; cv.getContext('2d').drawImage(R.r.domElement, 0, 0);
   cv.style.width = cv.style.height = '64px'; cv.className = 'cpimg';
