@@ -25,7 +25,7 @@ let server, browser, page, base;
 const errors = [];
 
 // Every table a test touches is marked as seen, so its rules panel stays shut; the Scribe plays Gentle to keep it quick.
-const SEEN = ['newqueen', 'chess', 'dotsboxes', 'ur', 'snakes', 'chinese', 'chaturaji', 'gin', 'bao', 'scopa', 'patience', 'cassino', 'faro', 'bridge'];
+const SEEN = ['newqueen', 'chess', 'dotsboxes', 'ur', 'snakes', 'chinese', 'chaturaji', 'gin', 'touring', 'bao', 'scopa', 'patience', 'cassino', 'faro', 'bridge'];
 async function open(path = 'index.html') {
   page = await browser.newPage({ viewport: { width: 900, height: 560 } });
   page.on('pageerror', e => errors.push(String(e).slice(0, 300)));
@@ -223,6 +223,24 @@ test('chinese checkers: three round the star, a friend and the Scribe', { timeou
 
 // A card table at one screen with a friend: before each turn a screen covers the table while the device changes
 // hands, and only then is the next player's hand shown, every message written for that player.
+test('touring: a Go and miles are played where they belong, and every one of the hundred cards is on the table', { timeout: LONG * 2 }, async () => {
+  await sit('touring'); await sleep(2000);
+  const G = () => page.evaluate(() => { const T = window.__archives.GAMES.touring, P = window.__archives.PRES.touring; return { me: T.toMove, need: T.need.slice(), trip: T.trip.map(t => t.length), battle: T.battle.map(b => b.length), over: !!T.over, meshes: P.mesh.size, moves: window.__archives.play.moves.map(m => m.kind), score: document.getElementById('lm-score').textContent }; });
+  let s = await G();
+  assert.equal(s.meshes, 100, 'a hundred cards laid out');
+  assert.match(s.score, /miles of 50/);
+  // Play your turns as the Scribe would, a dozen of them, waiting for the Scribe between.
+  for (let k = 0; k < 12 && !(await G()).over; k++) {
+    await page.waitForFunction(() => { const T = window.__archives.GAMES.touring; return T.over || (T.toMove === 0 && window.__archives.play.moves.length); }, null, { timeout: LONG });
+    await page.evaluate(async () => { const M = window.__archives, T = M.GAMES.touring; if (T.over) return; for (const m of T.aiPlan()) await M.choose(Object.assign({}, m, { pl: 0 })); });
+    await sleep(900);
+  }
+  s = await G();
+  assert.equal(s.meshes, 100, 'still a hundred cards');
+  assert.ok(s.battle[0] + s.battle[1] > 0, `a Go or a delay was played (${JSON.stringify(s)})`);
+  await leave();
+});
+
 test('gin: pass the device, each hand shown only to its player', { timeout: LONG * 2 }, async () => {
   await sit('gin'); await sleep(1500);
   const click = text => page.evaluate(t => [...document.querySelectorAll('#lm-variant button')].find(b => b.textContent.trim() === t).click(), text);

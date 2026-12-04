@@ -14,13 +14,13 @@ export const FAMILIES = [
   ['Territory and enclosure', 'Surround, close in or flip to own the most of the board.', ['go', 'dotsboxes', 'reversi']],
   ['Running and jumping races', 'Move a whole army across the board by steps and chains of hops.', ['halma', 'chinese']],
   ['Mancala', 'Sow seeds round a row of pits and capture by count.', ['oware', 'kalah', 'bao']],
-  ['Cards', 'Tricks, bidding, melds, rummy, fishing, combinations and patience, and cards made for other uses.', ['cards', 'karnoffel', 'tarot', 'primero', 'courtcards', 'ombre', 'cribbage', 'notforplay', 'faro', 'scopa', 'popejoan', 'whist', 'nainjaune', 'patience', 'cassino', 'skat', 'ecarte', 'bezique', 'euchre', 'conquian', 'pinochle', 'hearts', 'gin', 'bridge', 'spades', 'koikoi', 'ganjifa', 'madiao']],
+  ['Cards', 'Tricks, bidding, melds, rummy, fishing, combinations and patience, and cards made for other uses.', ['cards', 'karnoffel', 'tarot', 'primero', 'courtcards', 'ombre', 'cribbage', 'notforplay', 'faro', 'scopa', 'popejoan', 'whist', 'nainjaune', 'patience', 'cassino', 'skat', 'ecarte', 'bezique', 'euchre', 'conquian', 'pinochle', 'hearts', 'touring', 'gin', 'bridge', 'spades', 'koikoi', 'ganjifa', 'madiao']],
   ['Tiles', 'Dominoes and mahjong.', ['dominoes', 'mahjong']],
 ];
 
 // Other names an exhibit goes by in docs/exhibits.md and docs/scribe.md, beyond its title and its engine's name.
 export const ALIASES = {
-  ur: ['Ur', 'Royal Game of Ur'], scopa: ['Scopa'], euchre: ['Euchre'], bezique: ['Bézique'], karnoffel: ['Karnöffel'], ombre: ['Ombre'], conquian: ['Conquian'], cassino: ['Cassino'], skat: ['Skat'], pinochle: ['Pinochle'], hearts: ['Hearts'], primero: ['Primero', 'Primiera'], faro: ['Faro', 'Pharaon'], popejoan: ['Pope Joan'], nainjaune: ['Nain Jaune', 'Yellow Dwarf'], bellhammer: ['Bell and Hammer', 'Glocke und Hammer', 'Schimmel'], lattaque: ['L\'Attaque', 'The Attack'], ganjifa: ['Ganjifa'], zohnahl: ['Zohn Ahl'], madiao: ['Ma Diao', 'Madiao'], ecarte: ['Écarté', 'Ecarte'], gin: ['Gin Rummy', 'Gin'], bridge: ['Contract Bridge', 'Bridge'], spades: ['Spades'],
+  ur: ['Ur', 'Royal Game of Ur'], scopa: ['Scopa'], euchre: ['Euchre'], bezique: ['Bézique'], karnoffel: ['Karnöffel'], ombre: ['Ombre'], conquian: ['Conquian'], cassino: ['Cassino'], skat: ['Skat'], pinochle: ['Pinochle'], hearts: ['Hearts'], primero: ['Primero', 'Primiera'], faro: ['Faro', 'Pharaon'], popejoan: ['Pope Joan'], nainjaune: ['Nain Jaune', 'Yellow Dwarf'], bellhammer: ['Bell and Hammer', 'Glocke und Hammer', 'Schimmel'], lattaque: ['L\'Attaque', 'The Attack'], ganjifa: ['Ganjifa'], zohnahl: ['Zohn Ahl'], madiao: ['Ma Diao', 'Madiao'], ecarte: ['Écarté', 'Ecarte'], touring: ['Touring'], gin: ['Gin Rummy', 'Gin'], bridge: ['Contract Bridge', 'Bridge'], spades: ['Spades'],
   dice: ['Hazard', 'The first dice'], hounds: ['Hounds and Jackals'], go: ['Go', 'Weiqi'], latrunculi: ['Latrunculi', 'Ludus latrunculorum'],
   xii: ['Duodecim scripta', 'Ludus duodecim scriptorum'], morris: ['Morris', "Nine Men's Morris"], oware: ['Oware', 'Mancala'],
   lewis: ['Medieval chess', 'Lewis chessmen'], cards: ['Piquet', 'Playing cards'], tarot: ['Tarocchi', 'Tarot'], newqueen: ['Chess', 'The New Queen'],
@@ -44,6 +44,22 @@ export const FLOWS = {
     S --> G{"Anyone at 5?"}
     G -->|no| D
     G -->|yes| E(["First to 5 wins"])`,
+  touring: `flowchart TD
+    D(["Five cards each; the trip starts within city limits"]) --> R["Draw a card"]
+    R --> Q{"A card you can play?"}
+    Q -->|"Go, or the remedy for your delay"| B["On your Go pile"]
+    Q -->|"mileage, once moving"| M["On your trip: never past 50, no 10 in the city"]
+    Q -->|"a delay, on a moving car"| H["The other car stops and loses an hour's run an hour"]
+    Q -->|"City Limits or Country"| C["The road changes for both cars"]
+    Q -->|"no, or rather not"| X["Throw a card away"]
+    B --> N["The other player's turn"]
+    H --> N
+    C --> N
+    X --> N
+    M --> F{"Exactly 50?"}
+    F -->|no| N
+    F -->|yes| W(["You win"])
+    N --> R`,
   gin: `flowchart TD
     D(["Ten cards each; a card turned up"]) --> U["Take the upcard, or pass"]
     U --> T["Draw from the stock or the pile"]

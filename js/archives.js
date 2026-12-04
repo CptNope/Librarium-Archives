@@ -2645,6 +2645,136 @@ function buildBridge(group) {
   group.userData.display = shown;
   return y;
 }
+/* --- Wing V: Touring (1906), the motoring card game. The faces are the hall's own drawing in the manner of an
+ * Edwardian motoring card, cream card stock with a printer's rule, not copies of the Wallie Dorr or Parker Brothers
+ * cards: mileage on a roadside milestone, Go in green, the delays in red, their remedies in blue, and the speed
+ * limits as road signs. Cards are numbered as in src/rules/touring.js (the kind of each from TR_TYPE). */
+const TR_INK = '#2a2118', TR_CREAM = '#f1e6cc', TR_RED = '#a3261f', TR_GREEN = '#2f6b3a', TR_BLUE = '#26467a', TR_GOLD = '#b8892e';
+// Where things lie on the cloth, from the player's side (z positive is near).
+const TR_HAND_Z = 0.34, TR_ROW_Z = 0.165, TR_BATTLE_X = -0.48, TR_TRIP_X0 = -0.37, TR_TRIP_DX = 0.072, TR_STOCK_X = -0.14, TR_PILE_X = -0.02, TR_ROAD_X = 0.3;
+const TR_SERIF = '"Amethysta",Georgia,serif', TR_SANS = '"Montserrat",sans-serif';
+// A touring car of about 1906, side on, facing right: s is its length.
+function trCar(g, x, y, s, col) {
+  g.save(); g.translate(x, y); g.scale(s / 100, s / 100); g.fillStyle = col; g.strokeStyle = col; g.lineWidth = 3;
+  g.beginPath(); g.moveTo(-48, 6); g.lineTo(-46, -14); g.lineTo(-20, -14); g.lineTo(-14, -30); g.lineTo(2, -30); g.lineTo(6, -14); g.lineTo(34, -12); g.lineTo(46, -4); g.lineTo(48, 6); g.closePath(); g.fill();
+  g.beginPath(); g.moveTo(-14, -30); g.lineTo(-22, -44); g.stroke(); // the hood folded back
+  g.fillStyle = TR_CREAM; g.beginPath(); g.arc(-9, -36, 5, 0, TAU); g.fill(); // the driver's cap
+  for (const wx of [-30, 30]) { g.fillStyle = col; g.beginPath(); g.arc(wx, 8, 13, 0, TAU); g.fill(); g.fillStyle = TR_CREAM; g.beginPath(); g.arc(wx, 8, 6, 0, TAU); g.fill(); g.fillStyle = col; g.beginPath(); g.arc(wx, 8, 2.5, 0, TAU); g.fill(); }
+  g.restore();
+}
+// The card stock, its double rule and the name along the top.
+function trFrame(g, w, h, band, title, sub) {
+  g.fillStyle = TR_CREAM; g.fillRect(0, 0, w, h);
+  g.strokeStyle = TR_INK; g.lineWidth = 5; g.strokeRect(9, 9, w - 18, h - 18); g.lineWidth = 1.5; g.strokeRect(16, 16, w - 32, h - 32);
+  g.fillStyle = band; g.fillRect(16, 16, w - 32, 54);
+  g.fillStyle = TR_CREAM; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.font = `600 ${title.length > 11 ? 17 : title.length > 8 ? 20 : 24}px ${TR_SANS}`; g.fillText(title.toUpperCase(), w / 2, sub ? 36 : 43, w - 44);
+  if (sub) { g.font = `600 13px ${TR_SANS}`; g.fillText(sub, w / 2, 56, w - 44); }
+}
+const trFaceCache = new Map();
+function trFace(c) {
+  if (trFaceCache.has(c)) return trFaceCache.get(c);
+  const R = window.LibrariumRules.touring, k = R.kind(c), name = R.NAMES[k];
+  const map = cardTex((g, w, h) => {
+    const mid = w / 2;
+    if (R.miles(c)) {
+      const n = R.miles(c);
+      trFrame(g, w, h, TR_INK, n === 1 ? '1 Mile' : `${n} Miles`);
+      // A milestone: a stone with a rounded head, the miles cut into it, on a strip of road.
+      g.fillStyle = '#c9c0ae'; g.strokeStyle = TR_INK; g.lineWidth = 3;
+      g.beginPath(); g.moveTo(mid - 52, 262); g.lineTo(mid - 52, 140); g.arc(mid, 140, 52, Math.PI, 0); g.lineTo(mid + 52, 262); g.closePath(); g.fill(); g.stroke();
+      g.fillStyle = TR_INK; g.font = `${n >= 10 ? 66 : 76}px ${TR_SERIF}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(n), mid, 172);
+      g.font = `600 14px ${TR_SANS}`; g.fillText(n === 1 ? 'MILE' : 'MILES', mid, 222);
+      g.fillStyle = '#8d7a5c'; g.fillRect(24, 262, w - 48, 14); g.fillStyle = TR_CREAM; for (let x = 30; x < w - 30; x += 26) g.fillRect(x, 268, 12, 2);
+      g.fillStyle = TR_INK; g.font = `22px ${TR_SERIF}`; g.textAlign = 'left'; g.fillText(String(n), 24, 296); g.textAlign = 'right'; g.fillText(String(n), w - 24, 296);
+    } else if (k === 'go') {
+      trFrame(g, w, h, TR_GREEN, 'Go');
+      g.fillStyle = TR_GREEN; g.beginPath(); g.arc(mid, 136, 50, 0, TAU); g.fill();
+      g.fillStyle = TR_CREAM; g.font = `52px ${TR_SERIF}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('GO', mid, 140);
+      trCar(g, mid, 262, 112, TR_GREEN);
+    } else if (R.HOURS[k]) {
+      const hrs = R.HOURS[k];
+      trFrame(g, w, h, TR_RED, name, `DELAY! ${hrs} HOUR${hrs > 1 ? 'S' : ''}`);
+      g.save(); g.translate(mid, 170);
+      if (k === 'collision') { // two cars meeting, and the crash between them
+        g.fillStyle = TR_RED; g.beginPath(); for (let i = 0; i < 16; i++) { const r = i % 2 ? 22 : 48, a = (i / 16) * TAU; g.lineTo(Math.cos(a) * r, Math.sin(a) * r - 6); } g.closePath(); g.fill();
+        g.restore(); trCar(g, mid - 42, 236, 70, TR_INK); g.save(); g.translate(mid + 42, 236); g.scale(-1, 1); trCar(g, 0, 0, 70, TR_INK); g.restore(); g.save(); g.translate(mid, 170);
+      } else if (k === 'puncture') { // a tyre with a nail through it, and the air going out
+        g.strokeStyle = TR_INK; g.lineWidth = 16; g.beginPath(); g.arc(0, 0, 50, 0, TAU); g.stroke();
+        g.lineWidth = 3; for (let i = 0; i < 12; i++) { const a = (i / 12) * TAU; g.beginPath(); g.moveTo(Math.cos(a) * 10, Math.sin(a) * 10); g.lineTo(Math.cos(a) * 42, Math.sin(a) * 42); g.stroke(); }
+        g.fillStyle = TR_INK; g.beginPath(); g.arc(0, 0, 10, 0, TAU); g.fill();
+        g.strokeStyle = TR_RED; g.lineWidth = 5; g.beginPath(); g.moveTo(30, -62); g.lineTo(44, -34); g.stroke();
+        g.lineWidth = 2.5; for (const [a, b] of [[58, -46], [64, -32], [60, -18]]) { g.beginPath(); g.moveTo(a, b); g.lineTo(a + 18, b - 4); g.stroke(); }
+      } else { // an empty can of motor spirit, upside down
+        g.rotate(Math.PI * 0.9); g.fillStyle = TR_INK; g.fillRect(-30, -42, 60, 84); g.fillRect(-12, -54, 16, 14);
+        g.strokeStyle = TR_CREAM; g.lineWidth = 3; g.strokeRect(-22, -32, 44, 64); g.rotate(-Math.PI * 0.9);
+        g.fillStyle = TR_RED; g.beginPath(); g.arc(46, 52, 6, 0, TAU); g.fill();
+      }
+      g.restore();
+      g.fillStyle = TR_RED; g.font = `600 13px ${TR_SANS}`; g.textAlign = 'center'; g.fillText(k === 'puncture' ? 'A GO TO START AGAIN' : `${k === 'collision' ? 'HAULED IN' : 'GASOLINE'}, THEN GO`, mid, 292);
+    } else if (k === 'hauled' || k === 'gasoline') {
+      trFrame(g, w, h, TR_BLUE, name);
+      if (k === 'hauled') { // a car on a tow rope behind a horse, as many a motorist was hauled home
+        g.fillStyle = TR_BLUE; g.save(); g.translate(mid + 40, 200);
+        g.beginPath(); g.ellipse(0, 0, 28, 14, 0, 0, TAU); g.fill(); g.fillRect(-24, 6, 6, 32); g.fillRect(18, 6, 6, 32); g.fillRect(-12, 8, 5, 30); g.fillRect(8, 8, 5, 30);
+        g.beginPath(); g.moveTo(20, -6); g.lineTo(40, -34); g.lineTo(50, -28); g.lineTo(32, 0); g.closePath(); g.fill(); g.restore();
+        g.strokeStyle = TR_INK; g.lineWidth = 2; g.beginPath(); g.moveTo(mid + 12, 202); g.lineTo(mid - 30, 228); g.stroke();
+        trCar(g, mid - 52, 238, 64, TR_INK);
+      } else { // a full can, and a drop
+        g.fillStyle = TR_BLUE; g.fillRect(mid - 34, 140, 68, 96); g.fillRect(mid - 14, 124, 18, 18);
+        g.strokeStyle = TR_CREAM; g.lineWidth = 3; g.strokeRect(mid - 25, 150, 50, 76); g.beginPath(); g.moveTo(mid - 25, 150); g.lineTo(mid + 25, 226); g.moveTo(mid + 25, 150); g.lineTo(mid - 25, 226); g.stroke();
+        g.fillStyle = TR_BLUE; g.beginPath(); g.moveTo(mid + 54, 132); g.quadraticCurveTo(mid + 66, 156, mid + 54, 162); g.quadraticCurveTo(mid + 42, 156, mid + 54, 132); g.fill();
+      }
+      g.fillStyle = TR_BLUE; g.font = `600 13px ${TR_SANS}`; g.textAlign = 'center'; g.fillText(k === 'hauled' ? 'AFTER A COLLISION' : 'WHEN OUT OF GASOLINE', mid, 292);
+    } else { // City Limits and Country: a road sign on a post
+      const city = k === 'city';
+      trFrame(g, w, h, TR_GOLD, name);
+      g.fillStyle = '#6b5a40'; g.fillRect(mid - 4, 190, 8, 92);
+      g.fillStyle = city ? TR_CREAM : '#e8d8a8'; g.strokeStyle = TR_INK; g.lineWidth = 4; g.fillRect(mid - 66, 104, 132, 92); g.strokeRect(mid - 66, 104, 132, 92);
+      g.fillStyle = TR_INK; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.font = `600 12px ${TR_SANS}`; g.fillText('SPEED LIMIT', mid, 122);
+      g.font = `44px ${TR_SERIF}`; g.fillText(city ? '5' : '10', mid, 156);
+      g.font = `600 11px ${TR_SANS}`; g.fillText('MILES PER HOUR', mid, 184);
+      if (!city) { g.fillStyle = TR_GREEN; for (const [x, y, r] of [[34, 250, 16], [w - 36, 244, 20], [w - 60, 262, 12]]) { g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); } }
+      else { g.fillStyle = '#8d7a5c'; for (const [x, hh] of [[22, 60], [w - 50, 74]]) g.fillRect(x, 284 - hh, 28, hh); }
+      g.fillStyle = TR_INK; g.font = `600 12px ${TR_SANS}`; g.fillText(city ? 'NO 10-MILE CARDS' : 'FOR BOTH CARS', mid, 296);
+    }
+  });
+  trFaceCache.set(c, map);
+  return map;
+}
+const trBackMat = new THREE.MeshStandardMaterial({ roughness: 0.6, map: cardTex((g, w, h) => {
+  g.fillStyle = '#5e1a1c'; g.fillRect(0, 0, w, h); g.strokeStyle = TR_GOLD; g.lineWidth = 5; g.strokeRect(10, 10, w - 20, h - 20); g.lineWidth = 1.5; g.strokeRect(17, 17, w - 34, h - 34);
+  // A wheel: rim, twelve spokes and the hub.
+  g.save(); g.translate(w / 2, h / 2 - 12); g.strokeStyle = TR_GOLD; g.lineWidth = 7; g.beginPath(); g.arc(0, 0, 52, 0, TAU); g.stroke();
+  g.lineWidth = 3; for (let i = 0; i < 12; i++) { const a = (i / 12) * TAU; g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(a) * 48, Math.sin(a) * 48); g.stroke(); }
+  g.fillStyle = TR_GOLD; g.beginPath(); g.arc(0, 0, 10, 0, TAU); g.fill(); g.restore();
+  g.fillStyle = TR_GOLD; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `30px ${TR_SERIF}`; g.fillText('TOURING', w / 2, h - 54);
+}) });
+// A card: c its number; a negative c is a back with no face (online, a card this player may not see).
+function trCard(c) {
+  if (c < 0) { const m = new THREE.Mesh(crGeo, [tcEdgeMat, tcEdgeMat, trBackMat, trBackMat, tcEdgeMat, tcEdgeMat]); m.userData.mats = []; m.userData.c = c; return m; }
+  const face = new THREE.MeshStandardMaterial({ map: trFace(c), roughness: 0.55 });
+  const m = new THREE.Mesh(crGeo, [tcEdgeMat, tcEdgeMat, face, trBackMat, tcEdgeMat, tcEdgeMat]); m.userData.mats = [face]; m.userData.c = c; return m;
+}
+// On display: a race under way. Your car (near) has driven 18 miles and is on the road; the Scribe's (far) has
+// just taken a Puncture; the road is open country; the pack and a card thrown away lie in the middle.
+function buildTouring(group) {
+  const y = cardTable(group, ['#3a4a2a', '#334224', '#425434', '#2c3a20'], 1.2, 0.86), shown = [];
+  const R = window.LibrariumRules.touring, one = k => [...Array(100).keys()].find(c => R.kind(c) === k);
+  const of = (k, i) => [...Array(100).keys()].filter(c => R.kind(c) === k)[i];
+  const put = (c, x, z, ry, down) => { const m = trCard(c); m.scale.set(1.1, 1, 1.1); m.position.set(x, y + 0.001 + shown.length * 0.0002, z); m.rotation.set(0, ry, down ? Math.PI : 0); group.add(m); shown.push(m); return m; };
+  [of('m10', 0), of('m5', 0), of('m3', 0)].forEach((c, i) => put(c, TR_TRIP_X0 + i * TR_TRIP_DX, TR_ROW_Z, 0, false));
+  put(one('go'), TR_BATTLE_X, TR_ROW_Z, 0, false);
+  [of('m5', 1), of('m5', 2)].forEach((c, i) => put(c, TR_TRIP_X0 + i * TR_TRIP_DX, -TR_ROW_Z, 0, false));
+  put(of('go', 1), TR_BATTLE_X, -TR_ROW_Z, 0, false); put(one('puncture'), TR_BATTLE_X, -TR_ROW_Z, 0.12, false);
+  put(one('country'), TR_ROAD_X, 0, 0, false);
+  for (let k = 0; k < 14; k++) put(0, TR_STOCK_X, 0, 0, true);
+  put(one('city'), TR_PILE_X, 0, 0.08, false);
+  for (let i = 0; i < 5; i++) put(0, (i - 2) * 0.06, -TR_HAND_Z, Math.PI, true);
+  group.userData.display = shown;
+  return y;
+}
 /* --- Card batch seven: Nain Jaune (Wing IV), beside Pope Joan. */
 
 /* Nain Jaune: the board. French boards of the 1800s were square trays, often of painted tin or wood, with a
@@ -5354,6 +5484,16 @@ const STOPS = [
     ],
     facts: [['Patent', 'U.S. 748,626, 1904'], ['Inventor', 'Lizzie Magie'], ['Descendant', 'Monopoly (1935)']],
     build: buildLandlord },
+  { id: 'touring', wing: 5, title: 'Touring', date: '1906 CE', rail: 'Touring',
+    eyebrow: 'United States', status: ['known', 'Rules survive in the patent'], game: 'touring',
+    note: 'The cards are painted for the hall, not copied from the old packs. The trip is the patent\'s 50 miles. The hand of five and the draw of one card a turn come from Parker Brothers\' later rules, a delay costs your latest mileage cards, and if the pack runs out a fourth time the car further along wins.',
+    body: [
+      'In August 1906 William Janson Roche of New Bethlehem, Pennsylvania, filed a patent for a card game that raced motor cars, and it was granted that November as U.S. Patent 836,537. The Wallie Dorr Company published it as Touring, a hundred cards in a small red box, when a motor car was still a novelty on American roads.',
+      'You need a Go before you can drive, mileage cards of 1, 3, 5 and 10 miles to cover the distance, and luck: the other player can hand you a Collision, a Puncture or Out of Gasoline, and every hour of delay costs the miles you could have run in it. Within city limits the speed limit is 5 miles an hour; in the country, 10. The trip must be finished exactly.',
+      'Parker Brothers bought the game in 1925 and kept it in print for half a century, raising the mileage as cars grew faster: by 1937 the cards ran to 30 miles, by 1965 to 75, with freeways and populated areas for country roads and city limits. In 1954 Edmond Dujardin, at Arcachon in south-west France, brought out 1000 Bornes, "a thousand milestones", so close to Touring that it is widely believed to come from it. Parker Brothers took it to America in 1962 as Mille Bornes, and Touring was dropped in the 1970s.'
+    ],
+    facts: [['Patent', 'U.S. 836,537, 1906'], ['Inventor', 'William Janson Roche'], ['Pack', '100 cards'], ['Descendant', 'Mille Bornes (1954)']],
+    build: buildTouring },
   { id: 'lattaque', wing: 5, title: 'L\'Attaque', date: '1909 CE', rail: 'L\'Attaque',
     eyebrow: 'France, then Britain', status: ['known', 'Rules survive in print'], game: 'lattaque',
     note: 'The pieces are painted for the hall, not copied from the printed figures, and where the lakes lie and the draw after 200 quiet moves are the hall\'s rules. With a friend at this screen, each army is shown only behind a hand-off screen.',
@@ -5641,7 +5781,7 @@ const SENET = Object.assign(SENET_RULES, {
   pieceH: 0,
 });
 const R = window.LibrariumRules;
-const GAMES = { ur: UR, senet: SENET, morris: R.morris, oware: R.oware, brandubh: R.brandubh, tables: R.tables, shatranj: R.shatranj, foxgeese: R.foxgeese, draughts: R.draughts, goose: R.goose, reversi: R.reversi, dotsboxes: R.dotsboxes, halma: R.halma, go: R.go, alquerque: R.alquerque, xiangqi: R.xiangqi, snakes: R.snakes, tarocchi: R.tarocchi, mutorere: R.mutorere, konane: R.konane, fanorona: R.fanorona, chess: R.chess, shogi: R.shogi, yut: R.yut, pachisi: R.pachisi, mahjong: R.mahjong, bao: R.bao, landlord: R.landlord, chinese: R.chinese, hex: R.hex, gomoku: R.gomoku, dominoes: R.dominoes, tablut: R.tablut, makruk: R.makruk, kalah: R.kalah, cribbage: R.cribbage, morabaraba: R.morabaraba, ludo: R.ludo, janggi: R.janggi, chaturaji: R.chaturaji, seega: R.seega, tab: R.tab, baghchal: R.baghchal, fourseasons: R.fourseasons, hounds: R.hounds, latrunculi: R.latrunculi, patolli: R.patolli, mansion: R.mansion, lifegame: R.lifegame, jungle: R.jungle, chaturanga: R.chaturanga, whist: R.whist, rithmo: R.rithmo, lewischess: R.lewischess, courier: R.courier, hazard: R.hazard, piquet: R.piquet, bezique: R.bezique, scopa: R.scopa, euchre: R.euchre, patience: R.patience, karnoffel: R.karnoffel, ombre: R.ombre, conquian: R.conquian, cassino: R.cassino, hearts: R.hearts, pinochle: R.pinochle, skat: R.skat, nard: R.nard, xii: R.xii, koikoi: R.koikoi, idraughts: R.idraughts, hnefatafl: R.hnefatafl, primero: R.primero, madiao: R.madiao, popejoan: R.popejoan, nainjaune: R.nainjaune, bellhammer: R.bellhammer, lattaque: R.lattaque, ganjifa: R.ganjifa, zohnahl: R.zohnahl, faro: R.faro, ecarte: R.ecarte, gin: R.gin, spades: R.spades, bridge: R.bridge };
+const GAMES = { ur: UR, senet: SENET, morris: R.morris, oware: R.oware, brandubh: R.brandubh, tables: R.tables, shatranj: R.shatranj, foxgeese: R.foxgeese, draughts: R.draughts, goose: R.goose, reversi: R.reversi, dotsboxes: R.dotsboxes, halma: R.halma, go: R.go, alquerque: R.alquerque, xiangqi: R.xiangqi, snakes: R.snakes, tarocchi: R.tarocchi, mutorere: R.mutorere, konane: R.konane, fanorona: R.fanorona, chess: R.chess, shogi: R.shogi, yut: R.yut, pachisi: R.pachisi, mahjong: R.mahjong, bao: R.bao, landlord: R.landlord, chinese: R.chinese, hex: R.hex, gomoku: R.gomoku, dominoes: R.dominoes, tablut: R.tablut, makruk: R.makruk, kalah: R.kalah, cribbage: R.cribbage, morabaraba: R.morabaraba, ludo: R.ludo, janggi: R.janggi, chaturaji: R.chaturaji, seega: R.seega, tab: R.tab, baghchal: R.baghchal, fourseasons: R.fourseasons, hounds: R.hounds, latrunculi: R.latrunculi, patolli: R.patolli, mansion: R.mansion, lifegame: R.lifegame, jungle: R.jungle, chaturanga: R.chaturanga, whist: R.whist, rithmo: R.rithmo, lewischess: R.lewischess, courier: R.courier, hazard: R.hazard, piquet: R.piquet, bezique: R.bezique, scopa: R.scopa, euchre: R.euchre, patience: R.patience, karnoffel: R.karnoffel, ombre: R.ombre, conquian: R.conquian, cassino: R.cassino, hearts: R.hearts, pinochle: R.pinochle, skat: R.skat, nard: R.nard, xii: R.xii, koikoi: R.koikoi, idraughts: R.idraughts, hnefatafl: R.hnefatafl, primero: R.primero, madiao: R.madiao, popejoan: R.popejoan, nainjaune: R.nainjaune, bellhammer: R.bellhammer, lattaque: R.lattaque, ganjifa: R.ganjifa, zohnahl: R.zohnahl, faro: R.faro, ecarte: R.ecarte, gin: R.gin, spades: R.spades, bridge: R.bridge, touring: R.touring };
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
 
 /* --------------------------------------------------------- tweens */
@@ -10469,6 +10609,89 @@ const BRIDGE_P = fourHandsPresenter('bridge', {
     return [[l0, f(G.total[0])], [l1, f(G.total[1])], `${v} · ${c} · tricks ${G.tricks[0]}–${G.tricks[1]}`];
   },
 });
+/* Touring at the table. Every card's place follows from the state (place()), and after each move the cards that
+ * moved go there: the pack and the cards thrown away in the middle, with the road (City Limits or Country) beside
+ * them; each car's trip as a row of mileage cards, its Go pile at the row's left end; the hands at the edges.
+ * Online, the table is laid out from the local player's seat (ME()): their hand and their car are the near ones. */
+const TOURING_P = {
+  camW: 1.15,
+  intro() { const G = GAMES.touring; return `${G.dealer ? 'The Scribe deals' : 'You deal'}; the trip is ${G.target} miles, and starts within city limits. ` + this.prompt(); },
+  prompt() { return GAMES.touring.prompt0(ME()); },
+  choosePrompt() { return GAMES.touring.prompt0(ME()); },
+  setup(ex) { ex.group.userData.display.forEach(m => { m.visible = false; }); this.ex = ex; this.redeal(); },
+  leave(ex) { ex.group.userData.display.forEach(m => { m.visible = true; }); (this.cards || []).forEach(m => ex.group.remove(m)); this.cards = []; this.mesh = new Map(); },
+  y: () => GAMES.touring.surface + 0.001,
+  card(c, from) {
+    let m = this.mesh.get(c);
+    if (!m) { m = trCard(c); m.scale.set(1.1, 1, 1.1); if (from) m.position.copy(from); this.ex.group.add(m); this.cards.push(m); this.mesh.set(c, m); }
+    return m;
+  },
+  // Where every card lies now: [card, position, face up, turn].
+  place() {
+    const G = GAMES.touring, me = ME(), y = this.y(), out = [], near = p => (p === me ? 1 : -1);
+    G.stock.forEach((c, k) => out.push([c, V3(TR_STOCK_X, y + k * 0.0003, 0), false, 0]));
+    G.pile.forEach((c, k) => out.push([c, V3(TR_PILE_X, y + k * 0.0004, 0), true, ((c % 7) - 3) * 0.03]));
+    G.roadPile.forEach((c, k) => out.push([c, V3(TR_ROAD_X, y + k * 0.0004, 0), true, ((c % 5) - 2) * 0.02]));
+    for (const p of [0, 1]) {
+      const z = TR_ROW_Z * near(p), n = G.trip[p].length, dx = Math.min(TR_TRIP_DX, 0.8 / Math.max(1, n));
+      G.trip[p].forEach((c, i) => out.push([c, V3(TR_TRIP_X0 + i * dx, y + i * 0.0004, z), true, 0]));
+      // The Go pile: the top card says how the car stands; a delay on it lies a little askew.
+      G.battle[p].forEach((c, i) => out.push([c, V3(TR_BATTLE_X, y + i * 0.0004, z), true, G.HOURS[G.kind(c)] ? 0.14 : 0]));
+      const h = G.hands[p], open = p === me || !!G.over, w = p === me ? 0.074 : 0.056, hz = TR_HAND_Z * near(p);
+      h.forEach((c, i) => {
+        const at = V3((i - (h.length - 1) / 2) * w, y + i * 0.0004, hz);
+        if (p === me && c === G.drawn) at.z -= 0.025; // the card just drawn, a little forward
+        out.push([c, at, open && c >= 0, p === me ? 0 : Math.PI]);
+      });
+    }
+    return out;
+  },
+  // Every card to its place: at once, or hopping there. Cards in hold stay where they are for now.
+  layout(instant, hold) {
+    const G = GAMES.touring, jobs = [], seen = new Set();
+    for (const [c, to, up, ry] of this.place()) {
+      seen.add(c);
+      if (hold && hold.has(c)) continue;
+      const m = this.card(c, V3(TR_STOCK_X, this.y(), 0));
+      const flip = up ? 0 : Math.PI;
+      if (instant || m.position.distanceTo(to) < 1e-4) { m.position.copy(to); m.rotation.set(0, ry, flip); continue; }
+      if (Math.abs(m.rotation.z - flip) > 0.1) { const z0 = m.rotation.z; tween(0.3, k => { m.rotation.z = z0 + (flip - z0) * k; }); }
+      m.rotation.y = ry;
+      jobs.push(hop(m, to, 0.28, 0.03));
+    }
+    // A card no longer anywhere (online, a back whose card has been shown): taken off the table.
+    for (const [c, m] of [...this.mesh]) if (!seen.has(c)) { this.ex.group.remove(m); this.mesh.delete(c); this.cards = this.cards.filter(x => x !== m); }
+    return Promise.all(jobs);
+  },
+  redeal() {
+    (this.cards || []).forEach(m => this.ex.group.remove(m));
+    this.cards = []; this.mesh = new Map();
+    this.layout(true);
+  },
+  meshesFor(m) {
+    if (m.pl !== ME() || (m.kind !== 'play' && m.kind !== 'discard')) return [];
+    const mesh = this.mesh.get(m.card); return mesh ? [mesh] : [];
+  },
+  ringFor: () => null,
+  fromFor: () => null,
+  async play(m) {
+    const G = GAMES.touring, tok = play.token;
+    const res = G.apply(m), evs = res.events || [];
+    if (m.kind === 'discardmode' || m.kind === 'undiscard') return res;
+    // The card played goes first; then the next player's draw.
+    const drawn = new Set(evs.filter(e => e.type === 'draw').map(e => e.card));
+    if (evs.some(e => e.type === 'reshuffle')) { sfx.card(); await this.layout(false, drawn); }
+    sfx.card(); await this.layout(false, drawn);
+    if (tok !== play.token) return res;
+    if (drawn.size) { sfx.card(); await this.layout(false); }
+    return res;
+  },
+  // Seat 0 is "You" and seat 1 "Scribe": the hall puts the names right for the seat at this screen (forSeat).
+  score() {
+    const G = GAMES.touring;
+    return [['You', G.total(0)], ['Scribe', G.total(1)], `miles of ${G.target} · ${G.road === 'city' ? 'within city limits, 5 mph' : 'in the country, 10 mph'} · pack ${G.stock.length}`];
+  },
+};
 // Nain Jaune: the board in the middle, the hands round it, the talon face down in the far corner. Each card
 // played is laid face up in a row in front of its player; each player's counters sit beside them.
 const NAINJAUNE_P = {
@@ -10718,7 +10941,7 @@ const BEZIQUE_P = {
     return [['You', G.total[0] + live * G.score[0]], ['Scribe', G.total[1] + live * G.score[1]], `${G.variant === 'deal' ? 'one deal' : 'to 1,000'} · trumps ${trumps} · stock ${G.stock.length + (G.turnUp === null ? 0 : 1)}`];
   },
 };
-const PRES = { ur: racePresenter(UR), senet: racePresenter(SENET), morris: MORRIS_P, oware: OWARE_P, brandubh: BRANDUBH_P, tables: TABLES_P, shatranj: SHATRANJ_P, foxgeese: FOXGEESE_P, draughts: DRAUGHTS_P, goose: racePresenter(GOOSE), reversi: REVERSI_P, dotsboxes: DOTS_P, halma: HALMA_P, go: GO_P, alquerque: ALQUERQUE_P, xiangqi: XIANGQI_P, snakes: racePresenter(SNAKES), tarocchi: TAROCCHI_P, mutorere: MUTORERE_P, konane: KONANE_P, fanorona: FANORONA_P, chess: CHESS_P, shogi: SHOGI_P, yut: YUT_P, pachisi: PACHISI_P, mahjong: MAHJONG_P, bao: BAO_P, landlord: LANDLORD_P, chinese: CHINESE_P, hex: HEX_P, gomoku: GOMOKU_P, dominoes: DOMINOES_P, tablut: TABLUT_P, makruk: MAKRUK_P, kalah: KALAH_P, cribbage: CRIBBAGE_P, morabaraba: MORABARABA_P, ludo: LUDO_P, janggi: JANGGI_P, chaturaji: CHATURAJI_P, seega: SEEGA_P, tab: TAB_P, baghchal: BAGHCHAL_P, fourseasons: FOURSEASONS_P, hounds: HOUNDS_P, latrunculi: LATRUNCULI_P, patolli: PATOLLI_P, mansion: MANSION_P, lifegame: LIFEGAME_P, jungle: JUNGLE_P, chaturanga: CHATURANGA_P, whist: WHIST_P, rithmo: RITHMO_P, lewischess: LEWIS_P, courier: COURIER_P, hazard: HAZARD_P, piquet: PIQUET_P, bezique: BEZIQUE_P, scopa: SCOPA_P, euchre: EUCHRE_P, patience: PATIENCE_P, karnoffel: KARNOFFEL_P, ombre: OMBRE_P, conquian: CONQUIAN_P, cassino: CASSINO_P, hearts: HEARTS_P, pinochle: PINOCHLE_P, skat: SKAT_P, nard: NARD_P, xii: XII_P, koikoi: KOIKOI_P, idraughts: IDRAUGHTS_P, hnefatafl: HNEFATAFL_P, primero: PRIMERO_P, madiao: MADIAO_P, popejoan: POPEJOAN_P, nainjaune: NAINJAUNE_P, bellhammer: BELLHAMMER_P, lattaque: LATTAQUE_P, ganjifa: GANJIFA_P, zohnahl: ZOHNAHL_P, faro: FARO_P, ecarte: ECARTE_P, gin: GIN_P, spades: SPADES_P, bridge: BRIDGE_P };
+const PRES = { ur: racePresenter(UR), senet: racePresenter(SENET), morris: MORRIS_P, oware: OWARE_P, brandubh: BRANDUBH_P, tables: TABLES_P, shatranj: SHATRANJ_P, foxgeese: FOXGEESE_P, draughts: DRAUGHTS_P, goose: racePresenter(GOOSE), reversi: REVERSI_P, dotsboxes: DOTS_P, halma: HALMA_P, go: GO_P, alquerque: ALQUERQUE_P, xiangqi: XIANGQI_P, snakes: racePresenter(SNAKES), tarocchi: TAROCCHI_P, mutorere: MUTORERE_P, konane: KONANE_P, fanorona: FANORONA_P, chess: CHESS_P, shogi: SHOGI_P, yut: YUT_P, pachisi: PACHISI_P, mahjong: MAHJONG_P, bao: BAO_P, landlord: LANDLORD_P, chinese: CHINESE_P, hex: HEX_P, gomoku: GOMOKU_P, dominoes: DOMINOES_P, tablut: TABLUT_P, makruk: MAKRUK_P, kalah: KALAH_P, cribbage: CRIBBAGE_P, morabaraba: MORABARABA_P, ludo: LUDO_P, janggi: JANGGI_P, chaturaji: CHATURAJI_P, seega: SEEGA_P, tab: TAB_P, baghchal: BAGHCHAL_P, fourseasons: FOURSEASONS_P, hounds: HOUNDS_P, latrunculi: LATRUNCULI_P, patolli: PATOLLI_P, mansion: MANSION_P, lifegame: LIFEGAME_P, jungle: JUNGLE_P, chaturanga: CHATURANGA_P, whist: WHIST_P, rithmo: RITHMO_P, lewischess: LEWIS_P, courier: COURIER_P, hazard: HAZARD_P, piquet: PIQUET_P, bezique: BEZIQUE_P, scopa: SCOPA_P, euchre: EUCHRE_P, patience: PATIENCE_P, karnoffel: KARNOFFEL_P, ombre: OMBRE_P, conquian: CONQUIAN_P, cassino: CASSINO_P, hearts: HEARTS_P, pinochle: PINOCHLE_P, skat: SKAT_P, nard: NARD_P, xii: XII_P, koikoi: KOIKOI_P, idraughts: IDRAUGHTS_P, hnefatafl: HNEFATAFL_P, primero: PRIMERO_P, madiao: MADIAO_P, popejoan: POPEJOAN_P, nainjaune: NAINJAUNE_P, bellhammer: BELLHAMMER_P, lattaque: LATTAQUE_P, ganjifa: GANJIFA_P, zohnahl: ZOHNAHL_P, faro: FARO_P, ecarte: ECARTE_P, gin: GIN_P, spades: SPADES_P, bridge: BRIDGE_P, touring: TOURING_P };
 
 /* --------------------------------------------------------- camera */
 const cam = { pos: new THREE.Vector3(0, 1.62, 2.4), yaw: 0, pitch: -0.02 };
@@ -11900,7 +12123,7 @@ const UNDO_OK = new Set(['patience', 'chess', 'xiangqi', 'janggi', 'makruk', 'sh
 // At dice tables the Hint weighs the moves this throw allows; where the moves are fixed (the Goose, Snakes and
 // Ladders, the Mansion, Hazard's bets) there is nothing to weigh.
 const DICE_HINT = new Set(['ur', 'senet', 'tables', 'nard', 'xii', 'yut', 'pachisi', 'ludo', 'patolli', 'tab', 'hounds', 'lifegame']);
-const canHint = g => !!g.aiPlan && (g.dice ? DICE_HINT.has(g.id) : !['mahjong', 'landlord', 'cribbage', 'tarocchi', 'dominoes', 'piquet', 'bezique', 'scopa', 'euchre', 'karnoffel', 'ombre', 'ganjifa', 'conquian', 'cassino', 'hearts', 'pinochle', 'skat', 'primero', 'madiao', 'popejoan', 'nainjaune', 'bellhammer', 'faro', 'ecarte', 'gin', 'spades', 'bridge', 'fourseasons', 'chaturaji'].includes(g.id));
+const canHint = g => !!g.aiPlan && (g.dice ? DICE_HINT.has(g.id) : !['mahjong', 'landlord', 'cribbage', 'tarocchi', 'dominoes', 'piquet', 'bezique', 'scopa', 'euchre', 'karnoffel', 'ombre', 'ganjifa', 'conquian', 'cassino', 'hearts', 'pinochle', 'skat', 'primero', 'madiao', 'popejoan', 'nainjaune', 'bellhammer', 'faro', 'ecarte', 'gin', 'touring', 'spades', 'bridge', 'fourseasons', 'chaturaji'].includes(g.id));
 function copyState(g) {
   const out = {}, d = Object.getOwnPropertyDescriptors(g);
   for (const k of Object.keys(d)) if ('value' in d[k] && typeof d[k].value !== 'function' && k !== 'rules' && k !== 'source' && k !== 'surface') out[k] = d[k].value;
@@ -12495,7 +12718,7 @@ function renderComponents(g) {
  * A long game against the Scribe is kept in this browser at the start of each of
  * your turns (between tricks, at card tables), and comes back when you sit down
  * again. Only the engine's own state is kept; the table is rebuilt from it. */
-const SAVE_OK = new Set(['ecarte', 'gin', 'spades', 'bridge', 'primero', 'madiao', 'popejoan', 'nainjaune', 'bellhammer', 'lattaque', 'faro', 'hearts', 'pinochle', 'skat', 'karnoffel', 'ombre', 'ganjifa', 'conquian', 'cassino', 'chess', 'xiangqi', 'janggi', 'makruk', 'shatranj', 'chaturanga', 'lewischess', 'courier', 'rithmo', 'whist', 'piquet', 'bezique', 'scopa', 'euchre', 'patience', 'draughts', 'tablut', 'halma', 'reversi', 'idraughts', 'hnefatafl', 'jungle', 'mutorere', 'oware', 'kalah', 'go', 'morris', 'morabaraba', 'brandubh', 'foxgeese', 'dotsboxes', 'alquerque', 'konane', 'fanorona', 'shogi', 'bao', 'chinese', 'hex', 'gomoku', 'seega', 'baghchal', 'latrunculi', 'mahjong']);
+const SAVE_OK = new Set(['ecarte', 'gin', 'touring', 'spades', 'bridge', 'primero', 'madiao', 'popejoan', 'nainjaune', 'bellhammer', 'lattaque', 'faro', 'hearts', 'pinochle', 'skat', 'karnoffel', 'ombre', 'ganjifa', 'conquian', 'cassino', 'chess', 'xiangqi', 'janggi', 'makruk', 'shatranj', 'chaturanga', 'lewischess', 'courier', 'rithmo', 'whist', 'piquet', 'bezique', 'scopa', 'euchre', 'patience', 'draughts', 'tablut', 'halma', 'reversi', 'idraughts', 'hnefatafl', 'jungle', 'mutorere', 'oware', 'kalah', 'go', 'morris', 'morabaraba', 'brandubh', 'foxgeese', 'dotsboxes', 'alquerque', 'konane', 'fanorona', 'shogi', 'bao', 'chinese', 'hex', 'gomoku', 'seega', 'baghchal', 'latrunculi', 'mahjong']);
 const SAVE_VERSION = 1;
 // Mahjong is kept only when it is your turn to discard: the table is laid out again from the hands, melds and discards.
 GAMES.mahjong.saveable = function () { return this.need.type === 'discard' && this.need.seat === 0 && this.winner === null; };
@@ -13349,11 +13572,11 @@ function clearHighlights() {
 // The tables the server will play: the same list as server/referee.mjs (a test keeps the two in step).
 const ONLINE_GAMES = new Set(['go', 'morris', 'oware', 'brandubh', 'shatranj', 'draughts', 'reversi', 'dotsboxes', 'halma', 'alquerque', 'xiangqi', 'mutorere', 'konane', 'fanorona', 'chess', 'shogi', 'bao', 'hex', 'gomoku', 'tablut', 'makruk', 'kalah', 'morabaraba', 'janggi', 'chaturanga', 'seega', 'baghchal', 'latrunculi', 'rithmo', 'jungle', 'lewischess', 'courier', 'idraughts', 'hnefatafl', 'foxgeese', 'lattaque',
   'ur', 'senet', 'tables', 'goose', 'snakes', 'yut', 'pachisi', 'ludo', 'tab', 'hounds', 'patolli', 'mansion', 'lifegame', 'nard', 'xii', 'hazard', 'landlord', 'chinese', 'bellhammer', 'zohnahl',
-  'gin', 'ecarte', 'scopa', 'cassino', 'conquian', 'piquet', 'dominoes', 'koikoi', 'tarocchi', 'cribbage', 'primero', 'bezique', 'pinochle', 'faro',
+  'gin', 'touring', 'ecarte', 'scopa', 'cassino', 'conquian', 'piquet', 'dominoes', 'koikoi', 'tarocchi', 'cribbage', 'primero', 'bezique', 'pinochle', 'faro',
   'hearts', 'spades', 'whist', 'euchre', 'bridge', 'karnoffel', 'madiao', 'popejoan', 'nainjaune', 'skat', 'ombre', 'ganjifa', 'chaturaji', 'fourseasons', 'mahjong']);
 // The tables laid out from the seat at this screen (ME()): each player's own hand is always the near one, so
 // the second player's view stays on the near side, where a board game's turns round to the far side.
-const SEAT_LAID = new Set(['lattaque', 'gin', 'ecarte', 'scopa', 'cassino', 'conquian', 'piquet', 'dominoes', 'koikoi', 'tarocchi', 'cribbage', 'primero', 'bezique', 'pinochle', 'hearts', 'spades', 'whist', 'euchre', 'bridge', 'karnoffel', 'madiao', 'popejoan', 'nainjaune', 'skat', 'ombre', 'ganjifa', 'mahjong']);
+const SEAT_LAID = new Set(['lattaque', 'gin', 'touring', 'ecarte', 'scopa', 'cassino', 'conquian', 'piquet', 'dominoes', 'koikoi', 'tarocchi', 'cribbage', 'primero', 'bezique', 'pinochle', 'hearts', 'spades', 'whist', 'euchre', 'bridge', 'karnoffel', 'madiao', 'popejoan', 'nainjaune', 'skat', 'ombre', 'ganjifa', 'mahjong']);
 // The seat at this screen: 0 against the Scribe, or online the seat this player took. A card table shows this
 // seat's hand face up, and the other face down (online, as card backs: the page is never sent those cards).
 // At this screen it is 0, or at a card table with friends here, the seat whose turn it is (play.view, changed
@@ -14483,6 +14706,7 @@ const PRINT_ART = {
   madiao: c => { mdFaceCache.delete(c); return mdFace(c); },
   tarot: c => { tcFaceCache.delete(c); return tcFace(c); },
   hanafuda: c => { hfFaceCache.delete(c); return hfFace(c); },
+  touring: c => { trFaceCache.delete(c); return trFace(c); },
   ganjifa: c => { const r = c % 12; return gjFace((c / 12) | 0, r === 11 ? 12 : r === 10 ? 11 : r + 1); }, // drawn afresh each time
 };
 function printArt(kind, args, scale, type) {

@@ -173,3 +173,17 @@ Which game came first is left open: Pope Joan is mentioned in 1732, before the e
 - [L'Attaque](https://en.wikipedia.org/wiki/L%27Attaque) and [Hermance Edan](https://en.wikipedia.org/wiki/Hermance_Edan), Wikipedia; [L'Attaque rules](https://rulespal.com/lattaque/rulebook), rulespal.com
 - [Ganjifa](https://en.wikipedia.org/wiki/Ganjifa), Wikipedia, and [Ganjifa](https://www.pagat.com/class/ganjifa.html), pagat.com
 - [Zohn Ahl](https://en.wikipedia.org/wiki/Zohn_Ahl), Wikipedia
+
+
+## Touring (0.71.0)
+
+| Placard | Claims | Source |
+| --- | --- | --- |
+| Touring | William Janson Roche of New Bethlehem, Pennsylvania, filed August 14, 1906; U.S. Patent 836,537 granted November 20, 1906; published by the Wallie Dorr Company in a small red box of 100 cards; mileage of 1, 3, 5 and 10; Collision 1 hour, Out of Gasoline 1, Puncture 2; Hauled In and Gasoline, then Go; City Limits 5 miles an hour, Country 10; finished exactly; Parker Brothers from 1925; mileage to 30 by 1937 and to 75 by 1965, with Freeway and Populated Area; 1000 Bornes by Edmond Dujardin, 1954, at Arcachon; Parker Brothers' licence for America in 1962; Touring dropped in the 1970s | Google Patents (US 836,537); Wikipedia, Touring and Mille Bornes; University of Waterloo, Elliott Avedon Museum |
+
+The patent and Wikipedia's card counts agree on the 1906 pack, and Wikipedia gives Parker Brothers as owners from 1925 with an improved edition in 1926; the placard says 1925. Wikipedia's infobox has the game in print until 1976 and the Waterloo museum says 1975, so the placard says "the 1970s". That Mille Bornes comes from Touring is put as Wikipedia puts it, "widely believed"; its own article calls the two "almost identical". The patent deducts a delay's miles from the score and says a card that overruns the distance forfeits the score made: the hall takes back mileage cards instead, and does not let a card overrun.
+
+- [US 836,537 A, Game](https://patents.google.com/patent/US836537A/en), William Janson Roche, Google Patents
+- [Touring (card game)](https://en.wikipedia.org/wiki/Touring_(card_game)) and [Mille Bornes](https://en.wikipedia.org/wiki/Mille_Bornes), Wikipedia
+- [Touring](https://healthy.uwaterloo.ca/museum/VirtualExhibits/CardGames/Touring/index.html), University of Waterloo, Elliott Avedon Museum and Archive of Games
+- [Touring, 1947 rules](https://www.houseofgames.ca/Rules/Touring_1958_Rules.html), Parker Brothers, at House of Games

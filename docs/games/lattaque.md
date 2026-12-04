@@ -4,7 +4,7 @@
 
 **Wing V · The Modern Board Game** · 1909 CE · France, then Britain
 
-[← The Landlord's Game](landlord.md) · [All games](README.md) · [Gin Rummy →](gin.md)
+[← Touring](touring.md) · [All games](README.md) · [Gin Rummy →](gin.md)
 
 | | |
 | --- | --- |

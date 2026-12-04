@@ -23,7 +23,7 @@ mindmap
       plays only from what it can see
       Tarocchi · Dominoes · Cribbage · Mahjong
       Whist · Piquet · Euchre · Bézique · Scopa · Hanafuda
-      Conquian · Cassino · Pinochle · Gin Rummy · Ganjifa
+      Conquian · Cassino · Pinochle · Gin Rummy · Touring · Ganjifa
       L'Attaque, from the fights it has seen
     Sampling the unseen cards
       deals what it cannot see at random and plays each deal out, as Tarocchi's Sharp does
@@ -130,6 +130,7 @@ The Scribe never looks at the visitor's hand or the deck. Each game's Scribe wor
 | L'Attaque | Sees only what you would: its own ranks, the pieces fights have shown, and which of your pieces have moved (and so are neither the Flag nor a Mine). It weighs an attack on an unknown piece by the chances of what it might be, from the pieces it has not yet seen, with a bonus for learning one; it walks each piece towards the nearest enemy piece it would expect to beat (a Sapper towards known Mines), keeps strong pieces away from known stronger ones, and avoids going round in circles. Sharp minds every threat to the piece it moves
 | Faro | There is no Scribe against you: the bank only deals. Beside you, a Scribe punter puts a check or two on ranks with at least two cards still to come, now and then coppers a bet or bets the high card, and calls the turn when two of the last three cards are a pair (otherwise only now and then) |
 | Écarté | Counts its hand (trumps by rank, side kings, guarded queens) and plays without proposing, or refuses, when that promises three tricks; in an exchange it keeps trumps and kings. The rules leave few choices in play: it leads its best trump when long in them, otherwise its strongest side card, and follows as cheaply as allowed. Sharp deals your hand at random many times, solves each deal exactly from both sides, and plays (or proposes, or refuses) by how often it wins the point |
+| Touring | Gets moving again first (Go, or the remedy that lets it play one); finishes when a card makes 50 exactly; plays a delay when it hurts (you near the finish, or with miles to lose at the limit in force), a Puncture first; plays Country when it holds 10s and City Limits when you are ahead; drives the longest card that still leaves a finish its hand can make exactly. Gentle plays half its turns carelessly |
 | Gin Rummy | Takes the upcard or the discard when it fits a meld or nearly does; throws the card that leaves least deadwood, keeping pairs and near-runs, and avoids feeding you cards next to those you took from the pile. Knocks as soon as it can. Sharp plays as Fair: a one-draw look-ahead and searches that played whole hands out were tried, and none played better |
 | Spades | Bids its sure and likely tricks (aces, guarded kings, high and long spades, short suits to ruff with) and nil with almost nothing. Plays Whist's book, but ducks for bags once its side has made the bid, covers a partner's nil and leads low into an opponent's. Sharp deals the unseen cards round many times and plays each deal out, for the card that scores its side best |
 | Contract Bridge | Bids a simple natural system: high-card points and a point for each card over four; opens 1NT on 15–17 even, five-card majors, a pre-empt with seven cards; overcalls good five-card suits; then aims, with its partner's calls read for the least they promise, at a part score, game (3NT on 25 high-card points, four of a major on 26, five of a minor on 29) or slam (33 and 37), bidding towards it a step at a time and doubling opponents who outbid their points. Plays Whist's book, with no-trump play and an opening lead from partner's suit or the fourth best of the longest. Sharp, as declarer or defender, deals the hidden hands many times and plays each deal out, valuing tricks and making or beating the contract |
@@ -186,6 +187,7 @@ Every Scribe is checked by simulation, playing level against level with seats sw
 | Nain Jaune (one seat at the level, three at the level below) | +23 counters a game, top in 31% | +33 counters a game, top in 35% | 200 and 60 games of four players, a deal each; an even seat is top in about 1 in 4 |
 | Ganjifa (one seat at the level, two at the level below) | +16.5 counters a game, top in 62% | as Fair | 150 games of four deals; an even seat is top in about 1 in 3 |
 | Écarté | 165–135 | 170–130 | 300 games each, to 5; the deal decides much |
+| Touring | 613–386, 1 drawn | as Fair | 1,000 games, seats swapped; the draw decides much |
 | Gin Rummy | 147–53 | as Fair | 200 games to 100; at gin Sharp plays as Fair |
 | Spades (both seats of a side at one level) | 73–27 | 44–16 | 100 and 60 games to 250 |
 | Contract Bridge (both seats of a side at one level) | 41–17, 2 level | 28–12 | 60 and 40 Chicago games of four deals |
