@@ -3461,6 +3461,78 @@ test('Gin Rummy: whole games between Scribes reach the limit, every card account
   GNG.setVariant('100');
 });
 
+/* ---------------------------------------------------------- Touring */
+
+const TRG = rules.touring;
+// A card of each kind: the first card of the 1906 pack with that kind.
+const tr = k => [...Array(100).keys()].find(c => TRG.kind(c) === k);
+const trAll = k => [...Array(100).keys()].filter(c => TRG.kind(c) === k);
+test('Touring: the 1906 pack of a hundred cards', () => {
+  const n = k => trAll(k).length;
+  assert.deepEqual([n('m1'), n('m3'), n('m5'), n('m10')], [20, 10, 10, 12]);
+  assert.deepEqual([n('collision'), n('puncture'), n('outofgas'), n('hauled'), n('gasoline'), n('go'), n('city'), n('country')], [3, 2, 3, 8, 8, 15, 4, 5]);
+  TRG.init(); assert.deepEqual(TRG.hands.map(h => h.length).sort(), [5, 6], 'five each, and the first player has drawn');
+});
+test('Touring: Go first; no 10 in the city; never past the distance', () => {
+  TRG.init(); TRG.toMove = 0; TRG.need = ['go', null];
+  TRG.hands[0] = [tr('m5'), tr('go'), tr('m10')];
+  assert.deepEqual(TRG.legal(0).filter(m => m.kind === 'play').map(m => m.card), [tr('go')], 'only Go, until moving');
+  TRG.need[0] = null; assert.deepEqual(TRG.legal(0).filter(m => m.kind === 'play').map(m => m.card), [tr('m5')], 'in the city, not the 10');
+  TRG.roadPile = [tr('country')]; assert.deepEqual(TRG.legal(0).filter(m => m.kind === 'play').map(m => m.card).sort((a, b) => a - b), [tr('m5'), tr('m10')].sort((a, b) => a - b));
+  TRG.trip[0] = trAll('m10').slice(0, 4).concat(trAll('m3').slice(0, 1)); // 43 of 50
+  assert.deepEqual(TRG.legal(0).filter(m => m.kind === 'play').map(m => m.card), [tr('m5')], '5 fits, 10 would overrun');
+  TRG.trip[0].push(trAll('m1')[0], trAll('m1')[1]); // 45
+  const r = TRG.apply({ pl: 0, kind: 'play', card: tr('m5') });
+  assert.equal(TRG.total(0), 50); assert.equal(TRG.over.winner, 0); assert.match(r.note, /50 of 50/);
+});
+test('Touring: a delay stops the car and costs an hour\'s run for each hour', () => {
+  TRG.init(); TRG.toMove = 0; TRG.need = [null, null]; TRG.over = null;
+  TRG.trip[1] = [trAll('m5')[0], trAll('m3')[0], trAll('m1')[0], trAll('m10')[0]]; // 19, the 10 played last
+  TRG.hands[0] = [tr('puncture'), tr('collision')];
+  // In the city a Puncture (2 hours) costs 10 miles: the 10 is taken back.
+  TRG.apply({ pl: 0, kind: 'play', card: tr('puncture') });
+  assert.equal(TRG.total(1), 9); assert.equal(TRG.need[1], 'go');
+  TRG.toMove = 0; TRG.hands[0] = [tr('collision')];
+  assert.deepEqual(TRG.legal(0).map(m => m.kind), ['discard'], 'no delay on a stopped car: only a card thrown away');
+  // In the country a Collision (1 hour) costs 10: the 1 and the 3 are not enough, so the 5 goes too.
+  TRG.toMove = 0; TRG.need[1] = null; TRG.roadPile = [tr('country')]; TRG.hands[0] = [tr('collision')];
+  TRG.apply({ pl: 0, kind: 'play', card: tr('collision') });
+  assert.equal(TRG.total(1), 0); assert.equal(TRG.need[1], 'hauled');
+  // Hauled In, then Go.
+  TRG.toMove = 1; TRG.hands[1] = [tr('go'), tr('hauled')];
+  assert.deepEqual(TRG.legal(1).filter(m => m.kind === 'play').map(m => m.card), [tr('hauled')]);
+  TRG.apply({ pl: 1, kind: 'play', card: tr('hauled') }); assert.equal(TRG.need[1], 'go');
+  TRG.toMove = 1; TRG.apply({ pl: 1, kind: 'play', card: tr('go') }); assert.equal(TRG.need[1], null);
+});
+test('Touring: the trip ends when the pack runs out a fourth time, the car further along winning', () => {
+  TRG.init(); TRG.toMove = 0; TRG.need = [null, null]; TRG.packs = TRG.PACKS; TRG.stock = []; TRG.pile = [];
+  TRG.trip = [[trAll('m5')[0]], [trAll('m3')[0]]]; TRG.battle = [[tr('go')], [trAll('go')[1]]]; TRG.roadPile = [];
+  TRG.hands[0] = [trAll('m1')[0]]; TRG.hands[1] = [];
+  const r = TRG.apply({ pl: 0, kind: 'discard', card: trAll('m1')[0] });
+  assert.equal(TRG.over.winner, 0); assert.match(r.note, /fourth time/);
+});
+test('Touring: City Limits and Country change the road for both cars', () => {
+  TRG.init(); TRG.toMove = 0; TRG.hands[0] = [tr('city'), tr('country')];
+  assert.equal(TRG.road, 'city');
+  assert.deepEqual(TRG.legal(0).filter(m => m.kind === 'play').map(m => m.card), [tr('country')]);
+  TRG.apply({ pl: 0, kind: 'play', card: tr('country') }); assert.equal(TRG.road, 'country');
+  TRG.toMove = 0; TRG.hands[0] = [tr('city')]; TRG.apply({ pl: 0, kind: 'play', card: tr('city') }); assert.equal(TRG.road, 'city');
+});
+test('Touring: whole games between Scribes finish, every card accounted for', () => {
+  for (const lv of ['gentle', 'fair', 'sharp']) for (let g = 0; g < 4; g++) {
+    rules.setLevel(lv); TRG.init(); let n = 0;
+    while (!TRG.over && n++ < 4000) {
+      const pl = TRG.passTurn();
+      for (const m0 of TRG.aiPlan(pl)) { const m = Object.assign({}, m0, { pl }); assert.ok(TRG.legal(pl).some(x => x.kind === m.kind && x.card === m.card), JSON.stringify(m)); TRG.apply(m); }
+      const all = TRG.hands.flat().concat(TRG.stock, TRG.pile, TRG.trip.flat(), TRG.battle.flat(), TRG.roadPile);
+      assert.equal(new Set(all).size, 100); assert.equal(all.length, 100);
+    }
+    assert.ok(TRG.over, `${lv}: finished in ${n} turns`);
+    if (TRG.packs <= TRG.PACKS) assert.equal(TRG.total(TRG.over.winner), TRG.target);
+  }
+  rules.setLevel('fair');
+});
+
 /* ---------------------------------------------------------- Spades */
 
 const SPG = rules.spades;

@@ -32,6 +32,7 @@ timeline
     0.53–0.56 : Print and play · More players at the race and dice tables, Chinese checkers, Halma and Dots and Boxes
     0.57–0.64 : Pass the device at the card tables · Choose how many play at the card tables · Pachisi and Yut Nori in teams
     0.65–0.66 : Chat online · Five new exhibits: Nain Jaune · Bell and Hammer · L'Attaque · Ganjifa · Zohn Ahl
+    0.67–0.71 : Scoring charts · Hanafuda repainted · Components lists · Original or English labels · Touring
 ```
 
 ```mermaid
@@ -50,6 +51,7 @@ pie showData
 
 ## Done
 
+- [x] 0.67–0.71: from Librarium Games' notes, scoring charts, Hanafuda repainted after the traditional designs, a components list in the rules, original or English labels; and Touring (1906), the forerunner of Mille Bornes, playable
 - [x] 0.65–0.66: chat in every online room; five exhibits suggested by Librarium Games, all playable: Nain Jaune beside Pope Joan, Bell and Hammer, L'Attaque, Zohn Ahl, and Ganjifa's pack brought to the table as a reconstruction
 - [x] 0.57–0.64: pass the device at the card tables and Mahjong, behind a hand-off screen that keeps each hand hidden; choose how many play at Dominoes, Scopa (four as scopone), Cassino and Cribbage (2 to 4, four in partnerships), auction Pinochle (three, or four in partnerships), Primero (2 to 6), Faro (up to six punters), Hearts (3 to 6) and Pope Joan (3 to 8); Pachisi and Yut Nori as four in two teams; all of them here and online
 - [x] 0.53–0.56: print-and-play PDFs of every table; choose how many play at the race and dice tables (2 to 4), Chinese checkers (2, 3, 4 or 6), Halma (2 or 4) and Dots and Boxes (2 to 4), here and online; pass the device at Fox and Geese, Chaturaji and Four Seasons chess

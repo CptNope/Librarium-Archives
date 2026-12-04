@@ -81,6 +81,7 @@ function librarium_archives_exhibits() {
 		'dotsboxes'  => __( 'Dots and Boxes', 'librarium-archives' ),
 		'chinese'    => __( 'Chinese Checkers', 'librarium-archives' ),
 		'landlord'   => __( "The Landlord's Game", 'librarium-archives' ),
+		'touring'    => 'Touring',
 		'kalah'      => __( 'Kalah', 'librarium-archives' ),
 		'hex'        => __( 'Hex', 'librarium-archives' ),
 		'wing6'      => __( 'Wing VI: Games of the World', 'librarium-archives' ),

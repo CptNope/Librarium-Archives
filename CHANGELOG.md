@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.71.0: Touring
+
+A new exhibit in Wing V, playable: Touring (1906), the American motoring card game that Mille Bornes is widely believed to come from.
+
+- **The placard:** William Janson Roche's patent, U.S. 836,537 of 1906; the Wallie Dorr Company's pack of 100 cards; Parker Brothers from 1925, the mileage raised as cars grew faster; and Edmond Dujardin's 1000 Bornes of 1954, which Parker Brothers took to America in 1962 as Mille Bornes.
+- **The table:** you against the Scribe, or a friend online with each hand on its own device. A 50-mile trip, finished exactly. Five cards each; draw one, then play one or throw one away. Go before any mileage; no 10-mile cards within city limits, until someone plays Country; a Collision, Out of Gasoline or Puncture stops the other car and costs an hour's run for each hour, and the remedy and a Go start it again. Your trip runs in a row from your Go pile; the road card lies beside the pack.
+- **The cards** are painted for the hall in the manner of an Edwardian motoring card, not copied from the old packs: mileage on a milestone, Go in green, the delays in red, the remedies in blue, the speed limits as road signs.
+- **House rules,** so that every game finishes: a delay once played stays out of the new pack, and if the pack runs out a fourth time, the car further along wins. The patent's 100-mile trip is left out: two cars on the 1906 pack use up the small cards before both can finish exactly.
+- **The Scribe** gets moving again first, plays delays when they hurt, and drives the longest card that keeps an exact finish in hand. Fair beat Gentle 613–386 over 1,000 games.
+- **Print and play:** the whole pack and the rules.
+- **Docs:** the exhibits guide, fact-check, sources, engines, the Scribe, online and WordPress (the `touring` start exhibit), and a game page.
+- **Tests:** six rules tests (the pack, Go and the speed limit, delays and their cost, the road, the fourth pack, whole games between Scribes), Touring in the online play and card-privacy tests, and a hall test.
+
 ## 0.70.0: Original or English labels
 
 From Librarium Games' notes: a way to read the pieces and cards of a game in their own language or in English.

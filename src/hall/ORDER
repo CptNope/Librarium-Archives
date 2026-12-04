@@ -39,6 +39,7 @@ card-packs.js
 build-card-room.js
 build-card-room-5.js
 build-card-room-6.js
+build-touring.js
 build-card-room-7.js
 build-bellhammer.js
 build-tarocchi-cards-for-the.js
@@ -149,6 +150,7 @@ table-pinochle.js
 table-skat.js
 table-card-room-5.js
 table-card-room-6.js
+table-touring.js
 table-card-room-7.js
 table-bellhammer.js
 table-bezique.js

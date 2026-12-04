@@ -26,7 +26,7 @@
 export const ONLINE = new Set(['go', 'morris', 'oware', 'brandubh', 'shatranj', 'draughts', 'reversi', 'dotsboxes', 'halma', 'alquerque', 'xiangqi', 'mutorere', 'konane', 'fanorona', 'chess', 'shogi', 'bao', 'hex', 'gomoku', 'tablut', 'makruk', 'kalah', 'morabaraba', 'janggi', 'chaturanga', 'seega', 'baghchal', 'latrunculi', 'rithmo', 'jungle', 'lewischess', 'courier', 'idraughts', 'hnefatafl', 'foxgeese', 'lattaque',
   'ur', 'senet', 'tables', 'goose', 'snakes', 'yut', 'pachisi', 'ludo', 'tab', 'hounds', 'patolli', 'mansion', 'lifegame', 'nard', 'xii', 'hazard', 'landlord', 'chinese', 'bellhammer', 'zohnahl',
   // Card tables, each with a view below that keeps the other hand and the stock face down.
-  'gin', 'ecarte', 'scopa', 'cassino', 'conquian', 'piquet', 'dominoes', 'koikoi', 'tarocchi', 'cribbage', 'primero', 'bezique', 'pinochle', 'faro',
+  'gin', 'touring', 'ecarte', 'scopa', 'cassino', 'conquian', 'piquet', 'dominoes', 'koikoi', 'tarocchi', 'cribbage', 'primero', 'bezique', 'pinochle', 'faro',
   // Tables for three or four: the people the host chose, and the Scribe in the other seats.
   'hearts', 'spades', 'whist', 'euchre', 'bridge', 'karnoffel', 'madiao', 'popejoan', 'nainjaune', 'skat', 'ombre', 'ganjifa', 'chaturaji', 'fourseasons', 'mahjong']);
 
@@ -389,6 +389,18 @@ export const VIEWS = {
     hidden: (seat, st) => [['stock']].concat(st.stage === 'next' && st.show ? [] : [['hands', 1 - seat]]),
     sortHidden: ['hands'], sort: (G, h) => { const t = Object.create(G); t.hands = [h]; t.sort(0); },
     public: ['variant', 'limit', 'score', 'boxes', 'dealer', 'handNo', 'over', 'decided', 'notes', 'stage', 'passes', 'toMove', 'taken', 'knocking', 'seen', 'show', 'knocked'],
+    moveCards: ['card'],
+  },
+  // Touring (the 1906 pack of 100, numbered 0-99). The pack is face down and each hand is the other's secret, and
+  // so is the card just drawn (drawn: it is in the hand too) until the game ends. Every card played lies face up:
+  // the trips, the Go piles, the road pile and the cards thrown away.
+  touring: {
+    deck: Array.from({ length: 100 }, (_, i) => i),
+    epoch: st => st.handNo * 10 + st.packs,
+    cards: () => [['hands', 0], ['hands', 1], ['stock'], ['pile'], ['trip', 0], ['trip', 1], ['battle', 0], ['battle', 1], ['roadPile'], ['drawn']],
+    hidden: (seat, st) => [['stock']].concat(st.over ? [] : [['hands', 1 - seat]], st.over || st.toMove === seat ? [] : [['drawn']]),
+    sortHidden: ['hands'], sort: (G, h) => { const t = Object.create(G); t.hands = [h]; t.sort(0); },
+    public: ['target', 'PACKS', 'dealer', 'handNo', 'over', 'decided', 'notes', 'discarding', 'need', 'packs', 'toMove'],
     moveCards: ['card'],
   },
   // Écarté (32 cards: 2 to 6 are not dealt, but backs are drawn for the whole French deck). The talon is face

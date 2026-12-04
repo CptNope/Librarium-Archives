@@ -341,6 +341,19 @@ export const GAMES = {
       'Play hands until someone reaches 100 at the end of a hand (50 for a shorter game). The lowest score wins.',
     ],
   },
+  touring: {
+    players: 'For two players',
+    cards: { kind: 'touring', ids: Array.from({ length: 100 }, (_, i) => i) },
+    needs: ['Nothing else: the trips are counted from the cards'],
+    rules: [
+      'The pack: 20 cards of 1 mile, 10 of 3 miles, 10 of 5 miles, 12 of 10 miles; 15 Go; the delays, 3 Collision, 3 Out of Gasoline and 2 Puncture; their remedies, 8 Hauled In and 8 Gasoline; 4 City Limits and 5 Country. Deal five cards each; the rest are the pack.',
+      'The player who did not deal goes first. Each turn, draw a card, then play one or throw one away face up.',
+      'Play a Go before any mileage. Lay mileage cards in a row in front of you: the trip is 50 miles and must be finished exactly, so no card may take you past it.',
+      'The trip starts within city limits, at 5 miles an hour, where 10-mile cards may not be played. Either player may play Country to open the road to 10 miles an hour for both, or City Limits to bring it back to 5.',
+      'Play a delay on the other player\'s Go while they are moving. They lose an hour\'s run for each hour on it (Collision 1, Out of Gasoline 1, Puncture 2), 5 miles an hour in the city or 10 in the country: take back their last mileage cards until at least that many miles are gone. To move again they play the remedy (Hauled In after a Collision, Gasoline after Out of Gasoline; nothing after a Puncture) and then a Go.',
+      'When the pack runs out, shuffle the cards thrown away and those under the top of each Go pile and the road pile (not the delays) into a new pack. The first to make 50 miles exactly wins; if the pack runs out a fourth time, the trip ends and the car further along wins.',
+    ],
+  },
   gin: {
     players: 'For two players',
     cards: { pack: 'french', ids: FULL },

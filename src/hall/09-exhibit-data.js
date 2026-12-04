@@ -667,6 +667,16 @@ const STOPS = [
     ],
     facts: [['Patent', 'U.S. 748,626, 1904'], ['Inventor', 'Lizzie Magie'], ['Descendant', 'Monopoly (1935)']],
     build: buildLandlord },
+  { id: 'touring', wing: 5, title: 'Touring', date: '1906 CE', rail: 'Touring',
+    eyebrow: 'United States', status: ['known', 'Rules survive in the patent'], game: 'touring',
+    note: 'The cards are painted for the hall, not copied from the old packs. The trip is the patent\'s 50 miles. The hand of five and the draw of one card a turn come from Parker Brothers\' later rules, a delay costs your latest mileage cards, and if the pack runs out a fourth time the car further along wins.',
+    body: [
+      'In August 1906 William Janson Roche of New Bethlehem, Pennsylvania, filed a patent for a card game that raced motor cars, and it was granted that November as U.S. Patent 836,537. The Wallie Dorr Company published it as Touring, a hundred cards in a small red box, when a motor car was still a novelty on American roads.',
+      'You need a Go before you can drive, mileage cards of 1, 3, 5 and 10 miles to cover the distance, and luck: the other player can hand you a Collision, a Puncture or Out of Gasoline, and every hour of delay costs the miles you could have run in it. Within city limits the speed limit is 5 miles an hour; in the country, 10. The trip must be finished exactly.',
+      'Parker Brothers bought the game in 1925 and kept it in print for half a century, raising the mileage as cars grew faster: by 1937 the cards ran to 30 miles, by 1965 to 75, with freeways and populated areas for country roads and city limits. In 1954 Edmond Dujardin, at Arcachon in south-west France, brought out 1000 Bornes, "a thousand milestones", so close to Touring that it is widely believed to come from it. Parker Brothers took it to America in 1962 as Mille Bornes, and Touring was dropped in the 1970s.'
+    ],
+    facts: [['Patent', 'U.S. 836,537, 1906'], ['Inventor', 'William Janson Roche'], ['Pack', '100 cards'], ['Descendant', 'Mille Bornes (1954)']],
+    build: buildTouring },
   { id: 'lattaque', wing: 5, title: 'L\'Attaque', date: '1909 CE', rail: 'L\'Attaque',
     eyebrow: 'France, then Britain', status: ['known', 'Rules survive in print'], game: 'lattaque',
     note: 'The pieces are painted for the hall, not copied from the printed figures, and where the lakes lie and the draw after 200 quiet moves are the hall\'s rules. With a friend at this screen, each army is shown only behind a hand-off screen.',

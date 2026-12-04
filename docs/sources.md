@@ -55,6 +55,7 @@ Each exhibit's page in [games/](games/README.md) repeats its placard, the rules 
 - The rules of The Mansion of Happiness as printed with the game, reprinted in Brian Love, *Great Board Games 1895–1955* (quoted by giochidelloca.it)
 - Wikipedia: The Mansion of Happiness, The Checkered Game of Life, Reversi, Halma, Chinese checkers, Dots and boxes, The Landlord's Game
 - U.S. Patent 748,626, Lizzie J. Magie, Game-board (1904): drawing and text (Google Patents; transcription at landlordsgame.info)
+- U.S. Patent 836,537, William Janson Roche, Game (1906) (Google Patents); Wikipedia: Touring (card game), Mille Bornes; Parker Brothers' Touring rules of 1947 (House of Games)
 - Elwyn Berlekamp, *The Dots and Boxes Game: Sophisticated Child's Play* (2000)
 - Wikipedia: Kōnane, Fanorona, Yunnori, History of shogi, Bao (game), Hex (board game), Renju, Dominoes, Chinese checkers
 - pagat.com: Draw dominoes, and the history of dominoes

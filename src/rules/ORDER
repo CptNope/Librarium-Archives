@@ -81,6 +81,7 @@ gin.js
 ecarte.js
 spades.js
 bridge.js
+touring.js
 rithmomachia.js
 jungle.js
 zz-api.js
