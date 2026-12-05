@@ -12160,11 +12160,64 @@ $('#lm-hintBtn').addEventListener('click', async () => {
  *
  * Each chart: { title, intro?, sections: [{ head?, rows: [row] }], foot? }. A row: { name, note?, cards: [ids],
  * pts, mine? }: cards are drawn by the chart's face(id), each a thumbnail of the texture the table itself uses.
- * The text follows each engine's own rules (src/rules), which are the authority; a chart only pictures them. */
+ * The text follows each engine's own rules (src/rules), which are the authority; a chart only pictures them.
+ * At the tables that throw sticks, cowries, beans, staves or dice, the chart is of the throws: what each counts.
+ * trumped: the chart's cards follow the deal's trumps (trumpOf, where the engine names the suit otherwise). */
 const SC_FR = (su, rk) => su * 13 + rk; // a French-pack card: suit 0 spades, 1 hearts, 2 diamonds, 3 clubs; rank 0 ace … 12 king
-const SC_SUIT = ['spades', 'hearts', 'diamonds', 'clubs'];
 const scFrench = c => crFace(c, packNow);
 const scTrump = (G, fallback = 1) => (G && G.trump >= 0 && G.trump < 4 ? G.trump : fallback);
+/* Throws, pictured as they lie on the table, seen from above (scThrowPic). An id is a string, the kind and then
+ * one mark for each piece: 'sticks:1100' is four sticks, two showing their marked side. Sticks, staves, beans,
+ * cowries and pyramids: 1 marked, 0 not. Dice: the pips up. Bell and Hammer's dice: 1 to 6, 0 blank, b a bell, h
+ * the hammer. 'card:bell' is one of Bell and Hammer's picture cards. Drawn once and kept. */
+const SC_PIC = new Map();
+const SC_STICK = { sticks: ['#efe4c8', '#2a1d14'], hounds: ['#e6d3a8', '#3a2414'], yut: ['#e8d8b0', '#5a3a1c'], tab: ['#d9c78f', '#3e5a2a'], staves: ['#d8b880', '#7a5228'] };
+const SC_DIE = '#efe6d2', SC_PIP = '#2a1a10';
+function scThrowPic(id) {
+  if (SC_PIC.has(id)) return SC_PIC.get(id);
+  const [kind, f] = id.split(':');
+  if (kind === 'card') { const t = bhCardTexture(f); SC_PIC.set(id, t); return t; }
+  const marks = f.split(''), dice = kind === 'dice' || kind === 'bh', step = dice ? 58 : 50;
+  const W = step * marks.length + 14, H = dice ? 72 : 96;
+  const cv = document.createElement('canvas'); cv.width = W * 2; cv.height = H * 2; const g = cv.getContext('2d'); g.scale(2, 2);
+  g.fillStyle = '#3a2c20'; g.fillRect(0, 0, W, H); // the cloth
+  marks.forEach((c, i) => {
+    const up = c === '1';
+    g.save(); g.translate(7 + step / 2 + i * step, H / 2);
+    if (SC_STICK[kind]) { // a stick or stave, lying across the picture: the marked (flat) side pale, the round side dark
+      const [light, dark] = SC_STICK[kind];
+      g.rotate((i % 2 ? 0.1 : -0.12)); g.fillStyle = up ? light : dark; g.fillRect(-9, -40, 18, 80);
+      g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 1.5; g.strokeRect(-9, -40, 18, 80);
+      if (!up) { g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(-2, -38, 4, 76); } // the round back catches the light
+      if (up && kind === 'staves') { g.fillStyle = i === 3 ? '#2a7a4a' : '#b0281a'; g.fillRect(-3, -33, 6, 66); } // the groove; green on the sahe
+    } else if (kind === 'cowries') { // mouth up: the toothed slit shows; mouth down: the smooth back
+      g.fillStyle = '#f2ead8'; g.beginPath(); g.ellipse(0, 0, 17, 25, 0, 0, TAU); g.fill();
+      if (up) {
+        g.strokeStyle = '#5a4a3a'; g.lineWidth = 3.5; g.beginPath(); g.moveTo(0, -20); g.quadraticCurveTo(-4, 0, 0, 20); g.stroke();
+        g.lineWidth = 1.5; for (let k = -14; k <= 14; k += 7) { g.beginPath(); g.moveTo(-5, k); g.lineTo(5, k); g.stroke(); }
+      } else { g.fillStyle = '#d9cbb0'; g.beginPath(); g.ellipse(0, -2, 10, 16, 0, 0, TAU); g.fill(); }
+    } else if (kind === 'beans') { // a black bean, the white dot burned into one side
+      g.fillStyle = '#1d140c'; g.beginPath(); g.ellipse(0, 0, 16, 24, 0, 0, TAU); g.fill();
+      g.strokeStyle = 'rgba(255,255,255,.18)'; g.lineWidth = 1; g.stroke();
+      if (up) { g.fillStyle = '#f2ead8'; g.beginPath(); g.arc(0, 0, 7, 0, TAU); g.fill(); }
+    } else if (kind === 'pyramids') { // seen from above, the tip that points up is at the middle: inlaid, or plain
+      g.fillStyle = '#2a2018'; g.beginPath(); g.moveTo(0, -26); g.lineTo(23, 15); g.lineTo(-23, 15); g.closePath(); g.fill();
+      g.strokeStyle = '#5a4a3a'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(0, -26); g.lineTo(0, 1); g.lineTo(23, 15); g.moveTo(0, 1); g.lineTo(-23, 15); g.stroke();
+      g.fillStyle = up ? '#f6c45a' : '#4a3a2c'; g.beginPath(); g.arc(0, 1, 5.5, 0, TAU); g.fill();
+    } else if (dice) { // a die, its top face as the table draws it
+      const face = kind === 'bh' ? (c === '0' ? null : bhDieFace(c === 'b' ? 'bell' : c === 'h' ? 'hammer' : +c)) : pipFace(+c, SC_DIE, SC_PIP);
+      if (face) g.drawImage(face.image, -24, -24, 48, 48); else { g.fillStyle = SC_DIE; g.fillRect(-24, -24, 48, 48); }
+      g.strokeStyle = 'rgba(0,0,0,.4)'; g.lineWidth = 1.5; g.strokeRect(-24, -24, 48, 48);
+    }
+    g.restore();
+  });
+  const t = { image: cv, thumb: 0.23 }; SC_PIC.set(id, t); return t; // thumb: its size in the chart, against its canvas
+}
+// k of n pieces showing their marked side, the marked ones first.
+const scUp = (kind, n, k) => `${kind}:${'1'.repeat(k)}${'0'.repeat(n - k)}`;
+// Ganjifa's round cards: suit*12 + rank, rank 0-9 the numerals one to ten, 10 the wazir, 11 the mir.
+const scGanjifa = c => { const k = `gj${c}`; if (!SC_PIC.has(k)) { const r = c % 12; SC_PIC.set(k, gjFace((c / 12) | 0, r === 11 ? 12 : r === 10 ? 11 : r + 1)); } return SC_PIC.get(k); };
+const scPair = s => (s === 0 ? 3 : s === 3 ? 0 : s === 1 ? 2 : 1); // the other suit of the same colour
 const HF_ANIMALS = [4, 12, 16, 20, 24, 29, 32, 36, 41], HF_RIBBONS = [1, 5, 9, 13, 17, 25, 42, 21, 33, 37];
 const SCORING = {
   koikoi: {
@@ -12441,12 +12494,336 @@ const SCORING = {
       { name: 'Coppered', note: 'a reversed bet: wins on the bank\'s card, loses on yours', cards: [], pts: '1 for 1' },
       { name: 'Calling the turn', note: 'the order of the last three cards; one for one if two are a pair', cards: [SC_FR(0, 0), SC_FR(1, 4), SC_FR(3, 9)], pts: '4 for 1' }] }],
     foot: 'The soda, the first card out of the box, counts for nothing.',
+  },  // Throws: what each throw of the sticks, staves, cowries, beans, pyramids or dice counts.
+  senet: {
+    face: scThrowPic,
+    title: 'What a throw counts at Senet',
+    intro: 'Four sticks, white on one side: count the white sides that land up.',
+    sections: [{ rows: [
+      { name: 'One white side', note: 'throw again', cards: [scUp('sticks', 4, 1)], pts: '1' },
+      { name: 'Two', cards: [scUp('sticks', 4, 2)], pts: '2' },
+      { name: 'Three', cards: [scUp('sticks', 4, 3)], pts: '3' },
+      { name: 'All four', note: 'throw again', cards: [scUp('sticks', 4, 4)], pts: '4' },
+      { name: 'None', note: 'throw again', cards: [scUp('sticks', 4, 0)], pts: '5' }] }],
+    foot: 'A 2 or 3 ends your turn.',
+  },
+  ur: {
+    face: scThrowPic,
+    title: 'What a throw counts at Ur',
+    intro: 'Four pyramids, two of each one\'s four tips inlaid: count the inlaid tips that point up.',
+    sections: [{ rows: [0, 1, 2, 3, 4].map(k => ({ name: ['No marked tips', 'One', 'Two', 'Three', 'All four'][k], note: k ? '' : 'no move', cards: [scUp('pyramids', 4, k)], pts: String(k) })) }],
+    foot: 'Landing on a rosette earns another throw; the middle rosette is safe. Bear off with an exact throw.',
+  },
+  yut: {
+    face: scThrowPic,
+    title: 'What a throw counts at Yut Nori',
+    intro: 'Four sticks, flat on one side and round on the other: count the flat sides that land up.',
+    sections: [{ rows: [
+      { name: 'Do', note: 'one flat side, the pig', cards: [scUp('yut', 4, 1)], pts: '1' },
+      { name: 'Gae', note: 'two, the dog', cards: [scUp('yut', 4, 2)], pts: '2' },
+      { name: 'Geol', note: 'three, the sheep', cards: [scUp('yut', 4, 3)], pts: '3' },
+      { name: 'Yut', note: 'all four, the cow; throw again', cards: [scUp('yut', 4, 4)], pts: '4' },
+      { name: 'Mo', note: 'none, the horse; throw again', cards: [scUp('yut', 4, 0)], pts: '5' }] }],
+    foot: 'Capturing the Scribe\'s pieces earns another throw too.',
+  },
+  tab: {
+    face: scThrowPic,
+    title: 'What a throw counts at Tâb',
+    intro: 'Four palm sticks, white on one side: count the white sides that land up.',
+    sections: [{ rows: [
+      { name: 'Tâb', note: 'one white side; throw again. A piece that has never moved needs a tâb to start', cards: [scUp('tab', 4, 1)], pts: '1' },
+      { name: 'Two', cards: [scUp('tab', 4, 2)], pts: '2' },
+      { name: 'Three', cards: [scUp('tab', 4, 3)], pts: '3' },
+      { name: 'Four', note: 'throw again', cards: [scUp('tab', 4, 4)], pts: '4' },
+      { name: 'None', note: 'throw again', cards: [scUp('tab', 4, 0)], pts: '6' }] }],
+    foot: 'Each throw moves one piece.',
+  },
+  hounds: {
+    face: scThrowPic,
+    title: 'What a throw counts at Hounds and Jackals',
+    intro: 'Four sticks, white on one side: count the white sides that land up.',
+    sections: [
+      { rows: [1, 2, 3, 4].map(k => ({ name: ['One white side', 'Two', 'Three', 'All four'][k - 1], cards: [scUp('hounds', 4, k)], pts: String(k) }))
+        .concat([{ name: 'None', cards: [scUp('hounds', 4, 0)], pts: '5' }]) },
+      { head: 'The holes', rows: [
+        { name: 'Holes 15 and 25', note: 'marked good: throw again', cards: [], pts: 'again' },
+        { name: 'Hole 20', note: 'slide back to 6', cards: [], pts: '−14' },
+        { name: 'Hole 10', note: 'slide back to 8', cards: [], pts: '−2' }] }],
+    foot: 'The goal needs an exact throw.',
+  },
+  pachisi: {
+    face: scThrowPic,
+    title: 'What a throw counts at Pachisi',
+    intro: 'Six cowries: count those that land mouth up.',
+    sections: [
+      { rows: [2, 3, 4, 5].map(k => ({ name: ['Two mouths up', 'Three', 'Four', 'Five'][k - 2], cards: [scUp('cowries', 6, k)], pts: String(k) })) },
+      { head: 'Graces: bring a piece out of the Charkoni, and throw again', rows: [
+        { name: 'All six', cards: [scUp('cowries', 6, 6)], pts: '6' },
+        { name: 'One', cards: [scUp('cowries', 6, 1)], pts: '10' },
+        { name: 'None', cards: [scUp('cowries', 6, 0)], pts: '25' }] }],
+    foot: 'No throw is 1. Sending an enemy piece home earns another throw too.',
+  },
+  patolli: {
+    face: scThrowPic,
+    title: 'Throws and treasures at Patolli',
+    intro: 'Five beans, a white dot on one side: count the dots that land up.',
+    sections: [
+      { head: 'Throws', rows: [
+        { name: 'One dot', note: 'or put a new marker on your starting house', cards: [scUp('beans', 5, 1)], pts: '1' },
+        { name: 'Two, three or four', cards: [scUp('beans', 5, 3)], pts: '2–4' },
+        { name: 'All five', cards: [scUp('beans', 5, 5)], pts: '10' },
+        { name: 'None', note: 'no move: pay a treasure to the offerings', cards: [scUp('beans', 5, 0)], pts: '−1 treasure' }] },
+      { head: 'Treasures', rows: [
+        { name: 'A dark house', note: 'pay the other player', cards: [], pts: '−1' },
+        { name: 'An enemy marker taken', note: 'in the four centre houses; its owner pays you', cards: [], pts: '+1' },
+        { name: 'A marker round the mat', note: 'paid by the other player', cards: [], pts: '+1' },
+        { name: 'All six round first', note: 'the offerings, and a last treasure', cards: [], pts: '+all' }] }],
+    foot: 'A red tip at the end of an arm earns another throw. Whoever holds more treasures wins; a player who cannot pay loses at once.',
+  },
+  zohnahl: {
+    face: scThrowPic,
+    title: 'What a throw counts at Zohn Ahl',
+    intro: 'Four staves, round on one side and flat on the other: count the flat sides that land up. The fourth, the sahe, has a green groove.',
+    sections: [
+      { head: 'Without the sahe', rows: [
+        { name: 'No flat sides', note: 'throw again', cards: ['staves:0000'], pts: '10' },
+        { name: 'One, two or three', cards: ['staves:1000', 'staves:1100', 'staves:1110'], pts: '1–3' }] },
+      { head: 'With the sahe', rows: [
+        { name: 'The sahe alone', note: 'throw again', cards: ['staves:0001'], pts: '1' },
+        { name: 'Two', cards: ['staves:1001'], pts: '2' },
+        { name: 'Three', note: 'throw again', cards: ['staves:1101'], pts: '3' },
+        { name: 'All four', note: 'throw again', cards: ['staves:1111'], pts: '6' }] },
+      { head: 'Counters', rows: [
+        { name: 'Fall in a creek', note: 'your 20th or 40th stone: back to the start', cards: [], pts: '−1' },
+        { name: 'Whip the other awl', note: 'land on it: it goes back to the start', cards: [], pts: '+1' },
+        { name: 'Go right round', note: 'past your 40th stone', cards: [], pts: '+1' }] }],
+    foot: 'Win all the counters to win.',
+  },
+  hazard: {
+    face: scThrowPic,
+    title: 'Mains and chances at Hazard',
+    intro: 'Call a main from 5 to 9, then throw two dice.',
+    sections: [
+      { head: 'The first throw: nicks win', rows: [
+        { name: 'Main of 5', note: 'throws out on 2, 3, 11 and 12', cards: ['dice:23'], pts: '5' },
+        { name: 'Main of 6', note: 'throws out on 2, 3 and 11', cards: ['dice:33', 'dice:66'], pts: '6, 12' },
+        { name: 'Main of 7', note: 'throws out on 2, 3 and 12', cards: ['dice:34', 'dice:56'], pts: '7, 11' },
+        { name: 'Main of 8', note: 'throws out on 2, 3 and 11', cards: ['dice:44', 'dice:66'], pts: '8, 12' },
+        { name: 'Main of 9', note: 'throws out on 2, 3, 11 and 12', cards: ['dice:45'], pts: '9' },
+        { name: 'Throwing out', note: '2 or 3 always loses', cards: ['dice:11', 'dice:12'], pts: 'lose' }] },
+      { head: 'Any other total is your chance; throw on', rows: [
+        { name: 'The chance again', cards: [], pts: 'win' },
+        { name: 'The main', cards: [], pts: 'lose' },
+        { name: 'Anything else', cards: [], pts: 'again' }] }],
+    foot: 'The caster keeps the dice until losing three times in a row.',
+  },
+  chaturaji: {
+    face: scThrowPic,
+    title: 'Dice and captures at Chaturaji',
+    intro: 'Throw two dice: each die lets one piece of its kind move once.',
+    sections: [
+      { head: 'Which piece each die moves', rows: [
+        { name: 'The king or a pawn', cards: ['dice:1', 'dice:5'], pts: '' },
+        { name: 'The boat', cards: ['dice:2'], pts: '' },
+        { name: 'The horse', cards: ['dice:3'], pts: '' },
+        { name: 'The elephant', cards: ['dice:4', 'dice:6'], pts: '' }] },
+      { head: 'Every capture scores', rows: [
+        { name: 'King', note: 'its army is out of the game', cards: [], pts: '5' },
+        { name: 'Elephant', cards: [], pts: '4' },
+        { name: 'Horse', cards: [], pts: '3' },
+        { name: 'Boat', cards: [], pts: '2' },
+        { name: 'Pawn', cards: [], pts: '1' }] }],
+    foot: 'Take all three other kings to win: that is chaturaji. After 30 rounds, the highest score among the kings still standing wins.',
+  },
+  bellhammer: {
+    face: scThrowPic,
+    title: 'What a throw pays at Bell and Hammer',
+    intro: 'Eight dice, each blank on five sides: six with 1 to 6 pips on the sixth, one with a bell, one with a hammer.',
+    sections: [
+      { rows: [
+        { name: 'Pips', note: 'take that many counters from the pot', cards: ['bh:52000000'], pts: '+7' },
+        { name: 'Pips and a bell', note: 'the counters go to the owner of the Bell', cards: ['bh:3b000000', 'card:bell'], pts: '3 to the Bell' },
+        { name: 'Pips and the hammer', note: 'to the owner of the Hammer', cards: ['bh:4h000000', 'card:hammer'], pts: '4 to the Hammer' },
+        { name: 'Pips, bell and hammer', note: 'to the owner of the Bell and Hammer', cards: ['bh:6bh00000', 'card:both'], pts: '6 to both' },
+        { name: 'No pips', note: 'pay one to the Schimmel: the thrower, or the owner of the card whose sign shows', cards: ['bh:b0000000', 'card:schimmel'], pts: '−1' }] },
+      { head: 'The Inn', rows: [
+        { name: 'A throw worth more than the pot', note: 'the first opens the Inn; after that, whoever would take it pays the difference to the Inn', cards: ['card:inn'], pts: 'the difference' },
+        { name: 'A throw worth exactly the pot', note: 'takes it, and ends the game', cards: [], pts: 'all' }] }],
+    foot: 'Nobody ever pays themselves. Whoever has most counters wins.',
+  },
+  goose: {
+    face: scThrowPic,
+    title: 'Throws and squares at the Game of the Goose',
+    intro: 'Throw two dice and move that many squares; land on 63 exactly to win.',
+    sections: [
+      { head: 'The first throw', rows: [
+        { name: '6 and 3', note: 'instead of riding the geese home', cards: ['dice:63'], pts: 'to 26' },
+        { name: '5 and 4', cards: ['dice:54'], pts: 'to 53' }] },
+      { head: 'The squares', rows: [
+        { name: 'A goose', note: 'fly on again by the same throw', cards: [], pts: 'again' },
+        { name: 'The Bridge, 6', cards: [], pts: 'to 12' },
+        { name: 'The Inn, 19', cards: [], pts: '1 turn' },
+        { name: 'The Well, 31', cards: [], pts: '2 turns' },
+        { name: 'The Maze, 42', cards: [], pts: 'to 39' },
+        { name: 'The Prison, 52', cards: [], pts: '3 turns' },
+        { name: 'Death, 58', cards: [], pts: 'to the start' },
+        { name: 'Past 63', note: 'bounce back by the rest of the throw', cards: [], pts: 'back' }] }],
+    foot: 'Land on another player\'s square and you swap places.',
+  },
+  // Cards: the trick games and Touring.
+  touring: {
+    face: trFace,
+    title: 'The cards at Touring',
+    intro: 'A trip of 50 miles, finished exactly. Within city limits the speed limit is 5 miles an hour; in the country, 10.',
+    sections: [
+      { head: 'Mileage: play only while moving, after a Go', rows: [
+        { name: '1 Mile, 3 Miles, 5 Miles', cards: [0, 20, 30], pts: '1, 3, 5' },
+        { name: '10 Miles', note: 'not within city limits', cards: [40], pts: '10' }] },
+      { head: 'Delays: play on a moving car; each hour costs an hour\'s run of mileage', rows: [
+        { name: 'Collision', note: 'then Hauled In, then Go', cards: [52, 60, 76], pts: '1 hour' },
+        { name: 'Out of Gasoline', note: 'then Gasoline, then Go', cards: [57, 68, 76], pts: '1 hour' },
+        { name: 'Puncture', note: 'then Go', cards: [55, 76], pts: '2 hours' }] },
+      { head: 'The road, for both cars', rows: [
+        { name: 'City Limits', cards: [91], pts: '5 mph' },
+        { name: 'Country', cards: [95], pts: '10 mph' }] }],
+    foot: 'An hour costs 5 miles in the city, 10 in the country: the delayed car\'s last mileage cards are taken back until that many miles are gone.',
+  },
+  ecarte: {
+    face: scFrench,
+    trumped: true,
+    title: 'What scores at Écarté',
+    sections: [
+      { head: 'Before the play', rows: [
+        { name: 'The king turned up for trumps', note: 'to the dealer', cards: T => [SC_FR(T, 12)], pts: '1' },
+        { name: 'Holding the king of trumps', note: 'announced for you before the first card', cards: T => [SC_FR(T, 12)], pts: '1' }] },
+      { head: 'The tricks', rows: [
+        { name: 'Three or four tricks', cards: [], pts: '1' },
+        { name: 'The vole', note: 'all five', cards: [], pts: '2' },
+        { name: 'Played without proposing, or refused the first proposal, and lost', note: 'to the other player', cards: [], pts: '2' }] },
+      { head: 'Every suit ranks', rows: [{ name: 'King, queen, jack, ace, ten, nine, eight, seven', cards: [12, 11, 10, 0, 9, 8, 7, 6].map(r => SC_FR(1, r)), pts: '' }] }],
+    foot: 'The first to 5 points wins.',
+  },
+  whist: {
+    face: scFrench,
+    trumped: true,
+    title: 'What scores at Whist',
+    sections: [
+      { head: 'Tricks', rows: [{ name: 'Each trick over six', note: 'to the side that took more', cards: [], pts: '1' }] },
+      { head: 'Honours: the ace, king, queen and jack of trumps', rows: [
+        { name: 'All four, held by one side', cards: T => [0, 12, 11, 10].map(r => SC_FR(T, r)), pts: '4' },
+        { name: 'Three of the four', cards: T => [0, 12, 11].map(r => SC_FR(T, r)), pts: '2' }] }],
+    foot: 'Tricks score before honours, and a side that began the deal on 4 cannot score honours. The first side to 5 wins.',
+  },
+  euchre: {
+    face: scFrench,
+    trumped: true,
+    title: 'Trumps and points at Euchre',
+    sections: [
+      { head: 'Trumps, highest first', rows: [
+        { name: 'The Joker, the Best Bower', note: 'only in the pack with the Joker', cards: [52], pts: '' },
+        { name: 'The right bower and the left bower', note: 'the jack of trumps, then the other jack of its colour', cards: T => [SC_FR(T, 10), SC_FR(scPair(T), 10)], pts: '' },
+        { name: 'Ace, king, queen, ten, nine', cards: T => [0, 12, 11, 9, 8].map(r => SC_FR(T, r)), pts: '' }] },
+      { head: 'Points', rows: [
+        { name: 'The makers take three or four tricks', cards: [], pts: '1' },
+        { name: 'A march: all five', cards: [], pts: '2' },
+        { name: 'A march played alone', cards: [], pts: '4' },
+        { name: 'Euchred: the makers take fewer than three', note: 'to the other side', cards: [], pts: '2' }] }],
+    foot: 'The first side to 10 wins.',
+  },
+  karnoffel: {
+    face: scFrench,
+    trumped: true,
+    trumpOf: G => (G && G.chosen >= 0 ? G.chosen : -1),
+    trumpWord: 'The chosen suit',
+    title: 'The chosen suit\'s powers at Karnöffel',
+    intro: 'Nobody has to follow suit. A trick goes to the highest card of the suit led, unless a chosen card with a power beats it.',
+    sections: [{ rows: [
+      { name: 'The Karnöffel', note: 'the chosen Unter: beats every card', cards: T => [SC_FR(T, 10)], pts: '' },
+      { name: 'The Devil', note: 'the chosen seven: beats all but the Karnöffel when it is led; not to the first trick', cards: T => [SC_FR(T, 6)], pts: '' },
+      { name: 'The Pope and the Emperor', note: 'the chosen six and two: beat everything below them', cards: T => [SC_FR(T, 5), SC_FR(T, 1)], pts: '' },
+      { name: 'The chosen three', note: 'beats all but kings and the cards above', cards: T => [SC_FR(T, 2)], pts: '' },
+      { name: 'The chosen four', note: 'beats all but kings and Obers', cards: T => [SC_FR(T, 3)], pts: '' },
+      { name: 'The chosen five', note: 'beats all but kings, Obers and Unters', cards: T => [SC_FR(T, 4)], pts: '' },
+      { name: 'No powers', note: 'the chosen king, Ober, ten, nine and eight', cards: T => [12, 11, 9, 8, 7].map(r => SC_FR(T, r)), pts: '' }] }],
+    foot: 'The first side to take three tricks wins the deal and scores a point. The first side to 5 (or 7) wins.',
+  },
+  ombre: {
+    face: scFrench,
+    trumped: true,
+    title: 'Matadors and payments at Ombre',
+    sections: [
+      { head: 'The matadors: never forced out by a lower trump', rows: [
+        { name: 'Spadille, manille, basta', note: 'the ace of spades; the two of black trumps or the seven of red; the ace of clubs', cards: T => [SC_FR(0, 0), SC_FR(T, T === 0 || T === 3 ? 1 : 6), SC_FR(3, 0)], pts: '' },
+        { name: 'Punto', note: 'with red trumps, their ace comes next', cards: [SC_FR(1, 0), SC_FR(2, 0)], pts: '' }] },
+      { head: 'When the hand is played', rows: [
+        { name: 'Sacada', note: 'the Ombre takes more tricks than either defender: each defender pays', cards: [], pts: '1, or 3 at Solo' },
+        { name: 'Puesta', note: 'the Ombre ties the defender with most: the Ombre pays each', cards: [], pts: 'paid' },
+        { name: 'Codille', note: 'a defender takes more: the Ombre pays both, and that defender twice', cards: [], pts: 'paid' }] }],
+    foot: 'After 6 deals (or 12) the most counters wins.',
+  },
+  ganjifa: {
+    face: scGanjifa,
+    title: 'Strong and weak suits at Ganjifa',
+    intro: 'No trumps. The mir, then the wazir, top every suit; below them the numerals run one of two ways.',
+    sections: [
+      { head: 'Strong suits: ten highest', rows: [
+        { name: 'Slaves, crowns, swords, white gold', cards: [0, 1, 2, 6].map(s => s * 12 + 9), pts: '10 high' },
+        { name: 'Mir, wazir, ten … one', cards: [11, 10, 9, 8, 0].map(r => 2 * 12 + r), pts: '' }] },
+      { head: 'Weak suits: one highest', rows: [
+        { name: 'Red gold, harps, bills, cloth', cards: [3, 4, 5, 7].map(s => s * 12), pts: '1 high' },
+        { name: 'Mir, wazir, one … ten', cards: [11, 10, 0, 1, 9].map(r => 4 * 12 + r), pts: '' }] },
+      { head: 'Payments', rows: [{ name: 'Each player who took more tricks', note: 'is paid the difference by each player who took fewer', cards: [], pts: '1 a trick' }] }],
+    foot: 'A hukm, the highest card of its suit still unplayed, must be led if you hold one. After four deals the most counters wins.',
+  },
+  spades: {
+    face: scFrench,
+    title: 'Bids and bags at Spades',
+    intro: 'Spades are always trumps, aces high.',
+    sections: [
+      { head: 'Your side\'s bid made', rows: [
+        { name: 'Each trick bid', cards: [], pts: '10' },
+        { name: 'Each trick over: a bag', cards: [], pts: '1' },
+        { name: 'Every tenth bag', cards: [], pts: '−100' }] },
+      { head: 'Short of the bid', rows: [{ name: 'Each trick bid', cards: [], pts: '−10' }] },
+      { head: 'Nil: no tricks at all', rows: [
+        { name: 'Made', cards: [], pts: '100' },
+        { name: 'Broken', note: 'the nil bidder\'s tricks count as bags, not towards the partner\'s bid', cards: [], pts: '−100' }] },
+      { head: 'Highest trumps', rows: [{ name: 'Ace, king, queen of spades', cards: [SC_FR(0, 0), SC_FR(0, 12), SC_FR(0, 11)], pts: '' }] }],
+    foot: 'The first side to 500 (or 250) wins; a side that falls to −200 loses.',
+  },
+  bridge: {
+    face: scFrench,
+    title: 'Contract scoring at Bridge',
+    sections: [
+      { head: 'Each trick bid and made, towards game (100)', rows: [
+        { name: 'Clubs, diamonds', cards: [SC_FR(3, 0), SC_FR(2, 0)], pts: '20' },
+        { name: 'Hearts, spades', cards: [SC_FR(1, 0), SC_FR(0, 0)], pts: '30' },
+        { name: 'No trumps', note: '40 for the first trick, 30 after', cards: [], pts: '40, 30' },
+        { name: 'Doubled, redoubled', cards: [], pts: '×2, ×4' }] },
+      { head: 'Bonuses, not vulnerable / vulnerable', rows: [
+        { name: 'Each overtrick', note: 'its trick value; doubled 100 / 200, redoubled twice that', cards: [], pts: 'trick value' },
+        { name: 'Making a doubled or redoubled contract', cards: [], pts: '50 / 100' },
+        { name: 'Small slam: twelve tricks bid and made', cards: [], pts: '500 / 750' },
+        { name: 'Grand slam: all thirteen', cards: [], pts: '1000 / 1500' },
+        { name: 'Game, at Chicago', note: 'a part score 50', cards: [], pts: '300 / 500' },
+        { name: 'Rubber: two games', note: 'won two games to one: 500', cards: [], pts: '700' }] },
+      { head: 'Honours: in one hand', rows: [
+        { name: 'Four of the five top trumps', cards: [0, 12, 11, 10].map(r => SC_FR(0, r)), pts: '100' },
+        { name: 'All five', cards: [0, 12, 11, 10, 9].map(r => SC_FR(0, r)), pts: '150' },
+        { name: 'All four aces, at no trumps', cards: [0, 1, 2, 3].map(s => SC_FR(s, 0)), pts: '150' }] },
+      { head: 'Each trick down, to the defenders', rows: [
+        { name: 'Undoubled', cards: [], pts: '50 / 100' },
+        { name: 'Doubled, not vulnerable', note: '100 the first, 200 the second and third, 300 after', cards: [], pts: '100–300' },
+        { name: 'Doubled, vulnerable', note: '200 the first, 300 after', cards: [], pts: '200–300' },
+        { name: 'Redoubled', cards: [], pts: 'twice doubled' }] }],
+    foot: 'The higher total wins.',
   },
 };
 // A small picture of a card, copied from the texture the table draws with.
 function scThumb(face, c, dim) {
   const tex = face(c), src = tex && tex.image, cv = document.createElement('canvas');
-  const w = 38, h = src ? Math.round(w * src.height / src.width) : 50;
+  // A card is 38 pixels wide; a throw keeps its own proportions, at the size it says (tex.thumb).
+  const w = src && tex.thumb ? Math.round(src.width * tex.thumb) : 38, h = src ? Math.round(w * src.height / src.width) : 50;
   cv.width = w * 2; cv.height = h * 2; cv.style.width = w + 'px'; cv.style.height = h + 'px'; cv.className = 'scthumb' + (dim ? ' dim' : '');
   if (src) cv.getContext('2d').drawImage(src, 0, 0, cv.width, cv.height);
   return cv;
@@ -12457,9 +12834,11 @@ function renderScoring() {
   const x = document.createElement('button'); x.className = 'panelclose'; x.setAttribute('aria-label', 'Close the scoring chart'); x.textContent = '×';
   x.addEventListener('click', () => { box.hidden = true; $('#lm-scoringBtn').focus({ preventScroll: true }); }); box.appendChild(x);
   const h = document.createElement('h3'); h.textContent = S.title; box.appendChild(h);
-  const T = scTrump(g), mine = S.mine ? new Set(S.mine(g) || []) : null;
+  const T = S.trumpOf ? (S.trumpOf(g) >= 0 ? S.trumpOf(g) : 1) : scTrump(g), set = S.trumpOf ? S.trumpOf(g) >= 0 : g.trump >= 0, mine = S.mine ? new Set(S.mine(g) || []) : null;
   const text = t => (PACK_TABLES[g.id] ? asPack(t) : t);
-  if (S.trumped) { const p = document.createElement('p'); p.className = 'src'; p.textContent = text(g.trump >= 0 ? `Trumps this deal: ${SC_SUIT[T]}.` : `Trumps are shown as ${SC_SUIT[T]}; they change each deal.`); box.appendChild(p); }
+  // The suit named in the table's own pack words (Karnöffel's German), which asPack then puts into the pack chosen.
+  const suit = (PACK_WORDS[PACK_TABLES[g.id]] || PACK_WORDS.french).suits[T];
+  if (S.trumped) { const p = document.createElement('p'); p.className = 'src'; p.textContent = text(set ? `${S.trumpWord || 'Trumps'} this deal: ${suit}.` : S.trumpWord ? `${S.trumpWord} is shown as ${suit}; it changes each deal.` : `Trumps are shown as ${suit}; they change each deal.`); box.appendChild(p); }
   if (S.intro) { const p = document.createElement('p'); p.className = 'scintro'; p.textContent = text(S.intro); box.appendChild(p); }
   for (const sec of S.sections) {
     if (sec.head) { const hh = document.createElement('h4'); hh.textContent = text(sec.head); box.appendChild(hh); }
