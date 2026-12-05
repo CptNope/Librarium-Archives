@@ -45,18 +45,11 @@ const BELLHAMMER_P = {
     const g = this.ex.group.userData.gavel; if (!g) return;
     await tween(0.12, t => { g.rotation.z = -0.5 * t; }); sfx.card && sfx.card(); await tween(0.12, t => { g.rotation.z = -0.5 * (1 - t); });
   },
+  // The eight dice thrown together (21e-throws.js) into the space before the cards: a marked die lands mark up,
+  // a blank one on a blank side.
   async throwDice(faces) {
-    const y = this.y();
-    sfx.roll(GAMES.bellhammer);
-    await Promise.all(this.dice.map((d, k) => {
-      const to = this.dieSpot(k).add(V3((Math.random() - 0.5) * 0.02, 0, (Math.random() - 0.5) * 0.02)), from = V3(0.25, y + 0.08, 0.3), spin = Math.random() * TAU;
-      const rx = faces[k] ? 0 : Math.PI / 2;
-      return tween(0.6 + k * 0.03, t => {
-        d.position.lerpVectors(from, to, t); d.position.y = to.y + Math.sin(t * Math.PI) * 0.07 * (1 - t);
-        d.rotation.set(rx + (1 - t) * 9, spin * t + k * 0.7, (1 - t) * 5);
-      });
-    }));
-    this.dice.forEach((d, k) => { d.rotation.set(faces[k] ? 0 : Math.PI / 2, d.rotation.y, 0); });
+    const y = this.y(), spots = this.dice.map((d, k) => this.dieSpot(k)), x = spots.reduce((t, p) => t + p.x, 0) / 8, z = spots.reduce((t, p) => t + p.z, 0) / 8;
+    return thThrow(this.dice.map((mesh, k) => ({ mesh, shape: 'cube', size: [BH_DIE, BH_DIE, BH_DIE], want: faces[k] ? [0, 1, 0] : [0, 0, 1] })), { x, z, y, r: 0.13 }, play.cur !== 1);
   },
   meshesFor: () => [],
   ringFor: () => null,

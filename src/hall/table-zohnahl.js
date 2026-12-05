@@ -27,17 +27,9 @@ const ZOHNAHL_P = {
   layStaves(faces, instant) {
     this.staves.forEach((s, k) => { s.position.copy(this.staveSpot(k)); s.rotation.set(0, 0.25 - k * 0.09 + (instant ? 0 : (Math.random() - 0.5) * 0.3), faces[k] ? 0 : Math.PI); });
   },
-  async throwStaves(faces) {
-    const tok = play.token;
-    await Promise.all(this.staves.map((s, k) => {
-      const to = this.staveSpot(k), spin = (Math.random() - 0.5) * 4, from = V3(0.1 - k * 0.02, to.y + 0.15, 0.3);
-      return tween(0.55 + k * 0.04, t => {
-        s.position.lerpVectors(from, to, t); s.position.y = to.y + Math.sin(t * Math.PI) * 0.06 * (1 - t) + (1 - t) * 0.12;
-        s.rotation.set(0, spin * (1 - t) + 0.25 - k * 0.09, (faces[k] ? 0 : Math.PI) + (1 - t) * 8);
-      });
-    }));
-    if (tok === play.token) this.layStaves(faces);
-  },
+  // Its four staves are the ones thrown (21e-throws.js), against the ahl stone and down on the blanket beside it,
+  // flat side up for each marked face.
+  throwMeshes(r) { return this.staves.map((mesh, k) => ({ mesh, shape: 'slab', size: [0.017, 0.008, ZA_STAVE_L], want: !!r.faces[k] })); },
   laySticks() {
     const G = GAMES.zohnahl; let i = 0;
     for (const pl of [0, 1]) for (let k = 0; k < G.cnt[pl]; k++) { const s = this.sticks[i++], at = zaStickSpot(pl, k); s.visible = true; s.position.set(at.x, G.surface + at.y, at.z); }
@@ -48,7 +40,6 @@ const ZOHNAHL_P = {
   fromFor(m) { return this.local(m.pl, m.from); },
   async play(m) {
     const G = GAMES.zohnahl, tok = play.token, awl = this.awls[m.pl];
-    if (m.faces) await this.throwStaves(m.faces);
     for (const k of G.steps(m)) {
       if (tok !== play.token) return {};
       const back = k === 1 && m.lose;

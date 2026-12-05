@@ -47,21 +47,10 @@ const HAZARD_P = {
   meshesFor: () => [],
   ringFor: () => null,
   fromFor: () => null,
-  async throwDice(faces) {
-    const G = GAMES.hazard, dice = this.ex.pieces.dice;
-    await Promise.all(dice.map((d, k) => {
-      const to = V3(-0.08 + k * 0.12 + (Math.random() - 0.5) * 0.04, G.surface + 0.0225, (Math.random() - 0.5) * 0.08);
-      const [rx, , rz] = HZ_UP[faces[k]], spin = Math.random() * TAU, from = d.position.clone(), r0 = d.rotation.clone();
-      return tween(0.55, t => {
-        d.position.lerpVectors(from, to, t); d.position.y += Math.sin(t * Math.PI) * 0.06;
-        d.rotation.set(r0.x + (rx - r0.x) * t + (1 - t) * 6 * t, spin * t, r0.z + (rz - r0.z) * t);
-      });
-    }));
-    dice.forEach((d, k) => { const [rx, , rz] = HZ_UP[faces[k]]; d.rotation.set(rx, d.rotation.y, rz); });
-  },
+  // Its two bone dice are the ones thrown (21e-throws.js), each to land on the face the game threw.
+  throwMeshes(r) { return this.ex.pieces.dice.map((mesh, k) => ({ mesh, shape: 'cube', size: [0.045, 0.045, 0.045], want: TH_PIP[r.faces[k]] })); },
   async play(m) {
     const G = GAMES.hazard, tok = play.token;
-    if (m.kind === 'throw' && m.faces) await this.throwDice(m.faces);
     if (tok !== play.token) return { note: '' };
     const res = G.apply(m);
     await this.layCoins(false);

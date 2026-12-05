@@ -263,6 +263,7 @@ function leaveGame() {
   if (play.online && !net.switching) { if (net.lobby) onlineToDesk(); else onlineLeave(); } // a desk room stays open: back to the desk
   play.token++; clearHighlights(); clearLastMove(); $('#lm-choices').hidden = true;
   if (play.P && play.P.leave) play.P.leave(play.ex);
+  thClear(); // the dice thrown at the table
   $('#lm-coach').hidden = true; $('#lm-moves').hidden = true; showScoring(false); $('#lm-choices').classList.remove('replaybar'); hudMenu(false);
   if (labelsNow) { labelsNow = null; relabel(play.ex.group); } // the exhibit on display goes back to its own default
   mode = 'gallery'; packNow = 'french'; chatSeat();
@@ -399,12 +400,15 @@ function renderDice(g, r, shaking = false) {
 }
 const readTime = note => Math.min(2800, 700 + note.length * 22);
 function rollText(g, r) { return g.rollName ? g.rollName(r) : g.pipDice && r.faces.length === 1 ? String(r.faces[0]) : g.pipDice ? (r.faces[0] === r.faces[1] ? `double ${r.faces[0]}s` : `${r.faces[0]} and ${r.faces[1]}`) : String(r.value); }
+// A throw: played out on the table (21e-throws.js), then shown in the bar beside the message.
 async function showRoll(r) {
   const g = play.game, tok = play.token;
-  sfx.roll(g);
-  for (let k = 0; k < (reduceMotion ? 1 : 5); k++) { renderDice(g, g.roll(), true); await wait(90); if (tok !== play.token) return false; }
+  renderDice(g, null, false); $('#lm-dice').classList.add('thrown');
+  const ok = await throwOnTable(g, r);
+  $('#lm-dice').classList.remove('thrown');
+  if (!ok || tok !== play.token) return false;
   renderDice(g, r, false);
-  return tok === play.token;
+  return true;
 }
 function beginTurn(pl, first) {
   if (mode !== 'play') return;
