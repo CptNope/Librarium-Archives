@@ -25,7 +25,7 @@ let server, browser, page, base;
 const errors = [];
 
 // Every table a test touches is marked as seen, so its rules panel stays shut; the Scribe plays Gentle to keep it quick.
-const SEEN = ['newqueen', 'chess', 'dotsboxes', 'ur', 'snakes', 'tables', 'chinese', 'chaturaji', 'gin', 'touring', 'bao', 'scopa', 'patience', 'cassino', 'faro', 'bridge'];
+const SEEN = ['newqueen', 'chess', 'dotsboxes', 'ur', 'snakes', 'tables', 'chinese', 'chaturaji', 'gin', 'touring', 'bao', 'scopa', 'patience', 'cassino', 'faro', 'bridge', 'euchre'];
 async function open(path = 'index.html') {
   page = await browser.newPage({ viewport: { width: 900, height: 560 } });
   page.on('pageerror', e => errors.push(String(e).slice(0, 300)));
@@ -376,6 +376,30 @@ test('scopa: the Pack switch redraws the cards in place, and a hand goes on', { 
   await page.evaluate(() => document.getElementById('lm-scoringBtn').click());
   await playAny(); await sleep(400); await yourTurn();
   await page.evaluate(() => [...document.querySelectorAll('#lm-variant button')].find(b => b.textContent === 'Latin').click());
+  await leave();
+});
+
+test('scoring charts: Ur\'s pictures each throw of the pyramids, and Euchre draws its bowers in the deal\'s trumps', { timeout: LONG * 2 }, async () => {
+  const open = () => page.evaluate(() => { document.getElementById('lm-scoringBtn').click(); const box = document.getElementById('lm-scoring');
+    return { shown: !box.hidden, text: box.textContent, thumbs: [...box.querySelectorAll('canvas.scthumb')].map(c => [parseFloat(c.style.width), parseFloat(c.style.height)]) }; });
+  await sit('ur'); await sleep(2500);
+  const ur = await open();
+  assert.ok(ur.shown, 'no scoring chart at Ur');
+  assert.equal(ur.thumbs.length, 5, 'Ur\'s chart should picture its five throws, 0 to 4');
+  assert.ok(ur.thumbs.every(([w, h]) => w > h * 2), 'a throw should be pictured as four pyramids side by side');
+  assert.match(ur.text, /rosette/);
+  await leave();
+  await sit('euchre'); await sleep(2500);
+  const eu = await open();
+  assert.ok(eu.shown && eu.thumbs.length >= 8, 'Euchre\'s chart did not open with its cards');
+  assert.match(eu.text, /right bower/); assert.match(eu.text, /Trumps (this deal|are shown as)/);
+  const T = await page.evaluate(() => { const g = window.__archives.play.game; return g.trump >= 0 ? g.trump : 1; });
+  // The second picture is the right bower: the jack of trumps, drawn from the table's own face.
+  const same = await page.evaluate(T => { const c = document.querySelectorAll('#lm-scoring canvas.scthumb')[1], img = window.__archives.crFace(T * 13 + 10).image;
+    const d = document.createElement('canvas'); d.width = c.width; d.height = c.height; d.getContext('2d').drawImage(img, 0, 0, d.width, d.height);
+    const a = c.getContext('2d').getImageData(0, 0, c.width, c.height).data, b = d.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+    let diff = 0; for (let i = 0; i < a.length; i++) diff += Math.abs(a[i] - b[i]); return diff / a.length; }, T);
+  assert.ok(same < 2, `the right bower is not the jack of trumps (${same})`);
   await leave();
 });
 

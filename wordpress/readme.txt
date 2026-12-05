@@ -60,6 +60,9 @@ Online play is off unless you set the shortcode's online attribute (or the widge
 
 == Changelog ==
 
+= 0.73.0 =
+* Scoring charts at 21 more tables: what each throw of the sticks, cowries, beans, staves or dice counts at Senet, Ur, Yut Nori, Pachisi, Hazard and the other throwing games, pictured as the throw lies; and what scores at the trick games and Touring.
+
 = 0.72.0 =
 * Every throw is thrown on the table: dice, sticks, staves, cowries, beans, Ur's pyramids and a teetotum tumble onto the cloth beside the board and land showing the throw.
 

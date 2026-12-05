@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.73.0: More scoring charts
+
+The Scoring button, first at Hanafuda and the combination games, now opens a chart at twenty-one more tables.
+
+- **Throws:** Senet, the Royal Game of Ur, Yut Nori, Tâb, Hounds and Jackals, Pachisi, Patolli, Zohn Ahl, Hazard, Chaturaji, Bell and Hammer and the Game of the Goose. Each throw is pictured as it lies on the cloth, seen from above: two white sides of four sticks, a cowrie mouth up, the sahe's green groove, an inlaid tip of an Ur pyramid, the dice. Beside each, what it counts and whether it throws again; then what else pays or costs (Patolli's treasures, Zohn Ahl's counters, Hazard's nicks and outs for every main, Chaturaji's dice and captures, Bell and Hammer's picture cards and the Inn, the Goose's squares).
+- **Cards:** Whist, Euchre, Karnöffel, Ombre, Écarté, Spades, Contract Bridge, Ganjifa and Touring. Honours, the bowers and the Joker, the matadors and Karnöffel's powers are drawn in this deal's trumps (or chosen suit) and in the pack you chose; Bridge has its whole contract scoring, Ganjifa its strong and weak suits on its own round cards, and Touring every kind of card with what it does.
+- **Docs and tests:** the visiting guide, and a hall test that opens a throw chart and a trick-game chart.
+
 ## 0.72.0: Thrown dice
 
 Every throw is now thrown on the table. Before, only Hazard and Bell and Hammer threw dice and Zohn Ahl its staves, and their dice could land tilted or on the wrong face; everywhere else the dice only shook in the bar.
