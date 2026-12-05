@@ -242,7 +242,7 @@ test('touring: a Go and miles are played where they belong, and every one of the
 });
 
 test('thrown dice: at Ur and at Tables the pieces tumble onto the cloth and land showing the throw', { timeout: LONG * 2 }, async () => {
-  for (const id of ['ur', 'tables']) {
+  for (const id of ['ur', 'tables']) try {
     await sit(id); await sleep(1500);
     await page.waitForFunction(() => window.__archives.play.phase === 'throw', null, { timeout: LONG });
     await page.evaluate(() => document.getElementById('lm-throwBtn').click());
@@ -256,14 +256,15 @@ test('thrown dice: at Ur and at Tables the pieces tumble onto the cloth and land
         const V = [[1, 1, 1], [1, -1, -1], [-1, 1, -1], [-1, -1, 1]]; let t = 0; V.forEach((v, i) => { if (v[0] * u.x + v[1] * u.y + v[2] * u.z > V[t][0] * u.x + V[t][1] * u.y + V[t][2] * u.z) t = i; }); return t < 2 ? 1 : 0;
       });
       // Resting on the landing surface: the lowest corner of each piece at the zone's height.
-      const low = meshes.map(m => { const b = new THREE.Box3().setFromObject(m), inv = new THREE.Matrix4().copy(M.play.ex.group.matrixWorld).invert(); return +(b.min.clone().applyMatrix4(inv).y - y).toFixed(3); });
+      // (Every vertex, not the box of each part: the box of a tilted pyramid reaches below the pyramid.)
+      const inv = new THREE.Matrix4().copy(M.play.ex.group.matrixWorld).invert(), v = new THREE.Vector3();
+      const low = meshes.map(m => { let lo = Infinity; m.updateMatrixWorld(true); m.traverse(o => { const P = o.geometry && o.geometry.attributes.position; if (!P) return; for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(o.matrixWorld).applyMatrix4(inv); lo = Math.min(lo, v.y); } }); return +(lo - y).toFixed(3); });
       return { faces: r.faces, top, low, n: meshes.length };
     });
     assert.equal(got.n, got.faces.length, `${id}: one piece for each face thrown`);
     assert.deepEqual(got.top, got.faces, `${id}: the pieces show the throw (${JSON.stringify(got)})`);
     assert.ok(got.low.every(d => Math.abs(d) < 0.004), `${id}: each piece lies on the cloth (${got.low})`);
-    await leave();
-  }
+  } finally { await leave(); }
 });
 
 test('gin: pass the device, each hand shown only to its player', { timeout: LONG * 2 }, async () => {
