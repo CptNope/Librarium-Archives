@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.72.0: Thrown dice
+
+Every throw is now thrown on the table. Before, only Hazard and Bell and Hammer threw dice and Zohn Ahl its staves, and their dice could land tilted or on the wrong face; everywhere else the dice only shook in the bar.
+
+- **A small rigid-body throw** (`src/hall/21e-throws.js`): gravity, bounces and friction at each corner that touches the cloth, the pieces knocking into each other, run ahead of time and played back. Then each piece is relabelled by one of the turns that leave its shape unchanged (24 for a cube, 12 for Ur's pyramid, a half turn for a stick), so that what lands on top is exactly the throw the game made, here or from the referee online. The motion is the simulation's; the result is the game's.
+- **At every table that throws:** cube dice at Tables, Nard, the Goose, Snakes and Ladders, the Landlord's Game, Ludo, Chaturaji, Hazard (its own bone dice) and XII (three); Ur's four pyramids, two tips inlaid; throwing sticks at Senet, Hounds and Jackals, Tâb and Yut Nori; Zohn Ahl's own staves; Pachisi's six cowries; Patolli's five beans; Bell and Hammer's eight dice; and a teetotum that spins, slows, wobbles and falls on its number at the Mansion of Happiness and the Checkered Game of Life.
+- **Where they land:** a clear patch of cloth beside the board, to the player's right and halfway back, found by looking down on the table and checking that nothing stands within the patch: not the board, a drawer or a piece. At Tables the dice may land in the board's own tables. The Scribe's throws come from its side of the table.
+- **Sound:** each knock is a click, as loud as it hit: bone for dice, duller wood for sticks.
+- **Fixed:** Hazard's and Bell and Hammer's dice could land tilted, or on the wrong face (the face turn and a random spin were combined in the wrong order).
+- With reduced motion, the pieces are laid down at once.
+- **Docs:** the visiting guide describes the throw.
+- **Tests:** a hall test throws at Ur and Tables and checks that every piece lies flat on the cloth, showing the throw.
+
 ## 0.71.0: Touring
 
 A new exhibit in Wing V, playable: Touring (1906), the American motoring card game that Mille Bornes is widely believed to come from.

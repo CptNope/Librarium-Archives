@@ -60,6 +60,9 @@ Online play is off unless you set the shortcode's online attribute (or the widge
 
 == Changelog ==
 
+= 0.72.0 =
+* Every throw is thrown on the table: dice, sticks, staves, cowries, beans, Ur's pyramids and a teetotum tumble onto the cloth beside the board and land showing the throw.
+
 = 0.71.0 =
 * Touring (1906), the motoring card game Mille Bornes is believed to come from, is a new playable exhibit in Wing V: against the Scribe, with a friend online, and as print and play.
 
