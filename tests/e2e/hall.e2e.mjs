@@ -25,7 +25,7 @@ let server, browser, page, base;
 const errors = [];
 
 // Every table a test touches is marked as seen, so its rules panel stays shut; the Scribe plays Gentle to keep it quick.
-const SEEN = ['newqueen', 'chess', 'dotsboxes', 'ur', 'snakes', 'chinese', 'chaturaji', 'gin', 'touring', 'bao', 'scopa', 'patience', 'cassino', 'faro', 'bridge'];
+const SEEN = ['newqueen', 'chess', 'dotsboxes', 'ur', 'snakes', 'tables', 'chinese', 'chaturaji', 'gin', 'touring', 'bao', 'scopa', 'patience', 'cassino', 'faro', 'bridge'];
 async function open(path = 'index.html') {
   page = await browser.newPage({ viewport: { width: 900, height: 560 } });
   page.on('pageerror', e => errors.push(String(e).slice(0, 300)));
@@ -239,6 +239,32 @@ test('touring: a Go and miles are played where they belong, and every one of the
   assert.equal(s.meshes, 100, 'still a hundred cards');
   assert.ok(s.battle[0] + s.battle[1] > 0, `a Go or a delay was played (${JSON.stringify(s)})`);
   await leave();
+});
+
+test('thrown dice: at Ur and at Tables the pieces tumble onto the cloth and land showing the throw', { timeout: LONG * 2 }, async () => {
+  for (const id of ['ur', 'tables']) try {
+    await sit(id); await sleep(1500);
+    await page.waitForFunction(() => window.__archives.play.phase === 'throw', null, { timeout: LONG });
+    await page.evaluate(() => document.getElementById('lm-throwBtn').click());
+    await page.waitForFunction(() => window.__archives.play.phase !== 'rolling', null, { timeout: LONG });
+    const got = await page.evaluate(() => {
+      const M = window.__archives, r = M.play.roll, T = M.throws, up = new THREE.Vector3(0, 1, 0), g = M.play.game;
+      const meshes = T.meshes.filter(m => m.visible), y = T.zone && T.zone.y;
+      const top = meshes.map(m => {
+        const u = up.clone().applyQuaternion(m.quaternion.clone().invert());
+        if (g.pipDice) { let best = 0, d = -2; for (const [f, v] of Object.entries(M.thPip)) { const x = new THREE.Vector3(...v).dot(u); if (x > d) { d = x; best = +f; } } return best; }
+        const V = [[1, 1, 1], [1, -1, -1], [-1, 1, -1], [-1, -1, 1]]; let t = 0; V.forEach((v, i) => { if (v[0] * u.x + v[1] * u.y + v[2] * u.z > V[t][0] * u.x + V[t][1] * u.y + V[t][2] * u.z) t = i; }); return t < 2 ? 1 : 0;
+      });
+      // Resting on the landing surface: the lowest corner of each piece at the zone's height.
+      // (Every vertex, not the box of each part: the box of a tilted pyramid reaches below the pyramid.)
+      const inv = new THREE.Matrix4().copy(M.play.ex.group.matrixWorld).invert(), v = new THREE.Vector3();
+      const low = meshes.map(m => { let lo = Infinity; m.updateMatrixWorld(true); m.traverse(o => { const P = o.geometry && o.geometry.attributes.position; if (!P) return; for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(o.matrixWorld).applyMatrix4(inv); lo = Math.min(lo, v.y); } }); return +(lo - y).toFixed(3); });
+      return { faces: r.faces, top, low, n: meshes.length };
+    });
+    assert.equal(got.n, got.faces.length, `${id}: one piece for each face thrown`);
+    assert.deepEqual(got.top, got.faces, `${id}: the pieces show the throw (${JSON.stringify(got)})`);
+    assert.ok(got.low.every(d => Math.abs(d) < 0.004), `${id}: each piece lies on the cloth (${got.low})`);
+  } finally { await leave(); }
 });
 
 test('gin: pass the device, each hand shown only to its player', { timeout: LONG * 2 }, async () => {

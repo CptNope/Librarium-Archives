@@ -57,6 +57,7 @@ flowchart LR
 ```
 
 - **Race games** (Senet, Ur, the Goose, Snakes and Ladders, Ludo, Pachisi, Yut Nori, the Landlord's Game): throw, then click a glowing piece. When a throw leaves only one move, it is played for you. In Tables each die is a separate move.
+- **Throws** are thrown on the table: the dice, sticks, staves, cowries, beans or Ur's pyramids leave the thrower's side, tumble, knock together and come to rest on clear cloth beside the board (backgammon's dice may land in its tables), and the teetotum of the Mansion of Happiness and the Game of Life spins and falls on its number. What lands on top is the throw, also shown beside the message. With reduced motion turned on in your system, the pieces are simply laid down.
 - **Board games:** click a glowing piece, then one of its rings. Where pieces are placed (Go, Hex, Gomoku, Morris placement) or pits are sown (Oware, Kalah, Bao), click the ring or pit directly.
 - **Card and tile games:** click a card or tile in your hand; claims and other choices appear as buttons above the message bar.
 - **Scoring**, beside the score at the tables that score by combinations (Hanafuda, Mahjong, Scopa, Cassino, Gin Rummy, Conquian, Cribbage, Primero, Bézique, Pinochle, Piquet, Pope Joan, Nain Jaune, Hearts, Skat, Tarocchi, Ma Diao and Faro), opens a chart of every way to score, with its points and the cards themselves drawn as the table draws them, in the pack you chose. At Hanafuda the cards you have already taken are bright and the rest dimmed, so you can see how near each yaku is.

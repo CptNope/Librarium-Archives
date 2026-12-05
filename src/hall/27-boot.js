@@ -57,7 +57,7 @@ async function boot() {
 }
 // Inspect the live state from the console with ?debug in the address.
 if (/[?&]debug\b/.test(location.search)) {
-  window.__archives = { crFace, art: printArt,
+  window.__archives = { crFace, art: printArt, throws: TH, thPip: TH_PIP, thTopAng: TH_TOP_ANG,
     renderer, scene, RES, mergeStats, play, GAMES, PRES, STOPS, cam, view, joy, camera, choose, humanThrow, startGame, leaveGame, goStop, scribe, bootTimes, select, music,
     // Put the camera at an exhibit straight away, without the glide (for slow test machines).
     jump(id) {

@@ -54,13 +54,11 @@ const sfx = (() => {
     get on() { return on; },
     unlock() { if (on) startRoom(); },
     set(v) { on = v; store.sound = v; save(); if (v) startRoom(); else stopRoom(); },
-    // Senet's throwing sticks clatter; dice rattle and settle.
-    roll(g) {
+    // One knock of a thrown die (bone, clicking) or stick (wood, duller), as loud as it hit.
+    knock(kind, s) {
       if (!ready()) return;
-      if (g.id === 'senet') { for (let k = 0; k < 4; k++) { burst(k * 0.045 + Math.random() * 0.02, { dur: 0.07, freq: 1500 + Math.random() * 600, q: 6, gain: 0.5 }); tone(k * 0.045, { freq: 380 + Math.random() * 120, dur: 0.06, gain: 0.08, type: 'triangle' }); } return; }
-      const n = g.id === 'ur' ? 5 : 8;
-      for (let k = 0; k < n; k++) burst(k * 0.035 + Math.random() * 0.02, { dur: 0.03, freq: 2800 + Math.random() * 1600, q: 4, gain: 0.35 });
-      burst(n * 0.04, { dur: 0.08, freq: 900, q: 2, gain: 0.35 });
+      if (kind === 'die') burst(0, { dur: 0.025, freq: 2600 + Math.random() * 1800, q: 4, gain: 0.12 + 0.3 * s });
+      else { burst(0, { dur: 0.05, freq: 1300 + Math.random() * 500, q: 5, gain: 0.12 + 0.3 * s }); tone(0, { freq: 340 + Math.random() * 120, dur: 0.05, gain: 0.03 + 0.06 * s, type: 'triangle' }); }
     },
     // A piece set down: wood by default, stone for Go, a pencil stroke for Dots and Boxes.
     move(g, m, res) {
