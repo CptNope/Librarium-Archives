@@ -86,7 +86,7 @@ Keys, the move list, replays and the guide are the same at every table: see [Vis
 
 ## How the Scribe plays
 
-**Method:** Hidden information: plays only from what it can see; L'Attaque, from the fights it has seen. See [the Scribe](../scribe.md).
+**Method:** Hidden information: plays only from what it can see; L'Attaque, from the fights it has seen; Salvo, from the shots it has fired. See [the Scribe](../scribe.md).
 
 **Games with hidden cards and tiles:** Sharp deals the unseen cards at random many times over, consistent with what you have shown (a suit you could not follow), plays each deal out, and picks the card that scores best on average. Fair plays by rule of thumb
 

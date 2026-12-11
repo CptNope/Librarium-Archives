@@ -21,6 +21,14 @@ function scThrowPic(id) {
   if (SC_PIC.has(id)) return SC_PIC.get(id);
   const [kind, f] = id.split(':');
   if (kind === 'card') { const t = bhCardTexture(f); SC_PIC.set(id, t); return t; }
+  if (kind === 'ship') { // Salvo: a ship of n squares, pencilled round on the squared sheet
+    const n = +f, W = 34 * n + 16, H = 50, cv = document.createElement('canvas'); cv.width = W * 2; cv.height = H * 2; const g = cv.getContext('2d'); g.scale(2, 2);
+    g.fillStyle = '#f1ead6'; g.fillRect(0, 0, W, H); g.strokeStyle = '#9fb6d6'; g.lineWidth = 1;
+    for (let x = 8; x <= W - 8; x += 34) { g.beginPath(); g.moveTo(x, 8); g.lineTo(x, H - 8); g.stroke(); }
+    g.beginPath(); g.moveTo(8, 8); g.lineTo(W - 8, 8); g.moveTo(8, H - 8); g.lineTo(W - 8, H - 8); g.stroke();
+    g.strokeStyle = '#3a3a3e'; g.lineWidth = 2.5; g.fillStyle = 'rgba(60,60,64,.14)'; g.beginPath(); g.roundRect ? g.roundRect(11, 11, W - 22, H - 22, 12) : g.rect(11, 11, W - 22, H - 22); g.fill(); g.stroke();
+    const t = { image: cv, thumb: 0.36 }; SC_PIC.set(id, t); return t;
+  }
   const marks = f.split(''), dice = kind === 'dice' || kind === 'bh', step = dice ? 58 : 50;
   const W = step * marks.length + 14, H = dice ? 72 : 96;
   const cv = document.createElement('canvas'); cv.width = W * 2; cv.height = H * 2; const g = cv.getContext('2d'); g.scale(2, 2);
@@ -40,6 +48,10 @@ function scThrowPic(id) {
         g.strokeStyle = '#5a4a3a'; g.lineWidth = 3.5; g.beginPath(); g.moveTo(0, -20); g.quadraticCurveTo(-4, 0, 0, 20); g.stroke();
         g.lineWidth = 1.5; for (let k = -14; k <= 14; k += 7) { g.beginPath(); g.moveTo(-5, k); g.lineTo(5, k); g.stroke(); }
       } else { g.fillStyle = '#d9cbb0'; g.beginPath(); g.ellipse(0, -2, 10, 16, 0, 0, TAU); g.fill(); }
+    } else if (kind === 'kernels') { // a maize kernel: black side up, or its yellow side with the germ
+      g.fillStyle = up ? '#1a1410' : '#e8b830'; g.beginPath(); g.moveTo(0, -24); g.bezierCurveTo(16, -24, 18, 6, 10, 18); g.quadraticCurveTo(0, 28, -10, 18); g.bezierCurveTo(-18, 6, -16, -24, 0, -24); g.fill();
+      g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 1.2; g.stroke();
+      if (!up) { g.fillStyle = '#f4d878'; g.beginPath(); g.ellipse(0, -4, 5, 11, 0, 0, TAU); g.fill(); }
     } else if (kind === 'beans') { // a black bean, the white dot burned into one side
       g.fillStyle = '#1d140c'; g.beginPath(); g.ellipse(0, 0, 16, 24, 0, 0, TAU); g.fill();
       g.strokeStyle = 'rgba(255,255,255,.18)'; g.lineWidth = 1; g.stroke();
@@ -382,6 +394,35 @@ const SCORING = {
       { name: 'None', note: 'throw again', cards: [scUp('tab', 4, 0)], pts: '6' }] }],
     foot: 'Each throw moves one piece.',
   },
+  salvo: {
+    face: scThrowPic,
+    title: 'The fleet at Salvo',
+    intro: 'Nine ships a side, laid straight along a row or a column, never touching, not even at a corner.',
+    sections: [
+      { rows: [
+        { name: 'The battleship', cards: ['ship:4'], pts: '1 of 4' },
+        { name: 'Cruisers', cards: ['ship:3'], pts: '2 of 3' },
+        { name: 'Destroyers', cards: ['ship:2'], pts: '4 of 2' },
+        { name: 'Submarines', cards: ['ship:1'], pts: '2 of 1' }] },
+      { head: 'A salvo', rows: [
+        { name: 'One shot for each ship afloat', note: 'counted when the round begins: nine at first', cards: [], pts: '9 to 1' },
+        { name: 'A miss, or a hit', note: 'a hit names the ship it struck; every square hit, and it is sunk', cards: [], pts: '' }] }],
+    foot: 'Sink the whole fleet to win; both sunk in the same round is a draw.',
+  },
+  puluc: {
+    face: scThrowPic,
+    title: 'What a throw counts at Puluc',
+    intro: 'Four maize kernels, each blackened on one side: count the black sides that land up.',
+    sections: [
+      { rows: [1, 2, 3, 4].map(k => ({ name: ['One black side', 'Two', 'Three', 'All four'][k - 1], cards: [scUp('kernels', 4, k)], pts: String(k) }))
+        .concat([{ name: 'None', cards: [scUp('kernels', 4, 0)], pts: '5' }]) },
+      { head: 'The fight', rows: [
+        { name: 'Land on an enemy', note: 'take it prisoner: your stone on top, the tower turns for your house', cards: [], pts: 'prisoner' },
+        { name: 'Land on an enemy tower', note: 'take the whole tower, and free your own in it', cards: [], pts: 'all of it' },
+        { name: 'A tower reaches your house', note: 'the enemy stones in it die; yours go free', cards: [], pts: 'killed' },
+        { name: 'Run off the far end', note: 'back to your house, to come out again', cards: [], pts: 'home' }] }],
+    foot: 'Each throw moves one stone. Kill all five of the other side\'s stones to win.',
+  },
   hounds: {
     face: scThrowPic,
     title: 'What a throw counts at Hounds and Jackals',
@@ -531,6 +572,26 @@ const SCORING = {
         { name: 'City Limits', cards: [91], pts: '5 mph' },
         { name: 'Country', cards: [95], pts: '10 mph' }] }],
     foot: 'An hour costs 5 miles in the city, 10 in the country: the delayed car\'s last mileage cards are taken back until that many miles are gone.',
+  },
+  poker: {
+    face: scFrench,
+    title: 'The hands at Poker',
+    intro: 'Five cards, best first. Suits are all equal; in a straight the ace is high or low.',
+    sections: [{ rows: [
+      { name: 'A straight flush', note: 'five in a row in one suit; to the ace, a royal flush', cards: [9, 10, 11, 12, 0].map(r => SC_FR(1, r)), pts: '' },
+      { name: 'Fours', cards: [SC_FR(0, 8), SC_FR(1, 8), SC_FR(2, 8), SC_FR(3, 8), SC_FR(0, 2)], pts: '' },
+      { name: 'A full house', note: 'threes and a pair', cards: [SC_FR(0, 12), SC_FR(1, 12), SC_FR(3, 12), SC_FR(2, 3), SC_FR(3, 3)], pts: '' },
+      { name: 'A flush', note: 'five of one suit', cards: [0, 10, 7, 4, 1].map(r => SC_FR(2, r)), pts: '' },
+      { name: 'A straight', note: 'five in a row: ace, two, three, four, five is the lowest', cards: [SC_FR(3, 0), SC_FR(1, 1), SC_FR(0, 2), SC_FR(2, 3), SC_FR(1, 4)], pts: '' },
+      { name: 'Threes', cards: [SC_FR(0, 6), SC_FR(2, 6), SC_FR(3, 6), SC_FR(1, 11), SC_FR(0, 3)], pts: '' },
+      { name: 'Two pairs', cards: [SC_FR(1, 10), SC_FR(3, 10), SC_FR(0, 3), SC_FR(2, 3), SC_FR(1, 0)], pts: '' },
+      { name: 'One pair', cards: [SC_FR(0, 0), SC_FR(2, 0), SC_FR(3, 9), SC_FR(1, 6), SC_FR(0, 2)], pts: '' },
+      { name: 'The highest card', note: 'then the next, and so on', cards: [SC_FR(3, 12), SC_FR(1, 9), SC_FR(0, 7), SC_FR(2, 5), SC_FR(3, 1)], pts: '' }] },
+      { head: 'The betting', rows: [
+        { name: 'The ante', note: 'everyone, each deal', cards: [], pts: '1' },
+        { name: 'A bet or raise before the draw', cards: [], pts: '2' },
+        { name: 'A bet or raise after the draw', note: 'three raises a round at most', cards: [], pts: '4' }] }],
+    foot: 'Of two hands of one kind, the higher cards win: the threes, then the pair of a full house, then each card in turn.',
   },
   ecarte: {
     face: scFrench,

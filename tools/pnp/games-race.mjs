@@ -520,6 +520,28 @@ export const GAMES = {
       'Take all the other player\'s pieces to win.',
     ],
   },
+  puluc: {
+    players: 'For two players',
+    board: () => {
+      // A road of nine spaces between two houses: the spaces are the gaps between ten sticks.
+      const s = 18, W = 13 * s + 12, H = 64, y = H / 2, x0 = 6 + 2 * s, o = [frame(W, H, '#efe2c2')];
+      for (const [cx, name] of [[6 + s, 'light house'], [W - 6 - s, 'dark house']]) o.push(`<ellipse cx="${f(cx)}" cy="${f(y)}" rx="${f(s * 0.95)}" ry="20" fill="#e6d4a8" stroke="${INK}" stroke-width="0.5" stroke-dasharray="2 1.5"/>`, text(cx, y + 26, name, 3.4));
+      for (let k = 0; k <= 9; k++) { const x = x0 + 0.5 * s + k * s; o.push(`<line x1="${f(x)}" y1="${f(y - 16)}" x2="${f(x)}" y2="${f(y + 16)}" stroke="#6a4a28" stroke-width="2.2" stroke-linecap="round"/>`); }
+      for (let p = 1; p <= 9; p++) o.push(text(x0 + p * s, y - 21, String(p), 3.2, { fill: RED }));
+      o.push(text(W / 2, y + 26, 'light runs to the right →   ← dark runs to the left', 3.4));
+      return { w: W, h: H, body: o.join('') };
+    },
+    boardNote: 'The red numbers are the light side\'s count from its house; the dark side counts the other way.',
+    pieces: () => pawns(5, [['light', 'Light stones'], ['dark', 'Dark stones']], 16),
+    needs: ['Four dried maize kernels or beans, each blackened on one side with a marker (or four coins, heads for the black side)'],
+    rules: [
+      'Each side starts with five stones in its house at one end of a road of nine spaces. Light runs to the right, dark to the left.',
+      'Throw the four kernels and count the black sides: 1 to 4 count as many, none counts 5. Each throw moves one stone: bring a new one out of your house onto the road (onto the space of that number from your end), or move one already out. A stone may jump over others but may not land on one of your own.',
+      'Land on an enemy stone and take it prisoner: put your stone on top, and the tower turns round and heads back to your house, taking any stone or tower it lands on. A tower belongs to whoever is on top, so the enemy can land on it, take the whole tower and free their own stones in it.',
+      'A stone that runs off the far end of the road goes back to its house, to come out again. A tower that runs off your own end is home: the enemy stones in it die and leave the game, and your own go back to your house.',
+      'Kill all five of the other side\'s stones to win.',
+    ],
+  },
   bellhammer: {
     players: 'For two to six players (three to five is best)',
     board: bellHammerCards,

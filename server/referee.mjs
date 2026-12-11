@@ -23,12 +23,12 @@
 
 // The tables two people can play online: those that seat two at one screen, and the card tables that have a
 // view (VIEWS, below) keeping each player's hidden cards from the other.
-export const ONLINE = new Set(['go', 'morris', 'oware', 'brandubh', 'shatranj', 'draughts', 'reversi', 'dotsboxes', 'halma', 'alquerque', 'xiangqi', 'mutorere', 'konane', 'fanorona', 'chess', 'shogi', 'bao', 'hex', 'gomoku', 'tablut', 'makruk', 'kalah', 'morabaraba', 'janggi', 'chaturanga', 'seega', 'baghchal', 'latrunculi', 'rithmo', 'jungle', 'lewischess', 'courier', 'idraughts', 'hnefatafl', 'foxgeese', 'lattaque',
-  'ur', 'senet', 'tables', 'goose', 'snakes', 'yut', 'pachisi', 'ludo', 'tab', 'hounds', 'patolli', 'mansion', 'lifegame', 'nard', 'xii', 'hazard', 'landlord', 'chinese', 'bellhammer', 'zohnahl',
+export const ONLINE = new Set(['go', 'morris', 'oware', 'brandubh', 'shatranj', 'draughts', 'reversi', 'dotsboxes', 'halma', 'alquerque', 'xiangqi', 'mutorere', 'konane', 'fanorona', 'chess', 'shogi', 'bao', 'hex', 'gomoku', 'tablut', 'makruk', 'kalah', 'morabaraba', 'janggi', 'chaturanga', 'seega', 'baghchal', 'latrunculi', 'rithmo', 'jungle', 'lewischess', 'courier', 'idraughts', 'hnefatafl', 'foxgeese', 'lattaque', 'salvo',
+  'ur', 'senet', 'tables', 'goose', 'snakes', 'yut', 'pachisi', 'ludo', 'tab', 'hounds', 'patolli', 'mansion', 'lifegame', 'nard', 'xii', 'hazard', 'landlord', 'chinese', 'bellhammer', 'zohnahl', 'puluc',
   // Card tables, each with a view below that keeps the other hand and the stock face down.
   'gin', 'touring', 'ecarte', 'scopa', 'cassino', 'conquian', 'piquet', 'dominoes', 'koikoi', 'tarocchi', 'cribbage', 'primero', 'bezique', 'pinochle', 'faro',
   // Tables for three or four: the people the host chose, and the Scribe in the other seats.
-  'hearts', 'spades', 'whist', 'euchre', 'bridge', 'karnoffel', 'madiao', 'popejoan', 'nainjaune', 'skat', 'ombre', 'ganjifa', 'chaturaji', 'fourseasons', 'mahjong']);
+  'hearts', 'spades', 'whist', 'euchre', 'bridge', 'karnoffel', 'madiao', 'popejoan', 'poker', 'nainjaune', 'skat', 'ombre', 'ganjifa', 'chaturaji', 'fourseasons', 'mahjong']);
 
 // A table's settings as a page sends them (the host's variant and on-off rules; at a table for three or four,
 // how many people play and whether two friends are partners), kept to plain, short values.
@@ -651,6 +651,21 @@ export const VIEWS = {
     sortHidden: ['hands'], sort: (G, h) => h.sort((a, b) => a - b),
     moveCards: ['card'],
   },
+  // Poker: each hand is its owner's until the showdown, when the hands still in are shown (a folded hand never is).
+  // The pack is face down, and so are the cards each player throws at the draw, and the ones the player drawing
+  // has marked to throw.
+  poker: {
+    deck: FRENCH,
+    epoch: st => st.dealNo,
+    cards: st => st.hands.map((h, s) => ['hands', s]).concat([['stock'], ['marked']], st.discards.map((d, s) => ['discards', s])),
+    hidden: (seat, st) => [['stock']].concat(
+      st.hands.map((h, s) => s).filter(s => s !== seat && !(st.shown || []).includes(s) && !(st.over && !st.folded[s])).map(s => ['hands', s]),
+      st.discards.map((d, s) => s).filter(s => s !== seat).map(s => ['discards', s]),
+      st.toMove === seat ? [] : [['marked']]),
+    public: ['variant', 'n', 'seats', 'purse', 'dealNo', 'dealer', 'over', 'decided', 'notes', 'out', 'folded', 'put', 'drew', 'shown', 'won', 'stage', 'bet', 'toCall', 'raises', 'acted', 'toMove', 'people', 'seat'],
+    sortHidden: ['hands'], sort: (G, h) => { const t = Object.create(G); t.hands = [h]; t.sortAll(); },
+    moveCards: ['card', 'cards'],
+  },
   // Nain Jaune: each hand and the talon are secret. Every card played is face up, and the page plays each one
   // from the cards it has just been shown. When a deal is won, the hands left are shown to be counted (the
   // talon stays face down).
@@ -705,6 +720,22 @@ export const VIEWS = {
       return st.board.map((v, q) => (theirs(v) ? ['board', q] : null)).concat(st.moved.map((v, i) => (theirs(v) ? ['moved', i] : null))).filter(Boolean);
     },
     public: ['ready', 'stage', 'toMove', 'moves', 'quiet', 'over', 'last', 'trail'],
+    moveCards: ['layout'],
+  },
+  // Salvo. Each fleet is its 20 squares as cards (1000 + 100 * owner + square), ship by ship. The other side's
+  // fleet is sent as backs, except the squares this seat has hit (a hit names its ship, so those are known); the
+  // shots, their answers and the ships sunk are public. A fresh arrangement is drawn by the referee and sent with
+  // the move, to its own seat only.
+  salvo: {
+    deck: Array.from({ length: 200 }, (_, i) => 1000 + i),
+    epoch: () => 0,
+    cards: st => [0, 1].flatMap(p => st.fleet[p].map((v, i) => ['fleet', p, i])),
+    hidden: (seat, st) => {
+      if (st.over) return [];
+      const opp = 1 - seat, hit = new Set(st.shots[seat].filter(s => s.hit).map(s => s.q));
+      return st.fleet[opp].map((v, i) => (typeof v === 'number' && v >= 0 && hit.has(v % 100) ? null : ['fleet', opp, i])).filter(Boolean);
+    },
+    public: ['shots', 'wrecks', 'ready', 'stage', 'toMove', 'left', 'salvos', 'over', 'last', 'round', 'sunkAll'],
     moveCards: ['layout'],
   },
   // Ganjifa, for three. Each hand is its owner's; every card played, the opening trick's six included, is seen

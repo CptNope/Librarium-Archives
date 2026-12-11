@@ -67,7 +67,9 @@ const sfx = (() => {
       if (!ready() || !m || m.pass || g.id === 'tarocchi') return;
       const caps = (res && ((res.caps && res.caps.length) || (res.boxes && res.boxes.length))) || 0;
       if (g.id === 'go') { burst(0, { dur: 0.04, freq: 3200, q: 5, gain: 0.45 }); tone(0, { freq: 1900, dur: 0.05, gain: 0.08 }); }
-      else if (g.id === 'dotsboxes') burst(0, { dur: 0.16, freq: 5000, q: 0.8, gain: 0.12, type: 'highpass' });
+      else if (g.id === 'dotsboxes' || (g.id === 'salvo' && m.kind === 'shot')) burst(0, { dur: 0.16, freq: 5000, q: 0.8, gain: 0.12, type: 'highpass' });
+      // A hit at Salvo: a dull boom under the pencil stroke.
+      if (g.id === 'salvo' && res && res.shot && res.shot.hit) { tone(0.05, { freq: 70, dur: res.shot.sunk ? 0.7 : 0.35, gain: 0.3, type: 'sine', bend: 0.6 }); burst(0.05, { dur: res.shot.sunk ? 0.5 : 0.25, freq: 300, q: 0.7, gain: 0.35 }); }
       else if (g.id === 'reversi') { tone(0, { freq: 520, dur: 0.07, gain: 0.12, type: 'triangle' }); burst(0, { dur: 0.03, freq: 2600, q: 3, gain: 0.25 }); }
       else { tone(0, { freq: 210 + Math.random() * 40, dur: 0.12, gain: 0.22, type: 'triangle', bend: 0.8 }); burst(0, { dur: 0.03, freq: 1800, q: 2, gain: 0.25 }); }
       if (caps) for (let k = 0; k < Math.min(caps, 4); k++) { tone(0.14 + k * 0.09, { freq: 300, dur: 0.1, gain: 0.16, type: 'triangle', bend: 0.7 }); burst(0.14 + k * 0.09, { dur: 0.03, freq: 1400, q: 2, gain: 0.2 }); }
@@ -126,9 +128,9 @@ function toggleOn(g, t) { const v = ((store.toggles || {})[g.id] || {})[t.id]; r
 // Pass-and-play: two visitors share the screen at a two-player table with nothing hidden.
 // (The two-player card tables are here too: each hand shows only on its player's turn, behind a hand-off screen.)
 const HOTSEAT = new Set(['gin', 'ecarte', 'scopa', 'cassino', 'conquian', 'piquet', 'dominoes', 'koikoi', 'tarocchi', 'cribbage', 'primero', 'bezique', 'pinochle', 'faro',
-  'chinese', 'foxgeese', 'go', 'morris', 'oware', 'brandubh', 'shatranj', 'draughts', 'reversi', 'dotsboxes', 'halma', 'alquerque', 'xiangqi', 'mutorere', 'konane', 'fanorona', 'chess', 'shogi', 'bao', 'hex', 'gomoku', 'tablut', 'makruk', 'kalah', 'morabaraba', 'janggi', 'chaturanga', 'seega', 'baghchal', 'latrunculi', 'rithmo', 'jungle', 'lewischess', 'courier', 'idraughts', 'hnefatafl', 'lattaque',
+  'chinese', 'foxgeese', 'go', 'morris', 'oware', 'brandubh', 'shatranj', 'draughts', 'reversi', 'dotsboxes', 'halma', 'alquerque', 'xiangqi', 'mutorere', 'konane', 'fanorona', 'chess', 'shogi', 'bao', 'hex', 'gomoku', 'tablut', 'makruk', 'kalah', 'morabaraba', 'janggi', 'chaturanga', 'seega', 'baghchal', 'latrunculi', 'rithmo', 'jungle', 'lewischess', 'courier', 'idraughts', 'hnefatafl', 'lattaque', 'salvo',
   // dice games too: each player throws for themselves
-  'ur', 'senet', 'tables', 'goose', 'snakes', 'yut', 'pachisi', 'ludo', 'tab', 'hounds', 'patolli', 'mansion', 'lifegame', 'nard', 'xii', 'hazard', 'landlord', 'zohnahl']);
+  'ur', 'senet', 'tables', 'goose', 'snakes', 'yut', 'pachisi', 'ludo', 'tab', 'hounds', 'patolli', 'mansion', 'lifegame', 'nard', 'xii', 'hazard', 'landlord', 'zohnahl', 'puluc']);
 // (At Faro a second punter may be a friend; alone at the table there is nobody to choose.)
 const friendOn = g => HOTSEAT.has(g.id) && ((store.opponent || {})[g.id] === 'friend') && !(g.playersDefault && playersChosen(g).n < 2);
 /* Tables where the number of players is chosen (an engine with maxPlayers): how many play, and for each seat
@@ -142,7 +144,7 @@ const playersChosen = g => { const c = (store.players || {})[g.id] || {}; return
  * player's turn, behind a hand-off screen. With no friend seated, a table plays as it always has. The rules then
  * work by real seat, as online (g.people). */
 const PASS_FOUR = new Set(['chaturaji', 'fourseasons']);
-const HIDDEN_SEATS = new Set(['hearts', 'spades', 'whist', 'euchre', 'bridge', 'karnoffel', 'madiao', 'popejoan', 'nainjaune', 'skat', 'ombre', 'ganjifa', 'mahjong']);
+const HIDDEN_SEATS = new Set(['hearts', 'spades', 'whist', 'euchre', 'bridge', 'karnoffel', 'madiao', 'popejoan', 'poker', 'nainjaune', 'skat', 'ombre', 'ganjifa', 'mahjong']);
 const seatedHere = g => PASS_FOUR.has(g.id) || HIDDEN_SEATS.has(g.id);
 // A seat's name as the rules give it with people seated (South, West… or an army's colour).
 const seatColour = (g, s) => { if (g.colours || g.SEATS) return (g.colours || g.SEATS)[s]; const t = Object.create(g); t.people = Array(g.seats).fill(true); return t.who(s); };

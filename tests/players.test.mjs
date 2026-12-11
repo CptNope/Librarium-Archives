@@ -121,4 +121,4 @@ for (const id of ROUNDS) {
     g.seats = 4; delete g.people; g.init(); assert.equal(g.n, 4, `${id}: four when nothing says otherwise`);
   });
 }
-test('the card tables whose seats are chosen', () => assert.deepEqual(ROUNDS.sort(), ['hearts', 'nainjaune', 'popejoan']));
+test('the card tables whose seats are chosen', () => assert.deepEqual(ROUNDS.sort(), ['hearts', 'nainjaune', 'poker', 'popejoan']));

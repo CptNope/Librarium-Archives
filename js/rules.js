@@ -13908,6 +13908,654 @@
       return toss(h.reduce((x, y) => (this.worth(p, y, h) < this.worth(p, x, h) ? y : x)));
     },
   };
+  /* -------------------------------------------------------------------- Puluc
+     The Maya running fight of Belize and Guatemala (also bul, or boolik), as
+     R. C. Bell gave it from Karl Sapper's account of the Kekchi (1906): a road
+     of nine spaces between two houses, five pieces each, four maize kernels
+     blackened on one side. Spaces are 1 to 9 from the visitor's house (0) to
+     the Scribe's (10). A stack is pieces in a tower, bottom first; the top
+     piece's owner moves it. A tower that has taken prisoners turns for home. */
+  const PL_P = { 1: 4 / 16, 2: 6 / 16, 3: 4 / 16, 4: 1 / 16, 5: 1 / 16 }; // chances of each throw
+  const PULUC = {
+    id: 'puluc', name: 'Puluc', dice: true, first: 0, N: 9, PIECES: 5, extraNote: '',
+    rules: [
+      'You have five pale stones in your house, at the left end of the road; the Scribe has five dark ones in its house at the right. The road between is nine spaces. Your pieces run to the right, the Scribe\'s to the left.',
+      'Throw four maize kernels, each blackened on one side, and count the black sides: 1 to 4 count as many, and none counts 5. Each throw moves one piece: bring a new one out of your house onto the road, or move one already out.',
+      'A piece may jump over any others, but may not land on one of yours.',
+      'Land on an enemy piece and you take it prisoner: your piece sits on top of it, and the tower turns round and heads back to your house, taking any piece it lands on as it goes. A tower belongs to whoever is on top, so the enemy can land on it and take the whole tower, freeing their own pieces in it.',
+      'A piece that runs off the far end of the road goes home to your house, to come out again. A tower that gets home kills the enemy pieces in it, and yours in it are free again.',
+      'Kill all five of the Scribe\'s pieces to win.'
+    ],
+    source: 'After R. C. Bell, Board and Table Games from Many Civilizations (1960), from Karl Sapper\'s account of the Kekchi Maya (1906). Bell\'s rescue of a piece from the middle of a tower is left out, so your pieces in a tower go free when it gets home; and after 200 throws each, the side that has killed more pieces wins: those are our choices.',
+    init() {
+      this.pc = []; // each piece: its owner, and where it is: in its house, out on the road, or dead
+      for (const pl of [0, 1]) for (let k = 0; k < this.PIECES; k++) this.pc.push({ pl, at: 'house' });
+      this.st = []; this.throws = 0; this.over = null; this.killed = [0, 0];
+    },
+    top(s) { return s.pcs[s.pcs.length - 1]; },
+    owner(s) { return this.pc[this.top(s)].pl; },
+    stackAt(pos) { return this.st.find(s => s.pos === pos) || null; },
+    stackOf(piece) { return this.st.find(s => this.top(s) === piece) || null; },
+    house(pl) { return this.pc.findIndex(p => p.pl === pl && p.at === 'house'); },
+    alive(pl) { return this.pc.filter(p => p.pl === pl && p.at !== 'dead').length; },
+    // Which way a stack goes: out toward the enemy's house, or (with prisoners) back to its owner's.
+    dir(pl, home) { const out = pl ? -1 : 1; return home ? -out : out; },
+    entry(pl, v) { return pl ? this.N + 1 - v : v; },
+    roll() { const f = [0, 0, 0, 0].map(() => (Math.random() < 0.5 ? 1 : 0)); const n = f.reduce((a, b) => a + b, 0); return { faces: f, value: n || 5 }; },
+    rollName(r) { return r.faces.some(f => f) ? String(r.value) : 'no black side: 5'; },
+    // The enemy pieces a move would take.
+    prisoners(s) { return s ? s.pcs.length : 0; },
+    legal(pl, value) {
+      if (this.over) return [];
+      const out = [], N = this.N, h = this.house(pl);
+      if (h >= 0) {
+        const to = this.entry(pl, value), o = this.stackAt(to);
+        if (!o || this.owner(o) !== pl) out.push({ pl, kind: 'enter', piece: h, from: pl ? N + 1 : 0, to, cap: o ? o.pcs.length : 0 });
+      }
+      for (const s of this.st) {
+        if (this.owner(s) !== pl) continue;
+        const to = s.pos + this.dir(pl, s.home) * value;
+        if (to <= 0 || to > N) { out.push({ pl, kind: s.home ? 'home' : 'off', piece: this.top(s), from: s.pos, to: to <= 0 ? 0 : N + 1, cap: 0 }); continue; }
+        const o = this.stackAt(to);
+        if (o && this.owner(o) === pl) continue;
+        out.push({ pl, kind: 'move', piece: this.top(s), from: s.pos, to, cap: o ? o.pcs.length : 0 });
+      }
+      return out;
+    },
+    // The spaces a piece passes over, for the table to hop it along.
+    steps(m) {
+      const out = [], d = m.to > m.from ? 1 : -1;
+      for (let p = m.from + d; d > 0 ? p <= m.to : p >= m.to; p += d) out.push(p);
+      return out;
+    },
+    apply(m) {
+      const me = m.pl === 0, res = { note: '' }, N = this.N;
+      this.throws++;
+      let s;
+      if (m.kind === 'enter') { this.pc[m.piece].at = 'board'; s = { pos: m.from, pcs: [m.piece], home: false }; this.st.push(s); }
+      else s = this.stackOf(m.piece);
+      if (m.kind === 'off' || m.kind === 'home') {
+        this.st.splice(this.st.indexOf(s), 1);
+        let dead = 0, freed = 0;
+        for (const k of s.pcs) { const p = this.pc[k]; if (p.pl === m.pl) { p.at = 'house'; if (k !== m.piece) freed++; } else { p.at = 'dead'; dead++; } }
+        this.killed[m.pl] += dead;
+        if (dead) res.note = me ? `Your tower is home: ${dead === 1 ? 'a Scribe\'s piece is' : `${dead} Scribe's pieces are`} killed${freed ? ', and your own pieces in it are free' : ''}.` : `The Scribe's tower is home: ${dead === 1 ? 'one of your pieces is' : `${dead} of your pieces are`} killed${freed ? ', and its own pieces are free' : ''}.`;
+        else if (m.kind === 'off') res.note = me ? 'Your piece runs off the end of the road and goes home to your house.' : 'The Scribe\'s piece runs off the end of the road and goes home.';
+      } else {
+        const o = this.stackAt(m.to);
+        if (o) { // take the tower: this stack sits on top of it, and turns for home
+          this.st.splice(this.st.indexOf(o), 1);
+          s.pcs = o.pcs.concat(s.pcs); s.home = true;
+          const mine = o.pcs.filter(k => this.pc[k].pl === m.pl).length, theirs = o.pcs.length - mine;
+          res.caps = [m.to];
+          res.note = me ? `You take ${theirs === 1 ? 'a Scribe\'s piece' : `${theirs} Scribe's pieces`} prisoner${mine ? `, and rescue ${mine === 1 ? 'one of yours' : `${mine} of yours`}` : ''}. The tower heads for your house.` : `The Scribe takes ${theirs === 1 ? 'one of your pieces' : `${theirs} of your pieces`} prisoner. Its tower heads home.`;
+        }
+        s.pos = m.to;
+      }
+      for (const pl of [0, 1]) if (!this.alive(pl)) this.over = { winner: 1 - pl, text: pl ? 'You have killed every one of the Scribe\'s pieces.' : 'The Scribe has killed every one of your pieces.' };
+      if (!this.over && this.throws >= 400) {
+        const a = this.killed[0], c = this.killed[1];
+        this.over = { winner: a > c ? 0 : c > a ? 1 : -1, text: `After 200 throws each you have killed ${a} of the Scribe's pieces and the Scribe ${c} of yours.` };
+      }
+      return res;
+    },
+    extra() { return false; },
+    done() { return !!this.over; },
+    final() { return this.over; },
+    result() { return this.over; },
+    // The chance the other side can land on a space with its next throw.
+    danger(pl, pos) {
+      const opp = 1 - pl, h = this.house(opp) >= 0; let p = 0;
+      for (const v of [1, 2, 3, 4, 5]) {
+        if ((h && this.entry(opp, v) === pos) || this.st.some(s => this.owner(s) === opp && s.pos + this.dir(opp, s.home) * v === pos)) p += PL_P[v];
+      }
+      return p;
+    },
+    // What a side's stacks are worth on the road: prisoners count, and a tower near home is nearly safe.
+    worth(pl) {
+      let v = (this.killed[pl] - this.killed[1 - pl]) * 12;
+      for (const s of this.st) {
+        const o = this.owner(s), sign = o === pl ? 1 : -1;
+        const prisoners = s.pcs.filter(k => this.pc[k].pl !== o).length, ownIn = s.pcs.length - prisoners;
+        const toHome = o ? this.N + 1 - s.pos : s.pos; // spaces to its owner's house
+        v += sign * (prisoners * (8 - toHome * 0.4) + ownIn * 0.5);
+        v -= sign * this.danger(o, s.pos) * (prisoners * 9 + ownIn * 6);
+      }
+      return v;
+    },
+    // Sharp looks one throw ahead: for each throw the other side might make, its best answer by the same measure.
+    reply(pl) {
+      const opp = 1 - pl; let v = 0;
+      for (const t of [1, 2, 3, 4, 5]) {
+        const ms = this.legal(opp, t);
+        if (!ms.length) { v += PL_P[t] * this.worth(pl); continue; }
+        let worst = Infinity;
+        for (const m of ms) { const was = this.snapshot(); this.apply(m); const w = this.over ? (this.over.winner === pl ? 1000 : -1000) : this.worth(pl); this.restore(was); if (w < worst) worst = w; }
+        v += PL_P[t] * worst;
+      }
+      return v;
+    },
+    aiPlan(pl, moves) {
+      if (!moves.length) return [];
+      const lvl = LEVEL.name;
+      if (lvl === 'gentle' && Math.random() < 0.4) return [moves[(Math.random() * moves.length) | 0]];
+      let best = moves[0], bv = -Infinity;
+      for (const m of moves) {
+        const was = this.snapshot();
+        this.apply(m);
+        let v = this.over ? (this.over.winner === pl ? 1000 : -1000) : 0;
+        if (lvl === 'gentle') v += m.cap * 10 + (m.kind === 'home' ? 8 : 0);
+        else if (lvl === 'sharp' && !this.over) v += this.reply(pl);
+        else v += this.worth(pl);
+        this.restore(was);
+        v += Math.random() * pick(3, 0.6, 0.05);
+        if (v > bv) { bv = v; best = m; }
+      }
+      return [best];
+    },
+    snapshot() { return [this.pc.map(p => Object.assign({}, p)), this.st.map(s => ({ pos: s.pos, pcs: s.pcs.slice(), home: s.home })), this.throws, this.over, this.killed.slice()]; },
+    restore(s) { this.pc = s[0].map(p => Object.assign({}, p)); this.st = s[1].map(x => ({ pos: x.pos, pcs: x.pcs.slice(), home: x.home })); this.throws = s[2]; this.over = s[3]; this.killed = s[4].slice(); },
+  };
+  /* ------------------------------------------------------------------ Salvo
+   * The pencil-and-paper naval game sold as Salvo from 1931, the forerunner of Battleship. Each side has a 10 × 10
+   * sea, rows A to J and columns 1 to 10; cell q = r * 10 + c. The fleet is nine ships: a battleship of 4 squares,
+   * two cruisers of 3, four destroyers of 2 and two submarines of 1, laid straight along a row or a column and
+   * never touching, not even at a corner.
+   *
+   * A fleet is kept as its 20 squares, ship by ship in SV_FLEET's order, each as a card: 1000 + 100 * owner + q.
+   * Online a seat is sent the other fleet as backs (server/referee.mjs), except the squares it has hit: a hit names
+   * the ship it struck, so a hit square is no secret. Shots are plain cells (0-99), and public. */
+  const SV_FLEET = [['battleship', 4], ['cruiser', 3], ['cruiser', 3], ['destroyer', 2], ['destroyer', 2], ['destroyer', 2], ['destroyer', 2], ['submarine', 1], ['submarine', 1]];
+  const SV_START = SV_FLEET.reduce((a, [, n]) => a.concat(a[a.length - 1] + n), [0]); // each ship's first index in a fleet
+  const SV_ROWS = 'ABCDEFGHIJ';
+  const svName = q => `${SV_ROWS[(q / 10) | 0]}${(q % 10) + 1}`;
+  const svCard = (pl, q) => 1000 + 100 * pl + q;
+  const svCell = id => (id >= 1000 ? id % 100 : -1);
+  const svShip = i => { let k = 0; while (SV_START[k + 1] <= i) k++; return k; }; // which ship a fleet index belongs to
+  const svNear = q => { const r = (q / 10) | 0, c = q % 10, out = []; for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) { const rr = r + dr, cc = c + dc; if (rr >= 0 && rr < 10 && cc >= 0 && cc < 10) out.push(rr * 10 + cc); } return out; };
+  // Every way to lay a ship of n squares: lists of cells.
+  const SV_LINES = (() => { const out = {}; for (const n of [1, 2, 3, 4]) { out[n] = []; for (let r = 0; r < 10; r++) for (let c = 0; c < 10; c++) { if (c + n <= 10) out[n].push(Array.from({ length: n }, (_, k) => r * 10 + c + k)); if (n > 1 && r + n <= 10) out[n].push(Array.from({ length: n }, (_, k) => (r + k) * 10 + c)); } } return out; })();
+  const SALVO = {
+    id: 'salvo', name: 'Salvo', dice: false, first: 0, FLEET: SV_FLEET, START: SV_START, ROWS: SV_ROWS, cellName: svName, cellOf: svCell, shipOf: svShip, handWord: 'fleet',
+    rules: [
+      'Each side has a sea of 10 × 10 squares, rows A to J and columns 1 to 10, and a fleet of nine ships: a battleship of 4 squares, two cruisers of 3, four destroyers of 2 and two submarines of 1. Ships lie straight along a row or a column, and never touch, not even at a corner.',
+      'First set out your fleet: press Another arrangement until you like it, then Ready. The Scribe sets out its own in secret.',
+      'Then take turns to fire a salvo: one shot for every ship you had afloat when the round began, so nine at first. You fire first in each round, then the Scribe. Fire each shot by choosing a square of the Scribe\'s sea, on the sheet across the table.',
+      'Each shot is answered at once: a miss, or a hit, which names the ship struck. When every square of a ship has been hit, it is sunk.',
+      'Sink the whole fleet to win. If you sink the last ship, the Scribe still fires the rest of the round: sink your last ship too and it is a draw.'
+    ],
+    source: 'Salvo as the paper pads of the 1930s and 1940s played it, after Wikipedia and the University of Waterloo\'s Elliott Avedon Museum, whose fleet of nine ships this is. That each shot is answered at once, and that a hit names its ship, are the hall\'s choices: some players told only how many shots of a salvo had hit.',
+    init() {
+      this.fleet = [this.arrange(0), this.arrange(1)];
+      this.shots = [[], []]; this.wrecks = [[], []]; this.ready = [false, false];
+      this.stage = 'setup'; this.toMove = 0; this.left = 0; this.salvos = 0; this.over = null; this.last = null; this.round = [9, 9]; this.sunkAll = -1;
+    },
+    // A fleet set out at random: each ship in turn on a line that touches no ship laid before it.
+    arrange(pl) {
+      for (;;) {
+        const taken = new Set(), out = [];
+        let ok = true;
+        for (const [, n] of SV_FLEET) {
+          const fits = SV_LINES[n].filter(l => l.every(q => !taken.has(q)));
+          if (!fits.length) { ok = false; break; }
+          const l = fits[(Math.random() * fits.length) | 0];
+          l.forEach(q => { out.push(svCard(pl, q)); svNear(q).forEach(x => taken.add(x)); });
+        }
+        if (ok) return out;
+      }
+    },
+    // Is this a fleet the rules allow: every ship straight and whole, and none touching another?
+    fleetOk(pl, ids) {
+      if (!Array.isArray(ids) || ids.length !== 20) return false;
+      const cells = ids.map(svCell), ship = new Map();
+      if (ids.some((id, i) => id !== svCard(pl, cells[i]))) return false;
+      for (let k = 0; k < SV_FLEET.length; k++) {
+        const c = cells.slice(SV_START[k], SV_START[k + 1]).sort((a, b) => a - b), n = c.length;
+        const row = c.every(q => ((q / 10) | 0) === ((c[0] / 10) | 0)) && c.every((q, i) => q === c[0] + i);
+        const col = c.every((q, i) => q === c[0] + 10 * i);
+        if (!row && !col) return false;
+        c.forEach(q => ship.set(q, k));
+        if (n === 0) return false;
+      }
+      if (ship.size !== 20) return false;
+      for (const [q, k] of ship) for (const x of svNear(q)) if (ship.has(x) && ship.get(x) !== k) return false;
+      return true;
+    },
+    afloat(pl) { return SV_FLEET.length - this.wrecks[pl].length; },
+    shotAt(pl, q) { return this.shots[pl].some(s => s.q === q); }, // has pl fired at q?
+    get followPrompt() { return this.prompt0(); },
+    prompt0(pl = this.toMove) {
+      if (this.stage === 'setup') return 'Set out your fleet: Another arrangement draws a new one. Press Ready when you like it.';
+      return `Fire: choose a square of the other sea. ${this.left} ${this.left === 1 ? 'shot' : 'shots'} left in this salvo.`;
+    },
+    legal(pl) {
+      if (this.over || pl !== this.toMove) return [];
+      if (this.stage === 'setup') return this.ready[pl] ? [] : [{ pl, kind: 'shuffle', label: 'Another arrangement' }, { pl, kind: 'ready', label: 'Ready' }];
+      const out = [];
+      for (let q = 0; q < 100; q++) if (!this.shotAt(pl, q)) out.push({ pl, kind: 'shot', q });
+      return out;
+    },
+    who(pl) { return pl === 0 ? 'You' : 'The Scribe'; },
+    apply(m) {
+      const pl = m.pl, opp = 1 - pl, me = pl === 0;
+      if (m.kind === 'shuffle') { // drawn here (online, by the referee, and sent with the move)
+        this.fleet[pl] = m.layout && this.fleetOk(pl, m.layout) ? m.layout.slice() : this.arrange(pl);
+        return { note: '', events: [{ type: 'arrange' }], moveFacts: { layout: this.fleet[pl].slice() } };
+      }
+      if (m.kind === 'ready') {
+        this.ready[pl] = true;
+        if (this.ready[opp]) { this.stage = 'fire'; this.toMove = 0; this.round = [this.afloat(0), this.afloat(1)]; this.left = this.round[0]; return { note: `${me ? 'You are' : 'The Scribe is'} ready. You fire first: nine shots.`, events: [{ type: 'begin' }] }; }
+        this.toMove = opp;
+        return { note: me ? 'You are ready. The Scribe sets out its fleet.' : 'The Scribe is ready.' };
+      }
+      // A shot: a miss, or a hit on the ship there (and perhaps the last of it).
+      const i = this.fleet[opp].indexOf(svCard(opp, m.q)), rec = { q: m.q, hit: i >= 0 ? 1 : 0, ship: i >= 0 ? svShip(i) : -1, sunk: 0 };
+      this.shots[pl].push(rec); this.left--; this.last = { pl, q: m.q };
+      let note;
+      if (i < 0) note = `${svName(m.q)}: a miss.`;
+      else {
+        const k = rec.ship, cells = this.fleet[opp].slice(SV_START[k], SV_START[k + 1]).map(svCell), name = SV_FLEET[k][0];
+        if (cells.every(q => this.shotAt(pl, q))) {
+          rec.sunk = 1; this.wrecks[opp].push({ ship: k, cells });
+          note = `${svName(m.q)}: a hit, and ${me ? 'the Scribe\'s' : 'your'} ${name} is sunk.`;
+        } else note = `${svName(m.q)}: a hit on ${me ? 'the Scribe\'s' : 'your'} ${name}.`;
+      }
+      // The round: the first player's salvo, then the second's, each as many shots as that side had ships afloat
+      // when the round began. The second player fires the round out even after losing its last ship.
+      if (!this.afloat(opp)) {
+        if (pl === 1) { this.over = this.sunkAll === 0 ? { winner: -1, text: 'Both fleets went down in the same round: a draw.' } : { winner: 1, text: 'The Scribe has sunk your whole fleet.' }; return { note, shot: rec }; }
+        this.sunkAll = 0; this.left = 0;
+      }
+      if (this.left <= 0) {
+        this.salvos++;
+        if (pl === 0) { this.toMove = 1; this.left = this.round[1]; }
+        else if (this.sunkAll === 0) { this.over = { winner: 0, text: 'You have sunk the Scribe\'s whole fleet.' }; return { note, shot: rec }; }
+        else { this.toMove = 0; this.round = [this.afloat(0), this.afloat(1)]; this.left = this.round[0]; }
+      }
+      return { note, shot: rec };
+    },
+    passTurn() { return this.over ? 0 : this.toMove; },
+    result() { return this.over; },
+    ended() { return !!this.over; },
+    final() { return this.over; },
+    /* The Scribe's aim. It knows only its own shots: the hits not yet sunk, and which ship each struck; the
+     * squares round a sunk ship, which must be empty; and how many of each ship are still afloat. Fair and Sharp
+     * count, for each open square, the ways the ships still afloat could lie over it (and Sharp only the ways
+     * that agree with every hit); a hit not yet sunk is chased along its line. Gentle shoots at random, but
+     * follows up a hit. */
+    aim(pl) {
+      const opp = 1 - pl, shot = new Map(this.shots[pl].map(s => [s.q, s])), empty = new Set();
+      for (const s of this.shots[pl]) if (!s.hit) empty.add(s.q);
+      for (const w of this.wrecks[opp]) w.cells.forEach(q => svNear(q).forEach(x => { if (!w.cells.includes(x)) empty.add(x); }));
+      const open = []; for (let q = 0; q < 100; q++) if (!shot.has(q) && !empty.has(q)) open.push(q);
+      const pool = open.length ? open : Array.from({ length: 100 }, (_, q) => q).filter(q => !shot.has(q));
+      // The hits not yet sunk, ship by ship.
+      const live = new Map();
+      for (const s of this.shots[pl]) if (s.hit && !this.wrecks[opp].some(w => w.ship === s.ship)) { if (!live.has(s.ship)) live.set(s.ship, []); live.get(s.ship).push(s.q); }
+      const lvl = LEVEL.name;
+      // Sinking comes first, as each ship sunk is a shot fewer in every salvo to come; Sharp weighs the squares
+      // that could finish one by how many of its sampled fleets cover them.
+      const counts = lvl === 'sharp' ? this.sample(pl, empty) : null;
+      if (live.size) {
+        // Chase the ship with most hits: along its line if two are known, else the four squares beside the hit.
+        const [k, hits] = [...live].sort((a, b) => b[1].length - a[1].length)[0], n = SV_FLEET[k][1];
+        const lines = SV_LINES[n].filter(l => hits.every(q => l.includes(q)) && l.every(q => hits.includes(q) || pool.includes(q)));
+        const score = new Map();
+        for (const l of lines) for (const q of l) if (!hits.includes(q)) score.set(q, (score.get(q) || 0) + 1);
+        if (score.size) {
+          if (counts && counts.size) for (const [q, v] of score) score.set(q, v + (counts.get(q) || 0) / 40);
+          const qs = [...score].sort((a, b) => b[1] - a[1]);
+          if (lvl === 'gentle') return qs[(Math.random() * qs.length) | 0][0];
+          const top = qs.filter(x => x[1] === qs[0][1]);
+          return top[(Math.random() * top.length) | 0][0];
+        }
+      }
+      if (lvl === 'gentle') return pool[(Math.random() * pool.length) | 0];
+      if (counts && counts.size) { let best = -1, bv = -1; for (const [q, v] of counts) { const w = v + Math.random() * 0.5; if (w > bv) { bv = w; best = q; } } return best; }
+      // Hunting: how many ways each afloat ship could cover each open square.
+      const sunk = new Set(this.wrecks[opp].map(w => w.ship)), score = new Map(pool.map(q => [q, 0]));
+      const known = new Set([...live.values()].flat());
+      SV_FLEET.forEach(([, n], k) => {
+        if (sunk.has(k)) return;
+        for (const l of SV_LINES[n]) {
+          if (!l.every(q => score.has(q) || (lvl === 'sharp' && known.has(q) && (live.get(k) || []).includes(q)))) continue;
+          for (const q of l) if (score.has(q)) score.set(q, score.get(q) + 1);
+        }
+      });
+      let best = [], bv = -1;
+      for (const [q, v] of score) { const w = v + Math.random() * (lvl === 'sharp' ? 0.2 : 1.2); if (w > bv) { bv = w; best = [q]; } }
+      return best[0] ?? pool[0];
+    },
+    // Sharp: fleets drawn at random that agree with everything it knows (each hit on the ship it named, the sunk
+    // ships where they lie, no ship on a miss or beside another): how many of them cover each open square.
+    sample(pl, empty) {
+      const opp = 1 - pl, hitsOf = new Map(), shot = new Set(this.shots[pl].map(s => s.q)), sunk = new Map(this.wrecks[opp].map(w => [w.ship, w.cells]));
+      for (const s of this.shots[pl]) if (s.hit) { if (!hitsOf.has(s.ship)) hitsOf.set(s.ship, []); hitsOf.get(s.ship).push(s.q); }
+      const allHits = new Set(this.shots[pl].filter(s => s.hit).map(s => s.q)), count = new Map();
+      const order = SV_FLEET.map((f, k) => k).sort((a, b) => (hitsOf.has(b) - hitsOf.has(a)) || SV_FLEET[b][1] - SV_FLEET[a][1]);
+      let got = 0;
+      for (let t = 0; t < 4000 && got < 160; t++) {
+        const used = new Set(), near = new Set(), lay = [];
+        let ok = true;
+        for (const k of order) {
+          let lines;
+          if (sunk.has(k)) lines = [sunk.get(k)];
+          else {
+            const mine = hitsOf.get(k) || [];
+            lines = SV_LINES[SV_FLEET[k][1]].filter(l => l.every(q => !empty.has(q) && !near.has(q) && (!allHits.has(q) || mine.includes(q))) && mine.every(q => l.includes(q)));
+          }
+          if (!lines.length) { ok = false; break; }
+          const l = lines[(Math.random() * lines.length) | 0];
+          if (l.some(q => near.has(q))) { ok = false; break; }
+          l.forEach(q => { used.add(q); svNear(q).forEach(x => near.add(x)); }); lay.push(l);
+        }
+        if (!ok) continue;
+        got++;
+        for (const q of used) if (!shot.has(q)) count.set(q, (count.get(q) || 0) + 1);
+      }
+      return got < 20 ? null : count;
+    },
+    aiPlan(pl) {
+      if (this.over || pl !== this.toMove) return [];
+      if (this.stage === 'setup') return [{ pl, kind: 'ready' }];
+      return [{ pl, kind: 'shot', q: this.aim(pl) }];
+    },
+  };
+  /* ------------------------------------------------------------------ Poker
+   * Draw poker as American players had it by the 1870s: a French pack of 52, five cards each, a round of betting,
+   * a draw, a second round and the showdown. Three to six players, four by default (0 you, South; 1 West;
+   * 2 North; 3 East; roundNames for other counts); play goes to the left. Cards are suit * 13 + rank (rank 0 the
+   * ace, which is high, and also low in a straight to the five). Spades, hearts, diamonds, clubs.
+   *
+   * Chips: everyone antes 1 a deal; bets and raises are 2 before the draw and 4 after, at most three raises a
+   * round. A player who cannot cover a bet may call with what they have left, and side pots are made at the end. */
+  const PK_SEAT = ['You', 'West', 'North', 'East'];
+  const PK_SUIT = ['spades', 'hearts', 'diamonds', 'clubs'];
+  const PK_RANK = ['ace', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'jack', 'queen', 'king'];
+  const PK_PLURAL = ['', '', 'twos', 'threes', 'fours', 'fives', 'sixes', 'sevens', 'eights', 'nines', 'tens', 'jacks', 'queens', 'kings', 'aces'];
+  const PK_ONE = ['', '', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'jack', 'queen', 'king', 'ace'];
+  const PK_HANDS = ['high card', 'one pair', 'two pairs', 'threes', 'a straight', 'a flush', 'a full house', 'fours', 'a straight flush'];
+  const pkSuit = c => (c / 13) | 0, pkVal = c => (c % 13 === 0 ? 14 : (c % 13) + 1);
+  const pkName = c => `${PK_RANK[c % 13]} of ${PK_SUIT[pkSuit(c)]}`;
+  const pkShuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  // A hand of five as one number: its kind (0 high card ... 8 a straight flush), then the values that break ties.
+  function pkParts(cards) {
+    const v = cards.map(pkVal).sort((a, b) => b - a), s = cards.map(pkSuit), cnt = new Map();
+    v.forEach(x => cnt.set(x, (cnt.get(x) || 0) + 1));
+    const g = [...cnt].sort((a, b) => b[1] - a[1] || b[0] - a[0]), flush = s.every(x => x === s[0]), u = g.map(x => x[0]);
+    let straight = 0;
+    if (g.length === 5) { if (v[0] - v[4] === 4) straight = v[0]; else if (v[0] === 14 && v[1] === 5) straight = 5; }
+    if (straight && flush) return [8, straight];
+    if (g[0][1] === 4) return [7, ...u];
+    if (g[0][1] === 3 && g[1][1] === 2) return [6, ...u];
+    if (flush) return [5, ...v];
+    if (straight) return [4, straight];
+    if (g[0][1] === 3) return [3, ...u];
+    if (g[0][1] === 2 && g[1][1] === 2) return [2, ...u];
+    if (g[0][1] === 2) return [1, ...u];
+    return [0, ...v];
+  }
+  const pkScore = cards => { const p = pkParts(cards); let x = 0; for (let i = 0; i < 6; i++) x = x * 15 + (p[i] || 0); return x; };
+  // A hand in words: "a pair of kings", "two pairs, jacks and fours", "a flush, ace high".
+  function pkSay(cards) {
+    const [k, a, b] = pkParts(cards);
+    return [`${PK_ONE[a]} high`, `a pair of ${PK_PLURAL[a]}`, `two pairs, ${PK_PLURAL[a]} and ${PK_PLURAL[b]}`, `three ${PK_PLURAL[a]}`, `a straight to the ${PK_ONE[a]}`,
+      `a flush, ${PK_ONE[a]} high`, `a full house, ${PK_PLURAL[a]} on ${PK_PLURAL[b]}`, `four ${PK_PLURAL[a]}`, a === 14 ? 'a royal flush' : `a straight flush to the ${PK_ONE[a]}`][k];
+  }
+  /* Which cards to keep at the draw: a made hand stands pat; threes keep three, two pairs four, a pair two; four
+   * to a flush, or four in a row open at both ends, keep the four; otherwise the two highest. At most three are
+   * thrown, so at least two are kept. */
+  function pkKeep(h) {
+    const [k] = pkParts(h), byVal = new Map();
+    if (k >= 4) return h.slice();
+    h.forEach(c => { const v = pkVal(c); if (!byVal.has(v)) byVal.set(v, []); byVal.get(v).push(c); });
+    if (k >= 1) return h.filter(c => byVal.get(pkVal(c)).length > 1);
+    for (let su = 0; su < 4; su++) { const f = h.filter(c => pkSuit(c) === su); if (f.length === 4) return f; }
+    const vs = h.map(pkVal);
+    for (const c of h) { // four in a row without this card, open at both ends
+      const rest = vs.filter((x, i) => h[i] !== c).sort((a, b) => a - b);
+      if (rest[3] - rest[0] === 3 && new Set(rest).size === 4 && rest[0] > 2 && rest[3] < 14) return h.filter(x => x !== c);
+    }
+    return h.slice().sort((a, b) => pkVal(b) - pkVal(a)).slice(0, 2);
+  }
+  const POKER = {
+    id: 'poker', name: 'Poker', dice: false, cardName: pkName, seats: 4, seatCounts: [3, 4, 5, 6], seatsDefault: 4, handWord: 'hand',
+    get SEATS() { return this.seats === 4 ? PK_SEAT : ['You'].concat(roundNames(this.seats).slice(1)); }, SUITS: PK_SUIT, HANDS: PK_HANDS,
+    score: pkScore, say: pkSay, keep: pkKeep,
+    get first() { return this.people ? this.toMove : this.toMove === undefined || this.toMove === 0 ? 0 : 1; },
+    variants: [{ id: '12', label: 'Twelve deals' }, { id: '24', label: 'Twenty-four deals' }], variant: '12', variantLabel: 'Game',
+    setVariant(id) { this.variant = id === '24' ? '24' : '12'; },
+    get limit() { return +this.variant; },
+    get followPrompt() { return this.prompt0(); },
+    ANTE: 1, SIZES: [2, 4], RAISES: 3, PURSE: 50,
+    rules: [
+      'Each player starts with 50 chips and antes 1 into the pot before every deal. Five cards each, face down.',
+      'The first round of betting begins at the dealer\'s left. Check while nobody has bet, or bet 2; after a bet, fold, call it, or raise by 2. At most three raises a round. A player who cannot cover a bet may call with all they have left.',
+      'Then the draw: in turn, each player still in throws away up to three cards and is dealt as many new ones. Click the cards to throw, then Draw; or Stand pat.',
+      'A second round of betting, now in 4s. Then the showdown: the best hand wins the pot. If everyone else folds, the last player in takes it without showing.',
+      'The hands, best first: a straight flush, fours, a full house, a flush, a straight (the ace high or low), threes, two pairs, one pair, the highest card. Suits are all equal; a tie splits the pot.',
+      'After twelve deals (or twenty-four), or when one player has every chip, the most chips wins.'
+    ],
+    source: 'Draw poker as the American Hoyle of 1875 and R. F. Foster\'s Practical Poker (1905) give it, with Wikipedia and David Parlett\'s pagat.com for its history. Everyone antes, the bets are fixed at 2 and 4 with three raises a round, and the draw is at most three cards: those are the hall\'s choices, from among the many limits players set.',
+    init() {
+      if (!this.seatCounts.includes(this.seats)) this.seats = this.seatsDefault;
+      this.n = this.seats; this.purse = Array(this.n).fill(this.PURSE); this.dealNo = 0; this.dealer = this.n - 1;
+      this.over = null; this.decided = null; this.notes = []; this.deal();
+    },
+    seatList() { return Array.from({ length: this.n }, (_, s) => s); },
+    who(s) { return isYou(this, s) ? 'You' : this.people ? roundNames(this.n)[s] : this.SEATS[s]; },
+    v(s, verb, verbs) { return isYou(this, s) ? verb : verbs; },
+    deal() {
+      const n = this.n;
+      this.dealNo++;
+      do this.dealer = (this.dealer + 1) % n; while (!this.purse[this.dealer]);
+      this.out = this.purse.map(p => p <= 0); // no chips: out of the game
+      this.folded = this.out.slice(); this.put = Array(n).fill(0); this.drew = Array(n).fill(-1);
+      this.stock = pkShuffle(Array.from({ length: 52 }, (_, i) => i));
+      this.hands = this.seatList().map(() => []); this.discards = this.seatList().map(() => []);
+      for (let k = 0; k < 5; k++) for (const s of this.order()) if (!this.out[s]) this.hands[s].push(this.stock.pop());
+      for (const s of this.seatList()) if (!this.out[s]) { const a = Math.min(this.ANTE, this.purse[s]); this.purse[s] -= a; this.put[s] += a; }
+      this.sortAll(); this.shown = []; this.marked = []; this.notes = []; this.won = [];
+      this.stage = 'bet1'; this.startRound();
+    },
+    sortAll() { this.hands.forEach(h => h.sort((a, b) => pkVal(b) - pkVal(a) || a - b)); },
+    // The seats from the dealer's left round to the dealer.
+    order() { return Array.from({ length: this.n }, (_, k) => (this.dealer + 1 + k) % this.n); },
+    inHand(s) { return !this.out[s] && !this.folded[s]; },
+    canAct(s) { return this.inHand(s) && this.purse[s] > 0; },
+    get pot() { return this.put.reduce((a, b) => a + b, 0); },
+    get size() { return this.SIZES[this.stage === 'bet2' ? 1 : 0]; },
+    startRound() {
+      this.bet = Array(this.n).fill(0); this.toCall = 0; this.raises = 0; this.acted = Array(this.n).fill(false);
+      const first = this.order().find(s => this.canAct(s));
+      // Nobody left to bet against (all but one are all in): the round is skipped.
+      if (first === undefined || this.seatList().filter(s => this.canAct(s)).length < 2 && this.seatList().every(s => !this.canAct(s) || this.bet[s] >= this.toCall)) return this.endRound();
+      this.toMove = first;
+    },
+    next(s) { for (let k = 1; k <= this.n; k++) { const t = (s + k) % this.n; if (this.canAct(t)) return t; } return -1; },
+    roundDone() { return this.seatList().every(s => !this.canAct(s) || (this.acted[s] && this.bet[s] >= this.toCall)); },
+    endRound() {
+      if (this.stage === 'bet1') { this.stage = 'draw'; this.toMove = this.order().find(s => this.inHand(s)); this.marked = []; return; }
+      if (this.stage === 'draw') { this.stage = 'bet2'; return this.startRound(); }
+      this.showdown();
+    },
+    prompt0(pl = this.toMove) {
+      if (this.stage === 'next') return this.notes.join(' ') + (this.decided ? ' Press See the result.' : ' Press Next deal when you are ready.');
+      if (this.stage === 'draw') return 'The draw: click up to three cards to throw away, then Draw; or Stand pat.';
+      const need = this.toCall - this.bet[this.toMove];
+      return `The pot holds ${this.pot}. ${need > 0 ? `${need} to call.` : 'Nobody has bet yet.'}`;
+    },
+    // The moves of the seat to play: betting, or at the draw the cards to throw.
+    legal(pl) {
+      if (this.over) return [];
+      if (this.stage === 'next') return pl === 0 ? [{ pl, kind: 'next', label: this.decided ? 'See the result' : 'Next deal' }] : [];
+      const s = this.toMove; if (!seatPlays(this, s, pl)) return [];
+      if (this.stage === 'draw') {
+        const h = this.hands[s], out = h.filter(c => this.marked.includes(c) || this.marked.length < 3).map(card => ({ pl, seat: s, kind: 'mark', card }));
+        out.push({ pl, seat: s, kind: 'draw', cards: this.marked.slice(), label: this.marked.length ? `Draw ${this.marked.length}` : 'Stand pat' });
+        return out;
+      }
+      const need = this.toCall - this.bet[s], money = this.purse[s], size = this.size, out = [];
+      if (need > 0) {
+        out.push({ pl, seat: s, kind: 'fold', label: 'Fold' });
+        out.push({ pl, seat: s, kind: 'call', label: money <= need ? `Call ${money}, all in` : `Call ${need}` });
+        if (this.raises < this.RAISES && money > need + 0) out.push({ pl, seat: s, kind: 'raise', label: money < need + size ? `Raise ${money - need}, all in` : `Raise to ${this.toCall + size}` });
+      } else {
+        out.push({ pl, seat: s, kind: 'check', label: 'Check' });
+        if (this.raises < this.RAISES && this.seatList().some(t => t !== s && this.canAct(t))) out.push({ pl, seat: s, kind: this.toCall ? 'raise' : 'bet', label: this.toCall ? `Raise to ${this.toCall + Math.min(size, money)}` : `Bet ${Math.min(size, money)}` });
+      }
+      return out;
+    },
+    pay(s, n) { n = Math.min(n, this.purse[s]); this.purse[s] -= n; this.bet[s] += n; this.put[s] += n; return n; },
+    apply(m) {
+      if (m.kind === 'next') {
+        if (this.decided) { this.over = this.decided; return { note: '' }; }
+        this.deal();
+        return { note: `Deal ${this.dealNo}: ${this.who(this.dealer)} ${this.v(this.dealer, 'deal', 'deals')}. Everyone antes 1.`, events: [{ type: 'deal' }] };
+      }
+      const s = m.seat, who = this.who(s), events = [];
+      if (m.kind === 'mark') { const i = this.marked.indexOf(m.card); if (i >= 0) this.marked.splice(i, 1); else this.marked.push(m.card); return { note: '', events: [{ type: 'mark' }] }; }
+      if (m.kind === 'draw') {
+        const throwN = (m.cards || this.marked).filter(c => this.hands[s].includes(c)).slice(0, 3), h = this.hands[s];
+        for (const c of throwN) { h.splice(h.indexOf(c), 1); this.discards[s].push(c); }
+        const got = [];
+        for (let k = 0; k < throwN.length; k++) {
+          if (!this.stock.length) { // the pack is out: the cards thrown away by the others are shuffled in
+            for (const t of this.seatList()) if (t !== s) { this.stock.push(...this.discards[t]); this.discards[t] = []; }
+            pkShuffle(this.stock);
+          }
+          got.push(this.stock.pop());
+        }
+        h.push(...got); this.sortAll(); this.drew[s] = throwN.length; this.marked = [];
+        events.push({ type: 'draw', seat: s, out: throwN, in: got });
+        const note = throwN.length ? `${who} ${this.v(s, 'draw', 'draws')} ${throwN.length}.` : `${who} ${this.v(s, 'stand', 'stands')} pat.`;
+        const nx = this.order().slice(this.order().indexOf(s) + 1).find(t => this.inHand(t));
+        if (nx === undefined) { this.endRound(); if (this.stage === 'next') { events.push({ type: 'win' }); return { note: note + ' ' + this.notes.join(' '), events }; } }
+        else this.toMove = nx;
+        return { note, events };
+      }
+      let note;
+      if (m.kind === 'fold') { this.folded[s] = true; note = `${who} ${this.v(s, 'fold', 'folds')}.`; }
+      else if (m.kind === 'check') note = `${who} ${this.v(s, 'check', 'checks')}.`;
+      else if (m.kind === 'call') { const p = this.pay(s, this.toCall - this.bet[s]); note = `${who} ${this.v(s, 'call', 'calls')}${this.purse[s] ? '' : ', all in'} (${p}).`; }
+      else { // a bet or a raise
+        const need = this.toCall - this.bet[s], p = this.pay(s, need + this.size);
+        this.toCall = Math.max(this.toCall, this.bet[s]); this.raises++;
+        this.acted = this.acted.map(() => false);
+        note = m.kind === 'bet' ? `${who} ${this.v(s, 'bet', 'bets')} ${p}${this.purse[s] ? '' : ', all in'}.` : `${who} ${this.v(s, 'raise', 'raises')} to ${this.bet[s]}${this.purse[s] ? '' : ', all in'}.`;
+      }
+      this.acted[s] = true;
+      events.push({ type: 'bet', seat: s, kind: m.kind });
+      // One player left: the pot is theirs, unseen.
+      const live = this.seatList().filter(t => this.inHand(t));
+      if (live.length === 1) { note += ' ' + this.award([[live[0]]], [this.pot], false); events.push({ type: 'win' }); return { note, events }; }
+      if (this.roundDone()) { const was = this.stage; this.endRound(); if (this.stage === 'next') { note += ' ' + this.notes.join(' '); events.push({ type: 'win' }); } else if (was !== this.stage) events.push({ type: 'round', stage: this.stage }); }
+      else this.toMove = this.next(s);
+      return { note, events };
+    },
+    // The showdown: every hand still in is shown, and each pot (the main pot, and a side pot for every player all
+    // in for less) goes to the best hand among those who put that much in.
+    showdown() {
+      const live = this.seatList().filter(t => this.inHand(t)), sc = new Map(live.map(t => [t, pkScore(this.hands[t])]));
+      this.shown = live.slice();
+      const levels = [...new Set(live.map(t => this.put[t]))].sort((a, b) => a - b), pots = [], winners = [];
+      let prev = 0;
+      for (const L of levels) {
+        const amount = this.seatList().reduce((a, t) => a + Math.max(0, Math.min(this.put[t], L) - prev), 0);
+        const able = live.filter(t => this.put[t] >= L), best = Math.max(...able.map(t => sc.get(t)));
+        if (amount) { pots.push(amount); winners.push(able.filter(t => sc.get(t) === best)); }
+        prev = L;
+      }
+      const lines = live.map(t => `${this.who(t)}: ${pkSay(this.hands[t])}.`);
+      this.notes = [lines.join(' ')];
+      this.award(winners, pots, true);
+    },
+    award(winners, pots, shown) {
+      const lines = [];
+      this.won = [];
+      winners.forEach((ws, k) => {
+        const each = Math.floor(pots[k] / ws.length); let odd = pots[k] - each * ws.length;
+        for (const t of this.order()) if (ws.includes(t)) { const n = each + (odd-- > 0 ? 1 : 0); this.purse[t] += n; this.won.push({ seat: t, n }); }
+        const name = ws.map(t => this.who(t)).join(' and ');
+        lines.push(`${name} ${ws.length > 1 ? 'split' : this.v(ws[0], 'win', 'wins')} ${k ? 'a side pot' : 'the pot'} of ${pots[k]}${shown ? ` with ${pkSay(this.hands[ws[0]])}` : ''}.`);
+      });
+      this.put = Array(this.n).fill(0);
+      this.notes = (shown ? this.notes : []).concat(lines);
+      const alive = this.seatList().filter(t => this.purse[t] > 0);
+      if (this.dealNo >= this.limit || alive.length < 2) {
+        const hi = Math.max(...this.purse), top = this.seatList().filter(t => this.purse[t] === hi);
+        const text = `Chips: ${this.seatList().map(t => `${isYou(this, t) ? 'you' : this.who(t)} ${this.purse[t]}`).join(', ')}.`;
+        this.decided = this.people ? { winner: top.length > 1 ? 2 : top[0] === 0 ? 0 : 1, title: top.length > 1 ? `${top.map(t => this.who(t)).join(' and ')} share the win` : `${this.who(top[0])} wins`, text }
+          : top.length > 1 ? (top.includes(0) ? { winner: 2, title: 'A shared win', text } : { winner: 1, title: `${top.map(t => this.SEATS[t]).join(' and ')} share the win`, text })
+          : { winner: top[0] === 0 ? 0 : 1, title: top[0] === 0 ? 'You win' : `${this.SEATS[top[0]]} wins`, text };
+        this.decided.seats = top;
+      }
+      this.stage = 'next'; this.toMove = 0;
+      return lines.join(' ');
+    },
+    passTurn() { if (this.over) return 0; this.seat = this.toMove; return this.people ? this.seat : this.seat === 0 ? 0 : 1; },
+    get scribeName() { return this.SEATS[this.seat] || 'The Scribe'; },
+    ended() { return !!this.over; },
+    final() { return this.over; },
+    result() { return this.over || null; },
+    /* The Scribe's play. Its chance of winning the pot (equity) comes from dealing out the unseen cards many times:
+     * the others' hands at random (at Fair and Sharp, only hands that would have drawn as many cards as each player
+     * did), then the draw still to come, by its own way of drawing, and the showdown. It bets and raises when that
+     * chance is well above its fair share, calls when the pot pays for the risk, and otherwise checks or folds.
+     * Gentle deals out few, guesses wide and seldom raises; Sharp deals out many and now and then bluffs. */
+    equity(s, N) {
+      const known = new Set(this.hands[s].concat(this.discards[s])), pool = Array.from({ length: 52 }, (_, i) => i).filter(c => !known.has(c));
+      const others = this.seatList().filter(t => t !== s && this.inHand(t)), cond = LEVEL.name !== 'gentle';
+      let win = 0;
+      for (let k = 0; k < N; k++) {
+        const d = pkShuffle(pool.slice());
+        let mine = this.hands[s];
+        if (this.stage === 'bet1') { const keep = pkKeep(mine), add = d.splice(0, 5 - keep.length); mine = keep.concat(add); }
+        const ms = pkScore(mine);
+        let best = -1, tie = 1;
+        for (const t of others) {
+          let h;
+          for (let tries = 0; tries < 12; tries++) {
+            h = d.splice(0, 5);
+            if (this.stage === 'bet1') { const kp = pkKeep(h); h = kp.concat(d.splice(0, 5 - kp.length)); break; }
+            if (!cond || this.drew[t] < 0) break;
+            const kp = pkKeep(h); if (5 - kp.length === this.drew[t]) { h = kp.concat(d.splice(0, this.drew[t])); break; }
+            d.push(...h); if (tries === 11) h = d.splice(0, 5);
+          }
+          const sc = pkScore(h);
+          if (sc > best) { best = sc; tie = 1; } else if (sc === best) tie++;
+        }
+        if (ms > best) win += 1; else if (ms === best) win += 1 / (tie + 1);
+      }
+      return win / N;
+    },
+    choose(s) {
+      const lvl = LEVEL.name, ms = this.legal(this.people ? s : s === 0 ? 0 : 1);
+      const find = k => ms.find(m => m.kind === k);
+      const e = this.equity(s, pick(60, 160, 360)) + (lvl === 'gentle' ? (Math.random() - 0.5) * 0.3 : 0);
+      const opp = this.seatList().filter(t => t !== s && this.inHand(t)).length, fair = 1 / (opp + 1);
+      const need = this.toCall - this.bet[s], odds = need / (this.pot + need);
+      const strong = e > Math.min(0.85, fair * pick(2.4, 1.8, 1.7)), good = e > fair * 1.15;
+      const bluff = lvl === 'sharp' && this.stage === 'bet2' && opp === 1 && this.drew[s] === 0 && Math.random() < 0.25;
+      const up = find('raise') || find('bet');
+      if (need > 0) {
+        if ((strong || (bluff && this.raises < 2)) && up && !(lvl === 'gentle' && Math.random() < 0.6)) return up;
+        if (e >= odds * pick(0.8, 0.95, 1) || (lvl === 'gentle' && Math.random() < 0.25)) return find('call');
+        return find('fold');
+      }
+      if ((good || bluff) && up && !(lvl === 'gentle' && Math.random() < 0.5)) return up;
+      return find('check');
+    },
+    aiPlan() {
+      if (this.stage === 'next') return [{ pl: 0, kind: 'next' }];
+      const s = this.toMove, pl = this.people ? s : s === 0 ? 0 : 1;
+      if (this.stage === 'draw') {
+        const keep = pkKeep(this.hands[s]), out = this.hands[s].filter(c => !keep.includes(c)).slice(0, 3);
+        return out.map(card => ({ pl, seat: s, kind: 'mark', card })).concat([{ pl, seat: s, kind: 'draw', cards: out, label: out.length ? `Draw ${out.length}` : 'Stand pat' }]);
+      }
+      return [this.choose(s)];
+    },
+  };
   /* ---------------------------------------------------------- Rithmomachia
    * An 8 x 16 board: square i = r * 8 + c, with row 0 the visitor's back row.
    * A piece is { pl, shape, v }: shape 'c' round, 't' triangle, 's' square, 'p' pyramid.
@@ -14180,7 +14828,7 @@
     const out = {}; for (const k of Object.keys(v)) out[k] = unpackState(v[k]); return out;
   }
 
-  const api = { DICE_P, LEVELS, setLevel, packState, unpackState, level: () => LEVEL.name, ur: UR, senet: SENET, morris: MORRIS, oware: OWARE, brandubh: BRANDUBH, tables: TABLES, shatranj: SHATRANJ, foxgeese: FOXGEESE, draughts: DRAUGHTS, goose: GOOSE, reversi: REVERSI, dotsboxes: DOTSBOXES, halma: HALMA, go: GO, alquerque: ALQUERQUE, snakes: SNAKES, xiangqi: XIANGQI, tarocchi: TAROCCHI, mutorere: MUTORERE, konane: KONANE, fanorona: FANORONA, chess: CHESS, shogi: SHOGI, yut: YUT, pachisi: PACHISI, mahjong: MAHJONG, bao: BAO, landlord: LANDLORD, chinese: CHINESE, hex: HEX, gomoku: GOMOKU, dominoes: DOMINOES, tablut: TABLUT, makruk: MAKRUK, kalah: KALAH, cribbage: CRIBBAGE, morabaraba: MORABARABA, ludo: LUDO, janggi: JANGGI, chaturaji: CHATURAJI, seega: SEEGA, tab: TAB, baghchal: BAGHCHAL, fourseasons: FOURSEASONS, hounds: HOUNDS, latrunculi: LATRUNCULI, patolli: PATOLLI, mansion: MANSION, lifegame: LIFEGAME, jungle: JUNGLE, chaturanga: CHATURANGA, whist: WHIST, euchre: EUCHRE, patience: PATIENCE, karnoffel: KARNOFFEL, ombre: OMBRE, conquian: CONQUIAN, cassino: CASSINO, hearts: HEARTS, pinochle: PINOCHLE, skat: SKAT, rithmo: RITHMO, lewischess: LEWISCHESS, courier: COURIER, hazard: HAZARD, piquet: PIQUET, bezique: BEZIQUE, scopa: SCOPA, nard: NARD, xii: XII, koikoi: KOIKOI, idraughts: IDRAUGHTS, hnefatafl: HNEFATAFL, primero: PRIMERO, madiao: MADIAO, popejoan: POPEJOAN, nainjaune: NAINJAUNE, bellhammer: BELLHAMMER, lattaque: LATTAQUE, ganjifa: GANJIFA, zohnahl: ZOHNAHL, faro: FARO, gin: GIN, ecarte: ECARTE, spades: SPADES, bridge: BRIDGE, touring: TOURING };
+  const api = { DICE_P, LEVELS, setLevel, packState, unpackState, level: () => LEVEL.name, ur: UR, senet: SENET, morris: MORRIS, oware: OWARE, brandubh: BRANDUBH, tables: TABLES, shatranj: SHATRANJ, foxgeese: FOXGEESE, draughts: DRAUGHTS, goose: GOOSE, reversi: REVERSI, dotsboxes: DOTSBOXES, halma: HALMA, go: GO, alquerque: ALQUERQUE, snakes: SNAKES, xiangqi: XIANGQI, tarocchi: TAROCCHI, mutorere: MUTORERE, konane: KONANE, fanorona: FANORONA, chess: CHESS, shogi: SHOGI, yut: YUT, pachisi: PACHISI, mahjong: MAHJONG, bao: BAO, landlord: LANDLORD, chinese: CHINESE, hex: HEX, gomoku: GOMOKU, dominoes: DOMINOES, tablut: TABLUT, makruk: MAKRUK, kalah: KALAH, cribbage: CRIBBAGE, morabaraba: MORABARABA, ludo: LUDO, janggi: JANGGI, chaturaji: CHATURAJI, seega: SEEGA, tab: TAB, baghchal: BAGHCHAL, fourseasons: FOURSEASONS, hounds: HOUNDS, latrunculi: LATRUNCULI, patolli: PATOLLI, mansion: MANSION, lifegame: LIFEGAME, jungle: JUNGLE, chaturanga: CHATURANGA, whist: WHIST, euchre: EUCHRE, patience: PATIENCE, karnoffel: KARNOFFEL, ombre: OMBRE, conquian: CONQUIAN, cassino: CASSINO, hearts: HEARTS, pinochle: PINOCHLE, skat: SKAT, rithmo: RITHMO, lewischess: LEWISCHESS, courier: COURIER, hazard: HAZARD, piquet: PIQUET, bezique: BEZIQUE, scopa: SCOPA, nard: NARD, xii: XII, koikoi: KOIKOI, idraughts: IDRAUGHTS, hnefatafl: HNEFATAFL, primero: PRIMERO, madiao: MADIAO, popejoan: POPEJOAN, nainjaune: NAINJAUNE, bellhammer: BELLHAMMER, lattaque: LATTAQUE, ganjifa: GANJIFA, zohnahl: ZOHNAHL, faro: FARO, gin: GIN, ecarte: ECARTE, spades: SPADES, bridge: BRIDGE, touring: TOURING, puluc: PULUC, salvo: SALVO, poker: POKER };
   // Where this file came from, so the hall can start a worker that loads the very same rules:
   // its address when it is a file of its own, its text when it is written into the page.
   const here = typeof document !== 'undefined' && document.currentScript;

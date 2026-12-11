@@ -428,6 +428,18 @@ export const GAMES = {
       'A tip: try not to draw the third side of a box, unless you have to.',
     ],
   },
+  salvo: {
+    players: 'For two players',
+    board: () => salvoPage(),
+    boardNote: 'One sheet for each player, two games to a page: your fleet on the left grid, your shots on the right. Copy the page for more games.',
+    needs: ['A pencil each, and something to hide your sheet behind'],
+    rules: [
+      'Each player secretly draws a fleet on the left grid of their sheet: a battleship of 4 squares, two cruisers of 3, four destroyers of 2 and two submarines of 1. Ships lie straight along a row or a column, and no two may touch, not even at a corner.',
+      'Take turns to fire a salvo: one shot for every ship you had afloat when the round began, so nine at first. Call each shot as its row and column, such as G6, and mark it on your right grid.',
+      'The other player answers each shot at once: a miss, or a hit, naming the ship struck. Mark the hits; when every square of a ship has been hit, it is sunk, and its owner says so.',
+      'Sink the whole fleet to win. If the first player sinks the last ship, the second still fires the rest of the round: sinking the first player\'s last ship then makes it a draw.',
+    ],
+  },
   rithmo: {
     players: 'For two players',
     board: () => {
@@ -512,6 +524,20 @@ function hexBoard(n) {
 }
 
 // Dots and Boxes: a page of grids, four of 4 by 4 boxes and two of 5 by 5.
+// Salvo: two players' sheets, each with a grid for its fleet and a grid for its shots, lettered A to J and 1 to 10.
+function salvoPage() {
+  const sq = 7, n = 10 * sq, o = [], grid = (x0, y0, label) => {
+    for (let i = 0; i <= 10; i++) o.push(`<line x1="${f(x0 + i * sq)}" y1="${f(y0)}" x2="${f(x0 + i * sq)}" y2="${f(y0 + n)}" stroke="#7f9cc4" stroke-width="${i % 10 ? 0.25 : 0.6}"/>`, `<line x1="${f(x0)}" y1="${f(y0 + i * sq)}" x2="${f(x0 + n)}" y2="${f(y0 + i * sq)}" stroke="#7f9cc4" stroke-width="${i % 10 ? 0.25 : 0.6}"/>`);
+    for (let i = 0; i < 10; i++) o.push(text(x0 + (i + 0.5) * sq, y0 - 2.6, String(i + 1), 2.6), text(x0 - 3, y0 + (i + 0.5) * sq, 'ABCDEFGHIJ'[i], 2.6));
+    o.push(text(x0 + n / 2, y0 + n + 5, label, 3.2, { weight: 700 }));
+  };
+  for (let k = 0; k < 2; k++) {
+    const y0 = 16 + k * (n + 30);
+    o.push(text(10 + n + 9, y0 - 9, 'SALVO', 5, { fill: RED, weight: 700 }));
+    grid(10, y0, 'YOUR FLEET'); grid(10 + n + 18, y0, 'ENEMY WATERS');
+  }
+  return { w: 20 + 2 * n + 18, h: 16 + 2 * (n + 30), body: o.join('') };
+}
 function dotsPage() {
   const o = [], one = (x0, y0, n, sp) => { for (let r = 0; r <= n; r++) for (let c = 0; c <= n; c++) o.push(`<circle cx="${f(x0 + c * sp)}" cy="${f(y0 + r * sp)}" r="1.1" fill="${INK}"/>`); };
   const sp4 = 15, s4 = 4 * sp4, sp5 = 14, s5 = 5 * sp5, gap = 18;

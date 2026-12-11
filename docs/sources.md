@@ -56,6 +56,8 @@ Each exhibit's page in [games/](games/README.md) repeats its placard, the rules 
 - Wikipedia: The Mansion of Happiness, The Checkered Game of Life, Reversi, Halma, Chinese checkers, Dots and boxes, The Landlord's Game
 - U.S. Patent 748,626, Lizzie J. Magie, Game-board (1904): drawing and text (Google Patents; transcription at landlordsgame.info)
 - U.S. Patent 836,537, William Janson Roche, Game (1906) (Google Patents); Wikipedia: Touring (card game), Mille Bornes; Parker Brothers' Touring rules of 1947 (House of Games)
+- Wikipedia: Battleship (game); University of Waterloo, Elliott Avedon Museum and Archive of Games: Battleship; The Strong National Museum of Play: Salvo, Skill-Test Games (1942)
+- David Parlett, A History of Poker (pagat.com) and The History of Poker (parlettgames.uk), after Joe Cowell (1844), Jonathan H. Green (1843) and Bohn's New Handbook of Games (1850); Wikipedia: History of poker, Draw poker; R. F. Foster, Practical Poker (1905)
 - Elwyn Berlekamp, *The Dots and Boxes Game: Sophisticated Child's Play* (2000)
 - Wikipedia: Kōnane, Fanorona, Yunnori, History of shogi, Bao (game), Hex (board game), Renju, Dominoes, Chinese checkers
 - pagat.com: Draw dominoes, and the history of dominoes
@@ -80,6 +82,7 @@ Each exhibit's page in [games/](games/README.md) repeats its placard, the rules 
 - Wikipedia: L'Attaque and Hermance Edan, after Depaulis and R. C. Bell; the French rules in translation (rulespal.com)
 - Wikipedia: Ganjifa, after Chatto (1848), Wilkins (2002), McLeod and Maudranalay; pagat.com: Ganjifa
 - Wikipedia: Zohn Ahl, after Stewart Culin, Chess and Playing-Cards (1898) and Games of the North American Indians (1907)
+- Wikipedia: Bul (game), after Karl Sapper (1906), Stewart Culin (1907), R. C. Bell, Board and Table Games from Many Civilizations (1960), and Lieve Verbeeck (1998); RulesPal: Puluc rulebook
 - Wikipedia: Madiao, after Andrew Lo's studies of Pan Zhiheng and Feng Menglong; The World of Playing Cards: Madiao
 - Wikipedia: Écarté; pagat.com: Écarté
 - Wikipedia: Gin rummy; pagat.com: Gin Rummy

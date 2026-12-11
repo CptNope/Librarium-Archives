@@ -2,7 +2,7 @@
 
 A walkable 3D archive of the oldest board and card games, built for [Librarium Games](https://librarium.games). Visitors stroll a candlelit library hall, read the history of each game on its placard, and sit down to play the ones whose rules are known against an AI opponent, the Scribe, or online with up to three friends on their own devices. Every playable table can also be printed and played at home: each placard links a PDF of the rules, the board and the pieces or cards.
 
-| 92 exhibits | 86 playable tables | 6 wings | 3 Scribe levels | 387 tests |
+| 96 exhibits | 90 playable tables | 6 wings | 3 Scribe levels | 387 tests |
 | :---: | :---: | :---: | :---: | :---: |
 | from Senet (c. 3100 BCE) to Hex (1942) | every one with its own board and pieces | walked in date order | Gentle · Fair · Sharp | plus simulated games and AI timing |
 
@@ -18,9 +18,9 @@ flowchart LR
     W1["<b>Wing I</b><br/>The Dawn of Play<br/>c. 3100–2000 BCE<br/>▶ 4 of 6"] --> W2
     W2["<b>Wing II</b><br/>Strategy Takes the Table<br/>c. 500 BCE – 1000 CE<br/>▶ 9 of 11"] --> W3
     W3["<b>Wing III</b><br/>Kings, Cards and Courts<br/>c. 480–1450 CE<br/>▶ 12 of 12"] --> W4
-    W4["<b>Wing IV</b><br/>Printed Boards and<br/>Parlour Tables<br/>c. 1300–1900 CE<br/>▶ 19 of 21"] --> W5
-    W5["<b>Wing V</b><br/>The Modern Board Game<br/>c. 1840 CE – today<br/>▶ 13 of 13"] --> W6
-    W6["<b>Wing VI</b><br/>Games of the World<br/>▶ 16 of 17"] --> L([Librarium lectern])
+    W4["<b>Wing IV</b><br/>Printed Boards and<br/>Parlour Tables<br/>c. 1300–1900 CE<br/>▶ 25 of 27"] --> W5
+    W5["<b>Wing V</b><br/>The Modern Board Game<br/>c. 1840 CE – today<br/>▶ 20 of 20"] --> W6
+    W6["<b>Wing VI</b><br/>Games of the World<br/>▶ 20 of 20"] --> L([Librarium lectern])
 ```
 
 ▶ playable tables of exhibits in the wing.

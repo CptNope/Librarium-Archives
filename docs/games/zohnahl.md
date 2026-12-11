@@ -4,7 +4,7 @@
 
 **Wing VI · Games of the World** · recorded in the 1890s · The Kiowa, on the southern Great Plains
 
-[← Jungle](jungle.md) · [All games](README.md) · [Kōnane →](konane.md)
+[← Jungle](jungle.md) · [All games](README.md) · [Puluc →](puluc.md)
 
 | | |
 | --- | --- |

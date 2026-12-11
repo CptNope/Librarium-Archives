@@ -3768,3 +3768,188 @@ test('Zohn Ahl: the side that wins every counter wins', () => {
   assert.ok(ZAG.done(0)); assert.equal(ZAG.final().winner, 0);
   ZAG.setVariant('8'); ZAG.init(); assert.deepEqual(ZAG.cnt, [8, 8]); ZAG.setVariant('4');
 });
+
+/* ------------------------------------------------------------------ Puluc */
+const PU = rules.puluc;
+const puRoll = f => { const was = Math.random; const q = f.slice(); Math.random = () => (q.shift() ? 0.2 : 0.8); try { return PU.roll(); } finally { Math.random = was; } };
+const puGo = (pl, value, pick = m => true) => { const m = PU.legal(pl, value).find(pick); assert.ok(m, `no such move for ${pl} at ${value}`); PU.apply(m); return m; };
+test('Puluc: four kernels, count the black sides; none counts 5', () => {
+  assert.equal(puRoll([1, 0, 0, 0]).value, 1); assert.equal(puRoll([1, 1, 0, 1]).value, 3); assert.equal(puRoll([1, 1, 1, 1]).value, 4);
+  assert.equal(puRoll([0, 0, 0, 0]).value, 5);
+});
+test('Puluc: pieces enter from each end and may not land on their own', () => {
+  PU.init();
+  assert.deepEqual(puGo(0, 3).to, 3, 'yours from the left'); assert.deepEqual(puGo(1, 2).to, 8, 'the Scribe\'s from the right');
+  assert.ok(!PU.legal(0, 3).some(m => m.kind === 'enter'), 'not onto your own piece');
+  assert.ok(PU.legal(0, 3).some(m => m.kind === 'move' && m.to === 6));
+});
+test('Puluc: a capture builds a tower that turns for home, and home kills the prisoners', () => {
+  PU.init(); puGo(0, 3); puGo(1, 4); // yours on 3, the Scribe's on 6
+  const m = puGo(0, 3, x => x.kind === 'move'); assert.equal(m.cap, 1);
+  const s = PU.stackAt(6); assert.deepEqual(s.pcs, [5, 0]); assert.ok(s.home, 'turns for home'); assert.equal(PU.owner(s), 0);
+  assert.ok(PU.legal(0, 4).some(x => x.kind === 'move' && x.from === 6 && x.to === 2), 'heads back left');
+  PU.stackAt(6).pos = 2; // carried most of the way back
+  const h = puGo(0, 2, x => x.kind === 'home'); assert.equal(h.to, 0);
+  assert.equal(PU.pc[5].at, 'dead'); assert.equal(PU.pc[0].at, 'house'); assert.deepEqual(PU.killed, [1, 0]);
+});
+test('Puluc: the enemy can take a whole tower, and frees its own when it gets home', () => {
+  PU.init(); PU.pc[0].at = 'board'; PU.pc[5].at = 'board'; PU.st.push({ pos: 6, pcs: [5, 0], home: true }); // your tower, holding a Scribe's piece
+  puGo(1, 4); // the Scribe enters on 6 and takes it
+  const s = PU.stackAt(6); assert.deepEqual(s.pcs, [5, 0, 6]); assert.equal(PU.owner(s), 1);
+  puGo(1, 5, x => x.from === 6); // 6 + 5 to the right: home at the Scribe's end
+  assert.equal(PU.pc[0].at, 'dead', 'your stone dies'); assert.equal(PU.pc[5].at, 'house', 'the Scribe\'s own goes free'); assert.deepEqual(PU.killed, [0, 1]);
+});
+test('Puluc: a piece that runs off the far end goes home to come out again', () => {
+  PU.init(); PU.pc[0].at = 'board'; PU.st.push({ pos: 8, pcs: [0], home: false });
+  const m = puGo(0, 2, x => x.kind === 'off'); assert.equal(m.to, 10); assert.equal(PU.pc[0].at, 'house'); assert.equal(PU.st.length, 0);
+});
+test('Puluc: killing all five wins; 300 Scribe-against-Scribe games finish', () => {
+  PU.init(); for (let k = 5; k < 10; k++) PU.pc[k].at = 'dead'; PU.pc[9].at = 'board'; PU.pc[0].at = 'board'; PU.st.push({ pos: 2, pcs: [9, 0], home: true });
+  puGo(0, 2, x => x.kind === 'home'); assert.equal(PU.final().winner, 0);
+  for (const lvl of ['gentle', 'fair', 'sharp']) {
+    rules.setLevel(lvl);
+    for (let g = 0; g < 100; g++) {
+      PU.init(); let pl = 0;
+      while (!PU.done()) {
+        const r = PU.roll(), ms = PU.legal(pl, r.value);
+        if (ms.length) PU.apply(PU.aiPlan(pl, ms)[0]);
+        const pos = PU.st.map(s => s.pos); assert.equal(new Set(pos).size, pos.length, 'one stack to a space');
+        pl = 1 - pl;
+      }
+    }
+  }
+  rules.setLevel('fair');
+});
+
+/* ------------------------------------------------------------------ Salvo */
+const SV = rules.salvo;
+// A fleet from its ships' squares, ship by ship in the engine's order.
+const svFleet = (pl, ships) => ships.flat().map(q => 1000 + 100 * pl + q);
+const SV_A = [[0, 1, 2, 3], [20, 21, 22], [24, 25, 26], [40, 41], [43, 44], [46, 47], [60, 61], [80], [99]];
+test('Salvo: a fleet of nine ships, straight, whole and never touching', () => {
+  for (let k = 0; k < 200; k++) assert.ok(SV.fleetOk(0, SV.arrange(0)));
+  assert.ok(SV.fleetOk(0, svFleet(0, SV_A)));
+  const bent = SV_A.map(s => s.slice()); bent[0] = [0, 1, 2, 12]; assert.ok(!SV.fleetOk(0, svFleet(0, bent)), 'a bent battleship');
+  const touch = SV_A.map(s => s.slice()); touch[7] = [11]; assert.ok(!SV.fleetOk(0, svFleet(0, touch)), 'a submarine touching two ships');
+  const corner = SV_A.map(s => s.slice()); corner[8] = [62]; assert.ok(!SV.fleetOk(0, svFleet(0, corner)), 'touching at a corner');
+});
+test('Salvo: set out, ready, then a salvo of one shot for each ship afloat', () => {
+  SV.init();
+  assert.deepEqual(SV.legal(0).map(m => m.kind), ['shuffle', 'ready']);
+  SV.apply({ pl: 0, kind: 'shuffle', layout: svFleet(0, SV_A) }); assert.deepEqual(SV.fleet[0], svFleet(0, SV_A));
+  SV.apply({ pl: 0, kind: 'ready' }); assert.equal(SV.toMove, 1); assert.deepEqual(SV.legal(0), []);
+  SV.fleet[1] = svFleet(1, SV_A); SV.apply({ pl: 1, kind: 'ready' });
+  assert.equal(SV.stage, 'fire'); assert.equal(SV.toMove, 0); assert.equal(SV.left, 9); assert.equal(SV.legal(0).length, 100);
+  assert.match(SV.apply({ pl: 0, kind: 'shot', q: 50 }).note, /J?A?.*miss/);
+  assert.match(SV.apply({ pl: 0, kind: 'shot', q: 80 }).note, /sunk/, 'a submarine sinks at one hit');
+  assert.match(SV.apply({ pl: 0, kind: 'shot', q: 0 }).note, /hit on the Scribe's battleship/);
+  assert.ok(!SV.legal(0).some(m => m.q === 0), 'no square twice'); assert.equal(SV.left, 6);
+  for (const q of [5, 6, 7, 8, 9, 10]) SV.apply({ pl: 0, kind: 'shot', q });
+  assert.equal(SV.toMove, 1); assert.equal(SV.left, 9, 'the Scribe fires nine: it had nine afloat when the round began');
+  for (let q = 90; q < 99; q++) SV.apply({ pl: 1, kind: 'shot', q });
+  assert.equal(SV.toMove, 0); assert.equal(SV.left, 9, 'you lost nothing: nine shots'); assert.deepEqual(SV.round, [9, 8], 'the Scribe, a submarine down, will fire eight');
+});
+test('Salvo: the second player fires the round out; both sunk in one round is a draw', () => {
+  const ready = () => { SV.init(); SV.fleet = [svFleet(0, SV_A), svFleet(1, SV_A)]; SV.apply({ pl: 0, kind: 'ready' }); SV.apply({ pl: 1, kind: 'ready' }); };
+  const cells = SV_A.flat(), other = Array.from({ length: 100 }, (_, q) => q).filter(q => !cells.includes(q));
+  ready(); SV.shots[0] = cells.slice(1).map(q => ({ q, hit: 1, ship: 0, sunk: 0 })); SV.wrecks[1] = SV_A.slice(1).map((c, k) => ({ ship: k + 1, cells: c }));
+  SV.shots[1] = cells.slice(1).map(q => ({ q, hit: 1, ship: 0, sunk: 0 })); SV.wrecks[0] = SV_A.slice(1).map((c, k) => ({ ship: k + 1, cells: c }));
+  SV.round = [1, 1]; SV.left = 1;
+  SV.apply({ pl: 0, kind: 'shot', q: 0 }); assert.ok(!SV.over, 'not yet: the Scribe fires the round out'); assert.equal(SV.toMove, 1); assert.equal(SV.left, 1);
+  SV.apply({ pl: 1, kind: 'shot', q: 0 }); assert.equal(SV.over.winner, -1);
+  ready(); SV.shots[0] = cells.slice(1).map(q => ({ q, hit: 1, ship: 0, sunk: 0 })); SV.wrecks[1] = SV_A.slice(1).map((c, k) => ({ ship: k + 1, cells: c }));
+  SV.round = [1, 1]; SV.left = 1; SV.apply({ pl: 0, kind: 'shot', q: 0 }); SV.apply({ pl: 1, kind: 'shot', q: other[0] });
+  assert.equal(SV.over.winner, 0);
+});
+test('Salvo: every Scribe finishes, follows up its hits, and Sharp beats Gentle', () => {
+  const play = (lvl0, lvl1) => { SV.init(); while (!SV.over) { const pl = SV.toMove; rules.setLevel(pl ? lvl1 : lvl0); const [m] = SV.aiPlan(pl); SV.apply(m); } return SV.over.winner; };
+  let wins = 0;
+  for (let g = 0; g < 60; g++) { const s = g % 2, w = play(s ? 'gentle' : 'sharp', s ? 'sharp' : 'gentle'); if (w === s) wins++; }
+  assert.ok(wins >= 32, `Sharp won ${wins} of 60`);
+  // After a hit not yet sunk, the next shot is beside it.
+  SV.init(); SV.fleet = [svFleet(0, SV_A), svFleet(1, SV_A)]; SV.apply({ pl: 0, kind: 'ready' }); SV.apply({ pl: 1, kind: 'ready' });
+  for (const lvl of ['gentle', 'fair', 'sharp']) { rules.setLevel(lvl); const was = SV.shots[0]; SV.shots[0] = [{ q: 44, hit: 1, ship: 4, sunk: 0 }]; assert.ok([43, 45, 34, 54].includes(SV.aim(0)), lvl); SV.shots[0] = was; }
+  rules.setLevel('fair');
+});
+
+/* ------------------------------------------------------------------ Poker */
+const PK = rules.poker;
+const pkc = (v, s) => s * 13 + (v === 14 ? 0 : v - 1); // a card by its value (2-14, the ace 14) and suit
+test('Poker: the hands rank in order, with the ace high or low in a straight', () => {
+  const H = [
+    [[14, 0], [13, 1], [9, 2], [7, 3], [4, 0]], // ace high
+    [[2, 0], [2, 1], [9, 2], [7, 3], [4, 0]], // a pair
+    [[2, 0], [2, 1], [4, 2], [4, 3], [9, 0]], // two pairs
+    [[2, 0], [2, 1], [2, 2], [4, 3], [9, 0]], // threes
+    [[14, 0], [2, 1], [3, 2], [4, 3], [5, 0]], // a straight to the five
+    [[6, 0], [7, 1], [8, 2], [9, 3], [10, 0]], // a straight to the ten
+    [[2, 1], [7, 1], [9, 1], [11, 1], [4, 1]], // a flush
+    [[3, 0], [3, 1], [3, 2], [2, 3], [2, 0]], // a full house
+    [[5, 0], [5, 1], [5, 2], [5, 3], [2, 0]], // fours
+    [[10, 2], [11, 2], [12, 2], [13, 2], [14, 2]], // a royal flush
+  ].map(h => h.map(([v, s]) => pkc(v, s)));
+  for (let k = 1; k < H.length; k++) assert.ok(PK.score(H[k]) > PK.score(H[k - 1]), `${PK.say(H[k])} beats ${PK.say(H[k - 1])}`);
+  assert.equal(PK.say(H[4]), 'a straight to the five'); assert.equal(PK.say(H[7]), 'a full house, threes on twos'); assert.equal(PK.say(H[9]), 'a royal flush');
+  const a = [[8, 0], [8, 1], [4, 2], [4, 3], [13, 0]].map(([v, s]) => pkc(v, s)), b = [[8, 2], [8, 3], [4, 0], [4, 1], [12, 0]].map(([v, s]) => pkc(v, s));
+  assert.ok(PK.score(a) > PK.score(b), 'the odd card breaks a tie'); assert.equal(PK.score(a.slice(0, 4).concat(pkc(13, 2))), PK.score(a), 'suits are equal');
+});
+test('Poker: what the Scribe keeps at the draw', () => {
+  const k = h => PK.keep(h.map(([v, s]) => pkc(v, s))).map(c => c % 13).sort((x, y) => x - y);
+  assert.equal(PK.keep([[6, 0], [7, 1], [8, 2], [9, 3], [10, 0]].map(([v, s]) => pkc(v, s))).length, 5, 'a straight stands pat');
+  assert.deepEqual(k([[9, 0], [9, 1], [2, 2], [5, 3], [13, 0]]), [8, 8], 'a pair keeps the pair');
+  assert.equal(k([[2, 1], [7, 1], [9, 1], [11, 1], [4, 0]]).length, 4, 'four to a flush');
+  assert.equal(k([[5, 0], [6, 1], [7, 2], [8, 3], [13, 0]]).length, 4, 'four in a row, open at both ends');
+  assert.deepEqual(k([[2, 0], [6, 1], [9, 2], [11, 3], [14, 1]]), [0, 10], 'nothing: the ace and the jack');
+});
+test('Poker: antes, a bet, a call and a raise; one player left takes the pot unseen', () => {
+  PK.seats = 3; PK.init();
+  assert.deepEqual(PK.purse, [49, 49, 49]); assert.equal(PK.pot, 3); assert.equal(PK.hands[0].length, 5);
+  const s0 = PK.toMove; assert.equal(s0, (PK.dealer + 1) % 3, 'the dealer\'s left speaks first');
+  const act = kind => { const s = PK.toMove, m = PK.legal(PK.people ? s : s === 0 ? 0 : 1).find(x => x.kind === kind); assert.ok(m, `${kind} for seat ${s}`); return PK.apply(m); };
+  act('bet'); assert.equal(PK.toCall, 2);
+  act('raise'); assert.equal(PK.toCall, 4); assert.equal(PK.raises, 2);
+  act('fold'); act('fold');
+  assert.equal(PK.stage, 'next'); assert.equal(PK.pot, 0); assert.equal(PK.purse.reduce((a, b) => a + b, 0), 150);
+  assert.equal(Math.max(...PK.purse), 49 + 3 + 2, 'the raiser takes the antes and the bet'); assert.deepEqual(PK.shown, []);
+});
+test('Poker: the draw, the second round in 4s, and a showdown with a side pot', () => {
+  PK.seats = 3; PK.init();
+  // Rig it: seat a all in for 5, seats b and c with more.
+  const [a, b, c] = PK.order();
+  PK.hands[a] = [[14, 0], [14, 1], [14, 2], [3, 0], [5, 1]].map(([v, s]) => pkc(v, s)); // three aces
+  PK.hands[b] = [[13, 0], [13, 1], [13, 2], [3, 1], [5, 2]].map(([v, s]) => pkc(v, s)); // three kings
+  PK.hands[c] = [[2, 0], [7, 1], [9, 2], [11, 3], [4, 3]].map(([v, s]) => pkc(v, s));
+  const used = new Set(PK.hands.flat()); PK.stock = Array.from({ length: 52 }, (_, i) => i).filter(x => !used.has(x));
+  PK.purse[a] = 4; // five in all with the ante
+  const act = (kind, cards) => { const s = PK.toMove, pl = s === 0 ? 0 : 1, m = PK.legal(pl).find(x => x.kind === kind); assert.ok(m, `${kind} for seat ${s} at ${PK.stage}`); if (cards) m.cards = cards; return PK.apply(m); };
+  act('bet'); act('call'); act('call'); // a bets 2; b and c call
+  assert.equal(PK.stage, 'draw');
+  act('draw', []); act('draw', []); act('draw', PK.hands[c].slice(0, 3)); assert.equal(PK.hands[c].length, 5); assert.equal(PK.drew[c], 3);
+  assert.equal(PK.stage, 'bet2'); assert.equal(PK.size, 4);
+  act('bet'); // a bets the 2 left: all in
+  assert.equal(PK.purse[a], 0);
+  act('raise'); act('call');
+  assert.equal(PK.stage, 'next');
+  assert.equal(PK.purse.reduce((x, y) => x + y, 0), 150 - 45, 'no chip lost (a had 45 fewer to start)');
+  assert.equal(PK.purse[b], 49 - 8 + 8, 'three kings take the side pot: four from c and their own four back');
+  assert.equal(PK.purse[a], 15, 'three aces win the main pot: five from each');
+  assert.ok(PK.shown.includes(a) && PK.shown.includes(b));
+});
+test('Poker: every Scribe plays a whole game, the chips always add up, and Fair beats Gentle', () => {
+  for (const n of [3, 4, 6]) {
+    rules.setLevel('gentle'); PK.seats = n; PK.init(); let guard = 0;
+    while (!PK.over && guard++ < 5000) {
+      for (const m of PK.aiPlan()) PK.apply(m);
+      assert.equal(PK.purse.reduce((a, b) => a + b, 0) + PK.pot, 50 * n);
+    }
+    assert.ok(PK.over, `${n} players finish`);
+  }
+  let fair = 0;
+  for (let g = 0; g < 16; g++) {
+    PK.seats = 3; PK.init(); const hero = g % 3;
+    while (!PK.over) { rules.setLevel(PK.toMove === hero && PK.stage !== 'next' ? 'fair' : 'gentle'); for (const m of PK.aiPlan()) PK.apply(m); }
+    fair += PK.purse[hero];
+  }
+  assert.ok(fair / 16 > 50, `Fair ends with ${fair / 16} chips on average against two Gentle Scribes`);
+  rules.setLevel('fair'); PK.seats = 4;
+});
