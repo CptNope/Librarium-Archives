@@ -67,7 +67,7 @@ async function startGame(ex) {
   resetView(true); updateJoy();
   $('#lm-hud').hidden = false; $('#lm-win').hidden = true; $('#lm-rules').hidden = true;
   $('#lm-hudTitle').textContent = g.name + (on ? ' · online' : '');
-  $('#lm-throwBtn').hidden = !g.dice; $('#lm-dice').hidden = !g.dice;
+  $('#lm-throwBtn').hidden = !g.dice; $('#lm-dice').hidden = !g.dice && !P.uiDice; // uiDice: a table that throws as a move
   $('#lm-passBtn').hidden = !(g.canPass || g.stopLabel); $('#lm-passBtn').disabled = true;
   $('#lm-passBtn').textContent = g.stopLabel || 'Pass';
   play.undo = []; play.hintCount = 0;

@@ -263,7 +263,6 @@ function leaveGame() {
   if (play.online && !net.switching) { if (net.lobby) onlineToDesk(); else onlineLeave(); } // a desk room stays open: back to the desk
   play.token++; clearHighlights(); clearLastMove(); $('#lm-choices').hidden = true;
   if (play.P && play.P.leave) play.P.leave(play.ex);
-  thClear(); // the dice thrown at the table
   $('#lm-coach').hidden = true; $('#lm-moves').hidden = true; showScoring(false); $('#lm-choices').classList.remove('replaybar'); hudMenu(false);
   if (labelsNow) { labelsNow = null; relabel(play.ex.group); } // the exhibit on display goes back to its own default
   mode = 'gallery'; packNow = 'french'; chatSeat();
@@ -360,11 +359,23 @@ const seatTag = s => {
 const multiScores = (val, tail) => (play.game.names ? [...play.game.seatList().map(s => [seatTag(s), val(s)]), ...(tail ? [tail] : [])] : null);
 function renderDice(g, r, shaking = false) {
   const d = $('#lm-dice'); d.innerHTML = ''; d.classList.toggle('shake', shaking);
-  const faces = r ? r.faces : g.pipDice ? (g.oneDie ? [1] : [1, 1]) : g.id === 'patolli' ? [0, 0, 0, 0, 0] : [0, 0, 0, 0];
-  faces.forEach(f => {
+  const faces = r ? r.faces : g.pipDice ? (g.oneDie ? [1] : [1, 1]) : g.id === 'patolli' ? [0, 0, 0, 0, 0] : g.id === 'bellhammer' ? [0, 0, 0, 0, 0, 0, 0, 0] : [0, 0, 0, 0];
+  faces.forEach((f, i) => {
     const ns = 'http://www.w3.org/2000/svg';
     const svg = document.createElementNS(ns, 'svg'); svg.setAttribute('viewBox', '0 0 30 30');
-    if (g.pipDice && g.id !== 'mansion' && g.id !== 'lifegame') {
+    if (g.id === 'bellhammer') { // eight dice, each blank but for one side: its pips, the bell or the hammer
+      const p = document.createElementNS(ns, 'rect'); p.setAttribute('x', '3'); p.setAttribute('y', '3'); p.setAttribute('width', '24'); p.setAttribute('height', '24'); p.setAttribute('rx', '5');
+      p.setAttribute('fill', '#ecdfc3'); p.setAttribute('stroke', '#a8977a'); p.setAttribute('stroke-width', '1.2'); svg.appendChild(p);
+      const mk = BH_MARKS[i], ink = r && f ? '#1d140c' : 'none';
+      if (typeof mk === 'number') {
+        const pips = { 1: [[15, 15]], 2: [[9, 9], [21, 21]], 3: [[9, 9], [15, 15], [21, 21]], 4: [[9, 9], [21, 9], [9, 21], [21, 21]], 5: [[9, 9], [21, 9], [15, 15], [9, 21], [21, 21]], 6: [[9, 8], [21, 8], [9, 15], [21, 15], [9, 22], [21, 22]] }[mk];
+        for (const [x, y] of pips) { const c = document.createElementNS(ns, 'circle'); c.setAttribute('cx', x); c.setAttribute('cy', y); c.setAttribute('r', '2.6'); c.setAttribute('fill', ink); svg.appendChild(c); }
+      } else {
+        const p2 = document.createElementNS(ns, 'path'); p2.setAttribute('fill', ink);
+        p2.setAttribute('d', mk === 'bell' ? 'M15 7 C11 7 10 11 10 15 L8 20 L22 20 L20 15 C20 11 19 7 15 7 Z M13 21 A2 2 0 0 0 17 21 Z' : 'M8 8 H22 V13 H17 V23 H13 V13 H8 Z');
+        svg.appendChild(p2);
+      }
+    } else if (g.pipDice && g.id !== 'mansion' && g.id !== 'lifegame') {
       const p = document.createElementNS(ns, 'rect'); p.setAttribute('x', '3'); p.setAttribute('y', '3'); p.setAttribute('width', '24'); p.setAttribute('height', '24'); p.setAttribute('rx', '5');
       p.setAttribute('fill', '#ecdfc3'); p.setAttribute('stroke', '#a8977a'); p.setAttribute('stroke-width', '1.2'); svg.appendChild(p);
       const pips = { 1: [[15, 15]], 2: [[9, 9], [21, 21]], 3: [[9, 9], [15, 15], [21, 21]], 4: [[9, 9], [21, 9], [9, 21], [21, 21]], 5: [[9, 9], [21, 9], [15, 15], [9, 21], [21, 21]], 6: [[9, 8], [21, 8], [9, 15], [21, 15], [9, 22], [21, 22]] }[r ? f : 1];
@@ -400,14 +411,20 @@ function renderDice(g, r, shaking = false) {
 }
 const readTime = note => Math.min(2800, 700 + note.length * 22);
 function rollText(g, r) { return g.rollName ? g.rollName(r) : g.pipDice && r.faces.length === 1 ? String(r.faces[0]) : g.pipDice ? (r.faces[0] === r.faces[1] ? `double ${r.faces[0]}s` : `${r.faces[0]} and ${r.faces[1]}`) : String(r.value); }
-// A throw: played out on the table (21e-throws.js), then shown in the bar beside the message.
+// A throw is shown in the bar beside the message: the dice shaken there, then the throw. A table whose own pieces
+// lie in view (Hazard's dice, Zohn Ahl's staves) turns them in place to show it too (P.showThrow): nothing is
+// thrown across the table.
+async function shakeDice(g, random) {
+  const tok = play.token;
+  sfx.roll(g);
+  for (let k = 0; k < (reduceMotion ? 1 : 5); k++) { renderDice(g, random(), true); await wait(90); if (tok !== play.token) return false; }
+  return true;
+}
 async function showRoll(r) {
-  const g = play.game, tok = play.token;
-  renderDice(g, null, false); $('#lm-dice').classList.add('thrown');
-  const ok = await throwOnTable(g, r);
-  $('#lm-dice').classList.remove('thrown');
-  if (!ok || tok !== play.token) return false;
+  const g = play.game;
+  if (!(await shakeDice(g, () => g.roll()))) return false;
   renderDice(g, r, false);
+  if (play.P.showThrow) play.P.showThrow(r);
   return true;
 }
 function beginTurn(pl, first) {

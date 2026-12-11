@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.74.0: Throws back beside the message
+
+The throws of 0.72.0, tumbling across the table, could clip into the board and pieces and felt slow. Throws are shown in the bar beside the message again, as they were before: the dice, sticks, staves, cowries, beans, pyramids or teetotum shake there, then settle on the throw.
+
+- **The table's own pieces** stay where they lie and turn in place to show the throw: Hazard's two dice, Zohn Ahl's four staves on the ahl stone, Bell and Hammer's eight dice. Nothing flies across the table.
+- **Bell and Hammer** now shows its eight dice in the bar too, each blank or with its pips, bell or hammer.
+- **Fixed:** Hazard's and Bell and Hammer's dice could rest tilted when showing some faces; each face is now turned up first, then the die is turned about the upright.
+- The tumbling throw (`21e-throws.js`) and its knock sounds are removed; the shaken-dice rattle is back.
+- **Docs and tests:** the visiting guide; a hall test that throws at Ur and Zohn Ahl and checks the bar and the staves.
+
 ## 0.73.0: More scoring charts
 
 The Scoring button, first at Hanafuda and the combination games, now opens a chart at twenty-one more tables.

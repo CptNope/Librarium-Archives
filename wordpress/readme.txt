@@ -60,6 +60,9 @@ Online play is off unless you set the shortcode's online attribute (or the widge
 
 == Changelog ==
 
+= 0.74.0 =
+* Throws are shown beside the message again instead of tumbling across the table; Hazard's dice, Zohn Ahl's staves and Bell and Hammer's dice turn in place to show the throw.
+
 = 0.73.0 =
 * Scoring charts at 21 more tables: what each throw of the sticks, cowries, beans, staves or dice counts at Senet, Ur, Yut Nori, Pachisi, Hazard and the other throwing games, pictured as the throw lies; and what scores at the trick games and Touring.
 
