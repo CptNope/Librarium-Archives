@@ -1,7 +1,8 @@
 // Bell and Hammer: the cards along the far side, each with a counter of its owner's colour on it once sold; the
-// pot in the bowl; each player's counters in front of their seat; the eight dice thrown in the middle.
+// pot in the bowl; each player's counters in front of their seat; the eight dice in the middle.
 const BELLHAMMER_P = {
   camW: 1.05,
+  uiDice: true, // its throw is a move, not the hall's Throw button: shown in the bar all the same
   intro() { const G = GAMES.bellhammer; return G.stage === 'auction' ? `Everyone has put 4 counters into the pot. The five cards are auctioned one by one, ${G.CARD_NAME[G.order[0]]} first. ` + this.prompt() : this.prompt(); },
   prompt() { return GAMES.bellhammer.prompt0(); },
   choosePrompt() { return GAMES.bellhammer.prompt0(); },
@@ -11,6 +12,7 @@ const BELLHAMMER_P = {
     this.ex = ex;
     if (!this.dice || this.dice[0].parent !== ex.group) { this.dice = BH_MARKS.map(mk => { const d = bhDie(mk); ex.group.add(d); return d; }); }
     this.dice.forEach((d, k) => { d.visible = true; this.restDie(d, k, G.last ? G.last.faces[k] : 0); });
+    renderDice(G, G.last && G.last.faces ? { faces: G.last.faces } : null, false);
     this.chips = chipsAgain(ex.group, this.chips, 480);
     this.owners = chipsAgain(ex.group, this.owners, 10);
     this.lay();
@@ -23,7 +25,7 @@ const BELLHAMMER_P = {
   y: () => GAMES.bellhammer.surface,
   // Where die k comes to rest: two rows in the middle of the table; up shows its mark, otherwise a blank face.
   dieSpot(k) { return V3(-0.1 + (k % 4) * 0.055, this.y() + BH_DIE / 2, 0.08 + ((k / 4) | 0) * 0.06); },
-  restDie(d, k, up) { d.position.copy(this.dieSpot(k)); d.rotation.set(up ? 0 : Math.PI / 2, k * 0.7, 0); },
+  restDie(d, k, up) { d.position.copy(this.dieSpot(k)); d.rotation.set(up ? 0 : Math.PI / 2, k * 0.7, 0, 'YXZ'); }, // tipped first, then turned: flat either way
   // Each purse in front of its seat, clockwise from yours (on your left first); the far side is kept for the cards,
   // so a seat across the table keeps its purse in a far corner.
   PURSES: { 2: [[0, 0.33], [0.44, -0.33]], 3: [[0, 0.33], [-0.45, 0], [0.45, 0]], 4: [[0, 0.33], [-0.45, 0], [-0.44, -0.33], [0.45, 0]],
@@ -45,11 +47,13 @@ const BELLHAMMER_P = {
     const g = this.ex.group.userData.gavel; if (!g) return;
     await tween(0.12, t => { g.rotation.z = -0.5 * t; }); sfx.card && sfx.card(); await tween(0.12, t => { g.rotation.z = -0.5 * (1 - t); });
   },
-  // The eight dice thrown together (21e-throws.js) into the space before the cards: a marked die lands mark up,
-  // a blank one on a blank side.
+  // A throw is shown in the bar beside the message (23-learning-the-game.js); the eight dice on the table turn in
+  // place to show it too: a marked die mark up, a blank one on a blank side.
   async throwDice(faces) {
-    const y = this.y(), spots = this.dice.map((d, k) => this.dieSpot(k)), x = spots.reduce((t, p) => t + p.x, 0) / 8, z = spots.reduce((t, p) => t + p.z, 0) / 8;
-    return thThrow(this.dice.map((mesh, k) => ({ mesh, shape: 'cube', size: [BH_DIE, BH_DIE, BH_DIE], want: faces[k] ? [0, 1, 0] : [0, 0, 1] })), { x, z, y, r: 0.13 }, play.cur !== 1);
+    const G = GAMES.bellhammer;
+    if (!(await shakeDice(G, () => ({ faces: BH_MARKS.map(() => (Math.random() < 1 / 6 ? 1 : 0)) })))) return;
+    renderDice(G, { faces }, false);
+    this.dice.forEach((d, k) => this.restDie(d, k, faces[k]));
   },
   meshesFor: () => [],
   ringFor: () => null,

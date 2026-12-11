@@ -47,8 +47,14 @@ const HAZARD_P = {
   meshesFor: () => [],
   ringFor: () => null,
   fromFor: () => null,
-  // Its two bone dice are the ones thrown (21e-throws.js), each to land on the face the game threw.
-  throwMeshes(r) { return this.ex.pieces.dice.map((mesh, k) => ({ mesh, shape: 'cube', size: [0.045, 0.045, 0.045], want: TH_PIP[r.faces[k]] })); },
+  // Its two bone dice stay where they lie and turn to show the throw: the face turn first, then a little yaw, so
+  // each lies flat whatever the face.
+  showThrow(r) {
+    this.ex.pieces.dice.forEach((d, k) => {
+      const up = new THREE.Quaternion().setFromEuler(new THREE.Euler(...HZ_UP[r.faces[k]]));
+      d.quaternion.setFromAxisAngle(new THREE.Vector3(0, 1, 0), 0.3 * k + (Math.random() - 0.5) * 0.4).multiply(up);
+    });
+  },
   async play(m) {
     const G = GAMES.hazard, tok = play.token;
     if (tok !== play.token) return { note: '' };

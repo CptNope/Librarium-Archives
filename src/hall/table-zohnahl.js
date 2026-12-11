@@ -27,9 +27,8 @@ const ZOHNAHL_P = {
   layStaves(faces, instant) {
     this.staves.forEach((s, k) => { s.position.copy(this.staveSpot(k)); s.rotation.set(0, 0.25 - k * 0.09 + (instant ? 0 : (Math.random() - 0.5) * 0.3), faces[k] ? 0 : Math.PI); });
   },
-  // Its four staves are the ones thrown (21e-throws.js), against the ahl stone and down on the blanket beside it,
-  // flat side up for each marked face.
-  throwMeshes(r) { return this.staves.map((mesh, k) => ({ mesh, shape: 'slab', size: [0.017, 0.008, ZA_STAVE_L], want: !!r.faces[k] })); },
+  // Its four staves stay on the ahl stone and turn to show the throw: flat side up for each marked face.
+  showThrow(r) { this.layStaves(r.faces, false); },
   laySticks() {
     const G = GAMES.zohnahl; let i = 0;
     for (const pl of [0, 1]) for (let k = 0; k < G.cnt[pl]; k++) { const s = this.sticks[i++], at = zaStickSpot(pl, k); s.visible = true; s.position.set(at.x, G.surface + at.y, at.z); }

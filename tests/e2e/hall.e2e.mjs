@@ -25,7 +25,7 @@ let server, browser, page, base;
 const errors = [];
 
 // Every table a test touches is marked as seen, so its rules panel stays shut; the Scribe plays Gentle to keep it quick.
-const SEEN = ['newqueen', 'chess', 'dotsboxes', 'ur', 'snakes', 'tables', 'chinese', 'chaturaji', 'gin', 'touring', 'bao', 'scopa', 'patience', 'cassino', 'faro', 'bridge', 'euchre'];
+const SEEN = ['newqueen', 'chess', 'dotsboxes', 'ur', 'snakes', 'tables', 'zohnahl', 'chinese', 'chaturaji', 'gin', 'touring', 'bao', 'scopa', 'patience', 'cassino', 'faro', 'bridge', 'euchre'];
 async function open(path = 'index.html') {
   page = await browser.newPage({ viewport: { width: 900, height: 560 } });
   page.on('pageerror', e => errors.push(String(e).slice(0, 300)));
@@ -241,29 +241,25 @@ test('touring: a Go and miles are played where they belong, and every one of the
   await leave();
 });
 
-test('thrown dice: at Ur and at Tables the pieces tumble onto the cloth and land showing the throw', { timeout: LONG * 2 }, async () => {
-  for (const id of ['ur', 'tables']) try {
+test('throws: shown beside the message, and Zohn Ahl\'s own staves turn in place to show the throw', { timeout: LONG * 2 }, async () => {
+  for (const id of ['ur', 'zohnahl']) try {
     await sit(id); await sleep(1500);
     await page.waitForFunction(() => window.__archives.play.phase === 'throw', null, { timeout: LONG });
+    const before = await page.evaluate(() => (window.__archives.play.P.staves || []).map(m => m.position.toArray()));
     await page.evaluate(() => document.getElementById('lm-throwBtn').click());
     await page.waitForFunction(() => window.__archives.play.phase !== 'rolling', null, { timeout: LONG });
     const got = await page.evaluate(() => {
-      const M = window.__archives, r = M.play.roll, T = M.throws, up = new THREE.Vector3(0, 1, 0), g = M.play.game;
-      const meshes = T.meshes.filter(m => m.visible), y = T.zone && T.zone.y;
-      const top = meshes.map(m => {
-        const u = up.clone().applyQuaternion(m.quaternion.clone().invert());
-        if (g.pipDice) { let best = 0, d = -2; for (const [f, v] of Object.entries(M.thPip)) { const x = new THREE.Vector3(...v).dot(u); if (x > d) { d = x; best = +f; } } return best; }
-        const V = [[1, 1, 1], [1, -1, -1], [-1, 1, -1], [-1, -1, 1]]; let t = 0; V.forEach((v, i) => { if (v[0] * u.x + v[1] * u.y + v[2] * u.z > V[t][0] * u.x + V[t][1] * u.y + V[t][2] * u.z) t = i; }); return t < 2 ? 1 : 0;
-      });
-      // Resting on the landing surface: the lowest corner of each piece at the zone's height.
-      // (Every vertex, not the box of each part: the box of a tilted pyramid reaches below the pyramid.)
-      const inv = new THREE.Matrix4().copy(M.play.ex.group.matrixWorld).invert(), v = new THREE.Vector3();
-      const low = meshes.map(m => { let lo = Infinity; m.updateMatrixWorld(true); m.traverse(o => { const P = o.geometry && o.geometry.attributes.position; if (!P) return; for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(o.matrixWorld).applyMatrix4(inv); lo = Math.min(lo, v.y); } }); return +(lo - y).toFixed(3); });
-      return { faces: r.faces, top, low, n: meshes.length };
+      const M = window.__archives, r = M.play.roll, bar = document.getElementById('lm-dice');
+      // A stave's flat side is its local +y: up when the face thrown is marked.
+      const staves = (M.play.P.staves || []).map(m => { const u = new THREE.Vector3(0, 1, 0).applyQuaternion(m.quaternion); return u.y > 0.9 ? 1 : u.y < -0.9 ? 0 : -1; });
+      return { faces: r.faces, shown: bar.hidden ? -1 : bar.querySelectorAll('svg').length, shaking: bar.classList.contains('shake'), staves, at: (M.play.P.staves || []).map(m => m.position.toArray()) };
     });
-    assert.equal(got.n, got.faces.length, `${id}: one piece for each face thrown`);
-    assert.deepEqual(got.top, got.faces, `${id}: the pieces show the throw (${JSON.stringify(got)})`);
-    assert.ok(got.low.every(d => Math.abs(d) < 0.004), `${id}: each piece lies on the cloth (${got.low})`);
+    assert.equal(got.shown, got.faces.length, `${id}: the bar shows one piece for each face thrown (${JSON.stringify(got)})`);
+    assert.ok(!got.shaking, `${id}: the bar has stopped shaking`);
+    if (id === 'zohnahl') {
+      assert.deepEqual(got.staves, got.faces.map(f => (f ? 1 : 0)), 'the staves show the throw');
+      got.at.forEach((p, k) => assert.ok(Math.hypot(p[0] - before[k][0], p[2] - before[k][2]) < 0.01, 'a stave stays on the ahl stone'));
+    }
   } finally { await leave(); }
 });
 
