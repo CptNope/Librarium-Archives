@@ -9,6 +9,7 @@ Three new playable exhibits, against the Scribe, with friends at one screen, onl
 - **Puluc** (Wing VI, recorded in 1906): the Maya running fight of the Kekchi and Mopan, after Karl Sapper and R. C. Bell: a road of nine spaces on a palm mat, five stones a side running at each other, four maize kernels blackened on one side. Land on an enemy and carry it home as a prisoner in a tower; the enemy can take the whole tower back. The kernels shake in the bar beside the message, and the Scoring chart shows each throw.
 - **Docs:** a page for each game, the placards checked in the fact-check notes, the Scribe's methods and measured strength, and the online, visiting and WordPress guides; the exhibit counts brought up to date (96 exhibits, 90 playable).
 - **Tests:** rules tests for all three (hand ranking and side pots, fleets and salvos, towers and prisoners, Scribe-against-Scribe games), the online tables, and a hall test that sits at each.
+
 ## 0.74.0: Throws back beside the message
 
 The throws of 0.72.0, tumbling across the table, could clip into the board and pieces and felt slow. Throws are shown in the bar beside the message again, as they were before: the dice, sticks, staves, cowries, beans, pyramids or teetotum shake there, then settle on the throw.

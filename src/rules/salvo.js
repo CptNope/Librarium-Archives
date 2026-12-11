@@ -19,6 +19,7 @@
   const SV_LINES = (() => { const out = {}; for (const n of [1, 2, 3, 4]) { out[n] = []; for (let r = 0; r < 10; r++) for (let c = 0; c < 10; c++) { if (c + n <= 10) out[n].push(Array.from({ length: n }, (_, k) => r * 10 + c + k)); if (n > 1 && r + n <= 10) out[n].push(Array.from({ length: n }, (_, k) => (r + k) * 10 + c)); } } return out; })();
   const SALVO = {
     id: 'salvo', name: 'Salvo', dice: false, first: 0, FLEET: SV_FLEET, START: SV_START, ROWS: SV_ROWS, cellName: svName, cellOf: svCell, shipOf: svShip, handWord: 'fleet',
+    cardName: id => (id >= 1000 ? `ship's square ${svName(id % 100)}` : 'a ship\'s square'), // the online views treat each square of a fleet as a card
     rules: [
       'Each side has a sea of 10 × 10 squares, rows A to J and columns 1 to 10, and a fleet of nine ships: a battleship of 4 squares, two cruisers of 3, four destroyers of 2 and two submarines of 1. Ships lie straight along a row or a column, and never touch, not even at a corner.',
       'First set out your fleet: press Another arrangement until you like it, then Ready. The Scribe sets out its own in secret.',
