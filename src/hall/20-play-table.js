@@ -26,7 +26,7 @@ async function startGame(ex) {
   buildExhibit(ex); // in case the visitor got here before it was built
   mode = 'play'; if (!helpPanel.hidden) showHelp(false);
   const g = GAMES[ex.game], P = PRES[ex.game];
-  play.ex = ex; play.game = g; play.P = P; play.token++;
+  play.ex = ex; play.game = g; play.P = P; const tok = ++play.token;
   packNow = packFor(g); // the cards are drawn in the pack chosen for this table
   labelsNow = labelsFor(g); // and the pieces with the labels chosen for it
   play.phase = 'idle'; play.moves = []; play.selected = null; // nothing from the last table carries over during the glide
@@ -84,6 +84,9 @@ async function startGame(ex) {
   else if (g.names) { const f = g.toMove !== undefined ? g.toMove : g.first; setMsg(g.names[f], f === 0 ? '' : `${g.names[f]} ${g.v ? g.v(f, 'move', 'moves') : 'moves'} first.`); } // a table for more than two: by name
   else setMsg(g.first === 0 ? 'Your turn' : scribeName(g), g.first === 0 ? '' : `${scribeName(g)} moves first.`);
   await flyToPlay(ex);
+  // Left, or the table restarted, during the glide: this table's game is no longer the one in play (a later
+  // startGame owns play.game now, and must not have this one's first turn begun on its engine).
+  if (tok !== play.token || mode !== 'play') return;
   if (on) { if (play.online === on && mode === 'play') onlineSeated(); return; }
   if (play.resumed) {
     beginTurn(play.resumeTurn || 0);

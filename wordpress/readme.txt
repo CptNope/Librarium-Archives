@@ -60,6 +60,9 @@ Online play is off unless you set the shortcode's online attribute (or the widge
 
 == Changelog ==
 
+= 0.76.1 =
+* Fixed: leaving a table while the camera was still gliding to it could leave the next table stuck, with no move offered.
+
 = 0.76.0 =
 * Mehen is playable, as a reconstruction of our own and labelled so: marbles race the serpent's coils from tail to head, and each side's lion hunts the other's marbles. Two new playable exhibits: Vingt-et-un (by 1611), a banker against the punters with chips, and Surakarta, the Javanese game of loops. Against the Scribe, with friends, online, and as print and play.
 

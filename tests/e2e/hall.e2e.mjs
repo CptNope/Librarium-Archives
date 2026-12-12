@@ -504,6 +504,21 @@ test('new tables: Puluc throws its kernels, Salvo fires from the sheet, Poker de
   await leave();
 });
 
+test('a table left during the glide to it does not begin its first turn at the next table', { timeout: LONG * 2 }, async () => {
+  // Sit at Salvo and, before the camera has finished gliding to it, at Poker. Salvo's start must not go on, once
+  // its glide ends, to begin a turn on Poker's game: that offered you an empty choice at Poker, in another seat's turn.
+  await page.evaluate(() => { const M = window.__archives; M.leaveGame(); M.jump('salvo'); M.startGame(M.STOPS.find(x => x.id === 'salvo')); });
+  await sleep(200);
+  await sit('poker');
+  for (let k = 0; k < 12; k++) {
+    const st = await page.evaluate(() => { const P = window.__archives.play, G = P.game; return { phase: P.phase, cur: P.cur, n: P.moves.length, legal: G.legal(0).length, id: G.id }; });
+    assert.equal(st.id, 'poker');
+    if (st.phase === 'choose') { assert.ok(st.n > 0 && st.legal > 0, JSON.stringify(st)); }
+    await sleep(500);
+  }
+  await leave();
+});
+
 test('newer tables: Mehen runs the coils, Surakarta captures round a loop, Vingt-et-un stakes; each with its chart', { timeout: LONG * 3 }, async () => {
   const chart = () => page.evaluate(() => { document.getElementById('lm-scoringBtn').click(); const box = document.getElementById('lm-scoring'); const n = box.querySelectorAll('canvas.scthumb').length; box.querySelector('button') && box.querySelector('button').click(); return n; });
   // Mehen: four sticks in the bar, then a marble brought onto the tail.
