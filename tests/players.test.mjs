@@ -105,7 +105,7 @@ for (const id of ROUNDS) {
       g.setVariant(g.variants[0].id); g.init();
       assert.equal(g.n, n);
       const sizes = g.hands.slice(0, n).map(h => h.length);
-      assert.ok(sizes.every(k => k === sizes[0]) && sizes[0] >= (id === 'vingtun' ? 1 : 5), `${id} for ${n}: even hands (${sizes})`); // (Vingt-et-un deals one card, then stakes)
+      assert.ok(sizes.every(k => k === sizes[0]) && sizes[0] >= (id === 'vingtun' ? 0 : 5), `${id} for ${n}: even hands (${sizes})`); // (at Vingt-et-un the stakes come before the deal)
       assert.equal(g.SEATS.length >= n && new Set(g.seatList().map(s => g.who(s))).size, n, `${id} for ${n}: a name for every seat`);
       const notes = [];
       for (let k = 0; k < 20000 && !g.over; k++) {
