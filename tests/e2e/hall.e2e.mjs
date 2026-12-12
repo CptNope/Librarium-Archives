@@ -25,7 +25,7 @@ let server, browser, page, base;
 const errors = [];
 
 // Every table a test touches is marked as seen, so its rules panel stays shut; the Scribe plays Gentle to keep it quick.
-const SEEN = ['newqueen', 'chess', 'dotsboxes', 'ur', 'snakes', 'tables', 'zohnahl', 'chinese', 'chaturaji', 'gin', 'touring', 'bao', 'scopa', 'patience', 'cassino', 'faro', 'bridge', 'euchre'];
+const SEEN = ['newqueen', 'chess', 'dotsboxes', 'ur', 'snakes', 'tables', 'zohnahl', 'chinese', 'chaturaji', 'gin', 'touring', 'bao', 'scopa', 'patience', 'cassino', 'faro', 'bridge', 'euchre', 'puluc', 'salvo', 'poker'];
 async function open(path = 'index.html') {
   page = await browser.newPage({ viewport: { width: 900, height: 560 } });
   page.on('pageerror', e => errors.push(String(e).slice(0, 300)));
@@ -247,18 +247,23 @@ test('throws: shown beside the message, and Zohn Ahl\'s own staves turn in place
     await page.waitForFunction(() => window.__archives.play.phase === 'throw', null, { timeout: LONG });
     const before = await page.evaluate(() => (window.__archives.play.P.staves || []).map(m => m.position.toArray()));
     await page.evaluate(() => document.getElementById('lm-throwBtn').click());
-    await page.waitForFunction(() => window.__archives.play.phase !== 'rolling', null, { timeout: LONG });
-    const got = await page.evaluate(() => {
-      const M = window.__archives, r = M.play.roll, bar = document.getElementById('lm-dice');
+    // The bar and the staves are read together, at a moment the bar is still. (The Scribe may already be throwing
+    // after you, at Zohn Ahl when your awl had one move only, so the throw read is whichever was shown last, and the
+    // staves are checked against the bar, which always shows the same throw.)
+    const g2 = await (await page.waitForFunction(() => {
+      const M = window.__archives, bar = document.getElementById('lm-dice');
+      if (!M.play.roll || M.play.phase === 'rolling' || bar.classList.contains('shake')) return false;
+      const svgs = [...bar.querySelectorAll('svg')];
+      // At Zohn Ahl a marked stave is drawn pale with its groove (two shapes); an unmarked one dark (one shape).
+      const marks = svgs.map(v => (v.children.length > 1 ? 1 : 0));
       // A stave's flat side is its local +y: up when the face thrown is marked.
       const staves = (M.play.P.staves || []).map(m => { const u = new THREE.Vector3(0, 1, 0).applyQuaternion(m.quaternion); return u.y > 0.9 ? 1 : u.y < -0.9 ? 0 : -1; });
-      return { faces: r.faces, shown: bar.hidden ? -1 : bar.querySelectorAll('svg').length, shaking: bar.classList.contains('shake'), staves, at: (M.play.P.staves || []).map(m => m.position.toArray()) };
-    });
-    assert.equal(got.shown, got.faces.length, `${id}: the bar shows one piece for each face thrown (${JSON.stringify(got)})`);
-    assert.ok(!got.shaking, `${id}: the bar has stopped shaking`);
+      return { faces: M.play.roll.faces.length, shown: bar.hidden ? -1 : svgs.length, marks, staves, at: (M.play.P.staves || []).map(m => m.position.toArray()) };
+    }, null, { timeout: LONG, polling: 50 })).jsonValue();
+    assert.equal(g2.shown, g2.faces, `${id}: the bar shows one piece for each face thrown (${JSON.stringify(g2)})`);
     if (id === 'zohnahl') {
-      assert.deepEqual(got.staves, got.faces.map(f => (f ? 1 : 0)), 'the staves show the throw');
-      got.at.forEach((p, k) => assert.ok(Math.hypot(p[0] - before[k][0], p[2] - before[k][2]) < 0.01, 'a stave stays on the ahl stone'));
+      assert.deepEqual(g2.staves, g2.marks, 'the staves show the throw in the bar');
+      g2.at.forEach((p, k) => assert.ok(Math.hypot(p[0] - before[k][0], p[2] - before[k][2]) < 0.01, 'a stave stays on the ahl stone'));
     }
   } finally { await leave(); }
 });
@@ -456,6 +461,45 @@ test('bridge: a bid is a level, then a strain; Back returns to the auction', { t
     await page.evaluate(() => [...document.querySelectorAll('#lm-choices button')].find(b => b.textContent === 'Pass').click());
     await sleep(600); await yourTurn();
   }
+  await leave();
+});
+
+test('new tables: Puluc throws its kernels, Salvo fires from the sheet, Poker deals and bets; each with its chart', { timeout: LONG * 3 }, async () => {
+  const chart = () => page.evaluate(() => { document.getElementById('lm-scoringBtn').click(); const box = document.getElementById('lm-scoring'); const n = box.querySelectorAll('canvas.scthumb').length; box.querySelector('button') && box.querySelector('button').click(); return n; });
+  const pick = kind => page.evaluate(k => { const M = window.__archives, P = M.play; const m = P.moves.find(x => !k || x.kind === k); M.choose(m); return m; }, kind);
+  // Puluc: a throw of four kernels in the bar, then a stone brought out of the house.
+  await sit('puluc'); await sleep(1500);
+  await page.waitForFunction(() => window.__archives.play.phase === 'throw', null, { timeout: LONG });
+  await page.evaluate(() => window.__archives.humanThrow());
+  await page.waitForFunction(() => ['choose', 'ai'].includes(window.__archives.play.phase), null, { timeout: LONG });
+  assert.equal(await page.evaluate(() => document.querySelectorAll('#lm-dice svg').length), 4, 'four kernels');
+  if ((await state()).phase === 'choose') { const m = await pick('enter'); assert.equal(m.kind, 'enter'); await page.waitForFunction(() => window.__archives.play.game.pc.some(p => p.pl === 0 && p.at === 'board'), null, { timeout: LONG }); }
+  assert.equal(await chart(), 5, 'the five throws');
+  await leave();
+  // Salvo: ready, the Scribe sets out, a shot fired at the enemy's waters.
+  await sit('salvo'); await sleep(1500);
+  await page.waitForFunction(() => window.__archives.play.phase === 'choose', null, { timeout: LONG });
+  await pick('ready');
+  await page.waitForFunction(() => window.__archives.play.game.stage === 'fire' && window.__archives.play.phase === 'choose', null, { timeout: LONG });
+  assert.equal(await page.evaluate(() => window.__archives.play.moves.length), 100, 'any square of the other sea');
+  const shot = await pick('shot');
+  await page.waitForFunction(q => window.__archives.play.game.shots[0].some(s => s.q === q), shot.q, { timeout: LONG });
+  assert.equal(await chart(), 4, 'the four kinds of ship');
+  // Its rule under Options: Finish the round, on by default; turned off, the game starts again without it.
+  const toggle = label => page.evaluate(l => { const b = [...document.querySelectorAll('#lm-variant button')].find(x => x.textContent.startsWith(l)); if (!b) return null; const t = b.textContent; b.click(); return t; }, label);
+  assert.equal(await toggle('Finish the round'), 'Finish the round: on');
+  await page.waitForFunction(() => window.__archives.play.game.finishRound === false && window.__archives.play.game.stage === 'setup', null, { timeout: LONG });
+  assert.equal(await toggle('Finish the round'), 'Finish the round: off');
+  await page.waitForFunction(() => window.__archives.play.game.finishRound === true, null, { timeout: LONG });
+  await leave();
+  // Poker: four players, an ante each, then a bet or a check when it comes round.
+  await sit('poker'); await sleep(1500);
+  assert.deepEqual(await page.evaluate(() => window.__archives.play.game.purse), [49, 49, 49, 49]);
+  await page.waitForFunction(() => window.__archives.play.phase === 'choose' && window.__archives.play.cur === 0, null, { timeout: LONG * 2 });
+  const kinds = await page.evaluate(() => window.__archives.play.moves.map(m => m.kind));
+  assert.ok(kinds.includes('fold') || kinds.includes('check') || kinds.includes('mark'), kinds.join());
+  assert.equal(await chart(), 45, 'nine hands of five cards');
+  assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('#lm-variant button')].map(b => b.textContent).filter(t => /Draw up to five|Bets of 5/.test(t))), ['Draw up to five: off', 'Bets of 5 and 10: off']);
   await leave();
 });
 

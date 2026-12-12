@@ -4,7 +4,7 @@
 
 **Wing V · The Modern Board Game** · late 1930s CE · Cincinnati, then the world
 
-[← Contract Bridge](bridge.md) · [All games](README.md) · [Kalah →](kalah.md)
+[← Salvo](salvo.md) · [All games](README.md) · [Kalah →](kalah.md)
 
 | | |
 | --- | --- |
@@ -103,7 +103,7 @@ Keys, the move list, replays and the guide are the same at every table: see [Vis
 
 ## How the Scribe plays
 
-**Method:** Sampling the unseen cards: deals what it cannot see at random and plays each deal out, as Tarocchi's Sharp does. See [the Scribe](../scribe.md).
+**Method:** Sampling the unseen cards: deals what it cannot see at random and plays each deal out, as Tarocchi's Sharp does; Poker, against hands that drew as many cards. See [the Scribe](../scribe.md).
 
 **Games with hidden cards and tiles:** Bids its sure and likely tricks (aces, guarded kings, high and long spades, short suits to ruff with) and nil with almost nothing. Plays Whist's book, but ducks for bags once its side has made the bid, covers a partner's nil and leads low into an opponent's. Sharp deals the unseen cards round many times and plays each deal out, for the card that scores its side best
 

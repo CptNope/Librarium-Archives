@@ -4,7 +4,7 @@
 
 // Each exhibit (by its stop id) in one family. Display-only exhibits are included.
 export const FAMILIES = [
-  ['Race games', 'Dice or sticks decide how far; the first home wins, or the first round the circle often enough.', ['senet', 'mehen', 'ur', 'hounds', 'liubo', 'xii', 'patolli', 'tables', 'nard', 'pachisi', 'ludo', 'yut', 'tab', 'zohnahl']],
+  ['Race games', 'Dice or sticks decide how far; the first home wins, or the first round the circle often enough.', ['senet', 'mehen', 'ur', 'hounds', 'liubo', 'xii', 'patolli', 'tables', 'nard', 'pachisi', 'ludo', 'yut', 'tab', 'zohnahl', 'puluc']],
   ['Roll and move on a printed track', 'One counter each on a printed course, with squares that help or hinder.', ['goose', 'snakes', 'mansion', 'lifegame', 'landlord']],
   ['Dice games', 'The dice themselves, and betting on them.', ['basur', 'dice', 'bellhammer']],
   ['The chess family', 'Armies with a king (or general) to trap, and their cousins: a den to reach, a flag to take.', ['chaturanga', 'shatranj', 'xiangqi', 'chaturaji', 'lewis', 'courier', 'fourseasons', 'newqueen', 'shogi', 'makruk', 'janggi', 'jungle', 'lattaque', 'rithmo']],
@@ -12,9 +12,10 @@ export const FAMILIES = [
   ['Capture games', 'Equal armies that take by jumping or by trapping between two.', ['petteia', 'latrunculi', 'seega', 'alquerque', 'draughts', 'idraughts', 'fanorona', 'konane']],
   ['Alignment, connection and blocking', 'Make a line, join two edges, or leave the other side with no move.', ['morris', 'morabaraba', 'gomoku', 'hex', 'mutorere']],
   ['Territory and enclosure', 'Surround, close in or flip to own the most of the board.', ['go', 'dotsboxes', 'reversi']],
+  ['Hidden positions', 'Each side keeps something secret and finds out the other\'s by firing at it.', ['salvo']],
   ['Running and jumping races', 'Move a whole army across the board by steps and chains of hops.', ['halma', 'chinese']],
   ['Mancala', 'Sow seeds round a row of pits and capture by count.', ['oware', 'kalah', 'bao']],
-  ['Cards', 'Tricks, bidding, melds, rummy, fishing, combinations and patience, and cards made for other uses.', ['cards', 'karnoffel', 'tarot', 'primero', 'courtcards', 'ombre', 'cribbage', 'notforplay', 'faro', 'scopa', 'popejoan', 'whist', 'nainjaune', 'patience', 'cassino', 'skat', 'ecarte', 'bezique', 'euchre', 'conquian', 'pinochle', 'hearts', 'touring', 'gin', 'bridge', 'spades', 'koikoi', 'ganjifa', 'madiao']],
+  ['Cards', 'Tricks, bidding, melds, rummy, fishing, combinations and patience, and cards made for other uses.', ['cards', 'karnoffel', 'tarot', 'primero', 'courtcards', 'ombre', 'cribbage', 'notforplay', 'faro', 'scopa', 'popejoan', 'whist', 'nainjaune', 'patience', 'cassino', 'skat', 'ecarte', 'bezique', 'poker', 'euchre', 'conquian', 'pinochle', 'hearts', 'touring', 'gin', 'bridge', 'spades', 'koikoi', 'ganjifa', 'madiao']],
   ['Tiles', 'Dominoes and mahjong.', ['dominoes', 'mahjong']],
 ];
 
@@ -27,7 +28,7 @@ export const ALIASES = {
   pachisi: ['Pachisi', 'Chaupar'], koikoi: ['Hanafuda', 'Koi-koi'], chinese: ['Chinese checkers'], idraughts: ['International draughts'],
   courier: ['Courier chess'], fourseasons: ['Four Seasons chess', 'Four seasons chess'], lifegame: ['Checkered Game of Life', 'The Checkered Game of Life'],
   mansion: ['Mansion of Happiness', 'The Mansion of Happiness'], landlord: ["The Landlord's Game", "Landlord's Game"], goose: ['Game of the Goose', 'The Game of the Goose'],
-  basur: ['Başur Höyük pieces', 'Başur Höyük'], mutorere: ['Mū tōrere'], tab: ['Tâb'], konane: ['Kōnane'], bao: ['Bao'], dotsboxes: ['Dots and Boxes'],
+  basur: ['Başur Höyük pieces', 'Başur Höyük'], mutorere: ['Mū tōrere'], tab: ['Tâb'], puluc: ['Puluc', 'Bul'], salvo: ['Salvo', 'Battleship'], poker: ['Poker', 'Draw poker'], konane: ['Kōnane'], bao: ['Bao'], dotsboxes: ['Dots and Boxes'],
   snakes: ['Snakes and Ladders'], foxgeese: ['Fox and Geese'], baghchal: ['Bagh-chal'], yut: ['Yut Nori'], rithmo: ['Rithmomachia'],
 };
 
@@ -178,6 +179,46 @@ export const FLOWS = {
     A -->|no| R{"Threw 10, 6, or 1 or 3 with the sahe?"}
     R -->|yes| T
     R -->|no| N["The other side throws"] --> T`,
+  puluc: `flowchart TD
+    S(["Five stones in each house, at the two ends of a road of nine spaces"]) --> T["Throw four kernels: count the black sides; none counts 5"]
+    T --> M{"Bring a stone out, or move a stone or tower of yours"}
+    M --> L{"Where does it land?"}
+    L -->|"on an enemy"| C["Take it prisoner: the tower turns for your house"]
+    L -->|"off the far end"| O["Back to your house, to come out again"]
+    L -->|"home, with prisoners"| K["The prisoners die; your own in the tower go free"]
+    L -->|"an empty space"| N
+    C --> N{"A side with no stones left?"}
+    O --> N
+    K --> N
+    N -->|no| R["The other side throws"] --> T
+    N -->|yes| W(["The side that killed them all wins"])`,
+  salvo: `flowchart TD
+    S(["Each side's fleet of nine ships set out in secret on its own sea"]) --> R["A round begins: count your ships afloat"]
+    R --> F["Fire that many shots at the other sea, one square at a time"]
+    F --> A{"Hit?"}
+    A -->|"no"| M["A miss"]
+    A -->|"yes"| H["A hit, naming the ship; sunk when every square is hit"]
+    M --> L{"Shots left?"}
+    H --> L
+    L -->|yes| F
+    L -->|no| O["The other side fires its salvo"]
+    O --> E{"A fleet all sunk?"}
+    E -->|no| R
+    E -->|"one"| W(["The side still afloat wins"])
+    E -->|"both, in one round"| D(["A draw"])`,
+  poker: `flowchart TD
+    A(["Everyone antes 1; five cards each"]) --> B["Betting from the dealer's left: check or bet 2; fold, call or raise"]
+    B --> F{"Only one player left in?"}
+    F -->|yes| W["That player takes the pot, unseen"]
+    F -->|no| D["The draw: throw up to three cards and draw as many, or stand pat"]
+    D --> C["Betting again, in 4s"]
+    C --> G{"Only one player left in?"}
+    G -->|yes| W
+    G -->|no| S["The showdown: the best hand wins the pot, and each side pot"]
+    S --> N{"Twelve deals played, or one player with every chip?"}
+    W --> N
+    N -->|no| A
+    N -->|yes| X(["The most chips wins"])`,
   nainjaune: `flowchart TD
     B(["Everyone stakes 1 to 5 on the board; the cards dealt round three to eight, the rest to the talon"]) --> L["Start a run with any card"]
     L --> R["Go on up the ranks in any suit while you can; an honour takes its compartment"]

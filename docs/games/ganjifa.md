@@ -108,7 +108,7 @@ Keys, the move list, replays and the guide are the same at every table: see [Vis
 
 ## How the Scribe plays
 
-**Method:** Hidden information: plays only from what it can see; L'Attaque, from the fights it has seen. See [the Scribe](../scribe.md).
+**Method:** Hidden information: plays only from what it can see; L'Attaque, from the fights it has seen; Salvo, from the shots it has fired. See [the Scribe](../scribe.md).
 
 **Games with hidden cards and tiles:** Throws its weakest cards to the opening: those furthest from ever being a hukm. Leads the hukm of its longest suit, so the next card down may become a hukm in turn. Following, it plays the hukm of the suit when it holds it, the cheapest winner when it plays last, and otherwise its highest winner; when it cannot win it throws its least useful card. With no hukm the lead is drawn at random, as the rules say, so the cards decide much: Sharp plays as Fair, since playing sampled deals out did no better
 

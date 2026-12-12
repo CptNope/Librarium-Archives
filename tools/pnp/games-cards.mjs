@@ -194,6 +194,20 @@ export const GAMES = {
       'After each hand: a point for most cards, a point for most coins, a point for the settebello (the seven of coins), and a point for the primiera, the better set of one card from each suit (sevens 21, sixes 18, aces 16, fives 15, fours 14, threes 13, twos 12, court cards 10). Ties score nothing. The first to 11 wins; if both get there in the same hand, the higher score wins.',
     ],
   },
+  poker: {
+    players: 'For three to six players',
+    cards: { pack: 'french', ids: FULL },
+    pieces: () => [chips(300)],
+    needs: ['Fifty chips for each player (the counters on the last pages, or buttons, or matches)'],
+    rules: [
+      'Each player starts with 50 chips and antes 1 into the pot before every deal. Deal five cards each, face down, one at a time; the deal passes to the left.',
+      'The first round of betting begins at the dealer\'s left. While nobody has bet, check or bet 2; after a bet, fold, call it, or raise by 2. At most three raises a round. A player who cannot cover a bet may call with all they have left.',
+      'The draw: in turn from the dealer\'s left, each player still in throws away up to three cards face down and is dealt as many new ones; or stands pat.',
+      'A second round of betting, in 4s. Then the showdown: the hands still in are shown and the best wins the pot. If everyone else folds, the last player in takes it without showing.',
+      'The hands, best first: a straight flush, fours, a full house, a flush, a straight (the ace high or low), threes, two pairs, one pair, the highest card. A player all in for less can win only as much from each other player as they put in; the rest is a side pot among the others. A tie splits the pot.',
+      'After twelve deals (or twenty-four), or when one player has every chip, the most chips wins.',
+    ],
+  },
   popejoan: {
     players: 'For three to eight players (four is usual)',
     cards: { pack: 'french', ids: FULL.filter(c => c !== 2 * 13 + 7) },

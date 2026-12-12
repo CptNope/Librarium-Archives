@@ -187,3 +187,22 @@ The patent and Wikipedia's card counts agree on the 1906 pack, and Wikipedia giv
 - [Touring (card game)](https://en.wikipedia.org/wiki/Touring_(card_game)) and [Mille Bornes](https://en.wikipedia.org/wiki/Mille_Bornes), Wikipedia
 - [Touring](https://healthy.uwaterloo.ca/museum/VirtualExhibits/CardGames/Touring/index.html), University of Waterloo, Elliott Avedon Museum and Archive of Games
 - [Touring, 1947 rules](https://www.houseofgames.ca/Rules/Touring_1958_Rules.html), Parker Brothers, at House of Games
+
+## Poker, Salvo and Puluc (0.75.0)
+
+| Placard | Claims | Source |
+| --- | --- | --- |
+| Poker | grew up in New Orleans and on the Mississippi steamboats; Joe Cowell and Jonathan H. Green show it well in use by 1829, a game for four with twenty cards (ace to ten), five each, no draw; the 52-card pack and the flush through the 1830s and 1840s, the draw at the end of that time; draw poker first mentioned in print in the American edition of Bohn's New Handbook of Games, 1850; the straight and stud poker in the American Hoyle of 1864; jackpots by 1875; R. F. Foster's Practical Poker, 1905 | pagat.com, A History of Poker; parlettgames.uk, The History of Poker; Wikipedia, History of poker |
+| Salvo | a pencil-and-paper game thought to date from the First World War, Russian officers said to have played it earlier; sold as Salvo by the Starex company in 1931; Strathmore's Combat and Milton Bradley's Broadsides among the pads that followed; a Salvo from Skill-Test Games of South Bend, Indiana, 1942; one shot for each ship afloat; Milton Bradley's plastic Battleship of 1967; the fleet of nine ships | Wikipedia, Battleship (game); The Strong National Museum of Play (object 115.3154); University of Waterloo, Elliott Avedon Museum |
+| Puluc | also bul or boolik; played by Maya peoples of Belize and the Guatemalan highlands, the Mopan and Kekchi among them; bul means to play with dice in several Mayan languages; Karl Sapper 1906, Stewart Culin 1907, R. C. Bell 1960; older than the conquest unknown, Culin thought so; four maize kernels blackened on one side, none counting five; prisoners carried home in a tower that belongs to whoever is on top; Lieve Verbeeck in southern Belize, 1998, five ways of playing, roads of twenty or more | Wikipedia, Bul (game); RulesPal, Puluc |
+
+Cowell's and Green's accounts were printed in 1843 and 1844, so the placard says they *show* poker in use by 1829, as Parlett does, rather than that they wrote then. Parlett notes that Bohn's mention of draw poker is in the American edition of 1850; the British edition of 1879 has none. The Salvo placard's 1931 date and maker follow Wikipedia; its origin in the First World War is put as "thought to date", and the Russian officers as "said to have", since Wikipedia gives them as tradition. The fleet is the Waterloo museum's account of the paper game. For Puluc, Wikipedia gives Sapper's road as ten spaces, Culin's as fifteen and Verbeeck's as twenty or more; the table's nine spaces between two houses follow Bell's rules as RulesPal gives them, and the note says so.
+
+- [A History of Poker](https://pagat.com/poker/history.html), David Parlett, pagat.com
+- [The History of Poker](https://www.parlettgames.uk/histocs/poker.html), David Parlett
+- [History of poker](https://en.wikipedia.org/wiki/History_of_poker) and [Draw poker](https://en.wikipedia.org/wiki/Draw_poker), Wikipedia
+- [Battleship (game)](https://en.wikipedia.org/wiki/Battleship_(game)), Wikipedia
+- [Board game: Salvo](https://artsandculture.google.com/asset/board-game-salvo-an-interesting-game-for-both-young-and-old-skill-test-games/jAGzrKQDkCia8w), The Strong National Museum of Play, via Google Arts & Culture
+- [Battleship](https://healthy.uwaterloo.ca/museum/VirtualExhibits/Whitehill/Battleship/index.html), University of Waterloo, Elliott Avedon Museum and Archive of Games
+- [Bul (game)](https://en.wikipedia.org/wiki/Bul_(game)), Wikipedia
+- [Puluc rulebook](https://rulespal.com/puluc/rulebook), RulesPal

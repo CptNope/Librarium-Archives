@@ -2,7 +2,7 @@
 
 # Game by game
 
-One page for each of the hall's **93 exhibits**, 87 of them playable, in the order you walk them. Each page has the placard's history, a diagram of a turn, the rules as the table plays them and where they come from, what the table offers (the Scribe, a friend, Undo, Hint, saved games), how the Scribe plays and how strong it is, and the files that make it.
+One page for each of the hall's **96 exhibits**, 90 of them playable, in the order you walk them. Each page has the placard's history, a diagram of a turn, the rules as the table plays them and where they come from, what the table offers (the Scribe, a friend, Undo, Hint, saved games), how the Scribe plays and how strong it is, and the files that make it.
 
 The pages are written from the code and the other guides by `tools/build-docs.mjs`, so they change when the games do. For the reasoning behind the rule choices see [the exhibits guide](../exhibits.md); for the AI, [the Scribe](../scribe.md).
 
@@ -26,6 +26,7 @@ mindmap
       yut["Yut Nori"]
       tab["Tâb"]
       zohnahl["Zohn Ahl"]
+      puluc["Puluc (Bul)"]
     f1["Roll and move on a printed track"]
       goose["Game of the Goose"]
       snakes["Snakes and Ladders"]
@@ -76,14 +77,16 @@ mindmap
       go["Weiqi (Go)"]
       dotsboxes["Dots and Boxes"]
       reversi["Reversi"]
-    f8["Running and jumping races"]
+    f8["Hidden positions"]
+      salvo["Salvo"]
+    f9["Running and jumping races"]
       halma["Halma"]
       chinese["Chinese Checkers"]
-    f9["Mancala"]
+    f10["Mancala"]
       oware["Mancala (Oware)"]
       kalah["Kalah"]
       bao["Bao"]
-    f10["Cards"]
+    f11["Cards"]
       cards["Playing Cards"]
       karnoffel["Karnöffel"]
       tarot["Tarot (Tarocchi)"]
@@ -102,6 +105,7 @@ mindmap
       skat["Skat"]
       ecarte["Écarté"]
       bezique["Bézique"]
+      poker["Poker (Draw Poker)"]
       euchre["Euchre"]
       conquian["Conquian"]
       pinochle["Pinochle"]
@@ -113,7 +117,7 @@ mindmap
       koikoi["Hanafuda (Koi-koi)"]
       ganjifa["Ganjifa"]
       madiao["Ma Diao"]
-    f11["Tiles"]
+    f12["Tiles"]
       dominoes["Dominoes"]
       mahjong["Mahjong"]
 ```
@@ -122,7 +126,7 @@ mindmap
 
 Dice or sticks decide how far; the first home wins, or the first round the circle often enough.
 
-[Senet](senet.md) · [Mehen](mehen.md) (display) · [The Royal Game of Ur](ur.md) · [Hounds and Jackals](hounds.md) · [Liubo](liubo.md) (display) · [Ludus Duodecim Scriptorum](xii.md) · [Patolli](patolli.md) · [Tables](tables.md) · [Nard](nard.md) · [Pachisi (Chaupar)](pachisi.md) · [Ludo](ludo.md) · [Yut Nori](yut.md) · [Tâb](tab.md) · [Zohn Ahl](zohnahl.md)
+[Senet](senet.md) · [Mehen](mehen.md) (display) · [The Royal Game of Ur](ur.md) · [Hounds and Jackals](hounds.md) · [Liubo](liubo.md) (display) · [Ludus Duodecim Scriptorum](xii.md) · [Patolli](patolli.md) · [Tables](tables.md) · [Nard](nard.md) · [Pachisi (Chaupar)](pachisi.md) · [Ludo](ludo.md) · [Yut Nori](yut.md) · [Tâb](tab.md) · [Zohn Ahl](zohnahl.md) · [Puluc](puluc.md)
 
 ### Roll and move on a printed track
 
@@ -166,6 +170,12 @@ Surround, close in or flip to own the most of the board.
 
 [Weiqi (Go)](go.md) · [Dots and Boxes](dotsboxes.md) · [Reversi](reversi.md)
 
+### Hidden positions
+
+Each side keeps something secret and finds out the other's by firing at it.
+
+[Salvo](salvo.md)
+
 ### Running and jumping races
 
 Move a whole army across the board by steps and chains of hops.
@@ -182,7 +192,7 @@ Sow seeds round a row of pits and capture by count.
 
 Tricks, bidding, melds, rummy, fishing, combinations and patience, and cards made for other uses.
 
-[Playing Cards](cards.md) · [Karnöffel](karnoffel.md) · [Tarot (Tarocchi)](tarot.md) · [Primero](primero.md) · [Court Cards](courtcards.md) (display) · [Ombre](ombre.md) · [Cribbage](cribbage.md) · [Cards Not for Playing](notforplay.md) (display) · [Faro](faro.md) · [Scopa](scopa.md) · [Pope Joan](popejoan.md) · [Whist](whist.md) · [Nain Jaune](nainjaune.md) · [Patience](patience.md) · [Cassino](cassino.md) · [Skat](skat.md) · [Écarté](ecarte.md) · [Bézique](bezique.md) · [Euchre](euchre.md) · [Conquian](conquian.md) · [Pinochle](pinochle.md) · [Hearts](hearts.md) · [Touring](touring.md) · [Gin Rummy](gin.md) · [Contract Bridge](bridge.md) · [Spades](spades.md) · [Hanafuda](koikoi.md) · [Ganjifa](ganjifa.md) · [Ma Diao](madiao.md)
+[Playing Cards](cards.md) · [Karnöffel](karnoffel.md) · [Tarot (Tarocchi)](tarot.md) · [Primero](primero.md) · [Court Cards](courtcards.md) (display) · [Ombre](ombre.md) · [Cribbage](cribbage.md) · [Cards Not for Playing](notforplay.md) (display) · [Faro](faro.md) · [Scopa](scopa.md) · [Pope Joan](popejoan.md) · [Whist](whist.md) · [Nain Jaune](nainjaune.md) · [Patience](patience.md) · [Cassino](cassino.md) · [Skat](skat.md) · [Écarté](ecarte.md) · [Bézique](bezique.md) · [Poker](poker.md) · [Euchre](euchre.md) · [Conquian](conquian.md) · [Pinochle](pinochle.md) · [Hearts](hearts.md) · [Touring](touring.md) · [Gin Rummy](gin.md) · [Contract Bridge](bridge.md) · [Spades](spades.md) · [Hanafuda](koikoi.md) · [Ganjifa](ganjifa.md) · [Ma Diao](madiao.md)
 
 ### Tiles
 
@@ -194,11 +204,11 @@ Dominoes and mahjong.
 
 ```mermaid
 pie showData
-    title Rules status of the 93 exhibits
+    title Rules status of the 96 exhibits
     "Still played" : 26
-    "Rules survive in print" : 16
+    "Rules survive in print" : 18
+    "Rules survive in writing" : 7
     "Modern reconstruction" : 7
-    "Rules survive in writing" : 6
     "Rules reconstructed" : 5
     "Still played today" : 4
     "Rules survive in tradition" : 4
@@ -230,8 +240,8 @@ pie showData
 xychart-beta
     title "Playable tables with each feature"
     x-axis ["Scribe", "Pass-and-play", "Online", "Undo", "Hint", "Saved", "Pack"]
-    y-axis "Tables" 0 --> 87
-    bar [85, 84, 86, 37, 52, 63, 18]
+    y-axis "Tables" 0 --> 90
+    bar [88, 87, 89, 37, 54, 65, 19]
 ```
 
 ## Wing I: The Dawn of Play
@@ -408,28 +418,34 @@ With cheap colour printing, board games became products. Publishers in Salem, Sp
 flowchart TB
     subgraph r0[" "]
         direction LR
-        in(["From Wing IV"]) --> mansion["The Mansion of Happiness<br/>1843 CE"] --> euchre["Euchre<br/>1850s–60s CE"] --> conquian["Conquian<br/>1857 CE"] --> lifegame["Checkered Game of Life<br/>1860 CE"]
+        in(["From Wing IV"]) --> mansion["The Mansion of Happiness<br/>1843 CE"] --> poker["Poker (Draw Poker)<br/>draw poker by 1850 CE"] --> euchre["Euchre<br/>1850s–60s CE"] --> conquian["Conquian<br/>1857 CE"]
     end
     subgraph r1[" "]
         direction LR
-        pinochle["Pinochle<br/>late 1800s CE"] --> reversi["Reversi<br/>1883 CE"] --> halma["Halma<br/>1883–84 CE"] --> hearts["Hearts<br/>1880s CE"] --> dotsboxes["Dots and Boxes<br/>late 19th century CE"]
+        lifegame["Checkered Game of Life<br/>1860 CE"] --> pinochle["Pinochle<br/>late 1800s CE"] --> reversi["Reversi<br/>1883 CE"] --> halma["Halma<br/>1883–84 CE"] --> hearts["Hearts<br/>1880s CE"]
     end
     subgraph r2[" "]
         direction LR
-        chinese["Chinese Checkers<br/>1892 CE"] --> landlord["The Landlord's Game<br/>1904 CE"] --> touring["Touring<br/>1906 CE"] --> lattaque["L'Attaque<br/>1909 CE"] --> gin["Gin Rummy<br/>1909 CE"]
+        dotsboxes["Dots and Boxes<br/>late 19th century CE"] --> chinese["Chinese Checkers<br/>1892 CE"] --> landlord["The Landlord's Game<br/>1904 CE"] --> touring["Touring<br/>1906 CE"] --> lattaque["L'Attaque<br/>1909 CE"]
     end
     subgraph r3[" "]
         direction LR
-        bridge["Contract Bridge<br/>1925 CE"] --> spades["Spades<br/>late 1930s CE"] --> kalah["Kalah<br/>1940 CE"] --> hex["Hex<br/>1942 CE"] --> out(["On to Wing VI"])
+        gin["Gin Rummy<br/>1909 CE"] --> bridge["Contract Bridge<br/>1925 CE"] --> salvo["Salvo<br/>1931 CE"] --> spades["Spades<br/>late 1930s CE"] --> kalah["Kalah<br/>1940 CE"]
+    end
+    subgraph r4[" "]
+        direction LR
+        hex["Hex<br/>1942 CE"] --> out(["On to Wing VI"])
     end
     r0 --> r1
     r1 --> r2
     r2 --> r3
+    r3 --> r4
 ```
 
 | Exhibit | Date | Rules | Scribe | Pass-and-play | Online | Undo | Hint | Saved |
 | --- | --- | --- | :---: | :---: | :---: | :---: | :---: | :---: |
 | [The Mansion of Happiness](mansion.md) | 1843 CE | Rules survive in print | ✓ | ✓ | ✓ | · | · | · |
+| [Poker](poker.md) | draw poker by 1850 CE | Rules survive in print | ✓ | ✓ | ✓ | · | · | ✓ |
 | [Euchre](euchre.md) | 1850s–60s CE | Still played | ✓ | ✓ | ✓ | · | · | ✓ |
 | [Conquian](conquian.md) | 1857 CE | Rules survive in print | ✓ | ✓ | ✓ | · | · | ✓ |
 | [The Checkered Game of Life](lifegame.md) | 1860 CE | Rules survive in print | ✓ | ✓ | ✓ | · | ✓ | · |
@@ -444,6 +460,7 @@ flowchart TB
 | [L'Attaque](lattaque.md) | 1909 CE | Rules survive in print | ✓ | ✓ | ✓ | · | ✓ | ✓ |
 | [Gin Rummy](gin.md) | 1909 CE | Still played | ✓ | ✓ | ✓ | · | · | ✓ |
 | [Contract Bridge](bridge.md) | 1925 CE | Still played | ✓ | ✓ | ✓ | · | · | ✓ |
+| [Salvo](salvo.md) | 1931 CE | Rules survive in print | ✓ | ✓ | ✓ | · | ✓ | ✓ |
 | [Spades](spades.md) | late 1930s CE | Still played | ✓ | ✓ | ✓ | · | · | ✓ |
 | [Kalah](kalah.md) | 1940 CE | Rules survive in print | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | [Hex](hex.md) | 1942 CE | Rules survive in print | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
@@ -464,15 +481,15 @@ flowchart TB
     end
     subgraph r2[" "]
         direction LR
-        zohnahl["Zohn Ahl<br/>recorded in the 1890s"] --> konane["Kōnane<br/>by 1778–79"] --> yut["Yut Nori<br/>traditional"] --> janggi["Janggi<br/>traditional"] --> fanorona["Fanorona<br/>traditional"]
+        zohnahl["Zohn Ahl<br/>recorded in the 1890s"] --> puluc["Puluc (Bul)<br/>recorded in 1906"] --> konane["Kōnane<br/>by 1778–79"] --> yut["Yut Nori<br/>traditional"] --> janggi["Janggi<br/>traditional"]
     end
     subgraph r3[" "]
         direction LR
-        bao["Bao<br/>in verse by the 1820s"] --> morabaraba["Morabaraba<br/>traditional"] --> seega["Seega<br/>recorded in the 1820s"] --> tab["Tâb<br/>recorded in the 1820s"] --> nard["Nard (Long Nardy)<br/>traditional"]
+        fanorona["Fanorona<br/>traditional"] --> bao["Bao<br/>in verse by the 1820s"] --> morabaraba["Morabaraba<br/>traditional"] --> seega["Seega<br/>recorded in the 1820s"] --> tab["Tâb<br/>recorded in the 1820s"]
     end
     subgraph r4[" "]
         direction LR
-        out(["The lectern"])
+        nard["Nard (Long Nardy)<br/>traditional"] --> out(["The lectern"])
     end
     r0 --> r1
     r1 --> r2
@@ -492,6 +509,7 @@ flowchart TB
 | [Bagh-chal](baghchal.md) | traditional | Still played | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | [Jungle](jungle.md) | 20th century | Still played | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | [Zohn Ahl](zohnahl.md) | recorded in the 1890s | Rules recorded by Culin | ✓ | ✓ | ✓ | · | · | · |
+| [Puluc](puluc.md) | recorded in 1906 | Rules survive in writing | ✓ | ✓ | ✓ | · | ✓ | · |
 | [Kōnane](konane.md) | by 1778–79 | Still played | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | [Yut Nori](yut.md) | traditional | Still played | ✓ | ✓ | ✓ | · | ✓ | · |
 | [Janggi](janggi.md) | traditional | Still played | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |

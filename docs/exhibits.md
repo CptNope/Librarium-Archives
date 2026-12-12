@@ -2,7 +2,7 @@
 
 The Archives are one long hall in six wings, walked in date order from the first board games to games still played around the world today. Each exhibit has a placard (history, dates and how sure we are of the rules) and, where the rules are known well enough, a table where the visitor plays the Scribe.
 
-**92 exhibits, 86 of them playable.** Each one also has [a page of its own](games/README.md), with a turn diagram, the rules as played and the Scribe's notes. The hall ends at a lectern featuring Librarium's own games (Phoenix Farm, Calendra, The Great Chase and Royal Threadcount) under an arch signed *Different fables for different tables*.
+**96 exhibits, 90 of them playable.** Each one also has [a page of its own](games/README.md), with a turn diagram, the rules as played and the Scribe's notes. The hall ends at a lectern featuring Librarium's own games (Phoenix Farm, Calendra, The Great Chase and Royal Threadcount) under an arch signed *Different fables for different tables*.
 
 ```mermaid
 pie showData
@@ -238,6 +238,7 @@ Rule choices:
 timeline
     title Wing V · The Modern Board Game
     1843 CE : The Mansion of Happiness
+    1850 CE : Draw poker in print
     1850s–60s CE : Euchre and the Joker
     1857 CE : Conquian
     1860 CE : The Checkered Game of Life
@@ -250,6 +251,7 @@ timeline
     1906 CE : Touring
     1909 CE : L'Attaque : Gin Rummy
     1925 CE : Contract Bridge
+    1931 CE : Salvo
     late 1930s CE : Spades
     1940 CE : Kalah
     1942 CE : Hex
@@ -258,6 +260,7 @@ timeline
 | Exhibit | Date | Rules | In the Archives |
 | --- | --- | --- | --- |
 | The Mansion of Happiness | 1843 CE | Survive in print | Playable: all 67 squares of the 1843 Ives board, with a teetotum |
+| Poker | draw poker by 1850 CE (Bohn's Handbook) | Still played | Playable: draw poker for three to six with chips, two rounds of betting and a draw, side pots for a player all in |
 | Euchre | 1850s–60s CE (the Joker) | Still played | Playable: four seats in partnerships, with the Joker as Best Bower or with 24 cards |
 | Conquian | 1857 CE (Mexico City) | Survive in print (Foster, 1897) | Playable: two-handed, the Anglo-American game |
 | The Checkered Game of Life | 1860 CE | Survive in print (Bradley's patent, 1866) | Playable on the board of about 1911 |
@@ -272,6 +275,7 @@ timeline
 | L'Attaque | 1909 CE (Edan's patent) | Survive in print | Playable: 36 pieces a side with hidden ranks, against the Scribe, with a friend at this screen, or online |
 | Gin Rummy | 1909 CE (New York) | Still played | Playable: two-handed, knocking, gin and undercuts, to 100 or 50 |
 | Contract Bridge | 1925 CE (Vanderbilt's scoring) | Still played | Playable: four seats, a full auction, dummy, Chicago or a rubber |
+| Salvo | 1931 CE (Starex's pads; older on paper) | Survive in print | Playable: nine ships a side on 10 × 10 seas, a salvo of one shot for each ship afloat, against the Scribe, with a friend at this screen, or online |
 | Spades | late 1930s CE (Cincinnati) | Still played | Playable: four seats in partnerships, bidding with nil, bags, to 500 or 250 |
 | Kalah | 1940 CE | Survive in print | Playable, with 3, 4 or 6 seeds a pit |
 | Hex | 1942 CE | Still played | Playable on 7 × 7, 9 × 9 or 11 × 11; the swap rule is optional |
@@ -291,6 +295,8 @@ Rule choices:
 - **The Landlord's Game** follows U.S. Patent 748,626 (1904). The board's forty spaces, prices, rents and taxes are read from the patent drawing: Mother Earth, 22 lots priced at ten times their number, four absolute necessities, four railroads, three luxuries, two franchises, Legacy, the Public Park and poorhouse, the jail, and Lord Blueblood's No Trespassing corner. The rules are the patent's, for two players: lot tickets at the start, buy or rent, $100 wages, $5 taxes and fares, $50 luxuries worth $60 at the end, franchise charters, jail with a $50 fine or a double, railroad rides on a double, Bank notes at $5 interest, and the poorhouse. It is three times round by default, or five as in the patent (a table variant). The patent's rule for two checkers sharing a lot is left out, and loans and repayments are made for you.
 - **Touring** follows William Janson Roche's patent (U.S. 836,537, 1906) and the 1906 pack: 20 cards of 1 mile, 10 of 3, 10 of 5 and 12 of 10; 15 Go; 3 Collision, 3 Out of Gasoline and 2 Puncture; 8 Hauled In, 8 Gasoline; 4 City Limits and 5 Country. The trip is 50 miles, finished exactly, and starts within city limits (5 miles an hour, no 10-mile cards); Country opens the road to 10 an hour for both cars. A delay costs an hour's run for each hour on it, at the limit in force, taken back from the victim's latest mileage cards, and the remedy and then a Go start the car again. The patent does not say how the cards are dealt, so the hand of five and the draw of one card a turn come from Parker Brothers' later rules, as does the new pack shuffled from the discards and from under the Go and road piles. Delays once played stay out of the new pack, and the trip ends if the pack runs out a fourth time, the car further along winning: both the hall's rules, so that every game finishes. The 100-mile trip the patent also allows is left out: two cars on the 1906 pack use up the small cards before both can finish exactly. The cards are painted for the hall, not copied from the old packs.
 - **L'Attaque** follows Hermance Edan's game as Gibsons sold it, after Wikipedia and a translation of the French rules: a 9 × 10 board with three lakes of two squares, 36 pieces a side (a Commander-in-chief, a Brigadier General, two Colonels, two Commandants, four each of Captains, Lieutenants, Sergeants and Sappers, eight Scouts, a Spy, the Flag and four Mines), set out on each side's four rows with the ranks hidden. A piece moves one square forward, back or sideways; Scouts may run any distance forward or sideways. A piece attacks only the square in front of it or beside it; both are shown, the lower rank is taken and equal ranks both; the Spy takes the Commander-in-chief when it attacks, a Mine takes any attacker but a Sapper, Scouts cannot take each other, and a Scout that wins stays where it stood. Take the Flag, or leave the other side nothing that moves. The board's lakes in columns two, five and eight, and the draw after 200 moves without a capture, are the hall's. With a friend at this screen each army is shown only behind a hand-off screen; online, the server sends each side the other army as backs until a fight shows them.
+- **Salvo** is the pencil-and-paper game the pads of the 1930s and 1940s printed: a 10 × 10 sea for each player, rows A to J and columns 1 to 10, and the fleet of nine ships the University of Waterloo's Elliott Avedon Museum gives (a battleship of 4, two cruisers of 3, four destroyers of 2 and two submarines of 1), laid straight and never touching, not even at a corner. A salvo is one shot for each ship afloat when the round began, so the second player fires the round out even after losing its last ship, and both fleets sunk in one round is a draw (without that, the first to fire won three games in four between Scribes). Finish the round can be turned off under Options, for the stricter game where each salvo counts the ships afloat as it begins and the first to sink the whole fleet wins. Each shot is answered at once and a hit names the ship it struck, which some players did not tell; you set out your fleet by drawing arrangements rather than square by square. The Scribe at Fair and Sharp finishes a ship it has hit before hunting again, since each ship sunk is a shot fewer for you.
+- **Poker** is draw poker as the American Hoyle of 1875 and R. F. Foster's *Practical Poker* (1905) give it: a 52-card pack, five cards each, a round of betting, one draw and a second round, the hands from a straight flush down to the highest card, the ace high or low in a straight, no wild cards. The limits are the hall's: everyone antes 1 each deal, bets and raises are 2 before the draw and 4 after with three raises a round, a draw of at most three cards, and 50 chips each for twelve deals (or twenty-four). Two can be changed under Options: Draw up to five (the older rule; if the pack runs out, the cards already thrown are shuffled to make more), and Bets of 5 and 10. A player who cannot cover a bet calls with what is left and plays for the main pot only; side pots go to the best hand among those who put that much in. Jackpots (opening only on a pair of jacks or better) are not played.
 - **Kalah:** sow anticlockwise past your own store but never the Scribe's; a last seed in your store moves again, and one in your own empty pit captures the pit opposite (if it holds seeds). When a side is empty, the other side keeps its seeds.
 - **Hex:** red (you) joins the near and far edges, blue the sides, and you always move first. The swap rule is off by default, so the first move's advantage is yours; turn it on above the board and the Scribe may take your first stone, reflected across the board into blue, after which you move again.
 - **Gin Rummy:** Wikipedia's standard game: ten cards each, the upcard offered first to the non-dealer, a draw and a discard each turn (not the card just taken from the pile), a knock at 10 or less, gin with none. The defender lays off on the knocker's melds (found for you, and never on a gin). The knocker scores the difference; gin scores 25 more; an undercut scores the difference and 25. A hand with two cards left in the stock is void. To 100 (or 50), with 100 for the game and 25 for each hand won.
@@ -299,7 +305,7 @@ Rule choices:
 
 ## Wing VI: Games of the World
 
-Games from the Pacific, Africa, Asia and the Great Plains that the long road of the earlier wings passes by, grouped by where they are played rather than by date.
+Games from the Pacific, Africa, Asia, the Great Plains and the Maya lands that the long road of the earlier wings passes by, grouped by where they are played rather than by date.
 
 ```mermaid
 mindmap
@@ -330,6 +336,8 @@ mindmap
       Nard
     The Great Plains
       Zohn Ahl
+    The Maya lands
+      Puluc
 ```
 
 | Exhibit | Date | Rules | In the Archives |
@@ -341,6 +349,7 @@ mindmap
 | Ganjifa | 16th century CE (Mughal India) | Partly reconstructed (Chatto, Wilkins, McLeod) | Playable: three players with the 96-card Mughal pack, by day or by night |
 | Ma Diao | by c. 1600 CE (late Ming) | Partly reconstructed (Andrew Lo, after Pan Zhiheng and Feng Menglong) | Playable: a banker against three, eight tricks, with money cards drawn in our own style |
 | Jungle (dou shou qi) | 20th century | Still played | Playable on the 7 × 9 board with two rivers |
+| Puluc (bul) | recorded in 1906 (Sapper) | Recorded by Sapper, Culin and Bell; Verbeeck (1998) | Playable: five stones a side on a road of nine spaces, with prisoners carried home in towers |
 | Zohn Ahl | recorded in the 1890s (Culin) | Recorded by Culin (1898, 1907) | Playable: two awls round forty stones, with eight or sixteen counters |
 | Makruk | traditional | Still played | Playable, with the counting rules kept for you |
 | Bagh-chal | traditional | Still played | Playable as either side |
@@ -363,6 +372,7 @@ Rule choices:
 - **Ma Diao:** after the summaries of Andrew Lo's work on Wikipedia and The World of Playing Cards: four players with the 40 money cards, eight each and eight in the stock, counter-clockwise play, a banker who must take two tricks, and each player banking once. No need to follow suit; a card of the suit led that beats the trick is played face up, any other face down. The payments kept are the banker's minimum, three or more tricks, tricks taken with a suit's top card, the Hundred Myriads taking exactly two tricks, and all eight; the hands that end a deal at once, and the card under the stock, are left out.
 - **Jungle:** modern Chinese rules. Blue moves first; animals step one square orthogonally and take equal or lower ranks; the rat takes the elephant (only from land), swims, and blocks leaps; the lion and the tiger both leap the rivers along rows and columns (some sets allow only the lion sideways). An animal in an enemy trap has no rank. Win by entering the den or taking every animal. A threefold repetition, a side with no move, or 50 moves each without a capture is a draw.
 - **Zohn Ahl:** after Culin's account as Wikipedia gives it: forty stones in four tens, creeks at two opposite gaps and dry branches at the other two; four staves, none flat counting 10, one to three flat counting as many, and with the green sahe flat 1, 2, 3 or 6; 10, 6, and 1 or 3 with the sahe throw again. The two awls start at the same creek and go opposite ways; landing on your own 20th or 40th stone falls in (back to the start, a counter to the other side); landing on the other awl whips it back for a counter; going right round takes a counter. Win them all. How many counters there were is not fixed: eight or sixteen here. Two players only, not the teams the Kiowa also played in.
+- **Puluc:** R. C. Bell's two-player game (1960) from Karl Sapper's account of the Kekchi (1906): a road of nine spaces between two houses, five stones a side running at each other, one throw of four maize kernels a turn (the black sides counted, none counting 5). A stone may jump others but not land on its own side; landing on an enemy stone or tower takes it, the tower turns for its owner's house, and a tower that gets home kills the enemy stones in it and frees its own. Bell also lets a player free their own stone from the middle of a tower they control; the hall frees them only when the tower gets home, unless Free your own from a tower is turned on under Options: then the part of the tower from the enemy stone on yours upward may move on by itself, leaving your stone free on the space. After 200 throws each, the side that has killed more wins (Bell gives no limit).
 - **Makruk:** Thai rules: no castling, no double pawn step, promotion on the sixth rank to a met, stalemate drawn. The counts: once no unpromoted pawn is left, mate must come within 64 moves; once a side has only its khun, the other must mate within a limit set by its pieces (8 with two rueas, 16 with one, 22 with two khons, 32 with two horses, 44 with one khon, otherwise 64), counted from the number of pieces on the board.
 - **Kōnane:** black lifts a stone from the centre or a corner, white lifts one beside the gap, and from then on every move is a capture. Multiple jumps run in a straight line and may stop anywhere. The first player who cannot capture loses.
 - **Yut Nori:** a piece that starts its move on a corner or the centre takes the shortcut; your own pieces stack and move together; a yut, a mo or a capture earns another throw. Each throw is moved at once rather than saved up, and there is no back-do. Four can play in two teams, red against blue; as in Korea, each team shares its four pieces.

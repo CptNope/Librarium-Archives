@@ -100,7 +100,7 @@ Keys, the move list, replays and the guide are the same at every table: see [Vis
 
 ## How the Scribe plays
 
-**Method:** Hidden information: plays only from what it can see; L'Attaque, from the fights it has seen. See [the Scribe](../scribe.md).
+**Method:** Hidden information: plays only from what it can see; L'Attaque, from the fights it has seen; Salvo, from the shots it has fired. See [the Scribe](../scribe.md).
 
 **Games with hidden cards and tiles:** Gets moving again first (Go, or the remedy that lets it play one); finishes when a card makes 50 exactly; plays a delay when it hurts (you near the finish, or with miles to lose at the limit in force), a Puncture first; plays Country when it holds 10s and City Limits when you are ahead; drives the longest card that still leaves a finish its hand can make exactly. Gentle plays half its turns carelessly
 
