@@ -50,7 +50,8 @@ async function yourTurn(ms = LONG) {
   while (Date.now() - t < ms) { s = await state(); if (s.phase === 'over' || (s.phase === 'choose' && s.cur === 0)) return s; await sleep(300); }
   throw new Error('still waiting for a turn: ' + JSON.stringify(s));
 }
-const sit = id => page.evaluate(id => { const M = window.__archives; M.jump(id); M.startGame(M.STOPS.find(x => x.id === id)); }, id);
+// (Leaving first, so a test that failed at a table does not leave the next one unable to sit down.)
+const sit = id => page.evaluate(id => { const M = window.__archives; M.leaveGame(); M.jump(id); M.startGame(M.STOPS.find(x => x.id === id)); }, id);
 const leave = async () => { await page.evaluate(() => window.__archives.leaveGame()); await sleep(800); };
 const playAny = () => page.evaluate(() => { const P = window.__archives.play; window.__archives.choose(P.moves[(Math.random() * P.moves.length) | 0]); });
 const shot = name => page.screenshot({ path: join(OUT, name + '.png'), timeout: LONG * 3 });
@@ -497,7 +498,7 @@ test('new tables: Puluc throws its kernels, Salvo fires from the sheet, Poker de
   assert.deepEqual(await page.evaluate(() => window.__archives.play.game.purse), [49, 49, 49, 49]);
   await page.waitForFunction(() => window.__archives.play.phase === 'choose' && window.__archives.play.cur === 0, null, { timeout: LONG * 2 });
   const kinds = await page.evaluate(() => window.__archives.play.moves.map(m => m.kind));
-  assert.ok(kinds.includes('fold') || kinds.includes('check') || kinds.includes('mark'), kinds.join());
+  assert.ok(['fold', 'check', 'mark', 'next'].some(k => kinds.includes(k)), kinds.join()); // (next, when everyone before you folded and the pot is already won)
   assert.equal(await chart(), 45, 'nine hands of five cards');
   assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('#lm-variant button')].map(b => b.textContent).filter(t => /Draw up to five|Bets of 5/.test(t))), ['Draw up to five: off', 'Bets of 5 and 10: off']);
   await leave();
