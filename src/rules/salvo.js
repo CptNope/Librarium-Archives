@@ -19,13 +19,15 @@
   const SV_LINES = (() => { const out = {}; for (const n of [1, 2, 3, 4]) { out[n] = []; for (let r = 0; r < 10; r++) for (let c = 0; c < 10; c++) { if (c + n <= 10) out[n].push(Array.from({ length: n }, (_, k) => r * 10 + c + k)); if (n > 1 && r + n <= 10) out[n].push(Array.from({ length: n }, (_, k) => (r + k) * 10 + c)); } } return out; })();
   const SALVO = {
     id: 'salvo', name: 'Salvo', dice: false, first: 0, FLEET: SV_FLEET, START: SV_START, ROWS: SV_ROWS, cellName: svName, cellOf: svCell, shipOf: svShip, handWord: 'fleet',
+    toggles: [{ id: 'round', label: 'Finish the round', default: true }], finishRound: true,
+    setToggle(id, on) { if (id === 'round') this.finishRound = !!on; },
     cardName: id => (id >= 1000 ? `ship's square ${svName(id % 100)}` : 'a ship\'s square'), // the online views treat each square of a fleet as a card
     rules: [
       'Each side has a sea of 10 × 10 squares, rows A to J and columns 1 to 10, and a fleet of nine ships: a battleship of 4 squares, two cruisers of 3, four destroyers of 2 and two submarines of 1. Ships lie straight along a row or a column, and never touch, not even at a corner.',
       'First set out your fleet: press Another arrangement until you like it, then Ready. The Scribe sets out its own in secret.',
       'Then take turns to fire a salvo: one shot for every ship you had afloat when the round began, so nine at first. You fire first in each round, then the Scribe. Fire each shot by choosing a square of the Scribe\'s sea, on the sheet across the table.',
       'Each shot is answered at once: a miss, or a hit, which names the ship struck. When every square of a ship has been hit, it is sunk.',
-      'Sink the whole fleet to win. If you sink the last ship, the Scribe still fires the rest of the round: sink your last ship too and it is a draw.'
+      'Sink the whole fleet to win. If you sink the last ship, the Scribe still fires the rest of the round: sink your last ship too and it is a draw. With Finish the round off (under Options), each salvo counts the ships afloat as it begins, and the first to sink the whole fleet wins at once.'
     ],
     source: 'Salvo as the paper pads of the 1930s and 1940s played it, after Wikipedia and the University of Waterloo\'s Elliott Avedon Museum, whose fleet of nine ships this is. That each shot is answered at once, and that a hit names its ship, are the hall\'s choices: some players told only how many shots of a salvo had hit.',
     init() {
@@ -105,6 +107,11 @@
       }
       // The round: the first player's salvo, then the second's, each as many shots as that side had ships afloat
       // when the round began. The second player fires the round out even after losing its last ship.
+      if (!this.finishRound) { // each salvo by itself: the first to sink the fleet wins, and losses count at once
+        if (!this.afloat(opp)) { this.over = { winner: pl, text: me ? 'You have sunk the Scribe\'s whole fleet.' : 'The Scribe has sunk your whole fleet.' }; return { note, shot: rec }; }
+        if (this.left <= 0) { this.salvos++; this.toMove = opp; this.left = this.afloat(opp); }
+        return { note, shot: rec };
+      }
       if (!this.afloat(opp)) {
         if (pl === 1) { this.over = this.sunkAll === 0 ? { winner: -1, text: 'Both fleets went down in the same round: a draw.' } : { winner: 1, text: 'The Scribe has sunk your whole fleet.' }; return { note, shot: rec }; }
         this.sunkAll = 0; this.left = 0;

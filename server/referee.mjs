@@ -662,7 +662,7 @@ export const VIEWS = {
       st.hands.map((h, s) => s).filter(s => s !== seat && !(st.shown || []).includes(s) && !(st.over && !st.folded[s])).map(s => ['hands', s]),
       st.discards.map((d, s) => s).filter(s => s !== seat).map(s => ['discards', s]),
       st.toMove === seat ? [] : [['marked']]),
-    public: ['variant', 'n', 'seats', 'purse', 'dealNo', 'dealer', 'over', 'decided', 'notes', 'out', 'folded', 'put', 'drew', 'shown', 'won', 'stage', 'bet', 'toCall', 'raises', 'acted', 'toMove', 'people', 'seat'],
+    public: ['variant', 'drawMax', 'bigBets', 'n', 'seats', 'purse', 'dealNo', 'dealer', 'over', 'decided', 'notes', 'out', 'folded', 'put', 'drew', 'shown', 'won', 'stage', 'bet', 'toCall', 'raises', 'acted', 'toMove', 'people', 'seat'],
     sortHidden: ['hands'], sort: (G, h) => { const t = Object.create(G); t.hands = [h]; t.sortAll(); },
     moveCards: ['card', 'cards'],
   },
@@ -735,7 +735,7 @@ export const VIEWS = {
       const opp = 1 - seat, hit = new Set(st.shots[seat].filter(s => s.hit).map(s => s.q));
       return st.fleet[opp].map((v, i) => (typeof v === 'number' && v >= 0 && hit.has(v % 100) ? null : ['fleet', opp, i])).filter(Boolean);
     },
-    public: ['shots', 'wrecks', 'ready', 'stage', 'toMove', 'left', 'salvos', 'over', 'last', 'round', 'sunkAll'],
+    public: ['finishRound', 'shots', 'wrecks', 'ready', 'stage', 'toMove', 'left', 'salvos', 'over', 'last', 'round', 'sunkAll'],
     moveCards: ['layout'],
   },
   // Ganjifa, for three. Each hand is its owner's; every card played, the opening trick's six included, is seen

@@ -41,8 +41,8 @@
   }
   /* Which cards to keep at the draw: a made hand stands pat; threes keep three, two pairs four, a pair two; four
    * to a flush, or four in a row open at both ends, keep the four; otherwise the two highest. At most three are
-   * thrown, so at least two are kept. */
-  function pkKeep(h) {
+   * thrown, so at least two are kept (or, with Draw up to five, an ace alone is kept and the rest thrown). */
+  function pkKeep(h, max = 3) {
     const [k] = pkParts(h), byVal = new Map();
     if (k >= 4) return h.slice();
     h.forEach(c => { const v = pkVal(c); if (!byVal.has(v)) byVal.set(v, []); byVal.get(v).push(c); });
@@ -53,6 +53,8 @@
       const rest = vs.filter((x, i) => h[i] !== c).sort((a, b) => a - b);
       if (rest[3] - rest[0] === 3 && new Set(rest).size === 4 && rest[0] > 2 && rest[3] < 14) return h.filter(x => x !== c);
     }
+    // Nothing: the two highest; or, where up to five may be drawn, an ace alone (or nothing at all).
+    if (max > 3) return h.filter(c => pkVal(c) === 14).slice(0, 1);
     return h.slice().sort((a, b) => pkVal(b) - pkVal(a)).slice(0, 2);
   }
   const POKER = {
@@ -64,16 +66,20 @@
     setVariant(id) { this.variant = id === '24' ? '24' : '12'; },
     get limit() { return +this.variant; },
     get followPrompt() { return this.prompt0(); },
-    ANTE: 1, SIZES: [2, 4], RAISES: 3, PURSE: 50,
+    ANTE: 1, RAISES: 3, PURSE: 50,
+    // The hall's limits, and the two that can be changed under Options.
+    toggles: [{ id: 'draw5', label: 'Draw up to five', default: false }, { id: 'big', label: 'Bets of 5 and 10', default: false }], drawMax: 3, bigBets: false,
+    setToggle(id, on) { if (id === 'draw5') this.drawMax = on ? 5 : 3; if (id === 'big') this.bigBets = !!on; },
+    get SIZES() { return this.bigBets ? [5, 10] : [2, 4]; },
     rules: [
       'Each player starts with 50 chips and antes 1 into the pot before every deal. Five cards each, face down.',
-      'The first round of betting begins at the dealer\'s left. Check while nobody has bet, or bet 2; after a bet, fold, call it, or raise by 2. At most three raises a round. A player who cannot cover a bet may call with all they have left.',
-      'Then the draw: in turn, each player still in throws away up to three cards and is dealt as many new ones. Click the cards to throw, then Draw; or Stand pat.',
+      'The first round of betting begins at the dealer\'s left. Check while nobody has bet, or bet 2; after a bet, fold, call it, or raise by 2. At most three raises a round. A player who cannot cover a bet may call with all they have left. (With Bets of 5 and 10 on, under Options, the bets are 5 here and 10 after the draw.)',
+      'Then the draw: in turn, each player still in throws away up to three cards (five, with Draw up to five on) and is dealt as many new ones. Click the cards to throw, then Draw; or Stand pat.',
       'A second round of betting, now in 4s. Then the showdown: the best hand wins the pot. If everyone else folds, the last player in takes it without showing.',
       'The hands, best first: a straight flush, fours, a full house, a flush, a straight (the ace high or low), threes, two pairs, one pair, the highest card. Suits are all equal; a tie splits the pot.',
       'After twelve deals (or twenty-four), or when one player has every chip, the most chips wins.'
     ],
-    source: 'Draw poker as the American Hoyle of 1875 and R. F. Foster\'s Practical Poker (1905) give it, with Wikipedia and David Parlett\'s pagat.com for its history. Everyone antes, the bets are fixed at 2 and 4 with three raises a round, and the draw is at most three cards: those are the hall\'s choices, from among the many limits players set.',
+    source: 'Draw poker as the American Hoyle of 1875 and R. F. Foster\'s Practical Poker (1905) give it, with Wikipedia and David Parlett\'s pagat.com for its history. Everyone antes, the bets are fixed at 2 and 4 with three raises a round, and the draw is at most three cards: those are the hall\'s choices, from among the many limits players set, and the draw and the bets can be changed under Options.',
     init() {
       if (!this.seatCounts.includes(this.seats)) this.seats = this.seatsDefault;
       this.n = this.seats; this.purse = Array(this.n).fill(this.PURSE); this.dealNo = 0; this.dealer = this.n - 1;
@@ -118,7 +124,7 @@
     },
     prompt0(pl = this.toMove) {
       if (this.stage === 'next') return this.notes.join(' ') + (this.decided ? ' Press See the result.' : ' Press Next deal when you are ready.');
-      if (this.stage === 'draw') return 'The draw: click up to three cards to throw away, then Draw; or Stand pat.';
+      if (this.stage === 'draw') return `The draw: click up to ${this.drawMax === 5 ? 'five' : 'three'} cards to throw away, then Draw; or Stand pat.`;
       const need = this.toCall - this.bet[this.toMove];
       return `The pot holds ${this.pot}. ${need > 0 ? `${need} to call.` : 'Nobody has bet yet.'}`;
     },
@@ -128,7 +134,7 @@
       if (this.stage === 'next') return pl === 0 ? [{ pl, kind: 'next', label: this.decided ? 'See the result' : 'Next deal' }] : [];
       const s = this.toMove; if (!seatPlays(this, s, pl)) return [];
       if (this.stage === 'draw') {
-        const h = this.hands[s], out = h.filter(c => this.marked.includes(c) || this.marked.length < 3).map(card => ({ pl, seat: s, kind: 'mark', card }));
+        const h = this.hands[s], out = h.filter(c => this.marked.includes(c) || this.marked.length < this.drawMax).map(card => ({ pl, seat: s, kind: 'mark', card }));
         out.push({ pl, seat: s, kind: 'draw', cards: this.marked.slice(), label: this.marked.length ? `Draw ${this.marked.length}` : 'Stand pat' });
         return out;
       }
@@ -153,7 +159,7 @@
       const s = m.seat, who = this.who(s), events = [];
       if (m.kind === 'mark') { const i = this.marked.indexOf(m.card); if (i >= 0) this.marked.splice(i, 1); else this.marked.push(m.card); return { note: '', events: [{ type: 'mark' }] }; }
       if (m.kind === 'draw') {
-        const throwN = (m.cards || this.marked).filter(c => this.hands[s].includes(c)).slice(0, 3), h = this.hands[s];
+        const throwN = (m.cards || this.marked).filter(c => this.hands[s].includes(c)).slice(0, this.drawMax), h = this.hands[s];
         for (const c of throwN) { h.splice(h.indexOf(c), 1); this.discards[s].push(c); }
         const got = [];
         for (let k = 0; k < throwN.length; k++) {
@@ -245,19 +251,23 @@
       const others = this.seatList().filter(t => t !== s && this.inHand(t)), cond = LEVEL.name !== 'gentle';
       let win = 0;
       for (let k = 0; k < N; k++) {
-        const d = pkShuffle(pool.slice());
+        // The unseen cards, dealt out; the cards thrown at a draw go back under them, as the real pack is made up
+        // again from the discards when it runs out (six players drawing five each can need more than 47 cards).
+        const d = pkShuffle(pool.slice()), spare = [];
+        const take = n => { if (d.length < n) d.push(...pkShuffle(spare.splice(0))); return d.splice(0, n); };
+        const draw = (h, kp) => { spare.push(...h.filter(c => !kp.includes(c))); return kp.concat(take(5 - kp.length)); };
         let mine = this.hands[s];
-        if (this.stage === 'bet1') { const keep = pkKeep(mine), add = d.splice(0, 5 - keep.length); mine = keep.concat(add); }
+        if (this.stage === 'bet1') mine = draw(mine, pkKeep(mine, this.drawMax));
         const ms = pkScore(mine);
         let best = -1, tie = 1;
         for (const t of others) {
           let h;
           for (let tries = 0; tries < 12; tries++) {
-            h = d.splice(0, 5);
-            if (this.stage === 'bet1') { const kp = pkKeep(h); h = kp.concat(d.splice(0, 5 - kp.length)); break; }
-            if (!cond || this.drew[t] < 0) break;
-            const kp = pkKeep(h); if (5 - kp.length === this.drew[t]) { h = kp.concat(d.splice(0, this.drew[t])); break; }
-            d.push(...h); if (tries === 11) h = d.splice(0, 5);
+            h = take(5);
+            if (this.stage === 'bet1') { h = draw(h, pkKeep(h, this.drawMax)); break; }
+            if (!cond || this.drew[t] < 0 || tries === 11) break;
+            const kp = pkKeep(h, this.drawMax); if (5 - kp.length === this.drew[t]) { h = draw(h, kp); break; }
+            d.push(...h);
           }
           const sc = pkScore(h);
           if (sc > best) { best = sc; tie = 1; } else if (sc === best) tie++;
@@ -287,7 +297,7 @@
       if (this.stage === 'next') return [{ pl: 0, kind: 'next' }];
       const s = this.toMove, pl = this.people ? s : s === 0 ? 0 : 1;
       if (this.stage === 'draw') {
-        const keep = pkKeep(this.hands[s]), out = this.hands[s].filter(c => !keep.includes(c)).slice(0, 3);
+        const keep = pkKeep(this.hands[s], this.drawMax), out = this.hands[s].filter(c => !keep.includes(c)).slice(0, this.drawMax);
         return out.map(card => ({ pl, seat: s, kind: 'mark', card })).concat([{ pl, seat: s, kind: 'draw', cards: out, label: out.length ? `Draw ${out.length}` : 'Stand pat' }]);
       }
       return [this.choose(s)];

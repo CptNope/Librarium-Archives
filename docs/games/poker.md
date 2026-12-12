@@ -48,7 +48,7 @@ Through the 1830s and 1840s it took up the full pack of 52 and the flush, and at
 
 By 1875 the American Hoyle gave jackpots and other forms beside draw, and in 1905 R. F. Foster's Practical Poker set the game down as it was then played. Through every change the heart of it stayed the same: the cards are dealt, but the pot goes to whoever bets best, and the best hand need never be shown if nobody dares to call.
 
-> The table plays draw poker of the 1870s with fixed bets: everyone antes 1, bets are 2 before the draw and 4 after, three raises a round at most, and a draw of up to three cards. Players set their own limits, then as now; these are the hall's.
+> The table plays draw poker of the 1870s with fixed bets: everyone antes 1, bets are 2 before the draw and 4 after, three raises a round at most, and a draw of up to three cards. Players set their own limits, then as now; these are the hall's, and under Options you can draw up to five or bet 5 and 10.
 
 ## A turn
 
@@ -73,17 +73,17 @@ Seats: You, West, North, East.
 ## The rules as played here
 
 1. Each player starts with 50 chips and antes 1 into the pot before every deal. Five cards each, face down.
-2. The first round of betting begins at the dealer's left. Check while nobody has bet, or bet 2; after a bet, fold, call it, or raise by 2. At most three raises a round. A player who cannot cover a bet may call with all they have left.
-3. Then the draw: in turn, each player still in throws away up to three cards and is dealt as many new ones. Click the cards to throw, then Draw; or Stand pat.
+2. The first round of betting begins at the dealer's left. Check while nobody has bet, or bet 2; after a bet, fold, call it, or raise by 2. At most three raises a round. A player who cannot cover a bet may call with all they have left. (With Bets of 5 and 10 on, under Options, the bets are 5 here and 10 after the draw.)
+3. Then the draw: in turn, each player still in throws away up to three cards (five, with Draw up to five on) and is dealt as many new ones. Click the cards to throw, then Draw; or Stand pat.
 4. A second round of betting, now in 4s. Then the showdown: the best hand wins the pot. If everyone else folds, the last player in takes it without showing.
 5. The hands, best first: a straight flush, fours, a full house, a flush, a straight (the ace high or low), threes, two pairs, one pair, the highest card. Suits are all equal; a tie splits the pot.
 6. After twelve deals (or twenty-four), or when one player has every chip, the most chips wins.
 
-**Source:** Draw poker as the American Hoyle of 1875 and R. F. Foster's Practical Poker (1905) give it, with Wikipedia and David Parlett's pagat.com for its history. Everyone antes, the bets are fixed at 2 and 4 with three raises a round, and the draw is at most three cards: those are the hall's choices, from among the many limits players set.
+**Source:** Draw poker as the American Hoyle of 1875 and R. F. Foster's Practical Poker (1905) give it, with Wikipedia and David Parlett's pagat.com for its history. Everyone antes, the bets are fixed at 2 and 4 with three raises a round, and the draw is at most three cards: those are the hall's choices, from among the many limits players set, and the draw and the bets can be changed under Options.
 
 ### Rule choices
 
-- **Poker** is draw poker as the American Hoyle of 1875 and R. F. Foster's *Practical Poker* (1905) give it: a 52-card pack, five cards each, a round of betting, one draw and a second round, the hands from a straight flush down to the highest card, the ace high or low in a straight, no wild cards. The limits are the hall's: everyone antes 1 each deal, bets and raises are 2 before the draw and 4 after with three raises a round, a draw of at most three cards, and 50 chips each for twelve deals (or twenty-four). A player who cannot cover a bet calls with what is left and plays for the main pot only; side pots go to the best hand among those who put that much in. Jackpots (opening only on a pair of jacks or better) are not played.
+- **Poker** is draw poker as the American Hoyle of 1875 and R. F. Foster's *Practical Poker* (1905) give it: a 52-card pack, five cards each, a round of betting, one draw and a second round, the hands from a straight flush down to the highest card, the ace high or low in a straight, no wild cards. The limits are the hall's: everyone antes 1 each deal, bets and raises are 2 before the draw and 4 after with three raises a round, a draw of at most three cards, and 50 chips each for twelve deals (or twenty-four). Two can be changed under Options: Draw up to five (the older rule; if the pack runs out, the cards already thrown are shuffled to make more), and Bets of 5 and 10. A player who cannot cover a bet calls with what is left and plays for the main pot only; side pots go to the best hand among those who put that much in. Jackpots (opening only on a pair of jacks or better) are not played.
 
 ### Game
 
@@ -93,6 +93,15 @@ Chosen at the table under Options. Changing it restarts the game.
 | --- | --- |
 | Twelve deals | the default |
 | Twenty-four deals |  |
+
+### Rules you can turn on or off
+
+Each is a button under Options. Changing one restarts the game.
+
+| Rule | Default |
+| --- | --- |
+| Draw up to five | off |
+| Bets of 5 and 10 | off |
 
 ## At the table
 

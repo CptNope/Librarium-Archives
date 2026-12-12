@@ -37,7 +37,9 @@ const PULUC_P = {
   ringTone: m => (m.cap ? 'ember' : 'gold'),
   async play(m) {
     const G = GAMES.puluc, tok = play.token;
-    const s = m.kind === 'enter' ? null : G.stackOf(m.piece), pcs = s ? s.pcs.slice() : [m.piece];
+    // The stones that move: a new one, a whole tower, or (freeing one of yours) the part of a tower from m.piece up.
+    const t = m.kind === 'split' ? G.st.find(x => x.pcs.includes(m.piece)) : null, s = m.kind === 'enter' || t ? null : G.stackOf(m.piece);
+    const pcs = t ? t.pcs.slice(t.pcs.indexOf(m.piece)) : s ? s.pcs.slice() : [m.piece];
     const meshes = pcs.map(k => this.ex.pieces[k]), base = meshes.map(x => x.position.y - this.y());
     const steps = G.steps(m), res = G.apply(m);
     // The stack is carried along the road, one space a hop; then everything settles where the rules put it.

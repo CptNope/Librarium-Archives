@@ -98,8 +98,12 @@ flowchart LR
 | Months | Hanafuda (koi-koi) | 3 · 6 (default) · 12 |
 | Played | Ganjifa | by day (the mir of red gold opens) · by night (white gold) |
 | Counters | Zohn Ahl | 8 · 16 |
+| Rules on or off | Hex | Swap rule (off) |
+| | Poker | Draw up to five (off: up to three) · Bets of 5 and 10 (off: 2 and 4) |
+| | Salvo | Finish the round (on: both salvos in every round, and both fleets sunk together is a draw; off: the first to sink the whole fleet wins) |
+| | Puluc | Free your own from a tower (off; on, as R. C. Bell allows) |
 
-Choosing a variant, an opponent or how many play restarts the game, and every choice is remembered.
+Choosing a variant, a rule, an opponent or how many play restarts the game, and every choice is remembered. Online, the host's choices are the room's.
 
 ## Playing online
 

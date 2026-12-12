@@ -3953,3 +3953,41 @@ test('Poker: every Scribe plays a whole game, the chips always add up, and Fair 
   assert.ok(fair / 16 > 50, `Fair ends with ${fair / 16} chips on average against two Gentle Scribes`);
   rules.setLevel('fair'); PK.seats = 4;
 });
+
+/* ------------------------------------------------ The rules under Options */
+test('Salvo, with Finish the round off: the first to sink the whole fleet wins at once', () => {
+  SV.setToggle('round', false);
+  SV.init(); SV.fleet = [svFleet(0, SV_A), svFleet(1, SV_A)]; SV.apply({ pl: 0, kind: 'ready' }); SV.apply({ pl: 1, kind: 'ready' });
+  const cells = SV_A.flat();
+  SV.shots[0] = cells.slice(1).map(q => ({ q, hit: 1, ship: 0, sunk: 0 })); SV.wrecks[1] = SV_A.slice(1).map((c, k) => ({ ship: k + 1, cells: c })); SV.left = 1;
+  SV.apply({ pl: 0, kind: 'shot', q: 0 }); assert.equal(SV.over.winner, 0, 'no last salvo for the Scribe');
+  SV.init(); SV.fleet = [svFleet(0, SV_A), svFleet(1, SV_A)]; SV.apply({ pl: 0, kind: 'ready' }); SV.apply({ pl: 1, kind: 'ready' });
+  SV.apply({ pl: 0, kind: 'shot', q: 80 }); for (const q of [50, 51, 52, 53, 54, 55, 56, 57]) SV.apply({ pl: 0, kind: 'shot', q });
+  assert.equal(SV.toMove, 1); assert.equal(SV.left, 8, 'a submarine down already counts: eight shots');
+  SV.setToggle('round', true);
+});
+test('Poker, with Draw up to five and Bets of 5 and 10', () => {
+  PK.setToggle('draw5', true); PK.setToggle('big', true); PK.seats = 3; PK.init();
+  const act = kind => { const s = PK.toMove, m = PK.legal(s === 0 ? 0 : 1).find(x => x.kind === kind); assert.ok(m, kind); return PK.apply(m); };
+  act('bet'); assert.equal(PK.toCall, 5, 'a bet of 5 before the draw');
+  act('call'); act('call'); assert.equal(PK.stage, 'draw');
+  const s = PK.toMove, pl = s === 0 ? 0 : 1;
+  for (const c of PK.hands[s]) PK.apply(PK.legal(pl).find(m => m.kind === 'mark' && m.card === c));
+  assert.equal(PK.marked.length, 5, 'all five may be thrown'); PK.apply(PK.legal(pl).find(m => m.kind === 'draw')); assert.equal(PK.drew[s], 5); assert.equal(PK.hands[s].length, 5);
+  while (PK.stage === 'draw') PK.apply(PK.aiPlan().at(-1));
+  act('bet'); assert.equal(PK.toCall, 10, 'and 10 after it');
+  assert.deepEqual(PK.keep([[2, 0], [6, 1], [9, 2], [11, 3], [14, 1]].map(([v, su]) => pkc(v, su))).length, 2);
+  assert.equal(rules.poker.keep([[2, 0], [6, 1], [9, 2], [11, 3], [14, 1]].map(([v, su]) => pkc(v, su)), 5).length, 1, 'up to five: an ace alone is kept');
+  PK.setToggle('draw5', false); PK.setToggle('big', false); PK.seats = 4;
+});
+test('Puluc, with Free your own from a tower: the part above your stone moves on and leaves it free', () => {
+  PU.setToggle('rescue', true); PU.init();
+  // Your tower on 4: a Scribe's stone (5) at the bottom, yours (0) on it, a Scribe's (6) that took them, and yours (1) on top.
+  for (const k of [0, 1, 5, 6]) PU.pc[k].at = 'board'; PU.st.push({ pos: 4, pcs: [5, 0, 6, 1], home: true });
+  const m = PU.legal(0, 2).find(x => x.kind === 'split'); assert.ok(m); assert.equal(m.piece, 6); assert.equal(m.to, 2);
+  const res = PU.apply(m); assert.match(res.note, /free one of your stones/);
+  assert.deepEqual(PU.stackAt(4).pcs, [5, 0], 'your stone stays, free, on its prisoner'); assert.equal(PU.owner(PU.stackAt(4)), 0);
+  assert.deepEqual(PU.stackAt(2).pcs, [6, 1], 'the rest goes on toward your house');
+  PU.setToggle('rescue', false); PU.init(); for (const k of [0, 1, 5, 6]) PU.pc[k].at = 'board'; PU.st.push({ pos: 4, pcs: [5, 0, 6, 1], home: true });
+  assert.ok(!PU.legal(0, 2).some(x => x.kind === 'split'), 'off by default');
+});

@@ -46,7 +46,7 @@ In 1931 the Starex company sold it in the United States as Salvo, a pad of print
 
 In 1967 Milton Bradley made it Battleship, with plastic pegboards and little ships, and the paper game became the plastic one most people know. It has been an electronic game, a computer game and a film since. The pencil and paper still work.
 
-> The sheet is drawn for the hall in the manner of the old pads, not copied from any one. The fleet of nine ships follows the University of Waterloo's Elliott Avedon Museum. Each shot is answered at once and a hit names its ship, and a round always ends with both sides' salvos: those are the hall's rules.
+> The sheet is drawn for the hall in the manner of the old pads, not copied from any one. The fleet of nine ships follows the University of Waterloo's Elliott Avedon Museum. Each shot is answered at once and a hit names its ship, and a round always ends with both sides' salvos: those are the hall's rules. Turn off Finish the round under Options for the stricter game, where the first to sink the whole fleet wins.
 
 ## A turn
 
@@ -73,13 +73,21 @@ flowchart TD
 2. First set out your fleet: press Another arrangement until you like it, then Ready. The Scribe sets out its own in secret.
 3. Then take turns to fire a salvo: one shot for every ship you had afloat when the round began, so nine at first. You fire first in each round, then the Scribe. Fire each shot by choosing a square of the Scribe's sea, on the sheet across the table.
 4. Each shot is answered at once: a miss, or a hit, which names the ship struck. When every square of a ship has been hit, it is sunk.
-5. Sink the whole fleet to win. If you sink the last ship, the Scribe still fires the rest of the round: sink your last ship too and it is a draw.
+5. Sink the whole fleet to win. If you sink the last ship, the Scribe still fires the rest of the round: sink your last ship too and it is a draw. With Finish the round off (under Options), each salvo counts the ships afloat as it begins, and the first to sink the whole fleet wins at once.
 
 **Source:** Salvo as the paper pads of the 1930s and 1940s played it, after Wikipedia and the University of Waterloo's Elliott Avedon Museum, whose fleet of nine ships this is. That each shot is answered at once, and that a hit names its ship, are the hall's choices: some players told only how many shots of a salvo had hit.
 
 ### Rule choices
 
-- **Salvo** is the pencil-and-paper game the pads of the 1930s and 1940s printed: a 10 × 10 sea for each player, rows A to J and columns 1 to 10, and the fleet of nine ships the University of Waterloo's Elliott Avedon Museum gives (a battleship of 4, two cruisers of 3, four destroyers of 2 and two submarines of 1), laid straight and never touching, not even at a corner. A salvo is one shot for each ship afloat when the round began, so the second player fires the round out even after losing its last ship, and both fleets sunk in one round is a draw (without that, the first to fire won three games in four between Scribes). Each shot is answered at once and a hit names the ship it struck, which some players did not tell; you set out your fleet by drawing arrangements rather than square by square. The Scribe at Fair and Sharp finishes a ship it has hit before hunting again, since each ship sunk is a shot fewer for you.
+- **Salvo** is the pencil-and-paper game the pads of the 1930s and 1940s printed: a 10 × 10 sea for each player, rows A to J and columns 1 to 10, and the fleet of nine ships the University of Waterloo's Elliott Avedon Museum gives (a battleship of 4, two cruisers of 3, four destroyers of 2 and two submarines of 1), laid straight and never touching, not even at a corner. A salvo is one shot for each ship afloat when the round began, so the second player fires the round out even after losing its last ship, and both fleets sunk in one round is a draw (without that, the first to fire won three games in four between Scribes). Finish the round can be turned off under Options, for the stricter game where each salvo counts the ships afloat as it begins and the first to sink the whole fleet wins. Each shot is answered at once and a hit names the ship it struck, which some players did not tell; you set out your fleet by drawing arrangements rather than square by square. The Scribe at Fair and Sharp finishes a ship it has hit before hunting again, since each ship sunk is a shot fewer for you.
+
+### Rules you can turn on or off
+
+Each is a button under Options. Changing one restarts the game.
+
+| Rule | Default |
+| --- | --- |
+| Finish the round | on |
 
 ## At the table
 

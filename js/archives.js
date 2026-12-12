@@ -5542,7 +5542,7 @@ const STOPS = [
     build: buildMansion },
   { id: 'poker', wing: 5, title: 'Poker', short: 'Poker (Draw Poker)', date: 'draw poker by 1850 CE', rail: 'Poker',
     eyebrow: 'New Orleans and the Mississippi', status: ['known', 'Rules survive in print'], game: 'poker',
-    note: 'The table plays draw poker of the 1870s with fixed bets: everyone antes 1, bets are 2 before the draw and 4 after, three raises a round at most, and a draw of up to three cards. Players set their own limits, then as now; these are the hall\'s.',
+    note: 'The table plays draw poker of the 1870s with fixed bets: everyone antes 1, bets are 2 before the draw and 4 after, three raises a round at most, and a draw of up to three cards. Players set their own limits, then as now; these are the hall\'s, and under Options you can draw up to five or bet 5 and 10.',
     body: [
       'Poker grew up in New Orleans and on the Mississippi steamboats. Two men who saw it early, the actor Joe Cowell and the reformed gambler Jonathan H. Green, show it well in use by 1829, as a game for four players with twenty cards: the aces down to the tens, five to each, no draw, and a bet on the best hand.',
       'Through the 1830s and 1840s it took up the full pack of 52 and the flush, and at the end of that time the draw: after a first round of betting, each player could throw away cards and draw new ones before betting again. Draw poker is first mentioned in print in the American edition of Bohn\'s New Handbook of Games in 1850. The straight was added a little later; The American Hoyle of 1864 has it, and stud poker too.',
@@ -5681,7 +5681,7 @@ const STOPS = [
     build: buildBridge },
   { id: 'salvo', wing: 5, title: 'Salvo', date: '1931 CE', rail: 'Salvo',
     eyebrow: 'United States, from an older game on paper', status: ['known', 'Rules survive in print'], game: 'salvo',
-    note: 'The sheet is drawn for the hall in the manner of the old pads, not copied from any one. The fleet of nine ships follows the University of Waterloo\'s Elliott Avedon Museum. Each shot is answered at once and a hit names its ship, and a round always ends with both sides\' salvos: those are the hall\'s rules.',
+    note: 'The sheet is drawn for the hall in the manner of the old pads, not copied from any one. The fleet of nine ships follows the University of Waterloo\'s Elliott Avedon Museum. Each shot is answered at once and a hit names its ship, and a round always ends with both sides\' salvos: those are the hall\'s rules. Turn off Finish the round under Options for the stricter game, where the first to sink the whole fleet wins.',
     body: [
       'Long before it came in a box, this was a game for two people with a pencil each and a sheet of squared paper. It is thought to date from the First World War, and Russian officers are said to have played it even earlier. Each player draws a secret fleet on one grid and fires at the other player\'s on another, calling squares like map references: "G6!" "Miss."',
       'In 1931 the Starex company sold it in the United States as Salvo, a pad of printed sheets, and others followed: Strathmore\'s Combat, Milton Bradley\'s Broadsides, a Salvo from Skill-Test Games of South Bend, Indiana, in 1942. In the salvo rule that gave the game its name, you fire one shot for every ship you still have afloat, so every ship lost weakens your next broadside.',
@@ -5813,7 +5813,7 @@ const STOPS = [
     build: buildZohnahl },
   { id: 'puluc', wing: 6, title: 'Puluc', short: 'Puluc (Bul)', date: 'recorded in 1906', rail: 'Puluc',
     eyebrow: 'Belize and Guatemala · the Maya', status: ['known', 'Rules survive in writing'], game: 'puluc',
-    note: 'The mat, the sticks and the stones are made for the hall after the written accounts. The road of nine spaces and one throw a turn follow R. C. Bell; a piece rescued from the middle of a tower, which Bell allows, goes free here only when the tower gets home.',
+    note: 'The mat, the sticks and the stones are made for the hall after the written accounts. The road of nine spaces and one throw a turn follow R. C. Bell. Bell also lets a stone be rescued from the middle of a tower; here it goes free when the tower gets home, unless you turn on Free your own from a tower under Options.',
     body: [
       'Puluc, also called bul or boolik, is a running fight played by Maya peoples of Belize and the Guatemalan highlands, the Mopan and the Kekchi among them. In several Mayan languages bul means to play with dice. The German geographer Karl Sapper described the Kekchi game in 1906, Stewart Culin the next year, and R. C. Bell put it in his Board and Table Games of 1960. Whether it is older than the Spanish conquest nobody knows, though Culin thought so.',
       'A row of sticks or maize kernels laid on the ground or a mat makes the road, and the gaps between them are its spaces, with each side\'s house at one end. The dice are four kernels of maize blackened on one side: count the black sides, and none at all counts five. Pieces run at each other from both ends.',
@@ -8488,7 +8488,9 @@ const PULUC_P = {
   ringTone: m => (m.cap ? 'ember' : 'gold'),
   async play(m) {
     const G = GAMES.puluc, tok = play.token;
-    const s = m.kind === 'enter' ? null : G.stackOf(m.piece), pcs = s ? s.pcs.slice() : [m.piece];
+    // The stones that move: a new one, a whole tower, or (freeing one of yours) the part of a tower from m.piece up.
+    const t = m.kind === 'split' ? G.st.find(x => x.pcs.includes(m.piece)) : null, s = m.kind === 'enter' || t ? null : G.stackOf(m.piece);
+    const pcs = t ? t.pcs.slice(t.pcs.indexOf(m.piece)) : s ? s.pcs.slice() : [m.piece];
     const meshes = pcs.map(k => this.ex.pieces[k]), base = meshes.map(x => x.position.y - this.y());
     const steps = G.steps(m), res = G.apply(m);
     // The stack is carried along the road, one space a hop; then everything settles where the rules put it.

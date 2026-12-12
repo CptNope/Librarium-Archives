@@ -181,6 +181,11 @@ function page(st, i) {
       g.variants.forEach(v => o.push(`| ${cell(v.label)} | ${v.id === g.variant ? 'the default' : ''} |`));
       o.push('');
     }
+    if (g.toggles) {
+      o.push('### Rules you can turn on or off', '', 'Each is a button under Options. Changing one restarts the game.', '', '| Rule | Default |', '| --- | --- |');
+      g.toggles.forEach(t => o.push(`| ${cell(t.label)} | ${t.default ? 'on' : 'off'} |`));
+      o.push('');
+    }
     o.push('## At the table', '', '| | |', '| --- | --- |');
     o.push(`| The Scribe | ${g.solo ? (g.id === 'faro' ? 'Alone, none: the bank only deals. With other punters, the Scribe may take any seat beyond yours, at Gentle, Fair or Sharp' : 'None: Patience is played alone') : 'Gentle, Fair or Sharp (see [the Scribe](../scribe.md#levels))'} |`);
     o.push(`| Pass-and-play with a friend | ${yes(HOT.has(g.id))} |`);

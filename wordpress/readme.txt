@@ -61,7 +61,7 @@ Online play is off unless you set the shortcode's online attribute (or the widge
 == Changelog ==
 
 = 0.75.0 =
-* Three new playable exhibits: draw Poker for three to six (by 1850), Salvo, the paper naval game behind Battleship (1931), and Puluc, the Maya running fight (recorded in 1906). Against the Scribe, with friends, online, and as print and play.
+* Three new playable exhibits: draw Poker for three to six (by 1850), Salvo, the paper naval game behind Battleship (1931), and Puluc, the Maya running fight (recorded in 1906). Against the Scribe, with friends, online, and as print and play; each table's house rules can be changed under Options.
 
 = 0.74.0 =
 * Throws are shown beside the message again instead of tumbling across the table; Hazard's dice, Zohn Ahl's staves and Bell and Hammer's dice turn in place to show the throw.

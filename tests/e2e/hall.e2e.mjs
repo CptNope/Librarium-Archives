@@ -480,6 +480,12 @@ test('new tables: Puluc throws its kernels, Salvo fires from the sheet, Poker de
   const shot = await pick('shot');
   await page.waitForFunction(q => window.__archives.play.game.shots[0].some(s => s.q === q), shot.q, { timeout: LONG });
   assert.equal(await chart(), 4, 'the four kinds of ship');
+  // Its rule under Options: Finish the round, on by default; turned off, the game starts again without it.
+  const toggle = label => page.evaluate(l => { const b = [...document.querySelectorAll('#lm-variant button')].find(x => x.textContent.startsWith(l)); if (!b) return null; const t = b.textContent; b.click(); return t; }, label);
+  assert.equal(await toggle('Finish the round'), 'Finish the round: on');
+  await page.waitForFunction(() => window.__archives.play.game.finishRound === false && window.__archives.play.game.stage === 'setup', null, { timeout: LONG });
+  assert.equal(await toggle('Finish the round'), 'Finish the round: off');
+  await page.waitForFunction(() => window.__archives.play.game.finishRound === true, null, { timeout: LONG });
   await leave();
   // Poker: four players, an ante each, then a bet or a check when it comes round.
   await sit('poker'); await sleep(1500);
@@ -488,6 +494,7 @@ test('new tables: Puluc throws its kernels, Salvo fires from the sheet, Poker de
   const kinds = await page.evaluate(() => window.__archives.play.moves.map(m => m.kind));
   assert.ok(kinds.includes('fold') || kinds.includes('check') || kinds.includes('mark'), kinds.join());
   assert.equal(await chart(), 45, 'nine hands of five cards');
+  assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('#lm-variant button')].map(b => b.textContent).filter(t => /Draw up to five|Bets of 5/.test(t))), ['Draw up to five: off', 'Bets of 5 and 10: off']);
   await leave();
 });
 

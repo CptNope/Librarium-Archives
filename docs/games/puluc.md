@@ -46,7 +46,7 @@ A row of sticks or maize kernels laid on the ground or a mat makes the road, and
 
 Land on an enemy and you take it prisoner: your piece climbs on top and carries it back toward your house, where it dies. But a tower belongs to whoever is on top, so the enemy can land on it, take the whole tower and free their own. The linguist Lieve Verbeeck watched the game played in southern Belize and in 1998 described five ways of playing it, some on roads of twenty spaces or more.
 
-> The mat, the sticks and the stones are made for the hall after the written accounts. The road of nine spaces and one throw a turn follow R. C. Bell; a piece rescued from the middle of a tower, which Bell allows, goes free here only when the tower gets home.
+> The mat, the sticks and the stones are made for the hall after the written accounts. The road of nine spaces and one throw a turn follow R. C. Bell. Bell also lets a stone be rescued from the middle of a tower; here it goes free when the tower gets home, unless you turn on Free your own from a tower under Options.
 
 ## A turn
 
@@ -73,13 +73,22 @@ flowchart TD
 3. A piece may jump over any others, but may not land on one of yours.
 4. Land on an enemy piece and you take it prisoner: your piece sits on top of it, and the tower turns round and heads back to your house, taking any piece it lands on as it goes. A tower belongs to whoever is on top, so the enemy can land on it and take the whole tower, freeing their own pieces in it.
 5. A piece that runs off the far end of the road goes home to your house, to come out again. A tower that gets home kills the enemy pieces in it, and yours in it are free again.
-6. Kill all five of the Scribe's pieces to win.
+6. With Free your own from a tower on (under Options), as R. C. Bell allows: when a tower of yours holds one of your stones under an enemy one, you may move just the part from that enemy stone up, and leave your stone free on the space.
+7. Kill all five of the Scribe's pieces to win.
 
-**Source:** After R. C. Bell, Board and Table Games from Many Civilizations (1960), from Karl Sapper's account of the Kekchi Maya (1906). Bell's rescue of a piece from the middle of a tower is left out, so your pieces in a tower go free when it gets home; and after 200 throws each, the side that has killed more pieces wins: those are our choices.
+**Source:** After R. C. Bell, Board and Table Games from Many Civilizations (1960), from Karl Sapper's account of the Kekchi Maya (1906). Bell's rescue of a piece from the middle of a tower is an option, off unless chosen, so your pieces in a tower go free when it gets home; and after 200 throws each, the side that has killed more pieces wins: those are our choices.
 
 ### Rule choices
 
-- **Puluc:** R. C. Bell's two-player game (1960) from Karl Sapper's account of the Kekchi (1906): a road of nine spaces between two houses, five stones a side running at each other, one throw of four maize kernels a turn (the black sides counted, none counting 5). A stone may jump others but not land on its own side; landing on an enemy stone or tower takes it, the tower turns for its owner's house, and a tower that gets home kills the enemy stones in it and frees its own. Bell also lets a player free their own stone from the middle of an enemy tower they have just topped; the hall frees them only when the tower gets home, which keeps a tower one piece. After 200 throws each, the side that has killed more wins (Bell gives no limit).
+- **Puluc:** R. C. Bell's two-player game (1960) from Karl Sapper's account of the Kekchi (1906): a road of nine spaces between two houses, five stones a side running at each other, one throw of four maize kernels a turn (the black sides counted, none counting 5). A stone may jump others but not land on its own side; landing on an enemy stone or tower takes it, the tower turns for its owner's house, and a tower that gets home kills the enemy stones in it and frees its own. Bell also lets a player free their own stone from the middle of a tower they control; the hall frees them only when the tower gets home, unless Free your own from a tower is turned on under Options: then the part of the tower from the enemy stone on yours upward may move on by itself, leaving your stone free on the space. After 200 throws each, the side that has killed more wins (Bell gives no limit).
+
+### Rules you can turn on or off
+
+Each is a button under Options. Changing one restarts the game.
+
+| Rule | Default |
+| --- | --- |
+| Free your own from a tower | off |
 
 ## At the table
 

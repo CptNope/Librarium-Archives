@@ -13918,15 +13918,18 @@
   const PL_P = { 1: 4 / 16, 2: 6 / 16, 3: 4 / 16, 4: 1 / 16, 5: 1 / 16 }; // chances of each throw
   const PULUC = {
     id: 'puluc', name: 'Puluc', dice: true, first: 0, N: 9, PIECES: 5, extraNote: '',
+    toggles: [{ id: 'rescue', label: 'Free your own from a tower', default: false }], rescue: false,
+    setToggle(id, on) { if (id === 'rescue') this.rescue = !!on; },
     rules: [
       'You have five pale stones in your house, at the left end of the road; the Scribe has five dark ones in its house at the right. The road between is nine spaces. Your pieces run to the right, the Scribe\'s to the left.',
       'Throw four maize kernels, each blackened on one side, and count the black sides: 1 to 4 count as many, and none counts 5. Each throw moves one piece: bring a new one out of your house onto the road, or move one already out.',
       'A piece may jump over any others, but may not land on one of yours.',
       'Land on an enemy piece and you take it prisoner: your piece sits on top of it, and the tower turns round and heads back to your house, taking any piece it lands on as it goes. A tower belongs to whoever is on top, so the enemy can land on it and take the whole tower, freeing their own pieces in it.',
       'A piece that runs off the far end of the road goes home to your house, to come out again. A tower that gets home kills the enemy pieces in it, and yours in it are free again.',
+      'With Free your own from a tower on (under Options), as R. C. Bell allows: when a tower of yours holds one of your stones under an enemy one, you may move just the part from that enemy stone up, and leave your stone free on the space.',
       'Kill all five of the Scribe\'s pieces to win.'
     ],
-    source: 'After R. C. Bell, Board and Table Games from Many Civilizations (1960), from Karl Sapper\'s account of the Kekchi Maya (1906). Bell\'s rescue of a piece from the middle of a tower is left out, so your pieces in a tower go free when it gets home; and after 200 throws each, the side that has killed more pieces wins: those are our choices.',
+    source: 'After R. C. Bell, Board and Table Games from Many Civilizations (1960), from Karl Sapper\'s account of the Kekchi Maya (1906). Bell\'s rescue of a piece from the middle of a tower is an option, off unless chosen, so your pieces in a tower go free when it gets home; and after 200 throws each, the side that has killed more pieces wins: those are our choices.',
     init() {
       this.pc = []; // each piece: its owner, and where it is: in its house, out on the road, or dead
       for (const pl of [0, 1]) for (let k = 0; k < this.PIECES; k++) this.pc.push({ pl, at: 'house' });
@@ -13943,6 +13946,8 @@
     entry(pl, v) { return pl ? this.N + 1 - v : v; },
     roll() { const f = [0, 0, 0, 0].map(() => (Math.random() < 0.5 ? 1 : 0)); const n = f.reduce((a, b) => a + b, 0); return { faces: f, value: n || 5 }; },
     rollName(r) { return r.faces.some(f => f) ? String(r.value) : 'no black side: 5'; },
+    // Where a tower of pl's may be split to free one of pl's own stones: the highest of them with an enemy stone on it.
+    splitAt(s, pl) { for (let i = s.pcs.length - 2; i >= 0; i--) if (this.pc[s.pcs[i]].pl === pl && this.pc[s.pcs[i + 1]].pl !== pl) return i; return -1; },
     // The enemy pieces a move would take.
     prisoners(s) { return s ? s.pcs.length : 0; },
     legal(pl, value) {
@@ -13960,6 +13965,17 @@
         if (o && this.owner(o) === pl) continue;
         out.push({ pl, kind: 'move', piece: this.top(s), from: s.pos, to, cap: o ? o.pcs.length : 0 });
       }
+      // Bell's rescue (an option): from a tower of yours, the part above one of your own stones held prisoner
+      // moves on by itself, and leaves your stone free on the space with whatever lies under it.
+      if (this.rescue) for (const s of this.st) {
+        if (this.owner(s) !== pl) continue;
+        const i = this.splitAt(s, pl); if (i < 0) continue;
+        const to = s.pos + this.dir(pl, true) * value;
+        if (to <= 0 || to > N) { out.push({ pl, kind: 'split', piece: s.pcs[i + 1], from: s.pos, to: to <= 0 ? 0 : N + 1, cap: 0, home: true }); continue; }
+        const o = this.stackAt(to);
+        if (o && this.owner(o) === pl) continue;
+        out.push({ pl, kind: 'split', piece: s.pcs[i + 1], from: s.pos, to, cap: o ? o.pcs.length : 0 });
+      }
       return out;
     },
     // The spaces a piece passes over, for the table to hop it along.
@@ -13971,16 +13987,23 @@
     apply(m) {
       const me = m.pl === 0, res = { note: '' }, N = this.N;
       this.throws++;
-      let s;
+      let s, freeNote = '';
       if (m.kind === 'enter') { this.pc[m.piece].at = 'board'; s = { pos: m.from, pcs: [m.piece], home: false }; this.st.push(s); }
-      else s = this.stackOf(m.piece);
-      if (m.kind === 'off' || m.kind === 'home') {
+      else if (m.kind === 'split') { // the part from m.piece up goes on; the stone below it is free where it stands
+        const t = this.st.find(x => x.pcs.includes(m.piece)), k = t.pcs.indexOf(m.piece);
+        s = { pos: t.pos, pcs: t.pcs.slice(k), home: true };
+        t.pcs = t.pcs.slice(0, k); t.home = t.pcs.some(x => this.pc[x].pl !== m.pl);
+        this.st.push(s);
+        freeNote = me ? 'You free one of your stones from the tower.' : 'The Scribe frees one of its stones from the tower.';
+      } else s = this.stackOf(m.piece);
+      const kind = m.kind === 'split' ? (m.home ? 'home' : 'move') : m.kind;
+      if (kind === 'off' || kind === 'home') {
         this.st.splice(this.st.indexOf(s), 1);
         let dead = 0, freed = 0;
         for (const k of s.pcs) { const p = this.pc[k]; if (p.pl === m.pl) { p.at = 'house'; if (k !== m.piece) freed++; } else { p.at = 'dead'; dead++; } }
         this.killed[m.pl] += dead;
         if (dead) res.note = me ? `Your tower is home: ${dead === 1 ? 'a Scribe\'s piece is' : `${dead} Scribe's pieces are`} killed${freed ? ', and your own pieces in it are free' : ''}.` : `The Scribe's tower is home: ${dead === 1 ? 'one of your pieces is' : `${dead} of your pieces are`} killed${freed ? ', and its own pieces are free' : ''}.`;
-        else if (m.kind === 'off') res.note = me ? 'Your piece runs off the end of the road and goes home to your house.' : 'The Scribe\'s piece runs off the end of the road and goes home.';
+        else if (kind === 'off') res.note = me ? 'Your piece runs off the end of the road and goes home to your house.' : 'The Scribe\'s piece runs off the end of the road and goes home.';
       } else {
         const o = this.stackAt(m.to);
         if (o) { // take the tower: this stack sits on top of it, and turns for home
@@ -13993,6 +14016,7 @@
         s.pos = m.to;
       }
       for (const pl of [0, 1]) if (!this.alive(pl)) this.over = { winner: 1 - pl, text: pl ? 'You have killed every one of the Scribe\'s pieces.' : 'The Scribe has killed every one of your pieces.' };
+      if (freeNote) res.note = (freeNote + ' ' + res.note).trim();
       if (!this.over && this.throws >= 400) {
         const a = this.killed[0], c = this.killed[1];
         this.over = { winner: a > c ? 0 : c > a ? 1 : -1, text: `After 200 throws each you have killed ${a} of the Scribe's pieces and the Scribe ${c} of yours.` };
@@ -14077,13 +14101,15 @@
   const SV_LINES = (() => { const out = {}; for (const n of [1, 2, 3, 4]) { out[n] = []; for (let r = 0; r < 10; r++) for (let c = 0; c < 10; c++) { if (c + n <= 10) out[n].push(Array.from({ length: n }, (_, k) => r * 10 + c + k)); if (n > 1 && r + n <= 10) out[n].push(Array.from({ length: n }, (_, k) => (r + k) * 10 + c)); } } return out; })();
   const SALVO = {
     id: 'salvo', name: 'Salvo', dice: false, first: 0, FLEET: SV_FLEET, START: SV_START, ROWS: SV_ROWS, cellName: svName, cellOf: svCell, shipOf: svShip, handWord: 'fleet',
+    toggles: [{ id: 'round', label: 'Finish the round', default: true }], finishRound: true,
+    setToggle(id, on) { if (id === 'round') this.finishRound = !!on; },
     cardName: id => (id >= 1000 ? `ship's square ${svName(id % 100)}` : 'a ship\'s square'), // the online views treat each square of a fleet as a card
     rules: [
       'Each side has a sea of 10 × 10 squares, rows A to J and columns 1 to 10, and a fleet of nine ships: a battleship of 4 squares, two cruisers of 3, four destroyers of 2 and two submarines of 1. Ships lie straight along a row or a column, and never touch, not even at a corner.',
       'First set out your fleet: press Another arrangement until you like it, then Ready. The Scribe sets out its own in secret.',
       'Then take turns to fire a salvo: one shot for every ship you had afloat when the round began, so nine at first. You fire first in each round, then the Scribe. Fire each shot by choosing a square of the Scribe\'s sea, on the sheet across the table.',
       'Each shot is answered at once: a miss, or a hit, which names the ship struck. When every square of a ship has been hit, it is sunk.',
-      'Sink the whole fleet to win. If you sink the last ship, the Scribe still fires the rest of the round: sink your last ship too and it is a draw.'
+      'Sink the whole fleet to win. If you sink the last ship, the Scribe still fires the rest of the round: sink your last ship too and it is a draw. With Finish the round off (under Options), each salvo counts the ships afloat as it begins, and the first to sink the whole fleet wins at once.'
     ],
     source: 'Salvo as the paper pads of the 1930s and 1940s played it, after Wikipedia and the University of Waterloo\'s Elliott Avedon Museum, whose fleet of nine ships this is. That each shot is answered at once, and that a hit names its ship, are the hall\'s choices: some players told only how many shots of a salvo had hit.',
     init() {
@@ -14163,6 +14189,11 @@
       }
       // The round: the first player's salvo, then the second's, each as many shots as that side had ships afloat
       // when the round began. The second player fires the round out even after losing its last ship.
+      if (!this.finishRound) { // each salvo by itself: the first to sink the fleet wins, and losses count at once
+        if (!this.afloat(opp)) { this.over = { winner: pl, text: me ? 'You have sunk the Scribe\'s whole fleet.' : 'The Scribe has sunk your whole fleet.' }; return { note, shot: rec }; }
+        if (this.left <= 0) { this.salvos++; this.toMove = opp; this.left = this.afloat(opp); }
+        return { note, shot: rec };
+      }
       if (!this.afloat(opp)) {
         if (pl === 1) { this.over = this.sunkAll === 0 ? { winner: -1, text: 'Both fleets went down in the same round: a draw.' } : { winner: 1, text: 'The Scribe has sunk your whole fleet.' }; return { note, shot: rec }; }
         this.sunkAll = 0; this.left = 0;
@@ -14305,8 +14336,8 @@
   }
   /* Which cards to keep at the draw: a made hand stands pat; threes keep three, two pairs four, a pair two; four
    * to a flush, or four in a row open at both ends, keep the four; otherwise the two highest. At most three are
-   * thrown, so at least two are kept. */
-  function pkKeep(h) {
+   * thrown, so at least two are kept (or, with Draw up to five, an ace alone is kept and the rest thrown). */
+  function pkKeep(h, max = 3) {
     const [k] = pkParts(h), byVal = new Map();
     if (k >= 4) return h.slice();
     h.forEach(c => { const v = pkVal(c); if (!byVal.has(v)) byVal.set(v, []); byVal.get(v).push(c); });
@@ -14317,6 +14348,8 @@
       const rest = vs.filter((x, i) => h[i] !== c).sort((a, b) => a - b);
       if (rest[3] - rest[0] === 3 && new Set(rest).size === 4 && rest[0] > 2 && rest[3] < 14) return h.filter(x => x !== c);
     }
+    // Nothing: the two highest; or, where up to five may be drawn, an ace alone (or nothing at all).
+    if (max > 3) return h.filter(c => pkVal(c) === 14).slice(0, 1);
     return h.slice().sort((a, b) => pkVal(b) - pkVal(a)).slice(0, 2);
   }
   const POKER = {
@@ -14328,16 +14361,20 @@
     setVariant(id) { this.variant = id === '24' ? '24' : '12'; },
     get limit() { return +this.variant; },
     get followPrompt() { return this.prompt0(); },
-    ANTE: 1, SIZES: [2, 4], RAISES: 3, PURSE: 50,
+    ANTE: 1, RAISES: 3, PURSE: 50,
+    // The hall's limits, and the two that can be changed under Options.
+    toggles: [{ id: 'draw5', label: 'Draw up to five', default: false }, { id: 'big', label: 'Bets of 5 and 10', default: false }], drawMax: 3, bigBets: false,
+    setToggle(id, on) { if (id === 'draw5') this.drawMax = on ? 5 : 3; if (id === 'big') this.bigBets = !!on; },
+    get SIZES() { return this.bigBets ? [5, 10] : [2, 4]; },
     rules: [
       'Each player starts with 50 chips and antes 1 into the pot before every deal. Five cards each, face down.',
-      'The first round of betting begins at the dealer\'s left. Check while nobody has bet, or bet 2; after a bet, fold, call it, or raise by 2. At most three raises a round. A player who cannot cover a bet may call with all they have left.',
-      'Then the draw: in turn, each player still in throws away up to three cards and is dealt as many new ones. Click the cards to throw, then Draw; or Stand pat.',
+      'The first round of betting begins at the dealer\'s left. Check while nobody has bet, or bet 2; after a bet, fold, call it, or raise by 2. At most three raises a round. A player who cannot cover a bet may call with all they have left. (With Bets of 5 and 10 on, under Options, the bets are 5 here and 10 after the draw.)',
+      'Then the draw: in turn, each player still in throws away up to three cards (five, with Draw up to five on) and is dealt as many new ones. Click the cards to throw, then Draw; or Stand pat.',
       'A second round of betting, now in 4s. Then the showdown: the best hand wins the pot. If everyone else folds, the last player in takes it without showing.',
       'The hands, best first: a straight flush, fours, a full house, a flush, a straight (the ace high or low), threes, two pairs, one pair, the highest card. Suits are all equal; a tie splits the pot.',
       'After twelve deals (or twenty-four), or when one player has every chip, the most chips wins.'
     ],
-    source: 'Draw poker as the American Hoyle of 1875 and R. F. Foster\'s Practical Poker (1905) give it, with Wikipedia and David Parlett\'s pagat.com for its history. Everyone antes, the bets are fixed at 2 and 4 with three raises a round, and the draw is at most three cards: those are the hall\'s choices, from among the many limits players set.',
+    source: 'Draw poker as the American Hoyle of 1875 and R. F. Foster\'s Practical Poker (1905) give it, with Wikipedia and David Parlett\'s pagat.com for its history. Everyone antes, the bets are fixed at 2 and 4 with three raises a round, and the draw is at most three cards: those are the hall\'s choices, from among the many limits players set, and the draw and the bets can be changed under Options.',
     init() {
       if (!this.seatCounts.includes(this.seats)) this.seats = this.seatsDefault;
       this.n = this.seats; this.purse = Array(this.n).fill(this.PURSE); this.dealNo = 0; this.dealer = this.n - 1;
@@ -14382,7 +14419,7 @@
     },
     prompt0(pl = this.toMove) {
       if (this.stage === 'next') return this.notes.join(' ') + (this.decided ? ' Press See the result.' : ' Press Next deal when you are ready.');
-      if (this.stage === 'draw') return 'The draw: click up to three cards to throw away, then Draw; or Stand pat.';
+      if (this.stage === 'draw') return `The draw: click up to ${this.drawMax === 5 ? 'five' : 'three'} cards to throw away, then Draw; or Stand pat.`;
       const need = this.toCall - this.bet[this.toMove];
       return `The pot holds ${this.pot}. ${need > 0 ? `${need} to call.` : 'Nobody has bet yet.'}`;
     },
@@ -14392,7 +14429,7 @@
       if (this.stage === 'next') return pl === 0 ? [{ pl, kind: 'next', label: this.decided ? 'See the result' : 'Next deal' }] : [];
       const s = this.toMove; if (!seatPlays(this, s, pl)) return [];
       if (this.stage === 'draw') {
-        const h = this.hands[s], out = h.filter(c => this.marked.includes(c) || this.marked.length < 3).map(card => ({ pl, seat: s, kind: 'mark', card }));
+        const h = this.hands[s], out = h.filter(c => this.marked.includes(c) || this.marked.length < this.drawMax).map(card => ({ pl, seat: s, kind: 'mark', card }));
         out.push({ pl, seat: s, kind: 'draw', cards: this.marked.slice(), label: this.marked.length ? `Draw ${this.marked.length}` : 'Stand pat' });
         return out;
       }
@@ -14417,7 +14454,7 @@
       const s = m.seat, who = this.who(s), events = [];
       if (m.kind === 'mark') { const i = this.marked.indexOf(m.card); if (i >= 0) this.marked.splice(i, 1); else this.marked.push(m.card); return { note: '', events: [{ type: 'mark' }] }; }
       if (m.kind === 'draw') {
-        const throwN = (m.cards || this.marked).filter(c => this.hands[s].includes(c)).slice(0, 3), h = this.hands[s];
+        const throwN = (m.cards || this.marked).filter(c => this.hands[s].includes(c)).slice(0, this.drawMax), h = this.hands[s];
         for (const c of throwN) { h.splice(h.indexOf(c), 1); this.discards[s].push(c); }
         const got = [];
         for (let k = 0; k < throwN.length; k++) {
@@ -14509,19 +14546,23 @@
       const others = this.seatList().filter(t => t !== s && this.inHand(t)), cond = LEVEL.name !== 'gentle';
       let win = 0;
       for (let k = 0; k < N; k++) {
-        const d = pkShuffle(pool.slice());
+        // The unseen cards, dealt out; the cards thrown at a draw go back under them, as the real pack is made up
+        // again from the discards when it runs out (six players drawing five each can need more than 47 cards).
+        const d = pkShuffle(pool.slice()), spare = [];
+        const take = n => { if (d.length < n) d.push(...pkShuffle(spare.splice(0))); return d.splice(0, n); };
+        const draw = (h, kp) => { spare.push(...h.filter(c => !kp.includes(c))); return kp.concat(take(5 - kp.length)); };
         let mine = this.hands[s];
-        if (this.stage === 'bet1') { const keep = pkKeep(mine), add = d.splice(0, 5 - keep.length); mine = keep.concat(add); }
+        if (this.stage === 'bet1') mine = draw(mine, pkKeep(mine, this.drawMax));
         const ms = pkScore(mine);
         let best = -1, tie = 1;
         for (const t of others) {
           let h;
           for (let tries = 0; tries < 12; tries++) {
-            h = d.splice(0, 5);
-            if (this.stage === 'bet1') { const kp = pkKeep(h); h = kp.concat(d.splice(0, 5 - kp.length)); break; }
-            if (!cond || this.drew[t] < 0) break;
-            const kp = pkKeep(h); if (5 - kp.length === this.drew[t]) { h = kp.concat(d.splice(0, this.drew[t])); break; }
-            d.push(...h); if (tries === 11) h = d.splice(0, 5);
+            h = take(5);
+            if (this.stage === 'bet1') { h = draw(h, pkKeep(h, this.drawMax)); break; }
+            if (!cond || this.drew[t] < 0 || tries === 11) break;
+            const kp = pkKeep(h, this.drawMax); if (5 - kp.length === this.drew[t]) { h = draw(h, kp); break; }
+            d.push(...h);
           }
           const sc = pkScore(h);
           if (sc > best) { best = sc; tie = 1; } else if (sc === best) tie++;
@@ -14551,7 +14592,7 @@
       if (this.stage === 'next') return [{ pl: 0, kind: 'next' }];
       const s = this.toMove, pl = this.people ? s : s === 0 ? 0 : 1;
       if (this.stage === 'draw') {
-        const keep = pkKeep(this.hands[s]), out = this.hands[s].filter(c => !keep.includes(c)).slice(0, 3);
+        const keep = pkKeep(this.hands[s], this.drawMax), out = this.hands[s].filter(c => !keep.includes(c)).slice(0, this.drawMax);
         return out.map(card => ({ pl, seat: s, kind: 'mark', card })).concat([{ pl, seat: s, kind: 'draw', cards: out, label: out.length ? `Draw ${out.length}` : 'Stand pat' }]);
       }
       return [this.choose(s)];

@@ -8,15 +8,18 @@
   const PL_P = { 1: 4 / 16, 2: 6 / 16, 3: 4 / 16, 4: 1 / 16, 5: 1 / 16 }; // chances of each throw
   const PULUC = {
     id: 'puluc', name: 'Puluc', dice: true, first: 0, N: 9, PIECES: 5, extraNote: '',
+    toggles: [{ id: 'rescue', label: 'Free your own from a tower', default: false }], rescue: false,
+    setToggle(id, on) { if (id === 'rescue') this.rescue = !!on; },
     rules: [
       'You have five pale stones in your house, at the left end of the road; the Scribe has five dark ones in its house at the right. The road between is nine spaces. Your pieces run to the right, the Scribe\'s to the left.',
       'Throw four maize kernels, each blackened on one side, and count the black sides: 1 to 4 count as many, and none counts 5. Each throw moves one piece: bring a new one out of your house onto the road, or move one already out.',
       'A piece may jump over any others, but may not land on one of yours.',
       'Land on an enemy piece and you take it prisoner: your piece sits on top of it, and the tower turns round and heads back to your house, taking any piece it lands on as it goes. A tower belongs to whoever is on top, so the enemy can land on it and take the whole tower, freeing their own pieces in it.',
       'A piece that runs off the far end of the road goes home to your house, to come out again. A tower that gets home kills the enemy pieces in it, and yours in it are free again.',
+      'With Free your own from a tower on (under Options), as R. C. Bell allows: when a tower of yours holds one of your stones under an enemy one, you may move just the part from that enemy stone up, and leave your stone free on the space.',
       'Kill all five of the Scribe\'s pieces to win.'
     ],
-    source: 'After R. C. Bell, Board and Table Games from Many Civilizations (1960), from Karl Sapper\'s account of the Kekchi Maya (1906). Bell\'s rescue of a piece from the middle of a tower is left out, so your pieces in a tower go free when it gets home; and after 200 throws each, the side that has killed more pieces wins: those are our choices.',
+    source: 'After R. C. Bell, Board and Table Games from Many Civilizations (1960), from Karl Sapper\'s account of the Kekchi Maya (1906). Bell\'s rescue of a piece from the middle of a tower is an option, off unless chosen, so your pieces in a tower go free when it gets home; and after 200 throws each, the side that has killed more pieces wins: those are our choices.',
     init() {
       this.pc = []; // each piece: its owner, and where it is: in its house, out on the road, or dead
       for (const pl of [0, 1]) for (let k = 0; k < this.PIECES; k++) this.pc.push({ pl, at: 'house' });
@@ -33,6 +36,8 @@
     entry(pl, v) { return pl ? this.N + 1 - v : v; },
     roll() { const f = [0, 0, 0, 0].map(() => (Math.random() < 0.5 ? 1 : 0)); const n = f.reduce((a, b) => a + b, 0); return { faces: f, value: n || 5 }; },
     rollName(r) { return r.faces.some(f => f) ? String(r.value) : 'no black side: 5'; },
+    // Where a tower of pl's may be split to free one of pl's own stones: the highest of them with an enemy stone on it.
+    splitAt(s, pl) { for (let i = s.pcs.length - 2; i >= 0; i--) if (this.pc[s.pcs[i]].pl === pl && this.pc[s.pcs[i + 1]].pl !== pl) return i; return -1; },
     // The enemy pieces a move would take.
     prisoners(s) { return s ? s.pcs.length : 0; },
     legal(pl, value) {
@@ -50,6 +55,17 @@
         if (o && this.owner(o) === pl) continue;
         out.push({ pl, kind: 'move', piece: this.top(s), from: s.pos, to, cap: o ? o.pcs.length : 0 });
       }
+      // Bell's rescue (an option): from a tower of yours, the part above one of your own stones held prisoner
+      // moves on by itself, and leaves your stone free on the space with whatever lies under it.
+      if (this.rescue) for (const s of this.st) {
+        if (this.owner(s) !== pl) continue;
+        const i = this.splitAt(s, pl); if (i < 0) continue;
+        const to = s.pos + this.dir(pl, true) * value;
+        if (to <= 0 || to > N) { out.push({ pl, kind: 'split', piece: s.pcs[i + 1], from: s.pos, to: to <= 0 ? 0 : N + 1, cap: 0, home: true }); continue; }
+        const o = this.stackAt(to);
+        if (o && this.owner(o) === pl) continue;
+        out.push({ pl, kind: 'split', piece: s.pcs[i + 1], from: s.pos, to, cap: o ? o.pcs.length : 0 });
+      }
       return out;
     },
     // The spaces a piece passes over, for the table to hop it along.
@@ -61,16 +77,23 @@
     apply(m) {
       const me = m.pl === 0, res = { note: '' }, N = this.N;
       this.throws++;
-      let s;
+      let s, freeNote = '';
       if (m.kind === 'enter') { this.pc[m.piece].at = 'board'; s = { pos: m.from, pcs: [m.piece], home: false }; this.st.push(s); }
-      else s = this.stackOf(m.piece);
-      if (m.kind === 'off' || m.kind === 'home') {
+      else if (m.kind === 'split') { // the part from m.piece up goes on; the stone below it is free where it stands
+        const t = this.st.find(x => x.pcs.includes(m.piece)), k = t.pcs.indexOf(m.piece);
+        s = { pos: t.pos, pcs: t.pcs.slice(k), home: true };
+        t.pcs = t.pcs.slice(0, k); t.home = t.pcs.some(x => this.pc[x].pl !== m.pl);
+        this.st.push(s);
+        freeNote = me ? 'You free one of your stones from the tower.' : 'The Scribe frees one of its stones from the tower.';
+      } else s = this.stackOf(m.piece);
+      const kind = m.kind === 'split' ? (m.home ? 'home' : 'move') : m.kind;
+      if (kind === 'off' || kind === 'home') {
         this.st.splice(this.st.indexOf(s), 1);
         let dead = 0, freed = 0;
         for (const k of s.pcs) { const p = this.pc[k]; if (p.pl === m.pl) { p.at = 'house'; if (k !== m.piece) freed++; } else { p.at = 'dead'; dead++; } }
         this.killed[m.pl] += dead;
         if (dead) res.note = me ? `Your tower is home: ${dead === 1 ? 'a Scribe\'s piece is' : `${dead} Scribe's pieces are`} killed${freed ? ', and your own pieces in it are free' : ''}.` : `The Scribe's tower is home: ${dead === 1 ? 'one of your pieces is' : `${dead} of your pieces are`} killed${freed ? ', and its own pieces are free' : ''}.`;
-        else if (m.kind === 'off') res.note = me ? 'Your piece runs off the end of the road and goes home to your house.' : 'The Scribe\'s piece runs off the end of the road and goes home.';
+        else if (kind === 'off') res.note = me ? 'Your piece runs off the end of the road and goes home to your house.' : 'The Scribe\'s piece runs off the end of the road and goes home.';
       } else {
         const o = this.stackAt(m.to);
         if (o) { // take the tower: this stack sits on top of it, and turns for home
@@ -83,6 +106,7 @@
         s.pos = m.to;
       }
       for (const pl of [0, 1]) if (!this.alive(pl)) this.over = { winner: 1 - pl, text: pl ? 'You have killed every one of the Scribe\'s pieces.' : 'The Scribe has killed every one of your pieces.' };
+      if (freeNote) res.note = (freeNote + ' ' + res.note).trim();
       if (!this.over && this.throws >= 400) {
         const a = this.killed[0], c = this.killed[1];
         this.over = { winner: a > c ? 0 : c > a ? 1 : -1, text: `After 200 throws each you have killed ${a} of the Scribe's pieces and the Scribe ${c} of yours.` };

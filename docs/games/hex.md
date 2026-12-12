@@ -75,6 +75,14 @@ Chosen at the table under Options. Changing it restarts the game.
 | 9 × 9 | the default |
 | 11 × 11 |  |
 
+### Rules you can turn on or off
+
+Each is a button under Options. Changing one restarts the game.
+
+| Rule | Default |
+| --- | --- |
+| Swap rule | off |
+
 ## At the table
 
 | | |
