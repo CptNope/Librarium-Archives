@@ -33,6 +33,25 @@ function bellHammerCards() {
   return { w: W, h: H, body: o.join('') };
 }
 
+// Mehen: the coiled serpent, 31 spaces from the tail at the rim to the head at the centre, each space numbered.
+function mehenBoard() {
+  const W = 176, H = 176, cx = W / 2, cy = H / 2, R0 = 22, R1 = 76, P = 15, w = 12, o = [frame(W, H, '#efe2c2')];
+  const b = P / (2 * Math.PI), th1 = (R1 - R0) / b, pts = [];
+  let len = 0, prev = null;
+  for (let th = 0; th <= th1 + 1e-9; th += 0.01) { const r = R0 + b * th, q = [cx + Math.cos(th + 2.2 - th1) * r, cy + Math.sin(th + 2.2 - th1) * r]; if (prev) len += Math.hypot(q[0] - prev[0], q[1] - prev[1]); pts.push({ q, len }); prev = q; }
+  const s = len / 31, between = (d0, d1) => pts.filter(p => p.len >= d0 && p.len <= d1).map(p => p.q);
+  o.push(`<circle cx="${f(cx)}" cy="${f(cy)}" r="${f(R1 + 9)}" fill="#e6d4a8" stroke="${INK}" stroke-width="0.5"/>`);
+  for (let k = 1; k <= 31; k++) {
+    const d1 = len - (k - 1) * s, d0 = len - k * s, line = between(d0 + 0.4, d1 - 0.4);
+    o.push(`<polyline points="${line.map(([x, y]) => `${f(x)},${f(y)}`).join(' ')}" fill="none" stroke="${k % 2 ? '#b59f74' : '#8f7a54'}" stroke-width="${w}" stroke-linecap="butt"/>`);
+    const mid = between(d0, d1)[Math.floor(line.length / 2)] || line[0];
+    o.push(text(mid[0], mid[1] + 1.3, String(k), 3.6, { fill: INK, weight: 700 }));
+  }
+  o.push(`<ellipse cx="${f(cx)}" cy="${f(cy)}" rx="14" ry="10" fill="#8f7a54" stroke="${INK}" stroke-width="0.5"/>`, text(cx, cy + 1.4, 'head', 4, { fill: '#fff', weight: 700 }));
+  const t = pts[pts.length - 1].q; o.push(text(t[0] - 6, t[1] + 12, 'tail: come on here', 3.4));
+  return { w: W, h: H, body: o.join('') };
+}
+
 function senetBoard() {
   const s = 18.5, m = 6, w = 10 * s + 2 * m, h = 3 * s + 2 * m, o = [frame(w, h, '#efe2c2')];
   const at = n => { const r = Math.floor((n - 1) / 10), k = (n - 1) % 10; return [m + (r === 1 ? 9 - k : k) * s, m + r * s]; };
@@ -307,6 +326,21 @@ export const GAMES = {
       'Every piece must stop exactly on house 26, the House of Happiness. From there a 1 drops it into house 27, the House of Water, which washes it back to house 15. A 2, 3 or 4 moves it on to the last houses, and a 5 bears it off.',
       'Pieces on houses 28, 29 and 30 leave the board with an exact 3, 2 or 1.',
       'The first to bear off all five pieces wins.',
+    ],
+  },
+  mehen: {
+    players: 'For two players',
+    board: mehenBoard,
+    boardNote: 'The serpent\'s body: 31 spaces from the tail at the rim to the head at the centre. Space 1 is next to the tail.',
+    pieces: () => [{ label: 'Light marbles: 6', d: 14, items: repeat(6, disc(14, 'light', '')) }, { label: 'Dark marbles: 6', d: 14, items: repeat(6, disc(14, 'dark', '')) },
+      { label: 'Lions: 1 each', d: 18, items: [disc(18, 'yellow', 'L', { size: 8, weight: 700 }), disc(18, 'dark', 'L', { size: 8, weight: 700 })] }],
+    needs: [STICKS],
+    rules: [
+      'A reconstruction of our own: Mehen\'s rules are lost. Each player has four marbles (or six, for a longer game) waiting by the tail, and a lion that sleeps in the head. Light goes first.',
+      'Throw the four sticks and count the marked sides; none counts 5. Each throw moves one piece that many spaces: bring a marble on (onto the space of that number) or move one on toward the head. A marble needs no exact throw for the head: any throw that reaches it carries the marble home, and it is safe there.',
+      'Only one piece may stand on a space, so a marble may not land on another piece, but it may jump over any.',
+      'Your lion wakes in the head when your first marble gets there. It prowls down the coils to the tail and back up, turning at each end (a throw that would take it further ends there). It moves only to pounce: when the throw would land it on an enemy marble, you may move it instead of a marble, and it eats that marble, which is out of the game. When none of your marbles can move, the lion must move if it can.',
+      'You must move if you can. When neither side has a marble left to play, whoever brought more marbles home wins; the same number is a draw.',
     ],
   },
   hounds: {

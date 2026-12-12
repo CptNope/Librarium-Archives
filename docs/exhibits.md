@@ -2,17 +2,17 @@
 
 The Archives are one long hall in six wings, walked in date order from the first board games to games still played around the world today. Each exhibit has a placard (history, dates and how sure we are of the rules) and, where the rules are known well enough, a table where the visitor plays the Scribe.
 
-**96 exhibits, 90 of them playable.** Each one also has [a page of its own](games/README.md), with a turn diagram, the rules as played and the Scribe's notes. The hall ends at a lectern featuring Librarium's own games (Phoenix Farm, Calendra, The Great Chase and Royal Threadcount) under an arch signed *Different fables for different tables*.
+**98 exhibits, 93 of them playable.** Each one also has [a page of its own](games/README.md), with a turn diagram, the rules as played and the Scribe's notes. The hall ends at a lectern featuring Librarium's own games (Phoenix Farm, Calendra, The Great Chase and Royal Threadcount) under an arch signed *Different fables for different tables*.
 
 ```mermaid
 pie showData
     title Exhibits by wing (playable tables)
-    "Wing I · 4 of 6" : 6
+    "Wing I · 5 of 6" : 6
     "Wing II · 9 of 11" : 11
     "Wing III · 12 of 12" : 12
-    "Wing IV · 23 of 25" : 25
-    "Wing V · 16 of 16" : 16
-    "Wing VI · 17 of 18" : 18
+    "Wing IV · 26 of 28" : 28
+    "Wing V · 20 of 20" : 20
+    "Wing VI · 21 of 21" : 21
 ```
 
 ```mermaid
@@ -52,15 +52,16 @@ timeline
 | Exhibit | Date | Rules | In the Archives |
 | --- | --- | --- | --- |
 | Senet | c. 3100 BCE | Reconstructed (after Kendall, 1978) | Playable |
-| Mehen | c. 3100–2300 BCE | Lost | On display |
+| Mehen | c. 3100–2300 BCE | Lost | Playable as a reconstruction of our own, and the placard says so |
 | Başur Höyük pieces | c. 3000 BCE | Game unknown | On display |
 | Royal Game of Ur | c. 2600–2400 BCE | Survive in writing (tablet, c. 177 BCE; Finkel) | Playable |
 | The first dice | c. 2800–1900 BCE | Still rolled; the oldest games are lost | Playable as Hazard (by the 14th century), with newly made dice |
 | Hounds and Jackals | c. 2000 BCE | Lost | Playable as a modern reconstruction (Howard Carter, 1912) |
 
-Senet's rules were never written down, so the table plays a modern reconstruction (after Kendall). The Royal Game of Ur follows Irving Finkel's reading of a Babylonian rules tablet of c. 177 BCE. Mehen and the Başur Höyük pieces are shown without rules because none survive.
+Senet's rules were never written down, so the table plays a modern reconstruction (after Kendall). The Royal Game of Ur follows Irving Finkel's reading of a Babylonian rules tablet of c. 177 BCE. The Başur Höyük pieces are shown without rules because none survive. Mehen's rules are lost too; its table plays a reconstruction of our own, labelled as one.
 
 - **Hazard** (at the first dice): English hazard as Hoyle's Games give it by 1790. Each player starts with 10 shillings; the caster stakes 1, 2 or 5 and calls a main of 5 to 9. On the first throw the main nicks, as does 11 with a main of 7 and 12 with 6 or 8; 2 and 3 always throw out, as do other 11s and 12s. Any other total is the chance, thrown for until it or the main comes up. The caster keeps the dice until three losses in a row. The game ends with an empty purse or after 24 mains. Side bets at odds are left out. Three or four can play: the others set the caster's stake, the dice pass clockwise, and an empty purse leaves the table.
+- **Mehen:** no rules survive, so the table plays a reconstruction of our own, and the placard and the rules say so. What it keeps from the evidence: a race from the tail at the rim to the head at the centre (Ranke 1920, Piccione 1990, Kendall 2007), and marbles and a lion for each player, the pieces found with the boards. What it invents: four stick dice (1 to 4 white sides, none counting 5); a body of 31 spaces; four marbles each (six under Options); one piece to a space of the body; the head reached without an exact throw; and the lions, which wake in the head when their side's first marble gets home and prowl the coils, turning at each end, moving only to pounce on an enemy marble (or when no marble can move). When neither side has a marble to play, more marbles home wins. Masters's recent reading (2024), in which the players guess at hidden marbles to move, is mentioned on the placard but not played: a swap rule taken from it made every test game run long, as marbles traded places back and forth.
 - **Hounds and Jackals:** a modern reconstruction, and the placard says so. It follows the route Howard Carter proposed in 1912, which "Hounds and Jackals in Modern Times" (ISAW Papers 22.4) calls the likeliest. Each side races five pins up its own track of 29 holes to the goal; one pin to a hole, the goal by exact throw. Landing on 20 slides a pin back to 6, and landing on 10 back to 8; holes 15 and 25 (the "good" signs) give another throw. The four stick dice (1 to 4 white sides, none counting 5) are our choice; Carter suggested dice or knucklebones.
 
 ## Wing II: Strategy Takes the Table (c. 500 BCE – 1000 CE)
@@ -156,6 +157,7 @@ timeline
     16th century CE : Pachisi
     c. 1565 CE : Court Cards
     c. 1575 CE : The Game of the Goose
+    by 1611 CE : Vingt-et-un
     early 1600s CE : Ombre
     1630s CE : Cribbage
     1685–1805 CE : Cards Not for Playing
@@ -184,6 +186,7 @@ timeline
 | Pachisi (chaupar) | 16th century CE | Still played; ancestor of Ludo | Playable for two (you play two partner colours), or four in two teams; short or full game |
 | Court Cards | c. 1565 CE (Rouen) | Packs survive | Display: an easel of court figures from French, English, German and Italian packs, and a double-ended queen |
 | The Game of the Goose | c. 1575 CE | Survive in print | Playable |
+| Vingt-et-un | by 1611 CE (Spain, as veintiuno); French rules 1817, Hoyle 1800 | Survive in print; still played as Pontoon and blackjack | Playable: a banker against two to five punters, with chips |
 | Cribbage | 1630s CE | Still played | Playable: six-card cribbage for two, five-card for three, or four in partnerships, to 61 or 121, pegged on a board |
 | Cards Not for Playing | 1685–1805 CE | Examples survive | Display: card money, Grace's Card, an admission card, Voltaire's note, an invitation |
 | Faro | 1688 CE (pharaon); the American West | Survive in print | Playable against the bank, alone or with up to five other punters: flat and coppered bets, high card and calling the turn, with a case keeper |
@@ -217,7 +220,8 @@ Rule choices:
 - **Whist:** short whist as on pagat.com: thirteen cards each, the dealer's last card turned for trumps, a point for every trick over six, honours (4 for all four, 2 for three; not for a side at four), tricks before honours, and one game to 5 points rather than a rubber. Gentle and Fair Scribes play some cards carelessly; Sharp plays every card by the book (cash winners, second hand low, third hand high, ruff when an opponent is winning).
 - **Scopa:** two players with the 40-card Italian pack, as on pagat.com. A card must take a single card of its value if there is one, otherwise any set adding up to it; clearing the table is a scopa except on the last play. A table dealt with three or four kings is dealt again. Hands score cards, coins, the settebello and the primiera; the first to 11 (or 21) wins, and a tie at the target plays another hand. Three play each for themselves; four play scopone, partners across, nine cards each and four on the table, one deal to a hand.
 - **Bézique:** two-handed Bézique with 64 cards, as on pagat.com: one meld after each trick won while the stock lasts, chosen from a list; a card may count again in another kind of meld but never the same kind, a marriage cannot be taken out of a sequence, and every meld needs a card from the hand. The seven of trumps scores 10 when turned up, swapped or shown. After the stock, melds return to the hand and you must follow suit, win if you can, and trump if void. Brisques and the last trick score 10 each; a game is to 1,000, or one deal.
-- **The Pack switch** at Piquet, Karnöffel, Primero, Whist, Cribbage, Scopa, Bézique, Euchre, Ombre, Cassino, Conquian, Skat, Pinochle, Pope Joan, Nain Jaune and Hearts redraws the cards in French, German, Swiss or Latin suits, and the messages name them to match (leaves, bells and acorns; Ober and Unter; cups, coins and swords). The suits are matched as players matched them: spades with leaves, shields and swords; hearts with hearts, roses and cups; diamonds with bells and coins; clubs with acorns and batons. The game does not change.
+- **The Pack switch** at Piquet, Karnöffel, Primero, Whist, Cribbage, Scopa, Bézique, Euchre, Ombre, Cassino, Conquian, Skat, Pinochle, Pope Joan, Nain Jaune, Hearts and Vingt-et-un redraws the cards in French, German, Swiss or Latin suits, and the messages name them to match (leaves, bells and acorns; Ober and Unter; cups, coins and swords). The suits are matched as players matched them: spades with leaves, shields and swords; hearts with hearts, roses and cups; diamonds with bells and coins; clubs with acorns and batons. The game does not change.
+- **Vingt-et-un:** the French rules of 1817, with Hoyle's passing of the bank (1800). A 52-card pack; the court cards count 10, an ace 1 or 11. Every punter stakes 1 to 5 chips; the banker, chosen by lot, then deals two cards each, one at a time. A natural (ace and ten-card) is paid double at once; a banker's natural takes double from every punter except one with a natural, between whom nothing changes hands. Each punter sticks or draws in turn, and one who goes over 21 pays at once; the banker then turns up and plays: over 21, it pays every punter still in; otherwise it pays each higher hand and is paid by each lower one, and a tie stands off (in both the French rules and Hoyle). The first punter with a natural takes the bank at the next deal, or, with that rule off under Options, the bank passes to the left every deal. Each player starts with 50 chips; twelve or twenty-four deals. Later additions, such as the five-card trick of Pontoon and the doubling and splitting of blackjack, are left out.
 - **Patience:** Klondike, after the usual rules: build down in alternating colours, kings to empty columns, foundations up by suit, unlimited passes through the stock (draw one or three). Cards may come back down from a foundation. Once every card is face up and the stock is spent, the rest go up by themselves. There is no Scribe; Undo and Hint are open, and Give up ends the game.
 - **Euchre:** four-handed, after pagat.com, with American scoring to 10: one round of ordering up the turned card, then a round of naming another suit; everyone passing twice throws the deal in (no "stick the dealer"). Going alone is declared once trumps are made rather than with the bid. With the Joker (the Best Bower, top trump), a Joker turned up makes the dealer's side the makers and the dealer names trumps.
 - **Ombre:** three-handed, after pagat.com and Wikipedia. A 40-card pack; nine cards each and a talon of thirteen. Bids, low to high: Entrada (name trumps, exchange) and Solo (name trumps, no exchange); a pass is final, and if all three pass the deal moves on. The Ombre exchanges first at Entrada, then each defender in turn from what is left. Matadors (spadille, manille, basta) are forced only by a higher matador. Sacada: each defender pays the stake (1, or 3 at Solo); puesta: the Ombre pays each; codille: the Ombre pays each, and the defender with most twice. Vuelta, the lower bids, the vole and the surrender are left out. Six or twelve deals.
@@ -338,6 +342,8 @@ mindmap
       Zohn Ahl
     The Maya lands
       Puluc
+    Java
+      Surakarta
 ```
 
 | Exhibit | Date | Rules | In the Archives |
@@ -354,6 +360,7 @@ mindmap
 | Makruk | traditional | Still played | Playable, with the counting rules kept for you |
 | Bagh-chal | traditional | Still played | Playable as either side |
 | Kōnane | by 1778–79 (Cook's expedition) | Still played | Playable on an 8 × 8 papamū |
+| Surakarta | first published in 1970 (France) | Survive in print | Playable: twelve a side on the board of eight loops |
 | Yut Nori | traditional | Still played | Playable, with shortcuts, stacking and extra throws; for two, or four in two teams |
 | Janggi | traditional | Still played | Playable, with passing and bikjang decided on points |
 | Fanorona | traditional | Still played | Playable (fanoron-tsivy, 5 × 9) |
@@ -375,6 +382,7 @@ Rule choices:
 - **Puluc:** R. C. Bell's two-player game (1960) from Karl Sapper's account of the Kekchi (1906): a road of nine spaces between two houses, five stones a side running at each other, one throw of four maize kernels a turn (the black sides counted, none counting 5). A stone may jump others but not land on its own side; landing on an enemy stone or tower takes it, the tower turns for its owner's house, and a tower that gets home kills the enemy stones in it and frees its own. Bell also lets a player free their own stone from the middle of a tower they control; the hall frees them only when the tower gets home, unless Free your own from a tower is turned on under Options: then the part of the tower from the enemy stone on yours upward may move on by itself, leaving your stone free on the space. After 200 throws each, the side that has killed more wins (Bell gives no limit).
 - **Makruk:** Thai rules: no castling, no double pawn step, promotion on the sixth rank to a met, stalemate drawn. The counts: once no unpromoted pawn is left, mate must come within 64 moves; once a side has only its khun, the other must mate within a limit set by its pieces (8 with two rueas, 16 with one, 22 with two khons, 32 with two horses, 44 with one khon, otherwise 64), counted from the number of pieces on the board.
 - **Kōnane:** black lifts a stone from the centre or a corner, white lifts one beside the gap, and from then on every move is a capture. Multiple jumps run in a straight line and may stop anywhere. The first player who cannot capture loses.
+- **Surakarta:** the rules as published in 1970: a step to any of the eight neighbouring points, or a capture that runs along a circuit, round at least one corner loop, over empty points only (a point may be passed twice; that the capturing piece's own starting point counts as empty is our reading, as the sources do not say), to an enemy piece. Capturing is never forced. Take all twelve to win. The traditional end by agreement, when play stalls, is here forty moves each without a capture, and more pieces wins (house rule).
 - **Yut Nori:** a piece that starts its move on a corner or the centre takes the shortcut; your own pieces stack and move together; a yut, a mo or a capture earns another throw. Each throw is moved at once rather than saved up, and there is no back-do. Four can play in two teams, red against blue; as in Korea, each team shares its four pieces.
 - **Janggi:** the inner-elephant setup for both sides (horse, elephant, elephant, horse). Pieces move as in Korea, cannons included; you may pass unless in check. If the generals face each other on an open file (bikjang) and the next player does not block it, or both sides pass in a row, or after two hundred moves each, the game is decided on points: chariot 13, cannon 7, horse 5, elephant 3, guard 3, soldier 2, and 1.5 to Han. Repetition is not policed.
 - **Fanorona:** captures by approach or withdrawal take the whole unbroken line. You choose a capture by clicking the first enemy stone it would take, which also settles approach against withdrawal. A capture chain may not revisit a point or repeat a direction, and the **Stop** button ends it early. House rule: twenty moves each without a capture is a draw.
@@ -390,7 +398,7 @@ Rule choices:
 
 | Exhibit | Why it stays on display |
 | --- | --- |
-| Mehen, Başur Höyük pieces | No rules survive. |
+| Başur Höyük pieces | No board survives, and no rules. |
 | Petteia, Liubo | Only partial or competing reconstructions. |
 | Hare and Hounds (not yet an exhibit) | Sources disagree on the lines of its eleven-point board. |
 

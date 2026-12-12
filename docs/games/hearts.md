@@ -110,7 +110,7 @@ Keys, the move list, replays and the guide are the same at every table: see [Vis
 
 ## How the Scribe plays
 
-**Method:** Sampling the unseen cards: deals what it cannot see at random and plays each deal out, as Tarocchi's Sharp does; Poker, against hands that drew as many cards. See [the Scribe](../scribe.md).
+**Method:** Sampling the unseen cards: deals what it cannot see at random and plays each deal out, as Tarocchi's Sharp does; Poker, against hands that drew as many cards; Vingt-et-un, dealing out the banker's hand. See [the Scribe](../scribe.md).
 
 **Games with hidden cards and tiles:** Passes the queen of spades (unless it holds enough spades to hide her), high spades and hearts, and the high cards of short suits. Ducks under the winning card when a trick carries points, wins clean tricks to shed high cards, and when void throws the queen, then hearts. Sharp deals the unseen cards many times, keeping known voids, and plays the card that costs it least
 

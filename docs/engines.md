@@ -214,6 +214,7 @@ Saved games store the engine's plain data fields as JSON. Typed-array boards, Se
 | Bell and Hammer | `bellhammer` | Dice: eight one-faced dice, an auction of five cards, a pot | Bids up to each card's worth by sampled throws | `PLAYERS`, auction moves with bid steps, the throw's faces drawn when the throw is offered (so every page plays the same throw) |
 | Royal Game of Ur | `ur` | Race, dice | Heuristic | `extra` on rosettes |
 | Hounds and Jackals | `hounds` | Race, sticks (modern reconstruction) | Heuristic | `extra` on holes 15 and 25, `steps` with slides |
+| Mehen | `mehen` | Race, sticks (a reconstruction of our own), marbles and a lion each | Heuristic with the lions' threat; Sharp looks two throws ahead | `variants` (four or six marbles), `steps` for a lion turning at an end |
 | Weiqi (Go) | `go` | Placement | MCTS with RAVE | `canPass` |
 | Ludus latrunculorum | `latrunculi` | Placement, then custodian captures (modern reconstruction) | Search | no stepping straight back |
 | Patolli | `patolli` | Race, beans, stakes (modern reconstruction) | Heuristic with danger | a labelled offering move, `extra` on the tips |
@@ -244,6 +245,7 @@ Saved games store the engine's plain data fields as JSON. Typed-array boards, Se
 | Primero | `primero` | Cards: vying (betting) and an exchange, two players | Win chances by sampling the unseen cards; Sharp reads vies and tries each exchange | `variants`, a `first` getter, labelled vies and a marked exchange |
 | Ma Diao | `madiao` | Cards: four seats, a banker against three, no need to follow | Cheap wins against the banker, partners left alone; Sharp samples the unseen cards | `passTurn`, `scribeName`, a `first` getter, face-down plays |
 | Poker | `poker` | Cards: three to six seats, antes, two rounds of fixed betting and a draw, side pots | Its chance of winning the pot from sampled deals (at Fair and Sharp, hands that drew as each player did), against the pot's odds; Sharp bluffs now and then | `passTurn`, `seatCounts`, `variants`, labelled bets and a marked draw |
+| Vingt-et-un | `vingtun` | Cards: three to six seats, a banker against the punters, stakes, naturals | Fixed counts at Fair; Sharp deals out the unseen cards | `passTurn`, `seatCounts`, `variants`, `toggles` (the bank passing on a natural), `cardName` |
 | Pope Joan | `popejoan` | Cards: four seats and a dead hand, runs, a staking board | Longest run and honours first; Sharp samples the unseen hands | `passTurn`, `variants`, a `first` getter; runs played out in one move |
 | Nain Jaune | `nainjaune` | Cards: three to eight seats, runs up the ranks in any suit, a board of five compartments | The longest run its hand can play, honours first; Sharp samples the unseen hands | `passTurn`, `seatCounts`, `variants`; runs played out in one move with the follow cards; `moveFacts` names who holds the next rank |
 | Faro | `faro` | Cards: betting against a bank that only deals | None (the bank does not choose) | `solo`, labelled bets on the layout's ranks, coppers and calls |
@@ -289,6 +291,7 @@ Saved games store the engine's plain data fields as JSON. Typed-array boards, Se
 | Zohn Ahl | `zohnahl` | Race, four staves, two awls going opposite ways, counters | None needed | `PLAYERS`, `extra` on rethrows, `final` when one side has every counter |
 | Makruk | `makruk` | Chess family | Search | endgame counts |
 | Kōnane | `konane` | Captures | Search | |
+| Surakarta | `surakarta` | Captures round the corner loops | Search | `noisy` captures, a capture's `route` round the loops |
 | Yut Nori | `yut` | Race, sticks | Heuristic | `extra`, stacking |
 | Janggi | `janggi` | Chess family | Search | passing, points |
 | Fanorona | `fanorona` | Captures | Search | capture chains, `stopLabel` |

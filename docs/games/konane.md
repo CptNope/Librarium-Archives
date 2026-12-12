@@ -4,7 +4,7 @@
 
 **Wing VI · Games of the World** · by 1778–79 · Hawaiʻi
 
-[← Puluc](puluc.md) · [All games](README.md) · [Yut Nori →](yut.md)
+[← Puluc](puluc.md) · [All games](README.md) · [Surakarta →](surakarta.md)
 
 | | |
 | --- | --- |

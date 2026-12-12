@@ -3,7 +3,7 @@
  * every hint, and a guide that walks a first game at the hardest tables. */
 // Boards laid out on a square grid, where a square can take a name from the visitor's side: files a, b, c… from the
 // left, ranks 1, 2, 3… from the near edge. The names come from where each square is drawn, so every board agrees.
-const GRID_NAMES = new Set(['chess', 'shatranj', 'chaturanga', 'lewischess', 'makruk', 'courier', 'xiangqi', 'janggi', 'shogi', 'draughts', 'tablut', 'brandubh', 'hnefatafl', 'jungle', 'rithmo', 'reversi', 'halma', 'go', 'gomoku', 'latrunculi', 'seega', 'alquerque', 'konane', 'fanorona', 'baghchal', 'foxgeese', 'morris', 'morabaraba']);
+const GRID_NAMES = new Set(['chess', 'shatranj', 'chaturanga', 'lewischess', 'makruk', 'courier', 'xiangqi', 'janggi', 'shogi', 'draughts', 'tablut', 'brandubh', 'hnefatafl', 'jungle', 'rithmo', 'reversi', 'halma', 'go', 'gomoku', 'latrunculi', 'seega', 'alquerque', 'konane', 'fanorona', 'baghchal', 'foxgeese', 'morris', 'morabaraba', 'surakarta']);
 const squareNames = {};
 function squareName(g, i) {
   const key = g.id + ':' + (g.variant || '');

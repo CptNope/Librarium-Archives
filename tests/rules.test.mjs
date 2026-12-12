@@ -2878,7 +2878,7 @@ test('Patience: the Hint player keeps all 52 cards in play and sometimes wins', 
  * fresh init(). Every game that offers saving must come back exactly. */
 
 const SAVED = ['hearts', 'pinochle', 'skat', 'karnoffel', 'ombre', 'conquian', 'cassino', 'chess', 'xiangqi', 'janggi', 'makruk', 'shatranj', 'chaturanga', 'lewischess', 'courier', 'rithmo', 'whist', 'piquet', 'bezique', 'scopa', 'euchre', 'patience', 'draughts', 'tablut', 'halma', 'reversi', 'idraughts', 'hnefatafl',
-  'jungle', 'mutorere', 'oware', 'kalah', 'go', 'morris', 'morabaraba', 'brandubh', 'foxgeese', 'dotsboxes', 'alquerque', 'konane', 'fanorona', 'shogi', 'bao', 'chinese', 'hex', 'gomoku', 'seega', 'baghchal', 'latrunculi', 'mahjong'];
+  'jungle', 'mutorere', 'oware', 'kalah', 'go', 'morris', 'morabaraba', 'brandubh', 'foxgeese', 'dotsboxes', 'alquerque', 'konane', 'fanorona', 'shogi', 'bao', 'chinese', 'hex', 'gomoku', 'seega', 'baghchal', 'latrunculi', 'mahjong', 'surakarta'];
 const dataFields = g => {
   const out = {}, d = Object.getOwnPropertyDescriptors(g);
   for (const k of Object.keys(d)) if ('value' in d[k] && typeof d[k].value !== 'function' && !['rules', 'source', 'surface'].includes(k)) out[k] = d[k].value;
@@ -3864,8 +3864,10 @@ test('Salvo: the second player fires the round out; both sunk in one round is a 
 test('Salvo: every Scribe finishes, follows up its hits, and Sharp beats Gentle', () => {
   const play = (lvl0, lvl1) => { SV.init(); while (!SV.over) { const pl = SV.toMove; rules.setLevel(pl ? lvl1 : lvl0); const [m] = SV.aiPlan(pl); SV.apply(m); } return SV.over.winner; };
   let wins = 0;
-  for (let g = 0; g < 60; g++) { const s = g % 2, w = play(s ? 'gentle' : 'sharp', s ? 'sharp' : 'gentle'); if (w === s) wins++; }
-  assert.ok(wins >= 32, `Sharp won ${wins} of 60`);
+  // Sharp wins about two games in three; 55 of 100 is far enough below that for chance alone to miss it seldom
+  // (60 games and 32 wins failed in CI once in a while).
+  for (let g = 0; g < 100; g++) { const s = g % 2, w = play(s ? 'gentle' : 'sharp', s ? 'sharp' : 'gentle'); if (w === s) wins++; }
+  assert.ok(wins >= 55, `Sharp won ${wins} of 100`);
   // After a hit not yet sunk, the next shot is beside it.
   SV.init(); SV.fleet = [svFleet(0, SV_A), svFleet(1, SV_A)]; SV.apply({ pl: 0, kind: 'ready' }); SV.apply({ pl: 1, kind: 'ready' });
   for (const lvl of ['gentle', 'fair', 'sharp']) { rules.setLevel(lvl); const was = SV.shots[0]; SV.shots[0] = [{ q: 44, hit: 1, ship: 4, sunk: 0 }]; assert.ok([43, 45, 34, 54].includes(SV.aim(0)), lvl); SV.shots[0] = was; }
@@ -3990,4 +3992,165 @@ test('Puluc, with Free your own from a tower: the part above your stone moves on
   assert.deepEqual(PU.stackAt(2).pcs, [6, 1], 'the rest goes on toward your house');
   PU.setToggle('rescue', false); PU.init(); for (const k of [0, 1, 5, 6]) PU.pc[k].at = 'board'; PU.st.push({ pos: 4, pcs: [5, 0, 6, 1], home: true });
   assert.ok(!PU.legal(0, 2).some(x => x.kind === 'split'), 'off by default');
+});
+
+/* ------------------------------------------------------------------ Mehen */
+const MEH = rules.mehen;
+const mehGo = (pl, value, pick = m => true) => { const m = MEH.legal(pl, value).find(pick); assert.ok(m, `no such move for ${pl} at ${value}`); MEH.apply(m); return m; };
+test('Mehen: marbles come on at the tail and run to the head, one piece to a space', () => {
+  MEH.setVariant('4'); MEH.init();
+  assert.equal(MEH.N, 4); assert.deepEqual(MEH.legal(0, 3).map(m => [m.kind, m.to]), [['enter', 3]], 'the waiting marbles are all alike');
+  mehGo(0, 3); mehGo(1, 5);
+  assert.ok(!MEH.legal(0, 3).some(m => m.kind === 'enter'), 'not onto your own marble');
+  assert.ok(!MEH.legal(0, 2).some(m => m.kind === 'move' && m.to === 5), 'nor onto the Scribe\'s');
+  assert.ok(MEH.legal(0, 4).some(m => m.kind === 'move' && m.from === 3 && m.to === 7), 'but it may jump over it');
+});
+test('Mehen: the head needs no exact throw, and the first marble home wakes its lion', () => {
+  MEH.init(); MEH.pos[0][0] = 30;
+  const m = mehGo(0, 5, x => x.from === 30); assert.equal(m.kind, 'home'); assert.equal(MEH.pos[0][0], 32);
+  assert.deepEqual(MEH.lion[0], { at: 32, dir: -1 }, 'your lion wakes in the head, facing the tail'); assert.equal(MEH.lion[1], null);
+  MEH.pos[0][1] = 29; mehGo(0, 3, x => x.from === 29); assert.deepEqual(MEH.lion[0], { at: 32, dir: -1 }, 'one lion only');
+});
+test('Mehen: a lion moves only to pounce, unless no marble can move, and turns at each end', () => {
+  MEH.init(); MEH.lion[0] = { at: 32, dir: -1 }; MEH.pos[0] = [32, 0, 0, 0]; MEH.pos[1][0] = 29;
+  assert.ok(!MEH.legal(0, 2).some(m => m.kind === 'lion'), 'no pounce, and marbles can move');
+  const m = mehGo(0, 3, x => x.kind === 'lion'); assert.equal(m.to, 29); assert.equal(MEH.pos[1][0], -1, 'eaten'); assert.deepEqual(MEH.eaten, [1, 0]);
+  MEH.init(); MEH.lion[0] = { at: 3, dir: -1 }; MEH.pos[0] = [32, 32, 32, 32];
+  const t = mehGo(0, 5, x => x.kind === 'lion'); assert.equal(t.to, 1); assert.deepEqual(MEH.lion[0], { at: 1, dir: 1 }, 'a throw past the tail ends there, and it turns');
+  assert.deepEqual(MEH.steps({ kind: 'lion', pl: 0, to: 4 }), [2, 3, 4]);
+  MEH.lion[0] = { at: 30, dir: 1 }; mehGo(0, 4, x => x.kind === 'lion'); assert.deepEqual(MEH.lion[0], { at: 32, dir: -1 });
+  MEH.init(); MEH.lion[0] = { at: 32, dir: -1 }; MEH.lion[1] = { at: 30, dir: 1 }; MEH.pos[0] = [32, 32, 32, 32];
+  assert.ok(!MEH.legal(0, 2).length, 'not onto the other lion');
+});
+test('Mehen: more marbles home wins when neither side has one to play; 300 Scribe-against-Scribe games finish', () => {
+  MEH.init(); MEH.pos = [[32, 32, -1, 30], [32, -1, -1, -1]];
+  mehGo(0, 2); assert.ok(MEH.done()); assert.equal(MEH.final().winner, 0); assert.match(MEH.final().text, /3 marbles home and the Scribe 1/);
+  MEH.init(); MEH.pos = [[32, 32, -1, 30], [32, 32, -1, -1]]; mehGo(0, 2); assert.equal(MEH.final().winner, 0);
+  MEH.init(); MEH.pos = [[32, 32, -1, -1], [32, 32, -1, 31]]; MEH.lion[0] = { at: 30, dir: 1 }; mehGo(0, 1, x => x.kind === 'lion'); assert.equal(MEH.final().winner, -1, 'the same number is a draw');
+  for (const [lvl, v] of [['gentle', '4'], ['fair', '6'], ['sharp', '4']]) {
+    rules.setLevel(lvl); MEH.setVariant(v);
+    for (let g = 0; g < 100; g++) {
+      MEH.init(); let pl = 0;
+      while (!MEH.done()) {
+        const r = MEH.roll(), ms = MEH.legal(pl, r.value);
+        if (ms.length) MEH.apply(MEH.aiPlan(pl, ms)[0]);
+        const on = MEH.pos.flat().filter(p => p > 0 && p < 32).concat(MEH.lion.filter(L => L && L.at < 32).map(L => L.at));
+        assert.equal(new Set(on).size, on.length, 'one piece to a space');
+        pl = 1 - pl;
+      }
+      assert.equal(MEH.home(0) + MEH.home(1) + MEH.eaten[0] + MEH.eaten[1], 2 * MEH.N);
+    }
+  }
+  rules.setLevel('fair'); MEH.setVariant('4');
+});
+
+/* -------------------------------------------------------------- Surakarta */
+const SURA = rules.surakarta;
+const suAt = (r, c) => r * 6 + c;
+test('Surakarta: twelve a side; a step goes one point any way to an empty point', () => {
+  SURA.init();
+  assert.equal(SURA.count(0), 12); assert.equal(SURA.count(1), 12);
+  const ms = SURA.legal(0); assert.ok(ms.every(m => !m.caps), 'no captures at the start');
+  assert.deepEqual(ms.filter(m => m.from === suAt(1, 0)).map(m => m.to).sort((a, b) => a - b), [suAt(2, 0), suAt(2, 1)]);
+  assert.equal(ms.filter(m => m.from === suAt(1, 2)).length, 3, 'straight on and both diagonals');
+});
+test('Surakarta: a capture must go round a loop, and may not jump a piece', () => {
+  SURA.init(); SURA.b.fill(0);
+  SURA.b[suAt(1, 0)] = 1; SURA.b[suAt(1, 3)] = 2; SURA.b[suAt(1, 5)] = 1; // the same line of the inner circuit, no loop between; the long way round is blocked
+  assert.ok(!SURA.legal(0).some(m => m.caps && m.to === suAt(1, 3)), 'no loop, no capture');
+  SURA.b[suAt(1, 5)] = 0; assert.ok(SURA.legal(0).some(m => m.caps && m.from === suAt(1, 0) && m.to === suAt(1, 3)), 'but all the way round the circuit, it may');
+  SURA.b[suAt(1, 3)] = 0; SURA.b[suAt(0, 4)] = 2; // round the near right-hand small loop onto column 4
+  const m = SURA.legal(0).find(x => x.caps && x.to === suAt(0, 4)); assert.ok(m, 'round one loop');
+  assert.deepEqual(m.route, [suAt(1, 1), suAt(1, 2), suAt(1, 3), suAt(1, 4), suAt(1, 5), -1, suAt(0, 4)]);
+  SURA.b[suAt(1, 4)] = 2; // now a piece stands in the way, and is itself not behind a loop
+  assert.ok(!SURA.legal(0).some(x => x.caps && x.to === suAt(0, 4)), 'blocked');
+  SURA.b.fill(0); SURA.b[suAt(2, 0)] = 1; SURA.b[suAt(0, 3)] = 2; SURA.b[suAt(1, 0)] = 2; // the large loop for the outer circuit; the inner does not reach
+  const o = SURA.legal(0).filter(x => x.caps).map(x => x.to); assert.ok(o.includes(suAt(0, 3))); assert.ok(!o.includes(suAt(1, 0)), 'a neighbour is not on its circuit');
+  SURA.apply(SURA.legal(0).find(x => x.caps && x.to === suAt(0, 3))); assert.equal(SURA.b[suAt(0, 3)], 1); assert.equal(SURA.b[suAt(2, 0)], 0); assert.equal(SURA.count(1), 1);
+});
+test('Surakarta: a run may pass its own starting point; corner points are on no circuit', () => {
+  SURA.init(); SURA.b.fill(0);
+  SURA.b[suAt(1, 1)] = 1; SURA.b[suAt(4, 1)] = 2; // (1,1) is where row 1 crosses column 1: the long way round passes (1,1) again
+  const m = SURA.legal(0).find(x => x.caps && x.to === suAt(4, 1)); assert.ok(m);
+  SURA.b.fill(0); SURA.b[suAt(0, 0)] = 1; SURA.b[suAt(2, 2)] = 2;
+  assert.ok(!SURA.legal(0).some(x => x.caps), 'a corner piece cannot capture'); assert.equal(SURA.runs(1, suAt(2, 2)).size, 0);
+});
+test('Surakarta: taking all twelve wins; forty quiet moves each call the game; the Scribe finishes games', () => {
+  SURA.init(); SURA.b.fill(0); SURA.b[suAt(1, 0)] = 1; SURA.b[suAt(0, 4)] = 2;
+  SURA.apply(SURA.legal(0).find(x => x.caps)); assert.equal(SURA.result(1).winner, 0);
+  SURA.init(); SURA.b.fill(0); SURA.b[suAt(0, 0)] = 1; SURA.b[suAt(0, 5)] = 1; SURA.b[suAt(5, 5)] = 2; SURA.quiet = 79;
+  SURA.apply(SURA.legal(0).find(x => !x.caps)); assert.equal(SURA.result(1).winner, 0); assert.match(SURA.result(1).text, /2 of your pieces against 1/);
+  rules.setLevel('gentle');
+  for (let g = 0; g < 4; g++) {
+    SURA.init(); let pl = 0, n = 0;
+    while (!SURA.result(pl) && n < 400) { for (const m of SURA.aiPlan(pl, 2)) SURA.apply(m); pl = 1 - pl; n++; }
+    assert.ok(SURA.result(pl), 'the game ends');
+  }
+  rules.setLevel('fair');
+});
+
+/* ------------------------------------------------------------ Vingt-et-un */
+const VTG = rules.vingtun;
+// A deal with the cards stacked: after the stakes each seat is dealt the two cards listed (one round at a time,
+// from the banker's left), and the pack then gives the draws in order.
+const vtc = (rank, suit = 0) => suit * 13 + rank; // rank 0 the ace … 12 the king
+function vtRig(hands, draws = []) {
+  VTG.seats = 4; VTG.passOnNatural = true; VTG.init(); VTG.bank = 3; VTG.purse = [50, 50, 50, 50];
+  VTG.dealNo = 0; VTG.deal();
+  const deal = [0, 1].flatMap(k => VTG.order().map(s => hands[s][k]));
+  VTG.stock = deal.concat(draws).reverse();
+}
+const vtDo = (kind, n) => { const s = VTG.toMove, m = VTG.legal(VTG.people ? s : s === 0 ? 0 : 1).find(x => x.kind === kind && (n === undefined || x.n === n)); assert.ok(m, `no ${kind} for seat ${s}`); return VTG.apply(m); };
+test('Vingt-et-un: an ace counts 1 or 11, the court cards 10; a natural is an ace and a ten-card', () => {
+  assert.equal(VTG.total([vtc(0), vtc(12)]), 21); assert.ok(VTG.natural([vtc(0), vtc(9)]));
+  assert.equal(VTG.total([vtc(0), vtc(0, 1), vtc(8)]), 21, 'one ace as 11, the other as 1');
+  assert.equal(VTG.total([vtc(0), vtc(8), vtc(9)]), 20); assert.ok(!VTG.natural([vtc(0), vtc(4), vtc(4, 1)]));
+  assert.deepEqual(VTG.count([vtc(0), vtc(5)]), { t: 17, soft: true });
+});
+test('Vingt-et-un: stakes, then two cards; a punter over 21 pays at once; a tie stands off', () => {
+  // Seats 0, 1, 2 punt (the banker is 3). You: 10 and 6; West 9 and 9; North 10 and 7. Bank: 10 and 8.
+  vtRig([[vtc(9), vtc(5)], [vtc(8), vtc(8, 1)], [vtc(9, 2), vtc(6)], [vtc(9, 3), vtc(7, 3)]], [vtc(7, 1)]);
+  assert.equal(VTG.stage, 'stake'); assert.equal(VTG.toMove, 0); assert.equal(VTG.legal(0).length, 5); assert.equal(VTG.hands[0].length, 0, 'stakes come first');
+  vtDo('stake', 3); vtDo('stake', 2); vtDo('stake', 1);
+  assert.equal(VTG.stage, 'play'); assert.equal(VTG.hands[0].length, 2);
+  vtDo('draw'); assert.ok(VTG.bust[0]); assert.equal(VTG.purse[0], 47, 'over 21 with 24: pays 3 at once'); assert.equal(VTG.purse[3], 53);
+  vtDo('stand'); vtDo('stand');
+  assert.equal(VTG.stage, 'bank'); assert.ok(VTG.shown.includes(3));
+  vtDo('stand'); // the bank sticks on 18: West's 18 stands off, North's 17 pays
+  assert.equal(VTG.stage, 'next'); assert.deepEqual(VTG.purse, [47, 50, 49, 54]);
+});
+test('Vingt-et-un: the bank going over pays every punter still in', () => {
+  vtRig([[vtc(9), vtc(7)], [vtc(8), vtc(8, 1)], [vtc(9, 2), vtc(6)], [vtc(9, 3), vtc(5, 3)]], [vtc(9, 1)]);
+  vtDo('stake', 2); vtDo('stake', 2); vtDo('stake', 2);
+  vtDo('stand'); vtDo('stand'); vtDo('stand');
+  vtDo('draw'); // 16 and a ten
+  assert.equal(VTG.stage, 'next'); assert.deepEqual(VTG.purse, [52, 52, 52, 44]);
+});
+test('Vingt-et-un: naturals are paid double, a banker\'s natural takes double, and the bank passes on a natural', () => {
+  vtRig([[vtc(0), vtc(12)], [vtc(8), vtc(8, 1)], [vtc(9, 2), vtc(6)], [vtc(9, 3), vtc(5, 3)]]);
+  vtDo('stake', 2); vtDo('stake', 1); vtDo('stake', 1);
+  assert.equal(VTG.purse[0], 54, 'your natural is paid double'); assert.equal(VTG.nextBank, 0);
+  vtDo('stand'); vtDo('stand'); vtDo('stand');
+  assert.equal(VTG.stage, 'next'); assert.equal(VTG.bank, 0, 'you take the bank');
+  vtRig([[vtc(0), vtc(12)], [vtc(8), vtc(8, 1)], [vtc(9, 2), vtc(6)], [vtc(0, 3), vtc(11, 3)]]);
+  vtDo('stake', 2); vtDo('stake', 3); vtDo('stake', 1);
+  assert.equal(VTG.stage, 'next', 'a banker\'s natural ends the deal'); assert.deepEqual(VTG.purse, [50, 44, 48, 58], 'your natural stands off; the others pay double');
+  vtRig([[vtc(9), vtc(7)], [vtc(8), vtc(8, 1)], [vtc(9, 2), vtc(6)], [vtc(9, 3), vtc(7, 3)]]); VTG.passOnNatural = false;
+  vtDo('stake', 1); vtDo('stake', 1); vtDo('stake', 1); vtDo('stand'); vtDo('stand'); vtDo('stand'); vtDo('stand');
+  assert.equal(VTG.bank, 0, 'with the option off, the bank passes to the left'); VTG.passOnNatural = true;
+});
+test('Vingt-et-un: whole games between Scribes keep every chip and end after the deals', () => {
+  for (const lvl of ['gentle', 'fair', 'sharp']) {
+    rules.setLevel(lvl);
+    for (const n of [3, 4, 6]) for (let g = 0; g < (lvl === 'sharp' ? 2 : 10); g++) {
+      VTG.seats = n; VTG.init(); let guard = 0;
+      while (!VTG.over && guard++ < 3000) {
+        for (const m of VTG.aiPlan()) VTG.apply(m);
+        assert.equal(VTG.purse.reduce((a, b) => a + b, 0), 50 * n);
+        assert.ok(VTG.purse.every(p => p >= 0));
+      }
+      assert.ok(VTG.over, 'the game ends'); assert.ok(VTG.dealNo <= 12);
+    }
+  }
+  rules.setLevel('fair'); VTG.seats = 4;
 });

@@ -9,13 +9,13 @@ export const FAMILIES = [
   ['Dice games', 'The dice themselves, and betting on them.', ['basur', 'dice', 'bellhammer']],
   ['The chess family', 'Armies with a king (or general) to trap, and their cousins: a den to reach, a flag to take.', ['chaturanga', 'shatranj', 'xiangqi', 'chaturaji', 'lewis', 'courier', 'fourseasons', 'newqueen', 'shogi', 'makruk', 'janggi', 'jungle', 'lattaque', 'rithmo']],
   ['Hunt and tafl games', 'Unequal sides: a king escaping a larger army, or hunters against a flock.', ['brandubh', 'hnefatafl', 'tablut', 'foxgeese', 'baghchal']],
-  ['Capture games', 'Equal armies that take by jumping or by trapping between two.', ['petteia', 'latrunculi', 'seega', 'alquerque', 'draughts', 'idraughts', 'fanorona', 'konane']],
+  ['Capture games', 'Equal armies that take by jumping or by trapping between two.', ['petteia', 'latrunculi', 'seega', 'alquerque', 'draughts', 'idraughts', 'fanorona', 'konane', 'surakarta']],
   ['Alignment, connection and blocking', 'Make a line, join two edges, or leave the other side with no move.', ['morris', 'morabaraba', 'gomoku', 'hex', 'mutorere']],
   ['Territory and enclosure', 'Surround, close in or flip to own the most of the board.', ['go', 'dotsboxes', 'reversi']],
   ['Hidden positions', 'Each side keeps something secret and finds out the other\'s by firing at it.', ['salvo']],
   ['Running and jumping races', 'Move a whole army across the board by steps and chains of hops.', ['halma', 'chinese']],
   ['Mancala', 'Sow seeds round a row of pits and capture by count.', ['oware', 'kalah', 'bao']],
-  ['Cards', 'Tricks, bidding, melds, rummy, fishing, combinations and patience, and cards made for other uses.', ['cards', 'karnoffel', 'tarot', 'primero', 'courtcards', 'ombre', 'cribbage', 'notforplay', 'faro', 'scopa', 'popejoan', 'whist', 'nainjaune', 'patience', 'cassino', 'skat', 'ecarte', 'bezique', 'poker', 'euchre', 'conquian', 'pinochle', 'hearts', 'touring', 'gin', 'bridge', 'spades', 'koikoi', 'ganjifa', 'madiao']],
+  ['Cards', 'Tricks, bidding, melds, rummy, fishing, combinations and patience, and cards made for other uses.', ['cards', 'karnoffel', 'tarot', 'primero', 'courtcards', 'vingtun', 'ombre', 'cribbage', 'notforplay', 'faro', 'scopa', 'popejoan', 'whist', 'nainjaune', 'patience', 'cassino', 'skat', 'ecarte', 'bezique', 'poker', 'euchre', 'conquian', 'pinochle', 'hearts', 'touring', 'gin', 'bridge', 'spades', 'koikoi', 'ganjifa', 'madiao']],
   ['Tiles', 'Dominoes and mahjong.', ['dominoes', 'mahjong']],
 ];
 
@@ -28,7 +28,7 @@ export const ALIASES = {
   pachisi: ['Pachisi', 'Chaupar'], koikoi: ['Hanafuda', 'Koi-koi'], chinese: ['Chinese checkers'], idraughts: ['International draughts'],
   courier: ['Courier chess'], fourseasons: ['Four Seasons chess', 'Four seasons chess'], lifegame: ['Checkered Game of Life', 'The Checkered Game of Life'],
   mansion: ['Mansion of Happiness', 'The Mansion of Happiness'], landlord: ["The Landlord's Game", "Landlord's Game"], goose: ['Game of the Goose', 'The Game of the Goose'],
-  basur: ['Başur Höyük pieces', 'Başur Höyük'], mutorere: ['Mū tōrere'], tab: ['Tâb'], puluc: ['Puluc', 'Bul'], salvo: ['Salvo', 'Battleship'], poker: ['Poker', 'Draw poker'], konane: ['Kōnane'], bao: ['Bao'], dotsboxes: ['Dots and Boxes'],
+  basur: ['Başur Höyük pieces', 'Başur Höyük'], mutorere: ['Mū tōrere'], tab: ['Tâb'], puluc: ['Puluc', 'Bul'], salvo: ['Salvo', 'Battleship'], poker: ['Poker', 'Draw poker'], vingtun: ['Vingt-et-un', 'Twenty-one', 'Vingt-un'], konane: ['Kōnane'], bao: ['Bao'], dotsboxes: ['Dots and Boxes'],
   snakes: ['Snakes and Ladders'], foxgeese: ['Fox and Geese'], baghchal: ['Bagh-chal'], yut: ['Yut Nori'], rithmo: ['Rithmomachia'],
 };
 
@@ -179,6 +179,49 @@ export const FLOWS = {
     A -->|no| R{"Threw 10, 6, or 1 or 3 with the sahe?"}
     R -->|yes| T
     R -->|no| N["The other side throws"] --> T`,
+  mehen: `flowchart TD
+    S(["Marbles wait by the serpent's tail; each side's lion sleeps in the head"]) --> T["Throw four sticks: count the white sides; none counts 5"]
+    T --> M{"A marble can move?"}
+    M -->|yes| C{"Move a marble, or let your lion pounce on an enemy marble"}
+    M -->|no| F["Your lion moves, if it can"]
+    C -->|"marble"| H{"Reached the head?"}
+    C -->|"lion"| E["It eats the marble: out of the game"]
+    H -->|yes| K["Home and safe; the first one home wakes your lion"]
+    H -->|no| N
+    K --> N{"Marbles left to play, on either side?"}
+    E --> N
+    F --> N
+    N -->|yes| R["The other side throws"] --> T
+    N -->|no| W(["More marbles home wins"])`,
+  surakarta: `flowchart TD
+    S(["Twelve pieces each on the two rows nearest; you move first"]) --> M{"A capture you want to make?"}
+    M -->|no| P["Step one point, any of eight ways, to an empty point"]
+    M -->|yes| C["Run a piece along a circuit: lines and corner loops of one colour, over empty points"]
+    C --> L{"Went round a loop, and met an enemy piece?"}
+    L -->|yes| T["Take it, and stand in its place"]
+    L -->|no| M
+    P --> E
+    T --> E{"The other side has a piece left?"}
+    E -->|no| W(["You win"])
+    E -->|yes| Q{"Forty moves each without a capture?"}
+    Q -->|yes| K(["More pieces left wins"])
+    Q -->|no| N["The other side moves"] --> M`,
+  vingtun: `flowchart TD
+    S(["The punters stake 1 to 5 chips each"]) --> D["Two cards each, face down"]
+    D --> N{"Naturals?"}
+    N -->|"the banker's"| BN["Every punter pays double, but one with a natural too"] --> E
+    N -->|"a punter's"| PN["Paid double at once"] --> P
+    N -->|none| P["Each punter in turn: stick, or ask for a card"]
+    P --> O{"Over 21?"}
+    O -->|yes| L["Pay the stake to the bank at once"] --> Q
+    O -->|no| Q{"Punters left to play?"}
+    Q -->|yes| P
+    Q -->|no| B["The banker turns up, and sticks or draws"]
+    B --> BO{"The bank over 21?"}
+    BO -->|yes| PA["The bank pays every punter still in"] --> E
+    BO -->|no| C["Nearer 21 than the bank: paid the stake; further: pay it; a tie stands off"] --> E
+    E{"Twelve deals played, or one player with every chip?"} -->|no| S
+    E -->|yes| W(["The most chips wins"])`,
   puluc: `flowchart TD
     S(["Five stones in each house, at the two ends of a road of nine spaces"]) --> T["Throw four kernels: count the black sides; none counts 5"]
     T --> M{"Bring a stone out, or move a stone or tower of yours"}

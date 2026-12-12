@@ -23,12 +23,12 @@
 
 // The tables two people can play online: those that seat two at one screen, and the card tables that have a
 // view (VIEWS, below) keeping each player's hidden cards from the other.
-export const ONLINE = new Set(['go', 'morris', 'oware', 'brandubh', 'shatranj', 'draughts', 'reversi', 'dotsboxes', 'halma', 'alquerque', 'xiangqi', 'mutorere', 'konane', 'fanorona', 'chess', 'shogi', 'bao', 'hex', 'gomoku', 'tablut', 'makruk', 'kalah', 'morabaraba', 'janggi', 'chaturanga', 'seega', 'baghchal', 'latrunculi', 'rithmo', 'jungle', 'lewischess', 'courier', 'idraughts', 'hnefatafl', 'foxgeese', 'lattaque', 'salvo',
-  'ur', 'senet', 'tables', 'goose', 'snakes', 'yut', 'pachisi', 'ludo', 'tab', 'hounds', 'patolli', 'mansion', 'lifegame', 'nard', 'xii', 'hazard', 'landlord', 'chinese', 'bellhammer', 'zohnahl', 'puluc',
+export const ONLINE = new Set(['go', 'morris', 'oware', 'brandubh', 'shatranj', 'draughts', 'reversi', 'dotsboxes', 'halma', 'alquerque', 'xiangqi', 'mutorere', 'konane', 'surakarta', 'fanorona', 'chess', 'shogi', 'bao', 'hex', 'gomoku', 'tablut', 'makruk', 'kalah', 'morabaraba', 'janggi', 'chaturanga', 'seega', 'baghchal', 'latrunculi', 'rithmo', 'jungle', 'lewischess', 'courier', 'idraughts', 'hnefatafl', 'foxgeese', 'lattaque', 'salvo',
+  'ur', 'senet', 'tables', 'goose', 'snakes', 'yut', 'pachisi', 'ludo', 'tab', 'hounds', 'patolli', 'mansion', 'lifegame', 'nard', 'xii', 'hazard', 'landlord', 'chinese', 'bellhammer', 'zohnahl', 'puluc', 'mehen',
   // Card tables, each with a view below that keeps the other hand and the stock face down.
   'gin', 'touring', 'ecarte', 'scopa', 'cassino', 'conquian', 'piquet', 'dominoes', 'koikoi', 'tarocchi', 'cribbage', 'primero', 'bezique', 'pinochle', 'faro',
   // Tables for three or four: the people the host chose, and the Scribe in the other seats.
-  'hearts', 'spades', 'whist', 'euchre', 'bridge', 'karnoffel', 'madiao', 'popejoan', 'poker', 'nainjaune', 'skat', 'ombre', 'ganjifa', 'chaturaji', 'fourseasons', 'mahjong']);
+  'hearts', 'spades', 'whist', 'euchre', 'bridge', 'karnoffel', 'madiao', 'popejoan', 'poker', 'vingtun', 'nainjaune', 'skat', 'ombre', 'ganjifa', 'chaturaji', 'fourseasons', 'mahjong']);
 
 // A table's settings as a page sends them (the host's variant and on-off rules; at a table for three or four,
 // how many people play and whether two friends are partners), kept to plain, short values.
@@ -665,6 +665,17 @@ export const VIEWS = {
     public: ['variant', 'drawMax', 'bigBets', 'n', 'seats', 'purse', 'dealNo', 'dealer', 'over', 'decided', 'notes', 'out', 'folded', 'put', 'drew', 'shown', 'won', 'stage', 'bet', 'toCall', 'raises', 'acted', 'toMove', 'people', 'seat'],
     sortHidden: ['hands'], sort: (G, h) => { const t = Object.create(G); t.hands = [h]; t.sortAll(); },
     moveCards: ['card', 'cards'],
+  },
+  // Vingt-et-un: each hand is its owner's until it is shown (a natural, a punter who goes over, the banker's when it
+  // plays, and every hand still in when the deal is settled). The pack is face down.
+  vingtun: {
+    deck: FRENCH,
+    epoch: st => st.dealNo,
+    cards: st => st.hands.map((h, s) => ['hands', s]).concat([['stock']]),
+    hidden: (seat, st) => [['stock']].concat(st.hands.map((h, s) => s).filter(s => s !== seat && !(st.shown || []).includes(s)).map(s => ['hands', s])),
+    public: ['variant', 'passOnNatural', 'n', 'seats', 'purse', 'dealNo', 'bank', 'nextBank', 'over', 'decided', 'notes', 'out', 'stake', 'done', 'settled', 'bust', 'shown', 'paid', 'stage', 'toMove', 'people', 'seat'],
+    sortHidden: [], sort: () => {},
+    moveCards: [],
   },
   // Nain Jaune: each hand and the talon are secret. Every card played is face up, and the page plays each one
   // from the cards it has just been shown. When a deal is won, the hands left are shown to be counted (the

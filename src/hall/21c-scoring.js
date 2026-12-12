@@ -423,6 +423,19 @@ const SCORING = {
         { name: 'Run off the far end', note: 'back to your house, to come out again', cards: [], pts: 'home' }] }],
     foot: 'Each throw moves one stone. Kill all five of the other side\'s stones to win.',
   },
+  mehen: {
+    face: scThrowPic,
+    title: 'What a throw counts at Mehen',
+    intro: 'Four sticks, white on one side: count the white sides that land up. (The throws, like the rest of this reconstruction, are our choice.)',
+    sections: [
+      { rows: [1, 2, 3, 4].map(k => ({ name: ['One white side', 'Two', 'Three', 'All four'][k - 1], cards: [scUp('sticks', 4, k)], pts: String(k) }))
+        .concat([{ name: 'None', cards: [scUp('sticks', 4, 0)], pts: '5' }]) },
+      { head: 'The serpent', rows: [
+        { name: 'Reach the head', note: 'no exact throw needed: the marble is home and safe', cards: [], pts: 'home' },
+        { name: 'Your first marble home', note: 'wakes your lion in the head', cards: [], pts: 'lion' },
+        { name: 'Your lion lands on an enemy marble', note: 'it eats it: that marble is out of the game', cards: [], pts: 'eaten' }] }],
+    foot: 'One piece to a space of the body. When neither side has a marble left to play, more marbles home wins.',
+  },
   hounds: {
     face: scThrowPic,
     title: 'What a throw counts at Hounds and Jackals',
@@ -592,6 +605,23 @@ const SCORING = {
         { name: 'A bet or raise before the draw', cards: [], pts: '2' },
         { name: 'A bet or raise after the draw', note: 'three raises a round at most', cards: [], pts: '4' }] }],
     foot: 'Of two hands of one kind, the higher cards win: the threes, then the pair of a full house, then each card in turn.',
+  },
+  vingtun: {
+    face: scFrench,
+    title: 'What the cards count at Vingt-et-un',
+    intro: 'Get nearer 21 than the bank without going over.',
+    sections: [{ rows: [
+      { name: 'An ace', note: 'as you please', cards: [SC_FR(0, 0)], pts: '1 or 11' },
+      { name: 'Two to ten', note: 'their number', cards: [SC_FR(1, 1), SC_FR(3, 5), SC_FR(2, 9)], pts: '2 to 10' },
+      { name: 'Jack, queen, king', cards: [SC_FR(0, 10), SC_FR(1, 11), SC_FR(3, 12)], pts: '10' }] },
+      { head: 'What is paid', rows: [
+        { name: 'A natural', note: 'an ace and a ten-card, the first two dealt', cards: [SC_FR(1, 0), SC_FR(1, 12)], pts: 'double' },
+        { name: 'Nearer 21 than the bank', cards: [], pts: 'the stake' },
+        { name: 'The same as the bank', note: 'a stand-off', cards: [], pts: 'nothing' },
+        { name: 'Less than the bank', cards: [], pts: 'lose it' },
+        { name: 'Over 21', note: 'pays at once, before the bank plays', cards: [SC_FR(0, 9), SC_FR(2, 6), SC_FR(3, 7)], pts: 'lose it' },
+        { name: 'The bank goes over', note: 'every punter still in is paid', cards: [], pts: 'the stake' }] }],
+    foot: 'A banker\'s natural takes double from every punter but one who has a natural too.',
   },
   ecarte: {
     face: scFrench,

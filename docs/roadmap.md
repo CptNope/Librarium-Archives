@@ -34,13 +34,14 @@ timeline
     0.65–0.66 : Chat online · Five new exhibits: Nain Jaune · Bell and Hammer · L'Attaque · Ganjifa · Zohn Ahl
     0.67–0.71 : Scoring charts · Hanafuda repainted · Components lists · Original or English labels · Touring
     0.72–0.75 : Thrown dice, then back to the bar · More scoring charts · Poker · Salvo · Puluc
+    0.76 : Mehen made playable · Vingt-et-un · Surakarta
 ```
 
 ```mermaid
 pie showData
     title Exhibits
-    "Playable" : 90
-    "On display" : 6
+    "Playable" : 93
+    "On display" : 5
 ```
 
 ## Open
@@ -52,6 +53,7 @@ pie showData
 
 ## Done
 
+- [x] 0.76: Mehen made playable, as a reconstruction of our own and labelled so; and two new playable exhibits: Vingt-et-un (by 1611), a banker against the punters with Poker's chips, and Surakarta, the Javanese game of loops
 - [x] 0.72–0.75: dice and sticks thrown on the table, then shown beside the message again with the table's own pieces turned in place; scoring charts at the throwing and trick-taking tables; and three new playable exhibits: draw Poker (by 1850) for three to six, Salvo (1931), the paper game behind Battleship, and Puluc, the Maya running fight
 - [x] 0.67–0.71: from Librarium Games' notes, scoring charts, Hanafuda repainted after the traditional designs, a components list in the rules, original or English labels; and Touring (1906), the forerunner of Mille Bornes, playable
 - [x] 0.65–0.66: chat in every online room; five exhibits suggested by Librarium Games, all playable: Nain Jaune beside Pope Joan, Bell and Hammer, L'Attaque, Zohn Ahl, and Ganjifa's pack brought to the table as a reconstruction

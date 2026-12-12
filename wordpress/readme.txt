@@ -14,14 +14,14 @@ A walkable 3D archive of the oldest board and card games, with tables visitors c
 
 Visitors walk a candlelit library hall in six wings, read the history of each game on its placard, and sit down to play:
 
-96 exhibits, 90 of them playable:
+98 exhibits, 93 of them playable:
 
-* Wing I, The Dawn of Play: Senet, the Royal Game of Ur, Hazard at the first dice, and Hounds and Jackals (playable, Senet and Hounds and Jackals as modern reconstructions); Mehen, the Başur Höyük pieces.
+* Wing I, The Dawn of Play: Senet, Mehen, the Royal Game of Ur, Hazard at the first dice, and Hounds and Jackals (playable, Senet and Hounds and Jackals as modern reconstructions, Mehen as a reconstruction of our own); the Başur Höyük pieces.
 * Wing II, Strategy Takes the Table: Go, Ludus latrunculorum, Duodecim scripta, Patolli, Nine Men's Morris, Oware, Alquerque, Brandubh and Hnefatafl (playable; latrunculi, duodecim scripta, patolli and hnefatafl as modern reconstructions); Petteia, Liubo.
 * Wing III, Kings, Cards and Courts: Tables (backgammon), Chaturanga, Shatranj, Xiangqi, Chaturaji, Rithmomachia, medieval chess on the Lewis Chessmen, Courier chess, Four Seasons chess, Piquet at the playing cards, Karnöffel and tarocchi (all playable; Karnöffel partly reconstructed; Chaturanga, Rithmomachia and medieval chess as modern reconstructions).
-* Wing IV, Printed Boards and Parlour Tables: Fox and Geese, chess, Draughts, Primero, International draughts, Pachisi, the Game of the Goose, Ombre, Cribbage, Faro, Dominoes, Scopa, Tablut, Pope Joan, Whist, Nain Jaune, Patience, Cassino, Skat, Bell and Hammer, Écarté, Snakes and Ladders, Bézique, Ludo and Mahjong (playable); Court Cards and Cards Not for Playing (on display).
+* Wing IV, Printed Boards and Parlour Tables: Fox and Geese, chess, Draughts, Primero, International draughts, Pachisi, the Game of the Goose, Vingt-et-un, Ombre, Cribbage, Faro, Dominoes, Scopa, Tablut, Pope Joan, Whist, Nain Jaune, Patience, Cassino, Skat, Bell and Hammer, Écarté, Snakes and Ladders, Bézique, Ludo and Mahjong (playable); Court Cards and Cards Not for Playing (on display).
 * Wing V, The Modern Board Game: the Mansion of Happiness, Poker, Euchre, Conquian, the Checkered Game of Life, Pinochle, Reversi, Halma, Hearts, Dots and Boxes, Chinese checkers, the Landlord's Game, Touring, L'Attaque, Gin Rummy, Contract Bridge, Salvo, Spades, Kalah and Hex (all playable).
-* Wing VI, Games of the World: Mū tōrere, Shogi, Gomoku, Hanafuda (koi-koi), Ganjifa, Ma Diao, Jungle, Zohn Ahl, Puluc, Nard, Makruk, Bagh-chal, Kōnane, Yut Nori, Janggi, Fanorona, Bao, Morabaraba, Seega and Tâb (all playable; Ganjifa as a modern reconstruction).
+* Wing VI, Games of the World: Mū tōrere, Shogi, Gomoku, Hanafuda (koi-koi), Ganjifa, Ma Diao, Jungle, Zohn Ahl, Puluc, Nard, Makruk, Bagh-chal, Kōnane, Surakarta, Yut Nori, Janggi, Fanorona, Bao, Morabaraba, Seega and Tâb (all playable; Ganjifa as a modern reconstruction).
 
 The hall ends at a lectern of Librarium's own games.
 
@@ -59,6 +59,9 @@ Online play is off unless you set the shortcode's online attribute (or the widge
 (A development build made without the bundled files falls back to three.js from cdnjs.cloudflare.com and the fonts from fonts.googleapis.com.)
 
 == Changelog ==
+
+= 0.76.0 =
+* Mehen is playable, as a reconstruction of our own and labelled so: marbles race the serpent's coils from tail to head, and each side's lion hunts the other's marbles. Two new playable exhibits: Vingt-et-un (by 1611), a banker against the punters with chips, and Surakarta, the Javanese game of loops. Against the Scribe, with friends, online, and as print and play.
 
 = 0.75.0 =
 * Three new playable exhibits: draw Poker for three to six (by 1850), Salvo, the paper naval game behind Battleship (1931), and Puluc, the Maya running fight (recorded in 1906). Against the Scribe, with friends, online, and as print and play; each table's house rules can be changed under Options.

@@ -62,8 +62,8 @@ flowchart LR
 - **Card and tile games:** click a card or tile in your hand; claims and other choices appear as buttons above the message bar.
 - **Scoring**, beside the score at the tables that score by combinations (Hanafuda, Mahjong, Scopa, Cassino, Gin Rummy, Conquian, Cribbage, Primero, Bézique, Pinochle, Piquet, Pope Joan, Nain Jaune, Hearts, Skat, Tarocchi, Ma Diao and Faro), opens a chart of every way to score, with its points and the cards themselves drawn as the table draws them, in the pack you chose. At Hanafuda the cards you have already taken are bright and the rest dimmed, so you can see how near each yaku is.
   - At the trick-taking tables (Whist, Euchre, Karnöffel, Ombre, Écarté, Spades, Contract Bridge and Ganjifa) and at Touring, the chart gives what scores and how the cards rank: the honours, bowers, matadors or Karnöffel powers are drawn in the deal's own trumps (or chosen suit), and Ganjifa's strong and weak suits with their round cards.
-  - At the tables that throw (Senet, the Royal Game of Ur, Yut Nori, Tâb, Hounds and Jackals, Pachisi, Patolli, Zohn Ahl, Puluc, Hazard, Chaturaji, Bell and Hammer and the Game of the Goose), the chart is of the throws: each one pictured as it lies on the cloth, seen from above (the sticks, staves, cowries, beans, pyramids or dice), with what it counts and which throws earn another; and what else pays or costs, such as Patolli's treasures or Hazard's mains.
-  - At Poker the chart gives the hands, best first, each drawn in the pack you chose, and the betting; at Salvo, the fleet and how a salvo works.
+  - At the tables that throw (Senet, the Royal Game of Ur, Yut Nori, Tâb, Hounds and Jackals, Mehen, Pachisi, Patolli, Zohn Ahl, Puluc, Hazard, Chaturaji, Bell and Hammer and the Game of the Goose), the chart is of the throws: each one pictured as it lies on the cloth, seen from above (the sticks, staves, cowries, beans, pyramids or dice), with what it counts and which throws earn another; and what else pays or costs, such as Patolli's treasures or Hazard's mains.
+  - At Poker the chart gives the hands, best first, each drawn in the pack you chose, and the betting; at Vingt-et-un, what the cards count and what is paid; at Salvo, the fleet and how a salvo works.
 - **Keyboard:** the arrow keys step through the pieces (or cards) you can move, in reading order on screen; Enter picks one, the arrow keys then step through the rings it can go to, and Enter plays the move. A screen reader announces where you are ("Piece 3 of 12", or the card's name).
 - **Hint** (at tables without hidden cards, at Whist, and after a throw at the dice tables where there is a choice to make) asks the Sharp Scribe for the move it would make in your seat, lights it, and says why: it wins, takes something (in the table's own words), gives check, makes a mill, opens a road for your king, or leaves the Scribe nothing to take. When nothing so plain stands out, it says the Scribe rates it best after looking ahead. **Undo** (at every two-player table without dice or hidden cards) takes the board back to the start of your previous turn.
 - **Moves** (at every table that has Undo) lists the game so far, yours and the Scribe's. Squares are named from your side: files a, b, c… from your left and ranks 1, 2, 3… from the row nearest you. International draughts uses the board's own numbers, 1 to 50, as players write them, and × marks a capture.
@@ -84,7 +84,7 @@ flowchart LR
 | Option | Where | Choices |
 | --- | --- | --- |
 | The Scribe's level | every table | Gentle · Fair (default) · Sharp |
-| Players | Chinese checkers (2 · 3 · 4 · 6), Halma (2 · 4), Scopa (2 · 3 · 4, four as scopone in partnerships), Cassino and Cribbage (2 · 3 · 4, four in partnerships), Pinochle (2 · 3 · 4: auction pinochle at three and four, four in partnerships), Primero (2 to 6), Faro (1 to 6 punters), Pachisi and Yut Nori (2 · 4, four in two teams), Hearts and Poker (3 · 4 · 5 · 6), Pope Joan and Nain Jaune (3 to 8), Bell and Hammer (2 to 6), Dominoes, Dots and Boxes, the Game of the Goose, Snakes and Ladders, the Mansion of Happiness, the Game of Life, the Landlord's Game, Ludo, Hazard and Patolli (2 · 3 · 4) | How many play. At the board, race and dice tables and at Faro, every seat has its own colour and is named by it; at the other card tables and Dominoes, by its place round the table (South, West, North, East, and Southwest and the rest at the bigger Hearts and Pope Joan tables) |
+| Players | Chinese checkers (2 · 3 · 4 · 6), Halma (2 · 4), Scopa (2 · 3 · 4, four as scopone in partnerships), Cassino and Cribbage (2 · 3 · 4, four in partnerships), Pinochle (2 · 3 · 4: auction pinochle at three and four, four in partnerships), Primero (2 to 6), Faro (1 to 6 punters), Pachisi and Yut Nori (2 · 4, four in two teams), Hearts, Poker and Vingt-et-un (3 · 4 · 5 · 6), Pope Joan and Nain Jaune (3 to 8), Bell and Hammer (2 to 6), Dominoes, Dots and Boxes, the Game of the Goose, Snakes and Ladders, the Mansion of Happiness, the Game of Life, the Landlord's Game, Ludo, Hazard and Patolli (2 · 3 · 4) | How many play. At the board, race and dice tables and at Faro, every seat has its own colour and is named by it; at the other card tables and Dominoes, by its place round the table (South, West, North, East, and Southwest and the rest at the bigger Hearts and Pope Joan tables) |
 | Play | every table with an online server | **Here**: the Scribe, or friends passing the device. **Online**: friends on their own phones or computers ([Online play](online.md)). Online, the rooms at the tables above seat as many as here, with the Scribe in any seat no person takes |
 | Opponent | every two-player table: the boards, the dice games (each player throws for themselves) and the card tables | The Scribe · A friend (pass-and-play on one screen; the Scribe's level is hidden and the game is not added to your record). At a card table, and at L'Attaque, a hand-off screen covers the table before each turn, and only the player holding the device sees their hand (or army) · Online, with friends on their own phones or computers, where the site has an online server (see [Playing online](#playing-online) below) |
 | Seats | the tables above for three or more, the boards for four (Chaturaji, Four Seasons chess), the card tables for three or four, and Mahjong | For each seat beyond yours: the Scribe, or a friend taking turns at this screen. Where hands are hidden, the hand-off screen passes the device between the people seated |
@@ -94,20 +94,23 @@ flowchart LR
 | | The Landlord's Game | three rounds · five (as in the patent) |
 | | Cribbage | to 61 · to 121 |
 | | Poker | twelve deals · twenty-four |
+| | Vingt-et-un | twelve deals · twenty-four |
 | Seeds | Kalah | 3 · 4 · 6 a pit |
 | Months | Hanafuda (koi-koi) | 3 · 6 (default) · 12 |
 | Played | Ganjifa | by day (the mir of red gold opens) · by night (white gold) |
 | Counters | Zohn Ahl | 8 · 16 |
+| Marbles | Mehen | 4 (default) · 6 each |
 | Rules on or off | Hex | Swap rule (off) |
 | | Poker | Draw up to five (off: up to three) · Bets of 5 and 10 (off: 2 and 4) |
 | | Salvo | Finish the round (on: both salvos in every round, and both fleets sunk together is a draw; off: the first to sink the whole fleet wins) |
 | | Puluc | Free your own from a tower (off; on, as R. C. Bell allows) |
+| | Vingt-et-un | Natural takes the bank (on, as Hoyle has it; off, the bank passes to the left every deal) |
 
 Choosing a variant, a rule, an opponent or how many play restarts the game, and every choice is remembered. Online, the host's choices are the room's.
 
 ## Playing online
 
-Where the site has an online server, 88 tables also offer **Online** in the Opponent row: friends on their own phones or computers. That is every two-player board and dice table, every card table but Patience, Mahjong, Chaturaji and Four Seasons chess. At the tables where the number of players is chosen (the Players row above), the room seats as many as here, up to eight at Pope Joan, with the Scribe in any seat no person takes. One of you opens a room and sends the others its six-letter code or link.
+Where the site has an online server, 91 tables also offer **Online** in the Opponent row: friends on their own phones or computers. That is every two-player board and dice table, every card table but Patience, Mahjong, Chaturaji and Four Seasons chess. At the tables where the number of players is chosen (the Players row above), the room seats as many as here, up to eight at Pope Joan, with the Scribe in any seat no person takes. One of you opens a room and sends the others its six-letter code or link.
 
 - **Two players.** Your friend sits across the table, and you take turns, each throwing your own dice.
 - **Card tables.** Each of you sees only your own hand, at the near edge of the table, and only backs for anyone else's.

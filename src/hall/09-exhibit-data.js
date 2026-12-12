@@ -30,12 +30,14 @@ const STOPS = [
     facts: [['Board', '30 houses, 3 rows of 10'], ['Pieces', '5 each, spools and cones'], ['Moves', '4 throw sticks, 1 to 5'], ['Goal', 'Bear every piece off the board']],
     build: buildSenetBoard },
   { id: 'mehen', wing: 1, title: 'Mehen', date: 'c. 3100–2300 BCE', rail: 'Mehen',
-    eyebrow: 'Egypt · Early Dynastic to Old Kingdom', status: ['lost', 'Rules lost'],
+    eyebrow: 'Egypt · Early Dynastic to Old Kingdom', status: ['recon', 'Rules reconstructed'], game: 'mehen',
+    note: 'The ancient rules are lost. This table plays a reconstruction of our own, a guess like every Mehen played today.',
     body: [
       'The Mehen board is a snake coiled around itself, with its head at the center and its tail at the rim. It shares its name with a serpent god who wrapped around the sun god Ra to protect him on his night journey.',
-      'Up to six players moved small lion figures and marbles along the coils. The game faded after the Old Kingdom, and no text explains how it worked. Scholars have suggested the lions raced toward the snake\'s head, but every version played today is a guess.'
+      'Up to six players moved small lion figures and marbles along the coils. The game faded after the Old Kingdom, and no text explains how it worked. Scholars have suggested the pieces raced from the tail toward the snake\'s head; one recent reading has the players guess at hidden marbles to move. Every version played today is a guess.',
+      'This table plays a reconstruction of our own. Marbles race from the tail to the head, and a marble that gets home wakes its owner\'s lion, which prowls the coils and eats the other side\'s marbles. The stick throws, the 31 spaces of the body and the lions\' hunt are our choices, not the Egyptians\'.'
     ],
-    facts: [['Board', 'Coiled serpent, segmented'], ['Pieces', 'Lions and marbles'], ['Players', 'Up to six'], ['Rules', 'Unknown']],
+    facts: [['Board', 'Coiled serpent, segmented'], ['Pieces', 'Lions and marbles'], ['Players', 'Up to six'], ['Rules', 'Lost; our own reconstruction']],
     build: buildMehen },
   { id: 'basur', wing: 1, title: 'The Başur Höyük Pieces', short: 'Başur Höyük Pieces', date: 'c. 3000 BCE', rail: 'Başur Höyük',
     eyebrow: 'Southeast Turkey · Early Bronze Age', status: ['lost', 'Game unknown'],
@@ -381,6 +383,15 @@ const STOPS = [
     ],
     facts: [['Board', '63 squares in a spiral'], ['Dice', 'Two'], ['Skill', 'None at all'], ['Win', 'Land exactly on 63']],
     build: buildGooseBoard },
+  { id: 'vingtun', wing: 4, title: 'Vingt-et-un', short: 'Vingt-et-un (Twenty-one)', date: 'by 1611 CE', rail: 'Vingt-et-un',
+    eyebrow: 'Spain and France, then England', status: ['known', 'Rules survive in print'], game: 'vingtun',
+    body: [
+      'Twenty-one is older than its French name. A Spanish dictionary of 1611 names veinte y uno, and in Cervantes\'s story Rinconete y Cortadillo, written about 1601 and printed in 1613, two young card-sharps play veintiuna: the aim is to reach 21 without going over, and the ace counts one or eleven.',
+      'In France vingt-un was the fashion by 1768, when the Mercure de France called it very old all the same; it was played at the court of Louis XV and was said to be Napoleon\'s favourite. In England it appears on the stage in the 1770s and in Hoyle\'s Games Improved in 1800, and it became the British family game of Pontoon.',
+      'The table plays the rules printed in France in 1817, with Hoyle\'s passing of the bank to the first player dealt a natural. In America the English game became blackjack, a name that seems to have come from the Klondike gold rush of the 1890s; casinos made the bank the house\'s for good.'
+    ],
+    facts: [['Pack', '52 cards'], ['Players', 'A banker against the rest'], ['Aim', '21, or nearer than the bank'], ['Natural', 'Ace and a ten-card, paid double']],
+    build: buildVingtun },
   { id: 'ombre', wing: 4, title: 'Ombre', date: 'early 1600s CE', rail: 'Ombre',
     eyebrow: 'Spain, then every court in Europe', status: ['known', 'Rules survive in print'], game: 'ombre',
     note: 'The table plays two of the old bids, Entrada and Solo, and keeps score in counters.',
@@ -866,6 +877,15 @@ const STOPS = [
     ],
     facts: [['Board', '8 × 8 here; old boards came in many sizes'], ['Stones', 'Black lava and white coral'], ['Win', 'Be the last able to capture']],
     build: buildKonane },
+  { id: 'surakarta', wing: 6, title: 'Surakarta', date: 'first published in 1970', rail: 'Surakarta',
+    eyebrow: 'Java, Indonesia', status: ['known', 'Rules in print since 1970'], game: 'surakarta',
+    body: [
+      'Surakarta is a game of capture from Java, named after the city of Surakarta, or Solo, in Central Java. On Java it goes by plain names, permainan, "the game", or dam-daman, and it was played with shells against pebbles on lines drawn in the sand. Little more is known of its history.',
+      'Its board is a grid of 6 by 6 points whose inner and outer lines are joined at the corners by eight loops. A piece steps one point in any direction, but it captures only by running along a circuit and round at least one loop to strike a piece at the far end, so an attack can come from across the board.',
+      'The game reached print in France in 1970, and the American game designer Sid Sackson later wrote it up as Roundabouts. The first to take all twelve of the other side\'s pieces wins.'
+    ],
+    facts: [['Board', '6 × 6 points, eight corner loops'], ['Pieces', '12 shells against 12 pebbles'], ['Win', 'Take all twelve']],
+    build: buildSurakarta },
   { id: 'yut', wing: 6, title: 'Yut Nori', date: 'traditional', rail: 'Yut Nori',
     eyebrow: 'Korea', status: ['known', 'Still played'], game: 'yut',
     body: [
