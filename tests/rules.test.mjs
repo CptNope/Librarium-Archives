@@ -3864,8 +3864,10 @@ test('Salvo: the second player fires the round out; both sunk in one round is a 
 test('Salvo: every Scribe finishes, follows up its hits, and Sharp beats Gentle', () => {
   const play = (lvl0, lvl1) => { SV.init(); while (!SV.over) { const pl = SV.toMove; rules.setLevel(pl ? lvl1 : lvl0); const [m] = SV.aiPlan(pl); SV.apply(m); } return SV.over.winner; };
   let wins = 0;
-  for (let g = 0; g < 60; g++) { const s = g % 2, w = play(s ? 'gentle' : 'sharp', s ? 'sharp' : 'gentle'); if (w === s) wins++; }
-  assert.ok(wins >= 32, `Sharp won ${wins} of 60`);
+  // Sharp wins about two games in three; 55 of 100 is far enough below that for chance alone to miss it seldom
+  // (60 games and 32 wins failed in CI once in a while).
+  for (let g = 0; g < 100; g++) { const s = g % 2, w = play(s ? 'gentle' : 'sharp', s ? 'sharp' : 'gentle'); if (w === s) wins++; }
+  assert.ok(wins >= 55, `Sharp won ${wins} of 100`);
   // After a hit not yet sunk, the next shot is beside it.
   SV.init(); SV.fleet = [svFleet(0, SV_A), svFleet(1, SV_A)]; SV.apply({ pl: 0, kind: 'ready' }); SV.apply({ pl: 1, kind: 'ready' });
   for (const lvl of ['gentle', 'fair', 'sharp']) { rules.setLevel(lvl); const was = SV.shots[0]; SV.shots[0] = [{ q: 44, hit: 1, ship: 4, sunk: 0 }]; assert.ok([43, 45, 34, 54].includes(SV.aim(0)), lvl); SV.shots[0] = was; }
