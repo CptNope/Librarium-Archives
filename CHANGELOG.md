@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.76.1: Leaving a table mid-glide
+
+- **Fixed:** leaving a table, or changing one of its rules, while the camera was still gliding to it could leave the next table stuck. The first table's start finished its glide and then began its first turn on the next table's game, so you could be offered no move at all in another player's turn (seen at Poker). A table's start now stops if it is no longer the table in play when the glide ends. A hall test sits at Salvo and then, mid-glide, at Poker to check it.
+
 ## 0.76.0: Mehen, Vingt-et-un and Surakarta
 
 Mehen becomes playable, and two new exhibits join the hall; all three against the Scribe, with friends at one screen, online, and as print and play.
