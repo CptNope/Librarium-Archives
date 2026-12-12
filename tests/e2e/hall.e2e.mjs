@@ -230,8 +230,9 @@ test('touring: a Go and miles are played where they belong, and every one of the
   let s = await G();
   assert.equal(s.meshes, 100, 'a hundred cards laid out');
   assert.match(s.score, /miles of 50/);
-  // Play your turns as the Scribe would, a dozen of them, waiting for the Scribe between.
-  for (let k = 0; k < 12 && !(await G()).over; k++) {
+  // Play your turns as the Scribe would, waiting for the Scribe between: a dozen of them, and on until a Go has been
+  // played (with 15 Gos in the hundred, about 1 deal in 30 brings neither player one in a dozen turns each).
+  for (let k = 0; k < 40 && !(s = await G()).over && (k < 12 || !(s.battle[0] + s.battle[1])); k++) {
     await page.waitForFunction(() => { const T = window.__archives.GAMES.touring; return T.over || (T.toMove === 0 && window.__archives.play.moves.length); }, null, { timeout: LONG });
     await page.evaluate(async () => { const M = window.__archives, T = M.GAMES.touring; if (T.over) return; for (const m of T.aiPlan()) await M.choose(Object.assign({}, m, { pl: 0 })); });
     await sleep(900);

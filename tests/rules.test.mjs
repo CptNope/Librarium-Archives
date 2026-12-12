@@ -415,7 +415,9 @@ test('Shatranj: AI-vs-AI games finish and the AI answers quickly', () => {
   for (let n = 0; n < 3; n++) {
     SHJ.init(); let pl = 0, turns = 0, slowest = 0, r;
     while (!(r = SHJ.result(pl))) {
-      assert.ok(++turns < 600, 'game did not finish');
+      // Most games end in 250 to 400 moves, but the draw comes only after 100 with no capture or pawn move, so a
+      // few run longer: 600 failed about 1 test run in 25; the longest of 150 measured was under 750.
+      assert.ok(++turns < 2000, 'game did not finish');
       const t0 = Date.now(); const plan = SHJ.aiPlan(pl, 2); slowest = Math.max(slowest, Date.now() - t0);
       plan.forEach(m => SHJ.apply(m)); pl = 1 - pl;
     }
