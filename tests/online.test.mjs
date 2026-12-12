@@ -119,7 +119,7 @@ test('tables where the number is chosen, for three or more: people and the Scrib
 
 test('card tables whose seats are chosen: every size, with people and the Scribe', { timeout: 900000 }, () => {
   const tables = [...ONLINE].filter(id => R[id].seatCounts);
-  assert.deepEqual(tables.sort(), ['hearts', 'nainjaune', 'poker', 'popejoan']);
+  assert.deepEqual(tables.sort(), ['hearts', 'nainjaune', 'poker', 'popejoan', 'vingtun']);
   for (const id of tables) for (const t of R[id].seatCounts) for (const k of [...new Set([2, t])]) {
     const { ref } = playOut(id, { settings: { seats: t, players: k }, maxActions: 1500 });
     assert.equal(ref.n, t, `${id}: the table's size`);

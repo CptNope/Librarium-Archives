@@ -110,7 +110,7 @@ Keys, the move list, replays and the guide are the same at every table: see [Vis
 
 ## How the Scribe plays
 
-**Method:** Sampling the unseen cards: deals what it cannot see at random and plays each deal out, as Tarocchi's Sharp does; Poker, against hands that drew as many cards. See [the Scribe](../scribe.md).
+**Method:** Sampling the unseen cards: deals what it cannot see at random and plays each deal out, as Tarocchi's Sharp does; Poker, against hands that drew as many cards; Vingt-et-un, dealing out the banker's hand. See [the Scribe](../scribe.md).
 
 **Games with hidden cards and tiles:** Deals out the cards it cannot see many times (its own cards to come, and a hand for you, each improved by a quick exchange) to judge how often its hand wins. It vies when it expects to win well over half the time, vies the rest when far ahead, sees when the pot pays for the risk, and vies on nothing now and then. In the exchange it tries every discard of up to two cards against many draws. Sharp deals more often, reads your vies (a player who vies twice is seldom weak) and bluffs a little more; Gentle often plays at random
 

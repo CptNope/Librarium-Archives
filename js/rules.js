@@ -6778,6 +6778,556 @@
     },
   };
 
+  /* -------------------------------------------------------------------- Mehen
+     The coiled-serpent game of early Egypt. No rules survive, so this table
+     plays a reconstruction of our own, put together from what the finds and
+     the scholars suggest: a race from the tail, at the rim, to the head at
+     the centre (Ranke, Piccione, Kendall); marbles for the runners and a lion
+     for each player (the sets found with the boards); and a lion that comes
+     out of the head to hunt once a player has a marble home.
+     Spaces 1 to 31 run from the tail inward; 32 is the head. A marble is at
+     0 while it waits by the tail, 1 to 31 on the coils, 32 when home in the
+     head, and -1 once a lion has eaten it. */
+  const MH_P = { 1: 4 / 16, 2: 6 / 16, 3: 4 / 16, 4: 1 / 16, 5: 1 / 16 }; // chances of each throw
+  const MH_HEAD = 32;
+  const MEHEN = {
+    id: 'mehen', name: 'Mehen', dice: true, first: 0, HEAD: MH_HEAD, extraNote: '',
+    variants: [{ id: '4', label: 'Four marbles each' }, { id: '6', label: 'Six marbles each' }], variant: '4', variantLabel: 'Marbles',
+    setVariant(id) { this.variant = id === '6' ? '6' : '4'; },
+    get N() { return this.variant === '6' ? 6 : 4; },
+    rules: [
+      'No rules for Mehen survive. This table plays a reconstruction of our own, built on what the boards and the pieces found with them suggest; it is a guess, like every Mehen played today.',
+      'The serpent\'s body is 31 spaces, from the tail at the rim to the head at the centre. You have four pale marbles and a gilded lion; the Scribe has four red marbles and a grey lion. (Under Options you can play with six marbles each.)',
+      'Throw four sticks and count the white sides: 1 to 4 count as many, and none counts 5. Each throw moves one of your pieces that many spaces: bring a marble onto the tail, or move one already on the coils toward the head.',
+      'A marble needs no exact throw for the head: any throw that reaches it carries the marble home, safe for the rest of the game.',
+      'Only one piece may stand on a space of the body, so a marble may not land on another piece, but it may jump over any.',
+      'Your lion wakes in the head when your first marble gets there. It prowls down the coils to the tail, then back up to the head, and round again, turning at each end (a throw that would take it further ends there). A lion moves only to pounce: when the throw would land it on an enemy marble, you may move it instead of a marble, and it eats that marble, which is out of the game. When none of your marbles can move, the lion must move instead if it can, landing on an empty space or an enemy marble. Marbles in the head are safe.',
+      'You must move if you can. The game ends when neither side has a marble left to play: whoever brought more marbles home wins, and the same number is a draw.'
+    ],
+    source: 'A reconstruction of our own. The ancient rules are lost; the race from the tail to the head follows Ranke (1920), Piccione (1990) and Kendall (2007), and the marbles and lions are the pieces found with the boards; the stick throws, the length of the body, the number of marbles and the way the lions hunt are our choices.',
+    init() {
+      this.pos = [Array(this.N).fill(0), Array(this.N).fill(0)];
+      this.lion = [null, null]; // a lion out of the head: where it is, and which way it is going (-1 toward the tail, +1 toward the head)
+      this.throws = 0; this.over = null; this.eaten = [0, 0];
+    },
+    roll() { const f = [0, 0, 0, 0].map(() => (Math.random() < 0.5 ? 1 : 0)); const n = f.reduce((a, b) => a + b, 0); return { faces: f, value: n || 5 }; },
+    rollName(r) { return r.faces.some(f => f) ? String(r.value) : 'no white side: 5'; },
+    home(pl) { return this.pos[pl].filter(p => p === MH_HEAD).length; },
+    left(pl) { return this.pos[pl].filter(p => p >= 0 && p < MH_HEAD).length; }, // marbles still to play: waiting or on the coils
+    // Who stands on a space of the body: { pl, k } for a marble, { pl, lion: true } for a lion, or null.
+    who(s) {
+      if (s <= 0 || s >= MH_HEAD) return null;
+      for (const pl of [0, 1]) { const k = this.pos[pl].indexOf(s); if (k >= 0) return { pl, k }; if (this.lion[pl] && this.lion[pl].at === s) return { pl, lion: true }; }
+      return null;
+    },
+    // Where a lion going dir from at ends after v spaces, and which way it then faces.
+    prowl(at, dir, v) {
+      let to = at + dir * v, d = dir;
+      if (to <= 1) { to = 1; d = 1; } else if (to >= MH_HEAD) { to = MH_HEAD; d = -1; }
+      return { to, dir: d };
+    },
+    legal(pl, value) {
+      if (this.over) return [];
+      const out = [], opp = 1 - pl, P = this.pos[pl];
+      const waiting = P.indexOf(0);
+      P.forEach((p, k) => {
+        if (p < 0 || p === MH_HEAD) return;
+        if (p === 0 && k !== waiting) return; // the waiting marbles are all alike
+        const to = Math.min(MH_HEAD, p + value);
+        if (to === MH_HEAD) { out.push({ pl, kind: 'home', k, from: p, to }); return; }
+        if (this.who(to)) return;
+        out.push({ pl, kind: p ? 'move' : 'enter', k, from: p, to });
+      });
+      // The lion moves only to eat, or when no marble can move.
+      const L = this.lion[pl];
+      if (L) {
+        const { to, dir } = this.prowl(L.at, L.dir, value), o = this.who(to);
+        if (o ? o.pl === opp && !o.lion : !out.length) out.push({ pl, kind: 'lion', from: L.at, to, dir, eat: o ? o.k : -1 });
+      }
+      return out;
+    },
+    // The spaces a piece passes over, for the table to hop it along (a lion turning at an end walks back).
+    steps(m) {
+      const out = [];
+      if (m.kind === 'lion') {
+        const L = this.lion[m.pl]; let at = L.at, d = L.dir;
+        while (at !== m.to || !out.length) { at += d; out.push(at); if (at <= 1 || at >= MH_HEAD) break; }
+        return out;
+      }
+      for (let s = m.from + 1; s <= m.to; s++) out.push(s);
+      return out;
+    },
+    apply(m) {
+      const me = m.pl === 0, res = { note: '' }, opp = 1 - m.pl;
+      this.throws++;
+      if (m.kind === 'lion') {
+        const L = this.lion[m.pl]; L.at = m.to; L.dir = m.dir;
+        if (m.eat >= 0) {
+          this.pos[opp][m.eat] = -1; this.eaten[m.pl]++; res.caps = [m.to];
+          res.note = me ? 'Your lion eats one of the Scribe\'s marbles.' : 'The Scribe\'s lion eats one of your marbles.';
+        }
+      } else {
+        this.pos[m.pl][m.k] = m.to;
+        if (m.kind === 'home') {
+          const n = this.home(m.pl);
+          res.note = me ? `Your marble reaches the head (${n} home).` : `A Scribe's marble reaches the head (${n} home).`;
+          if (!this.lion[m.pl]) { this.lion[m.pl] = { at: MH_HEAD, dir: -1 }; res.lion = true; res.note += me ? ' Your lion wakes in the head.' : ' The Scribe\'s lion wakes in the head.'; }
+        }
+      }
+      if (!this.left(0) && !this.left(1)) this.end();
+      else if (this.throws >= 600) this.end(true);
+      return res;
+    },
+    end(long) {
+      const a = this.home(0), b = this.home(1);
+      const text = `${long ? 'After 300 throws each, y' : 'Y'}ou brought ${a} ${a === 1 ? 'marble' : 'marbles'} home and the Scribe ${b}.`;
+      this.over = { winner: a > b ? 0 : b > a ? 1 : -1, text };
+    },
+    extra() { return false; },
+    done() { return !!this.over; },
+    final() { return this.over; },
+    result() { return this.over; },
+    // The chance the other side's lion lands on space s with its next throw.
+    danger(pl, s) {
+      const L = this.lion[1 - pl]; if (!L || s >= MH_HEAD || s <= 0) return 0;
+      let p = 0; for (const v of [1, 2, 3, 4, 5]) if (this.prowl(L.at, L.dir, v).to === s) p += MH_P[v];
+      return p;
+    },
+    // What a side's position is worth, with mover to throw next: marbles home, how far the rest have come, and
+    // the chance the mover's lion pounces on one of the other side's.
+    worth(pl, mover) {
+      let v = 0;
+      for (const side of [pl, 1 - pl]) {
+        const sign = side === pl ? 1 : -1;
+        let w = 0;
+        for (const p of this.pos[side]) {
+          if (p === MH_HEAD) w += 40;
+          else if (p >= 0) w += 6 + p * 0.9 - (side === mover ? 0 : this.danger(side, p) * (6 + p * 0.9));
+        }
+        const L = this.lion[side]; // a lion near the enemy's marbles, and facing them, is worth more
+        if (L) for (const p of this.pos[1 - side]) if (p > 0 && p < MH_HEAD) { const ahead = (p - L.at) * L.dir; if (ahead > 0 && ahead <= 10) w += (11 - ahead) * 0.12; }
+        v += sign * w;
+      }
+      return v;
+    },
+    // Sharp looks ahead: for each throw the side to move might make, its best move by the same measure (the worst,
+    // for pl, when it is the other side's), then the next throw after that, and so on depth throws deep.
+    ahead(pl, mover, depth) {
+      let v = 0;
+      for (const t of [1, 2, 3, 4, 5]) {
+        const ms = this.legal(mover, t);
+        let best = mover === pl ? -Infinity : Infinity;
+        if (!ms.length) best = depth > 1 ? this.ahead(pl, 1 - mover, depth - 1) : this.worth(pl, 1 - mover);
+        for (const m of ms) {
+          const was = this.snapshot(); this.apply(m);
+          const w = this.over ? (this.over.winner === pl ? 1000 : this.over.winner < 0 ? 0 : -1000) : depth > 1 ? this.ahead(pl, 1 - mover, depth - 1) : this.worth(pl, 1 - mover);
+          this.restore(was);
+          if (mover === pl ? w > best : w < best) best = w;
+        }
+        v += MH_P[t] * best;
+      }
+      return v;
+    },
+    aiPlan(pl, moves) {
+      if (!moves.length) return [];
+      const lvl = LEVEL.name;
+      if (lvl === 'gentle' && Math.random() < 0.4) return [moves[(Math.random() * moves.length) | 0]];
+      let best = moves[0], bv = -Infinity;
+      for (const m of moves) {
+        const was = this.snapshot();
+        this.apply(m);
+        let v = this.over ? (this.over.winner === pl ? 1000 : this.over.winner < 0 ? 0 : -1000) : 0;
+        if (lvl === 'gentle') v += (m.kind === 'home' ? 10 : 0) + (m.eat >= 0 ? 8 : 0) + (m.to - m.from) * 0.3;
+        else if (lvl === 'sharp' && !this.over) v += this.ahead(pl, 1 - pl, 2);
+        else v += this.worth(pl, 1 - pl);
+        this.restore(was);
+        v += Math.random() * pick(3, 0.6, 0.05);
+        if (v > bv) { bv = v; best = m; }
+      }
+      return [best];
+    },
+    snapshot() { return [this.pos.map(a => a.slice()), this.lion.map(L => (L ? { at: L.at, dir: L.dir } : null)), this.throws, this.over, this.eaten.slice()]; },
+    restore(s) { this.pos = s[0].map(a => a.slice()); this.lion = s[1].map(L => (L ? { at: L.at, dir: L.dir } : null)); this.throws = s[2]; this.over = s[3]; this.eaten = s[4].slice(); },
+  };
+  /* -------------------------------------------------------------- Surakarta
+     The Javanese game of loops, named after the city in Central Java: a 6 x 6
+     grid of points, index r*6+c, row 0 nearest the visitor. The two circuits
+     are the inner (rows and columns 1 and 4) and the outer (2 and 3); each
+     runs along its four lines and round the four corner loops that join them.
+     A circuit is listed as the 24 points it passes in order (the points where
+     its lines cross come twice), each marked when the way to it from the one
+     before goes round a loop. */
+  const SK_N = 6;
+  const skCircuit = (a, z) => { // the lines a (rows and columns a) and z = 5 - a, joined by loops at the corners
+    const out = [], at = (r, c) => r * SK_N + c;
+    const lines = [[k => at(a, k)], [k => at(k, z)], [k => at(z, SK_N - 1 - k)], [k => at(SK_N - 1 - k, a)]];
+    for (const [pt] of lines) for (let k = 0; k < SK_N; k++) out.push({ p: pt(k), loop: k === 0 });
+    return out;
+  };
+  const SK_CIRCUITS = [skCircuit(1, 4), skCircuit(2, 3)];
+  const SK_QUIET = 80; // half-moves without a capture before the game is called
+  const SURAKARTA = {
+    id: 'surakarta', name: 'Surakarta', dice: false, first: 0, N: SK_N,
+    rules: [
+      'The board is a grid of 6 by 6 points. You have twelve pale pieces on the two rows nearest you; the Scribe has twelve dark ones on the far two. You move first.',
+      'A move is one step in any of the eight directions, along a line or diagonally, to an empty neighbouring point.',
+      'Captures travel the circuits. Each circuit runs along two rows and two columns and round the loops at the corners: the small loops join the inner lines, the large loops the outer ones. A capturing piece sets off along a circuit through its own point, either way, and runs along it over empty points (even its own, and even the same point twice) until it meets a piece. If that piece is the Scribe\'s and the run went round at least one loop, the piece is taken and yours stands in its place.',
+      'A run may not jump over any piece, and a capture is never forced.',
+      'Take all twelve of the Scribe\'s pieces to win. If 40 moves each pass with no capture, the game is called: whoever has more pieces left wins, and the same number is a draw.'
+    ],
+    source: 'The rules as first published in France in 1970 and given by R. C. Bell and others since. A game that stalls is called by agreement, the side with more pieces winning; the 40 moves each without a capture that call it here are our choice.',
+    init() { this.b = Array.from({ length: SK_N * SK_N }, (_, i) => (i < 12 ? 1 : i >= 24 ? 2 : 0)); this.quiet = 0; this.over = null; },
+    count(pl) { let n = 0; for (const v of this.b) if (v === pl + 1) n++; return n; },
+    // Every capture a piece on from can make: one route to each piece it can take (the shortest found).
+    runs(pl, from) {
+      const me = pl + 1, out = new Map();
+      for (const C of SK_CIRCUITS) {
+        const L = C.length;
+        for (let i = 0; i < L; i++) {
+          if (C[i].p !== from) continue;
+          for (const d of [1, -1]) {
+            let j = i, loops = 0; const route = [];
+            for (let step = 0; step < L; step++) {
+              const nj = (j + d + L) % L;
+              if (d > 0 ? C[nj].loop : C[j].loop) { loops++; route.push(-1); } // -1 marks going round a loop
+              j = nj; const q = C[j].p; route.push(q);
+              if (q === from || !this.b[q]) continue;
+              if (this.b[q] !== me && loops && (!out.has(q) || out.get(q).length > route.length)) out.set(q, route.slice());
+              break;
+            }
+          }
+        }
+      }
+      return out;
+    },
+    legal(pl) {
+      if (this.over) return [];
+      const me = pl + 1, caps = [], steps = [];
+      for (let i = 0; i < SK_N * SK_N; i++) {
+        if (this.b[i] !== me) continue;
+        for (const [to, route] of this.runs(pl, i)) caps.push({ pl, from: i, to, caps: [to], route });
+        const r = (i / SK_N) | 0, c = i % SK_N;
+        for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
+          const rr = r + dr, cc = c + dc;
+          if ((dr || dc) && rr >= 0 && rr < SK_N && cc >= 0 && cc < SK_N && !this.b[rr * SK_N + cc]) steps.push({ pl, from: i, to: rr * SK_N + cc });
+        }
+      }
+      return caps.concat(steps);
+    },
+    apply(m) {
+      const res = { note: '' };
+      this.b[m.to] = this.b[m.from]; this.b[m.from] = 0;
+      if (m.caps) {
+        this.quiet = 0; res.caps = [m.to];
+        const loops = m.route.filter(q => q < 0).length;
+        if (loops > 1) res.note = m.pl === 0 ? `Round ${loops} loops, and you take it.` : `The Scribe's piece runs round ${loops} loops to take yours.`;
+      } else this.quiet++;
+      const left = this.count(1 - m.pl);
+      if (!left) this.over = { winner: m.pl, text: m.pl === 0 ? 'You have taken all twelve of the Scribe\'s pieces.' : 'The Scribe has taken all twelve of your pieces.' };
+      else if (this.quiet >= SK_QUIET) {
+        const a = this.count(0), z = this.count(1);
+        this.over = { winner: a > z ? 0 : z > a ? 1 : -1, text: `Forty moves each without a capture: the game is called with ${a} of your pieces against ${z} of the Scribe's.` };
+      }
+      return res;
+    },
+    result(pl) {
+      if (this.over) return this.over;
+      if (!this.legal(pl).length) return { winner: 1 - pl, text: pl === 0 ? 'You have no move left.' : 'The Scribe has no move left.' };
+      return null;
+    },
+    ended() { return !!this.over; },
+    final() { return this.over; },
+    snapshot() { return [this.b.slice(), this.quiet, this.over]; },
+    restore(s) { this.b = s[0].slice(); this.quiet = s[1]; this.over = s[2]; },
+    // Search: captures first, so the cut-offs come sooner; captures are the noisy moves played out at the end.
+    turns(pl) { return this.legal(pl).map(m => [m]); },
+    noisy(pl) { const me = pl + 1, out = []; for (let i = 0; i < SK_N * SK_N; i++) if (this.b[i] === me) for (const [to, route] of this.runs(pl, i)) out.push([{ pl, from: i, to, caps: [to], route }]); return out; },
+    noisyDepth: 4,
+    terminal(pl, depth) {
+      if (this.over) return this.over.winner === pl ? 1000 + depth : this.over.winner < 0 ? 0 : -1000 - depth;
+      if (!this.count(pl)) return -1000 - depth;
+      return null;
+    },
+    // Pieces count most; then the captures each side has ready (the side to move can make its own at once), and
+    // pieces on the circuits, where they can capture and be captured, over the four corners, where they can do neither.
+    evaluate(pl) {
+      let v = (this.count(pl) - this.count(1 - pl)) * 100;
+      let mine = 0, theirs = 0;
+      for (let i = 0; i < SK_N * SK_N; i++) {
+        if (!this.b[i]) continue;
+        const n = this.runs(this.b[i] - 1, i).size;
+        if (this.b[i] === pl + 1) mine += n; else theirs += n;
+      }
+      return v + mine * 6 - theirs * 9;
+    },
+    aiPlan(pl, depth) { return bestPlan(this, pl, depth, 6); },
+  };
+  /* ------------------------------------------------------------ Vingt-et-un
+   * Twenty-one as the French rules of 1817 and the English Hoyle of 1800 give it: a French pack of 52, one player
+   * the banker against all the others (the punters). Three to six players, four by default, seated as at Poker
+   * (0 you, South, then round to the left). Cards are suit * 13 + rank, rank 0 the ace, which counts 1 or 11;
+   * the court cards count 10.
+   *
+   * A deal: every punter stakes 1 to 5 chips; two cards each. Naturals (21 in two cards) are paid double at
+   * once. Then each punter in turn sticks or asks for cards (over 21 pays the bank), and the banker last turns
+   * up and plays its own hand: if it goes over, it pays every punter still in; otherwise each higher hand is
+   * paid its stake, each lower one pays the bank, and a tie stands off. */
+  const VT_SEAT = ['You', 'West', 'North', 'East'];
+  const VT_SUIT = ['spades', 'hearts', 'diamonds', 'clubs'];
+  const VT_RANK = ['ace', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'jack', 'queen', 'king'];
+  const vtName = c => `${VT_RANK[c % 13]} of ${VT_SUIT[(c / 13) | 0]}`;
+  const vtPip = c => Math.min(10, (c % 13) + 1); // the ace as 1
+  const vtShuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  // A hand's best count, an ace as 11 where that does not go over 21; and whether an ace is so counted (soft).
+  function vtCount(h) { let t = 0, ace = false; for (const c of h) { t += vtPip(c); if (c % 13 === 0) ace = true; } return ace && t + 10 <= 21 ? { t: t + 10, soft: true } : { t, soft: false }; }
+  const vtTotal = h => vtCount(h).t;
+  const vtNatural = h => h.length === 2 && vtTotal(h) === 21;
+  const VINGTUN = {
+    id: 'vingtun', name: 'Vingt-et-un', dice: false, cardName: vtName, seats: 4, seatCounts: [3, 4, 5, 6], seatsDefault: 4, handWord: 'hand',
+    get SEATS() { return this.seats === 4 ? VT_SEAT : ['You'].concat(roundNames(this.seats).slice(1)); }, SUITS: VT_SUIT,
+    total: vtTotal, count: vtCount, natural: vtNatural,
+    get first() { return this.people ? this.toMove : this.toMove === undefined || this.toMove === 0 ? 0 : 1; },
+    variants: [{ id: '12', label: 'Twelve deals' }, { id: '24', label: 'Twenty-four deals' }], variant: '12', variantLabel: 'Game',
+    setVariant(id) { this.variant = id === '24' ? '24' : '12'; },
+    get limit() { return +this.variant; },
+    get followPrompt() { return this.prompt0(); },
+    MAX: 5, PURSE: 50,
+    toggles: [{ id: 'natural', label: 'Natural takes the bank', default: true }], passOnNatural: true,
+    setToggle(id, on) { if (id === 'natural') this.passOnNatural = !!on; },
+    rules: [
+      'Everyone starts with 50 chips. One player holds the bank, chosen by lot for the first deal; the others are punters, playing against the banker alone. Cards count their number, the court cards 10, and an ace 1 or 11 as you please.',
+      'Each punter stakes 1 to 5 chips. Then the banker deals everyone two cards, face down, one at a time.',
+      'Twenty-one in two cards, an ace and a ten or a court card, is a natural (vingt-un d\'emblée), shown at once. A punter\'s natural is paid double by the banker. A banker\'s natural takes double from every punter, except one who has a natural too: between those two nothing changes hands, and the deal is over.',
+      'Then each punter in turn, from the banker\'s left, sticks or asks for another card, as many as they like. A punter who goes over 21 shows their cards and pays their stake to the bank at once.',
+      'Last, the banker turns up its cards and sticks or draws. If the banker goes over 21, it pays every punter still in. Otherwise each punter with a higher count is paid their stake, and each with a lower count pays the banker; a tie stands off, and nothing changes hands.',
+      'With Natural takes the bank on (under Options), as Hoyle has it, the first punter to hold a natural takes the bank at the next deal; with it off, the bank passes to the left after every deal. A banker with no chips left gives it up.',
+      'After twelve deals (or twenty-four), or when one player has every chip, the most chips wins.'
+    ],
+    source: 'After the French rules of 1817 (the Petite Académie des Jeux) and Hoyle\'s Games of 1800, as the Wikipedia article Twenty-one (card game) gives them. The stakes of 1 to 5, the purse of 50, the number of deals and the choice of the first banker by lot are the hall\'s; the bank passes to the first punter dealt a natural, as in Hoyle, which can be changed under Options.',
+    init() {
+      if (!this.seatCounts.includes(this.seats)) this.seats = this.seatsDefault;
+      this.n = this.seats; this.purse = Array(this.n).fill(this.PURSE); this.dealNo = 0;
+      this.bank = (Math.random() * this.n) | 0; this.nextBank = -1;
+      this.over = null; this.decided = null; this.notes = []; this.deal();
+    },
+    seatList() { return Array.from({ length: this.n }, (_, s) => s); },
+    who(s) { return isYou(this, s) ? 'You' : this.people ? roundNames(this.n)[s] : this.SEATS[s]; },
+    v(s, verb, verbs) { return isYou(this, s) ? verb : verbs; },
+    // The seats from the banker's left round to the banker.
+    order() { return Array.from({ length: this.n }, (_, k) => (this.bank + 1 + k) % this.n); },
+    punters() { return this.order().filter(s => s !== this.bank && !this.out[s]); },
+    deal() {
+      this.dealNo++;
+      if (this.purse[this.bank] <= 0) { do this.bank = (this.bank + 1) % this.n; while (this.purse[this.bank] <= 0); }
+      this.nextBank = -1;
+      this.out = this.purse.map(p => p <= 0);
+      this.stock = vtShuffle(Array.from({ length: 52 }, (_, i) => i));
+      this.hands = this.seatList().map(() => []); this.stake = Array(this.n).fill(0);
+      this.done = Array(this.n).fill(false); this.settled = Array(this.n).fill(false); this.bust = Array(this.n).fill(false); this.shown = []; this.paid = Array(this.n).fill(0); this.notes = [];
+      this.stage = 'stake'; this.toMove = this.punters()[0];
+    },
+    prompt0() {
+      if (this.stage === 'next') return this.notes.join(' ') + (this.decided ? ' Press See the result.' : ' Press Next deal when you are ready.');
+      const s = this.toMove, t = vtCount(this.hands[s]);
+      if (this.stage === 'stake') return `${this.who(this.bank)} ${this.v(this.bank, 'hold', 'holds')} the bank. Stake 1 to ${Math.min(this.MAX, this.purse[s])} on this deal.`;
+      if (this.stage === 'play') return `You count ${t.soft ? `${t.t} (or ${t.t - 10})` : t.t}, with ${this.stake[s]} staked. Stick, or ask for a card.`;
+      return `You hold the bank and count ${t.soft ? `${t.t} (or ${t.t - 10})` : t.t}. Stick, or draw a card.`;
+    },
+    legal(pl) {
+      if (this.over) return [];
+      if (this.stage === 'next') return pl === 0 ? [{ pl, kind: 'next', label: this.decided ? 'See the result' : 'Next deal' }] : [];
+      const s = this.toMove; if (!seatPlays(this, s, pl)) return [];
+      if (this.stage === 'stake') { const out = []; for (let k = 1; k <= Math.min(this.MAX, this.purse[s]); k++) out.push({ pl, seat: s, kind: 'stake', n: k, label: `Stake ${k}` }); return out; }
+      const t = vtTotal(this.hands[s]), bank = this.stage === 'bank';
+      const out = [{ pl, seat: s, kind: 'stand', label: 'Stick' }];
+      if (t < 21) out.push({ pl, seat: s, kind: 'draw', label: bank ? 'Draw a card' : 'Ask for a card' });
+      return out;
+    },
+    // Chips from one player to another, no more than the payer has.
+    pay(from, to, n) { n = Math.min(n, this.purse[from]); this.purse[from] -= n; this.purse[to] += n; this.paid[from] -= n; this.paid[to] += n; return n; },
+    show(s) { if (!this.shown.includes(s)) this.shown.push(s); },
+    apply(m) {
+      if (m.kind === 'next') {
+        if (this.decided) { this.over = this.decided; return { note: '' }; }
+        this.deal();
+        return { note: `Deal ${this.dealNo}: ${this.who(this.bank)} ${this.v(this.bank, 'hold', 'holds')} the bank.`, events: [{ type: 'deal' }] };
+      }
+      const s = m.seat, who = this.who(s), B = this.bank, events = [];
+      if (m.kind === 'stake') {
+        this.stake[s] = Math.min(m.n, this.MAX, this.purse[s]);
+        let note = `${who} ${this.v(s, 'stake', 'stakes')} ${this.stake[s]}.`;
+        events.push({ type: 'stake', seat: s });
+        const ps = this.punters(), nx = ps[ps.indexOf(s) + 1];
+        if (nx !== undefined) { this.toMove = nx; return { note, events }; }
+        for (let k = 0; k < 2; k++) for (const t of this.order()) if (!this.out[t]) this.hands[t].push(this.stock.pop()); // two cards each, one at a time
+        events.push({ type: 'cards' });
+        note += ' ' + this.naturals();
+        if (this.stage === 'next') events.push({ type: 'settle' });
+        return { note: note.trim(), events };
+      }
+      const h = this.hands[s];
+      if (m.kind === 'draw') {
+        h.push(this.stock.pop());
+        events.push({ type: 'card', seat: s });
+        const t = vtTotal(h);
+        if (t <= 21) return { note: s === B ? `${who} ${this.v(s, 'draw', 'draws')}.` : `${who} ${this.v(s, 'ask', 'asks')} for a card.`, events };
+        this.bust[s] = true; this.show(s);
+        if (s === B) { // the bank goes over: every punter still in is paid
+          for (const p of this.punters()) if (!this.bust[p] && !this.natural(this.hands[p]) && this.stake[p]) this.pay(B, p, this.stake[p]);
+          const note = `${who} ${this.v(s, 'go', 'goes')} over, with ${t}, and ${this.v(s, 'pay', 'pays')} every punter still in.`;
+          this.finishDeal(note); events.push({ type: 'settle' }); return { note: this.notes.join(' '), events };
+        }
+        this.pay(s, B, this.stake[s]); this.done[s] = true; this.settled[s] = true;
+        const note = `${who} ${this.v(s, 'go', 'goes')} over, with ${t}, and ${this.v(s, 'pay', 'pays')} ${this.stake[s]} to the bank.`;
+        return { note: (note + ' ' + this.advance()).trim(), events: events.concat(this.stage === 'next' ? [{ type: 'settle' }] : []) };
+      }
+      // Sticking.
+      if (s === B) {
+        const bt = vtTotal(h), lines = [`${who} ${this.v(s, 'stick', 'sticks')} on ${bt}.`];
+        for (const p of this.punters()) {
+          if (this.bust[p] || this.natural(this.hands[p]) || !this.stake[p]) continue;
+          this.show(p);
+          const pt = vtTotal(this.hands[p]);
+          if (pt > bt) { const n = this.pay(B, p, this.stake[p]); lines.push(`${this.who(p)} ${this.v(p, 'have', 'has')} ${pt} and ${this.v(p, 'win', 'wins')} ${n}.`); }
+          else if (pt === bt) lines.push(`${this.who(p)} ${this.v(p, 'have', 'has')} ${pt} too: a stand-off.`);
+          else { const n = this.pay(p, B, this.stake[p]); lines.push(`${this.who(p)} ${this.v(p, 'have', 'has')} ${pt} and ${this.v(p, 'pay', 'pays')} ${n}.`); }
+        }
+        this.finishDeal(lines.join(' ')); events.push({ type: 'settle' });
+        return { note: this.notes.join(' '), events };
+      }
+      this.done[s] = true;
+      const note = `${who} ${this.v(s, 'stick', 'sticks')}.`;
+      return { note: (note + ' ' + this.advance()).trim(), events: events.concat(this.stage === 'next' ? [{ type: 'settle' }] : this.stage === 'bank' ? [{ type: 'bank' }] : []) };
+    },
+    // After the deal: naturals are shown and paid.
+    naturals() {
+      const B = this.bank, ps = this.punters(), lines = [];
+      if (this.natural(this.hands[B])) {
+        this.show(B);
+        lines.push(`${this.who(B)} ${this.v(B, 'turn', 'turns')} up a natural.`);
+        for (const p of ps) {
+          this.show(p); this.done[p] = true; this.settled[p] = true;
+          if (this.natural(this.hands[p])) lines.push(`${this.who(p)} ${this.v(p, 'have', 'has')} one too: nothing changes hands.`);
+          else { const n = this.pay(p, B, 2 * this.stake[p]); lines.push(`${this.who(p)} ${this.v(p, 'pay', 'pays')} ${n}.`); }
+        }
+        this.finishDeal(lines.join(' ')); return this.notes.join(' ');
+      }
+      for (const p of ps) if (this.natural(this.hands[p])) {
+        this.show(p); this.done[p] = true; this.settled[p] = true;
+        const n = this.pay(B, p, 2 * this.stake[p]);
+        lines.push(`${this.who(p)} ${this.v(p, 'turn', 'turns')} up a natural, paid ${n}.`);
+        if (this.nextBank < 0) this.nextBank = p;
+      }
+      this.stage = 'play';
+      return (lines.join(' ') + ' ' + this.advance(true)).trim();
+    },
+    // On to the next punter still to play; when none is left, the banker plays (if anyone is still in against it).
+    advance(fromStart) {
+      const ps = this.punters(), nx = (fromStart ? ps : ps.slice(ps.indexOf(this.toMove) + 1)).find(p => !this.done[p]);
+      if (nx !== undefined) { this.toMove = nx; return ''; }
+      if (ps.some(p => !this.bust[p] && !this.natural(this.hands[p]))) {
+        this.stage = 'bank'; this.toMove = this.bank; this.show(this.bank);
+        return `${this.who(this.bank)} ${this.v(this.bank, 'turn', 'turns')} up ${this.v(this.bank, 'your', 'their')} cards: ${vtTotal(this.hands[this.bank])}.`;
+      }
+      this.finishDeal(''); return this.notes.join(' ');
+    },
+    // The deal is over: every hand is shown, the bank passes if it should, and the game may be decided.
+    finishDeal(line) {
+      for (const s of this.seatList()) if (!this.out[s]) this.show(s);
+      this.notes = line ? [line] : [];
+      const was = this.bank;
+      if (this.passOnNatural) { if (this.nextBank >= 0) this.bank = this.nextBank; } else this.bank = (this.bank + 1) % this.n;
+      if (this.purse[this.bank] <= 0) { const alive = this.seatList().filter(t => this.purse[t] > 0); if (alive.length) { do this.bank = (this.bank + 1) % this.n; while (this.purse[this.bank] <= 0); } }
+      if (this.bank !== was) this.notes.push(`${this.who(this.bank)} ${this.v(this.bank, 'take', 'takes')} the bank.`);
+      const alive = this.seatList().filter(t => this.purse[t] > 0);
+      if (this.dealNo >= this.limit || alive.length < 2) {
+        const hi = Math.max(...this.purse), top = this.seatList().filter(t => this.purse[t] === hi);
+        const text = `Chips: ${this.seatList().map(t => `${isYou(this, t) ? 'you' : this.who(t)} ${this.purse[t]}`).join(', ')}.`;
+        this.decided = this.people ? { winner: top.length > 1 ? 2 : top[0] === 0 ? 0 : 1, title: top.length > 1 ? `${top.map(t => this.who(t)).join(' and ')} share the win` : `${this.who(top[0])} wins`, text }
+          : top.length > 1 ? (top.includes(0) ? { winner: 2, title: 'A shared win', text } : { winner: 1, title: `${top.map(t => this.SEATS[t]).join(' and ')} share the win`, text })
+          : { winner: top[0] === 0 ? 0 : 1, title: top[0] === 0 ? 'You win' : `${this.SEATS[top[0]]} wins`, text };
+        this.decided.seats = top;
+      }
+      this.stage = 'next'; this.toMove = 0;
+    },
+    passTurn() { if (this.over) return 0; this.seat = this.toMove; return this.people ? this.seat : this.seat === 0 ? 0 : 1; },
+    get scribeName() { return this.SEATS[this.seat] || 'The Scribe'; },
+    ended() { return !!this.over; },
+    final() { return this.over; },
+    result() { return this.over || null; },
+    /* The Scribe's play. As a punter it stakes little, since a punter loses on average: the punters play first,
+     * and one who goes over has lost before the banker plays. Fair stakes 1 or 2; Sharp 1, unless it is well
+     * behind near the end of the game, when it stakes all it may.
+     * It sticks or draws by its count: Fair draws to 16 and on a soft 17, Gentle at a guess, Sharp by dealing out
+     * the banker's hand many times from the cards it has not seen. As banker it sticks at 17 (Gentle at a guess);
+     * Sharp weighs, against the hands it cannot see, what sticking wins against what one more card would. */
+    unseen(s) {
+      const seen = new Set(this.hands[s]);
+      for (const t of this.shown) for (const c of this.hands[t]) seen.add(c);
+      return Array.from({ length: 52 }, (_, i) => i).filter(c => !seen.has(c));
+    },
+    // The banker's hand played out by the rule of sticking at 17, from two cards.
+    bankOut(h, d) { while (vtTotal(h) < 17) h.push(d.pop()); return vtTotal(h); },
+    punterDraws(s) {
+      const lvl = LEVEL.name, c = vtCount(this.hands[s]);
+      if (lvl === 'gentle') return c.t < 14 + ((Math.random() * 4) | 0);
+      if (lvl === 'fair') return c.t <= 16 || (c.soft && c.t <= 17);
+      if (c.t <= 11) return true;
+      // Sharp: the chance of winning by sticking now, against drawing one card and then sticking by Fair's rule.
+      const pool = this.unseen(s), mine = this.hands[s], N = 300, others = this.hands[this.bank].length;
+      let stick = 0, draw = 0;
+      for (let k = 0; k < N; k++) {
+        const d = vtShuffle(pool.slice()), bh = d.splice(0, others), my2 = mine.concat([d.pop()]);
+        let c2 = vtCount(my2); while (c2.t <= 16 || (c2.soft && c2.t <= 17)) { my2.push(d.pop()); c2 = vtCount(my2); }
+        const bt = this.bankOut(bh, d);
+        const cmp = t => (t > 21 ? -1 : bt > 21 || t > bt ? 1 : t === bt ? 0 : -1);
+        stick += cmp(c.t); draw += cmp(c2.t);
+      }
+      return draw > stick;
+    },
+    bankDraws() {
+      const lvl = LEVEL.name, B = this.bank, c = vtCount(this.hands[B]);
+      if (lvl === 'gentle') return c.t < 15 + ((Math.random() * 3) | 0);
+      if (lvl === 'fair' || c.t <= 11) return c.t < 17;
+      // Sharp: what sticking now wins against the punters still in, against one more card (and sticking on it).
+      const live = this.punters().filter(p => !this.bust[p] && !this.natural(this.hands[p]) && this.stake[p]);
+      if (!live.length) return false;
+      const pool = this.unseen(B), N = 300;
+      let stick = 0, draw = 0;
+      for (let k = 0; k < N; k++) {
+        const d = vtShuffle(pool.slice()), totals = [];
+        for (const p of live) { // a hand as a punter drawing to 17 would have stood on, with as many cards (no natural)
+          const k = this.hands[p].length; let h = null;
+          for (let tries = 0; tries < 30 && !h; tries++) {
+            const g = d.slice(-k); vtShuffle(d);
+            let ok = true; for (let j = 2; j < k && ok; j++) { const c = vtCount(g.slice(0, j)); ok = c.t <= 16 || (c.soft && c.t <= 17); }
+            const c = vtCount(g); if (ok && c.t <= 21 && !(k === 2 && c.t === 21) && !(c.t <= 16 || (c.soft && c.t <= 17))) h = g; // and stood on it
+          }
+          if (!h) h = d.slice(-k);
+          for (const c of h) d.splice(d.indexOf(c), 1);
+          totals.push([vtTotal(h), this.stake[p]]);
+        }
+        const nh = this.hands[B].concat([d.pop()]), nb = this.bankOut(nh, d); // one card, then on by the rule of 17
+        for (const [t, st] of totals) { stick += Math.sign(c.t - t) * st; draw += nb > 21 ? -st : Math.sign(nb - t) * st; }
+      }
+      return draw > stick;
+    },
+    choose(s) {
+      const pl = this.people ? s : s === 0 ? 0 : 1, ms = this.legal(pl), lvl = LEVEL.name;
+      if (this.stage === 'stake') {
+        const top = Math.min(this.MAX, this.purse[s]), behind = this.limit - this.dealNo < 3 && this.purse[s] + this.MAX * 2 <= Math.max(...this.purse); // late, and well behind the leader
+        let n = lvl === 'gentle' ? 1 + ((Math.random() * 3) | 0) : lvl === 'sharp' ? (behind ? this.MAX : 1) : 1 + (Math.random() < 0.5 ? 1 : 0);
+        n = Math.max(1, Math.min(top, n));
+        return ms.find(m => m.n === n) || ms[0];
+      }
+      const draws = s === this.bank ? this.bankDraws() : this.punterDraws(s);
+      return ms.find(m => m.kind === (draws ? 'draw' : 'stand')) || ms[0];
+    },
+    aiPlan() {
+      if (this.stage === 'next') return [{ pl: 0, kind: 'next' }];
+      return [this.choose(this.toMove)];
+    },
+  };
   /* -------------------------------------------------------- Ludus latrunculorum
      Locus Ludi's "Piso" reconstruction: an 8 x 8 board, twenty counters each,
      placed one at a time, then moved one step. Cells are y * 8 + x. */
@@ -14870,7 +15420,7 @@
     const out = {}; for (const k of Object.keys(v)) out[k] = unpackState(v[k]); return out;
   }
 
-  const api = { DICE_P, LEVELS, setLevel, packState, unpackState, level: () => LEVEL.name, ur: UR, senet: SENET, morris: MORRIS, oware: OWARE, brandubh: BRANDUBH, tables: TABLES, shatranj: SHATRANJ, foxgeese: FOXGEESE, draughts: DRAUGHTS, goose: GOOSE, reversi: REVERSI, dotsboxes: DOTSBOXES, halma: HALMA, go: GO, alquerque: ALQUERQUE, snakes: SNAKES, xiangqi: XIANGQI, tarocchi: TAROCCHI, mutorere: MUTORERE, konane: KONANE, fanorona: FANORONA, chess: CHESS, shogi: SHOGI, yut: YUT, pachisi: PACHISI, mahjong: MAHJONG, bao: BAO, landlord: LANDLORD, chinese: CHINESE, hex: HEX, gomoku: GOMOKU, dominoes: DOMINOES, tablut: TABLUT, makruk: MAKRUK, kalah: KALAH, cribbage: CRIBBAGE, morabaraba: MORABARABA, ludo: LUDO, janggi: JANGGI, chaturaji: CHATURAJI, seega: SEEGA, tab: TAB, baghchal: BAGHCHAL, fourseasons: FOURSEASONS, hounds: HOUNDS, latrunculi: LATRUNCULI, patolli: PATOLLI, mansion: MANSION, lifegame: LIFEGAME, jungle: JUNGLE, chaturanga: CHATURANGA, whist: WHIST, euchre: EUCHRE, patience: PATIENCE, karnoffel: KARNOFFEL, ombre: OMBRE, conquian: CONQUIAN, cassino: CASSINO, hearts: HEARTS, pinochle: PINOCHLE, skat: SKAT, rithmo: RITHMO, lewischess: LEWISCHESS, courier: COURIER, hazard: HAZARD, piquet: PIQUET, bezique: BEZIQUE, scopa: SCOPA, nard: NARD, xii: XII, koikoi: KOIKOI, idraughts: IDRAUGHTS, hnefatafl: HNEFATAFL, primero: PRIMERO, madiao: MADIAO, popejoan: POPEJOAN, nainjaune: NAINJAUNE, bellhammer: BELLHAMMER, lattaque: LATTAQUE, ganjifa: GANJIFA, zohnahl: ZOHNAHL, faro: FARO, gin: GIN, ecarte: ECARTE, spades: SPADES, bridge: BRIDGE, touring: TOURING, puluc: PULUC, salvo: SALVO, poker: POKER };
+  const api = { DICE_P, LEVELS, setLevel, packState, unpackState, level: () => LEVEL.name, ur: UR, senet: SENET, morris: MORRIS, oware: OWARE, brandubh: BRANDUBH, tables: TABLES, shatranj: SHATRANJ, foxgeese: FOXGEESE, draughts: DRAUGHTS, goose: GOOSE, reversi: REVERSI, dotsboxes: DOTSBOXES, halma: HALMA, go: GO, alquerque: ALQUERQUE, snakes: SNAKES, xiangqi: XIANGQI, tarocchi: TAROCCHI, mutorere: MUTORERE, konane: KONANE, fanorona: FANORONA, chess: CHESS, shogi: SHOGI, yut: YUT, pachisi: PACHISI, mahjong: MAHJONG, bao: BAO, landlord: LANDLORD, chinese: CHINESE, hex: HEX, gomoku: GOMOKU, dominoes: DOMINOES, tablut: TABLUT, makruk: MAKRUK, kalah: KALAH, cribbage: CRIBBAGE, morabaraba: MORABARABA, ludo: LUDO, janggi: JANGGI, chaturaji: CHATURAJI, seega: SEEGA, tab: TAB, baghchal: BAGHCHAL, fourseasons: FOURSEASONS, hounds: HOUNDS, latrunculi: LATRUNCULI, patolli: PATOLLI, mansion: MANSION, lifegame: LIFEGAME, jungle: JUNGLE, chaturanga: CHATURANGA, whist: WHIST, euchre: EUCHRE, patience: PATIENCE, karnoffel: KARNOFFEL, ombre: OMBRE, conquian: CONQUIAN, cassino: CASSINO, hearts: HEARTS, pinochle: PINOCHLE, skat: SKAT, rithmo: RITHMO, lewischess: LEWISCHESS, courier: COURIER, hazard: HAZARD, piquet: PIQUET, bezique: BEZIQUE, scopa: SCOPA, nard: NARD, xii: XII, koikoi: KOIKOI, idraughts: IDRAUGHTS, hnefatafl: HNEFATAFL, primero: PRIMERO, madiao: MADIAO, popejoan: POPEJOAN, nainjaune: NAINJAUNE, bellhammer: BELLHAMMER, lattaque: LATTAQUE, ganjifa: GANJIFA, zohnahl: ZOHNAHL, faro: FARO, gin: GIN, ecarte: ECARTE, spades: SPADES, bridge: BRIDGE, touring: TOURING, puluc: PULUC, salvo: SALVO, poker: POKER, mehen: MEHEN, surakarta: SURAKARTA, vingtun: VINGTUN };
   // Where this file came from, so the hall can start a worker that loads the very same rules:
   // its address when it is a file of its own, its text when it is written into the page.
   const here = typeof document !== 'undefined' && document.currentScript;

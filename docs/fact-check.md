@@ -188,6 +188,22 @@ The patent and Wikipedia's card counts agree on the 1906 pack, and Wikipedia giv
 - [Touring](https://healthy.uwaterloo.ca/museum/VirtualExhibits/CardGames/Touring/index.html), University of Waterloo, Elliott Avedon Museum and Archive of Games
 - [Touring, 1947 rules](https://www.houseofgames.ca/Rules/Touring_1958_Rules.html), Parker Brothers, at House of Games
 
+## Mehen, Vingt-et-un and Surakarta (0.76.0)
+
+| Placard | Claims | Source |
+| --- | --- | --- |
+| Mehen | the race from the tail at the rim toward the head is the scholars' suggestion (Ranke, Piccione, Kendall); one recent reading has the players guess at hidden marbles to move (Masters, 2024); every Mehen played today is a guess; the table's stick throws, 31 spaces and lions' hunt are our own | Wikipedia, Mehen (game); Masters of Games, after Masters 2024; Ludii, Mehen |
+| Vingt-et-un | *veinte y uno* named in a Spanish dictionary of 1611; Cervantes's *Rinconete y Cortadillo*, written about 1601 and printed in 1613, where two card-sharps play *veintiuna*, the aim 21 without going over and the ace one or eleven; *vingt-un* fashionable but "very old" in the *Mercure de France*, 1768; played at Louis XV's court; reputedly Napoleon's favourite; in a comedy of the 1770s–80s in England and in Hoyle's of 1800; the French rules of 1817; Pontoon; blackjack named in the Klondike gold rush, 1896–99 | Wikipedia, Twenty-one (card game), after Parlett and Depaulis |
+| Surakarta | named after the city in Central Java; called *permainan*, "the game", or *dam-daman*; shells against pebbles on lines drawn in the sand; little known of its history; first published in France in 1970; Sid Sackson's name for it, Roundabouts (*The Book of Classic Board Games*); twelve a side; captures round at least one of eight corner loops, optional | Wikipedia, Surakarta (game), after Gering (2003) |
+
+Wikipedia dates *Rinconete y Cortadillo* both to 1601–02 and to "two years" after the dictionary of 1611; the story was written by about 1602 and printed among the *Novelas ejemplares* in 1613, so the placard gives both. On a tie, both the French rules of 1817 and Hoyle's of 1800 have no money change hands, and the table follows them; the bank winning ties is a later rule, of Pontoon and the casinos. The 1817 rules have the stakes laid before the deal, and the table does the same. That the Masters rules are mentioned but not played is said in the exhibits guide: a place-changing rule taken from them made test games run long.
+
+- [Twenty-one (card game)](https://en.wikipedia.org/wiki/Twenty-one_(card_game)), Wikipedia
+- [Mehen (game)](https://en.wikipedia.org/wiki/Mehen_(game)), Wikipedia
+- [Mehen](https://www.mastersofgames.com/rules/mehen-rules.htm), Masters of Games
+- [Mehen](https://ludii.games/details.php?keyword=Mehen), Ludii
+- [Surakarta (game)](https://en.wikipedia.org/wiki/Surakarta_(game)), Wikipedia
+
 ## Poker, Salvo and Puluc (0.75.0)
 
 | Placard | Claims | Source |

@@ -25,7 +25,7 @@ let server, browser, page, base;
 const errors = [];
 
 // Every table a test touches is marked as seen, so its rules panel stays shut; the Scribe plays Gentle to keep it quick.
-const SEEN = ['newqueen', 'chess', 'dotsboxes', 'ur', 'snakes', 'tables', 'zohnahl', 'chinese', 'chaturaji', 'gin', 'touring', 'bao', 'scopa', 'patience', 'cassino', 'faro', 'bridge', 'euchre', 'puluc', 'salvo', 'poker'];
+const SEEN = ['newqueen', 'chess', 'dotsboxes', 'ur', 'snakes', 'tables', 'zohnahl', 'chinese', 'chaturaji', 'gin', 'touring', 'bao', 'scopa', 'patience', 'cassino', 'faro', 'bridge', 'euchre', 'puluc', 'salvo', 'poker', 'mehen', 'surakarta', 'vingtun'];
 async function open(path = 'index.html') {
   page = await browser.newPage({ viewport: { width: 900, height: 560 } });
   page.on('pageerror', e => errors.push(String(e).slice(0, 300)));
@@ -95,11 +95,11 @@ test('the hall loads, and the passport has a stamp for every exhibit', { timeout
 test('a playable placard links to its print-and-play PDFs, Letter and A4; a display does not', { timeout: LONG }, async () => {
   const links = await page.evaluate(() => {
     const A = window.__archives, at = id => { A.goStop(A.STOPS.findIndex(s => s.id === id), false); return [...document.querySelectorAll('#lm-placardActions .printLinks a')].map(a => a.getAttribute('href')); };
-    return { ur: at('ur'), mehen: at('mehen') };
+    return { ur: at('ur'), basur: at('basur') };
   });
   assert.equal(links.ur.length, 2);
   assert.ok(links.ur.some(h => /\/print\/ur-letter\.pdf$/.test(h)) && links.ur.some(h => /\/print\/ur-a4\.pdf$/.test(h)), links.ur.join(' '));
-  assert.deepEqual(links.mehen, []);
+  assert.deepEqual(links.basur, []);
 });
 
 test('the hall draws in few calls: static meshes are merged and far exhibits are culled', { timeout: LONG }, async () => {
@@ -500,6 +500,41 @@ test('new tables: Puluc throws its kernels, Salvo fires from the sheet, Poker de
   assert.ok(kinds.includes('fold') || kinds.includes('check') || kinds.includes('mark'), kinds.join());
   assert.equal(await chart(), 45, 'nine hands of five cards');
   assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('#lm-variant button')].map(b => b.textContent).filter(t => /Draw up to five|Bets of 5/.test(t))), ['Draw up to five: off', 'Bets of 5 and 10: off']);
+  await leave();
+});
+
+test('newer tables: Mehen runs the coils, Surakarta captures round a loop, Vingt-et-un stakes; each with its chart', { timeout: LONG * 3 }, async () => {
+  const chart = () => page.evaluate(() => { document.getElementById('lm-scoringBtn').click(); const box = document.getElementById('lm-scoring'); const n = box.querySelectorAll('canvas.scthumb').length; box.querySelector('button') && box.querySelector('button').click(); return n; });
+  // Mehen: four sticks in the bar, then a marble brought onto the tail.
+  await sit('mehen'); await sleep(1500);
+  await page.waitForFunction(() => window.__archives.play.phase === 'throw', null, { timeout: LONG });
+  await page.evaluate(() => window.__archives.humanThrow());
+  await page.waitForFunction(() => ['choose', 'ai'].includes(window.__archives.play.phase), null, { timeout: LONG });
+  assert.equal(await page.evaluate(() => document.querySelectorAll('#lm-dice svg').length), 4, 'four sticks');
+  if ((await state()).phase === 'choose') {
+    const m = await page.evaluate(() => { const M = window.__archives, P = M.play, m = P.moves[0]; M.choose(m); return m; });
+    assert.equal(m.kind, 'enter');
+    await page.waitForFunction(() => window.__archives.play.game.pos[0].some(p => p > 0), null, { timeout: LONG });
+  }
+  assert.equal(await chart(), 5, 'the five throws');
+  assert.ok(/reconstruction of our own/.test(await page.evaluate(() => window.__archives.play.game.rules[0])), 'the rules say whose reconstruction');
+  await leave();
+  // Surakarta: a capture round the small loop, from a position set out for it.
+  await sit('surakarta'); await sleep(1500);
+  await yourTurn();
+  await page.evaluate(() => { const M = window.__archives, P = M.play, G = P.game; G.b.fill(0); for (const i of [6, 2, 3, 14]) G.b[i] = 1; for (const i of [4, 28, 33]) G.b[i] = 2; P.P.setup(P.ex); P.moves = G.legal(0); });
+  const cap = await page.evaluate(() => { const M = window.__archives, P = M.play, m = P.moves.find(x => x.caps && x.from === 6 && x.to === 4); M.choose(m); return m; });
+  assert.deepEqual(cap.route, [7, 8, 9, 10, 11, -1, 4], 'along row 1 and round the loop');
+  await page.waitForFunction(() => window.__archives.play.game.count(1) === 2, null, { timeout: LONG }); // (the Scribe may take it back at once)
+  await leave();
+  // Vingt-et-un: four players with 50 chips; stakes, then cards; its chart and its rule under Options.
+  await sit('vingtun'); await sleep(1500);
+  await yourTurn(LONG * 2);
+  const kinds = await page.evaluate(() => window.__archives.play.moves.map(m => m.kind));
+  assert.ok(kinds.every(k => ['stake', 'stand', 'draw', 'next'].includes(k)), kinds.join());
+  assert.equal(await page.evaluate(() => window.__archives.play.game.purse.reduce((a, b) => a + b, 0)), 200);
+  assert.equal(await chart(), 12, 'the cards that count, and what is paid');
+  assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('#lm-variant button')].map(b => b.textContent).filter(t => /Natural takes the bank/.test(t))), ['Natural takes the bank: on']);
   await leave();
 });
 

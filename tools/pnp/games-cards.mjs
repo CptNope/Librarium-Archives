@@ -208,6 +208,20 @@ export const GAMES = {
       'After twelve deals (or twenty-four), or when one player has every chip, the most chips wins.',
     ],
   },
+  vingtun: {
+    players: 'For three to six players (more can play)',
+    cards: { pack: 'french', ids: FULL },
+    pieces: () => [chips(300)],
+    needs: ['Fifty chips for each player (the counters on the last pages, or buttons, or matches)'],
+    rules: [
+      'Each player starts with 50 chips. Deal round, face up, until someone is dealt an ace: they hold the bank first. Cards count their number, the court cards 10, and an ace 1 or 11 as its holder pleases.',
+      'Each punter stakes 1 to 5 chips. Then the banker deals everyone two cards face down, one at a time.',
+      'An ace with a ten or a court card in the first two is a natural, shown at once: the banker pays it double. A banker\'s natural takes double from every punter except one who also has a natural, and the deal is over.',
+      'Each punter in turn, from the banker\'s left, sticks or asks for another card, as many as they like. Over 21: show the cards and pay your stake to the banker at once.',
+      'Last, the banker turns up and sticks or draws. If the banker goes over 21, every punter still in is paid their stake. Otherwise each punter nearer 21 is paid their stake and each further from it pays the banker; a tie stands off.',
+      'The first punter to hold a natural takes the bank at the next deal (or pass the bank to the left after every deal, if you prefer). After twelve deals (or twenty-four), or when one player has every chip, the most chips wins.',
+    ],
+  },
   popejoan: {
     players: 'For three to eight players (four is usual)',
     cards: { pack: 'french', ids: FULL.filter(c => c !== 2 * 13 + 7) },

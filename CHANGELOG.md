@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.76.0: Mehen, Vingt-et-un and Surakarta
+
+Mehen becomes playable, and two new exhibits join the hall; all three against the Scribe, with friends at one screen, online, and as print and play.
+
+- **Mehen** (Wing I, c. 3100–2300 BCE): the coiled-serpent board, until now on display only, is playable as a reconstruction of our own, and the placard, the rules and the table's opening line all say so, since no rules survive. Marbles race from the serpent's tail at the rim to its head at the centre, on a body of 31 spaces; four stick dice; your first marble home wakes your lion in the head, which prowls the coils and pounces on the other side's marbles. Four marbles each, or six under Options. The board is new: 31 spaces, each of three ribs, in two tones so they can be counted. The Scribe weighs each marble's danger from the other lion; Sharp looks two throws ahead.
+- **Vingt-et-un** (Wing IV, by 1611): twenty-one as the French rules of 1817 give it, a banker against two to five punters at a green table with Poker's chips. Stakes of 1 to 5, two cards each, naturals paid double, punters who go over paying at once, the banker playing last; a tie stands off. The first punter dealt a natural takes the bank, as in Hoyle (or, under Options, the bank passes to the left every deal). Three to six players, twelve or twenty-four deals; a chart of what the cards count and what is paid. Each hand stays hidden until it is shown, online too.
+- **Surakarta** (Wing VI, first published in 1970): the Javanese game of loops, on a board with the inner circuit inlaid in red and the outer in green. A piece steps one point any way, or captures by running a circuit round at least one corner loop; a capture is shown running the lines and loops to the piece it takes. The Scribe searches with captures played out.
+- **Docs:** a page for each game, the placards checked in the fact-check notes, the Scribe's methods and measured strength, and the online, visiting and WordPress guides; the exhibit counts brought up to date (98 exhibits, 93 playable).
+- **Tests:** rules tests for all three (the lions and the head, the loops and their routes, stakes, naturals and stand-offs), Scribe-against-Scribe games, the online tables, and a hall test that sits at each.
+
 ## 0.75.0: Poker, Salvo and Puluc
 
 Three new playable exhibits, against the Scribe, with friends at one screen, online, and as print and play.

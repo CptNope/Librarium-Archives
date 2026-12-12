@@ -218,6 +218,36 @@ export const GAMES = {
       'The first player who cannot capture loses. There are no draws.',
     ],
   },
+  surakarta: {
+    players: 'For two players',
+    board: () => {
+      // The grid of 6 by 6 points, and the two circuits: the inner lines and their small corner loops in red, the
+      // outer lines and their large loops in green.
+      const sp = 22, m = 2 * sp + 10, n = 6, W = (n - 1) * sp + 2 * m, P = (c, r) => [m + c * sp, m + r * sp], o = [];
+      o.push(`<rect x="1" y="1" width="${f(W - 2)}" height="${f(W - 2)}" rx="2" fill="#f3e6cc" stroke="${INK}" stroke-width="0.5"/>`);
+      for (let k = 0; k < n; k++) o.push(`<line x1="${f(P(0, k)[0])}" y1="${f(P(0, k)[1])}" x2="${f(P(5, k)[0])}" y2="${f(P(5, k)[1])}" stroke="${INK}" stroke-width="0.5"/>`, `<line x1="${f(P(k, 0)[0])}" y1="${f(P(k, 0)[1])}" x2="${f(P(k, 5)[0])}" y2="${f(P(k, 5)[1])}" stroke="${INK}" stroke-width="0.5"/>`);
+      [[1, '#b0302a'], [2, '#2f7a4c']].forEach(([a, col]) => {
+        const z = 5 - a, st = `fill="none" stroke="${col}" stroke-width="1.6"`;
+        for (const k of [a, z]) o.push(`<line x1="${f(P(0, k)[0])}" y1="${f(P(0, k)[1])}" x2="${f(P(5, k)[0])}" y2="${f(P(5, k)[1])}" ${st}/>`, `<line x1="${f(P(k, 0)[0])}" y1="${f(P(k, 0)[1])}" x2="${f(P(k, 5)[0])}" y2="${f(P(k, 5)[1])}" ${st}/>`);
+        const R = a * sp;
+        for (const [cx, cy] of [[0, 0], [5, 0], [0, 5], [5, 5]]) { // three quarters of a circle round each corner, outside the grid
+          const [x, y] = P(cx, cy), sx = cx ? 1 : -1, sy = cy ? 1 : -1;
+          o.push(`<path d="M${f(x - sx * R)} ${f(y)} A${f(R)} ${f(R)} 0 1 ${sx * sy > 0 ? 0 : 1} ${f(x)} ${f(y - sy * R)}" ${st}/>`);
+        }
+      });
+      for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) o.push(`<circle cx="${f(P(c, r)[0])}" cy="${f(P(c, r)[1])}" r="2" fill="${INK}"/>`);
+      return { w: W, h: W, body: o.join('') };
+    },
+    boardNote: 'Play on the 36 points. The red lines and small loops make the inner circuit; the green lines and large loops the outer.',
+    pieces: () => [{ label: 'Light (shells): 12', d: 16, items: repeat(12, disc(16, 'light', '')) }, { label: 'Dark (pebbles): 12', d: 16, items: repeat(12, disc(16, 'dark', '')) }],
+    needs: ['Nothing else (or twelve shells and twelve pebbles)'],
+    rules: [
+      'Each player puts twelve pieces on the two rows nearest them. Light moves first.',
+      'A move is one step in any of the eight directions, along a line or diagonally, to an empty neighbouring point.',
+      'To capture, run a piece along a circuit through its point, either way: along the coloured lines and round the corner loops of that colour, over empty points (even its own starting point, and the same point twice), until it meets a piece. If that piece is an enemy and the run went round at least one loop, take it and put your piece in its place. A run may not jump over a piece, and you never have to capture.',
+      'Take all twelve enemy pieces to win. If a game stalls, call it by agreement: whoever has more pieces left wins.',
+    ],
+  },
   seega: {
     players: 'For two players',
     board: () => B.grid({ cols: 5, rows: 5, sq: 30, labels: false, marks: (c, r, x, y, s) => (c === 2 && r === 2 ? B.cross(x, y, s, RED, 0.3) : '') }),

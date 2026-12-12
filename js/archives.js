@@ -719,42 +719,92 @@ function coneGeo() {
   return new THREE.LatheGeometry(pts, 24);
 }
 
-/* --- Mehen */
-function buildMehen(group) {
-  const lime = new THREE.MeshStandardMaterial({ color: 0xcfbf9c, roughness: 0.85 });
-  const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.52, 0.05, 64), lime); disc.position.y = TOP + 0.025; group.add(disc);
-  const segMat = new THREE.MeshStandardMaterial({ color: 0xb59f74, roughness: 0.8 });
-  const segMat2 = new THREE.MeshStandardMaterial({ color: 0x8f7a54, roughness: 0.8 });
-  let th = 2.2, i = 0;
-  while (true) {
-    const r = 0.055 + 0.052 * (th / TAU);
-    if (r > 0.47) break;
-    const step = 0.045 / r;
-    const seg = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.022, 0.034), i % 2 ? segMat : segMat2);
-    seg.position.set(Math.cos(th) * r, TOP + 0.06, Math.sin(th) * r);
-    seg.rotation.y = -th; group.add(seg);
-    th += step; i++;
+/* --- Mehen (Wing I): the coiled serpent, its head at the centre and its tail at the rim, carved in limestone; the
+ * body cut into 31 spaces, each of three ribs; a lion and marbles for each player. Drawn for the hall after the
+ * Early Dynastic and Old Kingdom boards, not copied from any one of them. */
+const MN_R0 = 0.15, MN_R1 = 0.44, MN_PITCH = 0.1, MN_W = 0.078; // the coil's innermost and outermost radius, the step between coils, the body's width
+const MN_Y = TOP + 0.071; // the top of the body, where pieces stand
+// The middle of each space, 1 (the tail) to 31, with the way the body runs there toward the head: worked out once
+// by measuring along the spiral, so the spaces are all of a length.
+const MN_SPOTS = (() => {
+  const b = MN_PITCH / TAU, th1 = (MN_R1 - MN_R0) / b, pts = [];
+  let len = 0, prev = null;
+  for (let th = 0; th <= th1 + 1e-9; th += 0.002) { // from the head outward
+    const r = MN_R0 + b * th, p = [Math.cos(th) * r, Math.sin(th) * r];
+    if (prev) len += Math.hypot(p[0] - prev[0], p[1] - prev[1]);
+    pts.push({ th, len }); prev = p;
   }
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.05, 20, 14), segMat2); head.scale.set(1.3, 0.5, 0.85); head.position.set(0, TOP + 0.07, 0); group.add(head);
-  const eyeM = new THREE.MeshStandardMaterial({ color: 0x111111 });
-  for (const s of [-1, 1]) { const e = new THREE.Mesh(new THREE.SphereGeometry(0.008, 8, 6), eyeM); e.position.set(0.035, TOP + 0.085, s * 0.022); group.add(e); }
-  const lionMat = new THREE.MeshStandardMaterial({ color: 0xcaa25a, roughness: 0.5, metalness: 0.15 });
-  const lionMat2 = new THREE.MeshStandardMaterial({ color: 0x6e7f8e, roughness: 0.5 });
-  [[0.66, 0.26, lionMat], [0.74, 0.02, lionMat2], [0.66, -0.22, lionMat]].forEach(([x, z, m], k) => {
-    const L = new THREE.Group();
-    const body = new THREE.Mesh(new THREE.SphereGeometry(0.03, 14, 10), m); body.scale.set(1.5, 0.75, 0.75); body.position.y = 0.022; L.add(body);
-    const mane = new THREE.Mesh(new THREE.SphereGeometry(0.022, 14, 10), m); mane.position.set(0.042, 0.04, 0); L.add(mane);
-    const snout = new THREE.Mesh(new THREE.SphereGeometry(0.011, 10, 8), m); snout.position.set(0.062, 0.036, 0); L.add(snout);
-    L.position.set(x, TOP, z); L.rotation.y = rand(-0.6, 0.6) + Math.PI / 2 * (k % 2 ? 1 : -1);
-    group.add(L);
-  });
-  const marbleMats = [0xe9e2d0, 0x3b2a20, 0xb8432e].map(c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.3 }));
-  for (let k = 0; k < 6; k++) {
-    const m = new THREE.Mesh(new THREE.SphereGeometry(0.016, 14, 10), marbleMats[k % 3]);
-    m.position.set(-0.7 + (k % 3) * 0.05, TOP + 0.016, 0.35 + Math.floor(k / 3) * 0.06); group.add(m);
+  const s = len / 31, tail = 2.2 - th1; // turn the coil so the tail ends at the front, to the left
+  const at = (d, dth = 0) => { // the point a distance d along from the head end
+    let i = pts.findIndex(q => q.len >= d); if (i < 0) i = pts.length - 1;
+    const th = pts[i].th + dth, r = MN_R0 + b * th;
+    return { x: Math.cos(th + tail) * r, z: Math.sin(th + tail) * r, th };
+  };
+  const out = [null];
+  for (let k = 1; k <= 31; k++) { // space k is counted from the tail
+    const d = len - (k - 0.5) * s, p = at(d), q = at(d, -0.01); // q is a step toward the head
+    out.push({ x: p.x, z: p.z, ang: Math.atan2(-(q.z - p.z), q.x - p.x), len: s, d, at });
   }
+  return out;
+})();
+const MN_MARBLE = [0xf6f1e6, 0xb0301f];
+const mnMarbleGeo = new THREE.SphereGeometry(0.021, 16, 12);
+function mnMarble(pl) {
+  const mat = new THREE.MeshStandardMaterial({ color: MN_MARBLE[pl], roughness: 0.3 });
+  const m = new THREE.Mesh(mnMarbleGeo, mat); m.userData.mats = [mat];
+  return m;
 }
-
+// A lion couchant, facing along +x: yours gilded, the Scribe's grey.
+function mnLion(pl) {
+  const mat = new THREE.MeshStandardMaterial({ color: pl ? 0x5e6f80 : 0xc08a24, roughness: 0.45, metalness: pl ? 0 : 0.35 });
+  const L = new THREE.Group();
+  const body = new THREE.Mesh(new THREE.SphereGeometry(0.024, 14, 10), mat); body.scale.set(1.5, 0.75, 0.75); body.position.y = 0.018; L.add(body);
+  const mane = new THREE.Mesh(new THREE.SphereGeometry(0.018, 14, 10), mat); mane.position.set(0.034, 0.032, 0); L.add(mane);
+  const snout = new THREE.Mesh(new THREE.SphereGeometry(0.009, 10, 8), mat); snout.position.set(0.05, 0.029, 0); L.add(snout);
+  const tail = new THREE.Mesh(new THREE.CylinderGeometry(0.003, 0.003, 0.03, 5), mat); tail.rotation.z = 1.2; tail.position.set(-0.044, 0.016, 0); L.add(tail);
+  L.userData.mats = [mat];
+  return L;
+}
+// Where marbles wait, beside the tail: yours at the left of the board, the Scribe's at the right.
+function mnWaitSpot(pl, k) { return V3((pl ? 1 : -1) * (0.57 + (k % 2) * 0.052), TOP, 0.14 + ((k / 2) | 0) * 0.055); }
+// A marble home in the head: a ring round it, yours on the left half and the Scribe's on the right.
+function mnHomeSpot(pl, k) { const a = Math.PI / 2 + (pl ? -1 : 1) * (0.3 + k * 0.48); return V3(Math.cos(a) * 0.092, MN_Y, Math.sin(a) * 0.092); }
+// A marble a lion has eaten: in a row behind the eater's waiting marbles.
+function mnEatenSpot(eater, n) { return V3((eater ? 1 : -1) * (0.57 + (n % 2) * 0.052), TOP, -0.12 - ((n / 2) | 0) * 0.055); }
+function buildMehen(group) {
+  const lime = new THREE.MeshStandardMaterial({ color: 0x9e8a66, roughness: 0.85 });
+  const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.52, 0.05, 64), lime); disc.position.y = TOP + 0.025; group.add(disc);
+  // The body: each space three ribs, the spaces in two tones so they can be counted.
+  const tone = [0x8c6a3e, 0x3a2614].map(c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.8 }));
+  for (let k = 1; k <= 31; k++) {
+    const sp = MN_SPOTS[k];
+    for (const f of [-1, 0, 1]) {
+      const p = sp.at(sp.d - f * sp.len / 3), q = sp.at(sp.d - f * sp.len / 3, -0.01);
+      const rib = new THREE.Mesh(new THREE.BoxGeometry(sp.len / 3 - 0.006, 0.021, MN_W * (k < 4 ? 0.7 + k * 0.1 : 1)), tone[k % 2]);
+      rib.position.set(p.x, MN_Y - 0.0105, p.z); rib.rotation.y = Math.atan2(-(q.z - p.z), q.x - p.x); group.add(rib);
+    }
+  }
+  // The tail's tip, past space 1, and the head at the centre, looking out along the first coil.
+  const t1 = MN_SPOTS[1], tip = new THREE.Mesh(new THREE.ConeGeometry(0.02, 0.07, 8), tone[0]);
+  tip.rotation.z = Math.PI / 2; const tipG = new THREE.Group(); tipG.add(tip); tip.position.x = -0.035;
+  const tp = t1.at(t1.d - t1.len * 0.6); tipG.position.set(tp.x, MN_Y - 0.012, tp.z); tipG.rotation.y = t1.ang; tipG.scale.set(1, 0.5, 1); group.add(tipG);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.05, 20, 14), tone[1]); head.scale.set(1.25, 0.42, 0.9); head.position.set(0, MN_Y - 0.012, 0);
+  const lead = MN_SPOTS[31]; head.rotation.y = lead.ang; group.add(head);
+  const eyeM = new THREE.MeshStandardMaterial({ color: 0x111111 });
+  for (const s of [-1, 1]) {
+    const e = new THREE.Mesh(new THREE.SphereGeometry(0.007, 8, 6), eyeM);
+    e.position.copy(V3(0.03, 0.016, s * 0.022).applyAxisAngle(V3(0, 1, 0), head.rotation.y)).add(head.position); group.add(e);
+  }
+  group.userData.mehenHead = head;
+  // Shown at rest: each side's marbles waiting by the tail, and the two lions beside them.
+  const shown = [];
+  for (const pl of [0, 1]) {
+    for (let k = 0; k < 4; k++) { const m = mnMarble(pl), at = mnWaitSpot(pl, k); m.position.set(at.x, TOP + 0.021, at.z); group.add(m); shown.push(m); }
+    const L = mnLion(pl); L.position.set((pl ? 1 : -1) * 0.6, TOP, -0.1); L.rotation.y = pl ? Math.PI : 0; L.scale.setScalar(1.2); group.add(L); shown.push(L);
+  }
+  group.userData.display = shown;
+  return TOP + 0.05;
+}
 /* --- Başur Höyük pieces */
 function buildTokens(group) {
   const velvet = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.04, 0.75), new THREE.MeshLambertMaterial({ color: 0x2b0f0c }));
@@ -1890,7 +1940,7 @@ const PACK_WORDS = {
   latin: { suits: ['swords', 'cups', 'coins', 'batons'], courts: [['knave', 'knaves'], ['knight', 'knights'], ['king', 'kings']] },
 };
 // The tables that offer the switch, and the pack each game is played with by default.
-const PACK_TABLES = { piquet: 'french', poker: 'french', whist: 'french', cribbage: 'french', bezique: 'french', scopa: 'latin', euchre: 'french', karnoffel: 'german', ombre: 'french', conquian: 'french', cassino: 'french', hearts: 'french', pinochle: 'french', skat: 'french', primero: 'french', popejoan: 'french', nainjaune: 'french', ecarte: 'french', gin: 'french' };
+const PACK_TABLES = { piquet: 'french', poker: 'french', vingtun: 'french', whist: 'french', cribbage: 'french', bezique: 'french', scopa: 'latin', euchre: 'french', karnoffel: 'german', ombre: 'french', conquian: 'french', cassino: 'french', hearts: 'french', pinochle: 'french', skat: 'french', primero: 'french', popejoan: 'french', nainjaune: 'french', ecarte: 'french', gin: 'french' };
 let packNow = 'french';
 const packFor = g => (PACK_TABLES[g.id] ? ((store.packs || {})[g.id] || PACK_TABLES[g.id]) : 'french');
 function packText(text, from, to) {
@@ -2664,6 +2714,29 @@ function buildPoker(group) {
   shown.push(chips);
   const button = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.004, 24), new THREE.MeshStandardMaterial({ color: 0xf2ead8, roughness: 0.4 }));
   button.position.set(0.18, y + 0.002, 0.24); group.add(button); shown.push(button);
+  group.userData.display = shown;
+  return y;
+}
+/* --- Vingt-et-un (Wing IV): twenty-one at a card table of the 18th century, a green cloth as at a French salon or
+ * a London club. On display: the banker's hand turned up, an ace and a king, a natural; three punters' two cards
+ * face down, each with a stake beside them; the bank's chips before the banker, and its marker. The cards are the
+ * hall's French pack. */
+function vtBankMarker() {
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.005, 28), new THREE.MeshStandardMaterial({ color: 0xc9a24a, roughness: 0.35, metalness: 0.4, map: tex(64, 64, (g, w, h) => { g.fillStyle = '#c9a24a'; g.fillRect(0, 0, w, h); g.fillStyle = '#2a1a10'; g.font = '700 22px Georgia, serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('BANK', w / 2, h / 2 + 1); }) }));
+  return m;
+}
+function buildVingtun(group) {
+  const y = cardTable(group, ['#24503a', '#1f4733', '#2a5a40', '#1a3e2c'], 1.2, 0.9), shown = [];
+  const put = (c, at, ry, down) => { const m = crCard(c, c, 'french'); m.position.set(at.x, y + 0.001 + shown.length * 0.0002, at.z); m.rotation.set(0, ry, down ? Math.PI : 0); group.add(m); shown.push(m); return m; };
+  // The banker, at the near side: an ace and a king of hearts, a natural.
+  put(13, V3(-0.032, 0, 0.36), 0); put(13 + 12, V3(0.032, 0, 0.36), 0);
+  for (const [x, z, ry] of [[-0.44, 0, Math.PI / 2], [0, -0.36, Math.PI], [0.44, 0, -Math.PI / 2]]) for (let i = 0; i < 2; i++) {
+    const t = (i - 0.5) * 0.04; put(0, V3(x ? x : t, 0, z ? z : t), ry, true);
+  }
+  const chips = chipSet(group, 160);
+  chips.userData.lay([{ x: -0.3, z: 0.04, n: 3, col: 1 }, { x: 0.04, z: -0.24, n: 2, col: 3 }, { x: 0.3, z: -0.04, n: 5, col: 4 }, ...chipStacks(0.2, 0.3, 46, 2, 0.031)], y);
+  shown.push(chips);
+  const mark = vtBankMarker(); mark.position.set(-0.17, y + 0.003, 0.3); group.add(mark); shown.push(mark);
   group.userData.display = shown;
   return y;
 }
@@ -3957,6 +4030,68 @@ function buildSalvo(group) {
   group.userData.display = shown;
   return y;
 }
+/* --- Surakarta (Wing VI): the Javanese game of loops. A board of 6 by 6 points; the inner circuit's lines and
+ * small corner loops inlaid in red, the outer circuit's and its large loops in green; twelve pale shells a side
+ * against twelve dark pebbles, as the game was played with shells and stones on lines drawn in the sand. Drawn for
+ * the hall after the board as it was published in 1970, not copied from any one set. */
+const SK_S = 0.074; // the step between points
+const SK_COLOURS = [0x8e1c16, 0x16583a]; // the inner circuit, the outer
+const SK_Y = TOP + 0.042; // the board's face
+// Point i (row 0 nearest the visitor, column 0 at the left), on the board's face.
+function skPt(i) { const r = (i / 6) | 0, c = i % 6; return V3((c - 2.5) * SK_S, SK_Y, (2.5 - r) * SK_S); }
+// The way round the corner loop from point a to point b (both on the loop's circle): the long way, outside the
+// grid, as points every few degrees.
+function skLoop(a, b) {
+  const A = skPt(a), B = skPt(b);
+  let C = null;
+  for (const corner of [0, 5, 30, 35]) { const K = skPt(corner); if (K.distanceTo(A) < 2.5 * SK_S && Math.abs(K.distanceTo(A) - K.distanceTo(B)) < 1e-6) { C = K; break; } }
+  const R = C.distanceTo(A), a0 = Math.atan2(A.z - C.z, A.x - C.x);
+  let d = Math.atan2(B.z - C.z, B.x - C.x) - a0;
+  while (d > Math.PI) d -= TAU; while (d < -Math.PI) d += TAU;
+  d -= Math.sign(d) * TAU; // three quarters of a turn, round the outside
+  const out = [];
+  for (let k = 1; k < 28; k++) { const t = a0 + d * k / 28; out.push(V3(C.x + Math.cos(t) * R, SK_Y, C.z + Math.sin(t) * R)); }
+  return out;
+}
+function skTube(group, pts, colour, r = 0.0055) {
+  const curve = pts.length === 2 ? new THREE.LineCurve3(pts[0], pts[1]) : new THREE.CatmullRomCurve3(pts);
+  const m = new THREE.Mesh(new THREE.TubeGeometry(curve, pts.length === 2 ? 1 : 64, r, 6, false), new THREE.MeshStandardMaterial({ color: colour, roughness: 0.45 }));
+  m.scale.y = 0.5; m.position.y = SK_Y * 0.5 + 0.0012; group.add(m); // flattened into the board's face
+  return m;
+}
+const SK_SHELL = 0xeee4cf, SK_PEBBLE = 0x2e2a28;
+function skPiece(pl) {
+  const mat = new THREE.MeshStandardMaterial({ color: pl ? SK_PEBBLE : SK_SHELL, roughness: pl ? 0.6 : 0.35 });
+  const m = new THREE.Mesh(new THREE.SphereGeometry(0.022, 18, 12), mat); m.scale.set(1, pl ? 0.55 : 0.62, pl ? 0.9 : 1.15); m.userData.mats = [mat];
+  m.rotation.y = Math.random() * TAU;
+  return m;
+}
+function buildSurakarta(group) {
+  const W = 5 * SK_S + 4 * SK_S + 0.1; // the grid, the large loops on each side, and a margin
+  const board = new THREE.Mesh(new THREE.BoxGeometry(W, 0.04, W), new THREE.MeshStandardMaterial({ color: 0x8a6238, roughness: 0.6 }));
+  board.position.y = TOP + 0.02; group.add(board);
+  const px = 1024, sc = px / W;
+  topPlane(group, W, W, SK_Y + 0.0005, tex(px, px, g => {
+    woodGrain(g, px, px, '#bf9660', '#86592c');
+    g.strokeStyle = 'rgba(30,16,6,.9)'; g.lineWidth = 4; g.lineCap = 'round';
+    const P = i => { const p = skPt(i); return [px / 2 + p.x * sc, px / 2 + p.z * sc]; };
+    for (let k = 0; k < 6; k++) for (const [a, b] of [[k * 6, k * 6 + 5], [k, 30 + k]]) { g.beginPath(); g.moveTo(...P(a)); g.lineTo(...P(b)); g.stroke(); }
+    g.fillStyle = 'rgba(40,24,10,.8)';
+    for (let i = 0; i < 36; i++) { g.beginPath(); g.arc(...P(i), 5, 0, TAU); g.fill(); }
+  }), { roughness: 0.7 });
+  // The two circuits, inlaid: each line of the circuit end to end, and the loop that carries it on to the next.
+  SK_CIRCUITS_DRAW.forEach((lines, c) => {
+    for (const [a, b] of lines) skTube(group, [skPt(a), skPt(b)], SK_COLOURS[c]);
+    for (let k = 0; k < 4; k++) { const from = lines[k][1], to = lines[(k + 1) % 4][0]; skTube(group, [skPt(from), ...skLoop(from, to), skPt(to)], SK_COLOURS[c]); }
+  });
+  // Shown at rest: the pieces where a game begins.
+  const shown = [];
+  for (let i = 0; i < 36; i++) { if (i >= 12 && i < 24) continue; const m = skPiece(i < 12 ? 0 : 1); m.position.copy(skPt(i)).setY(SK_Y + 0.012); group.add(m); shown.push(m); }
+  group.userData.display = shown;
+  return SK_Y;
+}
+// Each circuit's four lines, end to end in the order the circuit runs (as the rules list them).
+const SK_CIRCUITS_DRAW = [1, 2].map(a => { const z = 5 - a; return [[a * 6, a * 6 + 5], [z, 30 + z], [z * 6 + 5, z * 6], [30 + a, a]]; });
 /* --- New tables: Chinese checkers, Hex, Gomoku and Dominoes */
 const CC_D = 0.058;
 function ccCell(i) { const [x, , z] = window.LibrariumRules.chinese.CELLS[i]; return { x: CC_D * (x + z / 2), z: CC_D * z * 0.866 }; }
@@ -4993,12 +5128,14 @@ const STOPS = [
     facts: [['Board', '30 houses, 3 rows of 10'], ['Pieces', '5 each, spools and cones'], ['Moves', '4 throw sticks, 1 to 5'], ['Goal', 'Bear every piece off the board']],
     build: buildSenetBoard },
   { id: 'mehen', wing: 1, title: 'Mehen', date: 'c. 3100–2300 BCE', rail: 'Mehen',
-    eyebrow: 'Egypt · Early Dynastic to Old Kingdom', status: ['lost', 'Rules lost'],
+    eyebrow: 'Egypt · Early Dynastic to Old Kingdom', status: ['recon', 'Rules reconstructed'], game: 'mehen',
+    note: 'The ancient rules are lost. This table plays a reconstruction of our own, a guess like every Mehen played today.',
     body: [
       'The Mehen board is a snake coiled around itself, with its head at the center and its tail at the rim. It shares its name with a serpent god who wrapped around the sun god Ra to protect him on his night journey.',
-      'Up to six players moved small lion figures and marbles along the coils. The game faded after the Old Kingdom, and no text explains how it worked. Scholars have suggested the lions raced toward the snake\'s head, but every version played today is a guess.'
+      'Up to six players moved small lion figures and marbles along the coils. The game faded after the Old Kingdom, and no text explains how it worked. Scholars have suggested the pieces raced from the tail toward the snake\'s head; one recent reading has the players guess at hidden marbles to move. Every version played today is a guess.',
+      'This table plays a reconstruction of our own. Marbles race from the tail to the head, and a marble that gets home wakes its owner\'s lion, which prowls the coils and eats the other side\'s marbles. The stick throws, the 31 spaces of the body and the lions\' hunt are our choices, not the Egyptians\'.'
     ],
-    facts: [['Board', 'Coiled serpent, segmented'], ['Pieces', 'Lions and marbles'], ['Players', 'Up to six'], ['Rules', 'Unknown']],
+    facts: [['Board', 'Coiled serpent, segmented'], ['Pieces', 'Lions and marbles'], ['Players', 'Up to six'], ['Rules', 'Lost; our own reconstruction']],
     build: buildMehen },
   { id: 'basur', wing: 1, title: 'The Başur Höyük Pieces', short: 'Başur Höyük Pieces', date: 'c. 3000 BCE', rail: 'Başur Höyük',
     eyebrow: 'Southeast Turkey · Early Bronze Age', status: ['lost', 'Game unknown'],
@@ -5344,6 +5481,15 @@ const STOPS = [
     ],
     facts: [['Board', '63 squares in a spiral'], ['Dice', 'Two'], ['Skill', 'None at all'], ['Win', 'Land exactly on 63']],
     build: buildGooseBoard },
+  { id: 'vingtun', wing: 4, title: 'Vingt-et-un', short: 'Vingt-et-un (Twenty-one)', date: 'by 1611 CE', rail: 'Vingt-et-un',
+    eyebrow: 'Spain and France, then England', status: ['known', 'Rules survive in print'], game: 'vingtun',
+    body: [
+      'Twenty-one is older than its French name. A Spanish dictionary of 1611 names veinte y uno, and in Cervantes\'s story Rinconete y Cortadillo, written about 1601 and printed in 1613, two young card-sharps play veintiuna: the aim is to reach 21 without going over, and the ace counts one or eleven.',
+      'In France vingt-un was the fashion by 1768, when the Mercure de France called it very old all the same; it was played at the court of Louis XV and was said to be Napoleon\'s favourite. In England it appears on the stage in the 1770s and in Hoyle\'s Games Improved in 1800, and it became the British family game of Pontoon.',
+      'The table plays the rules printed in France in 1817, with Hoyle\'s passing of the bank to the first player dealt a natural. In America the English game became blackjack, a name that seems to have come from the Klondike gold rush of the 1890s; casinos made the bank the house\'s for good.'
+    ],
+    facts: [['Pack', '52 cards'], ['Players', 'A banker against the rest'], ['Aim', '21, or nearer than the bank'], ['Natural', 'Ace and a ten-card, paid double']],
+    build: buildVingtun },
   { id: 'ombre', wing: 4, title: 'Ombre', date: 'early 1600s CE', rail: 'Ombre',
     eyebrow: 'Spain, then every court in Europe', status: ['known', 'Rules survive in print'], game: 'ombre',
     note: 'The table plays two of the old bids, Entrada and Solo, and keeps score in counters.',
@@ -5829,6 +5975,15 @@ const STOPS = [
     ],
     facts: [['Board', '8 × 8 here; old boards came in many sizes'], ['Stones', 'Black lava and white coral'], ['Win', 'Be the last able to capture']],
     build: buildKonane },
+  { id: 'surakarta', wing: 6, title: 'Surakarta', date: 'first published in 1970', rail: 'Surakarta',
+    eyebrow: 'Java, Indonesia', status: ['known', 'Rules in print since 1970'], game: 'surakarta',
+    body: [
+      'Surakarta is a game of capture from Java, named after the city of Surakarta, or Solo, in Central Java. On Java it goes by plain names, permainan, "the game", or dam-daman, and it was played with shells against pebbles on lines drawn in the sand. Little more is known of its history.',
+      'Its board is a grid of 6 by 6 points whose inner and outer lines are joined at the corners by eight loops. A piece steps one point in any direction, but it captures only by running along a circuit and round at least one loop to strike a piece at the far end, so an attack can come from across the board.',
+      'The game reached print in France in 1970, and the American game designer Sid Sackson later wrote it up as Roundabouts. The first to take all twelve of the other side\'s pieces wins.'
+    ],
+    facts: [['Board', '6 × 6 points, eight corner loops'], ['Pieces', '12 shells against 12 pebbles'], ['Win', 'Take all twelve']],
+    build: buildSurakarta },
   { id: 'yut', wing: 6, title: 'Yut Nori', date: 'traditional', rail: 'Yut Nori',
     eyebrow: 'Korea', status: ['known', 'Still played'], game: 'yut',
     body: [
@@ -5957,7 +6112,7 @@ const SENET = Object.assign(SENET_RULES, {
   pieceH: 0,
 });
 const R = window.LibrariumRules;
-const GAMES = { ur: UR, senet: SENET, morris: R.morris, oware: R.oware, brandubh: R.brandubh, tables: R.tables, shatranj: R.shatranj, foxgeese: R.foxgeese, draughts: R.draughts, goose: R.goose, reversi: R.reversi, dotsboxes: R.dotsboxes, halma: R.halma, go: R.go, alquerque: R.alquerque, xiangqi: R.xiangqi, snakes: R.snakes, tarocchi: R.tarocchi, mutorere: R.mutorere, konane: R.konane, fanorona: R.fanorona, chess: R.chess, shogi: R.shogi, yut: R.yut, pachisi: R.pachisi, mahjong: R.mahjong, bao: R.bao, landlord: R.landlord, chinese: R.chinese, hex: R.hex, gomoku: R.gomoku, dominoes: R.dominoes, tablut: R.tablut, makruk: R.makruk, kalah: R.kalah, cribbage: R.cribbage, morabaraba: R.morabaraba, ludo: R.ludo, janggi: R.janggi, chaturaji: R.chaturaji, seega: R.seega, tab: R.tab, baghchal: R.baghchal, fourseasons: R.fourseasons, hounds: R.hounds, latrunculi: R.latrunculi, patolli: R.patolli, mansion: R.mansion, lifegame: R.lifegame, jungle: R.jungle, chaturanga: R.chaturanga, whist: R.whist, rithmo: R.rithmo, lewischess: R.lewischess, courier: R.courier, hazard: R.hazard, piquet: R.piquet, bezique: R.bezique, scopa: R.scopa, euchre: R.euchre, patience: R.patience, karnoffel: R.karnoffel, ombre: R.ombre, conquian: R.conquian, cassino: R.cassino, hearts: R.hearts, pinochle: R.pinochle, skat: R.skat, nard: R.nard, xii: R.xii, koikoi: R.koikoi, idraughts: R.idraughts, hnefatafl: R.hnefatafl, primero: R.primero, madiao: R.madiao, popejoan: R.popejoan, nainjaune: R.nainjaune, bellhammer: R.bellhammer, lattaque: R.lattaque, ganjifa: R.ganjifa, zohnahl: R.zohnahl, faro: R.faro, ecarte: R.ecarte, gin: R.gin, spades: R.spades, bridge: R.bridge, touring: R.touring, puluc: R.puluc, salvo: R.salvo, poker: R.poker };
+const GAMES = { ur: UR, senet: SENET, morris: R.morris, oware: R.oware, brandubh: R.brandubh, tables: R.tables, shatranj: R.shatranj, foxgeese: R.foxgeese, draughts: R.draughts, goose: R.goose, reversi: R.reversi, dotsboxes: R.dotsboxes, halma: R.halma, go: R.go, alquerque: R.alquerque, xiangqi: R.xiangqi, snakes: R.snakes, tarocchi: R.tarocchi, mutorere: R.mutorere, konane: R.konane, fanorona: R.fanorona, chess: R.chess, shogi: R.shogi, yut: R.yut, pachisi: R.pachisi, mahjong: R.mahjong, bao: R.bao, landlord: R.landlord, chinese: R.chinese, hex: R.hex, gomoku: R.gomoku, dominoes: R.dominoes, tablut: R.tablut, makruk: R.makruk, kalah: R.kalah, cribbage: R.cribbage, morabaraba: R.morabaraba, ludo: R.ludo, janggi: R.janggi, chaturaji: R.chaturaji, seega: R.seega, tab: R.tab, baghchal: R.baghchal, fourseasons: R.fourseasons, hounds: R.hounds, latrunculi: R.latrunculi, patolli: R.patolli, mansion: R.mansion, lifegame: R.lifegame, jungle: R.jungle, chaturanga: R.chaturanga, whist: R.whist, rithmo: R.rithmo, lewischess: R.lewischess, courier: R.courier, hazard: R.hazard, piquet: R.piquet, bezique: R.bezique, scopa: R.scopa, euchre: R.euchre, patience: R.patience, karnoffel: R.karnoffel, ombre: R.ombre, conquian: R.conquian, cassino: R.cassino, hearts: R.hearts, pinochle: R.pinochle, skat: R.skat, nard: R.nard, xii: R.xii, koikoi: R.koikoi, idraughts: R.idraughts, hnefatafl: R.hnefatafl, primero: R.primero, madiao: R.madiao, popejoan: R.popejoan, nainjaune: R.nainjaune, bellhammer: R.bellhammer, lattaque: R.lattaque, ganjifa: R.ganjifa, zohnahl: R.zohnahl, faro: R.faro, ecarte: R.ecarte, gin: R.gin, spades: R.spades, bridge: R.bridge, touring: R.touring, puluc: R.puluc, salvo: R.salvo, poker: R.poker, mehen: R.mehen, surakarta: R.surakarta, vingtun: R.vingtun };
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
 
 /* --------------------------------------------------------- tweens */
@@ -8504,6 +8659,130 @@ const PULUC_P = {
   },
   score: () => { const G = GAMES.puluc; return [['You', G.killed[0]], ['Scribe', G.killed[1]], 'stones killed']; },
 };
+// Mehen at the table: marbles run the serpent's coils from the tail, at the front of the board, to the head at its
+// centre. Waiting marbles sit beside the tail; marbles home ring the head; the lions sleep in the head until woken.
+const MEHEN_P = {
+  camW: 1.2, camD: 0.92, camElev: 66,
+  intro() { return 'This table plays a reconstruction of our own: Mehen\'s rules are lost. Your pale marbles wait by the serpent\'s tail; throw the sticks to bring one on.'; },
+  prompt() { return 'Throw the sticks.'; },
+  choosePrompt: moves => (moves.some(m => m.kind === 'lion') && moves.length > 1 ? 'Pick a glowing marble, or your lion to pounce.' : moves.length > 1 ? 'Pick a glowing marble, then its ring.' : 'Pick the glowing piece to move it.'),
+  setup(ex) {
+    const G = GAMES.mehen;
+    ex.group.userData.display.forEach(m => { m.visible = false; });
+    this.ex = ex;
+    if (!ex.pieces || ex.pieces.m[0].length !== G.N) {
+      if (ex.pieces) [...ex.pieces.m.flat(), ...ex.pieces.L].forEach(o => ex.group.remove(o));
+      ex.pieces = { m: [0, 1].map(pl => Array.from({ length: G.N }, () => { const o = mnMarble(pl); ex.group.add(o); return o; })), L: [0, 1].map(pl => { const o = mnLion(pl); o.scale.setScalar(1.15); ex.group.add(o); return o; }) };
+    }
+    ex.pieces.m.flat().forEach(o => { o.visible = true; });
+    this.layout(true);
+  },
+  leave(ex) { ex.group.userData.display.forEach(m => { m.visible = true; }); if (ex.pieces) [...ex.pieces.m.flat(), ...ex.pieces.L].forEach(o => { o.visible = false; }); },
+  // Where marble k of pl lies, by where the rules have it.
+  marbleAt(pl, k) {
+    const G = GAMES.mehen, p = G.pos[pl][k], before = G.pos[pl].slice(0, k);
+    if (p === 0) return mnWaitSpot(pl, before.filter(x => x === 0).length).setY(TOP + 0.021);
+    if (p === G.HEAD) return mnHomeSpot(pl, before.filter(x => x === G.HEAD).length);
+    if (p < 0) return mnEatenSpot(1 - pl, before.filter(x => x < 0).length).setY(TOP + 0.021);
+    return this.space(p).setY(MN_Y + 0.021);
+  },
+  space(s) { return s >= GAMES.mehen.HEAD ? V3(0, MN_Y + 0.004, 0) : V3(MN_SPOTS[s].x, MN_Y, MN_SPOTS[s].z); },
+  lionAt(pl, at) { return at >= GAMES.mehen.HEAD ? V3((pl ? 1 : -1) * 0.028, MN_Y + 0.004, 0) : this.space(at); },
+  // A lion faces the way it is going: toward the head (+1) along the body, or back toward the tail.
+  face(L, at, dir) { if (at < GAMES.mehen.HEAD) L.rotation.y = MN_SPOTS[at].ang + (dir < 0 ? Math.PI : 0); },
+  layout(instant) {
+    const G = GAMES.mehen, jobs = [];
+    const put = (o, to) => { if (instant || o.position.distanceTo(to) < 1e-4) o.position.copy(to); else jobs.push(hop(o, to, 0.32, 0.04)); };
+    G.pos.forEach((list, pl) => list.forEach((_, k) => put(this.ex.pieces.m[pl][k], this.marbleAt(pl, k))));
+    G.lion.forEach((L, pl) => {
+      const o = this.ex.pieces.L[pl]; o.visible = !!L;
+      if (L) { put(o, this.lionAt(pl, L.at)); this.face(o, L.at, L.dir); if (L.at >= G.HEAD) o.rotation.y = pl ? Math.PI : 0; }
+    });
+    return Promise.all(jobs);
+  },
+  meshesFor(m) { return [m.kind === 'lion' ? this.ex.pieces.L[m.pl] : this.ex.pieces.m[m.pl][m.k]]; },
+  ringFor(m) {
+    const G = GAMES.mehen;
+    if (m.kind === 'lion') return this.lionAt(m.pl, m.to);
+    if (m.kind === 'home') return mnHomeSpot(m.pl, G.home(m.pl));
+    return this.space(m.to);
+  },
+  fromFor(m) { return this.meshesFor(m)[0].position.clone(); },
+  ringTone: m => (m.kind === 'lion' ? 'ember' : 'gold'),
+  async play(m) {
+    const G = GAMES.mehen, tok = play.token, o = this.meshesFor(m)[0];
+    const steps = G.steps(m), L = m.kind === 'lion' ? G.lion[m.pl] : null, dir0 = L ? L.dir : 1;
+    const res = G.apply(m);
+    // The piece is carried along the coils a space a hop (a lion turning at an end walks back); then everything
+    // settles where the rules put it: an eaten marble goes to the eater's side, and a lion woken in the head appears.
+    let dir = dir0;
+    for (const s of steps.slice(0, -1)) {
+      if (tok !== play.token) return res;
+      if (L) { this.face(o, s, dir); if (s <= 1 || s >= G.HEAD) dir = -dir; }
+      await hop(o, (L ? this.lionAt(m.pl, s) : this.space(s).setY(MN_Y + 0.021)), 0.14, 0.03);
+    }
+    if (tok !== play.token) return res;
+    if (res.lion) { const W = this.ex.pieces.L[m.pl]; W.position.copy(this.lionAt(m.pl, G.HEAD)); W.rotation.y = m.pl ? Math.PI : 0; W.visible = true; W.scale.setScalar(0.01); tween(0.4, t => W.scale.setScalar(0.01 + 1.14 * t)); }
+    await this.layout(false);
+    return res;
+  },
+  score: () => { const G = GAMES.mehen; return [['You', G.home(0)], ['Scribe', G.home(1)], `home of ${G.N}`]; },
+};
+// Surakarta at the table: a step is a short hop; a capture runs the circuit, along its lines and round its loops,
+// to the piece it takes, which goes to the side of the board.
+const SURAKARTA_P = {
+  camW: 0.98, ringScale: 0.7,
+  intro() { return 'Your pale shells are on the near two rows. Step one point any way, or capture by running a circuit round at least one of the corner loops.'; },
+  prompt: () => 'Pick a piece, then a ring: a step, or a capture round a loop.',
+  setup(ex) {
+    const G = GAMES.surakarta;
+    ex.group.userData.display.forEach(m => { m.visible = false; });
+    if (!ex.pieces) ex.pieces = [0, 1].map(pl => Array.from({ length: 12 }, () => { const m = skPiece(pl); ex.group.add(m); return m; }));
+    this.cell = Array(36).fill(null); this.lost = [0, 0];
+    const k = [0, 0];
+    for (let i = 0; i < 36; i++) { const v = G.b[i]; if (!v) continue; const m = ex.pieces[v - 1][k[v - 1]++]; m.visible = true; m.position.copy(this.pos(i)); this.cell[i] = m; }
+    for (const pl of [0, 1]) ex.pieces[pl].slice(k[pl]).forEach(m => { m.visible = true; m.position.copy(this.lostSpot(pl, this.lost[pl]++)); });
+  },
+  leave(ex) { ex.group.userData.display.forEach(m => { m.visible = true; }); (ex.pieces || []).flat().forEach(m => { m.visible = false; }); },
+  pos(i) { return skPt(i).setY(SK_Y + 0.012); },
+  // Taken pieces stand in a row beside the board: yours on the left, the Scribe's on the right.
+  lostSpot(owner, k) { return V3(owner ? 0.47 : -0.47, TOP + 0.012, -0.24 + k * 0.045); },
+  meshesFor(m) { return [this.cell[m.from]]; },
+  ringFor(m) { return this.pos(m.to); },
+  fromFor(m) { return this.pos(m.from); },
+  ringTone: m => (m.caps ? 'ember' : 'gold'),
+  // The way a capture goes: point by point along the lines, and round each loop it passes.
+  way(m) {
+    const out = []; let prev = m.from;
+    for (let k = 0; k < m.route.length; k++) {
+      const q = m.route[k];
+      if (q < 0) { const next = m.route[k + 1]; out.push(...skLoop(prev, next).map(v => v.setY(SK_Y + 0.016))); continue; }
+      out.push(this.pos(q).setY(SK_Y + 0.016)); prev = q;
+    }
+    return out;
+  },
+  async play(m) {
+    const G = GAMES.surakarta, tok = play.token, mesh = this.cell[m.from];
+    const victim = m.caps ? this.cell[m.to] : null, way = m.caps ? this.way(m) : null;
+    this.cell[m.from] = null; this.cell[m.to] = mesh;
+    const res = G.apply(m);
+    if (!way) { await hop(mesh, this.pos(m.to), 0.25, 0.04); return res; }
+    // Slide along the circuit at an even speed, lifted a little, then set down on the taken piece's point.
+    const pts = [mesh.position.clone(), ...way], lens = [0];
+    for (let k = 1; k < pts.length; k++) lens.push(lens[k - 1] + pts[k].distanceTo(pts[k - 1]));
+    const total = lens[lens.length - 1];
+    await tween(Math.min(2.2, 0.35 + total * 1.3), t => {
+      const d = t * total; let k = 1; while (k < lens.length - 1 && lens[k] < d) k++;
+      const f = (d - lens[k - 1]) / Math.max(1e-6, lens[k] - lens[k - 1]);
+      mesh.position.lerpVectors(pts[k - 1], pts[k], Math.min(1, Math.max(0, f)));
+    }, k => k);
+    if (tok !== play.token) return res;
+    const owner = 1 - m.pl; hop(victim, this.lostSpot(owner, this.lost[owner]++), 0.4, 0.1);
+    await hop(mesh, this.pos(m.to), 0.12, 0.01);
+    return res;
+  },
+  score: () => { const G = GAMES.surakarta; return [['You', G.count(0)], ['Scribe', G.count(1)], 'pieces left']; },
+};
 const CHATURANGA_P = {
   camW: 1.2,
   intro() { return 'A modern reconstruction, played with shatranj\'s rules. You play the ivory pieces and move first. ' + this.prompt(); },
@@ -10721,6 +11000,78 @@ const POKER_P = {
     return G.purse.map((x, s) => [n[s], x]).concat([`chips · deal ${G.dealNo} of ${G.limit} · pot ${G.pot}`]);
   },
 };
+// Vingt-et-un round a green table, laid out as Poker's (rtSeat, build-whist.js): each hand in front of its player,
+// face down but your own until it is shown; each player's chips at their right, and the stake on this deal just
+// inside their hand. The bank's marker lies before the banker.
+const VINGTUN_P = {
+  camW: 1.15,
+  intro() {
+    const G = GAMES.vingtun, names = G.seatList().slice(1).map(s => G.who(s));
+    return `${['', '', '', 'Three', 'Four', 'Five', 'Six'][G.n]} players with 50 chips each: you, ${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}. ` + this.prompt();
+  },
+  prompt() { const G = GAMES.vingtun; return G.toMove === ME() || G.stage === 'next' ? G.prompt0() : `${G.who(G.bank)} ${G.v(G.bank, 'hold', 'holds')} the bank.`; },
+  choosePrompt() { return GAMES.vingtun.prompt0(); },
+  setup(ex) { ex.group.userData.display.forEach(m => { m.visible = false; }); this.ex = ex; this.chips = chipsAgain(ex.group, this.chips, 420); this.redeal(); },
+  leave(ex) { ex.group.userData.display.forEach(m => { m.visible = true; }); (this.cards || []).forEach(m => ex.group.remove(m)); this.cards = []; if (this.chips) ex.group.remove(this.chips); this.chips = null; if (this.marker) { ex.group.remove(this.marker); this.marker = null; } },
+  y: () => GAMES.vingtun.surface + 0.001,
+  card(c) { let m = this.mesh.get(c); if (!m) { m = crCard(c); this.ex.group.add(m); this.cards.push(m); this.mesh.set(c, m); } m.visible = true; return m; },
+  seatAt: seat => rtSeat(seat, GAMES.vingtun.n),
+  yaw: seat => rtYaw(seat, GAMES.vingtun.n),
+  purseSpot(seat) { const p = this.seatAt(seat); return p.rel === 0 ? rtAt(p, 0, 0.33, 0.24, 0) : rtAt(p, p.n > 4 ? 0.36 : 0.42, 0.32, -0.15, 0); },
+  stakeSpot(seat) { const p = this.seatAt(seat); return rtAt(p, p.n > 4 ? 0.2 : 0.24, 0.17, 0.05, 0); },
+  counters() {
+    const G = GAMES.vingtun, y = this.y(), stacks = [];
+    for (const s of G.seatList()) {
+      const p = this.purseSpot(s), q = this.stakeSpot(s), col = s === ME() ? 2 : [1, 3, 4, 6, 0, 5][s % 6];
+      const at = G.stage !== 'next' && !G.settled[s] ? Math.min(G.stake[s], G.purse[s]) : 0; // a stake still riding on the deal
+      stacks.push(...chipStacks(p.x - 0.03, p.z - 0.01, G.purse[s] - at, col, 0.031));
+      if (at) stacks.push({ x: q.x, z: q.z, n: at, col });
+    }
+    this.chips.userData.lay(stacks, y);
+    if (!this.marker) { this.marker = vtBankMarker(); this.ex.group.add(this.marker); }
+    this.marker.position.copy(rtAt(this.seatAt(G.bank), 0.3, 0.25, 0.14, y + 0.003));
+  },
+  layHand(seat, instant) {
+    const G = GAMES.vingtun, h = G.hands[seat], jobs = [], up = seat === ME() || G.shown.includes(seat);
+    h.forEach((c, i) => {
+      const m = this.card(c), to = rtHand(seat, G.n, i, h.length, this.y());
+      m.rotation.set(0, this.yaw(seat), up && c >= 0 ? 0 : Math.PI);
+      if (instant || m.position.distanceTo(to) < 1e-4) m.position.copy(to); else jobs.push(hop(m, to, 0.2, 0.012));
+    });
+    return Promise.all(jobs);
+  },
+  redeal() {
+    const G = GAMES.vingtun;
+    (this.cards || []).forEach(m => this.ex.group.remove(m));
+    this.cards = []; this.mesh = new Map();
+    for (const s of G.seatList()) this.layHand(s, true);
+    this.counters();
+  },
+  // A new card comes from the pack in the middle of the table.
+  fromPack(seat) { const G = GAMES.vingtun; for (const c of G.hands[seat]) { if (!this.mesh.has(c)) { const m = this.card(c); m.position.copy(V3(0, this.y() + 0.02, 0)); m.rotation.set(0, 0, Math.PI); } } },
+  meshesFor: () => [],
+  ringFor: () => null,
+  fromFor: () => null,
+  async play(m) {
+    const G = GAMES.vingtun, tok = play.token, res = G.apply(m);
+    for (const e of res.events || []) {
+      if (tok !== play.token) return res;
+      if (e.type === 'deal') { this.redeal(); sfx.card(); continue; }
+      if (e.type === 'stake') { sfx.card(); this.counters(); continue; }
+      if (e.type === 'cards') { sfx.card(); for (const s of G.seatList()) this.fromPack(s); await Promise.all(G.seatList().map(s => this.layHand(s))); continue; }
+      if (e.type === 'card') { sfx.card(); this.fromPack(e.seat); await this.layHand(e.seat); this.counters(); continue; }
+      if (e.type === 'bank') { await this.layHand(G.bank); continue; }
+      if (e.type === 'settle') { await Promise.all(G.seatList().map(s => this.layHand(s))); await wait(600); if (tok !== play.token) return res; this.counters(); }
+    }
+    await Promise.all(G.seatList().map(s => this.layHand(s)));
+    this.counters();
+    return res;
+  },
+  score() {
+    const G = GAMES.vingtun, n = seatLabels(G, G.SEATS.slice(0, G.purse.length));
+    return G.purse.map((x, s) => [n[s] + (s === G.bank ? ' (bank)' : ''), x]).concat([`chips · deal ${G.dealNo} of ${G.limit}`]);
+  },
+};
 // Écarté: your five cards near you and the Scribe's across the table, the talon on the left with the turned-up
 // trump beside it, and the discards on the right. Tricks go to the winner's side.
 const ECARTE_P = {
@@ -11302,7 +11653,7 @@ const BEZIQUE_P = {
     return [['You', G.total[0] + live * G.score[0]], ['Scribe', G.total[1] + live * G.score[1]], `${G.variant === 'deal' ? 'one deal' : 'to 1,000'} · trumps ${trumps} · stock ${G.stock.length + (G.turnUp === null ? 0 : 1)}`];
   },
 };
-const PRES = { ur: racePresenter(UR), senet: racePresenter(SENET), morris: MORRIS_P, oware: OWARE_P, brandubh: BRANDUBH_P, tables: TABLES_P, shatranj: SHATRANJ_P, foxgeese: FOXGEESE_P, draughts: DRAUGHTS_P, goose: racePresenter(GOOSE), reversi: REVERSI_P, dotsboxes: DOTS_P, halma: HALMA_P, go: GO_P, alquerque: ALQUERQUE_P, xiangqi: XIANGQI_P, snakes: racePresenter(SNAKES), tarocchi: TAROCCHI_P, mutorere: MUTORERE_P, konane: KONANE_P, fanorona: FANORONA_P, chess: CHESS_P, shogi: SHOGI_P, yut: YUT_P, pachisi: PACHISI_P, mahjong: MAHJONG_P, bao: BAO_P, landlord: LANDLORD_P, chinese: CHINESE_P, hex: HEX_P, gomoku: GOMOKU_P, dominoes: DOMINOES_P, tablut: TABLUT_P, makruk: MAKRUK_P, kalah: KALAH_P, cribbage: CRIBBAGE_P, morabaraba: MORABARABA_P, ludo: LUDO_P, janggi: JANGGI_P, chaturaji: CHATURAJI_P, seega: SEEGA_P, tab: TAB_P, baghchal: BAGHCHAL_P, fourseasons: FOURSEASONS_P, hounds: HOUNDS_P, latrunculi: LATRUNCULI_P, patolli: PATOLLI_P, mansion: MANSION_P, lifegame: LIFEGAME_P, jungle: JUNGLE_P, chaturanga: CHATURANGA_P, whist: WHIST_P, rithmo: RITHMO_P, lewischess: LEWIS_P, courier: COURIER_P, hazard: HAZARD_P, piquet: PIQUET_P, bezique: BEZIQUE_P, scopa: SCOPA_P, euchre: EUCHRE_P, patience: PATIENCE_P, karnoffel: KARNOFFEL_P, ombre: OMBRE_P, conquian: CONQUIAN_P, cassino: CASSINO_P, hearts: HEARTS_P, pinochle: PINOCHLE_P, skat: SKAT_P, nard: NARD_P, xii: XII_P, koikoi: KOIKOI_P, idraughts: IDRAUGHTS_P, hnefatafl: HNEFATAFL_P, primero: PRIMERO_P, madiao: MADIAO_P, popejoan: POPEJOAN_P, nainjaune: NAINJAUNE_P, bellhammer: BELLHAMMER_P, lattaque: LATTAQUE_P, ganjifa: GANJIFA_P, zohnahl: ZOHNAHL_P, faro: FARO_P, ecarte: ECARTE_P, gin: GIN_P, spades: SPADES_P, bridge: BRIDGE_P, touring: TOURING_P, puluc: PULUC_P, salvo: SALVO_P, poker: POKER_P };
+const PRES = { ur: racePresenter(UR), senet: racePresenter(SENET), morris: MORRIS_P, oware: OWARE_P, brandubh: BRANDUBH_P, tables: TABLES_P, shatranj: SHATRANJ_P, foxgeese: FOXGEESE_P, draughts: DRAUGHTS_P, goose: racePresenter(GOOSE), reversi: REVERSI_P, dotsboxes: DOTS_P, halma: HALMA_P, go: GO_P, alquerque: ALQUERQUE_P, xiangqi: XIANGQI_P, snakes: racePresenter(SNAKES), tarocchi: TAROCCHI_P, mutorere: MUTORERE_P, konane: KONANE_P, fanorona: FANORONA_P, chess: CHESS_P, shogi: SHOGI_P, yut: YUT_P, pachisi: PACHISI_P, mahjong: MAHJONG_P, bao: BAO_P, landlord: LANDLORD_P, chinese: CHINESE_P, hex: HEX_P, gomoku: GOMOKU_P, dominoes: DOMINOES_P, tablut: TABLUT_P, makruk: MAKRUK_P, kalah: KALAH_P, cribbage: CRIBBAGE_P, morabaraba: MORABARABA_P, ludo: LUDO_P, janggi: JANGGI_P, chaturaji: CHATURAJI_P, seega: SEEGA_P, tab: TAB_P, baghchal: BAGHCHAL_P, fourseasons: FOURSEASONS_P, hounds: HOUNDS_P, latrunculi: LATRUNCULI_P, patolli: PATOLLI_P, mansion: MANSION_P, lifegame: LIFEGAME_P, jungle: JUNGLE_P, chaturanga: CHATURANGA_P, whist: WHIST_P, rithmo: RITHMO_P, lewischess: LEWIS_P, courier: COURIER_P, hazard: HAZARD_P, piquet: PIQUET_P, bezique: BEZIQUE_P, scopa: SCOPA_P, euchre: EUCHRE_P, patience: PATIENCE_P, karnoffel: KARNOFFEL_P, ombre: OMBRE_P, conquian: CONQUIAN_P, cassino: CASSINO_P, hearts: HEARTS_P, pinochle: PINOCHLE_P, skat: SKAT_P, nard: NARD_P, xii: XII_P, koikoi: KOIKOI_P, idraughts: IDRAUGHTS_P, hnefatafl: HNEFATAFL_P, primero: PRIMERO_P, madiao: MADIAO_P, popejoan: POPEJOAN_P, nainjaune: NAINJAUNE_P, bellhammer: BELLHAMMER_P, lattaque: LATTAQUE_P, ganjifa: GANJIFA_P, zohnahl: ZOHNAHL_P, faro: FARO_P, ecarte: ECARTE_P, gin: GIN_P, spades: SPADES_P, bridge: BRIDGE_P, touring: TOURING_P, puluc: PULUC_P, salvo: SALVO_P, poker: POKER_P, mehen: MEHEN_P, surakarta: SURAKARTA_P, vingtun: VINGTUN_P };
 
 /* --------------------------------------------------------- camera */
 const cam = { pos: new THREE.Vector3(0, 1.62, 2.4), yaw: 0, pitch: -0.02 };
@@ -11813,9 +12164,9 @@ function toggleOn(g, t) { const v = ((store.toggles || {})[g.id] || {})[t.id]; r
 // Pass-and-play: two visitors share the screen at a two-player table with nothing hidden.
 // (The two-player card tables are here too: each hand shows only on its player's turn, behind a hand-off screen.)
 const HOTSEAT = new Set(['gin', 'ecarte', 'scopa', 'cassino', 'conquian', 'piquet', 'dominoes', 'koikoi', 'tarocchi', 'cribbage', 'primero', 'bezique', 'pinochle', 'faro',
-  'chinese', 'foxgeese', 'go', 'morris', 'oware', 'brandubh', 'shatranj', 'draughts', 'reversi', 'dotsboxes', 'halma', 'alquerque', 'xiangqi', 'mutorere', 'konane', 'fanorona', 'chess', 'shogi', 'bao', 'hex', 'gomoku', 'tablut', 'makruk', 'kalah', 'morabaraba', 'janggi', 'chaturanga', 'seega', 'baghchal', 'latrunculi', 'rithmo', 'jungle', 'lewischess', 'courier', 'idraughts', 'hnefatafl', 'lattaque', 'salvo',
+  'chinese', 'foxgeese', 'go', 'morris', 'oware', 'brandubh', 'shatranj', 'draughts', 'reversi', 'dotsboxes', 'halma', 'alquerque', 'xiangqi', 'mutorere', 'konane', 'surakarta', 'fanorona', 'chess', 'shogi', 'bao', 'hex', 'gomoku', 'tablut', 'makruk', 'kalah', 'morabaraba', 'janggi', 'chaturanga', 'seega', 'baghchal', 'latrunculi', 'rithmo', 'jungle', 'lewischess', 'courier', 'idraughts', 'hnefatafl', 'lattaque', 'salvo',
   // dice games too: each player throws for themselves
-  'ur', 'senet', 'tables', 'goose', 'snakes', 'yut', 'pachisi', 'ludo', 'tab', 'hounds', 'patolli', 'mansion', 'lifegame', 'nard', 'xii', 'hazard', 'landlord', 'zohnahl', 'puluc']);
+  'ur', 'senet', 'tables', 'goose', 'snakes', 'yut', 'pachisi', 'ludo', 'tab', 'hounds', 'patolli', 'mansion', 'lifegame', 'nard', 'xii', 'hazard', 'landlord', 'zohnahl', 'puluc', 'mehen']);
 // (At Faro a second punter may be a friend; alone at the table there is nobody to choose.)
 const friendOn = g => HOTSEAT.has(g.id) && ((store.opponent || {})[g.id] === 'friend') && !(g.playersDefault && playersChosen(g).n < 2);
 /* Tables where the number of players is chosen (an engine with maxPlayers): how many play, and for each seat
@@ -11829,7 +12180,7 @@ const playersChosen = g => { const c = (store.players || {})[g.id] || {}; return
  * player's turn, behind a hand-off screen. With no friend seated, a table plays as it always has. The rules then
  * work by real seat, as online (g.people). */
 const PASS_FOUR = new Set(['chaturaji', 'fourseasons']);
-const HIDDEN_SEATS = new Set(['hearts', 'spades', 'whist', 'euchre', 'bridge', 'karnoffel', 'madiao', 'popejoan', 'poker', 'nainjaune', 'skat', 'ombre', 'ganjifa', 'mahjong']);
+const HIDDEN_SEATS = new Set(['hearts', 'spades', 'whist', 'euchre', 'bridge', 'karnoffel', 'madiao', 'popejoan', 'poker', 'vingtun', 'nainjaune', 'skat', 'ombre', 'ganjifa', 'mahjong']);
 const seatedHere = g => PASS_FOUR.has(g.id) || HIDDEN_SEATS.has(g.id);
 // A seat's name as the rules give it with people seated (South, West… or an army's colour).
 const seatColour = (g, s) => { if (g.colours || g.SEATS) return (g.colours || g.SEATS)[s]; const t = Object.create(g); t.people = Array(g.seats).fill(true); return t.who(s); };
@@ -12482,11 +12833,11 @@ async function startGame(ex) {
  * move. Undo takes the table back to the start of your previous turn. Both copy
  * the engine's data fields first, so nothing the Scribe tries can leak out. */
 // Only tables whose pieces are rebuilt entirely from the engine's state can be taken back.
-const UNDO_OK = new Set(['patience', 'chess', 'xiangqi', 'janggi', 'makruk', 'shatranj', 'chaturanga', 'lewischess', 'courier', 'rithmo', 'draughts', 'tablut', 'halma', 'reversi', 'jungle', 'mutorere', 'oware', 'kalah', 'idraughts', 'hnefatafl', 'go', 'morris', 'morabaraba', 'brandubh', 'foxgeese', 'dotsboxes', 'alquerque', 'konane', 'fanorona', 'shogi', 'bao', 'chinese', 'hex', 'gomoku', 'seega', 'baghchal', 'latrunculi']);
+const UNDO_OK = new Set(['patience', 'chess', 'xiangqi', 'janggi', 'makruk', 'shatranj', 'chaturanga', 'lewischess', 'courier', 'rithmo', 'draughts', 'tablut', 'halma', 'reversi', 'jungle', 'mutorere', 'oware', 'kalah', 'idraughts', 'hnefatafl', 'go', 'morris', 'morabaraba', 'brandubh', 'foxgeese', 'dotsboxes', 'alquerque', 'konane', 'fanorona', 'shogi', 'bao', 'chinese', 'hex', 'gomoku', 'seega', 'baghchal', 'latrunculi', 'surakarta']);
 // At dice tables the Hint weighs the moves this throw allows; where the moves are fixed (the Goose, Snakes and
 // Ladders, the Mansion, Hazard's bets) there is nothing to weigh.
-const DICE_HINT = new Set(['ur', 'senet', 'tables', 'nard', 'xii', 'yut', 'pachisi', 'ludo', 'patolli', 'tab', 'hounds', 'lifegame', 'puluc']);
-const canHint = g => !!g.aiPlan && (g.dice ? DICE_HINT.has(g.id) : !['mahjong', 'landlord', 'cribbage', 'tarocchi', 'dominoes', 'piquet', 'bezique', 'scopa', 'euchre', 'karnoffel', 'ombre', 'ganjifa', 'conquian', 'cassino', 'hearts', 'pinochle', 'skat', 'primero', 'madiao', 'popejoan', 'nainjaune', 'poker', 'bellhammer', 'faro', 'ecarte', 'gin', 'touring', 'spades', 'bridge', 'fourseasons', 'chaturaji'].includes(g.id));
+const DICE_HINT = new Set(['ur', 'senet', 'tables', 'nard', 'xii', 'yut', 'pachisi', 'ludo', 'patolli', 'tab', 'hounds', 'lifegame', 'puluc', 'mehen']);
+const canHint = g => !!g.aiPlan && (g.dice ? DICE_HINT.has(g.id) : !['mahjong', 'landlord', 'cribbage', 'tarocchi', 'dominoes', 'piquet', 'bezique', 'scopa', 'euchre', 'karnoffel', 'ombre', 'ganjifa', 'conquian', 'cassino', 'hearts', 'pinochle', 'skat', 'primero', 'madiao', 'popejoan', 'nainjaune', 'poker', 'vingtun', 'bellhammer', 'faro', 'ecarte', 'gin', 'touring', 'spades', 'bridge', 'fourseasons', 'chaturaji'].includes(g.id));
 function copyState(g) {
   const out = {}, d = Object.getOwnPropertyDescriptors(g);
   for (const k of Object.keys(d)) if ('value' in d[k] && typeof d[k].value !== 'function' && k !== 'rules' && k !== 'source' && k !== 'surface') out[k] = d[k].value;
@@ -12971,6 +13322,19 @@ const SCORING = {
         { name: 'Run off the far end', note: 'back to your house, to come out again', cards: [], pts: 'home' }] }],
     foot: 'Each throw moves one stone. Kill all five of the other side\'s stones to win.',
   },
+  mehen: {
+    face: scThrowPic,
+    title: 'What a throw counts at Mehen',
+    intro: 'Four sticks, white on one side: count the white sides that land up. (The throws, like the rest of this reconstruction, are our choice.)',
+    sections: [
+      { rows: [1, 2, 3, 4].map(k => ({ name: ['One white side', 'Two', 'Three', 'All four'][k - 1], cards: [scUp('sticks', 4, k)], pts: String(k) }))
+        .concat([{ name: 'None', cards: [scUp('sticks', 4, 0)], pts: '5' }]) },
+      { head: 'The serpent', rows: [
+        { name: 'Reach the head', note: 'no exact throw needed: the marble is home and safe', cards: [], pts: 'home' },
+        { name: 'Your first marble home', note: 'wakes your lion in the head', cards: [], pts: 'lion' },
+        { name: 'Your lion lands on an enemy marble', note: 'it eats it: that marble is out of the game', cards: [], pts: 'eaten' }] }],
+    foot: 'One piece to a space of the body. When neither side has a marble left to play, more marbles home wins.',
+  },
   hounds: {
     face: scThrowPic,
     title: 'What a throw counts at Hounds and Jackals',
@@ -13140,6 +13504,23 @@ const SCORING = {
         { name: 'A bet or raise before the draw', cards: [], pts: '2' },
         { name: 'A bet or raise after the draw', note: 'three raises a round at most', cards: [], pts: '4' }] }],
     foot: 'Of two hands of one kind, the higher cards win: the threes, then the pair of a full house, then each card in turn.',
+  },
+  vingtun: {
+    face: scFrench,
+    title: 'What the cards count at Vingt-et-un',
+    intro: 'Get nearer 21 than the bank without going over.',
+    sections: [{ rows: [
+      { name: 'An ace', note: 'as you please', cards: [SC_FR(0, 0)], pts: '1 or 11' },
+      { name: 'Two to ten', note: 'their number', cards: [SC_FR(1, 1), SC_FR(3, 5), SC_FR(2, 9)], pts: '2 to 10' },
+      { name: 'Jack, queen, king', cards: [SC_FR(0, 10), SC_FR(1, 11), SC_FR(3, 12)], pts: '10' }] },
+      { head: 'What is paid', rows: [
+        { name: 'A natural', note: 'an ace and a ten-card, the first two dealt', cards: [SC_FR(1, 0), SC_FR(1, 12)], pts: 'double' },
+        { name: 'Nearer 21 than the bank', cards: [], pts: 'the stake' },
+        { name: 'The same as the bank', note: 'a stand-off', cards: [], pts: 'nothing' },
+        { name: 'Less than the bank', cards: [], pts: 'lose it' },
+        { name: 'Over 21', note: 'pays at once, before the bank plays', cards: [SC_FR(0, 9), SC_FR(2, 6), SC_FR(3, 7)], pts: 'lose it' },
+        { name: 'The bank goes over', note: 'every punter still in is paid', cards: [], pts: 'the stake' }] }],
+    foot: 'A banker\'s natural takes double from every punter but one who has a natural too.',
   },
   ecarte: {
     face: scFrench,
@@ -13521,7 +13902,7 @@ function renderComponents(g) {
  * A long game against the Scribe is kept in this browser at the start of each of
  * your turns (between tricks, at card tables), and comes back when you sit down
  * again. Only the engine's own state is kept; the table is rebuilt from it. */
-const SAVE_OK = new Set(['ecarte', 'gin', 'touring', 'spades', 'bridge', 'primero', 'madiao', 'popejoan', 'poker', 'nainjaune', 'bellhammer', 'lattaque', 'salvo', 'faro', 'hearts', 'pinochle', 'skat', 'karnoffel', 'ombre', 'ganjifa', 'conquian', 'cassino', 'chess', 'xiangqi', 'janggi', 'makruk', 'shatranj', 'chaturanga', 'lewischess', 'courier', 'rithmo', 'whist', 'piquet', 'bezique', 'scopa', 'euchre', 'patience', 'draughts', 'tablut', 'halma', 'reversi', 'idraughts', 'hnefatafl', 'jungle', 'mutorere', 'oware', 'kalah', 'go', 'morris', 'morabaraba', 'brandubh', 'foxgeese', 'dotsboxes', 'alquerque', 'konane', 'fanorona', 'shogi', 'bao', 'chinese', 'hex', 'gomoku', 'seega', 'baghchal', 'latrunculi', 'mahjong']);
+const SAVE_OK = new Set(['ecarte', 'gin', 'touring', 'spades', 'bridge', 'primero', 'madiao', 'popejoan', 'poker', 'vingtun', 'nainjaune', 'bellhammer', 'lattaque', 'salvo', 'faro', 'hearts', 'pinochle', 'skat', 'karnoffel', 'ombre', 'ganjifa', 'conquian', 'cassino', 'chess', 'xiangqi', 'janggi', 'makruk', 'shatranj', 'chaturanga', 'lewischess', 'courier', 'rithmo', 'whist', 'piquet', 'bezique', 'scopa', 'euchre', 'patience', 'draughts', 'tablut', 'halma', 'reversi', 'idraughts', 'hnefatafl', 'jungle', 'mutorere', 'oware', 'kalah', 'go', 'morris', 'morabaraba', 'brandubh', 'foxgeese', 'dotsboxes', 'alquerque', 'konane', 'fanorona', 'shogi', 'bao', 'chinese', 'hex', 'gomoku', 'seega', 'baghchal', 'latrunculi', 'mahjong', 'surakarta']);
 const SAVE_VERSION = 1;
 // Mahjong is kept only when it is your turn to discard: the table is laid out again from the hands, melds and discards.
 GAMES.mahjong.saveable = function () { return this.need.type === 'discard' && this.need.seat === 0 && this.winner === null; };
@@ -13592,7 +13973,7 @@ function clearSave(id) { if (store.saves && store.saves[id]) { delete store.save
  * every hint, and a guide that walks a first game at the hardest tables. */
 // Boards laid out on a square grid, where a square can take a name from the visitor's side: files a, b, c… from the
 // left, ranks 1, 2, 3… from the near edge. The names come from where each square is drawn, so every board agrees.
-const GRID_NAMES = new Set(['chess', 'shatranj', 'chaturanga', 'lewischess', 'makruk', 'courier', 'xiangqi', 'janggi', 'shogi', 'draughts', 'tablut', 'brandubh', 'hnefatafl', 'jungle', 'rithmo', 'reversi', 'halma', 'go', 'gomoku', 'latrunculi', 'seega', 'alquerque', 'konane', 'fanorona', 'baghchal', 'foxgeese', 'morris', 'morabaraba']);
+const GRID_NAMES = new Set(['chess', 'shatranj', 'chaturanga', 'lewischess', 'makruk', 'courier', 'xiangqi', 'janggi', 'shogi', 'draughts', 'tablut', 'brandubh', 'hnefatafl', 'jungle', 'rithmo', 'reversi', 'halma', 'go', 'gomoku', 'latrunculi', 'seega', 'alquerque', 'konane', 'fanorona', 'baghchal', 'foxgeese', 'morris', 'morabaraba', 'surakarta']);
 const squareNames = {};
 function squareName(g, i) {
   const key = g.id + ':' + (g.variant || '');
@@ -14398,13 +14779,13 @@ function clearHighlights() {
  * (?join=CODE). Each seat has a token, kept in this browser, so a dropped connection or a reload comes back to
  * the same seat. */
 // The tables the server will play: the same list as server/referee.mjs (a test keeps the two in step).
-const ONLINE_GAMES = new Set(['go', 'morris', 'oware', 'brandubh', 'shatranj', 'draughts', 'reversi', 'dotsboxes', 'halma', 'alquerque', 'xiangqi', 'mutorere', 'konane', 'fanorona', 'chess', 'shogi', 'bao', 'hex', 'gomoku', 'tablut', 'makruk', 'kalah', 'morabaraba', 'janggi', 'chaturanga', 'seega', 'baghchal', 'latrunculi', 'rithmo', 'jungle', 'lewischess', 'courier', 'idraughts', 'hnefatafl', 'foxgeese', 'lattaque', 'salvo',
-  'ur', 'senet', 'tables', 'goose', 'snakes', 'yut', 'pachisi', 'ludo', 'tab', 'hounds', 'patolli', 'mansion', 'lifegame', 'nard', 'xii', 'hazard', 'landlord', 'chinese', 'bellhammer', 'zohnahl', 'puluc',
+const ONLINE_GAMES = new Set(['go', 'morris', 'oware', 'brandubh', 'shatranj', 'draughts', 'reversi', 'dotsboxes', 'halma', 'alquerque', 'xiangqi', 'mutorere', 'konane', 'surakarta', 'fanorona', 'chess', 'shogi', 'bao', 'hex', 'gomoku', 'tablut', 'makruk', 'kalah', 'morabaraba', 'janggi', 'chaturanga', 'seega', 'baghchal', 'latrunculi', 'rithmo', 'jungle', 'lewischess', 'courier', 'idraughts', 'hnefatafl', 'foxgeese', 'lattaque', 'salvo',
+  'ur', 'senet', 'tables', 'goose', 'snakes', 'yut', 'pachisi', 'ludo', 'tab', 'hounds', 'patolli', 'mansion', 'lifegame', 'nard', 'xii', 'hazard', 'landlord', 'chinese', 'bellhammer', 'zohnahl', 'puluc', 'mehen',
   'gin', 'touring', 'ecarte', 'scopa', 'cassino', 'conquian', 'piquet', 'dominoes', 'koikoi', 'tarocchi', 'cribbage', 'primero', 'bezique', 'pinochle', 'faro',
-  'hearts', 'spades', 'whist', 'euchre', 'bridge', 'karnoffel', 'madiao', 'popejoan', 'poker', 'nainjaune', 'skat', 'ombre', 'ganjifa', 'chaturaji', 'fourseasons', 'mahjong']);
+  'hearts', 'spades', 'whist', 'euchre', 'bridge', 'karnoffel', 'madiao', 'popejoan', 'poker', 'vingtun', 'nainjaune', 'skat', 'ombre', 'ganjifa', 'chaturaji', 'fourseasons', 'mahjong']);
 // The tables laid out from the seat at this screen (ME()): each player's own hand is always the near one, so
 // the second player's view stays on the near side, where a board game's turns round to the far side.
-const SEAT_LAID = new Set(['lattaque', 'salvo', 'gin', 'touring', 'ecarte', 'scopa', 'cassino', 'conquian', 'piquet', 'dominoes', 'koikoi', 'tarocchi', 'cribbage', 'primero', 'bezique', 'pinochle', 'hearts', 'spades', 'whist', 'euchre', 'bridge', 'karnoffel', 'madiao', 'popejoan', 'poker', 'nainjaune', 'skat', 'ombre', 'ganjifa', 'mahjong']);
+const SEAT_LAID = new Set(['lattaque', 'salvo', 'gin', 'touring', 'ecarte', 'scopa', 'cassino', 'conquian', 'piquet', 'dominoes', 'koikoi', 'tarocchi', 'cribbage', 'primero', 'bezique', 'pinochle', 'hearts', 'spades', 'whist', 'euchre', 'bridge', 'karnoffel', 'madiao', 'popejoan', 'poker', 'vingtun', 'nainjaune', 'skat', 'ombre', 'ganjifa', 'mahjong']);
 // The seat at this screen: 0 against the Scribe, or online the seat this player took. A card table shows this
 // seat's hand face up, and the other face down (online, as card backs: the page is never sent those cards).
 // At this screen it is 0, or at a card table with friends here, the seat whose turn it is (play.view, changed

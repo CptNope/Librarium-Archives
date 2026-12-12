@@ -88,7 +88,7 @@ Keys, the move list, replays and the guide are the same at every table: see [Vis
 
 ## How the Scribe plays
 
-**Method:** Rules of thumb: scored moves for dice games; Faro, as a punter beside you; Bell and Hammer, bidding up to each card's sampled worth. See [the Scribe](../scribe.md).
+**Method:** Rules of thumb: scored moves for dice games; Mehen, two throws ahead at Sharp; Faro, as a punter beside you; Bell and Hammer, bidding up to each card's sampled worth. See [the Scribe](../scribe.md).
 
 **Game by game (Senet, Ur):** Each move scored for progress, safety and captures; Gentle adds a lot of chance
 

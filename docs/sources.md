@@ -83,6 +83,9 @@ Each exhibit's page in [games/](games/README.md) repeats its placard, the rules 
 - Wikipedia: Ganjifa, after Chatto (1848), Wilkins (2002), McLeod and Maudranalay; pagat.com: Ganjifa
 - Wikipedia: Zohn Ahl, after Stewart Culin, Chess and Playing-Cards (1898) and Games of the North American Indians (1907)
 - Wikipedia: Bul (game), after Karl Sapper (1906), Stewart Culin (1907), R. C. Bell, Board and Table Games from Many Civilizations (1960), and Lieve Verbeeck (1998); RulesPal: Puluc rulebook
+- Wikipedia: Mehen (game), after Ranke (1920), Piccione (1990) and Kendall (2007); Masters of Games: Mehen, after Masters (2024); Ludii: Mehen
+- Wikipedia: Twenty-one (card game), after the *Petite Académie des Jeux* (1817), Hoyle (1800), Parlett and Depaulis
+- Wikipedia: Surakarta (game), after Gering (2003) and Sid Sackson, *The Book of Classic Board Games*
 - Wikipedia: Madiao, after Andrew Lo's studies of Pan Zhiheng and Feng Menglong; The World of Playing Cards: Madiao
 - Wikipedia: Écarté; pagat.com: Écarté
 - Wikipedia: Gin rummy; pagat.com: Gin Rummy

@@ -40,6 +40,7 @@ card-packs.js
 build-card-room.js
 build-card-room-5.js
 build-poker.js
+build-vingtun.js
 build-card-room-6.js
 build-touring.js
 build-card-room-7.js
@@ -60,6 +61,7 @@ build-dots-and-boxes.js
 build-the-landlords-game.js
 build-lattaque.js
 build-salvo.js
+build-surakarta.js
 build-new-tables.js
 build-more-tables.js
 build-international-draughts.js
@@ -126,6 +128,8 @@ table-lifegame.js
 table-jungle.js
 table-zohnahl.js
 table-puluc.js
+table-mehen.js
+table-surakarta.js
 table-chaturanga.js
 table-whist.js
 table-rithmo.js
@@ -155,6 +159,7 @@ table-pinochle.js
 table-skat.js
 table-card-room-5.js
 table-poker.js
+table-vingtun.js
 table-card-room-6.js
 table-touring.js
 table-card-room-7.js
