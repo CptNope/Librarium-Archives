@@ -4,7 +4,7 @@
 
 **Wing VI · Games of the World** · recorded in the 1820s · Egypt · recorded by Edward Lane
 
-[← Morabaraba](morabaraba.md) · [All games](README.md) · [Tâb →](tab.md)
+[← Dara](dara.md) · [All games](README.md) · [Tâb →](tab.md)
 
 | | |
 | --- | --- |

@@ -88,6 +88,8 @@ flowchart LR
 | Play | every table with an online server | **Here**: the Scribe, or friends passing the device. **Online**: friends on their own phones or computers ([Online play](online.md)). Online, the rooms at the tables above seat as many as here, with the Scribe in any seat no person takes |
 | Opponent | every two-player table: the boards, the dice games (each player throws for themselves) and the card tables | The Scribe · A friend (pass-and-play on one screen; the Scribe's level is hidden and the game is not added to your record). At a card table, and at L'Attaque, a hand-off screen covers the table before each turn, and only the player holding the device sees their hand (or army) · Online, with friends on their own phones or computers, where the site has an online server (see [Playing online](#playing-online) below) |
 | Seats | the tables above for three or more, the boards for four (Chaturaji, Four Seasons chess), the card tables for three or four, and Mahjong | For each seat beyond yours: the Scribe, or a friend taking turns at this screen. Where hands are hidden, the hand-off screen passes the device between the people seated |
+| Side | Bagh-chal | the goats (default) · the tigers |
+| | Adugo | the dogs (default) · the jaguar |
 | Board size | Dots and Boxes | 4 × 4 · 5 × 5 |
 | | Hex | 7 × 7 · 9 × 9 · 11 × 11 |
 | Game length | Pachisi | short (two pieces each) · full (four) |
@@ -106,6 +108,7 @@ flowchart LR
 | | Poker | Draw up to five (off: up to three) · Bets of 5 and 10 (off: 2 and 4) |
 | | Salvo | Finish the round (on: both salvos in every round, and both fleets sunk together is a draw; off: the first to sink the whole fleet wins) |
 | | Puluc | Free your own from a tower (off; on, as R. C. Bell allows) |
+| | Dara | No threes while placing (off; on, as in Niger) |
 | | Vingt-et-un | Natural takes the bank (on, as Hoyle has it; off, the bank passes to the left every deal) |
 | | Liar's Dice | Ones are wild (on; off, ones are an ordinary face, the lowest) · Calza (off; on, a player may call the bid exact) |
 
@@ -113,7 +116,7 @@ Choosing a variant, a rule, an opponent or how many play restarts the game, and 
 
 ## Playing online
 
-Where the site has an online server, 94 tables also offer **Online** in the Opponent row: friends on their own phones or computers. That is every two-player board and dice table, every card table but Patience, Mahjong, Chaturaji and Four Seasons chess. At the tables where the number of players is chosen (the Players row above), the room seats as many as here, up to eight at Pope Joan, with the Scribe in any seat no person takes. One of you opens a room and sends the others its six-letter code or link.
+Where the site has an online server, 97 tables also offer **Online** in the Opponent row: friends on their own phones or computers. That is every two-player board and dice table, every card table but Patience, Mahjong, Chaturaji and Four Seasons chess. At the tables where the number of players is chosen (the Players row above), the room seats as many as here, up to eight at Pope Joan, with the Scribe in any seat no person takes. One of you opens a room and sends the others its six-letter code or link.
 
 - **Two players.** Your friend sits across the table, and you take turns, each throwing your own dice.
 - **Card tables.** Each of you sees only your own hand, at the near edge of the table, and only backs for anyone else's.

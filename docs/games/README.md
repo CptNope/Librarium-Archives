@@ -2,7 +2,7 @@
 
 # Game by game
 
-One page for each of the hall's **100 exhibits**, 96 of them playable, in the order you walk them. Each page has the placard's history, a diagram of a turn, the rules as the table plays them and where they come from, what the table offers (the Scribe, a friend, Undo, Hint, saved games), how the Scribe plays and how strong it is, and the files that make it.
+One page for each of the hall's **103 exhibits**, 99 of them playable, in the order you walk them. Each page has the placard's history, a diagram of a turn, the rules as the table plays them and where they come from, what the table offers (the Scribe, a friend, Undo, Hint, saved games), how the Scribe plays and how strong it is, and the files that make it.
 
 The pages are written from the code and the other guides by `tools/build-docs.mjs`, so they change when the games do. For the reasoning behind the rule choices see [the exhibits guide](../exhibits.md); for the AI, [the Scribe](../scribe.md).
 
@@ -59,6 +59,7 @@ mindmap
       tablut["Tablut"]
       foxgeese["Fox and Geese"]
       baghchal["Bagh-chal (Tigers and Goats)"]
+      adugo["Adugo (Jaguar and Dogs)"]
     f5["Capture games"]
       petteia["Petteia (display)"]
       latrunculi["Ludus Latrunculorum"]
@@ -72,6 +73,7 @@ mindmap
     f6["Alignment, connection and blocking"]
       morris["Nine Men's Morris"]
       morabaraba["Morabaraba"]
+      dara["Dara"]
       gomoku["Gomoku"]
       hex["Hex"]
       mutorere["Mū tōrere"]
@@ -88,6 +90,7 @@ mindmap
       oware["Mancala (Oware)"]
       kalah["Kalah"]
       bao["Bao"]
+      toguz["Toguz Korgool"]
     f11["Cards"]
       cards["Playing Cards"]
       karnoffel["Karnöffel"]
@@ -155,7 +158,7 @@ Armies with a king (or general) to trap, and their cousins: a den to reach, a fl
 
 Unequal sides: a king escaping a larger army, or hunters against a flock.
 
-[Brandubh](brandubh.md) · [Hnefatafl](hnefatafl.md) · [Tablut](tablut.md) · [Fox and Geese](foxgeese.md) · [Bagh-chal](baghchal.md)
+[Brandubh](brandubh.md) · [Hnefatafl](hnefatafl.md) · [Tablut](tablut.md) · [Fox and Geese](foxgeese.md) · [Bagh-chal](baghchal.md) · [Adugo](adugo.md)
 
 ### Capture games
 
@@ -167,7 +170,7 @@ Equal armies that take by jumping or by trapping between two.
 
 Make a line, join two edges, or leave the other side with no move.
 
-[Nine Men's Morris](morris.md) · [Morabaraba](morabaraba.md) · [Gomoku](gomoku.md) · [Hex](hex.md) · [Mū tōrere](mutorere.md)
+[Nine Men's Morris](morris.md) · [Morabaraba](morabaraba.md) · [Dara](dara.md) · [Gomoku](gomoku.md) · [Hex](hex.md) · [Mū tōrere](mutorere.md)
 
 ### Territory and enclosure
 
@@ -191,7 +194,7 @@ Move a whole army across the board by steps and chains of hops.
 
 Sow seeds round a row of pits and capture by count.
 
-[Mancala (Oware)](oware.md) · [Kalah](kalah.md) · [Bao](bao.md)
+[Mancala (Oware)](oware.md) · [Kalah](kalah.md) · [Bao](bao.md) · [Toguz Korgool](toguz.md)
 
 ### Cards
 
@@ -215,8 +218,8 @@ A board to clear alone, by jumping.
 
 ```mermaid
 pie showData
-    title Rules status of the 100 exhibits
-    "Still played" : 28
+    title Rules status of the 103 exhibits
+    "Still played" : 31
     "Rules survive in print" : 19
     "Rules reconstructed" : 7
     "Rules survive in writing" : 7
@@ -251,8 +254,8 @@ pie showData
 xychart-beta
     title "Playable tables with each feature"
     x-axis ["Scribe", "Pass-and-play", "Online", "Undo", "Hint", "Saved", "Pack"]
-    y-axis "Tables" 0 --> 96
-    bar [93, 92, 94, 39, 59, 68, 20]
+    y-axis "Tables" 0 --> 99
+    bar [96, 95, 97, 42, 62, 71, 20]
 ```
 
 ## Wing I: The Dawn of Play
@@ -499,20 +502,25 @@ flowchart TB
     end
     subgraph r2[" "]
         direction LR
-        zohnahl["Zohn Ahl<br/>recorded in the 1890s"] --> puluc["Puluc (Bul)<br/>recorded in 1906"] --> dudo["Liar's Dice (Dudo)<br/>traditional"] --> konane["Kōnane<br/>by 1778–79"] --> surakarta["Surakarta<br/>first published in 1970"]
+        zohnahl["Zohn Ahl<br/>recorded in the 1890s"] --> puluc["Puluc (Bul)<br/>recorded in 1906"] --> dudo["Liar's Dice (Dudo)<br/>traditional"] --> adugo["Adugo (Jaguar and Dogs)<br/>traditional"] --> konane["Kōnane<br/>by 1778–79"]
     end
     subgraph r3[" "]
         direction LR
-        yut["Yut Nori<br/>traditional"] --> janggi["Janggi<br/>traditional"] --> fanorona["Fanorona<br/>traditional"] --> bao["Bao<br/>in verse by the 1820s"] --> morabaraba["Morabaraba<br/>traditional"]
+        surakarta["Surakarta<br/>first published in 1970"] --> yut["Yut Nori<br/>traditional"] --> janggi["Janggi<br/>traditional"] --> fanorona["Fanorona<br/>traditional"] --> bao["Bao<br/>in verse by the 1820s"]
     end
     subgraph r4[" "]
         direction LR
-        seega["Seega<br/>recorded in the 1820s"] --> tab["Tâb<br/>recorded in the 1820s"] --> nard["Nard (Long Nardy)<br/>traditional"] --> out(["The lectern"])
+        morabaraba["Morabaraba<br/>traditional"] --> dara["Dara<br/>traditional"] --> seega["Seega<br/>recorded in the 1820s"] --> tab["Tâb<br/>recorded in the 1820s"] --> nard["Nard (Long Nardy)<br/>traditional"]
+    end
+    subgraph r5[" "]
+        direction LR
+        toguz["Toguz Korgool<br/>traditional"] --> out(["The lectern"])
     end
     r0 --> r1
     r1 --> r2
     r2 --> r3
     r3 --> r4
+    r4 --> r5
 ```
 
 | Exhibit | Date | Rules | Scribe | Pass-and-play | Online | Undo | Hint | Saved |
@@ -529,6 +537,7 @@ flowchart TB
 | [Zohn Ahl](zohnahl.md) | recorded in the 1890s | Rules recorded by Culin | ✓ | ✓ | ✓ | · | · | · |
 | [Puluc](puluc.md) | recorded in 1906 | Rules survive in writing | ✓ | ✓ | ✓ | · | ✓ | · |
 | [Liar's Dice](dudo.md) | traditional | Still played | ✓ | ✓ | ✓ | · | ✓ | ✓ |
+| [Adugo](adugo.md) | traditional | Still played | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | [Kōnane](konane.md) | by 1778–79 | Still played | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | [Surakarta](surakarta.md) | first published in 1970 | Rules in print since 1970 | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | [Yut Nori](yut.md) | traditional | Still played | ✓ | ✓ | ✓ | · | ✓ | · |
@@ -536,9 +545,11 @@ flowchart TB
 | [Fanorona](fanorona.md) | traditional | Still played | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | [Bao](bao.md) | in verse by the 1820s | Still played | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | [Morabaraba](morabaraba.md) | traditional | Still played | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| [Dara](dara.md) | traditional | Still played | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | [Seega](seega.md) | recorded in the 1820s | Rules survive in writing | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | [Tâb](tab.md) | recorded in the 1820s | Rules survive in writing | ✓ | ✓ | ✓ | · | ✓ | · |
 | [Nard](nard.md) | traditional | Still played | ✓ | ✓ | ✓ | · | ✓ | · |
+| [Toguz Korgool](toguz.md) | traditional | Still played | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 
 ## The end of the hall
 

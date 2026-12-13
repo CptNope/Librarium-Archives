@@ -25,7 +25,7 @@ let server, browser, page, base;
 const errors = [];
 
 // Every table a test touches is marked as seen, so its rules panel stays shut; the Scribe plays Gentle to keep it quick.
-const SEEN = ['newqueen', 'chess', 'dotsboxes', 'ur', 'snakes', 'tables', 'zohnahl', 'chinese', 'chaturaji', 'gin', 'touring', 'bao', 'scopa', 'patience', 'cassino', 'faro', 'bridge', 'euchre', 'puluc', 'salvo', 'poker', 'mehen', 'surakarta', 'vingtun', 'liubo', 'pegs', 'dudo'];
+const SEEN = ['newqueen', 'chess', 'dotsboxes', 'ur', 'snakes', 'tables', 'zohnahl', 'chinese', 'chaturaji', 'gin', 'touring', 'bao', 'scopa', 'patience', 'cassino', 'faro', 'bridge', 'euchre', 'puluc', 'salvo', 'poker', 'mehen', 'surakarta', 'vingtun', 'liubo', 'pegs', 'dudo', 'dara', 'adugo', 'toguz'];
 async function open(path = 'index.html') {
   page = await browser.newPage({ viewport: { width: 900, height: 560 } });
   page.on('pageerror', e => errors.push(String(e).slice(0, 300)));
@@ -594,6 +594,35 @@ test('newest tables: Liubo throws six sticks, Peg Solitaire jumps and undoes, Li
   await page.waitForFunction(() => window.__archives.play.game.stage === 'next' && window.__archives.play.phase === 'choose', null, { timeout: LONG * 2 });
   assert.equal(await page.evaluate(() => window.__archives.play.game.count.reduce((a, b) => a + b, 0)), 19, 'one die lost');
   assert.ok(await page.evaluate(() => window.__archives.play.P.cups.slice(0, 4).every(c => !c.visible || c.position.distanceTo(window.__archives.play.P.cupUp(window.__archives.play.P.cups.indexOf(c))) < 1e-3)), 'every cup lifted');
+  await leave();
+});
+
+test('Wing VI\'s newest: Dara places then moves, Adugo\'s jaguar moves first, Toguz Korgool sows', { timeout: LONG * 3 }, async () => {
+  // Dara: a nut placed from your hand; the Niger rule under Options.
+  await sit('dara'); await sleep(1500);
+  await yourTurn();
+  assert.ok((await page.evaluate(() => window.__archives.play.moves.every(m => m.type === 'place'))), 'placing first');
+  await page.evaluate(() => { const M = window.__archives; M.choose(M.play.moves[0]); });
+  await page.waitForFunction(() => window.__archives.play.game.hand[0] === 11, null, { timeout: LONG });
+  assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('#lm-variant button')].map(b => b.textContent).filter(t => /No threes/.test(t))), ['No threes while placing: off']);
+  await leave();
+  // Adugo: you lead the dogs; the Scribe's jaguar has moved by the time it is your turn.
+  await sit('adugo'); await sleep(1500);
+  await yourTurn(LONG * 2);
+  const st = await page.evaluate(() => { const G = window.__archives.play.game; return { jag: G.jag, plies: G.plies, dogs: G.dogs(), kinds: window.__archives.play.moves.every(m => G.b[m.from] === 1) }; });
+  assert.ok(st.plies >= 1 && st.dogs === 14 && st.kinds, JSON.stringify(st));
+  await page.evaluate(() => { const M = window.__archives; M.choose(M.play.moves[0]); });
+  await page.waitForFunction(() => window.__archives.play.game.plies >= 2, null, { timeout: LONG });
+  await leave();
+  // Toguz Korgool: sow from a hole; every stone stays on the board or in a kazan.
+  await sit('toguz'); await sleep(1500);
+  await yourTurn();
+  await page.evaluate(() => { const M = window.__archives; M.choose(M.play.moves.find(m => m.hole === 8)); });
+  await page.waitForFunction(() => window.__archives.play.game.ply >= 1, null, { timeout: LONG });
+  await sleep(2500);
+  const total = await page.evaluate(() => { const G = window.__archives.play.game; return G.p.reduce((a, b) => a + b, 0) + G.kazan[0] + G.kazan[1]; });
+  assert.equal(total, 162);
+  assert.ok(await page.evaluate(() => window.__archives.play.game.kazan[0] >= 10), 'nine from your ninth hole take the ten in the Scribe\'s eighth');
   await leave();
 });
 

@@ -4,7 +4,7 @@
 
 **Wing VI · Games of the World** · traditional · Iran, the Caucasus and Russia
 
-[← Tâb](tab.md) · [All games](README.md) · [The lectern →](README.md#the-end-of-the-hall)
+[← Tâb](tab.md) · [All games](README.md) · [Toguz Korgool →](toguz.md)
 
 | | |
 | --- | --- |

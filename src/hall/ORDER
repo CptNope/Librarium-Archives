@@ -71,6 +71,9 @@ build-backfill-displays.js
 build-liubo.js
 build-pegs.js
 build-dudo.js
+build-dara.js
+build-adugo.js
+build-toguz.js
 build-backfill-tables.js
 build-games-of-the-world.js
 build-finale-lectern.js
@@ -135,6 +138,9 @@ table-mehen.js
 table-liubo.js
 table-pegs.js
 table-dudo.js
+table-dara.js
+table-adugo.js
+table-toguz.js
 table-surakarta.js
 table-chaturanga.js
 table-whist.js

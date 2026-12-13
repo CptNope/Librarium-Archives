@@ -271,6 +271,20 @@ export const GAMES = {
       'Go on until no peg can jump. One peg left is a solution; on the English board, one peg in the centre is the classic finish.',
     ],
   },
+  dara: {
+    players: 'For two players',
+    board: () => B.grid({ cols: 6, rows: 5, sq: 28, labels: false }),
+    boardNote: 'Five rows of six squares (in Niger, thirty hollows scooped in the sand).',
+    pieces: () => [{ label: 'Nuts: 12', d: 22, items: repeat(12, disc(22, 'red', '')) }, { label: 'Sticks: 12', d: 22, items: repeat(12, disc(22, 'light', '')) }],
+    needs: ['Nothing else'],
+    rules: [
+      'Each player has twelve pieces. Take turns placing one at a time on any empty square until all twenty-four are down. Rows of three made while placing take nothing (in Niger they are not allowed at all).',
+      'Then take turns moving one piece one square up, down or sideways onto an empty square.',
+      'A move that makes exactly three of your pieces in a row, along a row or column, takes one enemy piece that is not itself in a row of three (if all are, any). Two rows made at once still take one.',
+      'No placing or move may make four or more of your pieces in a row.',
+      'A player left with two pieces cannot make three again, and loses; so does a player with no move.',
+    ],
+  },
   seega: {
     players: 'For two players',
     board: () => B.grid({ cols: 5, rows: 5, sq: 30, labels: false, marks: (c, r, x, y, s) => (c === 2 && r === 2 ? B.cross(x, y, s, RED, 0.3) : '') }),
