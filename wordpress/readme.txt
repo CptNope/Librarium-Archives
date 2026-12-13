@@ -60,6 +60,9 @@ Online play is off unless you set the shortcode's online attribute (or the widge
 
 == Changelog ==
 
+= 0.78.1 =
+* Adugo's jaguar hunts better (forks, loose dogs, room to roam), and Gentle dogs leave gaps now and then.
+
 = 0.78.0 =
 * Three new playable exhibits in Wing VI: Dara, the West African game of threes, on a tray of sand with nuts and sticks; Adugo, the Bororo jaguar game of Brazil, played as the jaguar or the dogs; and Toguz Korgool, the Kyrgyz mancala of nine holes and the tuzdyk. Against the Scribe, with a friend at one screen, online, and as print and play.
 

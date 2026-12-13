@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.78.1: a stronger jaguar
+
+- **Adugo's jaguar** hunts better. It now weighs forks (a step from which it can jump two dogs at once), loose dogs anywhere it can reach, drawn toward the nearest, and the open ground it can roam, and it plays its jumps out at the end of its search. Against the same dogs it wins more than twice as often as before.
+- **Gentle dogs** now step a dog at random one move in four, so a visitor learning the jaguar has gaps to find. A Fair jaguar beats them; Fair dogs beat a Gentle jaguar.
+
 ## 0.78.0: Dara, Adugo and Toguz Korgool
 
 Three new playable exhibits in Wing VI, against the Scribe, with a friend at one screen, online, and as print and play.
