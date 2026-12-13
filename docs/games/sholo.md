@@ -93,6 +93,12 @@ Keys, the move list, replays and the guide are the same at every table: see [Vis
 
 **Method:** Shared search: negamax with alpha-beta; captures played out at the leaves; iterative deepening; time budget per level. See [the Scribe](../scribe.md).
 
+**Measured strength**
+
+| Fair vs Gentle | Sharp vs Fair | Games |
+| --- | --- | --- |
+| 12–0 | 1–0, 11 drawn | 12 each, seats swapped; two careful sides stand off until the sixty-move count |
+
 **Game by game:** Soldiers most of all; then soldiers that could be taken next move, and going forward. Chains of jumps are tried first and played out at the end of the search. Gentle steps at random one move in five
 
 ## Sources

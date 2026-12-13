@@ -107,6 +107,12 @@ Keys, the move list, replays and the guide are the same at every table: see [Vis
 
 **Method:** Shared search: negamax with alpha-beta; captures played out at the leaves; iterative deepening; time budget per level. See [the Scribe](../scribe.md).
 
+**Measured strength**
+
+| Fair vs Gentle | Sharp vs Fair | Games |
+| --- | --- | --- |
+| 17–3 | 12–8 | 20 each, seats swapped; Fair against Fair 9–11, the first seat winning 9, now that both open at once (taking turns from the start, the first seat won all 40) |
+
 **Game by game:** Shells in each store, and a little for shells on one's own side. A turn is searched whole, every move again from the store included, and the relays make every move a long one to look ahead through. In the opening it chooses without looking at your hole: it tries each of its holes against every one you might choose, weighs the shells banked and, most of all, who moves next, and picks at random among the best (Gentle picks any)
 
 ## Sources
