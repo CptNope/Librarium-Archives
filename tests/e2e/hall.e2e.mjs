@@ -25,7 +25,7 @@ let server, browser, page, base;
 const errors = [];
 
 // Every table a test touches is marked as seen, so its rules panel stays shut; the Scribe plays Gentle to keep it quick.
-const SEEN = ['newqueen', 'chess', 'dotsboxes', 'ur', 'snakes', 'tables', 'zohnahl', 'chinese', 'chaturaji', 'gin', 'touring', 'bao', 'scopa', 'patience', 'cassino', 'faro', 'bridge', 'euchre', 'puluc', 'salvo', 'poker', 'mehen', 'surakarta', 'vingtun', 'liubo', 'pegs', 'dudo', 'dara', 'adugo', 'toguz'];
+const SEEN = ['newqueen', 'chess', 'dotsboxes', 'ur', 'snakes', 'tables', 'zohnahl', 'chinese', 'chaturaji', 'gin', 'touring', 'bao', 'scopa', 'patience', 'cassino', 'faro', 'bridge', 'euchre', 'puluc', 'salvo', 'poker', 'mehen', 'surakarta', 'vingtun', 'liubo', 'pegs', 'dudo', 'dara', 'adugo', 'toguz', 'sholo', 'sungka', 'durak'];
 async function open(path = 'index.html') {
   page = await browser.newPage({ viewport: { width: 900, height: 560 } });
   page.on('pageerror', e => errors.push(String(e).slice(0, 300)));
@@ -623,6 +623,31 @@ test('Wing VI\'s newest: Dara places then moves, Adugo\'s jaguar moves first, To
   const total = await page.evaluate(() => { const G = window.__archives.play.game; return G.p.reduce((a, b) => a + b, 0) + G.kazan[0] + G.kazan[1]; });
   assert.equal(total, 162);
   assert.ok(await page.evaluate(() => window.__archives.play.game.kazan[0] >= 10), 'nine from your ninth hole take the ten in the Scribe\'s eighth');
+  await leave();
+});
+
+test('newer still: Sixteen Soldiers moves, Sungka sows and moves again, Durak attacks and defends', { timeout: LONG * 3 }, async () => {
+  // Sixteen Soldiers: one soldier steps into the empty middle row.
+  await sit('sholo'); await sleep(1500);
+  await yourTurn();
+  await page.evaluate(() => { const M = window.__archives; M.choose(M.play.moves.find(m => m.to >= 10 && m.to < 15)); });
+  await page.waitForFunction(() => [10, 11, 12, 13, 14].some(i => window.__archives.play.game.b[i] === 1), null, { timeout: LONG });
+  await leave();
+  // Sungka: the hole nearest your store-side start (hole 0) sows its seven into the store: move again.
+  await sit('sungka'); await sleep(1500);
+  await yourTurn();
+  await page.evaluate(() => { const M = window.__archives; M.choose(M.play.moves.find(m => m.pit === 0)); });
+  await page.waitForFunction(() => window.__archives.play.game.p[7] === 1 && window.__archives.play.phase === 'choose', null, { timeout: LONG });
+  assert.ok(/move again/.test(await page.evaluate(() => document.getElementById('lm-msg').innerText)));
+  await leave();
+  // Durak: three players, six cards each; play until it is your turn and act, every card still accounted for.
+  await sit('durak'); await sleep(1500);
+  assert.deepEqual(await page.evaluate(() => window.__archives.play.game.hands.map(h => h.length)), [6, 6, 6]);
+  await yourTurn(LONG * 2);
+  await page.evaluate(() => { const M = window.__archives, G = M.play.game, plan = G.aiPlan()[0]; M.choose(M.play.moves.find(m => m.kind === plan.kind && m.card === plan.card)); });
+  await sleep(1500);
+  const n = await page.evaluate(() => { const G = window.__archives.play.game; return G.hands.flat().length + G.discard.length + G.talon.length + (G.turnUp !== null ? 1 : 0) + G.table.reduce((k, t) => k + (t.d === null ? 1 : 2), 0); });
+  assert.equal(n, 36);
   await leave();
 });
 

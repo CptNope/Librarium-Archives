@@ -4,7 +4,7 @@
 
 **Wing VI · Games of the World** · by 1778–79 · Hawaiʻi
 
-[← Adugo](adugo.md) · [All games](README.md) · [Surakarta →](surakarta.md)
+[← Sungka](sungka.md) · [All games](README.md) · [Surakarta →](surakarta.md)
 
 | | |
 | --- | --- |

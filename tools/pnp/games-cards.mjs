@@ -5,6 +5,7 @@ import { disc, repeat, text, f, INK, RED, WASH } from './draw.mjs';
 const ranks = rs => [0, 1, 2, 3].flatMap(su => rs.map(r => su * 13 + r));
 const FULL = ranks([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
 const PIQUET = ranks([0, 6, 7, 8, 9, 10, 11, 12]); // sevens to kings and the aces
+const DURAK = ranks([0, 5, 6, 7, 8, 9, 10, 11, 12]); // sixes to kings and the aces
 const FORTY = ranks([0, 1, 2, 3, 4, 5, 6, 10, 11, 12]); // aces to sevens and three courts
 const twice = ids => ids.flatMap(c => [c, c]);
 const SCORE = 'A pencil and paper for the score';
@@ -354,6 +355,18 @@ export const GAMES = {
       'Melds are laid face up and can still be played to tricks. Run (ace, ten, king, queen, jack of trumps) 150. Royal marriage (king and queen of trumps) 40, other marriages 20. Aces around (one of each suit) 100, kings around 80, queens around 60, jacks around 40. Pinochle (queen of spades and jack of diamonds) 40, double pinochle 300. The dix (nine of trumps) 10; the first one shown is exchanged for the turned-up card. A card may count again in another kind of meld, never the same kind.',
       'When the stock is gone (the loser of that trick takes the turned-up card), melds return to the hand and the last twelve tricks are played strictly: follow suit and win the trick if you can; if you cannot follow, trump if you can.',
       'Cards taken in tricks count: ace 11, ten 10, king 4, queen 3, jack 2, and 10 for the last trick. The first to 1,000 at the end of a deal wins.',
+    ],
+  },
+  durak: {
+    players: 'For two to six players',
+    cards: { pack: 'french', ids: DURAK },
+    needs: ['Nothing else'],
+    rules: [
+      'Use the 36 cards from six to ace (aces high). Deal six to each player. Turn up the next card for trumps and lay the rest across it, face down, as the talon; the turned-up card will be drawn last. (With six players every card is dealt, and the dealer\'s last card, shown, names trumps.)',
+      'Whoever holds the lowest trump attacks first, against the player to their left, with any card. The defender must beat it, with a higher card of the same suit or with any trump (a trump only with a higher trump), or pick up.',
+      'Once the card is beaten, the attacker (and the player on the defender\'s other side) may throw in another card of any rank already on the table, to be beaten in turn: six cards at most, and no more than the defender held at the start. If no one will throw in, the attack is beaten off: those cards are out of the game, and the defender attacks next.',
+      'If the defender picks up, the attackers may first throw in more (within the same limits); the defender takes every card on the table, and the player after them attacks next.',
+      'After each attack everyone draws back up to six from the talon: the attacker first, the defender last. Once the talon is gone, a player with no cards is out, safe. The last player holding cards is the durak, the fool, and deals the next game.',
     ],
   },
   hearts: {

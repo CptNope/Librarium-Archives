@@ -89,6 +89,9 @@ Each exhibit's page in [games/](games/README.md) repeats its placard, the rules 
 - Wikipedia: Liubo (game), after the *Book of Ancient Bo* (as quoted by Zhang Zhan) and Lien-sheng Yang (1947); the table's rules are our own reconstruction
 - Wikipedia: Peg solitaire, after the *Mercure galant* (August 1697), Bergholt (1912) and Beasley (1964)
 - Wikipedia: Liar's dice and Dudo; Folklore in History: Liar's Dice (2014); Soho House: Perudo; The Opinionated Gamers: Bluff
+- Wikipedia: Sixteen Soldiers, after Henry Parker, *Ancient Ceylon* (1909), and the Bangla Academy
+- Wikipedia: Sungka
+- Wikipedia: Durak; pagat.com: Podkidnoy Durak
 - Wikipedia: Dara (game); Ludii: Dara; Board and Pieces: Derrah, after Provenzo and Provenzo, *Play It Again* (1981)
 - Wikipedia: Adugo; Ludii: Adugo, after Lima (2004) and Ferreira and others (2008); Ludoteca São Paulo Leituras: Regras do jogo da onça
 - Wikipedia: Toguz korgool, after the Toguz Korgool Federation
