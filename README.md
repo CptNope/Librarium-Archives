@@ -2,7 +2,7 @@
 
 A walkable 3D archive of the oldest board and card games, built for [Librarium Games](https://librarium.games). Visitors stroll a candlelit library hall, read the history of each game on its placard, and sit down to play the ones whose rules are known against an AI opponent, the Scribe, or online with up to three friends on their own devices. Every playable table can also be printed and played at home: each placard links a PDF of the rules, the board and the pieces or cards.
 
-| 100 exhibits | 96 playable tables | 6 wings | 3 Scribe levels | 387 tests |
+| 100 exhibits | 96 playable tables | 6 wings | 3 Scribe levels | 467 tests |
 | :---: | :---: | :---: | :---: | :---: |
 | from Senet (c. 3100 BCE) to Hex (1942) | every one with its own board and pieces | walked in date order | Gentle · Fair · Sharp | plus simulated games and AI timing |
 
