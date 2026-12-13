@@ -109,9 +109,9 @@ Keys, the move list, replays and the guide are the same at every table: see [Vis
 
 | Fair vs Gentle | Sharp vs Fair | Games |
 | --- | --- | --- |
-| 6–0, 6 drawn | 3–2, 7 drawn | 12 each, sides swapped. Between Scribes the jaguar has not won a game: the dogs press forward as a body and hem it in, or a hundred moves each go by. Against you, the jaguar looks for the dogs left without a dog behind them |
+| 12–0 | 0–0, 12 drawn | 12 each, sides swapped. Gentle dogs step a dog at random one move in four, and the Fair jaguar took five of them in each of its six games. Sharp and Fair dogs guard one another, and between them no jaguar gets through: every game ran to a hundred moves each. Against dogs that judge as the old Scribe did, the new jaguar won 13 of 40 games at a fixed depth where the old one won 6 |
 
-**Game by game:** Scored for the jaguar: dogs taken, dogs it could jump now, its room to move (with a penalty when it is down to one or two ways out), and how deep it is in the den; against that, how far the dogs have pressed forward and how many stand round it. The dogs play the same score turned round
+**Game by game:** Scored for the jaguar: dogs taken; dogs it can jump now; forks, the points one step away from which it could jump two dogs at once; loose dogs, those with an empty point behind them on a line the jaguar can reach, counting more the nearer it is to them; and the field, the empty points it can reach by steps alone (a jaguar with room to roam cannot be hemmed in). Against that, few ways out and being driven into the den. Its jumps are played out at the end of the search. The dogs use the same score turned round, so they learn to close the field and keep a dog behind each do
 
 ## Sources
 

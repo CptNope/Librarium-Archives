@@ -7621,30 +7621,49 @@
     snapshot() { return [this.b.slice(), this.jag, this.taken, this.plies, this.over]; },
     restore(s) { this.b = s[0].slice(); [, this.jag, this.taken, this.plies, this.over] = s; },
     turns(pl) { return this.legal(pl).sort((a, b) => (b.cap || 0) - (a.cap || 0)).map(m => [m]); },
+    // The jaguar's jumps are played out at the end of the search, so it sees a chain the dogs have left open.
+    noisy(pl) { return this.side(pl) === AD_JAG ? this.legal(pl).filter(m => m.cap).sort((a, b) => b.cap - a.cap).map(m => [m]) : []; },
+    noisyDepth: 3,
     terminal(pl, depth) {
       if (this.over) return this.over.winner === pl ? 1000 + depth : -1000 - depth;
       if (this.side(pl) === AD_JAG && !this.legal(pl).length) return -1000 - depth;
       if (this.plies >= AD_CAP) return 0;
       return null;
     },
-    // Scored for the jaguar: dogs taken, dogs it could take now, room to move, and how far it is from the den
-    // (a jaguar driven into the den is nearly caught). For the dogs, the same score turned round.
+    // Scored for the jaguar. What wins for it: dogs taken; dogs it can jump now; forks, points one step away from
+    // which it could jump two dogs (the dogs can guard only one); loose dogs, with an empty point behind them on a
+    // line the jaguar can reach; and the open ground it can roam, counted by flooding out from it over empty points
+    // (a jaguar with a big field cannot be hemmed in). What loses: few ways out, and being driven into the den.
+    // The dogs play the same score turned round, so they learn to close the field and keep a dog behind each dog.
     jagScore() {
       const b = this.b, j = this.jag; let room = 0, hits = 0;
       for (const k of AD_ADJ[j]) if (!b[k]) room++;
       for (const [over, to] of AD_JUMP[j]) if (b[over] === AD_DOG && !b[to]) hits++;
       if (!room && !hits) return -600;
-      const den = j >= 25 ? 3 : j >= 20 ? 1 : 0, row = j < 25 ? (j / 5) | 0 : j < 28 ? 5 : 6; // (the den is beyond row 4)
-      // The dogs press forward as a body: each dog's row toward the den, and dogs backed by another dog on the
-      // jaguar's line (which it cannot jump).
-      let push = 0;
-      for (let i = 0; i < AD_N; i++) if (b[i] === AD_DOG) push += i < 25 ? (i / 5) | 0 : i < 28 ? 5 : 6;
-      let press = 0; for (const k of AD_ADJ[j]) if (b[k] === AD_DOG) press++; // dogs closing round it
+      const den = j >= 25 ? 3 : j >= 20 ? 1 : 0;
+      // The field: empty points the jaguar can reach by steps alone, with how many steps each is away.
+      const dist = new Int8Array(AD_N).fill(-1), q = [j]; dist[j] = 0; let field = 0;
+      for (let h = 0; h < q.length; h++) { const a = q[h]; for (const k of AD_ADJ[a]) if (dist[k] < 0 && !b[k]) { dist[k] = dist[a] + 1; field++; q.push(k); } }
+      // Forks next to it, and loose dogs anywhere in its field, the nearer the better: they draw the jaguar on.
+      let fork = 0, loose = 0; const near = new Int8Array(AD_N).fill(99);
+      for (let a = 0; a < AD_N; a++) {
+        if (dist[a] < 0) continue;
+        let n = 0;
+        for (const [over, to] of AD_JUMP[a]) if (b[over] === AD_DOG && (!b[to] || to === j)) { n++; if (dist[a] < near[over]) near[over] = dist[a]; }
+        if (dist[a] === 1 && n >= 2) fork = Math.max(fork, n);
+      }
+      for (let i = 0; i < AD_N; i++) if (near[i] < 99) loose += 6 / (1 + near[i]);
+      let press = 0; for (const k of AD_ADJ[j]) if (b[k] === AD_DOG) press++;
       const free = room + hits;
-      return this.taken * 60 + hits * 14 + free * 7 - den * 10 - row * 3 - (free === 1 ? 25 : free === 2 ? 8 : 0) - push * 0.6 - press * 2;
+      return this.taken * 70 + hits * 16 + fork * 9 + loose * 2 + Math.min(field, 14) * 3 + free * 4
+        - den * 8 - (free === 1 ? 30 : free === 2 ? 10 : 0) - press;
     },
     evaluate(pl) { const t = this.jagScore(); return this.side(pl) === AD_JAG ? t : -t; },
-    aiPlan(pl, depth) { return bestPlan(this, pl, depth, 6); },
+    aiPlan(pl, depth) {
+      // Gentle dogs leave a gap now and then (a dog stepped at random), so a jaguar has something to hunt.
+      if (!depth && LEVEL.name === 'gentle' && this.side(pl) === AD_DOG && Math.random() < 0.25) { const ms = this.legal(pl); return [ms[(Math.random() * ms.length) | 0]]; }
+      return bestPlan(this, pl, depth, 6);
+    },
   };
   /* ------------------------------------------------------------ Toguz Korgool
    * The Kyrgyz mancala of nine holes a side ("nine sheep droppings"; togyz kumalak in Kazakh). Holes 0-8 are yours,
