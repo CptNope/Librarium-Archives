@@ -25,7 +25,7 @@ let server, browser, page, base;
 const errors = [];
 
 // Every table a test touches is marked as seen, so its rules panel stays shut; the Scribe plays Gentle to keep it quick.
-const SEEN = ['newqueen', 'chess', 'dotsboxes', 'ur', 'snakes', 'tables', 'zohnahl', 'chinese', 'chaturaji', 'gin', 'touring', 'bao', 'scopa', 'patience', 'cassino', 'faro', 'bridge', 'euchre', 'puluc', 'salvo', 'poker', 'mehen', 'surakarta', 'vingtun'];
+const SEEN = ['newqueen', 'chess', 'dotsboxes', 'ur', 'snakes', 'tables', 'zohnahl', 'chinese', 'chaturaji', 'gin', 'touring', 'bao', 'scopa', 'patience', 'cassino', 'faro', 'bridge', 'euchre', 'puluc', 'salvo', 'poker', 'mehen', 'surakarta', 'vingtun', 'liubo', 'pegs', 'dudo'];
 async function open(path = 'index.html') {
   page = await browser.newPage({ viewport: { width: 900, height: 560 } });
   page.on('pageerror', e => errors.push(String(e).slice(0, 300)));
@@ -552,6 +552,48 @@ test('newer tables: Mehen runs the coils, Surakarta captures round a loop, Vingt
   assert.equal(await page.evaluate(() => window.__archives.play.game.purse.reduce((a, b) => a + b, 0)), 200);
   assert.equal(await chart(), 12, 'the cards that count, and what is paid');
   assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('#lm-variant button')].map(b => b.textContent).filter(t => /Natural takes the bank/.test(t))), ['Natural takes the bank: on']);
+  await leave();
+});
+
+test('newest tables: Liubo throws six sticks, Peg Solitaire jumps and undoes, Liar\'s Dice bids and lifts the cups', { timeout: LONG * 3 }, async () => {
+  const chart = () => page.evaluate(() => { document.getElementById('lm-scoringBtn').click(); const box = document.getElementById('lm-scoring'); const n = box.querySelectorAll('canvas.scthumb').length; box.querySelector('button') && box.querySelector('button').click(); return n; });
+  // Liubo: six sticks in the bar, then a piece brought onto your T.
+  await sit('liubo'); await sleep(1500);
+  await page.waitForFunction(() => window.__archives.play.phase === 'throw', null, { timeout: LONG });
+  assert.equal(await page.evaluate(() => document.querySelectorAll('#lm-dice svg').length), 6, 'six sticks before the first throw');
+  await page.evaluate(() => window.__archives.humanThrow());
+  await page.waitForFunction(() => ['choose', 'ai'].includes(window.__archives.play.phase), null, { timeout: LONG });
+  assert.equal(await page.evaluate(() => document.querySelectorAll('#lm-dice svg').length), 6, 'six sticks thrown');
+  if ((await state()).phase === 'choose') {
+    const m = await page.evaluate(() => { const M = window.__archives, P = M.play, m = P.moves[0]; M.choose(m); return m; });
+    assert.equal(m.kind, 'enter');
+    await page.waitForFunction(() => window.__archives.play.game.pc[0].some(p => p.at >= 0), null, { timeout: LONG });
+  }
+  assert.equal(await chart(), 7, 'the seven throws');
+  assert.ok(/reconstruction of our own/.test(await page.evaluate(() => window.__archives.play.game.rules[0])), 'the rules say whose reconstruction');
+  await leave();
+  // Peg Solitaire: one jump, the peg taken laid in the groove; Undo puts it back; Hint offers a jump.
+  await sit('pegs'); await sleep(1500);
+  await yourTurn();
+  await page.evaluate(() => { const M = window.__archives, P = M.play; M.choose(P.moves.find(m => m.kind === 'jump')); });
+  await page.waitForFunction(() => window.__archives.play.game.left === 31 && window.__archives.play.phase === 'choose', null, { timeout: LONG });
+  await page.evaluate(() => document.getElementById('lm-undoBtn').click()); await sleep(600); await yourTurn();
+  assert.equal(await page.evaluate(() => window.__archives.play.game.left), 32, 'Undo puts the peg back');
+  assert.ok(await page.evaluate(() => !document.getElementById('lm-hintBtn').hidden && !document.getElementById('lm-hintBtn').disabled), 'Hint is offered');
+  await leave();
+  // Liar's Dice: four players with five dice each; a bid, then Dudo when it comes round, and every cup lifted.
+  await sit('dudo'); await sleep(1500);
+  assert.deepEqual(await page.evaluate(() => window.__archives.play.game.count), [5, 5, 5, 5]);
+  assert.equal(await chart(), 6, 'the dice of the bidding chart');
+  for (let k = 0; k < 30; k++) {
+    await yourTurn(LONG * 2);
+    const st = await page.evaluate(() => { const M = window.__archives, P = M.play, G = P.game; if (G.stage === 'next') return 'next'; const d = P.moves.find(m => m.kind === 'dudo'); M.choose(d || P.moves.find(m => m.kind === 'bid')); return d ? 'dudo' : 'bid'; });
+    if (st !== 'bid') break;
+    await sleep(500);
+  }
+  await page.waitForFunction(() => window.__archives.play.game.stage === 'next' && window.__archives.play.phase === 'choose', null, { timeout: LONG * 2 });
+  assert.equal(await page.evaluate(() => window.__archives.play.game.count.reduce((a, b) => a + b, 0)), 19, 'one die lost');
+  assert.ok(await page.evaluate(() => window.__archives.play.P.cups.slice(0, 4).every(c => !c.visible || c.position.distanceTo(window.__archives.play.P.cupUp(window.__archives.play.P.cups.indexOf(c))) < 1e-3)), 'every cup lifted');
   await leave();
 });
 

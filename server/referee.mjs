@@ -24,11 +24,11 @@
 // The tables two people can play online: those that seat two at one screen, and the card tables that have a
 // view (VIEWS, below) keeping each player's hidden cards from the other.
 export const ONLINE = new Set(['go', 'morris', 'oware', 'brandubh', 'shatranj', 'draughts', 'reversi', 'dotsboxes', 'halma', 'alquerque', 'xiangqi', 'mutorere', 'konane', 'surakarta', 'fanorona', 'chess', 'shogi', 'bao', 'hex', 'gomoku', 'tablut', 'makruk', 'kalah', 'morabaraba', 'janggi', 'chaturanga', 'seega', 'baghchal', 'latrunculi', 'rithmo', 'jungle', 'lewischess', 'courier', 'idraughts', 'hnefatafl', 'foxgeese', 'lattaque', 'salvo',
-  'ur', 'senet', 'tables', 'goose', 'snakes', 'yut', 'pachisi', 'ludo', 'tab', 'hounds', 'patolli', 'mansion', 'lifegame', 'nard', 'xii', 'hazard', 'landlord', 'chinese', 'bellhammer', 'zohnahl', 'puluc', 'mehen',
+  'ur', 'senet', 'tables', 'goose', 'snakes', 'yut', 'pachisi', 'ludo', 'tab', 'hounds', 'patolli', 'mansion', 'lifegame', 'nard', 'xii', 'hazard', 'landlord', 'chinese', 'bellhammer', 'zohnahl', 'puluc', 'mehen', 'liubo',
   // Card tables, each with a view below that keeps the other hand and the stock face down.
   'gin', 'touring', 'ecarte', 'scopa', 'cassino', 'conquian', 'piquet', 'dominoes', 'koikoi', 'tarocchi', 'cribbage', 'primero', 'bezique', 'pinochle', 'faro',
   // Tables for three or four: the people the host chose, and the Scribe in the other seats.
-  'hearts', 'spades', 'whist', 'euchre', 'bridge', 'karnoffel', 'madiao', 'popejoan', 'poker', 'vingtun', 'nainjaune', 'skat', 'ombre', 'ganjifa', 'chaturaji', 'fourseasons', 'mahjong']);
+  'hearts', 'spades', 'whist', 'euchre', 'bridge', 'karnoffel', 'madiao', 'popejoan', 'poker', 'vingtun', 'dudo', 'nainjaune', 'skat', 'ombre', 'ganjifa', 'chaturaji', 'fourseasons', 'mahjong']);
 
 // A table's settings as a page sends them (the host's variant and on-off rules; at a table for three or four,
 // how many people play and whether two friends are partners), kept to plain, short values.
@@ -674,6 +674,17 @@ export const VIEWS = {
     cards: st => st.hands.map((h, s) => ['hands', s]).concat([['stock']]),
     hidden: (seat, st) => [['stock']].concat(st.hands.map((h, s) => s).filter(s => s !== seat && !(st.shown || []).includes(s)).map(s => ['hands', s])),
     public: ['variant', 'passOnNatural', 'n', 'seats', 'purse', 'dealNo', 'bank', 'nextBank', 'over', 'decided', 'notes', 'out', 'stake', 'done', 'settled', 'bust', 'shown', 'paid', 'stage', 'toMove', 'people', 'seat'],
+    sortHidden: [], sort: () => {},
+    moveCards: [],
+  },
+  // Liar's Dice: each player's dice are theirs alone under the cup until someone calls Dudo (or calza), when every
+  // cup is lifted. A die is a number, as a card is: (seat * 5 + die) * 6 + face - 1, thrown afresh each round.
+  dudo: {
+    deck: Array.from({ length: 180 }, (_, i) => i),
+    epoch: st => st.roundNo,
+    cards: st => st.cups.map((h, s) => ['cups', s]),
+    hidden: (seat, st) => (st.shown ? [] : st.cups.map((h, s) => s).filter(s => s !== seat).map(s => ['cups', s])),
+    public: ['wild', 'exact', 'n', 'seats', 'count', 'roundNo', 'over', 'decided', 'notes', 'toMove', 'last', 'bid', 'bids', 'stage', 'shown', 'people', 'seat'],
     sortHidden: [], sort: () => {},
     moveCards: [],
   },

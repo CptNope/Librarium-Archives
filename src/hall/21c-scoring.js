@@ -423,6 +423,19 @@ const SCORING = {
         { name: 'Run off the far end', note: 'back to your house, to come out again', cards: [], pts: 'home' }] }],
     foot: 'Each throw moves one stone. Kill all five of the other side\'s stones to win.',
   },
+  liubo: {
+    face: scThrowPic,
+    title: 'What a throw counts at Liubo',
+    intro: 'Six sticks, marked on one side: count the marked sides that land up. (The throws, like the rest of this reconstruction, are our choice.)',
+    sections: [
+      { rows: [1, 2, 3, 4, 5, 6].map(k => ({ name: ['One marked side', 'Two', 'Three', 'Four', 'Five', 'All six'][k - 1], cards: [scUp('sticks', 6, k)], pts: String(k) }))
+        .concat([{ name: 'None', cards: [scUp('sticks', 6, 0)], pts: '6' }]) },
+      { head: 'The ring and the water', rows: [
+        { name: 'Come round to your own T', note: 'the piece is stood on end: an owl', cards: [], pts: 'owl' },
+        { name: 'An owl ends on a T', note: 'it catches a fish from the water', cards: [], pts: '1 fish' },
+        { name: 'An owl lands on an enemy piece', note: 'not on a T: the piece goes back off the board', cards: [], pts: 'killed' }] }],
+    foot: 'One piece to a station. The first to six fish wins (three, for a short game).',
+  },
   mehen: {
     face: scThrowPic,
     title: 'What a throw counts at Mehen',
@@ -496,6 +509,27 @@ const SCORING = {
         { name: 'Whip the other awl', note: 'land on it: it goes back to the start', cards: [], pts: '+1' },
         { name: 'Go right round', note: 'past your 40th stone', cards: [], pts: '+1' }] }],
     foot: 'Win all the counters to win.',
+  },
+  dudo: {
+    face: scThrowPic,
+    title: 'Bidding at Liar\'s Dice',
+    intro: 'A bid counts the dice of one face under every cup together. With ones wild, every one counts as the face bid.',
+    sections: [
+      { head: 'Counting, for a bid of fives', rows: [
+        { name: 'Fives count', cards: ['dice:55'], pts: '2' },
+        { name: 'And so do ones', note: 'unless they are bid themselves, or Ones are wild is off', cards: ['dice:15'], pts: '2' },
+        { name: 'Nothing else', cards: ['dice:3462'], pts: '0' }] },
+      { head: 'Raising the bid of four fives', rows: [
+        { name: 'More of any face', cards: ['dice:33333'], pts: 'five threes' },
+        { name: 'As many of a higher face', cards: ['dice:6666'], pts: 'four sixes' },
+        { name: 'To ones: half as many, rounded up', cards: ['dice:11'], pts: 'two ones' },
+        { name: 'From two ones: more than twice as many', cards: [], pts: 'five of a face' }] },
+      { head: 'Lifting the cups', rows: [
+        { name: 'Dudo, and the bid is short', cards: [], pts: 'the bidder loses a die' },
+        { name: 'Dudo, and the bid stands', note: 'as many as bid, or more', cards: [], pts: 'the doubter loses a die' },
+        { name: 'Calza, exactly right', note: 'with Calza on', cards: [], pts: 'a die back' },
+        { name: 'Calza, wrong', cards: [], pts: 'lose a die' }] }],
+    foot: 'The loser of a die starts the next round. The last player with dice wins.',
   },
   hazard: {
     face: scThrowPic,

@@ -82,9 +82,9 @@ const STOPS = [
     eyebrow: 'Wing II · Librarium Archives', status: null, begin: 'go',
     body: [
       'The games in the first wing were races, and the dice or sticks had the final word. Here the luck drains away. These are games of position, where you win by surrounding, trapping or outthinking the person across from you.',
-      'Nine tables are open: Go on a small board; the Roman games Ludus latrunculorum and Duodecim scripta, both modern reconstructions; Patolli from Mesoamerica, also reconstructed; Nine Men\'s Morris; the mancala game Oware; Alquerque; and two games of the tafl family, the Irish Brandubh and the Norse Hnefatafl. Petteia and Liubo are on display. The Scribe is waiting at each table.'
+      'Ten tables are open: Go on a small board; the Roman games Ludus latrunculorum and Duodecim scripta, both modern reconstructions; Patolli from Mesoamerica, also reconstructed; Liubo from Han China, in a reconstruction of our own; Nine Men\'s Morris; the mancala game Oware; Alquerque; and two games of the tafl family, the Irish Brandubh and the Norse Hnefatafl. Petteia is on display. The Scribe is waiting at each table.'
     ],
-    facts: [['Tables', 'Go, Latrunculi, Duodecim scripta, Patolli, Morris, Oware, Alquerque, Brandubh, Hnefatafl'], ['Display', 'Petteia, Liubo']],
+    facts: [['Tables', 'Go, Latrunculi, Duodecim scripta, Patolli, Liubo, Morris, Oware, Alquerque, Brandubh, Hnefatafl'], ['Display', 'Petteia']],
   },
   { id: 'petteia', wing: 2, title: 'Petteia', date: 'by 443 BCE', rail: 'Petteia',
     eyebrow: 'Classical Greece', status: ['recon', 'Rules mostly lost'],
@@ -96,13 +96,14 @@ const STOPS = [
     facts: [['Board', 'The polis, or city'], ['Capture', 'Enclose a piece between two'], ['Rules', 'Mostly lost']],
     build: buildPetteia },
   { id: 'liubo', wing: 2, title: 'Liubo', date: 'by the 4th century BCE', rail: 'Liubo',
-    eyebrow: 'China · Warring States to Han', status: ['lost', 'Rules lost'],
-    note: 'On display. The board, pieces and sticks are new, after the Mawangdui set.',
+    eyebrow: 'China · Warring States to Han', status: ['recon', 'Rules reconstructed'], game: 'liubo',
+    note: 'The rules are lost. This table plays a reconstruction of our own, a guess like every Liubo played today. The board, pieces and sticks are new, after the Mawangdui set.',
     body: [
       'Liubo, "six sticks", was the great board game of Han dynasty China, played by emperors and buried with nobles. The oldest boards come from a 4th-century BCE tomb at Pingshan in Hebei, and a complete set in a lacquer box was found in 1973 in a 2nd-century BCE tomb at Mawangdui.',
-      'Each player had six pieces, moved by throws of six sticks, and a piece that reached a certain place was stood on end and became an "owl". The board\'s T, L and V marks also appear on bronze mirrors of the time. After the Han the game faded, perhaps losing out to weiqi, and by the 14th century no one knew how to play it. More than a thousand bamboo slips with its rules from the tomb of the Marquis of Haihun, opened in 2015, were reported in 2019; until they are fully read, every modern version is a reconstruction.'
+      'Each player had six pieces, moved by throws of six sticks, and a piece that reached a certain place was stood on end and became an "owl". The board\'s T, L and V marks also appear on bronze mirrors of the time. After the Han the game faded, perhaps losing out to weiqi, and by the 14th century no one knew how to play it. More than a thousand bamboo slips with its rules from the tomb of the Marquis of Haihun, opened in 2015, were reported in 2019; until they are fully read, every modern version is a reconstruction.',
+      'This table plays one of our own. A Jin-dynasty Book of Ancient Bo, quoted by a later writer, says two fish were placed in the water at the board\'s centre, that catching them won tokens, and that six tokens won the game; Lien-sheng Yang\'s reconstruction of 1947 has pieces kill one another. Here pieces run a ring of the board\'s marks, a piece that comes round is stood up as an owl, and owls fish at the water\'s edge. The ring and the rest are our guesses.'
     ],
-    facts: [['Pieces', 'Six a side'], ['Moves', 'Six throwing sticks'], ['Rules', 'Lost; reconstructions only']],
+    facts: [['Pieces', 'Six a side'], ['Moves', 'Six throwing sticks'], ['Rules', 'Lost; our own reconstruction']],
     build: buildLiubo },
   { id: 'go', wing: 2, title: 'Weiqi (Go)', date: 'by the 4th century BCE', rail: 'Weiqi (Go)',
     eyebrow: 'China · Zhou dynasty to Han', status: ['known', 'Still played today'],
@@ -306,9 +307,9 @@ const STOPS = [
     eyebrow: 'Wing IV · Librarium Archives', status: null, begin: 'foxgeese',
     body: [
       'Printing changed how people played. Rules were set down in books, boards were sold as printed sheets, and court games became family games at the kitchen table. This wing follows chess\'s new queen and the rise of draughts, and games that travelled from India and China into parlours around the world.',
-      'Twenty-five tables are open: Fox and Geese, where you play the fox; modern chess, at the New Queen; Draughts; Primero, the ancestor of poker; International draughts on its board of a hundred squares; Pachisi; the Game of the Goose; Ombre, at its three-cornered table; Cribbage; Faro, against the bank; Dominoes; Scopa; Tablut; Pope Joan, on its board of eight compartments; Whist, with a Scribe as your partner; Nain Jaune, the yellow dwarf; Patience, played alone; Cassino; Skat; Bell and Hammer, with its auction of five cards; Écarté; Snakes and Ladders; Bézique; Ludo; and Mahjong, with three Scribes.'
+      'Twenty-seven tables are open: Fox and Geese, where you play the fox; modern chess, at the New Queen; Draughts; Primero, the ancestor of poker; International draughts on its board of a hundred squares; Pachisi; the Game of the Goose; Vingt-et-un; Ombre, at its three-cornered table; Cribbage; Faro, against the bank; Peg Solitaire, a puzzle for one; Dominoes; Scopa; Tablut; Pope Joan, on its board of eight compartments; Whist, with a Scribe as your partner; Nain Jaune, the yellow dwarf; Patience, played alone; Cassino; Skat; Bell and Hammer, with its auction of five cards; Écarté; Snakes and Ladders; Bézique; Ludo; and Mahjong, with three Scribes.'
     ],
-    facts: [['Tables', 'Fox and Geese, Chess, Draughts, Primero, International draughts, Pachisi, the Goose, Ombre, Cribbage, Faro, Dominoes, Scopa, Tablut, Pope Joan, Whist, Nain Jaune, Patience, Cassino, Skat, Bell and Hammer, Écarté, Snakes and Ladders, Bézique, Ludo, Mahjong']],
+    facts: [['Tables', 'Fox and Geese, Chess, Draughts, Primero, International draughts, Pachisi, the Goose, Vingt-et-un, Ombre, Cribbage, Faro, Peg Solitaire, Dominoes, Scopa, Tablut, Pope Joan, Whist, Nain Jaune, Patience, Cassino, Skat, Bell and Hammer, Écarté, Snakes and Ladders, Bézique, Ludo, Mahjong']],
   },
   { id: 'foxgeese', wing: 4, title: 'Fox and Geese', date: 'by c. 1300 CE', rail: 'Fox and Geese',
     eyebrow: 'Northern Europe · Middle Ages', status: ['known', 'Rules survive in tradition'], game: 'foxgeese',
@@ -430,6 +431,15 @@ const STOPS = [
     ],
     facts: [['Pack', '52 cards, in a dealing box'], ['Bets', 'On ranks, open or coppered, and high card'], ['Pays', 'Even money; the turn four for one'], ['Against', 'The bank']],
     build: buildFaro },
+  { id: 'pegs', wing: 4, title: 'Peg Solitaire', date: 'by 1697 CE', rail: 'Peg Solitaire',
+    eyebrow: 'France · the court of Louis XIV', status: ['known', 'Still played'], game: 'pegs',
+    body: [
+      'Peg solitaire was a fashion at the court of Louis XIV. The French magazine Mercure galant gave its board, its rules and a few problems in August 1697, the first known description in print, and the engraver Claude Auguste Berey published a portrait of the Princesse de Soubise sitting with the board beside her.',
+      'It is a puzzle for one. Every hole holds a peg but one; a peg jumps over a neighbour into an empty hole and the peg jumped over is taken off, until no jump is left. The French board has 37 holes and the English 33; the classic English puzzle is to finish with one peg in the centre.',
+      'The puzzle has drawn mathematicians since. In 1912 Ernest Bergholt found an English solution in 18 moves, counting a chain of jumps by one peg as a single move, and in 1964 John Beasley proved that none is shorter; and a colouring of the board shows the French one cannot end with a single peg if it starts with the centre empty.'
+    ],
+    facts: [['Players', 'One'], ['Board', '33 holes (English) or 37 (French)'], ['Aim', 'One peg left']],
+    build: buildPegs },
   { id: 'dominoes', wing: 4, title: 'Dominoes', date: '18th century CE', rail: 'Dominoes',
     eyebrow: 'China, then Italy and France', status: ['known', 'Still played'], game: 'dominoes',
     body: [
@@ -765,10 +775,10 @@ const STOPS = [
   { id: 'wing6', wing: 6, title: 'Games of the World', short: 'Wing VI', date: 'Across the oceans', rail: 'Wing VI',
     eyebrow: 'Wing VI · Librarium Archives', status: null, begin: 'mutorere',
     body: [
-      'The other wings follow one long road, from Egypt and Mesopotamia through Europe to the shop shelf. But play has many homelands. This wing gathers games from the Pacific, Africa, Asia and the Great Plains: some ancient, some first written down by visitors, most still played today.',
-      'All nineteen tables are open: Mū tōrere from Aotearoa New Zealand, Shogi, Gomoku and Hanafuda from Japan, Ganjifa from Mughal India, Ma Diao and Jungle from China, Zohn Ahl from the Kiowa, Nard from Iran and the Caucasus, Makruk from Thailand, Bagh-chal from Nepal, Kōnane from Hawaiʻi, Yut Nori and Janggi from Korea, Fanorona from Madagascar, Bao from the Swahili coast, Morabaraba from southern Africa, and Seega and Tâb from Egypt.'
+      'The other wings follow one long road, from Egypt and Mesopotamia through Europe to the shop shelf. But play has many homelands. This wing gathers games from the Pacific, Africa, Asia and the Americas: some ancient, some first written down by visitors, most still played today.',
+      'All twenty-two tables are open: Mū tōrere from Aotearoa New Zealand, Shogi, Gomoku and Hanafuda from Japan, Ganjifa from Mughal India, Ma Diao and Jungle from China, Zohn Ahl from the Kiowa, Puluc from the Maya, Liar\'s Dice from the Andes, Nard from Iran and the Caucasus, Makruk from Thailand, Bagh-chal from Nepal, Surakarta from Java, Kōnane from Hawaiʻi, Yut Nori and Janggi from Korea, Fanorona from Madagascar, Bao from the Swahili coast, Morabaraba from southern Africa, and Seega and Tâb from Egypt.'
     ],
-    facts: [['Tables', 'Mū tōrere, Shogi, Gomoku, Hanafuda, Ganjifa, Ma Diao, Jungle, Zohn Ahl, Nard, Makruk, Bagh-chal, Kōnane, Yut Nori, Janggi, Fanorona, Bao, Morabaraba, Seega, Tâb']],
+    facts: [['Tables', 'Mū tōrere, Shogi, Gomoku, Hanafuda, Ganjifa, Ma Diao, Jungle, Zohn Ahl, Puluc, Liar\'s Dice, Nard, Makruk, Bagh-chal, Surakarta, Kōnane, Yut Nori, Janggi, Fanorona, Bao, Morabaraba, Seega, Tâb']],
   },
   { id: 'mutorere', wing: 6, title: 'Mū tōrere', date: 'first described in 1917', rail: 'Mū tōrere',
     eyebrow: 'Aotearoa New Zealand · Māori', status: ['known', 'Still played'], game: 'mutorere',
@@ -869,6 +879,16 @@ const STOPS = [
     ],
     facts: [['Road', '9 spaces between two houses'], ['Dice', 'Four maize kernels: 1 to 4, or 5'], ['Pieces', '5 each'], ['Recorded by', 'Karl Sapper, 1906']],
     build: buildPuluc },
+  { id: 'dudo', wing: 6, title: 'Liar\'s Dice', short: 'Liar\'s Dice (Dudo)', date: 'traditional', rail: 'Liar\'s Dice',
+    eyebrow: 'South America · the Andes', status: ['known', 'Still played'], game: 'dudo',
+    note: 'The cups and dice are made for the hall. The table plays Dudo as it is commonly played today, with ones wild (which can be turned off under Options) and the calza as an option; the special round some play when a player is down to one die (palifico) is left out.',
+    body: [
+      'Dudo, Spanish for "I doubt it", is a bluffing game with dice, played in South America and well beyond. Every player shakes five dice in a leather cup, turns it down on the table and peeks underneath. Then each in turn bids on how many dice of one face lie under all the cups together, theirs and everyone else\'s, raising the last bid each time, until someone doubts it. Every cup is lifted, the dice are counted, and whoever was wrong loses a die.',
+      'The game is often said to be Inca, and there is a story that Atahualpa, the last Inca emperor, taught it to Francisco Pizarro while he was his prisoner. No early record bears this out: the story is first found in the 1970s, and the earliest mentions of the game found so far are from the late 19th century. Games of bidding on hidden dice are played under many names, and the game is known in English as Liar\'s Dice.',
+      'From the 1980s it was sold in Britain as Perudo, a name drawn from its supposed home in Peru, and it became a fashionable party game. In America Milton Bradley published a version in 1987, and in Germany Richard Borg\'s Bluff won the Spiel des Jahres, the game of the year prize, in 1993.'
+    ],
+    facts: [['Dice', 'Five each, under a cup'], ['Wild', 'Ones (aces) count as any face'], ['Call', '"Dudo!": I doubt it'], ['Win', 'Be the last with dice']],
+    build: buildDudo },
   { id: 'konane', wing: 6, title: 'Kōnane', date: 'by 1778–79', rail: 'Kōnane',
     eyebrow: 'Hawaiʻi', status: ['known', 'Still played'], game: 'konane',
     body: [

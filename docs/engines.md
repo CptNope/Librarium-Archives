@@ -105,6 +105,7 @@ With these, `aiPlan(pl, depth)` is usually one line: `return bestPlan(this, pl, 
 | Hook | Purpose |
 | --- | --- |
 | `dice: true`, `roll()` | Returns `{ value, faces }`; `pipDice` draws dice, `oneDie` draws one, otherwise sticks or shells |
+| `sticks` | Optional: how many sticks the bar shows before the first throw (Liubo's six); four when not given |
 | `legal(pl, value, roll)` | Moves for this throw |
 | `steps(m)` | The squares to animate through |
 | `extra(m, value)` | `true` for another throw (a six in Ludo, a yut in Yut Nori) |
@@ -215,6 +216,7 @@ Saved games store the engine's plain data fields as JSON. Typed-array boards, Se
 | Royal Game of Ur | `ur` | Race, dice | Heuristic | `extra` on rosettes |
 | Hounds and Jackals | `hounds` | Race, sticks (modern reconstruction) | Heuristic | `extra` on holes 15 and 25, `steps` with slides |
 | Mehen | `mehen` | Race, sticks (a reconstruction of our own), marbles and a lion each | Heuristic with the lions' threat; Sharp looks two throws ahead | `variants` (four or six marbles), `steps` for a lion turning at an end |
+| Liubo | `liubo` | Race and fight round a ring of sixteen stations, six sticks (a reconstruction of our own), owls and fish | Fish, owls and the enemy owls' reach; Sharp looks two throws ahead | `sticks: 6`, `variants` (six fish or three), `steps` round the ring |
 | Weiqi (Go) | `go` | Placement | MCTS with RAVE | `canPass` |
 | Ludus latrunculorum | `latrunculi` | Placement, then custodian captures (modern reconstruction) | Search | no stepping straight back |
 | Patolli | `patolli` | Race, beans, stakes (modern reconstruction) | Heuristic with danger | a labelled offering move, `extra` on the tips |
@@ -246,6 +248,7 @@ Saved games store the engine's plain data fields as JSON. Typed-array boards, Se
 | Ma Diao | `madiao` | Cards: four seats, a banker against three, no need to follow | Cheap wins against the banker, partners left alone; Sharp samples the unseen cards | `passTurn`, `scribeName`, a `first` getter, face-down plays |
 | Poker | `poker` | Cards: three to six seats, antes, two rounds of fixed betting and a draw, side pots | Its chance of winning the pot from sampled deals (at Fair and Sharp, hands that drew as each player did), against the pot's odds; Sharp bluffs now and then | `passTurn`, `seatCounts`, `variants`, labelled bets and a marked draw |
 | Vingt-et-un | `vingtun` | Cards: three to six seats, a banker against the punters, stakes, naturals | Fixed counts at Fair; Sharp deals out the unseen cards | `passTurn`, `seatCounts`, `variants`, `toggles` (the bank passing on a natural), `cardName` |
+| Liar's Dice | `dudo` | Dice under cups, three to six seats, bids, Dudo and calza | Binomial odds from its own dice; Sharp credits the other players' bids | `passTurn`, `seatCounts`, `toggles` (ones wild, calza); each die a number like a card (`(seat * 5 + die) * 6 + face - 1`) so the referee can hide it; `cardName`, `handWord` |
 | Pope Joan | `popejoan` | Cards: four seats and a dead hand, runs, a staking board | Longest run and honours first; Sharp samples the unseen hands | `passTurn`, `variants`, a `first` getter; runs played out in one move |
 | Nain Jaune | `nainjaune` | Cards: three to eight seats, runs up the ranks in any suit, a board of five compartments | The longest run its hand can play, honours first; Sharp samples the unseen hands | `passTurn`, `seatCounts`, `variants`; runs played out in one move with the follow cards; `moveFacts` names who holds the next rank |
 | Faro | `faro` | Cards: betting against a bank that only deals | None (the bank does not choose) | `solo`, labelled bets on the layout's ranks, coppers and calls |
@@ -255,6 +258,7 @@ Saved games store the engine's plain data fields as JSON. Typed-array boards, Se
 | Spades | `spades` | Cards: four seats, partnerships, bids with nil | Bids by sure tricks; ducks for bags; Sharp samples the unseen cards | `passTurn`, `variants`, `scribeName` per seat, labelled bids |
 | Contract Bridge | `bridge` | Cards: four seats, an auction, a dummy, Chicago or rubber scoring | A natural bidding system aimed at the partnership's contract; Whist's book in play; Sharp samples the hidden hands | `passTurn`, `variants`, a two-step bid (a level, then a strain, by `followUp`), you play dummy for your side |
 | Patience | `patience` | Cards: solo (Klondike) | Hint heuristic only (no opponent) | `solo`, `variants`, a presenter with `oneClick` |
+| Peg Solitaire | `pegs` | Solo: jumps on the English board of 33 holes or the French of 37 | Hint only: a book of solutions, then a search to one peg (no opponent) | `solo`, `variants`, a giveup move; `solve(b, centre, budget)` |
 | Scopa | `scopa` | Cards: fishing (captures by value or sum) | Sweep-risk estimate; Sharp counts the cards taken | `passTurn`, `variants`, rings for the set a card takes |
 | Xiangqi | `xiangqi` | Chess family | Search | |
 | Rithmomachia | `rithmo` | Number captures (modern reconstruction) | Search | captures made for the mover after each move |

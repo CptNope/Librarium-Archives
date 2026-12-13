@@ -52,6 +52,24 @@ function mehenBoard() {
   return { w: W, h: H, body: o.join('') };
 }
 
+// Liubo: the TLV board, with the hall's sixteen stations numbered round the ring from the light player's T.
+function liuboBoard() {
+  const W = 150, c = W / 2, k = W / 512, o = [frame(W, W, '#2a1a14')], red = '#c8553a';
+  const P = (x, y) => [c + x * k, c + y * k], st = `fill="none" stroke="${red}" stroke-width="1.6"`;
+  o.push(`<rect x="${f(c - 106 * k)}" y="${f(c - 106 * k)}" width="${f(212 * k)}" height="${f(212 * k)}" fill="#24323a" ${st}/>`, `<rect x="${f(c - 216 * k)}" y="${f(c - 216 * k)}" width="${f(432 * k)}" height="${f(432 * k)}" ${st}/>`);
+  for (let r = 0; r < 4; r++) {
+    const rot = ([x, y]) => { let [a, b] = [x, y]; for (let i = 0; i < r; i++) [a, b] = [-b, a]; return P(a, b); };
+    const line = pts => `<polyline points="${pts.map(p => rot(p).map(f).join(',')).join(' ')}" ${st}/>`;
+    o.push(line([[0, 106], [0, 140]]), line([[-24, 140], [24, 140]]), line([[26, 216], [26, 182], [-8, 182]]), line([[-156, 186], [-186, 186], [-186, 156]]));
+    const [cx, cy] = rot([-128, 128]); o.push(`<circle cx="${f(cx)}" cy="${f(cy)}" r="${f(11 * k)}" ${st}/>`);
+  }
+  const ring = [];
+  for (let r = 0; r < 4; r++) for (const p of [[0, 124], [0, 196], [-174, 174], [-128, 128]]) { let [a, b] = p; for (let i = 0; i < r; i++) [a, b] = [-b, a]; ring.push(P(a, b)); }
+  ring.forEach(([x, y], i) => o.push(`<circle cx="${f(x)}" cy="${f(y)}" r="5.2" fill="#f4ead2" stroke="${INK}" stroke-width="0.4"/>`, text(x, y + 1.6, String(i + 1), 4.2, { fill: INK, weight: 700 })));
+  o.push(text(c, c - 2, 'the water', 4.4, { fill: '#cfe0e6' }), text(c, c + 4, 'two fish', 3.6, { fill: '#cfe0e6' }));
+  return { w: W, h: W, body: o.join('') };
+}
+
 function senetBoard() {
   const s = 18.5, m = 6, w = 10 * s + 2 * m, h = 3 * s + 2 * m, o = [frame(w, h, '#efe2c2')];
   const at = n => { const r = Math.floor((n - 1) / 10), k = (n - 1) % 10; return [m + (r === 1 ? 9 - k : k) * s, m + r * s]; };
@@ -328,6 +346,21 @@ export const GAMES = {
       'The first to bear off all five pieces wins.',
     ],
   },
+  liubo: {
+    players: 'For two players',
+    board: liuboBoard,
+    boardNote: 'The sixteen stations of the ring, numbered from the light player\'s T (1) clockwise; the dark player enters at 9, the T opposite. The square in the middle is the water.',
+    pieces: () => [{ label: 'Light pieces: 6', d: 14, items: repeat(6, disc(14, 'light', '')) }, { label: 'Dark pieces: 6', d: 14, items: repeat(6, disc(14, 'dark', '')) },
+      { label: 'Fish: 2', d: 16, items: repeat(2, disc(16, 'yellow', 'fish', { size: 4.5, weight: 700 })) }],
+    needs: ['Six sticks marked on one side (lolly sticks will do), or six coins', 'Twelve counters for the fish caught (or keep count on paper)', 'A way to show an owl: stand the piece on end, or turn a disc over'],
+    rules: [
+      'A reconstruction of our own: Liubo\'s rules are lost. Each player has six pieces off the board. Light enters at station 1, dark at station 9; both go round the ring the same way (1, 2, 3 …, 16, then 1 again). Light goes first.',
+      'Throw the six sticks and count the marked sides; none counts 6. Each throw moves one piece that many stations: bring a piece on (your own T is the first station) or move one already on the ring.',
+      'Two pieces never share a station: a piece may pass over others but not land on one, except that an owl may land on an enemy piece and kill it (it goes back off the board), but never on a T (stations 1, 5, 9 and 13).',
+      'A piece that comes all the way round to its own T is stood on end there, as an owl (a throw that would take it further ends there). Owls go on round.',
+      'An owl that ends its move on a T catches a fish: take a counter. First to six counters wins (three, for a short game). You must move if you can.',
+    ],
+  },
   mehen: {
     players: 'For two players',
     board: mehenBoard,
@@ -590,6 +623,30 @@ export const GAMES = {
       'A throw with no pips pays one counter to the Schimmel: from the thrower, or from the owner of the card whose symbol shows.',
       'The first throw worth more than the pot opens the Inn. From then on, whoever would take a throw worth more than the pot pays the difference to the Inn instead. Nobody ever pays themselves.',
       'The game ends when a throw takes exactly what is left in the pot. Whoever has most counters wins.',
+    ],
+  },
+  dudo: {
+    players: 'For three to six players (two can play)',
+    board: () => {
+      // The bid board: a counter on how many, and one on which face.
+      const W = 180, H = 92, o = [frame(W, H)], c = 15, x0 = (W - 10 * c) / 2;
+      o.push(text(W / 2, 9, 'How many', 4, { weight: 700 }));
+      for (let k = 0; k < 30; k++) { const x = x0 + (k % 10) * c, y = 15 + ((k / 10) | 0) * c; o.push(rect(x, y, c, c, k % 10 === 4 || k % 10 === 9 ? '#efe2c4' : WASH), text(x + c / 2, y + c / 2, String(k + 1), 4.4)); }
+      o.push(text(W / 2, 67, 'Of which face (ones are wild)', 4, { weight: 700 }));
+      const P = { 1: [[.5, .5]], 2: [[.27, .27], [.73, .73]], 3: [[.25, .25], [.5, .5], [.75, .75]], 4: [[.27, .27], [.73, .27], [.27, .73], [.73, .73]], 5: [[.25, .25], [.75, .25], [.5, .5], [.25, .75], [.75, .75]], 6: [[.28, .22], [.72, .22], [.28, .5], [.72, .5], [.28, .78], [.72, .78]] };
+      for (let fc = 1; fc <= 6; fc++) { const s = 13, x = W / 2 + (fc - 3.5) * 19 - s / 2, y = 72; o.push(`<rect x="${f(x)}" y="${y}" width="${s}" height="${s}" rx="2" fill="#fbf6ea" stroke="${INK}" stroke-width="0.5"/>`); for (const [a, b] of P[fc]) o.push(`<circle cx="${f(x + a * s)}" cy="${f(y + b * s)}" r="1.2" fill="${fc === 1 ? RED : INK}"/>`); }
+      return { w: W, h: H, body: o.join('') };
+    },
+    boardNote: 'The bid board, to keep the bid in front of everyone: one counter on how many, one on which face.',
+    pieces: () => [{ label: 'Bid markers: 2', d: 12, items: [disc(12, 'red', ''), disc(12, 'blue', '')] }],
+    needs: ['Five ordinary dice and a cup for each player (a mug, or a cupped hand, will do)'],
+    rules: [
+      'Everyone shakes five dice under a cup, turns the cup down and looks under their own only. Whoever is chosen by lot bids first.',
+      'A bid says how many dice of one face lie under all the cups together: "four fives". Ones are wild: every one counts as whatever face is bid. You may not open on ones.',
+      'In turn to the left, each player raises the bid or calls "Dudo!" ("I doubt it"). A raise names more dice of any face, or as many of a higher face. To bid ones, halve the number, rounded up (four fives, then two ones); back from ones, bid more than twice as many (two ones, then five of a face).',
+      'At Dudo every cup is lifted and the dice counted. If there are fewer than the bid, the bidder loses a die; if there are as many or more, the doubter loses one. Lost dice are out of the game.',
+      'If you like, play the calza: instead of doubting, a player may say the bid is exact. If it is, they win back a die they have lost; if not, they lose one.',
+      'Whoever lost a die starts the next round, and everyone shakes again. A player with no dice left is out; the last with dice wins.',
     ],
   },
   zohnahl: {

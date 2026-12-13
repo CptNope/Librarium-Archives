@@ -4,7 +4,7 @@
 
 **Wing VI · Games of the World** · recorded in 1906 · Belize and Guatemala · the Maya
 
-[← Zohn Ahl](zohnahl.md) · [All games](README.md) · [Kōnane →](konane.md)
+[← Zohn Ahl](zohnahl.md) · [All games](README.md) · [Liar's Dice →](dudo.md)
 
 | | |
 | --- | --- |
@@ -106,7 +106,7 @@ Keys, the move list, replays and the guide are the same at every table: see [Vis
 
 ## How the Scribe plays
 
-**Method:** Rules of thumb: scored moves for dice games; Mehen, two throws ahead at Sharp; Faro, as a punter beside you; Bell and Hammer, bidding up to each card's sampled worth. See [the Scribe](../scribe.md).
+**Method:** Rules of thumb: scored moves for dice games; Mehen, two throws ahead at Sharp; Liubo, two throws ahead at Sharp; Faro, as a punter beside you; Bell and Hammer, bidding up to each card's sampled worth. See [the Scribe](../scribe.md).
 
 **Measured strength**
 

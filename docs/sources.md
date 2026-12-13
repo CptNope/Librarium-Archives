@@ -1,6 +1,6 @@
 # Historical notes and sources
 
-The placard text is written for the Archives. Where scholarship is uncertain, the placards say so: Senet's rules were never written down, so the playable version is a modern reconstruction; the Royal Game of Ur follows Irving Finkel's translation of a Babylonian rules tablet; Hounds and Jackals, Ludus latrunculorum and Patolli are played as modern reconstructions, named on each placard; Mehen and the Başur Höyük pieces are shown without rules because none survive.
+The placard text is written for the Archives. Where scholarship is uncertain, the placards say so: Senet's rules were never written down, so the playable version is a modern reconstruction; the Royal Game of Ur follows Irving Finkel's translation of a Babylonian rules tablet; Hounds and Jackals, Ludus latrunculorum and Patolli are played as modern reconstructions, named on each placard; Mehen and Liubo, whose rules are lost, are played as reconstructions of our own and labelled so; the Başur Höyük pieces are shown without rules because none survive.
 
 ```mermaid
 flowchart LR
@@ -86,6 +86,9 @@ Each exhibit's page in [games/](games/README.md) repeats its placard, the rules 
 - Wikipedia: Mehen (game), after Ranke (1920), Piccione (1990) and Kendall (2007); Masters of Games: Mehen, after Masters (2024); Ludii: Mehen
 - Wikipedia: Twenty-one (card game), after the *Petite Académie des Jeux* (1817), Hoyle (1800), Parlett and Depaulis
 - Wikipedia: Surakarta (game), after Gering (2003) and Sid Sackson, *The Book of Classic Board Games*
+- Wikipedia: Liubo (game), after the *Book of Ancient Bo* (as quoted by Zhang Zhan) and Lien-sheng Yang (1947); the table's rules are our own reconstruction
+- Wikipedia: Peg solitaire, after the *Mercure galant* (August 1697), Bergholt (1912) and Beasley (1964)
+- Wikipedia: Liar's dice and Dudo; Folklore in History: Liar's Dice (2014); Soho House: Perudo; The Opinionated Gamers: Bluff
 - Wikipedia: Madiao, after Andrew Lo's studies of Pan Zhiheng and Feng Menglong; The World of Playing Cards: Madiao
 - Wikipedia: Écarté; pagat.com: Écarté
 - Wikipedia: Gin rummy; pagat.com: Gin Rummy

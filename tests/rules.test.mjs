@@ -4156,3 +4156,131 @@ test('Vingt-et-un: whole games between Scribes keep every chip and end after the
   }
   rules.setLevel('fair'); VTG.seats = 4;
 });
+
+/* ------------------------------------------------------------------ Liubo */
+const LBG = rules.liubo;
+const lbGo = (pl, value, pick = () => true) => { const m = LBG.legal(pl, value).find(pick); assert.ok(m, `no such move for ${pl} at ${value}`); LBG.apply(m); return m; };
+test('Liubo: pieces enter at their own T and run the ring; ordinary pieces never land on another', () => {
+  LBG.setVariant('6'); LBG.init();
+  assert.deepEqual(LBG.legal(0, 3).map(m => [m.kind, m.to]), [['enter', 2]], 'your T is the first station; pieces off the board are alike');
+  assert.deepEqual(LBG.legal(1, 1).map(m => [m.kind, m.to]), [['enter', 8]], 'the Scribe enters at the opposite T');
+  lbGo(0, 3); LBG.pc[1][0] = { at: 5, steps: 14, owl: false };
+  assert.ok(!LBG.legal(0, 3).some(m => m.to === 5), 'an ordinary piece kills nothing');
+  assert.ok(LBG.legal(0, 4).some(m => m.k === 0 && m.to === 6), 'but passes over');
+});
+test('Liubo: a piece that comes round to its own T is stood up as an owl, and owls fish on any T', () => {
+  LBG.init(); LBG.pc[0][0] = { at: 14, steps: 15, owl: false };
+  const m = lbGo(0, 5, x => x.k === 0); assert.equal(m.kind, 'rise'); assert.deepEqual(LBG.pc[0][0], { at: 0, steps: 17, owl: true }, 'a throw past its T ends there');
+  assert.equal(LBG.tokens[0], 0, 'rising is not fishing');
+  const f = lbGo(0, 4, x => x.k === 0); assert.ok(f.fish); assert.equal(LBG.pc[0][0].at, 4); assert.equal(LBG.tokens[0], 1);
+  lbGo(0, 1, x => x.k === 0); assert.equal(LBG.tokens[0], 1, 'only on a T');
+});
+test('Liubo: an owl kills, but never on a T; six fish win', () => {
+  LBG.init(); LBG.pc[0][0] = { at: 1, steps: 18, owl: true }; LBG.pc[1][0] = { at: 3, steps: 12, owl: true }; LBG.pc[1][1] = { at: 4, steps: 13, owl: false };
+  const k = lbGo(0, 2, x => x.k === 0); assert.equal(k.kill, 0); assert.deepEqual(LBG.pc[1][0], { at: -1, steps: 0, owl: false }, 'killed, owl or not');
+  assert.ok(!LBG.legal(0, 1).some(x => x.k === 0 && x.to === 4), 'safe on a T');
+  LBG.init(); LBG.tokens[0] = 5; LBG.pc[0][0] = { at: 2, steps: 20, owl: true };
+  lbGo(0, 2, x => x.k === 0); assert.ok(LBG.done()); assert.equal(LBG.final().winner, 0);
+  LBG.setVariant('3'); LBG.init(); assert.equal(LBG.target, 3); LBG.setVariant('6');
+});
+test('Liubo: Scribe-against-Scribe games finish with one piece to a station', () => {
+  for (const lvl of ['gentle', 'fair', 'sharp']) {
+    rules.setLevel(lvl);
+    for (let g = 0; g < (lvl === 'sharp' ? 6 : 40); g++) {
+      LBG.init(); let pl = 0;
+      while (!LBG.done()) {
+        const r = LBG.roll(), ms = LBG.legal(pl, r.value);
+        if (ms.length) LBG.apply(LBG.aiPlan(pl, ms)[0]);
+        const on = LBG.pc.flat().filter(p => p.at >= 0).map(p => p.at);
+        assert.equal(new Set(on).size, on.length);
+        pl = 1 - pl;
+      }
+    }
+  }
+  rules.setLevel('fair');
+});
+
+/* ---------------------------------------------------------- Peg Solitaire */
+const PGG = rules.pegs;
+test('Peg Solitaire: 33 holes and 37, one empty; a jump takes the peg jumped over', () => {
+  PGG.setVariant('english'); PGG.init();
+  assert.equal(PGG.left, 32); assert.equal(PGG.b.filter(v => v >= 0).length, 33); assert.equal(PGG.b[24], 0);
+  const js = PGG.legal(0).filter(m => m.kind === 'jump');
+  assert.deepEqual(js.map(m => [m.from, m.over, m.to]).sort(), [[10, 17, 24], [22, 23, 24], [26, 25, 24], [38, 31, 24]].sort(), 'four jumps into the centre');
+  PGG.apply(js.find(m => m.from === 10)); assert.equal(PGG.b[10], 0); assert.equal(PGG.b[17], 0); assert.equal(PGG.b[24], 1); assert.equal(PGG.left, 31);
+  PGG.setVariant('french'); PGG.init(); assert.equal(PGG.b.filter(v => v >= 0).length, 37); assert.equal(PGG.b[10], 0); assert.equal(PGG.left, 36);
+});
+test('Peg Solitaire: Hint solves both boards from the start, the English in the centre; the game ends when no jump is left', () => {
+  for (const v of ['english', 'french']) {
+    PGG.setVariant(v); PGG.init();
+    while (!PGG.ended()) PGG.apply(PGG.aiPlan()[0]);
+    assert.equal(PGG.left, 1, v); assert.equal(PGG.final().winner, 0);
+    if (v === 'english') { assert.equal(PGG.b[24], 1); assert.match(PGG.final().title, /centre/); }
+  }
+  PGG.setVariant('english'); PGG.init(); PGG.b = PGG.b.map(x => (x >= 0 ? 0 : -1)); PGG.b[2] = 1; PGG.b[4] = 1; PGG.b[44] = 1;
+  PGG.apply({ pl: 0, kind: 'giveup' }); assert.equal(PGG.final().winner, 1); assert.match(PGG.final().text, /3 pegs left/);
+});
+test('Peg Solitaire: from a position off the book, Hint still finds a way to one peg when there is one', () => {
+  PGG.setVariant('english'); PGG.init();
+  for (const [f, t] of [[22, 24], [9, 23], [24, 22], [37, 23]]) { const m = PGG.legal(0).find(x => x.from === f && x.to === t); assert.ok(m, `${f}-${t}`); PGG.apply(m); }
+  const path = PGG.solve(PGG.b.slice(), false, 1e6); assert.ok(path && path.length === PGG.left - 1, 'this one can be solved');
+  while (!PGG.ended()) PGG.apply(PGG.aiPlan()[0]);
+  assert.equal(PGG.left, 1);
+});
+
+/* ---------------------------------------------------------- Liar's Dice (Dudo) */
+const DDG = rules.dudo;
+// Set every cup by hand: faces[s] are the faces under seat s's cup.
+const ddSet = faces => { DDG.cups = faces.map((h, s) => h.map((f, k) => (s * 5 + k) * 6 + f - 1)); DDG.count = faces.map(h => h.length); };
+test("Liar's Dice: ones are wild; the raises, and to ones and back by halving and doubling", () => {
+  DDG.seats = 4; DDG.setToggle('wild', true); DDG.setToggle('exact', false); DDG.init(); DDG.toMove = 0;
+  assert.equal(DDG.cups.length, 4); assert.ok(DDG.cups.every(h => h.length === 5));
+  ddSet([[1, 1, 5, 5, 2], [5, 3, 3, 3, 3], [6, 6, 6, 6, 6], [2, 2, 4, 4, 1]]);
+  assert.equal(DDG.tally(5), 6, 'three fives and three ones'); assert.equal(DDG.tally(1), 3, 'ones count only as themselves');
+  const open = DDG.legal(0);
+  assert.ok(!open.some(m => m.f === 1), 'no opening on ones'); assert.ok(!open.some(m => m.kind === 'dudo'), 'nothing to doubt yet');
+  DDG.bid = { q: 4, f: 5, by: 3 };
+  assert.equal(DDG.least(5), 5); assert.equal(DDG.least(6), 4); assert.equal(DDG.least(3), 5); assert.equal(DDG.least(1), 2, 'four fives: two ones');
+  DDG.bid = { q: 3, f: 1, by: 3 };
+  assert.equal(DDG.least(1), 4); assert.equal(DDG.least(2), 7, 'three ones: seven of a face');
+  DDG.setToggle('wild', false); DDG.bid = { q: 4, f: 5, by: 3 };
+  assert.equal(DDG.least(1), 5, 'ones plain: the lowest face'); assert.equal(DDG.tally(5), 3);
+  DDG.setToggle('wild', true);
+});
+test("Liar's Dice: Dudo costs the bidder a die when the bid is short, the doubter when it stands; calza wins one back", () => {
+  DDG.seats = 3; DDG.setToggle('wild', true); DDG.setToggle('exact', true); DDG.init();
+  ddSet([[1, 5, 2, 2, 2], [5, 5, 3, 3, 3], [6, 6, 6, 6, 6]]); DDG.toMove = 0;
+  DDG.apply({ pl: 0, seat: 0, kind: 'bid', q: 5, f: 5 }); assert.equal(DDG.toMove, 1);
+  DDG.apply({ pl: 1, seat: 1, kind: 'dudo' });
+  assert.equal(DDG.last.have, 4); assert.deepEqual(DDG.count, [4, 5, 5], 'four counted against five: the bidder loses one');
+  assert.equal(DDG.toMove, 0, 'the loser starts the next round'); assert.ok(DDG.shown);
+  DDG.apply({ pl: 0, kind: 'next' }); assert.equal(DDG.roundNo, 2); assert.deepEqual(DDG.cups.map(h => h.length), [4, 5, 5]); assert.ok(!DDG.shown);
+  ddSet([[1, 5, 2, 2], [5, 5, 3, 3, 3], [6, 6, 6, 6, 6]]); DDG.toMove = 0;
+  DDG.apply({ pl: 0, seat: 0, kind: 'bid', q: 4, f: 5 });
+  DDG.apply({ pl: 1, seat: 1, kind: 'calza' });
+  assert.deepEqual(DDG.count, [4, 5, 5], 'exactly four: the caller is right (and has five already)');
+  DDG.apply({ pl: 0, kind: 'next' }); ddSet([[1, 5, 2, 2], [5, 5, 3, 3, 3], [6, 6, 6, 6, 6]]); DDG.toMove = 1;
+  DDG.apply({ pl: 1, seat: 1, kind: 'bid', q: 3, f: 6 });
+  DDG.apply({ pl: 1, seat: 2, kind: 'dudo' });
+  assert.deepEqual(DDG.count, [4, 5, 4], 'five sixes stand against three: the doubter loses one');
+  DDG.apply({ pl: 0, kind: 'next' }); ddSet([[1, 5, 2, 2], [5, 5, 3, 3, 3], [6, 6, 6, 6]]); DDG.toMove = 0;
+  DDG.apply({ pl: 0, seat: 0, kind: 'bid', q: 2, f: 2 });
+  DDG.apply({ pl: 1, seat: 1, kind: 'calza' });
+  assert.deepEqual(DDG.count, [4, 4, 4], 'three twos, not two: calza wrong costs the caller a die');
+});
+test("Liar's Dice: the game plays out to the last player with dice, the Scribe at every level", () => {
+  for (const lvl of ['gentle', 'fair', 'sharp']) {
+    rules.setLevel(lvl); DDG.seats = 4; DDG.setToggle('exact', lvl === 'sharp'); DDG.init(); DDG.people = [true, true, true, true];
+    let k = 0;
+    while (!DDG.over && k++ < 5000) { const pl = DDG.passTurn(); const m = Object.assign({}, DDG.aiPlan()[0], { pl }); assert.ok(DDG.legal(pl).some(x => x.kind === m.kind && x.q === m.q && x.f === m.f), lvl); DDG.apply(m); }
+    assert.ok(DDG.over, lvl); assert.equal(DDG.alive().length, 1); assert.deepEqual(DDG.over.seats, DDG.alive());
+    delete DDG.people;
+  }
+  rules.setLevel('fair'); DDG.setToggle('exact', false);
+});
+test("Liar's Dice: against the Scribe, the game is over for you when your last die is lost", () => {
+  DDG.seats = 3; DDG.init(); DDG.count = [1, 5, 5]; DDG.cups = [[0], [30, 31, 32, 33, 34], [60, 61, 62, 63, 64]]; DDG.toMove = 0;
+  DDG.apply({ pl: 0, seat: 0, kind: 'bid', q: 10, f: 6 }); DDG.apply({ pl: 1, seat: 1, kind: 'dudo' });
+  DDG.apply({ pl: 0, kind: 'next' });
+  assert.equal(DDG.final().winner, 1); assert.equal(DDG.final().title, 'Out of dice');
+});

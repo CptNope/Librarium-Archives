@@ -1,4 +1,4 @@
-/* --- Backfill displays: early dice, petteia, liubo and patolli */
+/* --- Backfill displays: early dice, petteia and patolli (Liubo has its own, build-liubo.js) */
 function pipFace(n, base, dot) {
   return tex(128, 128, (g, w) => {
     g.fillStyle = base; g.fillRect(0, 0, w, w);
@@ -57,39 +57,6 @@ function buildPetteia(group) {
     const m = new THREE.Mesh(peb, mats[pl]); m.scale.y = 0.55; const [x, z] = at(rr, cc);
     m.position.set(x + (R() - 0.5) * 0.008, TOP + 0.062, z + (R() - 0.5) * 0.008); group.add(m);
   }
-}
-function buildLiubo(group) {
-  const W = 0.56;
-  const board = new THREE.Mesh(new THREE.BoxGeometry(W, 0.06, W), new THREE.MeshStandardMaterial({ color: 0x1c100c, roughness: 0.35 }));
-  board.position.y = TOP + 0.03; group.add(board);
-  topPlane(group, W, W, TOP + 0.0605, tex(512, 512, (g, w) => {
-    g.fillStyle = '#1c100c'; g.fillRect(0, 0, w, w);
-    g.strokeStyle = '#b8402a'; g.lineWidth = 7; g.lineCap = 'square';
-    const m = 40, inner = 150;
-    g.strokeRect(m, m, w - 2 * m, w - 2 * m);
-    g.strokeRect(inner, inner, w - 2 * inner, w - 2 * inner);
-    const c = w / 2;
-    // T marks on the central square, L marks on the edges, V marks at the corners.
-    for (let k = 0; k < 4; k++) {
-      g.save(); g.translate(c, c); g.rotate(k * Math.PI / 2);
-      g.beginPath(); g.moveTo(0, -(c - inner)); g.lineTo(0, -(c - inner) - 34); g.moveTo(-24, -(c - inner) - 34); g.lineTo(24, -(c - inner) - 34); g.stroke();
-      g.beginPath(); g.moveTo(-26, -(c - m)); g.lineTo(-26, -(c - m) + 34); g.lineTo(8, -(c - m) + 34); g.stroke();
-      g.beginPath(); g.moveTo(-(c - m) + 30, -(c - m) + 74); g.lineTo(-(c - m) + 30, -(c - m) + 30); g.lineTo(-(c - m) + 74, -(c - m) + 30); g.stroke();
-      g.restore();
-    }
-    g.fillStyle = '#b8402a'; for (const [x, y] of [[c - 60, c - 60], [c + 60, c - 60], [c - 60, c + 60], [c + 60, c + 60]]) { g.beginPath(); g.arc(x, y, 9, 0, TAU); g.fill(); }
-  }), { roughness: 0.3 });
-  const piece = new THREE.BoxGeometry(0.03, 0.026, 0.022);
-  const mats = [new THREE.MeshStandardMaterial({ color: 0xe6dcc4, roughness: 0.4 }), new THREE.MeshStandardMaterial({ color: 0x141010, roughness: 0.35 })];
-  for (const [pl, z] of [[0, 0.2], [1, -0.2]]) for (let k = 0; k < 6; k++) {
-    const m = new THREE.Mesh(piece, mats[pl]); m.position.set((k - 2.5) * 0.06, TOP + 0.074, z + (k % 2 ? 0.012 : -0.012)); group.add(m);
-  }
-  // One piece stood on end: an 'owl'.
-  const owl = new THREE.Mesh(piece, mats[0]); owl.rotation.z = Math.PI / 2; owl.position.set(0.05, TOP + 0.076, 0.06); group.add(owl);
-  const stick = new THREE.CylinderGeometry(0.008, 0.008, 0.16, 10, 1, false, 0, Math.PI);
-  const sm = new THREE.MeshStandardMaterial({ color: 0x8a6030, roughness: 0.6, side: THREE.DoubleSide });
-  // Six throwing sticks laid side by side, flat face down.
-  for (let k = 0; k < 6; k++) { const st = new THREE.Mesh(stick, sm); st.rotation.set(-Math.PI / 2, 0, 0); st.position.set(W / 2 + 0.06 + k * 0.022, TOP, 0); group.add(st); }
 }
 // The 52 houses of the patolli mat in circuit order, clockwise, starting at the visitor's centre house.
 // The mat is drawn rotated 45 degrees; each arm is two lanes of six houses.

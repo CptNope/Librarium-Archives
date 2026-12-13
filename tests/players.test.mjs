@@ -102,9 +102,9 @@ for (const id of ROUNDS) {
   test(`${g.name}: deals and plays at every size of table`, () => {
     for (const n of g.seatCounts) for (const people of [null, Array.from({ length: n }, (_, s) => s % 2 === 0)]) {
       g.seats = n; if (people) g.people = people; else delete g.people;
-      g.setVariant(g.variants[0].id); g.init();
+      if (g.variants) g.setVariant(g.variants[0].id); g.init();
       assert.equal(g.n, n);
-      const sizes = g.hands.slice(0, n).map(h => h.length);
+      const sizes = (g.hands || g.cups).slice(0, n).map(h => h.length); // (at Liar's Dice, the dice under each cup)
       assert.ok(sizes.every(k => k === sizes[0]) && sizes[0] >= (id === 'vingtun' ? 0 : 5), `${id} for ${n}: even hands (${sizes})`); // (at Vingt-et-un the stakes come before the deal)
       assert.equal(g.SEATS.length >= n && new Set(g.seatList().map(s => g.who(s))).size, n, `${id} for ${n}: a name for every seat`);
       const notes = [];
@@ -121,4 +121,4 @@ for (const id of ROUNDS) {
     g.seats = 4; delete g.people; g.init(); assert.equal(g.n, 4, `${id}: four when nothing says otherwise`);
   });
 }
-test('the card tables whose seats are chosen', () => assert.deepEqual(ROUNDS.sort(), ['hearts', 'nainjaune', 'poker', 'popejoan', 'vingtun']));
+test('the card tables whose seats are chosen', () => assert.deepEqual(ROUNDS.sort(), ['dudo', 'hearts', 'nainjaune', 'poker', 'popejoan', 'vingtun']));
