@@ -65,7 +65,8 @@
         return this.stage === 'defend' ? `${x} ${this.v(this.actor, 'are', 'is')} defending. ${T[0].toUpperCase() + T.slice(1)} are trumps.` : `${x} ${this.v(this.actor, 'are', 'is')} to ${this.table.length ? 'throw in or pass' : 'attack'}.`;
       }
       if (this.stage === 'defend') { const u = this.unbeaten(); return `Beat the ${dkName(u.a)} with a higher ${DK_SUIT[dkSuit(u.a)].slice(0, -1)} or a trump (${T}), or pick up.`; }
-      if (this.stage === 'pile') return `${d} ${this.v(this.defender, 'pick', 'picks')} up. Throw in more of the ranks on the table, or pass.`;
+      if (this.table.length && this.table.length < this.cap && !this.canThrow(me).length) return `None of your cards matches a rank on the table, so pass${this.stage === 'pile' ? ` and let ${d === 'You' ? 'yourself' : d} pick up` : ''}.`;
+      if (this.stage === 'pile') return this.table.length >= this.cap ? `The table is full. Let ${d === 'You' ? 'yourself' : d} pick up.` : `${d} ${this.v(this.defender, 'pick', 'picks')} up. Throw in more of the ranks on the table, or pass.`;
       if (!this.table.length) return `Attack ${d === 'You' ? 'yourself' : d} with any card. ${T[0].toUpperCase() + T.slice(1)} are trumps.`;
       return `${d} ${this.v(this.defender, 'have', 'has')} beaten every card. Throw in another of a rank on the table, or pass.`;
     },
@@ -100,7 +101,8 @@
         note = `${who} ${this.v(s, this.table.length === 1 ? 'attack' : 'throw', this.table.length === 1 ? 'attacks' : 'throws')} ${this.table.length === 1 ? 'with' : 'in'} the ${dkName(m.card)}.`;
         if (this.table.length === 1 && this.firstNote) { note = this.firstNote + ' ' + note; this.firstNote = ''; }
         this.passed = [];
-        if (this.stage === 'pile') { if (this.table.length >= this.cap) return this.endBout(false, note, events); this.actor = s; return { note, events }; }
+        // (When the table is full, the thrower still says so, letting them pick up: the card is seen before it goes.)
+        if (this.stage === 'pile') { this.actor = s; return { note, events }; }
         this.stage = 'defend'; this.actor = this.defender;
         return { note, events };
       }
@@ -129,8 +131,9 @@
       this.actor = nx;
       return { note, events };
     },
-    // The first attacker (the principal first) who has cards, has not passed since the last card, and could throw in.
-    firstAttacker() { for (const a of this.attackers) if (!this.passed.includes(a) && this.hands[a].length && this.canThrow(a).length) return a; return -1; },
+    // The first attacker (the principal first) who has cards and has not passed since the last card, while the table has
+    // room. Whether they hold a rank to throw in is their secret, so one who cannot is asked all the same, and passes.
+    firstAttacker() { for (const a of this.attackers) if (!this.passed.includes(a) && this.hands[a].length && this.table.length < this.cap) return a; return -1; },
     endBout(beaten, note, events) {
       const d = this.defender, cards = this.table.flatMap(t => (t.d === null ? [t.a] : [t.a, t.d]));
       if (beaten) { this.discard.push(...cards); note += ` The attack is beaten off.`; events.push({ type: 'discard', cards }); }

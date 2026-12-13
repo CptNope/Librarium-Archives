@@ -4477,7 +4477,11 @@ test('Durak: beating, throwing in on ranks played, picking up, and who attacks n
   assert.deepEqual(DKG.legal(0).filter(m => m.kind === 'throw').map(m => m.card), [S(1, 5)], 'only a six or an eight');
   DKG.apply({ pl: 0, seat: 0, kind: 'throw', card: S(1, 5) });
   DKG.apply({ pl: 1, seat: 1, kind: 'take' });
-  assert.equal(DKG.stage, 'pile'); assert.equal(DKG.actor, 2, 'the other attacker throws in to the pick-up (the attacker has no six or eight)');
+  assert.equal(DKG.stage, 'pile'); assert.equal(DKG.actor, 0, 'the attacker is asked first, even with nothing to throw in');
+  assert.deepEqual(DKG.legal(0).map(m => m.kind), ['pass'], 'with no six or eight, the attacker can only pass');
+  assert.match(DKG.prompt0(0), /None of your cards matches/);
+  DKG.apply({ pl: 0, seat: 0, kind: 'pass' });
+  assert.equal(DKG.actor, 2, 'then the other attacker throws in to the pick-up');
   DKG.apply({ pl: 1, seat: 2, kind: 'throw', card: S(2, 5) }); DKG.apply({ pl: 1, seat: 2, kind: 'pass' });
   assert.equal(DKG.hands[1].length, 2 + 4 + 1 - 1, 'the defender took the four on the table and the thrown-in six');
   assert.equal(DKG.attacker, 2, 'after a pick-up, the player after the defender attacks');

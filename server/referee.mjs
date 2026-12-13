@@ -693,10 +693,12 @@ export const VIEWS = {
   durak: {
     deck: [0, 5, 6, 7, 8, 9, 10, 11, 12].flatMap(r => [0, 1, 2, 3].map(su => su * 13 + r)),
     epoch: () => 1,
-    cards: st => st.hands.map((h, s) => ['hands', s]).concat([['talon']]),
+    cards: st => st.hands.map((h, s) => ['hands', s]).concat([['talon'], ['turnUp'], ['discard']], (st.table || []).flatMap((t, i) => [['table', i, 'a'], ['table', i, 'd']])),
     hidden: (seat, st) => st.hands.map((h, s) => s).filter(s => s !== seat).map(s => ['hands', s]).concat([['talon']]),
+    // (The table, turn-up and discards are card places everyone sees; they stay listed here for when they are empty.)
     public: ['n', 'seats', 'turnUp', 'trump', 'discard', 'table', 'outs', 'idle', 'outsAt', 'attacker', 'defender', 'attackers', 'cap', 'stage', 'actor', 'passed', 'over', 'notes', 'firstNote', 'people', 'seat'],
-    sortHidden: [], sort: () => {},
+    // (A hidden hand is laid out as the page lays it out after a draw, so the page keeps in step.)
+    sortHidden: ['hands'], sort: (G, h) => { const t = Object.create(G); t.hands = [h]; t.sortAll(); },
     moveCards: ['card'],
   },
   // Nain Jaune: each hand and the talon are secret. Every card played is face up, and the page plays each one

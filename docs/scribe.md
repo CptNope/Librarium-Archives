@@ -208,7 +208,7 @@ Every Scribe is checked by simulation, playing level against level with seats sw
 | Dara | 30–0 | 19–11 | 30 each, seats swapped; a game is short once the pieces start to move |
 | Adugo | 12–0 | 0–0, 12 drawn | 12 each, sides swapped. Gentle dogs step a dog at random one move in four, and the Fair jaguar took five of them in each of its six games. Sharp and Fair dogs guard one another, and between them no jaguar gets through: every game ran to a hundred moves each. Against dogs that judge as the old Scribe did, the new jaguar won 13 of 40 games at a fixed depth where the old one won 6 |
 | Toguz Korgool | 16–0 | 13–3 | 16 each, seats swapped |
-| Durak (one seat at the level, two at the level below) | the fool in 7% of games | the fool in 30% of games | three players; an even seat is the fool about 1 in 3, and the deal decides much |
+| Durak (one seat at the level, two at the level below) | the fool in 6% of games | the fool in 29% of games | 1,000 and 1,500 games of three players; a Fair seat among Fair ones is the fool in 32%, so the deal decides much |
 | Surakarta | 10–0 | 9–3 | 10 and 12, colours swapped |
 | Salvo | 59% | 57% | 400 and 200 games, seats swapped; the first player's salvo would win three games in four, so a round always ends with both salvos |
 | Poker (one seat at the level, three at the level below) | +28.5 chips a game, top in 53% | +8.8 chips a game, top in 38% | 60 games of twelve deals each; an even seat is top in 1 in 4 |
