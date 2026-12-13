@@ -761,6 +761,18 @@ export const VIEWS = {
   // fleet is sent as backs, except the squares this seat has hit (a hit names its ship, so those are known); the
   // shots, their answers and the ships sunk are public. A fresh arrangement is drawn by the referee and sent with
   // the move, to its own seat only.
+  // Sungka's opening: each side chooses a hole unseen. The holes a side may open from (opts) are its own, like a
+  // hand, so the hole it chooses (openPick) is hidden from the other until both have chosen; then the two holes
+  // opened are shown (opened). Every shell is on the board, open to both. A round of a match is an epoch.
+  sungka: {
+    deck: [0, 1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 13, 14],
+    epoch: st => st.round,
+    cards: st => (st.opts ? [['opts', 0], ['opts', 1]] : []).concat(st.openPick ? [['openPick', 'pit']] : [], st.opened ? [['opened']] : []),
+    hidden: (seat, st) => (st.opts ? [['opts', 1 - seat]] : []).concat(st.openPick && st.openPick.pl !== seat ? [['openPick', 'pit']] : []),
+    sortHidden: ['opts'], sort: (G, h) => h.sort((a, b) => a - b),
+    public: ['p', 'round', 'over', 'ply', 'opening', 'openPick', 'opts', 'opened', 'variant'],
+    moveCards: ['pit'],
+  },
   salvo: {
     deck: Array.from({ length: 200 }, (_, i) => 1000 + i),
     epoch: () => 0,

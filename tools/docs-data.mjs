@@ -439,6 +439,8 @@ export const FLOWS = {
     W{"All the Scribe's soldiers taken?"} -->|yes| E(["You win"])
     W -->|no| N["The Scribe's turn"] --> S`,
   sungka: `flowchart TD
+    O(["The opening: you and the Scribe each choose a hole, unseen"]) --> T["Both scoops are sown together, a shell each in turn"]
+    T --> F["Whoever finishes first moves next (a dead heat: a toss)"] --> S
     S(["Your turn"]) --> P["Take all the shells from one of your holes"]
     P --> W["Sow clockwise, one to a hole, into your store, past the Scribe's"]
     W --> L{"Where does the last shell fall?"}

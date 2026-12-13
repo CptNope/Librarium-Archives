@@ -921,7 +921,7 @@ const STOPS = [
     build: buildAdugo },
   { id: 'sungka', wing: 6, title: 'Sungka', date: 'traditional', rail: 'Sungka',
     eyebrow: 'The Philippines and the Malay world', status: ['known', 'Still played'], game: 'sungka',
-    note: 'The board and shells are made for the hall. Here you take turns from the start rather than both beginning at once; the rounds with burnt holes are under Options.',
+    note: 'The board and shells are made for the hall. Here both begin at once as in the Philippines: each chooses a hole unseen and the two scoops are sown together; the rounds with burnt holes are under Options.',
     body: [
       'Sungka is the mancala of the Philippines, played on a wooden board, often carved like a boat, with seven holes a side and a big store at each end, the head (ulo). Cowrie shells, pebbles or tamarind seeds are sown. Its cousins are congkak in Malaysia, congklak and dakon in Indonesia, chonka in Sri Lanka and chongka in the Marianas.',
       'Sowing goes clockwise and passes through one\'s own store, and the play runs on: a last shell in a hole that already holds shells is picked up and sown on, so a single move can circle the board several times. Ending in one\'s own store earns another move; ending in an empty hole of one\'s own takes the shells opposite.',

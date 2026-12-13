@@ -4424,25 +4424,54 @@ test('Sixteen Soldiers: the Scribe plays a game out', () => {
 const SUG = rules.sungka;
 const suTotal = () => SUG.p.reduce((a, b) => a + Math.max(0, b), 0);
 test('Sungka: 98 shells; a last shell in your store moves again', () => {
-  SUG.setVariant('round'); SUG.init(); assert.equal(suTotal(), 98);
+  SUG.setVariant('round'); SUG.init(); assert.equal(suTotal(), 98); SUG.opening = false; // (the opening has its own test)
   const r = SUG.apply({ pl: 0, pit: 0 }); // seven: holes 1 to 6, then the store
   assert.ok(r.again && r.followUp && r.followUp.length); assert.equal(SUG.p[7], 1); assert.equal(suTotal(), 98);
 });
 test('Sungka: a full hole sows on; an empty hole of yours takes the hole opposite', () => {
-  SUG.init(); SUG.p.fill(0); SUG.p[3] = 1; SUG.p[10] = 5; SUG.p[12] = 1;
+  SUG.init(); SUG.opening = false; SUG.p.fill(0); SUG.p[3] = 1; SUG.p[10] = 5; SUG.p[12] = 1;
   SUG.apply({ pl: 0, pit: 3 }); // to hole 4, empty and yours: takes the 5 opposite (hole 10) and the shell itself
   assert.equal(SUG.p[7], 6); assert.equal(SUG.p[10], 0); assert.equal(SUG.p[4], 0);
-  SUG.init(); SUG.p.fill(0); SUG.p[0] = 1; SUG.p[1] = 2; SUG.p[8] = 3;
+  SUG.init(); SUG.opening = false; SUG.p.fill(0); SUG.p[0] = 1; SUG.p[1] = 2; SUG.p[8] = 3;
   SUG.apply({ pl: 0, pit: 0 }); // to hole 1 (now 3): sow on to 2, 3, 4, ending in empty hole 4 opposite an empty 10
   assert.deepEqual([SUG.p[1], SUG.p[2], SUG.p[3], SUG.p[4], SUG.p[7]], [0, 1, 1, 0, 1]);
 });
+test('Sungka: both open at once, each choosing unseen, and whoever finishes first moves next', () => {
+  SUG.setVariant('round'); SUG.init();
+  assert.ok(SUG.opening); assert.deepEqual(SUG.opts, [[0, 1, 2, 3, 4, 5, 6], [8, 9, 10, 11, 12, 13, 14]]);
+  const a = SUG.apply({ pl: 0, pit: 3, open: true });
+  assert.equal(a.trace.length, 0, 'choosing sows nothing yet'); assert.ok(!a.again); assert.ok(!/\d/.test(a.note), 'the note names no hole');
+  assert.deepEqual(SUG.legal(0), [], 'a hole once chosen is kept'); assert.ok(!SUG.opts[0].includes(3));
+  assert.deepEqual(SUG.legal(1).map(m => m.pit), [8, 9, 10, 11, 12, 13, 14]);
+  const b = SUG.apply({ pl: 1, pit: 9, open: true });
+  assert.ok(!SUG.opening && !SUG.openPick && !SUG.opts); assert.deepEqual(SUG.opened, [3, 9]); assert.equal(suTotal(), 98);
+  assert.ok(b.trace.some(t => t[2] === 0) && b.trace.some(t => t[2] === 1), 'both hands sow');
+  const drops = b.trace.filter(t => t[1] > 0); assert.deepEqual([drops[0][2], drops[1][2]], [0, 1], 'a shell each in turn');
+  assert.match(b.note, /your hole 4 and the Scribe from its hole 6/);
+  // Seven from the hole at each end of the row reach each store together: a dead heat, settled by the toss.
+  SUG.init(); SUG.apply({ pl: 0, pit: 0, open: true }); const c = SUG.apply({ pl: 1, pit: 8, open: true });
+  assert.match(c.note, /finish together/); assert.equal(SUG.p[7], 1); assert.equal(SUG.p[15], 1);
+  // Every pair of opening holes keeps all 98 shells.
+  for (let i = 0; i < 7; i++) for (let j = 8; j < 15; j++) { SUG.init(); SUG.apply({ pl: 0, pit: i, open: true }); SUG.apply({ pl: 1, pit: j, open: true }); assert.equal(suTotal(), 98, `${i} ${j}`); }
+  // The Scribe chooses without looking: the same choice whatever hole you chose.
+  const was = Math.random; Math.random = () => 0.3;
+  try {
+    for (const lvl of ['fair', 'sharp']) {
+      rules.setLevel(lvl);
+      const picks = [0, 2, 4, 6].map(i => { SUG.init(); SUG.apply({ pl: 0, pit: i, open: true }); return SUG.openChoice(1).pit; });
+      assert.equal(new Set(picks).size, 1, lvl);
+      SUG.init(); SUG.apply({ pl: 0, pit: 5, open: true }); const plan = SUG.aiPlan(1, 2);
+      assert.ok(plan[0].open && plan.slice(1).every(m => !m.open), 'and its turn goes on if it finishes first');
+    }
+  } finally { Math.random = was; rules.setLevel('fair'); }
+});
 test('Sungka: a round ends when a side is empty; in match play the holes are filled again and the rest burnt', () => {
-  SUG.setVariant('match'); SUG.init(); SUG.p.fill(0); SUG.p[6] = 1; SUG.p[7] = 30; SUG.p[15] = 60; SUG.p[9] = 7;
+  SUG.setVariant('match'); SUG.init(); SUG.opening = false; SUG.p.fill(0); SUG.p[6] = 1; SUG.p[7] = 30; SUG.p[15] = 60; SUG.p[9] = 7;
   SUG.apply({ pl: 0, pit: 6 }); // into the store; your side is now empty: the round ends
   assert.ok(!SUG.over); assert.equal(SUG.round, 2);
   assert.equal(SUG.holes(0), 4, 'thirty-one shells fill four holes'); assert.equal(SUG.p[3], 7); assert.equal(SUG.p[2], -1, 'the rest are burnt');
-  assert.equal(SUG.p[7], 3); assert.equal(suTotal(), 98);
-  for (let k = 0; k < 40; k++) { const m = SUG.legal(0)[0]; if (!m) break; SUG.apply(m); assert.ok(SUG.p.every((v, i) => v >= -1), 'never below a burnt hole'); if (SUG.over) break; }
+  assert.equal(SUG.p[7], 3); assert.equal(suTotal(), 98); assert.ok(SUG.opening, 'the next round opens at once again');
+  for (let k = 0, pl = 0; k < 80; k++) { const m = SUG.legal(pl)[0]; if (!m) { pl = 1 - pl; continue; } const r = SUG.apply(m); if (!r.again) pl = 1 - pl; assert.ok(SUG.p.every((v, i) => v >= -1), 'never below a burnt hole'); assert.equal(suTotal(), 98); if (SUG.over) break; }
   SUG.setVariant('round');
   for (const lvl of ['gentle', 'sharp']) {
     rules.setLevel(lvl); SUG.init(); let pl = 0, k = 0;

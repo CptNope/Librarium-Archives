@@ -283,7 +283,7 @@ export const GAMES = {
     boardNote: 'Each player owns the seven holes nearest them and the store at their left.',
     needs: ['98 small shells, pebbles or seeds'],
     rules: [
-      'Put seven shells in each of the fourteen holes. Each player owns the seven holes nearest them and the store at their left. In the Philippines both players begin at once; or take turns.',
+      'Put seven shells in each of the fourteen holes. Each player owns the seven holes nearest them and the store at their left. Both players begin at once: each scoops a hole of their own and you sow together, and whoever finishes first moves next. Then take turns.',
       'Take all the shells from one of your holes and sow them one at a time clockwise: along your row toward your store, into your store, along the other player\'s row, and round again, skipping their store.',
       'If the last shell falls in your store, move again. If it falls in a hole that already held shells, on either side, pick them all up and sow on. If it falls in an empty hole of yours, take it and the shells in the hole opposite into your store; your turn ends. If it falls in an empty hole of the other player\'s, your turn ends.',
       'When either player has no shells left in their holes, the round ends, and the shells still in holes go to the store of the side they are on. The most shells wins.',

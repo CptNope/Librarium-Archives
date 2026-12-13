@@ -47,12 +47,14 @@ Sowing goes clockwise and passes through one's own store, and the play runs on: 
 
 In the Philippines both players begin at once, each scooping a hole of their own. After a round the shells are counted back into the holes, seven to each, and a hole that cannot be filled is burnt, out of play; so the game can run on until one player has nothing left.
 
-> The board and shells are made for the hall. Here you take turns from the start rather than both beginning at once; the rounds with burnt holes are under Options.
+> The board and shells are made for the hall. Here both begin at once as in the Philippines: each chooses a hole unseen and the two scoops are sown together; the rounds with burnt holes are under Options.
 
 ## A turn
 
 ```mermaid
 flowchart TD
+    O(["The opening: you and the Scribe each choose a hole, unseen"]) --> T["Both scoops are sown together, a shell each in turn"]
+    T --> F["Whoever finishes first moves next (a dead heat: a toss)"] --> S
     S(["Your turn"]) --> P["Take all the shells from one of your holes"]
     P --> W["Sow clockwise, one to a hole, into your store, past the Scribe's"]
     W --> L{"Where does the last shell fall?"}
@@ -66,17 +68,17 @@ flowchart TD
 
 ## The rules as played here
 
-1. Each of you has seven holes, seven shells in each, and a store at your left. You move first (in the Philippines both players start at once; here you take turns).
+1. Each of you has seven holes, seven shells in each, and a store at your left. Both of you start at once: each chooses a hole to scoop without seeing the other's, and the two scoops are sown together, a shell each in turn. Whoever finishes sowing first moves next (if you finish together, a toss decides); then you take turns.
 2. Take all the shells from one of your holes and sow them one at a time clockwise: along your row toward your store, into your store, then along the Scribe's row, and round again, skipping the Scribe's store.
 3. Where the last shell falls decides what happens. In your store: move again. In a hole that already held shells, on either side: pick them all up and sow on from there. In an empty hole of your own: take the shells in the Scribe's hole opposite, with your last shell, into your store, and your turn ends. In an empty hole of the Scribe's: your turn ends.
 4. When either player has no shells left in their holes, the round ends and the shells still in holes go to the store of the side they are on.
 5. The most shells in store wins. (The match of several rounds, with burnt holes, is under Options.)
 
-**Source:** Sungka as Wikipedia gives it: seven holes and seven shells, clockwise sowing into one's own store, relay sowing, a move again from the store, the capture from an empty hole of one's own, the round's end, and later rounds with burnt holes. Taking turns from the start, rather than both players starting at once; the next round going on in turn, rather than the loser starting it; and the limit of twelve rounds in a match are our own.
+**Source:** Sungka as Wikipedia gives it: seven holes and seven shells, clockwise sowing into one's own store, relay sowing, a move again from the store, the capture from an empty hole of one's own, the round's end, and later rounds with burnt holes. The opening played at once and the first to finish moving next are from Mancala World. Choosing unseen (in person a player may start a moment late to answer the other), sowing the two scoops a shell each in turn, a toss for a dead heat, a last shell in the store ending the opening sowing without another move, every round opening the same way rather than the loser starting it, and the limit of twelve rounds in a match are our own.
 
 ### Rule choices
 
-- **Sungka:** after Wikipedia: seven holes a side and seven shells in each; clockwise sowing through one's own store and past the other's; a last shell in one's own store moves again, in a hole that held shells sows on, in an empty hole of one's own takes the hole opposite with it; a side with no shells ends the round, the rest going to their own side. Match play (Options) refills the holes from the store, seven to a hole from the left, burning those that cannot be filled, until a player cannot fill one (or twelve rounds). Our choices: turns are taken from the start rather than both starting at once, and the next round goes on in turn.
+- **Sungka:** after Wikipedia: seven holes a side and seven shells in each; clockwise sowing through one's own store and past the other's; a last shell in one's own store moves again, in a hole that held shells sows on, in an empty hole of one's own takes the hole opposite with it; a side with no shells ends the round, the rest going to their own side. Match play (Options) refills the holes from the store, seven to a hole from the left, burning those that cannot be filled, until a player cannot fill one (or twelve rounds). Both players open at once and whoever finishes first moves next, as Mancala World gives it. Our choices: each chooses a hole unseen (in person, Mancala World notes, one may start a moment late to answer the other), the two scoops are sown a shell each in turn, a dead heat goes by a toss, a last shell in the store ends the opening sowing without another move, and every round opens the same way.
 
 ### Game
 
@@ -105,13 +107,14 @@ Keys, the move list, replays and the guide are the same at every table: see [Vis
 
 **Method:** Shared search: negamax with alpha-beta; captures played out at the leaves; iterative deepening; time budget per level. See [the Scribe](../scribe.md).
 
-**Game by game:** Shells in each store, and a little for shells on one's own side. A turn is searched whole, every move again from the store included, and the relays make every move a long one to look ahead through
+**Game by game:** Shells in each store, and a little for shells on one's own side. A turn is searched whole, every move again from the store included, and the relays make every move a long one to look ahead through. In the opening it chooses without looking at your hole: it tries each of its holes against every one you might choose, weighs the shells banked and, most of all, who moves next, and picks at random among the best (Gentle picks any)
 
 ## Sources
 
 Checked in [the placard fact-check](../fact-check.md):
 
 - **Claims:** the Philippine mancala; boards often carved like a boat; seven holes a side, a store at each end, the *ulo* (head); cowries, pebbles or tamarind seeds; congkak, congklak, dakon, chonka, chongka; clockwise sowing through one's own store, relay sowing, a move again from the store, capture from an empty hole of one's own; both players beginning at once; later rounds with burnt holes **Source:** Wikipedia, Sungka
+- **Claims:** the first move played at once; the first to finish starting the second move; a player may start a moment late to answer the other (here each chooses unseen instead) **Source:** Mancala World, Sungka
 
 The sources for every placard are listed in [Historical notes and sources](../sources.md).
 

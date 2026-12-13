@@ -303,7 +303,7 @@ Saved games store the engine's plain data fields as JSON. Typed-array boards, Se
 | Morabaraba | `morabaraba` | Placement, then moves | Search | shared morris engine |
 | Bagh-chal | `baghchal` | Hunt, placement then moves | Search | `variants` choose your side; no repeated positions |
 | Sixteen Soldiers | `sholo` | Capture by jumping on the square and two triangles | Search, captures played out | chain moves carry `path` and `caps`, `steps`, `noisy` |
-| Sungka | `sungka` | Sowing with relays, move again from the store | Search over whole turns | a `trace` of every shell, `variants` (one round, or rounds with burnt holes, -1) |
+| Sungka | `sungka` | Sowing with relays, move again from the store; a blind opening sown by both at once | Search over whole turns; the opening chosen without looking | a `trace` of every shell (whose hand, in the opening), `variants` (one round, or rounds with burnt holes, -1); the opening's holes hidden online (`opts`, `openPick`, `cardName`) |
 | Durak | `durak` | Attack and defence with cards, two to six seats | Rules of thumb | `passTurn`, `seatCounts`, `actor`; each hand and the talon hidden online; `cardName` |
 | Dara | `dara` | Placement, then moves; exactly three in a row takes | Search, with threats to make three | `followUp` removals, `toggles` (no threes while placing) |
 | Adugo | `adugo` | Hunt: one jaguar, fourteen dogs, jump chains | Search, with the jaguar's room and the dogs' advance | `variants` choose your side; a chain move carries its `path` and `caps`, `steps` |

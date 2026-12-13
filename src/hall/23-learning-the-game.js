@@ -25,6 +25,7 @@ function moveText(g, m) {
   if (g.id === 'hex') { const n = g.n; return 'abcdefghijk'[m.at % n] + (((m.at / n) | 0) + 1); }
   if (!GRID_NAMES.has(g.id)) {
     if (m.hole !== undefined) return `hole ${(m.hole % 9) + 1}`; // Toguz Korgool, numbered from each player's left
+    if (g.id === 'sungka' && m.open) return 'a hole to open from, unseen';
     if (g.id === 'sungka' && m.pit !== undefined) return `hole ${m.pit < 7 ? 7 - m.pit : 15 - m.pit}`; // numbered from each player's left
     if (m.pit !== undefined) return `pit ${(m.pit % 16) + 1}` + (m.dir ? (m.dir > 0 ? ', sowing right' : ', sowing left') : '');
     if (m.e !== undefined) return `line ${m.e + 1}`;

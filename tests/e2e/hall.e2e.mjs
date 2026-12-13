@@ -626,19 +626,25 @@ test('Wing VI\'s newest: Dara places then moves, Adugo\'s jaguar moves first, To
   await leave();
 });
 
-test('newer still: Sixteen Soldiers moves, Sungka sows and moves again, Durak attacks and defends', { timeout: LONG * 3 }, async () => {
+test('newer still: Sixteen Soldiers moves, Sungka opens at once and sows, Durak attacks and defends', { timeout: LONG * 3 }, async () => {
   // Sixteen Soldiers: one soldier steps into the empty middle row.
   await sit('sholo'); await sleep(1500);
   await yourTurn();
   await page.evaluate(() => { const M = window.__archives; M.choose(M.play.moves.find(m => m.to >= 10 && m.to < 15)); });
   await page.waitForFunction(() => [10, 11, 12, 13, 14].some(i => window.__archives.play.game.b[i] === 1), null, { timeout: LONG });
   await leave();
-  // Sungka: the hole nearest your store-side start (hole 0) sows its seven into the store: move again.
+  // Sungka: both open at once. You name a hole, the Scribe answers, and both scoops are sown together; then
+  // whoever finished first moves, and every shell is still on the board.
   await sit('sungka'); await sleep(1500);
   await yourTurn();
+  assert.ok(/start at once/.test(await page.evaluate(() => document.getElementById('lm-msg').innerText)));
   await page.evaluate(() => { const M = window.__archives; M.choose(M.play.moves.find(m => m.pit === 0)); });
-  await page.waitForFunction(() => window.__archives.play.game.p[7] === 1 && window.__archives.play.phase === 'choose', null, { timeout: LONG });
-  assert.ok(/move again/.test(await page.evaluate(() => document.getElementById('lm-msg').innerText)));
+  await page.waitForFunction(() => !window.__archives.play.game.opening, null, { timeout: LONG });
+  await yourTurn(LONG * 2);
+  assert.equal(await page.evaluate(() => window.__archives.play.game.p.reduce((a, b) => a + Math.max(0, b), 0)), 98);
+  assert.equal(await page.evaluate(() => window.__archives.play.ex.shells.filter(s => s.visible).length), 98);
+  await page.evaluate(() => { const M = window.__archives; M.choose(M.play.moves[0]); });
+  await sleep(1500);
   await leave();
   // Durak: three players, six cards each; play until it is your turn and act, every card still accounted for.
   await sit('durak'); await sleep(1500);

@@ -6402,7 +6402,7 @@ const STOPS = [
     build: buildAdugo },
   { id: 'sungka', wing: 6, title: 'Sungka', date: 'traditional', rail: 'Sungka',
     eyebrow: 'The Philippines and the Malay world', status: ['known', 'Still played'], game: 'sungka',
-    note: 'The board and shells are made for the hall. Here you take turns from the start rather than both beginning at once; the rounds with burnt holes are under Options.',
+    note: 'The board and shells are made for the hall. Here both begin at once as in the Philippines: each chooses a hole unseen and the two scoops are sown together; the rounds with burnt holes are under Options.',
     body: [
       'Sungka is the mancala of the Philippines, played on a wooden board, often carved like a boat, with seven holes a side and a big store at each end, the head (ulo). Cowrie shells, pebbles or tamarind seeds are sown. Its cousins are congkak in Malaysia, congklak and dakon in Indonesia, chonka in Sri Lanka and chongka in the Marianas.',
       'Sowing goes clockwise and passes through one\'s own store, and the play runs on: a last shell in a hole that already holds shells is picked up and sown on, so a single move can circle the board several times. Ending in one\'s own store earns another move; ending in an empty hole of one\'s own takes the shells opposite.',
@@ -9570,7 +9570,13 @@ const SHOLO_P = {
 const SUNGKA_P = {
   camW: 1.08, camD: 0.42, camElev: 64, ringScale: 0.8,
   intro() { return 'Your seven holes are the near row, and your store is the big hole at the left end. Sow clockwise from any of your holes: a last shell in your store moves again, in a full hole sows on, in an empty hole of yours takes the hole opposite. ' + this.prompt(); },
-  prompt: () => 'Choose one of your glowing holes to sow.',
+  // (In the opening both scoop at once: the first to choose names a hole, and the other answers it.)
+  prompt() {
+    const G = GAMES.sungka;
+    if (!G.opening) return 'Choose one of your glowing holes to sow.';
+    return G.openPick ? 'The other side has chosen its hole, unseen. Choose yours, and you both sow at once; whoever finishes first moves next.' : 'You both start at once: choose the hole you will scoop. The other side chooses its own without seeing yours, then you both sow together, and whoever finishes first moves next.';
+  },
+  choosePrompt() { return this.prompt(); },
   setup(ex) {
     const G = GAMES.sungka;
     ex.group.userData.display.forEach(m => { m.visible = false; });
@@ -9592,17 +9598,20 @@ const SUNGKA_P = {
     const per = 8, layer = Math.floor(k / per), j = k % per, a = j * 2.39996 + layer * 1.1, r = Math.min(0.025, 0.009 * Math.sqrt(j + 0.4));
     return V3(p.x + Math.cos(a) * r, y0 + layer * 0.009, p.z + Math.sin(a) * r);
   },
-  meshesFor(m) { return [this.pitMeshes[m.pit]]; },
-  ringFor(m) { const p = suHole(m.pit); return V3(p.x, GAMES.sungka.surface, p.z); },
+  meshesFor(m) { return m.pit >= 0 ? [this.pitMeshes[m.pit]] : []; },
+  // (No ring or last-move mark for a hole chosen in the opening: it is chosen unseen.)
+  ringFor(m) { if (m.open || !(m.pit >= 0)) return null; const p = suHole(m.pit); return V3(p.x, GAMES.sungka.surface, p.z); },
   async play(m) {
     const G = GAMES.sungka, tok = play.token, res = G.apply(m);
-    let hand = [];
-    for (const [i, n] of res.trace) {
+    // One hand, or in the opening two, sowing a shell each in turn (the trace says whose hand).
+    const hands = [[], []];
+    for (const [i, n, q] of res.trace) {
       if (tok !== play.token) return res;
-      if (n <= 0) { hand = hand.concat(this.at[i].splice(0)); continue; }
+      const hand = hands[q || 0];
+      if (n <= 0) { hand.push(...this.at[i].splice(0)); continue; }
       // A refill can take shells out of a store (the count goes down): lift the extras into the hand.
-      if (this.at[i].length > n) { hand = hand.concat(this.at[i].splice(n)); continue; }
-      while (this.at[i].length < n && hand.length) { const s = hand.shift(); this.at[i].push(s); await hop(s, this.slot(i, this.at[i].length - 1), hand.length > 12 ? 0.05 : 0.09, 0.03); }
+      if (this.at[i].length > n) { hand.push(...this.at[i].splice(n)); continue; }
+      while (this.at[i].length < n && hand.length) { const s = hand.shift(); this.at[i].push(s); await hop(s, this.slot(i, this.at[i].length - 1), hand.length > 12 || q !== undefined ? 0.05 : 0.09, 0.03); }
     }
     this.marks();
     return res;
@@ -14987,6 +14996,7 @@ function moveText(g, m) {
   if (g.id === 'hex') { const n = g.n; return 'abcdefghijk'[m.at % n] + (((m.at / n) | 0) + 1); }
   if (!GRID_NAMES.has(g.id)) {
     if (m.hole !== undefined) return `hole ${(m.hole % 9) + 1}`; // Toguz Korgool, numbered from each player's left
+    if (g.id === 'sungka' && m.open) return 'a hole to open from, unseen';
     if (g.id === 'sungka' && m.pit !== undefined) return `hole ${m.pit < 7 ? 7 - m.pit : 15 - m.pit}`; // numbered from each player's left
     if (m.pit !== undefined) return `pit ${(m.pit % 16) + 1}` + (m.dir ? (m.dir > 0 ? ', sowing right' : ', sowing left') : '');
     if (m.e !== undefined) return `line ${m.e + 1}`;
