@@ -188,6 +188,23 @@ The patent and Wikipedia's card counts agree on the 1906 pack, and Wikipedia giv
 - [Touring](https://healthy.uwaterloo.ca/museum/VirtualExhibits/CardGames/Touring/index.html), University of Waterloo, Elliott Avedon Museum and Archive of Games
 - [Touring, 1947 rules](https://www.houseofgames.ca/Rules/Touring_1958_Rules.html), Parker Brothers, at House of Games
 
+## Liubo, Peg Solitaire and Liar's Dice (0.77.0)
+
+| Placard | Claims | Source |
+| --- | --- | --- |
+| Liubo (now playable) | the rules are lost and every modern version is a reconstruction; the *Book of Ancient Bo* (Jin dynasty), as quoted by a later commentator, has two fish in the water, tokens for catching them and six tokens to win; Lien-sheng Yang's reconstruction of 1947 has pieces kill one another; the table's ring of sixteen stations, its throws, entering and fishing are our own | Wikipedia, Liubo (game); Archaeology, March 2019 (the Haihun slips) |
+| Peg Solitaire | the *Mercure galant* of August 1697 gives the board, the rules and problems, the first known description; Claude Auguste Berey's engraving of the Princesse de Soubise with the board; 37 holes on the French board and 33 on the English; Ernest Bergholt's 18-move English solution of 1912, which John Beasley proved shortest in 1964; the French board cannot end with one peg from an empty centre | Wikipedia, Peg solitaire |
+| Liar's Dice | *dudo*, "I doubt"; five dice and a cup each, ones wild, the halving and doubling rules for bidding ones, the calza (calzo), the loser starting the next round; the Inca origin and the story of Atahualpa teaching Pizarro have no early evidence, the story first found in the 1970s and the game's earliest mentions in the late 19th century; sold in Britain from the 1980s as Perudo; Milton Bradley's version of 1987; Richard Borg's Bluff, Spiel des Jahres 1993 | Wikipedia, Liar's dice and Dudo; Folklore in History, Liar's Dice (2014); Soho House, Perudo |
+
+Wikipedia's article on Liar's dice dates the game to the Inca Empire of the 15th century, without a source; the placard follows the historian's blog, which looked for early evidence and found none, and says the origin is unknown. Perudo's arrival in Britain is given as 1982 (Soho House) and as the later 1980s elsewhere, so the placard says "from the 1980s". The Peg Solitaire placard gives no date for Berey's engraving, which is dated differently in different places.
+
+- [Liubo (game)](https://en.wikipedia.org/wiki/Liubo_(game)), Wikipedia
+- [Peg solitaire](https://en.wikipedia.org/wiki/Peg_solitaire), Wikipedia
+- [Liar's dice](https://en.wikipedia.org/wiki/Liar%27s_dice) and [Dudo](https://en.wikipedia.org/wiki/Dudo), Wikipedia
+- [Liar's Dice](https://folkhistory.blogspot.com/2014/05/liars-dice.html), Folklore in History, 9 May 2014
+- [Perudo: the dice game bringing people back together](https://www.sohohouse.com/house-notes/issue-006/film-and-entertainment/perudo-the-dice-game-bringing-people-back-together), Soho House
+- [SdJ Re-Reviews #15: Bluff](https://opinionatedgamers.com/2015/07/13/sdj-re-reviews-15-bluff-a-k-a-liars-dice-or-call-my-bluff/), The Opinionated Gamers
+
 ## Mehen, Vingt-et-un and Surakarta (0.76.0)
 
 | Placard | Claims | Source |

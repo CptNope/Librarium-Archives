@@ -4,7 +4,7 @@
 
 **Wing IV · Printed Boards and Parlour Tables** · 1688 CE · France, then the American West
 
-[← Cards Not for Playing](notforplay.md) · [All games](README.md) · [Dominoes →](dominoes.md)
+[← Cards Not for Playing](notforplay.md) · [All games](README.md) · [Peg Solitaire →](pegs.md)
 
 | | |
 | --- | --- |

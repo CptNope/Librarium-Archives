@@ -2,17 +2,17 @@
 
 The Archives are one long hall in six wings, walked in date order from the first board games to games still played around the world today. Each exhibit has a placard (history, dates and how sure we are of the rules) and, where the rules are known well enough, a table where the visitor plays the Scribe.
 
-**98 exhibits, 93 of them playable.** Each one also has [a page of its own](games/README.md), with a turn diagram, the rules as played and the Scribe's notes. The hall ends at a lectern featuring Librarium's own games (Phoenix Farm, Calendra, The Great Chase and Royal Threadcount) under an arch signed *Different fables for different tables*.
+**100 exhibits, 96 of them playable.** Each one also has [a page of its own](games/README.md), with a turn diagram, the rules as played and the Scribe's notes. The hall ends at a lectern featuring Librarium's own games (Phoenix Farm, Calendra, The Great Chase and Royal Threadcount) under an arch signed *Different fables for different tables*.
 
 ```mermaid
 pie showData
     title Exhibits by wing (playable tables)
     "Wing I · 5 of 6" : 6
-    "Wing II · 9 of 11" : 11
+    "Wing II · 10 of 11" : 11
     "Wing III · 12 of 12" : 12
-    "Wing IV · 26 of 28" : 28
+    "Wing IV · 27 of 29" : 29
     "Wing V · 20 of 20" : 20
-    "Wing VI · 21 of 21" : 21
+    "Wing VI · 22 of 22" : 22
 ```
 
 ```mermaid
@@ -82,7 +82,7 @@ timeline
 | Exhibit | Date | Rules | In the Archives |
 | --- | --- | --- | --- |
 | Petteia | by 443 BCE | Mostly lost | On display (the board is our guess) |
-| Liubo | by the 4th century BCE | Lost; reconstructions only | On display (after the Mawangdui set) |
+| Liubo | by the 4th century BCE | Lost; reconstructions only | Playable as a reconstruction of our own, and the placard says so (the board after the Mawangdui set) |
 | Weiqi (Go) | by the 4th century BCE | Unbroken tradition | Playable on a 9 × 9 board; the 17 × 17 Han-style board is on display |
 | Ludus latrunculorum | by the 1st century BCE | Lost | Playable as a modern reconstruction (Locus Ludi, "Piso" rules) |
 | Duodecim scripta (Twelve Lines) | 1st century BCE onward | Lost | Playable as a modern reconstruction (Austin and Murray, in the Getty Museum's version) |
@@ -98,6 +98,7 @@ Rule choices, each a modern reconstruction stated as such on the placard:
 - **Ludus latrunculorum:** the "Piso" rules of Locus Ludi (University of Fribourg). An 8 × 8 board; twenty counters each, placed one at a time with no captures. Then a counter steps one square orthogonally, and may not step straight back to the square it just left. A counter trapped between the mover and another enemy counter along a line is taken, several at once if so; a counter in a corner is trapped by the two squares beside it; moving between two enemies is safe. The game ends when a player is down to one counter or cannot move, and whoever has taken more wins. House rule: 30 moves each without a capture also ends it.
 - **Duodecim scripta:** fifteen pieces and three dice a side, every die used if it can be. Pieces enter on your half of the middle row by the number thrown, then run along the far row right to left and back along the near row; the Scribe enters on the other half and shares the course. No piece leaves the home row until all fifteen are on; a single piece can be hit and must re-enter before anything else moves; two together block. Bearing off from the last six spaces needs exact throws. The route follows the Getty's numbered board; the rules are reconstructions, and the placard says so.
 - **Patolli:** the reconstruction most often given today, from Diego Durán's account. 52 houses; six markers and six treasures each; five beans (1 to 4 marks move that many, all five move 10, none costs an offering to Macuilxochitl). A 1 enters a marker on its centre house; markers run the whole circuit clockwise and leave by exact count. No landing on an occupied house except in the centre, where an enemy is sent back and its owner pays a treasure. Dark houses cost a treasure; red tips give another throw. Our choices: a treasure is paid for each completed circuit, the game is one round, and when one side has all six markers home (or after 150 throws each) the side with more treasures wins. A player who cannot pay loses. Three or four can play, each from a centre house of their own: a dark house pays into the offerings, a completed circuit earns a treasure from every other player, and a player who cannot pay is out while the rest play on.
+- **Liubo:** no rules survive, so the table plays a reconstruction of our own, and the placard and the rules say so. What it keeps from the sources: six pieces and six sticks a side (the Mawangdui set); the owl, the fish in the water and six tokens to win (the *Book of Ancient Bo*, as quoted by Zhang Zhan); and killing (Lien-sheng Yang, 1947). What it invents: a ring of sixteen stations through the T, L and V marks and the four circles, run the same way round by both sides from opposite T's; the sticks counted 1 to 6 by marked sides, none counting 6; one piece to a station; a piece that comes round to its own T stood on end as an owl; only an owl kills, and never on a T; an owl ending on a T catches a fish (a token). First to six tokens wins, or three for a short game. The Haihun slips of rules found in 2019 are still being read.
 - **Hnefatafl:** the Copenhagen rules (Aage Nielsen, Adam Bartley and Tim Millar, 2012), simplified. 24 attackers move first against the king and 12 defenders. Pieces move like rooks; only the king may stop on the throne or the corners, and anyone may pass over the empty throne. Capture by trapping between two of yours; corners are hostile to all, the throne to attackers always and to defenders when empty. The armed king is taken by four attackers, or three beside the throne, and never on the edge. The king wins on a corner; the attackers win by taking him or by surrounding him and every defender. Left out: the shieldwall capture, the exit fort and the ban on repetition. House rule: 150 moves each is a draw.
 
 ## Wing III: Kings, Cards and Courts (c. 480–1450 CE)
@@ -162,6 +163,7 @@ timeline
     1630s CE : Cribbage
     1685–1805 CE : Cards Not for Playing
     1688 CE : Faro
+    by 1697 CE : Peg Solitaire
     18th century CE : Dominoes : Scopa : Snakes and Ladders
     1732 CE : Tablut : Pope Joan
     1742 CE : Whist (Hoyle)
@@ -190,6 +192,7 @@ timeline
 | Cribbage | 1630s CE | Still played | Playable: six-card cribbage for two, five-card for three, or four in partnerships, to 61 or 121, pegged on a board |
 | Cards Not for Playing | 1685–1805 CE | Examples survive | Display: card money, Grace's Card, an admission card, Voltaire's note, an invitation |
 | Faro | 1688 CE (pharaon); the American West | Survive in print | Playable against the bank, alone or with up to five other punters: flat and coppered bets, high card and calling the turn, with a case keeper |
+| Peg Solitaire | by 1697 CE (France: the *Mercure galant*, August 1697) | Still played | Playable alone: the English board of 33 holes or the French of 37, with Undo and Hint |
 | Dominoes | 18th century CE (Europe) | Still played | Playable: the Draw game for two to four |
 | Scopa | 18th century CE (Naples) | Still played | Playable: Scopa for two or three, or scopone for four, to 11 or 21, with Italian cards |
 | Tablut | recorded 1732 CE (Linnaeus) | Partly reconstructed | Playable, as the king's side |
@@ -222,6 +225,7 @@ Rule choices:
 - **Bézique:** two-handed Bézique with 64 cards, as on pagat.com: one meld after each trick won while the stock lasts, chosen from a list; a card may count again in another kind of meld but never the same kind, a marriage cannot be taken out of a sequence, and every meld needs a card from the hand. The seven of trumps scores 10 when turned up, swapped or shown. After the stock, melds return to the hand and you must follow suit, win if you can, and trump if void. Brisques and the last trick score 10 each; a game is to 1,000, or one deal.
 - **The Pack switch** at Piquet, Karnöffel, Primero, Whist, Cribbage, Scopa, Bézique, Euchre, Ombre, Cassino, Conquian, Skat, Pinochle, Pope Joan, Nain Jaune, Hearts and Vingt-et-un redraws the cards in French, German, Swiss or Latin suits, and the messages name them to match (leaves, bells and acorns; Ober and Unter; cups, coins and swords). The suits are matched as players matched them: spades with leaves, shields and swords; hearts with hearts, roses and cups; diamonds with bells and coins; clubs with acorns and batons. The game does not change.
 - **Vingt-et-un:** the French rules of 1817, with Hoyle's passing of the bank (1800). A 52-card pack; the court cards count 10, an ace 1 or 11. Every punter stakes 1 to 5 chips; the banker, chosen by lot, then deals two cards each, one at a time. A natural (ace and ten-card) is paid double at once; a banker's natural takes double from every punter except one with a natural, between whom nothing changes hands. Each punter sticks or draws in turn, and one who goes over 21 pays at once; the banker then turns up and plays: over 21, it pays every punter still in; otherwise it pays each higher hand and is paid by each lower one, and a tie stands off (in both the French rules and Hoyle). The first punter with a natural takes the bank at the next deal, or, with that rule off under Options, the bank passes to the left every deal. Each player starts with 50 chips; twelve or twenty-four deals. Later additions, such as the five-card trick of Pontoon and the doubling and splitting of blackjack, are left out.
+- **Peg Solitaire:** the English board of 33 holes, the centre empty, or the French of 37, the hole in the middle of the second row empty (the French board cannot be solved from an empty centre). Jump a peg over a neighbour, along a row or column, into an empty hole, and take the peg jumped over. One peg left solves it; one in the centre, on the English board, is the classic finish. There is no Scribe; Undo and Hint are open (Hint follows a known solution, or searches one out from where you are), and Give up ends the game.
 - **Patience:** Klondike, after the usual rules: build down in alternating colours, kings to empty columns, foundations up by suit, unlimited passes through the stock (draw one or three). Cards may come back down from a foundation. Once every card is face up and the stock is spent, the rest go up by themselves. There is no Scribe; Undo and Hint are open, and Give up ends the game.
 - **Euchre:** four-handed, after pagat.com, with American scoring to 10: one round of ordering up the turned card, then a round of naming another suit; everyone passing twice throws the deal in (no "stick the dealer"). Going alone is declared once trumps are made rather than with the bid. With the Joker (the Best Bower, top trump), a Joker turned up makes the dealer's side the makers and the dealer names trumps.
 - **Ombre:** three-handed, after pagat.com and Wikipedia. A 40-card pack; nine cards each and a talon of thirteen. Bids, low to high: Entrada (name trumps, exchange) and Solo (name trumps, no exchange); a pass is final, and if all three pass the deal moves on. The Ombre exchanges first at Entrada, then each defender in turn from what is left. Matadors (spadille, manille, basta) are forced only by a higher matador. Sacada: each defender pays the stake (1, or 3 at Solo); puesta: the Ombre pays each; codille: the Ombre pays each, and the defender with most twice. Vuelta, the lower bids, the vole and the surrender are left out. Six or twelve deals.
@@ -309,7 +313,7 @@ Rule choices:
 
 ## Wing VI: Games of the World
 
-Games from the Pacific, Africa, Asia, the Great Plains and the Maya lands that the long road of the earlier wings passes by, grouped by where they are played rather than by date.
+Games from the Pacific, Africa, Asia, the Great Plains, the Maya lands and the Andes that the long road of the earlier wings passes by, grouped by where they are played rather than by date.
 
 ```mermaid
 mindmap
@@ -342,6 +346,8 @@ mindmap
       Zohn Ahl
     The Maya lands
       Puluc
+    The Andes
+      Liar's Dice
     Java
       Surakarta
 ```
@@ -356,6 +362,7 @@ mindmap
 | Ma Diao | by c. 1600 CE (late Ming) | Partly reconstructed (Andrew Lo, after Pan Zhiheng and Feng Menglong) | Playable: a banker against three, eight tricks, with money cards drawn in our own style |
 | Jungle (dou shou qi) | 20th century | Still played | Playable on the 7 × 9 board with two rivers |
 | Puluc (bul) | recorded in 1906 (Sapper) | Recorded by Sapper, Culin and Bell; Verbeeck (1998) | Playable: five stones a side on a road of nine spaces, with prisoners carried home in towers |
+| Liar's Dice (Dudo) | traditional | Still played | Playable: three to six players, five dice each under a cup, ones wild, calza optional |
 | Zohn Ahl | recorded in the 1890s (Culin) | Recorded by Culin (1898, 1907) | Playable: two awls round forty stones, with eight or sixteen counters |
 | Makruk | traditional | Still played | Playable, with the counting rules kept for you |
 | Bagh-chal | traditional | Still played | Playable as either side |
@@ -380,6 +387,7 @@ Rule choices:
 - **Jungle:** modern Chinese rules. Blue moves first; animals step one square orthogonally and take equal or lower ranks; the rat takes the elephant (only from land), swims, and blocks leaps; the lion and the tiger both leap the rivers along rows and columns (some sets allow only the lion sideways). An animal in an enemy trap has no rank. Win by entering the den or taking every animal. A threefold repetition, a side with no move, or 50 moves each without a capture is a draw.
 - **Zohn Ahl:** after Culin's account as Wikipedia gives it: forty stones in four tens, creeks at two opposite gaps and dry branches at the other two; four staves, none flat counting 10, one to three flat counting as many, and with the green sahe flat 1, 2, 3 or 6; 10, 6, and 1 or 3 with the sahe throw again. The two awls start at the same creek and go opposite ways; landing on your own 20th or 40th stone falls in (back to the start, a counter to the other side); landing on the other awl whips it back for a counter; going right round takes a counter. Win them all. How many counters there were is not fixed: eight or sixteen here. Two players only, not the teams the Kiowa also played in.
 - **Puluc:** R. C. Bell's two-player game (1960) from Karl Sapper's account of the Kekchi (1906): a road of nine spaces between two houses, five stones a side running at each other, one throw of four maize kernels a turn (the black sides counted, none counting 5). A stone may jump others but not land on its own side; landing on an enemy stone or tower takes it, the tower turns for its owner's house, and a tower that gets home kills the enemy stones in it and frees its own. Bell also lets a player free their own stone from the middle of a tower they control; the hall frees them only when the tower gets home, unless Free your own from a tower is turned on under Options: then the part of the tower from the enemy stone on yours upward may move on by itself, leaving your stone free on the space. After 200 throws each, the side that has killed more wins (Bell gives no limit).
+- **Liar's Dice:** Dudo as commonly played: five dice and a cup each; bids on how many of one face lie under all the cups together, ones wild and no opening on ones (both can be turned off: Ones are wild under Options). A raise is more of any face, or as many of a higher face; to ones, half as many rounded up; back from ones, more than twice as many. The table offers each face at the lowest raise and one above it. Dudo lifts every cup: a short bid costs the bidder a die, one that stands costs the doubter. The calza (calling the bid exact, to win a die back or lose one) is under Options, off by default. The loser starts the next round; the last with dice wins. Palifico, the special round at one die, is left out. Against the Scribe, losing your last die ends the game.
 - **Makruk:** Thai rules: no castling, no double pawn step, promotion on the sixth rank to a met, stalemate drawn. The counts: once no unpromoted pawn is left, mate must come within 64 moves; once a side has only its khun, the other must mate within a limit set by its pieces (8 with two rueas, 16 with one, 22 with two khons, 32 with two horses, 44 with one khon, otherwise 64), counted from the number of pieces on the board.
 - **Kōnane:** black lifts a stone from the centre or a corner, white lifts one beside the gap, and from then on every move is a capture. Multiple jumps run in a straight line and may stop anywhere. The first player who cannot capture loses.
 - **Surakarta:** the rules as published in 1970: a step to any of the eight neighbouring points, or a capture that runs along a circuit, round at least one corner loop, over empty points only (a point may be passed twice; that the capturing piece's own starting point counts as empty is our reading, as the sources do not say), to an enemy piece. Capturing is never forced. Take all twelve to win. The traditional end by agreement, when play stalls, is here forty moves each without a capture, and more pieces wins (house rule).
@@ -399,7 +407,7 @@ Rule choices:
 | Exhibit | Why it stays on display |
 | --- | --- |
 | Başur Höyük pieces | No board survives, and no rules. |
-| Petteia, Liubo | Only partial or competing reconstructions. |
+| Petteia | Only partial or competing reconstructions. |
 | Hare and Hounds (not yet an exhibit) | Sources disagree on the lines of its eleven-point board. |
 
 See the [roadmap](roadmap.md).

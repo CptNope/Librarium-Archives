@@ -35,13 +35,14 @@ timeline
     0.67–0.71 : Scoring charts · Hanafuda repainted · Components lists · Original or English labels · Touring
     0.72–0.75 : Thrown dice, then back to the bar · More scoring charts · Poker · Salvo · Puluc
     0.76 : Mehen made playable · Vingt-et-un · Surakarta
+    0.77 : Liubo made playable · Peg Solitaire · Liar's Dice
 ```
 
 ```mermaid
 pie showData
     title Exhibits
-    "Playable" : 93
-    "On display" : 5
+    "Playable" : 96
+    "On display" : 4
 ```
 
 ## Open
@@ -53,6 +54,7 @@ pie showData
 
 ## Done
 
+- [x] 0.77: Liubo made playable, as a reconstruction of our own and labelled so; and two new playable exhibits: Peg Solitaire (by 1697), on the English board or the French, with Undo and a Hint that can solve it from anywhere solvable, and Liar's Dice (Dudo), three to six players bluffing on dice hidden under cups
 - [x] 0.76: Mehen made playable, as a reconstruction of our own and labelled so; and two new playable exhibits: Vingt-et-un (by 1611), a banker against the punters with Poker's chips, and Surakarta, the Javanese game of loops
 - [x] 0.72–0.75: dice and sticks thrown on the table, then shown beside the message again with the table's own pieces turned in place; scoring charts at the throwing and trick-taking tables; and three new playable exhibits: draw Poker (by 1850) for three to six, Salvo (1931), the paper game behind Battleship, and Puluc, the Maya running fight
 - [x] 0.67–0.71: from Librarium Games' notes, scoring charts, Hanafuda repainted after the traditional designs, a components list in the rules, original or English labels; and Touring (1906), the forerunner of Mille Bornes, playable

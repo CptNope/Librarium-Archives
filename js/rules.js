@@ -6949,6 +6949,444 @@
     snapshot() { return [this.pos.map(a => a.slice()), this.lion.map(L => (L ? { at: L.at, dir: L.dir } : null)), this.throws, this.over, this.eaten.slice()]; },
     restore(s) { this.pos = s[0].map(a => a.slice()); this.lion = s[1].map(L => (L ? { at: L.at, dir: L.dir } : null)); this.throws = s[2]; this.over = s[3]; this.eaten = s[4].slice(); },
   };
+  /* -------------------------------------------------------------------- Liubo
+     "Six sticks", the great board game of Han China. Its rules are lost, so
+     this table plays a reconstruction of our own, built on what the sources
+     keep: six pieces a side moved by throws of six sticks (the Mawangdui set);
+     a piece that reaches a certain place stood on end as an "owl"; two "fish"
+     in the "water" at the centre of the board, caught for tokens, and six
+     tokens to win (the Book of Ancient Bo, as quoted in the Jin dynasty); and
+     pieces killing one another (Lien-sheng Yang's reconstruction).
+     The route is ours: sixteen stations, the board's twelve T, L and V marks
+     and the four circles between, visited in a ring. Station 0 is the T at
+     the visitor's side of the water, and the ring runs clockwise (seen from
+     above): T, L, V, circle, and on to the next T. You enter at station 0, the
+     Scribe at station 8, its opposite T. */
+  const LB_P = { 1: 6 / 64, 2: 15 / 64, 3: 20 / 64, 4: 15 / 64, 5: 6 / 64, 6: 2 / 64 }; // chances of each throw
+  const LB_N = 16, LB_START = [0, 8];
+  const lbIsT = s => s % 4 === 0;
+  const LIUBO = {
+    id: 'liubo', name: 'Liubo', dice: true, sticks: 6, first: 0, N: LB_N, START: LB_START, isT: lbIsT, extraNote: '',
+    variants: [{ id: '6', label: 'Six fish to win' }, { id: '3', label: 'Three fish (a short game)' }], variant: '6', variantLabel: 'Game',
+    setVariant(id) { this.variant = id === '3' ? '3' : '6'; },
+    get target() { return +this.variant; },
+    rules: [
+      'The rules of Liubo are lost. This table plays a reconstruction of our own, built on the few things the sources say; it is a guess, like every Liubo played today.',
+      'Pieces travel a ring of sixteen stations: the board\'s T, L and V marks and the four circles between them, taken in turn round the board. You have six pale pieces and enter at the T on your side of the water; the Scribe has six black ones and enters at the T across from you. Both go the same way round.',
+      'Throw six sticks and count the marked sides: 1 to 6 count as many, and none counts 6 too. Each throw moves one of your pieces that many stations: bring a piece onto the board (your T is the first station) or move one already on it.',
+      'Two pieces never share a station: a piece may pass over others but not land on one.',
+      'A piece that comes all the way round to your T again is stood on end there, as an "owl" (a throw that would take it further ends there). Owls go on round the ring.',
+      'An owl may land on one of the Scribe\'s pieces and kill it: the piece goes back off the board to start again, owl or not. Nothing is killed on a T, at the edge of the water, and an ordinary piece kills nothing.',
+      'An owl that ends its move on any of the four T marks, at the edge of the water, catches a fish: take a token. The fish goes back into the water at once.',
+      'You must move if you can. The first to take six tokens wins (or three, for a short game, under Options).'
+    ],
+    source: 'A reconstruction of our own. The six pieces and six sticks follow the Mawangdui set; the owl, the fish in the water and the six tokens follow the Book of Ancient Bo, as quoted by Zhang Zhan; killing follows Lien-sheng Yang (1947). The route, the throws, entering, which pieces kill and where owls fish are our choices. More than a thousand bamboo slips of rules from the Haihun tomb, reported in 2019, may one day say how it was really played.',
+    init() {
+      this.pc = [0, 1].map(() => Array.from({ length: 6 }, () => ({ at: -1, steps: 0, owl: false })));
+      this.tokens = [0, 0]; this.kills = [0, 0]; this.throws = 0; this.over = null;
+    },
+    roll() { const f = Array.from({ length: 6 }, () => (Math.random() < 0.5 ? 1 : 0)); const n = f.reduce((a, b) => a + b, 0); return { faces: f, value: n || 6 }; },
+    rollName(r) { return r.faces.some(f => f) ? String(r.value) : 'no marked side: 6'; },
+    // Who stands on station s: { pl, k } or null.
+    who(s) { for (const pl of [0, 1]) { const k = this.pc[pl].findIndex(p => p.at === s); if (k >= 0) return { pl, k }; } return null; },
+    // Where piece p of pl would end after v stations, and whether it is then stood up as an owl.
+    dest(pl, p, v) {
+      if (p.at < 0) return { to: (LB_START[pl] + v - 1) % LB_N, steps: v, owl: false };
+      if (p.owl) return { to: (p.at + v) % LB_N, steps: p.steps + v, owl: true };
+      if (p.steps + v > LB_N) return { to: LB_START[pl], steps: LB_N + 1, owl: true, rise: true }; // round to its own T: stood on end
+      return { to: (p.at + v) % LB_N, steps: p.steps + v, owl: false };
+    },
+    legal(pl, value) {
+      if (this.over) return [];
+      const out = [], waiting = this.pc[pl].findIndex(p => p.at < 0);
+      this.pc[pl].forEach((p, k) => {
+        if (p.at < 0 && k !== waiting) return; // the pieces off the board are all alike
+        const d = this.dest(pl, p, value), o = this.who(d.to);
+        if (o && (o.pl === pl || lbIsT(d.to) || !p.owl)) return; // only an owl kills, and never on a T, at the water's edge
+        out.push({ pl, k, kind: p.at < 0 ? 'enter' : d.rise ? 'rise' : p.owl ? 'owl' : 'move', from: p.at, to: d.to, steps: d.steps, kill: o ? o.k : -1, fish: p.owl && lbIsT(d.to) });
+      });
+      return out;
+    },
+    // The stations a piece passes, for the table to hop it along.
+    steps(m) {
+      const out = [], start = m.from < 0 ? (LB_START[m.pl] + LB_N - 1) % LB_N : m.from;
+      for (let s = start; s !== m.to;) { s = (s + 1) % LB_N; out.push(s); }
+      return out;
+    },
+    apply(m) {
+      const me = m.pl === 0, res = { note: '' }, opp = 1 - m.pl, p = this.pc[m.pl][m.k], notes = [];
+      this.throws++;
+      p.at = m.to; p.steps = m.steps; if (m.kind === 'rise') p.owl = true;
+      if (m.kill >= 0) {
+        const q = this.pc[opp][m.kill], wasOwl = q.owl;
+        q.at = -1; q.steps = 0; q.owl = false; this.kills[m.pl]++; res.caps = [m.to];
+        notes.push(me ? `You kill one of the Scribe's ${wasOwl ? 'owls' : 'pieces'}.` : `The Scribe kills one of your ${wasOwl ? 'owls' : 'pieces'}.`);
+      }
+      if (m.kind === 'rise') { notes.push(me ? 'Your piece comes round to your T and is stood on end: an owl.' : 'A Scribe\'s piece comes round and is stood on end: an owl.'); res.owl = true; }
+      if (m.fish) {
+        this.tokens[m.pl]++; res.fish = true;
+        notes.push(me ? `Your owl catches a fish (${this.tokens[0]} of ${this.target}).` : `The Scribe's owl catches a fish (${this.tokens[1]} of ${this.target}).`);
+        if (this.tokens[m.pl] >= this.target) this.over = { winner: m.pl, text: me ? `You took ${this.target} fish, against ${this.tokens[1]} for the Scribe.` : `The Scribe took ${this.target} fish, against your ${this.tokens[0]}.` };
+      }
+      if (!this.over && this.throws >= 600) {
+        const [a, b] = this.tokens;
+        this.over = { winner: a > b ? 0 : b > a ? 1 : -1, text: `After 300 throws each, you have ${a} fish and the Scribe ${b}.` };
+      }
+      res.note = notes.join(' ');
+      return res;
+    },
+    extra() { return false; },
+    done() { return !!this.over; },
+    final() { return this.over; },
+    result() { return this.over; },
+    // The chance that side pl, throwing next, can land a piece on station s (to kill what stands there).
+    reach(pl, s) {
+      let p = 0;
+      if (lbIsT(s)) return 0;
+      for (const v of [1, 2, 3, 4, 5, 6]) if (this.pc[pl].some(q => q.owl && this.dest(pl, q, v).to === s)) p += LB_P[v];
+      return p;
+    },
+    // The chance that side pl, throwing next, can catch a fish.
+    fishing(pl) {
+      let p = 0;
+      for (const v of [1, 2, 3, 4, 5, 6]) if (this.pc[pl].some(q => { const s = (q.at + v) % LB_N, o = this.who(s); return q.owl && lbIsT(s) && !o; })) p += LB_P[v];
+      return p;
+    },
+    // What the position is worth to pl, with mover to throw next.
+    worth(pl, mover) {
+      let v = 0;
+      for (const side of [pl, 1 - pl]) {
+        const sign = side === pl ? 1 : -1;
+        let w = this.tokens[side] * 40;
+        for (const q of this.pc[side]) {
+          if (q.at < 0) continue;
+          const val = q.owl ? 24 : 3 + q.steps * 0.9;
+          w += val - (side === mover ? 0 : this.reach(1 - side, q.at) * val);
+        }
+        if (side === mover) w += this.fishing(side) * 40;
+        v += sign * w;
+      }
+      return v;
+    },
+    ahead(pl, mover, depth) {
+      let v = 0;
+      for (const t of [1, 2, 3, 4, 5, 6]) {
+        const ms = this.legal(mover, t);
+        let best = mover === pl ? -Infinity : Infinity;
+        if (!ms.length) best = depth > 1 ? this.ahead(pl, 1 - mover, depth - 1) : this.worth(pl, 1 - mover);
+        for (const m of ms) {
+          const was = this.snapshot(); this.apply(m);
+          const w = this.over ? (this.over.winner === pl ? 1000 : this.over.winner < 0 ? 0 : -1000) : depth > 1 ? this.ahead(pl, 1 - mover, depth - 1) : this.worth(pl, 1 - mover);
+          this.restore(was);
+          if (mover === pl ? w > best : w < best) best = w;
+        }
+        v += LB_P[t] * best;
+      }
+      return v;
+    },
+    aiPlan(pl, moves) {
+      if (!moves.length) return [];
+      const lvl = LEVEL.name;
+      if (lvl === 'gentle' && Math.random() < 0.4) return [moves[(Math.random() * moves.length) | 0]];
+      let best = moves[0], bv = -Infinity;
+      for (const m of moves) {
+        const was = this.snapshot();
+        this.apply(m);
+        let v = this.over ? (this.over.winner === pl ? 1000 : this.over.winner < 0 ? 0 : -1000) : 0;
+        if (lvl === 'gentle') v += (m.fish ? 20 : 0) + (m.kill >= 0 ? 8 : 0) + (m.kind === 'rise' ? 6 : 0);
+        else if (lvl === 'sharp' && !this.over) v += this.ahead(pl, 1 - pl, 2);
+        else v += this.worth(pl, 1 - pl);
+        this.restore(was);
+        v += Math.random() * pick(3, 0.6, 0.05);
+        if (v > bv) { bv = v; best = m; }
+      }
+      return [best];
+    },
+    snapshot() { return [this.pc.map(a => a.map(p => Object.assign({}, p))), this.tokens.slice(), this.kills.slice(), this.throws, this.over]; },
+    restore(s) { this.pc = s[0].map(a => a.map(p => Object.assign({}, p))); this.tokens = s[1].slice(); this.kills = s[2].slice(); this.throws = s[3]; this.over = s[4]; },
+  };
+  /* ---------------------------------------------------------- Peg Solitaire
+   * The French court's puzzle of the 1690s, for one player. Holes are on a 7 x 7 grid, index r*7+c, row 0 the far
+   * side; the English board is the cross of 33 holes, the French adds the four holes at the inner corners (37).
+   * b[i] is -1 off the board, 0 an empty hole, 1 a peg. A move jumps a peg over a neighbour, along a row or a
+   * column, into an empty hole beyond, and the peg jumped over is taken off. */
+  const PG_N = 7;
+  const pgOn = (variant, r, c) => r >= 0 && c >= 0 && r < PG_N && c < PG_N && ((r >= 2 && r <= 4) || (c >= 2 && c <= 4) || (variant === 'french' && (r === 1 || r === 5) && (c === 1 || c === 5)));
+  const PG_START = { english: 24, french: 10 }; // the hole left empty at the start: the centre (English); (1, 3) (French)
+  const PG_DIRS = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+  let pgDead = null; // positions the search knows lead nowhere, for this game's board (kept off the engine, so undo and saves never copy it)
+  const PG_POW = Array.from({ length: PG_N * PG_N }, (_, i) => 2 ** i);
+  // A solution for each board from its starting hole, worked out once by the search below (Hint follows it while the
+  // board is still on its way; off it, Hint searches afresh). English ends in the centre; French at (5, 3).
+  const PG_BOOK = {
+    english: [[10, 24], [15, 17], [2, 16], [4, 2], [17, 15], [14, 16], [18, 4], [20, 18], [23, 9], [2, 16], [21, 23], [23, 9], [25, 11], [4, 18], [27, 25], [25, 11], [37, 23], [28, 30], [30, 16], [9, 23], [23, 25], [32, 18], [11, 25], [34, 32], [31, 33], [46, 32], [25, 39], [44, 46], [46, 32], [33, 31], [38, 24]],
+    french: [[8, 10], [11, 9], [22, 8], [8, 10], [17, 15], [3, 17], [14, 16], [17, 15], [19, 17], [24, 10], [28, 14], [14, 16], [23, 9], [2, 16], [33, 19], [12, 26], [31, 33], [29, 31], [33, 19], [20, 18], [25, 11], [4, 18], [44, 30], [46, 32], [31, 33], [34, 32], [45, 31], [31, 33], [40, 26], [27, 25], [25, 11], [11, 9], [9, 23], [23, 37], [36, 38]],
+  };
+  const PEGS = {
+    id: 'pegs', name: 'Peg Solitaire', dice: false, solo: true, first: 0,
+    variants: [{ id: 'english', label: 'English board, 33 holes' }, { id: 'french', label: 'French board, 37 holes' }], variant: 'english', variantLabel: 'Board',
+    setVariant(id) { this.variant = id === 'french' ? 'french' : 'english'; },
+    get followPrompt() { return this.prompt0(); },
+    get start() { return PG_START[this.variant]; },
+    rules: [
+      'A puzzle for one. Every hole has a peg but one: on the English board of 33 holes the centre is empty; on the French board of 37, the hole in the middle of the second row.',
+      'A move jumps one peg over a peg next to it, along a row or a column (never diagonally), into an empty hole just beyond. The peg jumped over is taken off the board. Pick a peg, then the hole it lands in; a peg with one jump goes at once.',
+      'Go on until no peg can jump. Leave a single peg and you have solved it; on the English board, a single peg in the centre is the classic finish. Hint shows a move that can still lead to one peg, when one can.',
+      'The French board cannot be solved to one peg from an empty centre, which is why it starts with another hole empty.'
+    ],
+    source: 'The rules as the Mercure galant gave them in August 1697, the first known description in print, on the boards still sold today. Choosing the French board\'s starting hole, Undo and Hint are the hall\'s.',
+    init() {
+      this.b = Array.from({ length: PG_N * PG_N }, (_, i) => (pgOn(this.variant, (i / PG_N) | 0, i % PG_N) ? 1 : -1));
+      this.b[this.start] = 0; this.moves = 0; this.toMove = 0; this.over = null; pgDead = null;
+    },
+    get left() { return this.b.filter(v => v === 1).length; },
+    prompt0() { return `${this.left} pegs left. Pick a peg to jump.`; },
+    jumps(b, out) {
+      for (let i = 0; i < b.length; i++) {
+        if (b[i] !== 1) continue;
+        const r = (i / PG_N) | 0, c = i % PG_N;
+        for (const [dr, dc] of PG_DIRS) {
+          const r2 = r + 2 * dr, c2 = c + 2 * dc;
+          if (r2 < 0 || c2 < 0 || r2 >= PG_N || c2 >= PG_N) continue;
+          const over = (r + dr) * PG_N + c + dc, to = r2 * PG_N + c2;
+          if (b[over] === 1 && b[to] === 0) out.push({ from: i, over, to });
+        }
+      }
+      return out;
+    },
+    legal(pl) {
+      if (this.over || pl !== 0) return [];
+      const out = this.jumps(this.b, []).map(m => Object.assign({ pl, kind: 'jump', caps: [m.over] }, m));
+      if (out.length) out.push({ pl, kind: 'giveup', label: 'Give up' });
+      return out;
+    },
+    apply(m) {
+      if (m.kind === 'giveup') { this.finish(true); return { note: '' }; }
+      this.b[m.from] = 0; this.b[m.over] = 0; this.b[m.to] = 1; this.moves++;
+      if (!this.jumps(this.b, []).length) this.finish(false);
+      return { note: '', caps: [m.over] };
+    },
+    finish(gaveUp) {
+      const n = this.left, centre = n === 1 && this.b[24] === 1;
+      if (n === 1) this.over = { winner: 0, title: centre ? 'Solved, in the centre' : 'Solved', text: `One peg left${centre ? ', in the centre hole: the classic finish' : ''}, after ${this.moves} jumps.` };
+      else this.over = { winner: 1, title: gaveUp ? 'Put away for now' : 'No jump left', text: `${n} pegs left${gaveUp ? '' : ', and none can jump'}. ${n <= 3 ? 'Close: two or three left is good going.' : 'Undo a few jumps and try another way, or start again.'}` };
+    },
+    passTurn() { return 0; },
+    ended() { return !!this.over; },
+    final() { return this.over; },
+    result() { return null; },
+    /* Hint: a jump that can still lead to a single peg (in the centre on the English board, if that can still be
+     * done), found by searching ahead and remembering positions already known to fail. A search that runs too
+     * long gives up and falls back to a jump toward the middle. */
+    solve(b, wantCentre, budget) {
+      // Positions are kept as numbers, a bit for each hole with a peg (49 bits fit a double exactly), updated as
+      // pegs jump, so a position is looked up without building a string.
+      const dead = pgDead || (pgDead = [new Set(), new Set()]), seen = dead[wantCentre ? 1 : 0], P2 = PG_POW;
+      let key = 0, nodes = 0;
+      for (let i = 0; i < b.length; i++) if (b[i] === 1) key += P2[i];
+      const go = left => {
+        if (left === 1) return !wantCentre || b[24] === 1 ? [] : null;
+        if (seen.has(key)) return null;
+        if (++nodes > budget) throw new Error('budget');
+        for (const m of this.jumps(b, [])) {
+          b[m.from] = 0; b[m.over] = 0; b[m.to] = 1; key += P2[m.to] - P2[m.from] - P2[m.over];
+          const rest = go(left - 1);
+          b[m.from] = 1; b[m.over] = 1; b[m.to] = 0; key -= P2[m.to] - P2[m.from] - P2[m.over];
+          if (rest) return [m].concat(rest);
+        }
+        seen.add(key);
+        return null;
+      };
+      try { return go(b.filter(v => v === 1).length); } catch (e) { return undefined; }
+    },
+    aiPlan(pl = 0) {
+      const ms = this.legal(0).filter(m => m.kind === 'jump');
+      if (!ms.length) return this.legal(0);
+      // Still on the book's way? Then its next jump.
+      const at = this.b.join(''), book = PG_BOOK[this.variant], w = Array.from({ length: PG_N * PG_N }, (_, i) => (pgOn(this.variant, (i / PG_N) | 0, i % PG_N) ? 1 : -1));
+      w[this.start] = 0;
+      for (const [from, to] of book) {
+        if (w.join('') === at) { const m = ms.find(x => x.from === from && x.to === to); if (m) return [m]; }
+        w[from] = 0; w[(from + to) / 2] = 0; w[to] = 1;
+      }
+      const b = this.b.slice(), budget = 150000;
+      let path = this.variant === 'english' ? this.solve(b, true, budget) : null;
+      if (!path) path = this.solve(b, false, budget);
+      if (path && path.length) return [ms.find(m => m.from === path[0].from && m.to === path[0].to)];
+      // No way to one peg (or too long to find): the jump that leaves the most jumps open, toward the middle.
+      const d = i => Math.abs(((i / PG_N) | 0) - 3) + Math.abs((i % PG_N) - 3);
+      const score = m => { b[m.from] = 0; b[m.over] = 0; b[m.to] = 1; const n = this.jumps(b, []).length; b[m.from] = 1; b[m.over] = 1; b[m.to] = 0; return n * 4 - d(m.to); };
+      return [ms.reduce((a, m) => (score(m) > score(a) ? m : a))];
+    },
+  };
+  /* --------------------------------------------------------- Liar's Dice (Dudo)
+   * The bluffing dice game of the Andes, as Dudo ("I doubt it") is played: five dice each under a cup, bids on
+   * how many of a face lie under all the cups together, ones wild, and a challenge that costs someone a die.
+   * Three to six players, four by default, seated as at Poker (0 you, South, then round to the left).
+   *
+   * Dice are kept as numbers, like cards, so the online referee can hide them: die k of seat s showing face f is
+   * (s * 5 + k) * 6 + (f - 1). Each round every die is thrown again (the round number changes the ids' backs). */
+  const DD_SEAT = ['You', 'West', 'North', 'East'];
+  const DD_FACE = ['', 'one', 'two', 'three', 'four', 'five', 'six'], DD_FACES = ['', 'ones', 'twos', 'threes', 'fours', 'fives', 'sixes'];
+  const ddFace = id => (id % 6) + 1;
+  const ddName = id => `a die showing ${DD_FACE[ddFace(id)]}`;
+  const ddBid = (q, f) => `${q} ${q === 1 ? DD_FACE[f] : DD_FACES[f]}`;
+  // The chance that at least k of n unknown dice show a face, each with chance p.
+  function ddAtLeast(n, k, p) {
+    if (k <= 0) return 1; if (k > n) return 0;
+    let t = 0, c = 1;
+    for (let i = 0; i <= n; i++) { if (i >= k) t += c * p ** i * (1 - p) ** (n - i); c = (c * (n - i)) / (i + 1); }
+    return t;
+  }
+  function ddExactly(n, k, p) { if (k < 0 || k > n) return 0; let c = 1; for (let i = 0; i < k; i++) c = (c * (n - i)) / (i + 1); return c * p ** k * (1 - p) ** (n - k); }
+  const DUDO = {
+    id: 'dudo', name: "Liar's Dice", dice: false, cardName: ddName, seats: 4, seatCounts: [3, 4, 5, 6], seatsDefault: 4, handWord: 'cup',
+    get SEATS() { return this.seats === 4 ? DD_SEAT : ['You'].concat(roundNames(this.seats).slice(1)); },
+    face: ddFace, bidName: ddBid,
+    get first() { return this.people ? this.toMove : this.toMove === undefined || this.toMove === 0 ? 0 : 1; },
+    get followPrompt() { return this.prompt0(); },
+    toggles: [{ id: 'wild', label: 'Ones are wild', default: true }, { id: 'exact', label: 'Calza (call it exact)', default: false }], wild: true, exact: false,
+    setToggle(id, on) { if (id === 'wild') this.wild = !!on; if (id === 'exact') this.exact = !!on; },
+    rules: [
+      'Everyone has five dice and a cup. All shake at once and look under their own cup only.',
+      'Each turn, raise the bid or doubt it. A bid says how many dice of one face there are under all the cups together, yours included: "four fives". Ones are wild (as aces): they count as whatever face is bid. Start with any bid but ones.',
+      'A raise names more dice of any face ("five threes" after "four fives"), or as many of a higher face ("four sixes"). To bid ones, you may halve the number, rounding up: "two ones" after "four fives". Back from ones, bid more than twice as many: "five threes" after "two ones". The table offers each face at the lowest raise and one more.',
+      'Or call "Dudo!" ("I doubt it"): every cup is lifted and the dice counted. If there are fewer than the bid, the bidder loses a die; if there are as many or more, the one who doubted loses a die. Lost dice are out of the game.',
+      'With Calza on (under Options; also called calzo), instead of doubting you may call the bid exact: if it is, you win back a die you lost; if not, you lose a die.',
+      'Whoever lost a die starts the next round, with everyone throwing again (if they are out, the next player still in starts). Run out of dice and you are out; the last player with dice wins. With Ones are wild off, ones are an ordinary face, the lowest.'
+    ],
+    source: 'Dudo as it is commonly played in South America and set down in rule books since: five dice each, ones wild, the halving and doubling rules for bidding ones, and the calza (calzo) as a common option, without the limits some tables put on it. The table offers each face at the lowest raise and one more (a bid can be pushed higher in play); the special round some play at one die (palifico) is left out.',
+    init() {
+      if (!this.seatCounts.includes(this.seats)) this.seats = this.seatsDefault;
+      this.n = this.seats; this.count = Array(this.n).fill(5); this.roundNo = 0; this.over = null; this.decided = null;
+      this.toMove = (Math.random() * this.n) | 0; this.last = null; this.notes = [];
+      this.throwAll();
+    },
+    seatList() { return Array.from({ length: this.n }, (_, s) => s); },
+    who(s) { return isYou(this, s) ? 'You' : this.people ? roundNames(this.n)[s] : this.SEATS[s]; },
+    v(s, verb, verbs) { return isYou(this, s) ? verb : verbs; },
+    alive() { return this.seatList().filter(s => this.count[s] > 0); },
+    nextAlive(s) { for (let k = 1; k <= this.n; k++) { const t = (s + k) % this.n; if (this.count[t] > 0) return t; } return s; },
+    throwAll() {
+      this.roundNo++;
+      this.cups = this.seatList().map(s => Array.from({ length: this.count[s] }, (_, k) => (s * 5 + k) * 6 + ((Math.random() * 6) | 0)));
+      this.bid = null; this.bids = []; this.stage = 'bid'; this.shown = false;
+      if (this.count[this.toMove] <= 0) this.toMove = this.nextAlive(this.toMove);
+    },
+    total() { return this.count.reduce((a, b) => a + b, 0); },
+    // How many dice count for a face: those showing it, and the ones, if they are wild and the face is not one.
+    tally(f, cups = this.cups) { let n = 0; for (const h of cups) for (const d of h) { const x = ddFace(d); if (x === f || (this.wild && f !== 1 && x === 1)) n++; } return n; },
+    // The lowest quantity of face f that raises the bid on the table.
+    least(f) {
+      const b = this.bid;
+      if (!b) return 1;
+      if (!this.wild) return f > b.f ? b.q : b.q + 1;
+      if (f === 1) return b.f === 1 ? b.q + 1 : Math.ceil(b.q / 2);
+      if (b.f === 1) return 2 * b.q + 1;
+      return f > b.f ? b.q : b.q + 1;
+    },
+    prompt0() {
+      if (this.stage === 'next') return this.notes.join(' ') + (this.decided ? ' Press See the result.' : ' Press Next round when you are ready.');
+      const t = this.total();
+      return this.bid ? `${this.who(this.bid.by)} ${this.v(this.bid.by, 'bid', 'bids')} ${ddBid(this.bid.q, this.bid.f)}, with ${t} dice under the cups. Raise, or call Dudo.` : `${t} dice under the cups. Make the first bid.`;
+    },
+    legal(pl) {
+      if (this.over) return [];
+      if (this.stage === 'next') return pl === 0 ? [{ pl, kind: 'next', label: this.decided ? 'See the result' : 'Next round' }] : [];
+      const s = this.toMove; if (!seatPlays(this, s, pl)) return [];
+      const out = [], T = this.total();
+      for (let f = 1; f <= 6; f++) {
+        if (f === 1 && this.wild && !this.bid) continue; // no opening on ones
+        const q = this.least(f);
+        for (const k of [q, q + 1]) if (k <= T) out.push({ pl, seat: s, kind: 'bid', q: k, f, label: ddBid(k, f) });
+      }
+      if (this.bid) {
+        out.push({ pl, seat: s, kind: 'dudo', label: 'Dudo!' });
+        if (this.exact) out.push({ pl, seat: s, kind: 'calza', label: 'Calza' });
+      }
+      return out;
+    },
+    apply(m) {
+      if (m.kind === 'next') {
+        if (this.decided) { this.over = this.decided; return { note: '' }; }
+        this.throwAll();
+        return { note: `Round ${this.roundNo}: everyone shakes. ${this.who(this.toMove)} ${this.v(this.toMove, 'bid', 'bids')} first.`, events: [{ type: 'throw' }] };
+      }
+      const s = m.seat, who = this.who(s);
+      if (m.kind === 'bid') {
+        this.bid = { q: m.q, f: m.f, by: s }; this.bids.push({ q: m.q, f: m.f, by: s });
+        this.toMove = this.nextAlive(s);
+        return { note: `${who} ${this.v(s, 'bid', 'bids')} ${ddBid(m.q, m.f)}.`, events: [{ type: 'bid', seat: s }] };
+      }
+      // Dudo or calza: every cup is lifted.
+      const b = this.bid, have = this.tally(b.f), lines = [];
+      this.shown = true;
+      const counted = `There ${have === 1 ? 'is' : 'are'} ${have === 0 ? 'none' : have} (${this.wild && b.f !== 1 ? 'ones included' : 'counted'}) against ${ddBid(b.q, b.f)}.`;
+      let loser = -1;
+      if (m.kind === 'dudo') {
+        lines.push(`${who} ${this.v(s, 'call', 'calls')} Dudo! ${counted}`);
+        loser = have < b.q ? b.by : s;
+        lines.push(`${this.who(loser)} ${this.v(loser, 'lose', 'loses')} a die.`);
+      } else {
+        lines.push(`${who} ${this.v(s, 'call', 'calls')} it exact. ${counted}`);
+        if (have === b.q) { if (this.count[s] < 5) this.count[s]++; lines.push(`${who} ${this.v(s, 'are', 'is')} right, and ${this.v(s, 'win', 'wins')} a die back.`); this.toMove = s; }
+        else { loser = s; lines.push(`${who} ${this.v(s, 'are', 'is')} wrong, and ${this.v(s, 'lose', 'loses')} a die.`); }
+      }
+      this.last = { bid: b, have, caller: s, kind: m.kind, loser };
+      if (loser >= 0) {
+        this.count[loser]--;
+        if (!this.count[loser]) lines.push(`${this.who(loser)} ${this.v(loser, 'are', 'is')} out.`);
+        this.toMove = this.count[loser] ? loser : this.nextAlive(loser);
+      }
+      const alive = this.alive();
+      if (alive.length < 2) {
+        const w = alive[0], text = `${this.who(w)} ${this.v(w, 'have', 'has')} the last ${this.count[w] === 1 ? 'die' : `${this.count[w]} dice`}.`;
+        this.decided = this.people ? { winner: w === 0 ? 0 : 1, title: `${this.who(w)} ${this.v(w, 'win', 'wins')}`, text } : { winner: w === 0 ? 0 : 1, title: w === 0 ? 'You win' : `${this.SEATS[w]} wins`, text };
+        this.decided.seats = [w];
+      } else if (!this.people && !this.count[0]) { // offline, the game is over for you when your dice are gone
+        const left = alive.map(t => `${this.SEATS[t]} ${this.count[t]}`).join(', ');
+        this.decided = { winner: 1, title: 'Out of dice', text: `Your last die is lost. Still in: ${left}.`, seats: alive };
+      }
+      this.stage = 'next'; this.notes = lines;
+      return { note: lines.join(' '), events: [{ type: 'reveal', seat: s }] };
+    },
+    passTurn() { if (this.over) return 0; this.seat = this.stage === 'next' ? 0 : this.toMove; return this.people ? this.seat : this.seat === 0 ? 0 : 1; },
+    get scribeName() { return this.SEATS[this.seat] || 'The Scribe'; },
+    ended() { return !!this.over; },
+    final() { return this.over; },
+    result() { return this.over || null; },
+    /* The Scribe. It knows its own dice and counts the rest as unknown, each showing a face (with ones, if wild)
+     * one time in six (one in three). Fair takes bids at face value; Sharp also reads them, crediting each other
+     * player with one die of every face they have bid. It doubts a bid that is unlikely, and otherwise makes the
+     * likeliest raise, now and then a bluff (Gentle more often, and less carefully). */
+    chance(s, q, f, read) {
+      const mine = this.cups[s].filter(d => ddFace(d) === f || (this.wild && f !== 1 && ddFace(d) === 1)).length;
+      let unknown = this.total() - this.count[s], credit = 0;
+      if (read) { const seen = new Set(); for (const b of this.bids) if (b.by !== s && (b.f === f || (this.wild && b.f === 1 && f !== 1)) && !seen.has(b.by)) { seen.add(b.by); credit++; } }
+      credit = Math.min(credit, unknown); unknown -= credit;
+      const p = this.wild && f !== 1 ? 1 / 3 : 1 / 6;
+      return { atLeast: ddAtLeast(unknown, q - mine - credit, p), exactly: ddExactly(unknown, q - mine - credit, p) };
+    },
+    choose(s) {
+      const pl = this.people ? s : s === 0 ? 0 : 1, ms = this.legal(pl), lvl = LEVEL.name, read = lvl === 'sharp';
+      if (this.stage === 'next') return ms[0];
+      const bids = ms.filter(m => m.kind === 'bid');
+      if (this.bid) {
+        const c = this.chance(s, this.bid.q, this.bid.f, read);
+        const doubt = lvl === 'gentle' ? 0.3 + Math.random() * 0.2 : read ? 0.48 : 0.42;
+        if (this.exact && c.exactly > (lvl === 'gentle' ? 0.5 : 0.36) && this.count[s] < 5) return ms.find(m => m.kind === 'calza');
+        if (c.atLeast < doubt || !bids.length) return ms.find(m => m.kind === 'dudo');
+      }
+      // The raise most likely to be true, with a little noise; a bluff now and then.
+      const score = m => { const c = this.chance(s, m.q, m.f, read); return c.atLeast + (m.f === 1 ? -0.03 : 0) + Math.random() * pick(0.25, 0.08, 0.04); };
+      if (Math.random() < pick(0.2, 0.08, 0.06)) return bids[(Math.random() * bids.length) | 0];
+      return bids.reduce((a, m) => (score(m) > score(a) ? m : a));
+    },
+    aiPlan() {
+      if (this.stage === 'next') return [{ pl: 0, kind: 'next' }];
+      return [this.choose(this.toMove)];
+    },
+  };
   /* -------------------------------------------------------------- Surakarta
      The Javanese game of loops, named after the city in Central Java: a 6 x 6
      grid of points, index r*6+c, row 0 nearest the visitor. The two circuits
@@ -15420,7 +15858,7 @@
     const out = {}; for (const k of Object.keys(v)) out[k] = unpackState(v[k]); return out;
   }
 
-  const api = { DICE_P, LEVELS, setLevel, packState, unpackState, level: () => LEVEL.name, ur: UR, senet: SENET, morris: MORRIS, oware: OWARE, brandubh: BRANDUBH, tables: TABLES, shatranj: SHATRANJ, foxgeese: FOXGEESE, draughts: DRAUGHTS, goose: GOOSE, reversi: REVERSI, dotsboxes: DOTSBOXES, halma: HALMA, go: GO, alquerque: ALQUERQUE, snakes: SNAKES, xiangqi: XIANGQI, tarocchi: TAROCCHI, mutorere: MUTORERE, konane: KONANE, fanorona: FANORONA, chess: CHESS, shogi: SHOGI, yut: YUT, pachisi: PACHISI, mahjong: MAHJONG, bao: BAO, landlord: LANDLORD, chinese: CHINESE, hex: HEX, gomoku: GOMOKU, dominoes: DOMINOES, tablut: TABLUT, makruk: MAKRUK, kalah: KALAH, cribbage: CRIBBAGE, morabaraba: MORABARABA, ludo: LUDO, janggi: JANGGI, chaturaji: CHATURAJI, seega: SEEGA, tab: TAB, baghchal: BAGHCHAL, fourseasons: FOURSEASONS, hounds: HOUNDS, latrunculi: LATRUNCULI, patolli: PATOLLI, mansion: MANSION, lifegame: LIFEGAME, jungle: JUNGLE, chaturanga: CHATURANGA, whist: WHIST, euchre: EUCHRE, patience: PATIENCE, karnoffel: KARNOFFEL, ombre: OMBRE, conquian: CONQUIAN, cassino: CASSINO, hearts: HEARTS, pinochle: PINOCHLE, skat: SKAT, rithmo: RITHMO, lewischess: LEWISCHESS, courier: COURIER, hazard: HAZARD, piquet: PIQUET, bezique: BEZIQUE, scopa: SCOPA, nard: NARD, xii: XII, koikoi: KOIKOI, idraughts: IDRAUGHTS, hnefatafl: HNEFATAFL, primero: PRIMERO, madiao: MADIAO, popejoan: POPEJOAN, nainjaune: NAINJAUNE, bellhammer: BELLHAMMER, lattaque: LATTAQUE, ganjifa: GANJIFA, zohnahl: ZOHNAHL, faro: FARO, gin: GIN, ecarte: ECARTE, spades: SPADES, bridge: BRIDGE, touring: TOURING, puluc: PULUC, salvo: SALVO, poker: POKER, mehen: MEHEN, surakarta: SURAKARTA, vingtun: VINGTUN };
+  const api = { DICE_P, LEVELS, setLevel, packState, unpackState, level: () => LEVEL.name, ur: UR, senet: SENET, morris: MORRIS, oware: OWARE, brandubh: BRANDUBH, tables: TABLES, shatranj: SHATRANJ, foxgeese: FOXGEESE, draughts: DRAUGHTS, goose: GOOSE, reversi: REVERSI, dotsboxes: DOTSBOXES, halma: HALMA, go: GO, alquerque: ALQUERQUE, snakes: SNAKES, xiangqi: XIANGQI, tarocchi: TAROCCHI, mutorere: MUTORERE, konane: KONANE, fanorona: FANORONA, chess: CHESS, shogi: SHOGI, yut: YUT, pachisi: PACHISI, mahjong: MAHJONG, bao: BAO, landlord: LANDLORD, chinese: CHINESE, hex: HEX, gomoku: GOMOKU, dominoes: DOMINOES, tablut: TABLUT, makruk: MAKRUK, kalah: KALAH, cribbage: CRIBBAGE, morabaraba: MORABARABA, ludo: LUDO, janggi: JANGGI, chaturaji: CHATURAJI, seega: SEEGA, tab: TAB, baghchal: BAGHCHAL, fourseasons: FOURSEASONS, hounds: HOUNDS, latrunculi: LATRUNCULI, patolli: PATOLLI, mansion: MANSION, lifegame: LIFEGAME, jungle: JUNGLE, chaturanga: CHATURANGA, whist: WHIST, euchre: EUCHRE, patience: PATIENCE, karnoffel: KARNOFFEL, ombre: OMBRE, conquian: CONQUIAN, cassino: CASSINO, hearts: HEARTS, pinochle: PINOCHLE, skat: SKAT, rithmo: RITHMO, lewischess: LEWISCHESS, courier: COURIER, hazard: HAZARD, piquet: PIQUET, bezique: BEZIQUE, scopa: SCOPA, nard: NARD, xii: XII, koikoi: KOIKOI, idraughts: IDRAUGHTS, hnefatafl: HNEFATAFL, primero: PRIMERO, madiao: MADIAO, popejoan: POPEJOAN, nainjaune: NAINJAUNE, bellhammer: BELLHAMMER, lattaque: LATTAQUE, ganjifa: GANJIFA, zohnahl: ZOHNAHL, faro: FARO, gin: GIN, ecarte: ECARTE, spades: SPADES, bridge: BRIDGE, touring: TOURING, puluc: PULUC, salvo: SALVO, poker: POKER, mehen: MEHEN, surakarta: SURAKARTA, vingtun: VINGTUN, liubo: LIUBO, pegs: PEGS, dudo: DUDO };
   // Where this file came from, so the hall can start a worker that loads the very same rules:
   // its address when it is a file of its own, its text when it is written into the page.
   const here = typeof document !== 'undefined' && document.currentScript;

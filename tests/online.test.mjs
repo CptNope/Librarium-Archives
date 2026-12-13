@@ -119,12 +119,12 @@ test('tables where the number is chosen, for three or more: people and the Scrib
 
 test('card tables whose seats are chosen: every size, with people and the Scribe', { timeout: 900000 }, () => {
   const tables = [...ONLINE].filter(id => R[id].seatCounts);
-  assert.deepEqual(tables.sort(), ['hearts', 'nainjaune', 'poker', 'popejoan', 'vingtun']);
+  assert.deepEqual(tables.sort(), ['dudo', 'hearts', 'nainjaune', 'poker', 'popejoan', 'vingtun']);
   for (const id of tables) for (const t of R[id].seatCounts) for (const k of [...new Set([2, t])]) {
     const { ref } = playOut(id, { settings: { seats: t, players: k }, maxActions: 1500 });
     assert.equal(ref.n, t, `${id}: the table's size`);
     assert.equal(ref.engine.n, t, `${id}: the engine seats as many`);
-    assert.equal(ref.engine.hands.length, id === 'popejoan' ? t + 1 : t, `${id}: a hand for every seat`);
+    assert.equal((ref.engine.hands || ref.engine.cups).length, id === 'popejoan' ? t + 1 : t, `${id}: a hand (or a cup of dice) for every seat`);
     assert.equal(ref.seats.length, k, `${id}: as many people as the host chose`);
     assert.equal(Referee.unpack(R, ref.pack()).n, t, `${id}: a sleeping room wakes at its size`);
   }

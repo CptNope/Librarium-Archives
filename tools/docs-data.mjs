@@ -6,7 +6,7 @@
 export const FAMILIES = [
   ['Race games', 'Dice or sticks decide how far; the first home wins, or the first round the circle often enough.', ['senet', 'mehen', 'ur', 'hounds', 'liubo', 'xii', 'patolli', 'tables', 'nard', 'pachisi', 'ludo', 'yut', 'tab', 'zohnahl', 'puluc']],
   ['Roll and move on a printed track', 'One counter each on a printed course, with squares that help or hinder.', ['goose', 'snakes', 'mansion', 'lifegame', 'landlord']],
-  ['Dice games', 'The dice themselves, and betting on them.', ['basur', 'dice', 'bellhammer']],
+  ['Dice games', 'The dice themselves, and betting and bluffing on them.', ['basur', 'dice', 'bellhammer', 'dudo']],
   ['The chess family', 'Armies with a king (or general) to trap, and their cousins: a den to reach, a flag to take.', ['chaturanga', 'shatranj', 'xiangqi', 'chaturaji', 'lewis', 'courier', 'fourseasons', 'newqueen', 'shogi', 'makruk', 'janggi', 'jungle', 'lattaque', 'rithmo']],
   ['Hunt and tafl games', 'Unequal sides: a king escaping a larger army, or hunters against a flock.', ['brandubh', 'hnefatafl', 'tablut', 'foxgeese', 'baghchal']],
   ['Capture games', 'Equal armies that take by jumping or by trapping between two.', ['petteia', 'latrunculi', 'seega', 'alquerque', 'draughts', 'idraughts', 'fanorona', 'konane', 'surakarta']],
@@ -17,12 +17,13 @@ export const FAMILIES = [
   ['Mancala', 'Sow seeds round a row of pits and capture by count.', ['oware', 'kalah', 'bao']],
   ['Cards', 'Tricks, bidding, melds, rummy, fishing, combinations and patience, and cards made for other uses.', ['cards', 'karnoffel', 'tarot', 'primero', 'courtcards', 'vingtun', 'ombre', 'cribbage', 'notforplay', 'faro', 'scopa', 'popejoan', 'whist', 'nainjaune', 'patience', 'cassino', 'skat', 'ecarte', 'bezique', 'poker', 'euchre', 'conquian', 'pinochle', 'hearts', 'touring', 'gin', 'bridge', 'spades', 'koikoi', 'ganjifa', 'madiao']],
   ['Tiles', 'Dominoes and mahjong.', ['dominoes', 'mahjong']],
+  ['Puzzles for one', 'A board to clear alone, by jumping.', ['pegs']],
 ];
 
 // Other names an exhibit goes by in docs/exhibits.md and docs/scribe.md, beyond its title and its engine's name.
 export const ALIASES = {
   ur: ['Ur', 'Royal Game of Ur'], scopa: ['Scopa'], euchre: ['Euchre'], bezique: ['Bézique'], karnoffel: ['Karnöffel'], ombre: ['Ombre'], conquian: ['Conquian'], cassino: ['Cassino'], skat: ['Skat'], pinochle: ['Pinochle'], hearts: ['Hearts'], primero: ['Primero', 'Primiera'], faro: ['Faro', 'Pharaon'], popejoan: ['Pope Joan'], nainjaune: ['Nain Jaune', 'Yellow Dwarf'], bellhammer: ['Bell and Hammer', 'Glocke und Hammer', 'Schimmel'], lattaque: ['L\'Attaque', 'The Attack'], ganjifa: ['Ganjifa'], zohnahl: ['Zohn Ahl'], madiao: ['Ma Diao', 'Madiao'], ecarte: ['Écarté', 'Ecarte'], touring: ['Touring'], gin: ['Gin Rummy', 'Gin'], bridge: ['Contract Bridge', 'Bridge'], spades: ['Spades'],
-  dice: ['Hazard', 'The first dice'], hounds: ['Hounds and Jackals'], go: ['Go', 'Weiqi'], latrunculi: ['Latrunculi', 'Ludus latrunculorum'],
+  dice: ['Hazard', 'The first dice'], dudo: ['Liar\'s Dice', 'Dudo', 'Perudo'], hounds: ['Hounds and Jackals'], go: ['Go', 'Weiqi'], latrunculi: ['Latrunculi', 'Ludus latrunculorum'],
   xii: ['Duodecim scripta', 'Ludus duodecim scriptorum'], morris: ['Morris', "Nine Men's Morris"], oware: ['Oware', 'Mancala'],
   lewis: ['Medieval chess', 'Lewis chessmen'], cards: ['Piquet', 'Playing cards'], tarot: ['Tarocchi', 'Tarot'], newqueen: ['Chess', 'The New Queen'],
   pachisi: ['Pachisi', 'Chaupar'], koikoi: ['Hanafuda', 'Koi-koi'], chinese: ['Chinese checkers'], idraughts: ['International draughts'],
@@ -179,6 +180,24 @@ export const FLOWS = {
     A -->|no| R{"Threw 10, 6, or 1 or 3 with the sahe?"}
     R -->|yes| T
     R -->|no| N["The other side throws"] --> T`,
+  pegs: `flowchart TD
+    S(["Every hole has a peg but one"]) --> J{"Can a peg jump?"}
+    J -->|yes| M["Jump a peg over a neighbour, along a row or column, into an empty hole; take the jumped peg off"] --> J
+    J -->|no| N{"One peg left?"}
+    N -->|yes| W(["Solved: in the centre is the classic finish"])
+    N -->|no| L(["The pegs left are your score: fewer is better"])`,
+  liubo: `flowchart TD
+    S(["Six pieces each off the board; two fish in the water"]) --> T["Throw six sticks: count the marked sides; none counts 6"]
+    T --> M["Move one piece that many stations round the ring, or bring one on at your T"]
+    M --> K{"An owl landing on an enemy piece, off the T marks?"}
+    K -->|yes| X["It kills it: back off the board"] --> R
+    K -->|no| R{"Came round to your own T?"}
+    R -->|yes| O["Stood on end: an owl"] --> N
+    R -->|no| F{"An owl ending on a T?"}
+    F -->|yes| C["It catches a fish: one token"] --> W{"Six tokens?"}
+    F -->|no| N
+    W -->|yes| E(["You win"])
+    W -->|no| N["The other player throws"] --> T`,
   mehen: `flowchart TD
     S(["Marbles wait by the serpent's tail; each side's lion sleeps in the head"]) --> T["Throw four sticks: count the white sides; none counts 5"]
     T --> M{"A marble can move?"}
@@ -631,6 +650,18 @@ export const FLOWS = {
     W{"All 52 on the foundations?"} -->|yes| E(["Patience is rewarded"])
     W -->|no| C
     C -->|"stuck"| U(["Undo, or give up"])`,
+  dudo: `flowchart TD
+    S(["Everyone shakes their dice under a cup and looks at their own"]) --> F["The first player bids: how many of one face under all the cups"]
+    F --> N["The next player"]
+    N --> Q{"Raise, or doubt?"}
+    Q -->|"raise: more of a face, or as many of a higher one"| N
+    Q -->|"Dudo!"| L["Every cup is lifted; count the face, ones wild"]
+    Q -->|"calza, if played"| X["Every cup is lifted: exactly right wins a die back, else lose one"] --> O
+    L --> C{"As many as the bid?"}
+    C -->|yes| D["The doubter loses a die"] --> O
+    C -->|no| B["The bidder loses a die"] --> O
+    O{"Only one player with dice?"} -->|no| R["The loser starts the next round"] --> S
+    O -->|yes| W(["The last with dice wins"])`,
   hazard: `flowchart TD
     S(["The caster stakes (at three or four, the others set it) and calls a main, 5 to 9"]) --> T["Throw two dice"]
     T --> N{"A nick?"}

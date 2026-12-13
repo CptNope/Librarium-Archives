@@ -68,6 +68,9 @@ build-international-draughts.js
 build-hnefatafl.js
 build-round-five.js
 build-backfill-displays.js
+build-liubo.js
+build-pegs.js
+build-dudo.js
 build-backfill-tables.js
 build-games-of-the-world.js
 build-finale-lectern.js
@@ -129,6 +132,9 @@ table-jungle.js
 table-zohnahl.js
 table-puluc.js
 table-mehen.js
+table-liubo.js
+table-pegs.js
+table-dudo.js
 table-surakarta.js
 table-chaturanga.js
 table-whist.js

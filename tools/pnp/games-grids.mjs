@@ -248,6 +248,29 @@ export const GAMES = {
       'Take all twelve enemy pieces to win. If a game stalls, call it by agreement: whoever has more pieces left wins.',
     ],
   },
+  pegs: {
+    players: 'For one player',
+    board: () => {
+      // Both boards at once: the English 33 holes, and the French board's four more (dashed), in a round board.
+      const sp = 20, W = 7 * sp + 24, c = W / 2, o = [`<circle cx="${f(c)}" cy="${f(c)}" r="${f(W / 2 - 1)}" fill="#e9d4ad" stroke="${INK}" stroke-width="0.6"/>`];
+      for (let r = 0; r < 7; r++) for (let q = 0; q < 7; q++) {
+        const eng = (r >= 2 && r <= 4) || (q >= 2 && q <= 4), fr = (r === 1 || r === 5) && (q === 1 || q === 5);
+        if (!eng && !fr) continue;
+        const x = c + (q - 3) * sp, y = c + (r - 3) * sp;
+        o.push(`<circle cx="${f(x)}" cy="${f(y)}" r="6" fill="${eng ? '#fff' : 'none'}" stroke="${INK}" stroke-width="${eng ? 0.7 : 0.6}"${eng ? '' : ' stroke-dasharray="1.5 1.2"'}/>`);
+        if (r === 3 && q === 3) o.push(text(x, y + 1.3, 'centre', 3.2));
+      }
+      return { w: W, h: W, body: o.join('') };
+    },
+    boardNote: 'The English board is the 33 solid holes. For the French board of 37, use the four dashed holes too.',
+    pieces: () => [{ label: 'Pegs: 36 (marbles, coins or beans will do)', d: 12, items: repeat(36, disc(12, 'yellow', '')) }],
+    needs: ['Nothing else'],
+    rules: [
+      'A puzzle for one. Put a peg in every hole but one: on the English board leave the centre empty; on the French board leave the hole in the middle of the second row empty (the French board cannot be solved from an empty centre).',
+      'A move jumps one peg over a peg next to it, along a row or a column, never diagonally, into an empty hole just beyond. Take the peg jumped over off the board.',
+      'Go on until no peg can jump. One peg left is a solution; on the English board, one peg in the centre is the classic finish.',
+    ],
+  },
   seega: {
     players: 'For two players',
     board: () => B.grid({ cols: 5, rows: 5, sq: 30, labels: false, marks: (c, r, x, y, s) => (c === 2 && r === 2 ? B.cross(x, y, s, RED, 0.3) : '') }),
