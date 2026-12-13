@@ -4,7 +4,7 @@
 
 **Wing VI · Games of the World** · traditional · Nepal
 
-[← Makruk](makruk.md) · [All games](README.md) · [Jungle →](jungle.md)
+[← Sixteen Soldiers](sholo.md) · [All games](README.md) · [Jungle →](jungle.md)
 
 | | |
 | --- | --- |

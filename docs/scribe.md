@@ -17,6 +17,7 @@ mindmap
       Mū tōrere · Kōnane · Fanorona · Morabaraba
       Seega · Bagh-chal · Latrunculi · Surakarta
       Dara · Adugo · Toguz Korgool
+      Sixteen Soldiers · Sungka
     Monte Carlo
       random playouts with RAVE
       Go · Hex
@@ -28,6 +29,7 @@ mindmap
       L'Attaque, from the fights it has seen
       Salvo, from the shots it has fired
       Liar's Dice, from its own dice and the bids
+      Durak, from its own hand and the table
     Sampling the unseen cards
       deals what it cannot see at random and plays each deal out, as Tarocchi's Sharp does
       Karnöffel · Ombre · Skat · Hearts
@@ -143,6 +145,7 @@ The Scribe never looks at the visitor's hand or the deck. Each game's Scribe wor
 | Poker | Works out its chance of winning the pot by dealing out the unseen cards many times: the others' hands at random (at Fair and Sharp, only hands that would have drawn as many cards as each player did), then the draw still to come and the showdown. It bets or raises when that chance is well above its share of the table, calls when the pot pays for the risk, and otherwise checks or folds. At the draw it keeps a pair, two pairs or threes, four to a flush or an open straight, and stands pat on anything better. Gentle deals out few hands, guesses wide and seldom raises; Sharp deals out more, and now and then bluffs after standing pat against one player. |
 | Vingt-et-un | As a punter it stakes little, since a punter loses on average: the punters play first, and one who goes over has lost before the banker plays. Fair stakes 1 or 2, Sharp 1, unless it is well behind near the end, when it stakes all it may. It draws to 16 and on a soft 17 (Gentle at a guess); Sharp deals out the banker's hand many times from the cards it has not seen and draws when that wins more. As banker it sticks at 17; Sharp weighs sticking against one more card, against the hands still in, each dealt out as one that would have stood |
 | Liar's Dice | Knows only its own dice and the bids. It counts the dice it cannot see as unknown, each showing the face bid (with ones, if they are wild) one time in three, or one in six for ones, and doubts a bid that is less likely than about even (Fair a little sooner than Sharp; Gentle at a guess). Otherwise it makes the raise most likely to be true, now and then a bluff. Sharp also reads the bids: it credits each other player with a die of every face they have bid. With the calza on, it calls a bid exact when that is likely enough |
+| Durak | Plays by rules of thumb from its own hand and the table. Every card has a worth (its rank, and nine more for a trump). It attacks with its cheapest card, throws in only cheap non-trumps while the talon lasts and anything once it is gone, beats with the cheapest card that will do, and picks up rather than spend a high trump early on a small attack. Sharp gives away every spare non-trump when a defender picks up; Gentle often plays a card at random |
 | Gin Rummy | Takes the upcard or the discard when it fits a meld or nearly does; throws the card that leaves least deadwood, keeping pairs and near-runs, and avoids feeding you cards next to those you took from the pile. Knocks as soon as it can. Sharp plays as Fair: a one-draw look-ahead and searches that played whole hands out were tried, and none played better |
 | Spades | Bids its sure and likely tricks (aces, guarded kings, high and long spades, short suits to ruff with) and nil with almost nothing. Plays Whist's book, but ducks for bags once its side has made the bid, covers a partner's nil and leads low into an opponent's. Sharp deals the unseen cards round many times and plays each deal out, for the card that scores its side best |
 | Contract Bridge | Bids a simple natural system: high-card points and a point for each card over four; opens 1NT on 15–17 even, five-card majors, a pre-empt with seven cards; overcalls good five-card suits; then aims, with its partner's calls read for the least they promise, at a part score, game (3NT on 25 high-card points, four of a major on 26, five of a minor on 29) or slam (33 and 37), bidding towards it a step at a time and doubling opponents who outbid their points. Plays Whist's book, with no-trump play and an opening lead from partner's suit or the fourth best of the longest. Sharp, as declarer or defender, deals the hidden hands many times and plays each deal out, valuing tricks and making or beating the contract |
@@ -205,6 +208,9 @@ Every Scribe is checked by simulation, playing level against level with seats sw
 | Dara | 30–0 | 19–11 | 30 each, seats swapped; a game is short once the pieces start to move |
 | Adugo | 12–0 | 0–0, 12 drawn | 12 each, sides swapped. Gentle dogs step a dog at random one move in four, and the Fair jaguar took five of them in each of its six games. Sharp and Fair dogs guard one another, and between them no jaguar gets through: every game ran to a hundred moves each. Against dogs that judge as the old Scribe did, the new jaguar won 13 of 40 games at a fixed depth where the old one won 6 |
 | Toguz Korgool | 16–0 | 13–3 | 16 each, seats swapped |
+| Sixteen Soldiers | 12–0 | 1–0, 11 drawn | 12 each, seats swapped; two careful sides stand off until the sixty-move count |
+| Sungka | 17–3 | 12–8 | 20 each, seats swapped; Fair against Fair 9–11, the first seat winning 9, now that both open at once (taking turns from the start, the first seat won all 40) |
+| Durak (one seat at the level, two at the level below) | the fool in 6% of games | the fool in 29% of games | 1,000 and 1,500 games of three players; a Fair seat among Fair ones is the fool in 32%, so the deal decides much |
 | Surakarta | 10–0 | 9–3 | 10 and 12, colours swapped |
 | Salvo | 59% | 57% | 400 and 200 games, seats swapped; the first player's salvo would win three games in four, so a round always ends with both salvos |
 | Poker (one seat at the level, three at the level below) | +28.5 chips a game, top in 53% | +8.8 chips a game, top in 38% | 60 games of twelve deals each; an even seat is top in 1 in 4 |
@@ -264,6 +270,8 @@ Known weak spots: in Brandubh the visitor's side still wins most games against S
 | Dara | Pieces most of all; then threats, the empty hollows where one step would make exactly three (while placing, pairs that could become threes). Moves that make three, with each piece they could take, are tried first |
 | Adugo | Scored for the jaguar: dogs taken; dogs it can jump now; forks, the points one step away from which it could jump two dogs at once; loose dogs, those with an empty point behind them on a line the jaguar can reach, counting more the nearer it is to them; and the field, the empty points it can reach by steps alone (a jaguar with room to roam cannot be hemmed in). Against that, few ways out and being driven into the den. Its jumps are played out at the end of the search. The dogs use the same score turned round, so they learn to close the field and keep a dog behind each dog
 | Toguz Korgool | Stones in each kazan; a tuzdyk, worth more early, when more stones will pass through it; and a little for stones on one's own side |
+| Sixteen Soldiers | Soldiers most of all; then soldiers that could be taken next move, and going forward. Chains of jumps are tried first and played out at the end of the search. Gentle steps at random one move in five |
+| Sungka | Shells in each store, and a little for shells on one's own side. A turn is searched whole, every move again from the store included, and the relays make every move a long one to look ahead through. In the opening it chooses without looking at your hole: it tries each of its holes against every one you might choose, weighs the shells banked and, most of all, who moves next, and picks at random among the best (Gentle picks any) |
 | Surakarta | Pieces count most; then the captures each side has ready (the side to move can make its own at once, so the other side's count more against it). Captures are tried first and played out at the end of the search |
 | Jungle | Material (the rat valued above the wolf for its threat to the elephant), every animal's distance from the enemy den, and pressure next to it; repeated positions count as draws in the search |
 | Courier chess | Material (the courier and rook strongest), centralised pieces and advanced pawns, with captures tried first |

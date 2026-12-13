@@ -7743,6 +7743,509 @@
     },
     aiPlan(pl, depth) { return bestPlan(this, pl, depth, 8); },
   };
+  /* ------------------------------------------------------- Sixteen Soldiers
+   * Sholo guti ("sixteen pieces") of Bangladesh, the war game (hēwākam keliya) Henry Parker found in Ceylon, and
+   * cows and leopards in India: an alquerque square of 5 x 5 points with a triangle on two opposite sides, 37 points.
+   * Points 0-24 the square (r * 5 + c, row 0 nearest you); 25-30 your triangle (25-27 its row next to the square,
+   * left to right, 28-30 its base); 31-36 the Scribe's (31-33 next to the square, 34-36 its base). The triangles'
+   * sides and middle line run on from the square's lines, so pieces move and jump in and out of them. */
+  const SX_N = 37, SX_CAP = 120;
+  const SX_LINES = (() => {
+    const L = [];
+    for (let r = 0; r < 5; r++) L.push([0, 1, 2, 3, 4].map(c => r * 5 + c));
+    for (let c = 0; c < 5; c++) L.push(c === 2 ? [29, 26, 2, 7, 12, 17, 22, 32, 35] : [0, 1, 2, 3, 4].map(r => r * 5 + c));
+    L.push([0, 6, 12, 18, 24], [4, 8, 12, 16, 20]);
+    L.push([28, 25, 2, 8, 14], [30, 27, 2, 6, 10], [10, 16, 22, 33, 36], [14, 18, 22, 31, 34]); // the triangles' sides, through the square
+    L.push([25, 26, 27], [28, 29, 30], [31, 32, 33], [34, 35, 36]);
+    return L;
+  })();
+  const SX_ADJ = Array.from({ length: SX_N }, () => []), SX_JUMP = Array.from({ length: SX_N }, () => []);
+  for (const l of SX_LINES) for (let k = 0; k < l.length; k++) {
+    if (k + 1 < l.length) { SX_ADJ[l[k]].push(l[k + 1]); SX_ADJ[l[k + 1]].push(l[k]); }
+    if (k + 2 < l.length) { SX_JUMP[l[k]].push([l[k + 1], l[k + 2]]); SX_JUMP[l[k + 2]].push([l[k + 1], l[k]]); }
+  }
+  // How far each point lies toward the Scribe's side: triangle base -2 ... the Scribe's base 6.
+  const SX_ROW = Array.from({ length: SX_N }, (_, i) => (i < 25 ? (i / 5) | 0 : i < 28 ? -1 : i < 31 ? -2 : i < 34 ? 5 : 6));
+  const SHOLO = {
+    id: 'sholo', name: 'Sixteen Soldiers', dice: false, first: 0, ADJ: SX_ADJ, LINES: SX_LINES,
+    rules: [
+      'The board is an alquerque square with a triangle on two opposite sides. You have sixteen soldiers, on the two rows of the square nearest you and your triangle; the Scribe has sixteen opposite. The middle row starts empty. You move first.',
+      'On your turn, move one soldier along a line to the next empty point, in any direction, forward, sideways or back. Diagonals run only through some points, and the triangles\' lines join the square\'s.',
+      'Or take: jump one of your soldiers over an enemy soldier next to it, along a line, to the empty point just beyond, and remove the soldier jumped. From there you may jump again, taking another, as long as you can, and stop whenever you like. Taking is never compulsory. A turn is a move or a take, not both.',
+      'Take all sixteen of the Scribe\'s soldiers to win. A player left with no move loses; after sixty moves each without a take, the game is drawn.'
+    ],
+    source: 'Sixteen soldiers as Wikipedia gives it, after Henry Parker\'s Ancient Ceylon (1909) and the Bangla Academy: the board, sixteen pieces each, moves in any direction, jumps that may go on, taking never compulsory, all taken to win. The starting points (each side\'s two rows and triangle, the middle row empty) are as the game is usually set out. The loss for a player with no move and the draw after sixty moves each without a take are our house rules.',
+    init() {
+      this.b = new Int8Array(SX_N);
+      for (let i = 0; i < 10; i++) this.b[i] = 1; for (let i = 25; i < 31; i++) this.b[i] = 1;
+      for (let i = 15; i < 25; i++) this.b[i] = 2; for (let i = 31; i < 37; i++) this.b[i] = 2;
+      this.quiet = 0; this.over = null;
+    },
+    count(pl) { let n = 0; for (const v of this.b) if (v === pl + 1) n++; return n; },
+    // Every chain of jumps for the soldier at `from`: [path of points landed on, soldiers taken].
+    chains(pl, from) {
+      const out = [], b = this.b, foe = 2 - pl;
+      const go = (at, path, caps) => {
+        for (const [over, to] of SX_JUMP[at]) {
+          if (b[over] !== foe || b[to]) continue;
+          b[over] = 0; const p = path.concat([to]), c = caps.concat([over]);
+          out.push([p, c]); go(to, p, c); b[over] = foe;
+        }
+      };
+      b[from] = 0; go(from, [], []); b[from] = pl + 1;
+      return out;
+    },
+    legal(pl) {
+      if (this.over) return [];
+      const out = [], b = this.b, me = pl + 1;
+      for (let i = 0; i < SX_N; i++) {
+        if (b[i] !== me) continue;
+        for (const j of SX_ADJ[i]) if (!b[j]) out.push({ pl, from: i, to: j });
+        const best = new Map();
+        for (const [path, caps] of this.chains(pl, i)) { const to = path[path.length - 1], o = best.get(to); if (!o || caps.length > o.caps.length) best.set(to, { pl, from: i, to, path, caps, cap: caps.length }); }
+        for (const m of best.values()) out.push(m);
+      }
+      return out;
+    },
+    apply(m) {
+      const b = this.b, me = m.pl === 0, res = { note: '' };
+      b[m.to] = b[m.from]; b[m.from] = 0;
+      if (m.caps && m.caps.length) {
+        for (const c of m.caps) b[c] = 0;
+        this.quiet = 0; res.caps = m.caps.slice();
+        const n = m.caps.length, left = this.count(1 - m.pl);
+        res.note = me ? `You take ${n === 1 ? 'a soldier' : `${n} soldiers`} (the Scribe has ${left} left).` : `The Scribe takes ${n === 1 ? 'one of your soldiers' : `${n} of your soldiers`} (you have ${left} left).`;
+        if (!left) this.over = { winner: m.pl, text: me ? 'You have taken all sixteen of the Scribe\'s soldiers.' : 'The Scribe has taken all sixteen of your soldiers.' };
+      } else this.quiet++;
+      return res;
+    },
+    steps(m) { return m.path || [m.to]; },
+    result(pl) {
+      if (this.over) return this.over;
+      if (!this.legal(pl).length) return { winner: 1 - pl, text: pl === 0 ? 'You have no move left.' : 'The Scribe has no move left.' };
+      if (this.quiet >= SX_CAP) return { winner: -1, text: 'Sixty moves each without a take. The game is drawn.' };
+      return null;
+    },
+    snapshot() { return [this.b.slice(), this.quiet, this.over]; },
+    restore(s) { this.b = s[0].slice(); this.quiet = s[1]; this.over = s[2]; },
+    turns(pl) { return this.legal(pl).sort((a, b) => (b.cap || 0) - (a.cap || 0)).map(m => [m]); },
+    noisy(pl) { return this.legal(pl).filter(m => m.cap).sort((a, b) => b.cap - a.cap).map(m => [m]); },
+    noisyDepth: 3,
+    terminal(pl, depth) {
+      if (this.over) return this.over.winner === pl ? 1000 + depth : -1000 - depth;
+      if (this.quiet >= SX_CAP) return 0;
+      return null;
+    },
+    // Soldiers most of all; then soldiers that could be taken next move (each counted once), and going forward.
+    hanging(pl) {
+      const b = this.b, me = pl + 1, foe = 2 - pl, hit = new Uint8Array(SX_N); let n = 0;
+      for (let i = 0; i < SX_N; i++) if (b[i] === foe) for (const [over, to] of SX_JUMP[i]) if (b[over] === me && !b[to] && !hit[over]) { hit[over] = 1; n++; }
+      return n;
+    },
+    evaluate(pl) {
+      const b = this.b, opp = 1 - pl;
+      let s = (this.count(pl) - this.count(opp)) * 30 - this.hanging(pl) * 4 + this.hanging(opp) * 3;
+      for (let i = 0; i < SX_N; i++) { const v = b[i]; if (!v) continue; const fwd = v === 1 ? SX_ROW[i] : 4 - SX_ROW[i]; s += (v === pl + 1 ? 1 : -1) * fwd * 1.2; }
+      return s;
+    },
+    aiPlan(pl, depth) {
+      if (!depth && LEVEL.name === 'gentle' && Math.random() < 0.2) { const ms = this.legal(pl); return [ms[(Math.random() * ms.length) | 0]]; }
+      return bestPlan(this, pl, depth, 6);
+    },
+  };
+  /* ------------------------------------------------------------------- Sungka
+   * The mancala of the Philippines (congkak in Malaysia, congklak and dakon in Indonesia): seven holes a side, seven
+   * shells in each, and a store (ulo, "head") at each player's left. Sowing goes clockwise: along your row from your
+   * right to your left, into your store, then along the Scribe's row and on round, past its store. Holes 0-6 are
+   * yours, 0 at your right; 7 is your store; 8-14 the Scribe's, 8 at your left; 15 its store. The hole opposite
+   * i is 14 - i. A burnt hole (match play) is -1 and is skipped. */
+  const SU7 = 7, SU_N = 16, SU_LOOP = 3000;
+  const SUNGKA = {
+    id: 'sungka', name: 'Sungka', dice: false,
+    followPrompt: 'Choose another of your holes to sow.',
+    variants: [{ id: 'round', label: 'One round' }, { id: 'match', label: 'Rounds, with burnt holes' }], variant: 'round', variantLabel: 'Game',
+    setVariant(id) { this.variant = id === 'match' ? 'match' : 'round'; },
+    first: 0,
+    get rules() {
+      return [
+        'Each of you has seven holes, seven shells in each, and a store at your left. Both of you start at once: each chooses a hole to scoop without seeing the other\'s, and the two scoops are sown together, a shell each in turn. Whoever finishes sowing first moves next (if you finish together, a toss decides); then you take turns.',
+        'Take all the shells from one of your holes and sow them one at a time clockwise: along your row toward your store, into your store, then along the Scribe\'s row, and round again, skipping the Scribe\'s store.',
+        'Where the last shell falls decides what happens. In your store: move again. In a hole that already held shells, on either side: pick them all up and sow on from there. In an empty hole of your own: take the shells in the Scribe\'s hole opposite, with your last shell, into your store, and your turn ends. In an empty hole of the Scribe\'s: your turn ends.',
+        'When either player has no shells left in their holes, the round ends and the shells still in holes go to the store of the side they are on.',
+        this.variant === 'match'
+          ? 'Then each of you fills your holes from your store, seven to a hole, from your left; a hole you cannot fill is burnt, and sowing skips it from then on. The next round opens as the first did, both at once. Whoever cannot fill a single hole loses the game; after twelve rounds, the most shells wins.'
+          : 'The most shells in store wins. (The match of several rounds, with burnt holes, is under Options.)'
+      ];
+    },
+    source: 'Sungka as Wikipedia gives it: seven holes and seven shells, clockwise sowing into one\'s own store, relay sowing, a move again from the store, the capture from an empty hole of one\'s own, the round\'s end, and later rounds with burnt holes. The opening played at once and the first to finish moving next are from Mancala World. Choosing unseen (in person a player may start a moment late to answer the other), sowing the two scoops a shell each in turn, a toss for a dead heat, a last shell in the store ending the opening sowing without another move, every round opening the same way rather than the loser starting it, and the limit of twelve rounds in a match are our own.',
+    init() { this.p = Array(SU_N).fill(SU7); this.p[7] = 0; this.p[15] = 0; this.round = 1; this.over = null; this.ply = 0; this.startOpening(); },
+    // Each side's holes it may open from, kept apart (online, the other side's are hidden, so a hole chosen is
+    // not given away); the two holes opened last are kept, open to both, as opened.
+    startOpening() { this.opening = true; this.openPick = null; this.opened = null; this.opts = [0, 1].map(q => this.legal(q).map(m => m.pit)); },
+    store: pl => (pl === 0 ? 7 : 15),
+    mine: (pl, i) => (pl === 0 ? i < 7 : i >= 8 && i < 15),
+    side(pl) { let n = 0; for (let k = 0; k < 7; k++) { const v = this.p[pl * 8 + k]; if (v > 0) n += v; } return n; },
+    holes(pl) { let n = 0; for (let k = 0; k < 7; k++) if (this.p[pl * 8 + k] >= 0) n++; return n; },
+    legal(pl) {
+      if (this.over) return [];
+      if (this.opening && this.openPick && this.openPick.pl === pl) return [];
+      const out = []; for (let k = 0; k < 7; k++) { const i = pl * 8 + k; if (this.p[i] > 0) out.push(this.opening ? { pl, pit: i, open: true } : { pl, pit: i }); } return out;
+    },
+    next(at, pl) { do { at = (at + 1) % SU_N; } while (at === this.store(1 - pl) || this.p[at] < 0); return at; },
+    // A hole's number as its owner counts it, from their left.
+    holeNo: i => (i < 7 ? 7 - i : 15 - i),
+    cardName(i) { return i >= 0 ? `hole ${this.holeNo(i)}` : ''; }, // the online view treats the holes chosen in the opening as cards
+    apply(m) {
+      if (this.opening) return this.openMove(m);
+      const p = this.p, pl = m.pl, me = pl === 0, trace = [], S = this.store(pl);
+      let at = m.pit, n = p[at], guard = 0, again = false, caps = 0, note = '';
+      p[at] = 0; trace.push([at, 0]);
+      for (;;) {
+        while (n) { at = this.next(at, pl); p[at]++; n--; trace.push([at, p[at]]); }
+        if (at === S) { again = true; break; }
+        if (p[at] > 1 && ++guard < SU_LOOP) { n = p[at]; p[at] = 0; trace.push([at, 0]); continue; } // relay: sow on
+        if (this.mine(pl, at) && p[at] === 1) { // an empty hole of one's own: take the hole opposite
+          const opp = 14 - at, got = p[opp] > 0 ? p[opp] : 0;
+          caps = got + 1; p[S] += caps; p[at] = 0; if (got) { p[opp] = 0; trace.push([opp, 0]); } trace.push([at, 0], [S, p[S]]);
+          if (got) note = me ? `You take ${got} shells from the Scribe's hole.` : `The Scribe takes ${got} of your shells.`;
+        }
+        break;
+      }
+      this.ply++;
+      if (!this.side(0) || !this.side(1)) { const n2 = this.endRound(trace); again = false; note = (note ? note + ' ' : '') + n2; }
+      else if (again) {
+        if (!this.side(pl)) again = false;
+        else note = (note ? note + ' ' : '') + (me ? 'Your last shell lands in your store: move again.' : 'The Scribe\'s last shell lands in its store, and it moves again.');
+      }
+      const r = { trace, note, again, caps: caps > 1 ? [1] : [] };
+      if (again && pl === 0) r.followUp = this.legal(0);
+      return r;
+    },
+    // The opening, as in the Philippines both players start at once: each chooses a hole unseen by the other (the
+    // first choice is kept secret, and the Scribe chooses without looking), and the two scoops are sown together, a
+    // shell each in turn. A last shell in a full hole sows on, in an empty hole of one's own takes the hole opposite,
+    // and anywhere else (one's store included) ends that player's sowing. Whoever finishes first moves next; a
+    // dead heat goes by a toss, made here from the two holes. Trace entries carry whose hand moves the shell.
+    openMove(m) {
+      const p = this.p, pl = m.pl;
+      if (!this.openPick || this.openPick.pl === pl) {
+        this.openPick = { pl, pit: m.pit }; this.ply++;
+        if (this.opts) this.opts[pl] = this.opts[pl].filter(v => v !== m.pit);
+        return { trace: [], again: false, caps: [], note: pl === 0 ? 'You have chosen your hole. Now the Scribe chooses its own, unseen.' : 'The Scribe has chosen its hole, unseen. Choose yours, and you both sow at once.' };
+      }
+      const picks = []; picks[this.openPick.pl] = this.openPick.pit; picks[pl] = m.pit;
+      this.openPick = null; this.opening = false; this.opts = null; this.opened = [picks[0], picks[1]];
+      const trace = [], st = [0, 1].map(q => ({ at: picks[q], hand: p[picks[q]], end: 0, got: 0 }));
+      for (const q of [0, 1]) { p[picks[q]] = 0; trace.push([picks[q], 0, q]); }
+      let tick = 0;
+      while ((!st[0].end || !st[1].end) && tick < SU_LOOP) {
+        tick++;
+        for (const q of [0, 1]) {
+          const s = st[q]; if (s.end) continue;
+          s.at = this.next(s.at, q); p[s.at]++; s.hand--; trace.push([s.at, p[s.at], q]);
+          if (s.hand) continue;
+          if (s.at !== this.store(q) && p[s.at] > 1) { s.hand = p[s.at]; p[s.at] = 0; trace.push([s.at, 0, q]); continue; }
+          if (this.mine(q, s.at) && p[s.at] === 1) {
+            const opp = 14 - s.at, S = this.store(q); s.got = p[opp] > 0 ? p[opp] : 0;
+            p[S] += s.got + 1; p[s.at] = 0; if (s.got) { p[opp] = 0; trace.push([opp, 0, q]); } trace.push([s.at, 0, q], [S, p[S], q]);
+          }
+          s.end = tick;
+        }
+      }
+      for (const q of [0, 1]) if (!st[q].end) st[q].end = tick + 1;
+      const next = st[0].end === st[1].end ? (picks[0] * 5 + picks[1] * 3 + this.round) % 2 : st[0].end < st[1].end ? 0 : 1;
+      this.ply++;
+      let note = `You open from your hole ${this.holeNo(picks[0])} and the Scribe from its hole ${this.holeNo(picks[1])}, sowing at once. ${st[0].end === st[1].end ? `You finish together, and the toss goes to ${next === 0 ? 'you' : 'the Scribe'}.` : next === 0 ? 'You finish first and move next.' : 'The Scribe finishes first and moves next.'}`;
+      if (st[0].got) note += ` You take ${st[0].got} shells from the Scribe's hole.`;
+      if (st[1].got) note += ` The Scribe takes ${st[1].got} of your shells.`;
+      let again = next === pl;
+      if (!this.side(0) || !this.side(1)) { note += ' ' + this.endRound(trace); again = false; }
+      const r = { trace, note, again, caps: st[0].got || st[1].got ? [1] : [] };
+      if (again && pl === 0) r.followUp = this.legal(0);
+      return r;
+    },
+    // The shells left in holes go to their own side's store; then the round (or the game) is decided.
+    endRound(trace) {
+      for (const q of [0, 1]) {
+        let rest = 0; for (let k = 0; k < 7; k++) { const i = q * 8 + k; if (this.p[i] > 0) { rest += this.p[i]; this.p[i] = 0; trace.push([i, 0]); } }
+        if (rest) { this.p[this.store(q)] += rest; trace.push([this.store(q), this.p[this.store(q)]]); }
+      }
+      const a = this.p[7], b = this.p[15], w = a > b ? 0 : b > a ? 1 : -1;
+      if (this.variant !== 'match' || a < SU7 || b < SU7 || this.round >= 12) {
+        const text = this.variant === 'match' ? (a < SU7 || b < SU7 ? `${a < SU7 ? 'You' : 'The Scribe'} cannot fill a single hole. Stores: you ${a}, the Scribe ${b}.` : `Twelve rounds played. Stores: you ${a}, the Scribe ${b}.`) : `Stores: you ${a}, the Scribe ${b}.`;
+        this.over = { winner: w, text };
+        return '';
+      }
+      const done = `Round ${this.round} is over: you ${a}, the Scribe ${b}. `;
+      return done + this.refill(trace);
+    },
+    // Match play: fill the holes from the store, seven to a hole from the owner's left; the rest are burnt.
+    refill(trace) {
+      for (const q of [0, 1]) {
+        const order = q === 0 ? [6, 5, 4, 3, 2, 1, 0] : [14, 13, 12, 11, 10, 9, 8], S = this.store(q);
+        for (const i of order) {
+          if (this.p[S] >= SU7) { this.p[S] -= SU7; this.p[i] = SU7; trace.push([S, this.p[S]], [i, SU7]); }
+          else this.p[i] = -1;
+        }
+      }
+      this.round++; this.startOpening();
+      const burnt = [7 - this.holes(0), 7 - this.holes(1)];
+      return `Round ${this.round}: the holes are filled again from the stores.${burnt[0] ? ` ${burnt[0]} of yours ${burnt[0] === 1 ? 'is' : 'are'} burnt.` : ''}${burnt[1] ? ` ${burnt[1]} of the Scribe's ${burnt[1] === 1 ? 'is' : 'are'} burnt.` : ''}`;
+    },
+    result() { return this.over; },
+    snapshot() { return [this.p.slice(), this.over, this.ply, this.round, this.opening, this.openPick, this.opts && this.opts.map(o => o.slice()), this.opened]; },
+    restore(s) { this.p = s[0].slice(); [, this.over, this.ply, this.round, this.opening, this.openPick] = s; this.opts = s[6] && s[6].map(o => o.slice()); this.opened = s[7]; },
+    turns(pl) {
+      const out = [], rec = (prefix, depth) => {
+        for (const m of this.legal(pl)) {
+          const s = this.snapshot(), r = this.apply(m);
+          if (r.again && depth < 6 && this.legal(pl).length) rec(prefix.concat([m]), depth + 1);
+          else out.push(prefix.concat([m]));
+          this.restore(s);
+        }
+      };
+      rec([], 0);
+      return out.length ? out : [[]];
+    },
+    terminal(pl, depth) {
+      if (this.over) return this.over.winner === pl ? 1000 + depth : this.over.winner === -1 ? 0 : -1000 - depth;
+      return null;
+    },
+    evaluate(pl) { return this.p[this.store(pl)] - this.p[this.store(1 - pl)] + 0.3 * (this.side(pl) - this.side(1 - pl)); },
+    aiPlan(pl, depth) {
+      if (!this.opening) return bestPlan(this, pl, depth, 7);
+      // The hole is chosen blind; if it is the second choice and the Scribe finishes first, its turn goes on.
+      const m = this.openChoice(pl), keep = this.snapshot(), r = this.apply(Object.assign({}, m));
+      const more = r.again && !this.over ? bestPlan(this, pl, depth, 7) : [];
+      this.restore(keep);
+      return [m].concat(more);
+    },
+    // The opening, chosen without looking at the other side's hole: each of its holes is tried against every hole
+    // the other side might open from, scoring the shells banked and, most of all, who moves next (the player who
+    // moves next can often bank a great many in one turn). Gentle picks any; Fair and Sharp pick among the best,
+    // at random, so their opening cannot be learnt.
+    openChoice(pl) {
+      const mine = this.legal(pl); if (!mine.length) return null;
+      if (LEVEL.name === 'gentle') return mine[(Math.random() * mine.length) | 0];
+      const theirs = [0, 1, 2, 3, 4, 5, 6].map(k => (1 - pl) * 8 + k).filter(i => this.p[i] > 0), keep = this.snapshot();
+      const score = mine.map(m => {
+        let t = 0;
+        for (const j of theirs) {
+          this.restore(keep); this.openPick = { pl: 1 - pl, pit: j }; this.opts = null;
+          const r = this.apply(Object.assign({}, m)), next = r.again ? pl : 1 - pl;
+          t += this.p[this.store(pl)] - this.p[this.store(1 - pl)] + (this.over ? (this.over.winner === pl ? 60 : this.over.winner === -1 ? 0 : -60) : next === pl ? 25 : -25);
+        }
+        return t / Math.max(1, theirs.length);
+      });
+      this.restore(keep);
+      const best = Math.max(...score), near = mine.filter((m, k) => score[k] >= best - (LEVEL.name === 'sharp' ? 2 : 4));
+      return near[(Math.random() * near.length) | 0];
+    },
+  };
+  /* -------------------------------------------------------------------- Durak
+   * Podkidnoy durak, the Russian game of attack and defence: 36 cards (six to ace), six to a hand, a trump suit,
+   * and no winner, only a loser, the durak ("fool"), the last with cards. Two to six players, three by default,
+   * seated round the table (0 you, then to the left). Cards are numbered suit * 13 + rank, rank 0 the ace, as at
+   * Hearts, so the hall's card faces serve. Power: six 0 ... king 7, ace 8. */
+  const DK_SUIT = ['spades', 'hearts', 'diamonds', 'clubs'];
+  const DK_RANK = ['ace', '', '', '', '', 'six', 'seven', 'eight', 'nine', 'ten', 'jack', 'queen', 'king'];
+  const DK_RANKS = ['aces', '', '', '', '', 'sixes', 'sevens', 'eights', 'nines', 'tens', 'jacks', 'queens', 'kings'];
+  const dkSuit = c => (c / 13) | 0, dkRank = c => c % 13, dkPow = c => (dkRank(c) === 0 ? 8 : dkRank(c) - 5);
+  const dkName = c => `${DK_RANK[dkRank(c)]} of ${DK_SUIT[dkSuit(c)]}`;
+  const DK_DECK = []; for (let su = 0; su < 4; su++) for (const rk of [0, 5, 6, 7, 8, 9, 10, 11, 12]) DK_DECK.push(su * 13 + rk);
+  const DURAK = {
+    id: 'durak', name: 'Durak', dice: false, cardName: dkName, seats: 3, seatCounts: [2, 3, 4, 5, 6], seatsDefault: 3,
+    get SEATS() { return ['You'].concat(roundNames(this.seats).slice(1)); }, SUITS: DK_SUIT,
+    get first() { return this.people ? this.actor : this.actor === 0 ? 0 : 1; },
+    rules: [
+      'Thirty-six cards, six to ace. Everyone is dealt six; the next card is turned up for trumps and the rest laid across it as the talon, the turned-up card to be drawn last. With six players every card is dealt, and the dealer\'s last card names trumps. There is no winner, only a loser: the durak, the fool, the last player left holding cards.',
+      'Whoever holds the lowest trump attacks first, against the player to their left, with any card. The defender beats it with a higher card of the same suit, or with any trump (a trump only with a higher trump), or picks up.',
+      'Once a card is beaten, the attacker, and with three or more the player on the defender\'s other side, may throw in another card of a rank already on the table, one at a time, each to be beaten in turn: at most six cards, and no more than the defender held at the start. When no one will or can throw in, the attack is beaten off: the cards are discarded, and the defender attacks next.',
+      'A defender who picks up takes every card on the table, after the attackers have thrown in any more they like (within the same limits), and loses the next turn to attack: the player after them attacks next.',
+      'After each attack everyone draws back up to six from the talon, the attacker first and the defender last. When the talon is gone, a player who runs out of cards is out, safe. The last one still holding cards is the durak.',
+      'If the talon is gone and thirty attacks go by with none beaten off and no one going out, the same cards are only going round: the game stops, and whoever holds the most cards is the durak.'
+    ],
+    source: 'Podkidnoy durak as pagat.com and Wikipedia give it: the 36-card pack, six cards, the turned-up trump drawn last, the lowest trump to begin, beating and throwing in on ranks already played, six cards at most and no more than the defender holds, drawing attacker first and defender last, the last with cards the fool. Our table lets only the principal attacker and the defender\'s other neighbour throw in, as is usual with five or six, at every size of table; and the stop after thirty attacks going round is ours.',
+    init() {
+      if (!this.seatCounts.includes(this.seats)) this.seats = this.seatsDefault;
+      this.n = this.seats; this.over = null; this.notes = [];
+      const d = DK_DECK.slice(); for (let i = d.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [d[i], d[j]] = [d[j], d[i]]; }
+      this.hands = this.seatList().map(s => d.slice(s * 6, s * 6 + 6));
+      const rest = d.slice(this.n * 6);
+      if (rest.length) { this.turnUp = rest[0]; this.talon = rest.slice(1); } // talon: drawn from the end; the turn-up last of all
+      else { this.turnUp = null; this.talon = []; }
+      this.trump = dkSuit(rest.length ? rest[0] : this.hands[this.n - 1][5]);
+      this.discard = []; this.table = []; this.outs = []; this.idle = 0; this.outsAt = 0;
+      // The holder of the lowest trump attacks first.
+      let low = 99, who = 0;
+      this.hands.forEach((h, s) => h.forEach(c => { if (dkSuit(c) === this.trump && dkPow(c) < low) { low = dkPow(c); who = s; } }));
+      this.firstNote = low < 99 ? `${this.who(who)} ${this.v(who, 'hold', 'holds')} the lowest trump and ${this.v(who, 'attack', 'attacks')} first.` : '';
+      this.sortAll();
+      this.startBout(who);
+    },
+    seatList() { return Array.from({ length: this.n }, (_, s) => s); },
+    who(s) { return isYou(this, s) ? 'You' : this.people ? roundNames(this.n)[s] : this.SEATS[s]; },
+    v(s, verb, verbs) { return isYou(this, s) ? verb : verbs; },
+    isTrump(c) { return dkSuit(c) === this.trump; },
+    worth(c) { return dkPow(c) + (this.isTrump(c) ? 9 : 0); },
+    sortAll() { this.hands.forEach(h => h.sort((a, b) => (a < 0 || b < 0 ? a - b : (this.isTrump(a) - this.isTrump(b)) || dkSuit(a) - dkSuit(b) || dkPow(a) - dkPow(b)))); },
+    inGame(s) { return this.hands[s].length > 0 || this.talon.length > 0 || this.turnUp !== null; },
+    nextIn(s) { for (let k = 1; k <= this.n; k++) { const t = (s + k) % this.n; if (this.inGame(t)) return t; } return -1; },
+    beats(d, a) { return dkSuit(d) === dkSuit(a) ? dkPow(d) > dkPow(a) : this.isTrump(d); },
+    ranksOnTable() { const r = new Set(); for (const t of this.table) { r.add(dkRank(t.a)); if (t.d !== null) r.add(dkRank(t.d)); } return r; },
+    startBout(attacker) {
+      this.attacker = attacker; this.defender = this.nextIn(attacker);
+      const third = this.nextIn(this.defender);
+      this.attackers = [attacker]; if (third >= 0 && third !== attacker) this.attackers.push(third);
+      this.cap = Math.min(6, this.hands[this.defender].length);
+      this.table = []; this.stage = 'attack'; this.actor = attacker; this.passed = [];
+    },
+    unbeaten() { return this.table.find(t => t.d === null); },
+    prompt0(me) {
+      if (this.over) return '';
+      const d = this.who(this.defender), a = this.who(this.attacker), T = DK_SUIT[this.trump];
+      if (this.actor !== me) {
+        const x = this.who(this.actor);
+        return this.stage === 'defend' ? `${x} ${this.v(this.actor, 'are', 'is')} defending. ${T[0].toUpperCase() + T.slice(1)} are trumps.` : `${x} ${this.v(this.actor, 'are', 'is')} to ${this.table.length ? 'throw in or pass' : 'attack'}.`;
+      }
+      if (this.stage === 'defend') { const u = this.unbeaten(); return `Beat the ${dkName(u.a)} with a higher ${DK_SUIT[dkSuit(u.a)].slice(0, -1)} or a trump (${T}), or pick up.`; }
+      if (this.table.length && this.table.length < this.cap && !this.canThrow(me).length) return `None of your cards matches a rank on the table, so pass${this.stage === 'pile' ? ` and let ${d === 'You' ? 'yourself' : d} pick up` : ''}.`;
+      if (this.stage === 'pile') return this.table.length >= this.cap ? `The table is full. Let ${d === 'You' ? 'yourself' : d} pick up.` : `${d} ${this.v(this.defender, 'pick', 'picks')} up. Throw in more of the ranks on the table, or pass.`;
+      if (!this.table.length) return `Attack ${d === 'You' ? 'yourself' : d} with any card. ${T[0].toUpperCase() + T.slice(1)} are trumps.`;
+      return `${d} ${this.v(this.defender, 'have', 'has')} beaten every card. Throw in another of a rank on the table, or pass.`;
+    },
+    // The cards this seat may play now, for an attack or a throw-in.
+    canThrow(s) {
+      if (this.table.length >= this.cap) return [];
+      if (this.stage === 'pile') { const room = this.cap - this.table.length; if (room <= 0) return []; }
+      if (!this.table.length) return this.hands[s].slice();
+      const r = this.ranksOnTable(); return this.hands[s].filter(c => c >= 0 && r.has(dkRank(c)));
+    },
+    legal(pl) {
+      if (this.over) return [];
+      const s = this.actor; if (!seatPlays(this, s, pl)) return [];
+      const h = this.hands[s], out = [];
+      if (this.stage === 'defend') {
+        const u = this.unbeaten();
+        for (const c of h) if (c >= 0 && this.beats(c, u.a)) out.push({ pl, seat: s, kind: 'beat', card: c, on: u.a, label: `Beat with the ${dkName(c)}` });
+        out.push({ pl, seat: s, kind: 'take', label: 'Pick up' });
+        return out;
+      }
+      for (const c of this.canThrow(s)) out.push({ pl, seat: s, kind: 'throw', card: c, label: `${this.table.length ? 'Throw in' : 'Attack with'} the ${dkName(c)}` });
+      if (this.table.length) out.push({ pl, seat: s, kind: 'pass', label: this.stage === 'pile' ? 'Let them pick up' : 'Pass' });
+      return out;
+    },
+    apply(m) {
+      const s = m.seat, who = this.who(s), events = [];
+      let note = '';
+      if (m.kind === 'throw') {
+        this.hands[s].splice(this.hands[s].indexOf(m.card), 1);
+        this.table.push({ a: m.card, d: null, by: s });
+        events.push({ type: 'attack', seat: s, card: m.card });
+        note = `${who} ${this.v(s, this.table.length === 1 ? 'attack' : 'throw', this.table.length === 1 ? 'attacks' : 'throws')} ${this.table.length === 1 ? 'with' : 'in'} the ${dkName(m.card)}.`;
+        if (this.table.length === 1 && this.firstNote) { note = this.firstNote + ' ' + note; this.firstNote = ''; }
+        this.passed = [];
+        // (When the table is full, the thrower still says so, letting them pick up: the card is seen before it goes.)
+        if (this.stage === 'pile') { this.actor = s; return { note, events }; }
+        this.stage = 'defend'; this.actor = this.defender;
+        return { note, events };
+      }
+      if (m.kind === 'beat') {
+        this.hands[s].splice(this.hands[s].indexOf(m.card), 1);
+        const t = this.unbeaten(); t.d = m.card;
+        events.push({ type: 'beat', seat: s, card: m.card, on: t.a });
+        note = `${who} ${this.v(s, 'beat', 'beats')} it with the ${dkName(m.card)}.`;
+        if (this.table.length >= this.cap || !this.hands[s].length) return this.endBout(true, note, events);
+        this.stage = 'attack'; this.passed = []; this.actor = this.firstAttacker();
+        if (this.actor < 0) return this.endBout(true, note, events);
+        return { note, events };
+      }
+      if (m.kind === 'take') {
+        events.push({ type: 'take', seat: s });
+        note = `${who} ${this.v(s, 'pick', 'picks')} up.`;
+        this.stage = 'pile'; this.passed = []; this.actor = this.firstAttacker();
+        if (this.actor < 0 || this.table.length >= this.cap) return this.endBout(false, note, events);
+        return { note, events };
+      }
+      // A pass: the next attacker may throw in, or the bout is over.
+      this.passed.push(s);
+      note = this.stage === 'pile' ? '' : `${who} ${this.v(s, 'pass', 'passes')}.`;
+      const nx = this.firstAttacker();
+      if (nx < 0) return this.endBout(this.stage !== 'pile', note, events);
+      this.actor = nx;
+      return { note, events };
+    },
+    // The first attacker (the principal first) who has cards and has not passed since the last card, while the table has
+    // room. Whether they hold a rank to throw in is their secret, so one who cannot is asked all the same, and passes.
+    firstAttacker() { for (const a of this.attackers) if (!this.passed.includes(a) && this.hands[a].length && this.table.length < this.cap) return a; return -1; },
+    endBout(beaten, note, events) {
+      const d = this.defender, cards = this.table.flatMap(t => (t.d === null ? [t.a] : [t.a, t.d]));
+      if (beaten) { this.discard.push(...cards); note += ` The attack is beaten off.`; events.push({ type: 'discard', cards }); }
+      else { this.hands[d].push(...cards); note += ` ${this.who(d)} ${this.v(d, 'take', 'takes')} ${cards.length} card${cards.length === 1 ? '' : 's'}.`; events.push({ type: 'pickup', seat: d, cards }); }
+      this.table = [];
+      // Draw up to six: the attacker, the other attacker, then the defender.
+      const order = this.attackers.concat([d]), drew = [];
+      for (const s of order) while (this.hands[s].length < 6 && (this.talon.length || this.turnUp !== null)) { const c = this.talon.length ? this.talon.pop() : this.turnUp; if (!this.talon.length && c === this.turnUp) this.turnUp = null; this.hands[s].push(c); drew.push(s); }
+      if (drew.length) events.push({ type: 'draw' });
+      this.sortAll();
+      const live = this.seatList().filter(s => this.inGame(s));
+      for (const s of this.seatList()) if (!this.inGame(s) && !this.outs.includes(s)) { this.outs.push(s); note += ` ${this.who(s)} ${this.v(s, 'are', 'is')} out.`; }
+      if (live.length <= 1) {
+        const fool = live[0];
+        if (fool === undefined) this.over = { winner: -1, title: 'No fool', text: 'Everyone went out together: a draw.', seats: this.seatList() };
+        else {
+          const safe = this.seatList().filter(s => s !== fool);
+          this.over = isYou(this, fool) && !this.people ? { winner: 1, title: 'You are the durak', text: 'You are the last left holding cards.', seats: safe }
+            : { winner: fool === 0 && !this.people ? 1 : 0, title: this.people ? `${this.who(fool)} ${this.v(fool, 'are', 'is')} the durak` : 'You are not the fool', text: `${this.who(fool)} ${this.v(fool, 'are', 'is')} the last left holding cards: the durak.`, seats: safe };
+        }
+        return { note, events };
+      }
+      // With the talon gone, cards can go round and round with no one able to beat them. After thirty attacks with
+      // none beaten off and no one out, the game stops, and whoever holds the most cards is the fool.
+      this.idle = beaten || this.outs.length > this.outsAt || this.talon.length || this.turnUp !== null ? 0 : this.idle + 1; this.outsAt = this.outs.length;
+      if (this.idle >= 30) {
+        const most = Math.max(...live.map(s => this.hands[s].length)), fool = live.find(s => this.hands[s].length === most), safe = this.seatList().filter(s => s !== fool);
+        const text = `The same cards have gone round thirty times with none beaten off. ${this.who(fool)} ${this.v(fool, 'hold', 'holds')} the most cards, and ${this.v(fool, 'are', 'is')} the durak.`;
+        this.over = isYou(this, fool) && !this.people ? { winner: 1, title: 'You are the durak', text, seats: safe } : { winner: 0, title: this.people ? `${this.who(fool)} ${this.v(fool, 'are', 'is')} the durak` : 'You are not the fool', text, seats: safe };
+        return { note, events };
+      }
+      const nextA = beaten ? (this.inGame(d) ? d : this.nextIn(d)) : this.nextIn(d);
+      this.startBout(nextA);
+      note += ` ${this.who(this.attacker)} ${this.v(this.attacker, 'attack', 'attacks')} ${this.who(this.defender) === 'You' ? 'you' : this.who(this.defender)} next.`;
+      return { note, events };
+    },
+    passTurn() { if (this.over) return 0; this.seat = this.actor; return this.people ? this.actor : this.actor === 0 ? 0 : 1; },
+    get scribeName() { return this.SEATS[this.seat] || 'The Scribe'; },
+    ended() { return !!this.over; },
+    final() { return this.over; },
+    result() { return this.over || null; },
+    /* The Scribe plays by rules of thumb. It attacks with its cheapest card (trumps cost nine more), throwing in
+     * only cheap ones while the talon lasts and anything once it is gone; it beats with the cheapest card that
+     * will do, and picks up rather than spend a high trump early on a small attack. Sharp also gives away every
+     * spare card it can when a defender is picking up, not only small ones. Gentle often plays at random. */
+    choose(s) {
+      const pl = this.people ? s : s === 0 ? 0 : 1, ms = this.legal(pl), lvl = LEVEL.name, early = this.talon.length > 4;
+      if (lvl === 'gentle' && Math.random() < 0.45) return ms[(Math.random() * ms.length) | 0];
+      const by = (a, b) => this.worth(a.card) - this.worth(b.card);
+      if (this.stage === 'defend') {
+        const beats = ms.filter(m => m.kind === 'beat').sort(by), take = ms.find(m => m.kind === 'take');
+        if (!beats.length) return take;
+        const c = beats[0].card, u = this.unbeaten().a;
+        if (early && this.isTrump(c) && dkPow(c) >= 5 && !this.isTrump(u) && this.table.length <= 2) return take;
+        return beats[0];
+      }
+      const throws = ms.filter(m => m.kind === 'throw').sort(by), pass = ms.find(m => m.kind === 'pass');
+      if (!this.table.length) {
+        return throws[0];
+      }
+      if (!throws.length) return pass;
+      const c = throws[0].card;
+      if (this.stage === 'pile') return !this.isTrump(c) && (dkPow(c) <= 4 || lvl === 'sharp') ? throws[0] : pass;
+      if (!early) return throws[0];
+      return !this.isTrump(c) && dkPow(c) <= 3 ? throws[0] : pass;
+    },
+    aiPlan() { return [this.choose(this.actor)]; },
+  };
   /* -------------------------------------------------------------- Surakarta
      The Javanese game of loops, named after the city in Central Java: a 6 x 6
      grid of points, index r*6+c, row 0 nearest the visitor. The two circuits
@@ -16214,7 +16717,7 @@
     const out = {}; for (const k of Object.keys(v)) out[k] = unpackState(v[k]); return out;
   }
 
-  const api = { DICE_P, LEVELS, setLevel, packState, unpackState, level: () => LEVEL.name, ur: UR, senet: SENET, morris: MORRIS, oware: OWARE, brandubh: BRANDUBH, tables: TABLES, shatranj: SHATRANJ, foxgeese: FOXGEESE, draughts: DRAUGHTS, goose: GOOSE, reversi: REVERSI, dotsboxes: DOTSBOXES, halma: HALMA, go: GO, alquerque: ALQUERQUE, snakes: SNAKES, xiangqi: XIANGQI, tarocchi: TAROCCHI, mutorere: MUTORERE, konane: KONANE, fanorona: FANORONA, chess: CHESS, shogi: SHOGI, yut: YUT, pachisi: PACHISI, mahjong: MAHJONG, bao: BAO, landlord: LANDLORD, chinese: CHINESE, hex: HEX, gomoku: GOMOKU, dominoes: DOMINOES, tablut: TABLUT, makruk: MAKRUK, kalah: KALAH, cribbage: CRIBBAGE, morabaraba: MORABARABA, ludo: LUDO, janggi: JANGGI, chaturaji: CHATURAJI, seega: SEEGA, tab: TAB, baghchal: BAGHCHAL, fourseasons: FOURSEASONS, hounds: HOUNDS, latrunculi: LATRUNCULI, patolli: PATOLLI, mansion: MANSION, lifegame: LIFEGAME, jungle: JUNGLE, chaturanga: CHATURANGA, whist: WHIST, euchre: EUCHRE, patience: PATIENCE, karnoffel: KARNOFFEL, ombre: OMBRE, conquian: CONQUIAN, cassino: CASSINO, hearts: HEARTS, pinochle: PINOCHLE, skat: SKAT, rithmo: RITHMO, lewischess: LEWISCHESS, courier: COURIER, hazard: HAZARD, piquet: PIQUET, bezique: BEZIQUE, scopa: SCOPA, nard: NARD, xii: XII, koikoi: KOIKOI, idraughts: IDRAUGHTS, hnefatafl: HNEFATAFL, primero: PRIMERO, madiao: MADIAO, popejoan: POPEJOAN, nainjaune: NAINJAUNE, bellhammer: BELLHAMMER, lattaque: LATTAQUE, ganjifa: GANJIFA, zohnahl: ZOHNAHL, faro: FARO, gin: GIN, ecarte: ECARTE, spades: SPADES, bridge: BRIDGE, touring: TOURING, puluc: PULUC, salvo: SALVO, poker: POKER, mehen: MEHEN, surakarta: SURAKARTA, vingtun: VINGTUN, liubo: LIUBO, pegs: PEGS, dudo: DUDO, dara: DARA, adugo: ADUGO, toguz: TOGUZ };
+  const api = { DICE_P, LEVELS, setLevel, packState, unpackState, level: () => LEVEL.name, ur: UR, senet: SENET, morris: MORRIS, oware: OWARE, brandubh: BRANDUBH, tables: TABLES, shatranj: SHATRANJ, foxgeese: FOXGEESE, draughts: DRAUGHTS, goose: GOOSE, reversi: REVERSI, dotsboxes: DOTSBOXES, halma: HALMA, go: GO, alquerque: ALQUERQUE, snakes: SNAKES, xiangqi: XIANGQI, tarocchi: TAROCCHI, mutorere: MUTORERE, konane: KONANE, fanorona: FANORONA, chess: CHESS, shogi: SHOGI, yut: YUT, pachisi: PACHISI, mahjong: MAHJONG, bao: BAO, landlord: LANDLORD, chinese: CHINESE, hex: HEX, gomoku: GOMOKU, dominoes: DOMINOES, tablut: TABLUT, makruk: MAKRUK, kalah: KALAH, cribbage: CRIBBAGE, morabaraba: MORABARABA, ludo: LUDO, janggi: JANGGI, chaturaji: CHATURAJI, seega: SEEGA, tab: TAB, baghchal: BAGHCHAL, fourseasons: FOURSEASONS, hounds: HOUNDS, latrunculi: LATRUNCULI, patolli: PATOLLI, mansion: MANSION, lifegame: LIFEGAME, jungle: JUNGLE, chaturanga: CHATURANGA, whist: WHIST, euchre: EUCHRE, patience: PATIENCE, karnoffel: KARNOFFEL, ombre: OMBRE, conquian: CONQUIAN, cassino: CASSINO, hearts: HEARTS, pinochle: PINOCHLE, skat: SKAT, rithmo: RITHMO, lewischess: LEWISCHESS, courier: COURIER, hazard: HAZARD, piquet: PIQUET, bezique: BEZIQUE, scopa: SCOPA, nard: NARD, xii: XII, koikoi: KOIKOI, idraughts: IDRAUGHTS, hnefatafl: HNEFATAFL, primero: PRIMERO, madiao: MADIAO, popejoan: POPEJOAN, nainjaune: NAINJAUNE, bellhammer: BELLHAMMER, lattaque: LATTAQUE, ganjifa: GANJIFA, zohnahl: ZOHNAHL, faro: FARO, gin: GIN, ecarte: ECARTE, spades: SPADES, bridge: BRIDGE, touring: TOURING, puluc: PULUC, salvo: SALVO, poker: POKER, mehen: MEHEN, surakarta: SURAKARTA, vingtun: VINGTUN, liubo: LIUBO, pegs: PEGS, dudo: DUDO, dara: DARA, adugo: ADUGO, toguz: TOGUZ, sholo: SHOLO, sungka: SUNGKA, durak: DURAK };
   // Where this file came from, so the hall can start a worker that loads the very same rules:
   // its address when it is a file of its own, its text when it is written into the page.
   const here = typeof document !== 'undefined' && document.currentScript;

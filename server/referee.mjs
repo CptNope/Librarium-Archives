@@ -23,12 +23,12 @@
 
 // The tables two people can play online: those that seat two at one screen, and the card tables that have a
 // view (VIEWS, below) keeping each player's hidden cards from the other.
-export const ONLINE = new Set(['go', 'morris', 'dara', 'adugo', 'toguz', 'oware', 'brandubh', 'shatranj', 'draughts', 'reversi', 'dotsboxes', 'halma', 'alquerque', 'xiangqi', 'mutorere', 'konane', 'surakarta', 'fanorona', 'chess', 'shogi', 'bao', 'hex', 'gomoku', 'tablut', 'makruk', 'kalah', 'morabaraba', 'janggi', 'chaturanga', 'seega', 'baghchal', 'latrunculi', 'rithmo', 'jungle', 'lewischess', 'courier', 'idraughts', 'hnefatafl', 'foxgeese', 'lattaque', 'salvo',
+export const ONLINE = new Set(['go', 'morris', 'dara', 'adugo', 'toguz', 'sholo', 'sungka', 'oware', 'brandubh', 'shatranj', 'draughts', 'reversi', 'dotsboxes', 'halma', 'alquerque', 'xiangqi', 'mutorere', 'konane', 'surakarta', 'fanorona', 'chess', 'shogi', 'bao', 'hex', 'gomoku', 'tablut', 'makruk', 'kalah', 'morabaraba', 'janggi', 'chaturanga', 'seega', 'baghchal', 'latrunculi', 'rithmo', 'jungle', 'lewischess', 'courier', 'idraughts', 'hnefatafl', 'foxgeese', 'lattaque', 'salvo',
   'ur', 'senet', 'tables', 'goose', 'snakes', 'yut', 'pachisi', 'ludo', 'tab', 'hounds', 'patolli', 'mansion', 'lifegame', 'nard', 'xii', 'hazard', 'landlord', 'chinese', 'bellhammer', 'zohnahl', 'puluc', 'mehen', 'liubo',
   // Card tables, each with a view below that keeps the other hand and the stock face down.
   'gin', 'touring', 'ecarte', 'scopa', 'cassino', 'conquian', 'piquet', 'dominoes', 'koikoi', 'tarocchi', 'cribbage', 'primero', 'bezique', 'pinochle', 'faro',
   // Tables for three or four: the people the host chose, and the Scribe in the other seats.
-  'hearts', 'spades', 'whist', 'euchre', 'bridge', 'karnoffel', 'madiao', 'popejoan', 'poker', 'vingtun', 'dudo', 'nainjaune', 'skat', 'ombre', 'ganjifa', 'chaturaji', 'fourseasons', 'mahjong']);
+  'hearts', 'spades', 'whist', 'euchre', 'bridge', 'karnoffel', 'madiao', 'popejoan', 'poker', 'vingtun', 'dudo', 'durak', 'nainjaune', 'skat', 'ombre', 'ganjifa', 'chaturaji', 'fourseasons', 'mahjong']);
 
 // A table's settings as a page sends them (the host's variant and on-off rules; at a table for three or four,
 // how many people play and whether two friends are partners), kept to plain, short values.
@@ -688,6 +688,19 @@ export const VIEWS = {
     sortHidden: [], sort: () => {},
     moveCards: [],
   },
+  // Durak: each hand is secret, and so is the talon (but not its turned-up trump, kept apart as turnUp). Cards on
+  // the table and the discards were seen by everyone. One deal makes a game, so the epoch never changes.
+  durak: {
+    deck: [0, 5, 6, 7, 8, 9, 10, 11, 12].flatMap(r => [0, 1, 2, 3].map(su => su * 13 + r)),
+    epoch: () => 1,
+    cards: st => st.hands.map((h, s) => ['hands', s]).concat([['talon'], ['turnUp'], ['discard']], (st.table || []).flatMap((t, i) => [['table', i, 'a'], ['table', i, 'd']])),
+    hidden: (seat, st) => st.hands.map((h, s) => s).filter(s => s !== seat).map(s => ['hands', s]).concat([['talon']]),
+    // (The table, turn-up and discards are card places everyone sees; they stay listed here for when they are empty.)
+    public: ['n', 'seats', 'turnUp', 'trump', 'discard', 'table', 'outs', 'idle', 'outsAt', 'attacker', 'defender', 'attackers', 'cap', 'stage', 'actor', 'passed', 'over', 'notes', 'firstNote', 'people', 'seat'],
+    // (A hidden hand is laid out as the page lays it out after a draw, so the page keeps in step.)
+    sortHidden: ['hands'], sort: (G, h) => { const t = Object.create(G); t.hands = [h]; t.sortAll(); },
+    moveCards: ['card'],
+  },
   // Nain Jaune: each hand and the talon are secret. Every card played is face up, and the page plays each one
   // from the cards it has just been shown. When a deal is won, the hands left are shown to be counted (the
   // talon stays face down).
@@ -748,6 +761,18 @@ export const VIEWS = {
   // fleet is sent as backs, except the squares this seat has hit (a hit names its ship, so those are known); the
   // shots, their answers and the ships sunk are public. A fresh arrangement is drawn by the referee and sent with
   // the move, to its own seat only.
+  // Sungka's opening: each side chooses a hole unseen. The holes a side may open from (opts) are its own, like a
+  // hand, so the hole it chooses (openPick) is hidden from the other until both have chosen; then the two holes
+  // opened are shown (opened). Every shell is on the board, open to both. A round of a match is an epoch.
+  sungka: {
+    deck: [0, 1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 13, 14],
+    epoch: st => st.round,
+    cards: st => (st.opts ? [['opts', 0], ['opts', 1]] : []).concat(st.openPick ? [['openPick', 'pit']] : [], st.opened ? [['opened']] : []),
+    hidden: (seat, st) => (st.opts ? [['opts', 1 - seat]] : []).concat(st.openPick && st.openPick.pl !== seat ? [['openPick', 'pit']] : []),
+    sortHidden: ['opts'], sort: (G, h) => h.sort((a, b) => a - b),
+    public: ['p', 'round', 'over', 'ply', 'opening', 'openPick', 'opts', 'opened', 'variant'],
+    moveCards: ['pit'],
+  },
   salvo: {
     deck: Array.from({ length: 200 }, (_, i) => 1000 + i),
     epoch: () => 0,

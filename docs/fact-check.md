@@ -188,6 +188,23 @@ The patent and Wikipedia's card counts agree on the 1906 pack, and Wikipedia giv
 - [Touring](https://healthy.uwaterloo.ca/museum/VirtualExhibits/CardGames/Touring/index.html), University of Waterloo, Elliott Avedon Museum and Archive of Games
 - [Touring, 1947 rules](https://www.houseofgames.ca/Rules/Touring_1958_Rules.html), Parker Brothers, at House of Games
 
+## Sixteen Soldiers, Sungka and Durak (0.79.0)
+
+| Placard | Claims | Source |
+| --- | --- | --- |
+| Sixteen Soldiers | *sholo guti*, "sixteen pieces", in Bangladesh, popular in villages, drawn on the ground and played with stones; cows and leopards in India; Henry Parker, *Ancient Ceylon* (1909), *hēwākam keliya*, the war game, and *sōlah guttiya*, sixteen balls; peralikatuma (23 pieces, four triangles) and kotu ellima (24); moves in any direction, jumps that may go on, never compulsory, all taken to win | Wikipedia, Sixteen Soldiers (after Parker and Rashid Haider of the Bangla Academy) |
+| Sungka | the Philippine mancala; boards often carved like a boat; seven holes a side, a store at each end, the *ulo* (head); cowries, pebbles or tamarind seeds; congkak, congklak, dakon, chonka, chongka; clockwise sowing through one's own store, relay sowing, a move again from the store, capture from an empty hole of one's own; both players beginning at once; later rounds with burnt holes | Wikipedia, Sungka |
+| Sungka, the opening | the first move played at once; the first to finish starting the second move; a player may start a moment late to answer the other (here each chooses unseen instead) | Mancala World, Sungka |
+| Durak | "the fool"; the most popular card game in Russia and much of the former Soviet Union; no winner, only a loser; said to have appeared in the late 18th century and been spread by soldiers in 1812; a game of peasants and workers that became the most popular Soviet card game; podkidnoy, "throw-in"; almost never played for money, losses kept with matchsticks, the fool dealing next; dureń in Poland | Wikipedia, Durak; pagat.com, Podkidnoy Durak |
+
+Wikipedia gives no starting points for Sixteen Soldiers; the table sets each side's sixteen on the two near rows of the square and its own triangle, the middle row empty, which is the only way sixteen fit on a side and the way the game is usually drawn. Durak's beginnings are uncertain: Wikipedia attributes the game to the late 18th century, so the placard says "is said to". Sungka's name for the store is given as *ulo*, as Wikipedia has it, not *bahay*, which names the small holes.
+
+- [Sixteen Soldiers](https://en.wikipedia.org/wiki/Sixteen_Soldiers), Wikipedia
+- [Sungka](https://en.wikipedia.org/wiki/Sungka), Wikipedia
+- [Sungka](https://mancala.fandom.com/wiki/Sungka), Mancala World
+- [Durak](https://en.wikipedia.org/wiki/Durak), Wikipedia
+- [Podkidnoy Durak](https://www.pagat.com/beating/podkidnoy_durak.html), pagat.com
+
 ## Dara, Adugo and Toguz Korgool (0.78.0)
 
 | Placard | Claims | Source |

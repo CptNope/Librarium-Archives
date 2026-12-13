@@ -2880,7 +2880,7 @@ test('Patience: the Hint player keeps all 52 cards in play and sometimes wins', 
  * fresh init(). Every game that offers saving must come back exactly. */
 
 const SAVED = ['hearts', 'pinochle', 'skat', 'karnoffel', 'ombre', 'conquian', 'cassino', 'chess', 'xiangqi', 'janggi', 'makruk', 'shatranj', 'chaturanga', 'lewischess', 'courier', 'rithmo', 'whist', 'piquet', 'bezique', 'scopa', 'euchre', 'patience', 'draughts', 'tablut', 'halma', 'reversi', 'idraughts', 'hnefatafl',
-  'jungle', 'mutorere', 'oware', 'kalah', 'go', 'morris', 'morabaraba', 'brandubh', 'foxgeese', 'dotsboxes', 'alquerque', 'konane', 'fanorona', 'shogi', 'bao', 'chinese', 'hex', 'gomoku', 'seega', 'baghchal', 'latrunculi', 'mahjong', 'surakarta', 'dara', 'adugo', 'toguz'];
+  'jungle', 'mutorere', 'oware', 'kalah', 'go', 'morris', 'morabaraba', 'brandubh', 'foxgeese', 'dotsboxes', 'alquerque', 'konane', 'fanorona', 'shogi', 'bao', 'chinese', 'hex', 'gomoku', 'seega', 'baghchal', 'latrunculi', 'mahjong', 'surakarta', 'dara', 'adugo', 'toguz', 'sholo', 'sungka'];
 const dataFields = g => {
   const out = {}, d = Object.getOwnPropertyDescriptors(g);
   for (const k of Object.keys(d)) if ('value' in d[k] && typeof d[k].value !== 'function' && !['rules', 'source', 'surface'].includes(k)) out[k] = d[k].value;
@@ -4395,4 +4395,132 @@ test('Toguz Korgool: with no stones to sow the game ends, the rest to their side
     assert.ok(TGG.over, lvl); assert.equal(TGG.kazan[0] + TGG.kazan[1], 162);
   }
   rules.setLevel('fair');
+});
+
+/* ---------------------------------------------------------- Sixteen Soldiers */
+const SXG = rules.sholo;
+test('Sixteen Soldiers: sixteen each, the middle row empty, the triangles joined to the square by its lines', () => {
+  SXG.init();
+  assert.equal(SXG.count(0), 16); assert.equal(SXG.count(1), 16);
+  for (let i = 10; i < 15; i++) assert.equal(SXG.b[i], 0);
+  assert.equal(SXG.ADJ.reduce((a, l) => a + l.length, 0) / 2, 76, 'the square (56) and two triangles (10 each)');
+  assert.deepEqual(SXG.ADJ[2].slice().sort((a, b) => a - b), [1, 3, 6, 7, 8, 25, 26, 27]);
+});
+test('Sixteen Soldiers: a jump may go on and may stop; taking is never compulsory; take them all to win', () => {
+  SXG.init(); SXG.b.fill(0); SXG.b[12] = 1; SXG.b[17] = 2; SXG.b[32] = 2; SXG.b[0] = 1; // 12 over 17 to 22, then over 32 to 35
+  const ms = SXG.legal(0), two = ms.find(m => m.from === 12 && m.to === 35);
+  assert.ok(two && two.caps.length === 2); assert.deepEqual(SXG.steps(two), [22, 35]);
+  assert.ok(ms.some(m => m.from === 12 && m.to === 22 && m.cap === 1), 'or stop after one');
+  assert.ok(ms.some(m => !m.cap), 'a plain move is still allowed');
+  SXG.apply(two); assert.equal(SXG.result(1).winner, 0, 'all taken: you win');
+});
+test('Sixteen Soldiers: the Scribe plays a game out', () => {
+  SXG.init(); let pl = 0, k = 0, r = null;
+  while (!(r = SXG.result(pl)) && k++ < 400) { for (const m of SXG.aiPlan(pl, 2)) SXG.apply(m); pl = 1 - pl; }
+  assert.ok(r);
+});
+
+/* ---------------------------------------------------------- Sungka */
+const SUG = rules.sungka;
+const suTotal = () => SUG.p.reduce((a, b) => a + Math.max(0, b), 0);
+test('Sungka: 98 shells; a last shell in your store moves again', () => {
+  SUG.setVariant('round'); SUG.init(); assert.equal(suTotal(), 98); SUG.opening = false; // (the opening has its own test)
+  const r = SUG.apply({ pl: 0, pit: 0 }); // seven: holes 1 to 6, then the store
+  assert.ok(r.again && r.followUp && r.followUp.length); assert.equal(SUG.p[7], 1); assert.equal(suTotal(), 98);
+});
+test('Sungka: a full hole sows on; an empty hole of yours takes the hole opposite', () => {
+  SUG.init(); SUG.opening = false; SUG.p.fill(0); SUG.p[3] = 1; SUG.p[10] = 5; SUG.p[12] = 1;
+  SUG.apply({ pl: 0, pit: 3 }); // to hole 4, empty and yours: takes the 5 opposite (hole 10) and the shell itself
+  assert.equal(SUG.p[7], 6); assert.equal(SUG.p[10], 0); assert.equal(SUG.p[4], 0);
+  SUG.init(); SUG.opening = false; SUG.p.fill(0); SUG.p[0] = 1; SUG.p[1] = 2; SUG.p[8] = 3;
+  SUG.apply({ pl: 0, pit: 0 }); // to hole 1 (now 3): sow on to 2, 3, 4, ending in empty hole 4 opposite an empty 10
+  assert.deepEqual([SUG.p[1], SUG.p[2], SUG.p[3], SUG.p[4], SUG.p[7]], [0, 1, 1, 0, 1]);
+});
+test('Sungka: both open at once, each choosing unseen, and whoever finishes first moves next', () => {
+  SUG.setVariant('round'); SUG.init();
+  assert.ok(SUG.opening); assert.deepEqual(SUG.opts, [[0, 1, 2, 3, 4, 5, 6], [8, 9, 10, 11, 12, 13, 14]]);
+  const a = SUG.apply({ pl: 0, pit: 3, open: true });
+  assert.equal(a.trace.length, 0, 'choosing sows nothing yet'); assert.ok(!a.again); assert.ok(!/\d/.test(a.note), 'the note names no hole');
+  assert.deepEqual(SUG.legal(0), [], 'a hole once chosen is kept'); assert.ok(!SUG.opts[0].includes(3));
+  assert.deepEqual(SUG.legal(1).map(m => m.pit), [8, 9, 10, 11, 12, 13, 14]);
+  const b = SUG.apply({ pl: 1, pit: 9, open: true });
+  assert.ok(!SUG.opening && !SUG.openPick && !SUG.opts); assert.deepEqual(SUG.opened, [3, 9]); assert.equal(suTotal(), 98);
+  assert.ok(b.trace.some(t => t[2] === 0) && b.trace.some(t => t[2] === 1), 'both hands sow');
+  const drops = b.trace.filter(t => t[1] > 0); assert.deepEqual([drops[0][2], drops[1][2]], [0, 1], 'a shell each in turn');
+  assert.match(b.note, /your hole 4 and the Scribe from its hole 6/);
+  // Seven from the hole at each end of the row reach each store together: a dead heat, settled by the toss.
+  SUG.init(); SUG.apply({ pl: 0, pit: 0, open: true }); const c = SUG.apply({ pl: 1, pit: 8, open: true });
+  assert.match(c.note, /finish together/); assert.equal(SUG.p[7], 1); assert.equal(SUG.p[15], 1);
+  // Every pair of opening holes keeps all 98 shells.
+  for (let i = 0; i < 7; i++) for (let j = 8; j < 15; j++) { SUG.init(); SUG.apply({ pl: 0, pit: i, open: true }); SUG.apply({ pl: 1, pit: j, open: true }); assert.equal(suTotal(), 98, `${i} ${j}`); }
+  // The Scribe chooses without looking: the same choice whatever hole you chose.
+  const was = Math.random; Math.random = () => 0.3;
+  try {
+    for (const lvl of ['fair', 'sharp']) {
+      rules.setLevel(lvl);
+      const picks = [0, 2, 4, 6].map(i => { SUG.init(); SUG.apply({ pl: 0, pit: i, open: true }); return SUG.openChoice(1).pit; });
+      assert.equal(new Set(picks).size, 1, lvl);
+      SUG.init(); SUG.apply({ pl: 0, pit: 5, open: true }); const plan = SUG.aiPlan(1, 2);
+      assert.ok(plan[0].open && plan.slice(1).every(m => !m.open), 'and its turn goes on if it finishes first');
+    }
+  } finally { Math.random = was; rules.setLevel('fair'); }
+});
+test('Sungka: a round ends when a side is empty; in match play the holes are filled again and the rest burnt', () => {
+  SUG.setVariant('match'); SUG.init(); SUG.opening = false; SUG.p.fill(0); SUG.p[6] = 1; SUG.p[7] = 30; SUG.p[15] = 60; SUG.p[9] = 7;
+  SUG.apply({ pl: 0, pit: 6 }); // into the store; your side is now empty: the round ends
+  assert.ok(!SUG.over); assert.equal(SUG.round, 2);
+  assert.equal(SUG.holes(0), 4, 'thirty-one shells fill four holes'); assert.equal(SUG.p[3], 7); assert.equal(SUG.p[2], -1, 'the rest are burnt');
+  assert.equal(SUG.p[7], 3); assert.equal(suTotal(), 98); assert.ok(SUG.opening, 'the next round opens at once again');
+  for (let k = 0, pl = 0; k < 80; k++) { const m = SUG.legal(pl)[0]; if (!m) { pl = 1 - pl; continue; } const r = SUG.apply(m); if (!r.again) pl = 1 - pl; assert.ok(SUG.p.every((v, i) => v >= -1), 'never below a burnt hole'); assert.equal(suTotal(), 98); if (SUG.over) break; }
+  SUG.setVariant('round');
+  for (const lvl of ['gentle', 'sharp']) {
+    rules.setLevel(lvl); SUG.init(); let pl = 0, k = 0;
+    while (!SUG.over && k++ < 500) { const plan = SUG.aiPlan(pl, 2); for (const m of plan) SUG.apply(m); pl = 1 - pl; }
+    assert.ok(SUG.over, lvl); assert.equal(SUG.p[7] + SUG.p[15], 98);
+  }
+  rules.setLevel('fair');
+});
+
+/* ---------------------------------------------------------- Durak */
+const DKG = rules.durak;
+const dkCount = () => DKG.hands.flat().length + DKG.discard.length + DKG.talon.length + (DKG.turnUp !== null ? 1 : 0) + DKG.table.reduce((n, t) => n + (t.d === null ? 1 : 2), 0);
+test('Durak: 36 cards, six each, the lowest trump attacks first', () => {
+  for (const n of [2, 3, 6]) {
+    DKG.seats = n; DKG.init(); assert.equal(dkCount(), 36, `${n}`); assert.ok(DKG.hands.every(h => h.length === 6));
+    if (n < 6) assert.equal(DKG.turnUp % 13 === 0 || DKG.turnUp % 13 >= 5, true);
+    const low = Math.min(...DKG.hands.flat().filter(c => DKG.isTrump(c)).map(c => (c % 13 === 0 ? 8 : (c % 13) - 5)));
+    if (low < 99) assert.ok(DKG.hands[DKG.attacker].some(c => DKG.isTrump(c) && (c % 13 === 0 ? 8 : (c % 13) - 5) === low));
+  }
+});
+test('Durak: beating, throwing in on ranks played, picking up, and who attacks next', () => {
+  DKG.seats = 3; DKG.init(); DKG.trump = 3; // clubs
+  const S = (su, r) => su * 13 + r; // r: 0 ace, 5 six ... 12 king
+  DKG.hands = [[S(0, 5), S(1, 5), S(2, 9)], [S(0, 7), S(3, 5), S(1, 11)], [S(0, 12), S(2, 5), S(1, 6)]];
+  DKG.talon = []; DKG.turnUp = null; DKG.startBout(0);
+  assert.equal(DKG.defender, 1); assert.deepEqual(DKG.attackers, [0, 2]);
+  assert.ok(DKG.beats(S(0, 7), S(0, 5)) && DKG.beats(S(3, 5), S(0, 12)) && !DKG.beats(S(1, 11), S(0, 5)));
+  DKG.apply({ pl: 0, seat: 0, kind: 'throw', card: S(0, 5) });
+  assert.deepEqual(DKG.legal(1).map(m => m.kind).sort(), ['beat', 'beat', 'take']);
+  DKG.apply({ pl: 1, seat: 1, kind: 'beat', card: S(0, 7) });
+  assert.equal(DKG.actor, 0, 'the attacker may throw in first');
+  assert.deepEqual(DKG.legal(0).filter(m => m.kind === 'throw').map(m => m.card), [S(1, 5)], 'only a six or an eight');
+  DKG.apply({ pl: 0, seat: 0, kind: 'throw', card: S(1, 5) });
+  DKG.apply({ pl: 1, seat: 1, kind: 'take' });
+  assert.equal(DKG.stage, 'pile'); assert.equal(DKG.actor, 0, 'the attacker is asked first, even with nothing to throw in');
+  assert.deepEqual(DKG.legal(0).map(m => m.kind), ['pass'], 'with no six or eight, the attacker can only pass');
+  assert.match(DKG.prompt0(0), /None of your cards matches/);
+  DKG.apply({ pl: 0, seat: 0, kind: 'pass' });
+  assert.equal(DKG.actor, 2, 'then the other attacker throws in to the pick-up');
+  DKG.apply({ pl: 1, seat: 2, kind: 'throw', card: S(2, 5) }); DKG.apply({ pl: 1, seat: 2, kind: 'pass' });
+  assert.equal(DKG.hands[1].length, 2 + 4 + 1 - 1, 'the defender took the four on the table and the thrown-in six');
+  assert.equal(DKG.attacker, 2, 'after a pick-up, the player after the defender attacks');
+});
+test('Durak: games play out at every size and level, with the people seats, and one fool', () => {
+  for (const n of [2, 3, 4, 5, 6]) for (const lvl of ['gentle', 'fair', 'sharp']) {
+    rules.setLevel(lvl); DKG.seats = n; DKG.init(); DKG.people = Array(n).fill(true); let k = 0;
+    while (!DKG.over && k++ < 4000) { const pl = DKG.passTurn(); const m = DKG.aiPlan()[0]; assert.ok(DKG.legal(pl).some(x => x.kind === m.kind && x.card === m.card)); DKG.apply(m); assert.equal(dkCount(), 36); }
+    assert.ok(DKG.over, `${n} ${lvl}`);
+    delete DKG.people;
+  }
+  rules.setLevel('fair'); DKG.seats = 3;
 });

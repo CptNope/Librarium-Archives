@@ -37,12 +37,13 @@ timeline
     0.76 : Mehen made playable · Vingt-et-un · Surakarta
     0.77 : Liubo made playable · Peg Solitaire · Liar's Dice
     0.78 : Dara · Adugo · Toguz Korgool
+    0.79 : Sixteen Soldiers · Sungka · Durak
 ```
 
 ```mermaid
 pie showData
     title Exhibits
-    "Playable" : 99
+    "Playable" : 102
     "On display" : 4
 ```
 
@@ -55,6 +56,7 @@ pie showData
 
 ## Done
 
+- [x] 0.79: three new playable exhibits: Sixteen Soldiers (sholo guti) of Sri Lanka, India and Bangladesh, on its board of a square and two triangles; Sungka, the Philippine mancala with relay sowing, one round or rounds with burnt holes; and Durak, the Russian card game for two to six where only the fool loses
 - [x] 0.78: three new playable exhibits in Wing VI: Dara, the West African game of threes, on a tray of sand with nuts and sticks; Adugo, the Bororo jaguar game, as either side; and Toguz Korgool, the Kyrgyz mancala of nine holes and the tuzdyk
 - [x] 0.77: Liubo made playable, as a reconstruction of our own and labelled so; and two new playable exhibits: Peg Solitaire (by 1697), on the English board or the French, with Undo and a Hint that can solve it from anywhere solvable, and Liar's Dice (Dudo), three to six players bluffing on dice hidden under cups
 - [x] 0.76: Mehen made playable, as a reconstruction of our own and labelled so; and two new playable exhibits: Vingt-et-un (by 1611), a banker against the punters with Poker's chips, and Surakarta, the Javanese game of loops

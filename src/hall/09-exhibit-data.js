@@ -307,9 +307,9 @@ const STOPS = [
     eyebrow: 'Wing IV · Librarium Archives', status: null, begin: 'foxgeese',
     body: [
       'Printing changed how people played. Rules were set down in books, boards were sold as printed sheets, and court games became family games at the kitchen table. This wing follows chess\'s new queen and the rise of draughts, and games that travelled from India and China into parlours around the world.',
-      'Twenty-seven tables are open: Fox and Geese, where you play the fox; modern chess, at the New Queen; Draughts; Primero, the ancestor of poker; International draughts on its board of a hundred squares; Pachisi; the Game of the Goose; Vingt-et-un; Ombre, at its three-cornered table; Cribbage; Faro, against the bank; Peg Solitaire, a puzzle for one; Dominoes; Scopa; Tablut; Pope Joan, on its board of eight compartments; Whist, with a Scribe as your partner; Nain Jaune, the yellow dwarf; Patience, played alone; Cassino; Skat; Bell and Hammer, with its auction of five cards; Écarté; Snakes and Ladders; Bézique; Ludo; and Mahjong, with three Scribes.'
+      'Twenty-eight tables are open: Fox and Geese, where you play the fox; modern chess, at the New Queen; Draughts; Primero, the ancestor of poker; International draughts on its board of a hundred squares; Pachisi; the Game of the Goose; Vingt-et-un; Ombre, at its three-cornered table; Cribbage; Faro, against the bank; Peg Solitaire, a puzzle for one; Dominoes; Scopa; Tablut; Pope Joan, on its board of eight compartments; Whist, with a Scribe as your partner; Nain Jaune, the yellow dwarf; Patience, played alone; Cassino; Durak, where only the fool loses; Skat; Bell and Hammer, with its auction of five cards; Écarté; Snakes and Ladders; Bézique; Ludo; and Mahjong, with three Scribes.'
     ],
-    facts: [['Tables', 'Fox and Geese, Chess, Draughts, Primero, International draughts, Pachisi, the Goose, Vingt-et-un, Ombre, Cribbage, Faro, Peg Solitaire, Dominoes, Scopa, Tablut, Pope Joan, Whist, Nain Jaune, Patience, Cassino, Skat, Bell and Hammer, Écarté, Snakes and Ladders, Bézique, Ludo, Mahjong']],
+    facts: [['Tables', 'Fox and Geese, Chess, Draughts, Primero, International draughts, Pachisi, the Goose, Vingt-et-un, Ombre, Cribbage, Faro, Peg Solitaire, Dominoes, Scopa, Tablut, Pope Joan, Whist, Nain Jaune, Patience, Cassino, Durak, Skat, Bell and Hammer, Écarté, Snakes and Ladders, Bézique, Ludo, Mahjong']],
   },
   { id: 'foxgeese', wing: 4, title: 'Fox and Geese', date: 'by c. 1300 CE', rail: 'Fox and Geese',
     eyebrow: 'Northern Europe · Middle Ages', status: ['known', 'Rules survive in tradition'], game: 'foxgeese',
@@ -515,6 +515,16 @@ const STOPS = [
     ],
     facts: [['First in print', 'London, 1792'], ['Pack', '52 cards'], ['Each deal', '11 points'], ['Game', '21']],
     build: buildCassino },
+  { id: 'durak', wing: 4, title: 'Durak', date: 'traditional', rail: 'Durak',
+    eyebrow: 'Russia · the fool', status: ['known', 'Still played'], game: 'durak',
+    note: 'The table, cloth and cards are made for the hall. Only the attacker and the player on the defender\'s other side may throw in, as is usual with five or six; and a game whose cards only go round, none beaten off, stops after thirty attacks, the player holding most cards the fool.',
+    body: [
+      'Durak, "the fool", is the most popular card game in Russia and in much of the former Soviet Union. It has no winner, only a loser: the durak, the last player left holding cards. Players attack one another with cards and defend by beating them, and a defender who cannot, or will not, must pick up everything on the table.',
+      'It is said to have appeared in the Russian Empire in the late 18th century and to have been spread by soldiers in the war of 1812. For a long time it was a game of peasants and workers; after the Revolution it became the most popular card game of the Soviet Union. The game at this table is podkidnoy durak, "throw-in" durak, in which the attackers may throw in more cards of the ranks already played.',
+      'Durak is almost never played for money. Losses are kept with matchsticks, and the fool of one game deals the next. In Poland the same game is dureń.'
+    ],
+    facts: [['Pack', '36 cards, six to ace'], ['Hand', 'Six, drawn back up after each attack'], ['Beat', 'A higher card of the suit, or a trump'], ['Lose', 'Be the last left holding cards']],
+    build: buildDurak },
   { id: 'skat', wing: 4, title: 'Skat', date: 'c. 1810 CE', rail: 'Skat',
     eyebrow: 'Altenburg, Saxony', status: ['known', 'Still played'], game: 'skat',
     note: 'The table plays the international rules of 1999, without the announced and open games.',
@@ -776,9 +786,9 @@ const STOPS = [
     eyebrow: 'Wing VI · Librarium Archives', status: null, begin: 'mutorere',
     body: [
       'The other wings follow one long road, from Egypt and Mesopotamia through Europe to the shop shelf. But play has many homelands. This wing gathers games from the Pacific, Africa, Asia and the Americas: some ancient, some first written down by visitors, most still played today.',
-      'All twenty-five tables are open: Mū tōrere from Aotearoa New Zealand, Shogi, Gomoku and Hanafuda from Japan, Ganjifa from Mughal India, Ma Diao and Jungle from China, Zohn Ahl from the Kiowa, Puluc from the Maya, Liar\'s Dice from the Andes, Adugo from the Bororo of Brazil, Nard from Iran and the Caucasus, Toguz Korgool from Kyrgyzstan, Makruk from Thailand, Bagh-chal from Nepal, Surakarta from Java, Kōnane from Hawaiʻi, Yut Nori and Janggi from Korea, Fanorona from Madagascar, Bao from the Swahili coast, Morabaraba from southern Africa, Dara from Nigeria and Niger, and Seega and Tâb from Egypt.'
+      'All twenty-seven tables are open: Mū tōrere from Aotearoa New Zealand, Shogi, Gomoku and Hanafuda from Japan, Ganjifa from Mughal India, Ma Diao and Jungle from China, Zohn Ahl from the Kiowa, Puluc from the Maya, Liar\'s Dice from the Andes, Adugo from the Bororo of Brazil, Nard from Iran and the Caucasus, Toguz Korgool from Kyrgyzstan, Makruk from Thailand, Bagh-chal from Nepal, Sixteen Soldiers from Sri Lanka and Bangladesh, Sungka from the Philippines, Surakarta from Java, Kōnane from Hawaiʻi, Yut Nori and Janggi from Korea, Fanorona from Madagascar, Bao from the Swahili coast, Morabaraba from southern Africa, Dara from Nigeria and Niger, and Seega and Tâb from Egypt.'
     ],
-    facts: [['Tables', 'Mū tōrere, Shogi, Gomoku, Hanafuda, Ganjifa, Ma Diao, Jungle, Zohn Ahl, Puluc, Liar\'s Dice, Adugo, Nard, Toguz Korgool, Makruk, Bagh-chal, Surakarta, Kōnane, Yut Nori, Janggi, Fanorona, Bao, Morabaraba, Dara, Seega, Tâb']],
+    facts: [['Tables', 'Mū tōrere, Shogi, Gomoku, Hanafuda, Ganjifa, Ma Diao, Jungle, Zohn Ahl, Puluc, Liar\'s Dice, Adugo, Nard, Toguz Korgool, Makruk, Bagh-chal, Sixteen Soldiers, Sungka, Surakarta, Kōnane, Yut Nori, Janggi, Fanorona, Bao, Morabaraba, Dara, Seega, Tâb']],
   },
   { id: 'mutorere', wing: 6, title: 'Mū tōrere', date: 'first described in 1917', rail: 'Mū tōrere',
     eyebrow: 'Aotearoa New Zealand · Māori', status: ['known', 'Still played'], game: 'mutorere',
@@ -841,6 +851,16 @@ const STOPS = [
     ],
     facts: [['Ancestor', 'Chaturanga'], ['Pawns', 'Cowrie shells, promoted on the sixth rank'], ['Cousin', 'Ouk chaktrang, Cambodia']],
     build: buildMakruk },
+  { id: 'sholo', wing: 6, title: 'Sixteen Soldiers', short: 'Sixteen Soldiers (Sholo Guti)', date: 'recorded in 1909', rail: 'Sixteen Soldiers',
+    eyebrow: 'Sri Lanka, India and Bangladesh', status: ['known', 'Still played'], game: 'sholo',
+    note: 'The board is made for the hall, drawn in clay, with shells and seeds for the stones. The starting points are as the game is usually set out; the draw after sixty moves each without a take is our house rule.',
+    body: [
+      'In Bangladesh it is sholo guti, "sixteen pieces", and it is popular in the villages, where the board is drawn on the ground and played with stones; in India it is known as cows and leopards. Each player has sixteen soldiers on an alquerque board with a triangle on two sides, and the aim is to take them all.',
+      'Henry Parker described it in Ancient Ceylon in 1909 as hēwākam keliya, the war game, and noted that it was played in India and Bangladesh as sōlah guttiya, sixteen balls. Sri Lanka has bigger relatives: peralikatuma, with twenty-three pieces a side and four triangles, and kotu ellima, with twenty-four.',
+      'Soldiers move along the lines in any direction and take by jumping, as in draughts, and may go on jumping in one turn; but taking is never compulsory.'
+    ],
+    facts: [['Board', 'The alquerque square and two triangles: 37 points'], ['Soldiers', 'Sixteen each'], ['Take', 'By jumping, again and again'], ['Win', 'Take them all']],
+    build: buildSholo },
   { id: 'baghchal', wing: 6, title: 'Bagh-chal', short: 'Bagh-chal (Tigers and Goats)', date: 'traditional', rail: 'Bagh-chal',
     eyebrow: 'Nepal', status: ['known', 'Still played'], game: 'baghchal',
     body: [
@@ -899,6 +919,16 @@ const STOPS = [
     ],
     facts: [['Board', 'The alquerque square and the den: 31 points'], ['Sides', 'One jaguar, fourteen dogs'], ['Jaguar wins', 'Taking five dogs'], ['Dogs win', 'Leaving it no move']],
     build: buildAdugo },
+  { id: 'sungka', wing: 6, title: 'Sungka', date: 'traditional', rail: 'Sungka',
+    eyebrow: 'The Philippines and the Malay world', status: ['known', 'Still played'], game: 'sungka',
+    note: 'The board and shells are made for the hall. Here both begin at once as in the Philippines: each chooses a hole unseen and the two scoops are sown together; the rounds with burnt holes are under Options.',
+    body: [
+      'Sungka is the mancala of the Philippines, played on a wooden board, often carved like a boat, with seven holes a side and a big store at each end, the head (ulo). Cowrie shells, pebbles or tamarind seeds are sown. Its cousins are congkak in Malaysia, congklak and dakon in Indonesia, chonka in Sri Lanka and chongka in the Marianas.',
+      'Sowing goes clockwise and passes through one\'s own store, and the play runs on: a last shell in a hole that already holds shells is picked up and sown on, so a single move can circle the board several times. Ending in one\'s own store earns another move; ending in an empty hole of one\'s own takes the shells opposite.',
+      'In the Philippines both players begin at once, each scooping a hole of their own. After a round the shells are counted back into the holes, seven to each, and a hole that cannot be filled is burnt, out of play; so the game can run on until one player has nothing left.'
+    ],
+    facts: [['Holes', 'Seven a side, seven shells in each'], ['Shells', '98'], ['Again', 'A last shell in your own store'], ['Win', 'The most in store']],
+    build: buildSungka },
   { id: 'konane', wing: 6, title: 'Kōnane', date: 'by 1778–79', rail: 'Kōnane',
     eyebrow: 'Hawaiʻi', status: ['known', 'Still played'], game: 'konane',
     body: [

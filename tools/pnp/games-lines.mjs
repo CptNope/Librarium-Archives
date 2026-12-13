@@ -93,6 +93,27 @@ function toguzBoard() {
   return { w, h, body: o.join('') };
 }
 
+// Sixteen Soldiers: the square and its two triangles, from the rules' lines (your side at the bottom).
+function sholoBoard() {
+  const sp = 30, m = 14, w = 4 * sp + 2 * m, h = 8 * sp + 2 * m;
+  const den = [[-1, 1], [-1, 2], [-1, 3], [-2, 0], [-2, 2], [-2, 4], [5, 1], [5, 2], [5, 3], [6, 0], [6, 2], [6, 4]];
+  const at = i => { const [r, c] = i < 25 ? [(i / 5) | 0, i % 5] : den[i - 25]; return [m + c * sp, m + (6 - r) * sp]; };
+  const segs = []; for (const l of R.sholo.LINES) for (let k = 0; k + 1 < l.length; k++) segs.push([at(l[k]), at(l[k + 1])]);
+  const dots = Array.from({ length: 37 }, (_, i) => at(i));
+  const mine = i => i < 10 || (i >= 25 && i < 31), theirs = i => (i >= 15 && i < 25) || i >= 31;
+  const extra = dots.map((d, i) => (mine(i) ? ghost(...d, 9, RED) : theirs(i) ? ghost(...d, 9, '#8a8a8a') : '')).join('');
+  return B.lines({ w, h, segs, dots, extra, r: 2 });
+}
+// Sungka: the boat, seven holes a side and a store at each end.
+function sungkaBoard() {
+  const pit = 18, gap = 4, m = 8, st = 30, w = 7 * (pit + gap) + 2 * st + 2 * m + 8, h = 2 * (pit + gap) + 2 * m + 10, o = [];
+  o.push(`<path d="M ${m} ${h / 2} Q ${m + 10} 2 ${m + 40} 2 L ${w - m - 40} 2 Q ${w - m - 10} 2 ${w - m} ${h / 2} Q ${w - m - 10} ${h - 2} ${w - m - 40} ${h - 2} L ${m + 40} ${h - 2} Q ${m + 10} ${h - 2} ${m} ${h / 2} Z" fill="#e8d3ac" stroke="${INK}" stroke-width="0.6"/>`);
+  const x0 = m + st + 6;
+  for (let k = 0; k < 7; k++) for (const y of [h / 2 - (pit + gap) / 2, h / 2 + (pit + gap) / 2]) o.push(`<circle cx="${f(x0 + k * (pit + gap) + pit / 2)}" cy="${f(y)}" r="${pit / 2}" fill="#fbf2de" stroke="#7a5a30" stroke-width="0.6"/>`);
+  for (const [x, who] of [[m + st / 2 + 4, 'bottom player\'s store'], [w - m - st / 2 - 4, 'top player\'s store']]) o.push(`<ellipse cx="${f(x)}" cy="${f(h / 2)}" rx="${st / 2 - 2}" ry="${f(h / 2 - 8)}" fill="#fbf2de" stroke="#7a5a30" stroke-width="0.6"/>`, text(x, h / 2, who, 2.8, { fill: '#8a6a40' }));
+  return { w, h, body: o.join('') };
+}
+
 export const GAMES = {
   morris: {
     players: 'For two players',
@@ -241,6 +262,32 @@ export const GAMES = {
       'Pieces move along a line to the next empty point, the den\'s lines included. Diagonals run only through some points.',
       'The jaguar takes a dog by jumping over it along a line to the empty point just beyond, and may go on jumping, taking a dog each time, as long as it can. Taking is never compulsory. Dogs never take.',
       'The jaguar wins by taking five dogs. The dogs win by hemming the jaguar in so it cannot move.',
+    ],
+  },
+  sholo: {
+    players: 'For two players',
+    board: sholoBoard,
+    boardNote: 'Each player\'s sixteen soldiers start on the marked points of their own half and triangle (red for the bottom player, grey for the top); the middle row starts empty.',
+    pieces: () => [{ label: 'Soldiers: 16', d: 18, items: repeat(16, disc(18, 'red', '')) }, { label: 'Soldiers: 16', d: 18, items: repeat(16, disc(18, 'light', '')) }],
+    needs: ['Nothing else (or sixteen stones of each of two kinds)'],
+    rules: [
+      'Each player sets out sixteen soldiers on the two rows of the square nearest them and on their triangle. The middle row starts empty. Decide who moves first.',
+      'On your turn, move one soldier along a line to the next empty point, in any direction.',
+      'Or take: jump an enemy soldier next to yours, along a line, to the empty point just beyond, and remove it. You may go on jumping with the same soldier, taking another each time, and stop when you like. Taking is never compulsory. A turn is a move or a take, not both.',
+      'Take all of the other player\'s soldiers to win.',
+    ],
+  },
+  sungka: {
+    players: 'For two players',
+    board: sungkaBoard,
+    boardNote: 'Each player owns the seven holes nearest them and the store at their left.',
+    needs: ['98 small shells, pebbles or seeds'],
+    rules: [
+      'Put seven shells in each of the fourteen holes. Each player owns the seven holes nearest them and the store at their left. Both players begin at once: each scoops a hole of their own and you sow together, and whoever finishes first moves next. Then take turns.',
+      'Take all the shells from one of your holes and sow them one at a time clockwise: along your row toward your store, into your store, along the other player\'s row, and round again, skipping their store.',
+      'If the last shell falls in your store, move again. If it falls in a hole that already held shells, on either side, pick them all up and sow on. If it falls in an empty hole of yours, take it and the shells in the hole opposite into your store; your turn ends. If it falls in an empty hole of the other player\'s, your turn ends.',
+      'When either player has no shells left in their holes, the round ends, and the shells still in holes go to the store of the side they are on. The most shells wins.',
+      'For a longer game, refill your holes from your store, seven to a hole from your left; a hole you cannot fill is burnt and skipped from then on. Play rounds until one player cannot fill a single hole.',
     ],
   },
   toguz: {
