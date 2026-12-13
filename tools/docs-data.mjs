@@ -8,13 +8,13 @@ export const FAMILIES = [
   ['Roll and move on a printed track', 'One counter each on a printed course, with squares that help or hinder.', ['goose', 'snakes', 'mansion', 'lifegame', 'landlord']],
   ['Dice games', 'The dice themselves, and betting and bluffing on them.', ['basur', 'dice', 'bellhammer', 'dudo']],
   ['The chess family', 'Armies with a king (or general) to trap, and their cousins: a den to reach, a flag to take.', ['chaturanga', 'shatranj', 'xiangqi', 'chaturaji', 'lewis', 'courier', 'fourseasons', 'newqueen', 'shogi', 'makruk', 'janggi', 'jungle', 'lattaque', 'rithmo']],
-  ['Hunt and tafl games', 'Unequal sides: a king escaping a larger army, or hunters against a flock.', ['brandubh', 'hnefatafl', 'tablut', 'foxgeese', 'baghchal']],
+  ['Hunt and tafl games', 'Unequal sides: a king escaping a larger army, or hunters against a flock.', ['brandubh', 'hnefatafl', 'tablut', 'foxgeese', 'baghchal', 'adugo']],
   ['Capture games', 'Equal armies that take by jumping or by trapping between two.', ['petteia', 'latrunculi', 'seega', 'alquerque', 'draughts', 'idraughts', 'fanorona', 'konane', 'surakarta']],
-  ['Alignment, connection and blocking', 'Make a line, join two edges, or leave the other side with no move.', ['morris', 'morabaraba', 'gomoku', 'hex', 'mutorere']],
+  ['Alignment, connection and blocking', 'Make a line, join two edges, or leave the other side with no move.', ['morris', 'morabaraba', 'dara', 'gomoku', 'hex', 'mutorere']],
   ['Territory and enclosure', 'Surround, close in or flip to own the most of the board.', ['go', 'dotsboxes', 'reversi']],
   ['Hidden positions', 'Each side keeps something secret and finds out the other\'s by firing at it.', ['salvo']],
   ['Running and jumping races', 'Move a whole army across the board by steps and chains of hops.', ['halma', 'chinese']],
-  ['Mancala', 'Sow seeds round a row of pits and capture by count.', ['oware', 'kalah', 'bao']],
+  ['Mancala', 'Sow seeds round a row of pits and capture by count.', ['oware', 'kalah', 'bao', 'toguz']],
   ['Cards', 'Tricks, bidding, melds, rummy, fishing, combinations and patience, and cards made for other uses.', ['cards', 'karnoffel', 'tarot', 'primero', 'courtcards', 'vingtun', 'ombre', 'cribbage', 'notforplay', 'faro', 'scopa', 'popejoan', 'whist', 'nainjaune', 'patience', 'cassino', 'skat', 'ecarte', 'bezique', 'poker', 'euchre', 'conquian', 'pinochle', 'hearts', 'touring', 'gin', 'bridge', 'spades', 'koikoi', 'ganjifa', 'madiao']],
   ['Tiles', 'Dominoes and mahjong.', ['dominoes', 'mahjong']],
   ['Puzzles for one', 'A board to clear alone, by jumping.', ['pegs']],
@@ -23,7 +23,7 @@ export const FAMILIES = [
 // Other names an exhibit goes by in docs/exhibits.md and docs/scribe.md, beyond its title and its engine's name.
 export const ALIASES = {
   ur: ['Ur', 'Royal Game of Ur'], scopa: ['Scopa'], euchre: ['Euchre'], bezique: ['Bézique'], karnoffel: ['Karnöffel'], ombre: ['Ombre'], conquian: ['Conquian'], cassino: ['Cassino'], skat: ['Skat'], pinochle: ['Pinochle'], hearts: ['Hearts'], primero: ['Primero', 'Primiera'], faro: ['Faro', 'Pharaon'], popejoan: ['Pope Joan'], nainjaune: ['Nain Jaune', 'Yellow Dwarf'], bellhammer: ['Bell and Hammer', 'Glocke und Hammer', 'Schimmel'], lattaque: ['L\'Attaque', 'The Attack'], ganjifa: ['Ganjifa'], zohnahl: ['Zohn Ahl'], madiao: ['Ma Diao', 'Madiao'], ecarte: ['Écarté', 'Ecarte'], touring: ['Touring'], gin: ['Gin Rummy', 'Gin'], bridge: ['Contract Bridge', 'Bridge'], spades: ['Spades'],
-  dice: ['Hazard', 'The first dice'], dudo: ['Liar\'s Dice', 'Dudo', 'Perudo'], hounds: ['Hounds and Jackals'], go: ['Go', 'Weiqi'], latrunculi: ['Latrunculi', 'Ludus latrunculorum'],
+  dice: ['Hazard', 'The first dice'], dudo: ['Liar\'s Dice', 'Dudo', 'Perudo'], dara: ['Dara', 'Doki', 'Derrah'], adugo: ['Adugo', 'Jaguar and Dogs', 'Jogo da onça'], toguz: ['Toguz Korgool', 'Togyz kumalak'], hounds: ['Hounds and Jackals'], go: ['Go', 'Weiqi'], latrunculi: ['Latrunculi', 'Ludus latrunculorum'],
   xii: ['Duodecim scripta', 'Ludus duodecim scriptorum'], morris: ['Morris', "Nine Men's Morris"], oware: ['Oware', 'Mancala'],
   lewis: ['Medieval chess', 'Lewis chessmen'], cards: ['Piquet', 'Playing cards'], tarot: ['Tarocchi', 'Tarot'], newqueen: ['Chess', 'The New Queen'],
   pachisi: ['Pachisi', 'Chaupar'], koikoi: ['Hanafuda', 'Koi-koi'], chinese: ['Chinese checkers'], idraughts: ['International draughts'],
@@ -400,6 +400,35 @@ export const FLOWS = {
     C -->|no| G{"A player down to one counter, or with no move?"}
     G -->|yes| E(["More counters taken wins"])
     G -->|no| N["The Scribe moves"] --> M`,
+  adugo: `flowchart TD
+    S(["The jaguar moves first"]) --> J["Jaguar: step along a line, or jump a dog to take it"]
+    J --> A{"Another dog to jump from there?"}
+    A -->|"yes, and it goes on"| J2["Jump again, taking it"] --> A
+    A -->|"no, or it stops"| W{"Five dogs taken?"}
+    W -->|yes| JW(["The jaguar wins"])
+    W -->|no| D["Dogs: one dog steps along a line"]
+    D --> H{"Is the jaguar left with no move?"}
+    H -->|yes| DW(["The dogs win"])
+    H -->|no| S`,
+  dara: `flowchart TD
+    S(["Your turn"]) --> Q{"Pieces still to place?"}
+    Q -->|yes| P["Place one in an empty hollow (never four in a row; a three takes nothing)"]
+    Q -->|no| M["Move one a step along a row or column"]
+    M --> L{"Exactly three of yours in a row now?"}
+    L -->|yes| R["Take one Scribe piece not in a three"] --> G
+    L -->|no| G{"Scribe down to two, or no move?"}
+    P --> N
+    G -->|yes| E(["You win"])
+    G -->|no| N["The Scribe's turn"] --> S`,
+  toguz: `flowchart TD
+    S(["Your turn"]) --> P["Take all the stones from one of your holes"]
+    P --> W["Sow anticlockwise, the first back into that hole (a single stone moves on)"]
+    W --> L{"Last stone on the Scribe's side?"}
+    L -->|"an even number there"| X["Take them all into your kazan"] --> G
+    L -->|"three, and no tuzdyk yet"| T["That hole becomes your tuzdyk: take the three"] --> G
+    L -->|"otherwise"| G{"More than 81 in a kazan, or the Scribe has nothing to sow?"}
+    G -->|yes| E(["The rest go to their side; more than 81 wins"])
+    G -->|no| N["The Scribe's turn"] --> S`,
   baghchal: `flowchart TD
     S(["Goats' turn"]) --> Q{"Goats still off the board?"}
     Q -->|yes| P["Place a goat on any empty point"]

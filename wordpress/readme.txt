@@ -14,14 +14,14 @@ A walkable 3D archive of the oldest board and card games, with tables visitors c
 
 Visitors walk a candlelit library hall in six wings, read the history of each game on its placard, and sit down to play:
 
-100 exhibits, 96 of them playable:
+103 exhibits, 99 of them playable:
 
 * Wing I, The Dawn of Play: Senet, Mehen, the Royal Game of Ur, Hazard at the first dice, and Hounds and Jackals (playable, Senet and Hounds and Jackals as modern reconstructions, Mehen as a reconstruction of our own); the Başur Höyük pieces.
 * Wing II, Strategy Takes the Table: Go, Ludus latrunculorum, Duodecim scripta, Patolli, Liubo, Nine Men's Morris, Oware, Alquerque, Brandubh and Hnefatafl (playable; latrunculi, duodecim scripta, patolli and hnefatafl as modern reconstructions, Liubo as a reconstruction of our own); Petteia.
 * Wing III, Kings, Cards and Courts: Tables (backgammon), Chaturanga, Shatranj, Xiangqi, Chaturaji, Rithmomachia, medieval chess on the Lewis Chessmen, Courier chess, Four Seasons chess, Piquet at the playing cards, Karnöffel and tarocchi (all playable; Karnöffel partly reconstructed; Chaturanga, Rithmomachia and medieval chess as modern reconstructions).
 * Wing IV, Printed Boards and Parlour Tables: Fox and Geese, chess, Draughts, Primero, International draughts, Pachisi, the Game of the Goose, Vingt-et-un, Ombre, Cribbage, Faro, Peg Solitaire, Dominoes, Scopa, Tablut, Pope Joan, Whist, Nain Jaune, Patience, Cassino, Skat, Bell and Hammer, Écarté, Snakes and Ladders, Bézique, Ludo and Mahjong (playable); Court Cards and Cards Not for Playing (on display).
 * Wing V, The Modern Board Game: the Mansion of Happiness, Poker, Euchre, Conquian, the Checkered Game of Life, Pinochle, Reversi, Halma, Hearts, Dots and Boxes, Chinese checkers, the Landlord's Game, Touring, L'Attaque, Gin Rummy, Contract Bridge, Salvo, Spades, Kalah and Hex (all playable).
-* Wing VI, Games of the World: Mū tōrere, Shogi, Gomoku, Hanafuda (koi-koi), Ganjifa, Ma Diao, Jungle, Zohn Ahl, Puluc, Liar's Dice, Nard, Makruk, Bagh-chal, Kōnane, Surakarta, Yut Nori, Janggi, Fanorona, Bao, Morabaraba, Seega and Tâb (all playable; Ganjifa as a modern reconstruction).
+* Wing VI, Games of the World: Mū tōrere, Shogi, Gomoku, Hanafuda (koi-koi), Ganjifa, Ma Diao, Jungle, Zohn Ahl, Puluc, Liar's Dice, Adugo, Nard, Toguz Korgool, Makruk, Bagh-chal, Kōnane, Surakarta, Yut Nori, Janggi, Fanorona, Bao, Morabaraba, Dara, Seega and Tâb (all playable; Ganjifa as a modern reconstruction).
 
 The hall ends at a lectern of Librarium's own games.
 
@@ -59,6 +59,9 @@ Online play is off unless you set the shortcode's online attribute (or the widge
 (A development build made without the bundled files falls back to three.js from cdnjs.cloudflare.com and the fonts from fonts.googleapis.com.)
 
 == Changelog ==
+
+= 0.78.0 =
+* Three new playable exhibits in Wing VI: Dara, the West African game of threes, on a tray of sand with nuts and sticks; Adugo, the Bororo jaguar game of Brazil, played as the jaguar or the dogs; and Toguz Korgool, the Kyrgyz mancala of nine holes and the tuzdyk. Against the Scribe, with a friend at one screen, online, and as print and play.
 
 = 0.77.0 =
 * Liubo is playable, as a reconstruction of our own and labelled so: six pieces a side race a ring of the board's marks, pieces that come round become owls, and owls kill and catch fish. Two new playable exhibits: Peg Solitaire (by 1697), the court puzzle for one on the English board or the French, and Liar's Dice (Dudo), three to six players bluffing on dice hidden under cups. Against the Scribe, with friends, online (Liubo and Liar's Dice), and as print and play.

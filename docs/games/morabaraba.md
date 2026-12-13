@@ -4,7 +4,7 @@
 
 **Wing VI · Games of the World** · traditional · South Africa, Botswana and Lesotho
 
-[← Bao](bao.md) · [All games](README.md) · [Seega →](seega.md)
+[← Bao](bao.md) · [All games](README.md) · [Dara →](dara.md)
 
 | | |
 | --- | --- |

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.78.0: Dara, Adugo and Toguz Korgool
+
+Three new playable exhibits in Wing VI, against the Scribe, with a friend at one screen, online, and as print and play.
+
+- **Dara** (Nigeria and Niger): the West African game of threes, in thirty hollows scooped in a tray of sand, with doum-palm nuts for you and short sticks for the Scribe. Twelve each are placed one at a time, then moved a step along a row or column; a move that makes exactly three in a row takes a piece not in a three, and no row may ever reach four. Rows of three made while placing take nothing; the rule of Niger that forbids them is under Options. The Scribe weighs pieces and the threes it can close in one step.
+- **Adugo** (Brazil, the Bororo): the jaguar game, one jaguar against fourteen dogs on the alquerque square and the jaguar's den, scratched into earth. Play either side. The jaguar may chain its jumps, played hop by hop, the dogs taken laid aside; five taken wins for it, and the dogs win by hemming it in. Between Scribes the dogs win or draw, which the Scribe's notes say.
+- **Toguz Korgool** (Kyrgyzstan and Kazakhstan): the mancala of nine holes a side, 162 stones, on a carved plank with the hole numbers and two kazans. Sowing from the emptied hole, even counts taken, and the tuzdyk, marked with a ring in its owner's colour, every stone sown into it going to its owner. More than 81 wins.
+- **Docs:** a page for each game with its turn diagram, the placards checked in the fact-check notes, the Scribe's methods and measured strength, the options (a Side row for Bagh-chal and Adugo), and the online and WordPress guides; 103 exhibits, 99 playable, 97 online. The move list names Toguz Korgool's holes by number and Dara's and Adugo's points by square.
+- **Tests:** rules tests for all three (the rule against four, one capture for two rows, chains of jumps and the den's lines, sowing, the tuzdyk and its limits, the end of the game), saved games for all three, and a hall test that places, moves and sows at each.
+
 ## 0.77.0: Liubo, Peg Solitaire and Liar's Dice
 
 Liubo becomes playable, and two new exhibits join the hall.

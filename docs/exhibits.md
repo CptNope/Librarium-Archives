@@ -2,7 +2,7 @@
 
 The Archives are one long hall in six wings, walked in date order from the first board games to games still played around the world today. Each exhibit has a placard (history, dates and how sure we are of the rules) and, where the rules are known well enough, a table where the visitor plays the Scribe.
 
-**100 exhibits, 96 of them playable.** Each one also has [a page of its own](games/README.md), with a turn diagram, the rules as played and the Scribe's notes. The hall ends at a lectern featuring Librarium's own games (Phoenix Farm, Calendra, The Great Chase and Royal Threadcount) under an arch signed *Different fables for different tables*.
+**103 exhibits, 99 of them playable.** Each one also has [a page of its own](games/README.md), with a turn diagram, the rules as played and the Scribe's notes. The hall ends at a lectern featuring Librarium's own games (Phoenix Farm, Calendra, The Great Chase and Royal Threadcount) under an arch signed *Different fables for different tables*.
 
 ```mermaid
 pie showData
@@ -12,7 +12,7 @@ pie showData
     "Wing III · 12 of 12" : 12
     "Wing IV · 27 of 29" : 29
     "Wing V · 20 of 20" : 20
-    "Wing VI · 22 of 22" : 22
+    "Wing VI · 25 of 25" : 25
 ```
 
 ```mermaid
@@ -313,7 +313,7 @@ Rule choices:
 
 ## Wing VI: Games of the World
 
-Games from the Pacific, Africa, Asia, the Great Plains, the Maya lands and the Andes that the long road of the earlier wings passes by, grouped by where they are played rather than by date.
+Games from the Pacific, Africa, Asia, the Great Plains, the Maya lands, Brazil and the Andes that the long road of the earlier wings passes by, grouped by where they are played rather than by date.
 
 ```mermaid
 mindmap
@@ -337,17 +337,22 @@ mindmap
       Fanorona
       Bao
       Morabaraba
+      Dara
     North Africa
       Seega
       Tâb
     Iran and the Caucasus
       Nard
+    Central Asia
+      Toguz Korgool
     The Great Plains
       Zohn Ahl
     The Maya lands
       Puluc
     The Andes
       Liar's Dice
+    Brazil
+      Adugo
     Java
       Surakarta
 ```
@@ -363,6 +368,7 @@ mindmap
 | Jungle (dou shou qi) | 20th century | Still played | Playable on the 7 × 9 board with two rivers |
 | Puluc (bul) | recorded in 1906 (Sapper) | Recorded by Sapper, Culin and Bell; Verbeeck (1998) | Playable: five stones a side on a road of nine spaces, with prisoners carried home in towers |
 | Liar's Dice (Dudo) | traditional | Still played | Playable: three to six players, five dice each under a cup, ones wild, calza optional |
+| Adugo (jaguar and dogs) | traditional | Still played | Playable as either side: one jaguar against fourteen dogs, on the alquerque square with the den |
 | Zohn Ahl | recorded in the 1890s (Culin) | Recorded by Culin (1898, 1907) | Playable: two awls round forty stones, with eight or sixteen counters |
 | Makruk | traditional | Still played | Playable, with the counting rules kept for you |
 | Bagh-chal | traditional | Still played | Playable as either side |
@@ -373,9 +379,11 @@ mindmap
 | Fanorona | traditional | Still played | Playable (fanoron-tsivy, 5 × 9) |
 | Bao | in verse by the 1820s | Still played | Playable (Bao la Kujifunza, the learners' game) |
 | Morabaraba | traditional | Still played | Playable: twelve cows each, on the board with diagonals |
+| Dara | traditional | Still played | Playable: twelve each on five rows of six, threes to take |
 | Seega | recorded in the 1820s (Lane, 1836) | Survive in writing | Playable on the five-cup board |
 | Tâb | recorded in the 1820s (Lane, 1836) | Survive in writing | Playable on four rows of nine, without stacking |
 | Nard (long nardy) | traditional | Still played | Playable on a tables board |
+| Toguz Korgool | traditional | Still played (Toguz Korgool Federation, 1993) | Playable: nine holes a side, 162 stones, with the tuzdyk |
 
 Rule choices:
 
@@ -388,6 +396,9 @@ Rule choices:
 - **Zohn Ahl:** after Culin's account as Wikipedia gives it: forty stones in four tens, creeks at two opposite gaps and dry branches at the other two; four staves, none flat counting 10, one to three flat counting as many, and with the green sahe flat 1, 2, 3 or 6; 10, 6, and 1 or 3 with the sahe throw again. The two awls start at the same creek and go opposite ways; landing on your own 20th or 40th stone falls in (back to the start, a counter to the other side); landing on the other awl whips it back for a counter; going right round takes a counter. Win them all. How many counters there were is not fixed: eight or sixteen here. Two players only, not the teams the Kiowa also played in.
 - **Puluc:** R. C. Bell's two-player game (1960) from Karl Sapper's account of the Kekchi (1906): a road of nine spaces between two houses, five stones a side running at each other, one throw of four maize kernels a turn (the black sides counted, none counting 5). A stone may jump others but not land on its own side; landing on an enemy stone or tower takes it, the tower turns for its owner's house, and a tower that gets home kills the enemy stones in it and frees its own. Bell also lets a player free their own stone from the middle of a tower they control; the hall frees them only when the tower gets home, unless Free your own from a tower is turned on under Options: then the part of the tower from the enemy stone on yours upward may move on by itself, leaving your stone free on the space. After 200 throws each, the side that has killed more wins (Bell gives no limit).
 - **Liar's Dice:** Dudo as commonly played: five dice and a cup each; bids on how many of one face lie under all the cups together, ones wild and no opening on ones (both can be turned off: Ones are wild under Options). A raise is more of any face, or as many of a higher face; to ones, half as many rounded up; back from ones, more than twice as many. The table offers each face at the lowest raise and one above it. Dudo lifts every cup: a short bid costs the bidder a die, one that stands costs the doubter. The calza (calling the bid exact, to win a die back or lose one) is under Options, off by default. The loser starts the next round; the last with dice wins. Palifico, the special round at one die, is left out. Against the Scribe, losing your last die ends the game.
+- **Dara:** after Wikipedia and the Ludii game database: five rows of six, twelve pieces each, placed one at a time, then moved one step along a row or column. A move that makes exactly three in a row takes one enemy piece not in a three (any, if all are); two rows at once still take one. No placing or move may make four in a row. Rows of three made while placing take nothing; the rule of Niger that forbids them is under Options (off). A player down to two pieces loses. House rules: a player with no move loses, and sixty moves each without a capture is a draw.
+- **Adugo:** after Wikipedia, Ludii and the Brazilian school rules of the jogo da onça: the alquerque square of 5 × 5 points and the triangular den, joined by the lines that run on from the square, 31 points in all. The jaguar starts in the middle, the fourteen dogs on the half away from the den, and the jaguar moves first. The jaguar may go on jumping after a capture and may stop when it likes; capturing is never compulsory. Five dogs taken wins for the jaguar; a jaguar with no move loses. You choose your side under Options. House rule: a hundred moves each without a result is a draw. A chain of jumps is chosen by where it ends; of two chains ending on the same point, the table offers the one that takes more.
+- **Toguz Korgool:** the Toguz Korgool Federation's rules as Wikipedia gives them: nine holes of nine stones each; sowing anticlockwise from the hole emptied (a single stone moves on); an even number made on the other side is taken; a last stone making three on the other side makes a tuzdyk, one each, never in the other side's ninth hole nor in the hole numbered as the other's tuzdyk, and stones sown into it go to its owner. The game ends when the player to move has nothing to sow, the stones left going to the side they lie on, or as soon as a kazan holds more than 81.
 - **Makruk:** Thai rules: no castling, no double pawn step, promotion on the sixth rank to a met, stalemate drawn. The counts: once no unpromoted pawn is left, mate must come within 64 moves; once a side has only its khun, the other must mate within a limit set by its pieces (8 with two rueas, 16 with one, 22 with two khons, 32 with two horses, 44 with one khon, otherwise 64), counted from the number of pieces on the board.
 - **Kōnane:** black lifts a stone from the centre or a corner, white lifts one beside the gap, and from then on every move is a capture. Multiple jumps run in a straight line and may stop anywhere. The first player who cannot capture loses.
 - **Surakarta:** the rules as published in 1970: a step to any of the eight neighbouring points, or a capture that runs along a circuit, round at least one corner loop, over empty points only (a point may be passed twice; that the capturing piece's own starting point counts as empty is our reading, as the sources do not say), to an enemy piece. Capturing is never forced. Take all twelve to win. The traditional end by agreement, when play stalls, is here forty moves each without a capture, and more pieces wins (house rule).

@@ -302,6 +302,9 @@ Saved games store the engine's plain data fields as JSON. Typed-array boards, Se
 | Bao | `bao` | Sowing | Search | |
 | Morabaraba | `morabaraba` | Placement, then moves | Search | shared morris engine |
 | Bagh-chal | `baghchal` | Hunt, placement then moves | Search | `variants` choose your side; no repeated positions |
+| Dara | `dara` | Placement, then moves; exactly three in a row takes | Search, with threats to make three | `followUp` removals, `toggles` (no threes while placing) |
+| Adugo | `adugo` | Hunt: one jaguar, fourteen dogs, jump chains | Search, with the jaguar's room and the dogs' advance | `variants` choose your side; a chain move carries its `path` and `caps`, `steps` |
+| Toguz Korgool | `toguz` | Sowing, nine holes a side, the tuzdyk | Search | a `trace` of every stone for the table, `tuz`, `canTuz` |
 | Seega | `seega` | Placement, then custodian captures | Search over capture chains | `followUp` for the second placement, chains and opening a way; `skipTurn` |
 | Nard | `nard` | Race, dice, blocking | Full-turn scoring | extends `tables`; `final` for a mars |
 | Hanafuda (koi-koi) | `koikoi` | Cards: matching by month | Greedy card choice; Sharp presses koi-koi only when safe | labelled stop / koi-koi and Next month moves, `variants` |

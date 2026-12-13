@@ -16,6 +16,7 @@ mindmap
       Chinese checkers · Kalah · Bao · Tablut
       Mū tōrere · Kōnane · Fanorona · Morabaraba
       Seega · Bagh-chal · Latrunculi · Surakarta
+      Dara · Adugo · Toguz Korgool
     Monte Carlo
       random playouts with RAVE
       Go · Hex
@@ -201,6 +202,9 @@ Every Scribe is checked by simulation, playing level against level with seats sw
 | Puluc | 72% | 56% | 600 each |
 | Mehen | 489–287, 224 drawn | 430–329, 241 drawn | 1,000 each; the same number of marbles home is a draw, and the sticks decide much |
 | Liubo | 276–24 | 230–70 | 300 each, seats swapped; with only owls killing and the T's safe, a game runs about 150 moves |
+| Dara | 30–0 | 19–11 | 30 each, seats swapped; a game is short once the pieces start to move |
+| Adugo | 6–0, 6 drawn | 3–2, 7 drawn | 12 each, sides swapped. Between Scribes the jaguar has not won a game: the dogs press forward as a body and hem it in, or a hundred moves each go by. Against you, the jaguar looks for the dogs left without a dog behind them |
+| Toguz Korgool | 16–0 | 13–3 | 16 each, seats swapped |
 | Surakarta | 10–0 | 9–3 | 10 and 12, colours swapped |
 | Salvo | 59% | 57% | 400 and 200 games, seats swapped; the first player's salvo would win three games in four, so a round always ends with both salvos |
 | Poker (one seat at the level, three at the level below) | +28.5 chips a game, top in 53% | +8.8 chips a game, top in 38% | 60 games of twelve deals each; an even seat is top in 1 in 4 |
@@ -257,6 +261,9 @@ Known weak spots: in Brandubh the visitor's side still wins most games against S
 | Mehen | Marbles home, how far the rest have come, and, for the side whose lion is to move, the chance it pounces on each marble it can reach with one throw; a lion near enemy marbles and facing them is worth a little more. Sharp looks two throws ahead, the other side's and its own, taking the best move for each throw |
 | Liubo | Fish caught; each piece on the board, an owl worth more, by how far it has come round; against that, the chance an enemy owl can reach each of its pieces with one throw (a piece on a T is safe), and the chance its own owls end on a T next throw. Sharp looks two throws ahead |
 | Peg Solitaire | There is no Scribe. The Hint follows a known solution from the start of each board while you stay on it; off it, a search (pegs as a bitmask, dead positions remembered) finds a way to one peg, in the centre first on the English board, and if none is found in time it plays the jump that leaves most jumps open, toward the middle |
+| Dara | Pieces most of all; then threats, the empty hollows where one step would make exactly three (while placing, pairs that could become threes). Moves that make three, with each piece they could take, are tried first |
+| Adugo | Scored for the jaguar: dogs taken, dogs it could jump now, its room to move (with a penalty when it is down to one or two ways out), and how deep it is in the den; against that, how far the dogs have pressed forward and how many stand round it. The dogs play the same score turned round |
+| Toguz Korgool | Stones in each kazan; a tuzdyk, worth more early, when more stones will pass through it; and a little for stones on one's own side |
 | Surakarta | Pieces count most; then the captures each side has ready (the side to move can make its own at once, so the other side's count more against it). Captures are tried first and played out at the end of the search |
 | Jungle | Material (the rat valued above the wolf for its threat to the elephant), every animal's distance from the enemy den, and pressure next to it; repeated positions count as draws in the search |
 | Courier chess | Material (the courier and rook strongest), centralised pieces and advanced pawns, with captures tried first |

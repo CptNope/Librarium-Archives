@@ -188,6 +188,23 @@ The patent and Wikipedia's card counts agree on the 1906 pack, and Wikipedia giv
 - [Touring](https://healthy.uwaterloo.ca/museum/VirtualExhibits/CardGames/Touring/index.html), University of Waterloo, Elliott Avedon Museum and Archive of Games
 - [Touring, 1947 rules](https://www.houseofgames.ca/Rules/Touring_1958_Rules.html), Parker Brothers, at House of Games
 
+## Dara, Adugo and Toguz Korgool (0.78.0)
+
+| Placard | Claims | Source |
+| --- | --- | --- |
+| Dara | played by the Dakarkari of Nigeria and the Zarma of Niger (*dili*), *doki* ("horse") in Hausa; in Niger thirty holes dug in the sand, doum nuts for one side and short sticks for the other; twelve pieces each, placed then moved; exactly three to take, never four; related games (wali, the Sudanese dala on six by six); said to be at least of the 19th century | Wikipedia, Dara (game); Ludii, Dara; Board and Pieces, Derrah (after Provenzo and Provenzo, *Play It Again*, 1981) |
+| Adugo | *adugo*, "jaguar" in Bororo; one jaguar, fourteen dogs; reported among the Bororo, Pareci, Guaraní and others in Brazil; *jogo da onça*; the board scratched in the earth, played with stones; the alquerque square and a triangular den; the jaguar may chain its captures; five dogs to win; komikan of the Mapuche perhaps the same game; the alquerque board thought to have come with the Spanish | Wikipedia, Adugo; Ludii, Adugo (after Lima 2004 and Ferreira and others 2008); Ludoteca, Regras do jogo da onça |
+| Toguz Korgool | "nine sheep droppings"; *togyz kumalak* in Kazakh; nine holes of nine stones, 162 in all, two kazans; the rules of sowing, capture and the tuzdyk; *tuz*, "salt"; the Federation founded in Bishkek in 1993, world championships every two years, tournaments in London, Prague and elsewhere, part of the World Nomad Games | Wikipedia, Toguz korgool |
+
+Dara's history is thinly recorded: Ludii notes that the sites describing it give no sources for its cultural information, and the oldest printed account we could check is the Provenzos' book of 1981, so the placard says only that it "is said to go back at least to the 19th century". Wikipedia's Dara article gives the board as "5x6 square"; Ludii and the other accounts agree on five rows of six. The Adugo placard follows Wikipedia in thinking the alquerque board came with the Spanish; the Ludoteca's rules argue for an Andean origin and say the jaguar may take several dogs in one turn, which the table follows. Toguz Korgool's placard gives no date for the game's origin, since we found none we could check.
+
+- [Dara (game)](https://en.wikipedia.org/wiki/Dara_(game)), Wikipedia
+- [Dara](https://ludii.games/details.php?keyword=Dara) and [Adugo](https://ludii.games/details.php?keyword=Adugo), Ludii
+- [Derrah](https://sites.google.com/site/boardandpieces/list-of-games/derrah), Board and Pieces
+- [Adugo](https://en.wikipedia.org/wiki/Adugo), Wikipedia
+- [Regras do jogo da onça](https://ludoteca.spleituras.org.br/arquivos/jogos-261-regras-jogo-da-onca.pdf), Ludoteca São Paulo Leituras
+- [Toguz korgool](https://en.wikipedia.org/wiki/Toguz_korgool), Wikipedia
+
 ## Liubo, Peg Solitaire and Liar's Dice (0.77.0)
 
 | Placard | Claims | Source |

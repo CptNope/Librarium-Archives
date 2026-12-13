@@ -69,6 +69,30 @@ function pitBoard({ rows, cols, pit = 22, stores = false, labels }) {
   return { w, h, body: o.join('') };
 }
 
+
+// Adugo: the alquerque square and the jaguar's den, from the rules' own lines (row 0 the dogs' side, at the bottom).
+function adugoBoard() {
+  const sp = 34, m = 16, w = 4 * sp + 2 * m, h = 6 * sp + 2 * m;
+  const at = i => { if (i < 25) { const r = (i / 5) | 0, c = i % 5; return [m + c * sp, m + (6 - r) * sp]; } const [r, c] = [[5, 1], [5, 2], [5, 3], [6, 0], [6, 2], [6, 4]][i - 25]; return [m + c * sp, m + (6 - r) * sp]; };
+  const segs = []; for (const l of R.adugo.LINES) for (let k = 0; k + 1 < l.length; k++) segs.push([at(l[k]), at(l[k + 1])]);
+  const dots = Array.from({ length: 31 }, (_, i) => at(i));
+  const extra = [...Array(15).keys()].filter(i => i !== 12).map(i => ghost(...at(i), 10, '#8a8a8a')).join('') + ghost(...at(12), 13, RED) + text(m + 2 * sp, m - 7, 'the den', 4.2);
+  return B.lines({ w, h, segs, dots, extra, r: 2.2 });
+}
+// Toguz Korgool: two rows of nine holes, numbered from each player's left, and the two kazans between them.
+function toguzBoard() {
+  const pit = 19, gap = 3, m = 10, kz = 13, w = 9 * (pit + gap) + 2 * m, h = 2 * (pit + gap) + 2 * kz + 3 * m + 8, o = [];
+  o.push(`<rect x="1" y="1" width="${f(w - 2)}" height="${f(h - 2)}" rx="8" fill="#e8d3ac" stroke="${INK}" stroke-width="0.6"/>`);
+  const yTop = m + pit / 2 + 4, yBot = h - m - pit / 2 - 4;
+  for (let k = 0; k < 9; k++) {
+    const xb = m + k * (pit + gap) + pit / 2, xt = m + (8 - k) * (pit + gap) + pit / 2;
+    o.push(`<ellipse cx="${f(xb)}" cy="${f(yBot)}" rx="${pit / 2}" ry="${f(pit / 2 * 1.15)}" fill="#fbf2de" stroke="#7a5a30" stroke-width="0.6"/>`, text(xb, yBot + pit / 2 + 6, String(k + 1), 3.6));
+    o.push(`<ellipse cx="${f(xt)}" cy="${f(yTop)}" rx="${pit / 2}" ry="${f(pit / 2 * 1.15)}" fill="#fbf2de" stroke="#7a5a30" stroke-width="0.6"/>`, text(xt, yTop - pit / 2 - 5, String(k + 1), 3.6, { rotate: 180 }));
+  }
+  for (const [y, who] of [[h / 2 - kz / 2 - 2, 'kazan (top player)'], [h / 2 + kz / 2 + 2, 'kazan (bottom player)']]) o.push(`<rect x="${m + 14}" y="${f(y - kz / 2)}" width="${f(w - 2 * m - 28)}" height="${kz}" rx="${kz / 2}" fill="#fbf2de" stroke="#7a5a30" stroke-width="0.6"/>`, text(w / 2, y, who, 3.4, { fill: '#8a6a40' }));
+  return { w, h, body: o.join('') };
+}
+
 export const GAMES = {
   morris: {
     players: 'For two players',
@@ -204,6 +228,32 @@ export const GAMES = {
       'If your last seed falls in your store, you move again.',
       'If it falls in an empty pit on your side and the pit opposite has seeds, you capture both: that seed and everything opposite go into your store.',
       'When one side\'s pits are all empty, the game ends and the other side puts its remaining seeds in its own store. The fuller store wins.',
+    ],
+  },
+  adugo: {
+    players: 'For two players',
+    board: adugoBoard,
+    boardNote: 'The dogs start on the fourteen grey points, the jaguar on the red one; the den is the triangle at the top.',
+    pieces: () => [{ label: 'The jaguar', d: 24, items: [disc(24, 'yellow', 'J', { size: 11, dy: -1.5, weight: 700, sub: 'jaguar' })] }, { label: 'Dogs: 14', d: 20, items: repeat(14, disc(20, 'light', '', { sub: 'dog' })) }],
+    needs: ['Nothing else (or fourteen pale pebbles and one dark stone)'],
+    rules: [
+      'One player has the jaguar, in the middle of the square; the other the fourteen dogs, on the half of the square away from the den. The jaguar moves first.',
+      'Pieces move along a line to the next empty point, the den\'s lines included. Diagonals run only through some points.',
+      'The jaguar takes a dog by jumping over it along a line to the empty point just beyond, and may go on jumping, taking a dog each time, as long as it can. Taking is never compulsory. Dogs never take.',
+      'The jaguar wins by taking five dogs. The dogs win by hemming the jaguar in so it cannot move.',
+    ],
+  },
+  toguz: {
+    players: 'For two players',
+    board: toguzBoard,
+    boardNote: 'Each player owns the row of nine holes nearest them, numbered from their own left, and the nearer kazan.',
+    needs: ['162 small stones, beans or seeds', 'A marker for each player, to show a tuzdyk'],
+    rules: [
+      'Put nine stones in each of the eighteen holes. Each player owns the nine holes nearest them, numbered 1 to 9 from their own left, and the nearer kazan, where taken stones are kept.',
+      'On your turn take all the stones from one of your holes and sow them one at a time, anticlockwise, round both rows. The first stone goes back into the hole you emptied; if it held a single stone, that stone goes into the next hole.',
+      'If your last stone lands in one of the other player\'s holes and makes an even number there, take them all into your kazan.',
+      'If it lands in one of the other player\'s holes and makes exactly three, you may make it your tuzdyk: take the three and mark the hole. Every stone sown into it from then on is yours. Each player makes only one; never in the other player\'s ninth hole, nor in the hole numbered the same as the other player\'s tuzdyk.',
+      'When the player to move has no stones to sow, the game ends and the stones left go to the side they are on. More than 81 stones wins; 81 each is a draw.',
     ],
   },
   bao: {

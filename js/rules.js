@@ -7387,6 +7387,343 @@
       return [this.choose(this.toMove)];
     },
   };
+  /* -------------------------------------------------------------------- Dara
+   * The West African game of threes (dara, doki, dili, derrah), on five rows of six hollows: cell r * 6 + c, row 0
+   * nearest you. Twelve pieces each are placed one at a time, then moved one step along a row or column. A move
+   * that makes exactly three of your pieces in a row (never four) takes one enemy piece. You play first. */
+  const DR_R = 5, DR_C = 6, DR_N = DR_R * DR_C, DR_HAND = 12, DR_CAP = 120;
+  const DR_ADJ = Array.from({ length: DR_N }, (_, i) => {
+    const r = (i / DR_C) | 0, c = i % DR_C, out = [];
+    if (r > 0) out.push(i - DR_C); if (r < DR_R - 1) out.push(i + DR_C); if (c > 0) out.push(i - 1); if (c < DR_C - 1) out.push(i + 1);
+    return out;
+  });
+  const DARA = {
+    id: 'dara', name: 'Dara', dice: false, first: 0,
+    toggles: [{ id: 'nodrop', label: 'No threes while placing', default: false }], noDrop: false,
+    setToggle(id, on) { if (id === 'nodrop') this.noDrop = !!on; },
+    followPrompt: 'Pick one of the Scribe\'s pieces to take.',
+    get rules() {
+      return [
+        'The board has five rows of six hollows. You have twelve nuts and the Scribe twelve sticks. You play first.',
+        `First, take turns placing your pieces in empty hollows, one at a time, until all twenty-four are down. ${this.noDrop ? 'You may not make three in a row while placing (as in Niger).' : 'Rows of three made while placing take nothing.'}`,
+        'Then take turns moving one piece a step along a row or a column (never diagonally) into an empty hollow.',
+        'A move that makes three of your pieces in a row, along a row or a column, takes one of the Scribe\'s pieces: pick any that is not itself in a row of three (if all are, any). Making two rows at once still takes only one.',
+        'Never more than three: no placing or move may make four or more of your pieces in a row.',
+        'A player who has only two pieces left, and so can never make three again, loses; so does a player with no move. After sixty moves each without a capture, the game is drawn.'
+      ];
+    },
+    source: 'Dara as the Dakarkari of Nigeria and the Zarma of Niger play it, as Wikipedia and the Ludii game database give it: a board of five by six, twelve pieces each, threes in placing that take nothing, exactly three to take, and one piece taken for a move. The Niger rule against threes while placing is under Options. The draw after sixty moves each without a capture, and the loss for a player with no move, are our house rules.',
+    init() { this.b = new Int8Array(DR_N); this.hand = [DR_HAND, DR_HAND]; this.quiet = 0; this.taken = [0, 0]; },
+    onBoard(pl) { let n = 0; for (const v of this.b) if (v === pl + 1) n++; return n; },
+    count(pl) { return this.hand[pl] + this.onBoard(pl); },
+    // (Cells hold 0 when empty, or the owner's seat + 1.) The run of pl's pieces through cell i, along its row (dir 1) or column (dir DR_C), counting i as pl's.
+    run(i, pl, dir) {
+      const r = (i / DR_C) | 0, c = i % DR_C, b = this.b, v = pl + 1; let n = 1;
+      if (dir === 1) { for (let k = c - 1; k >= 0 && b[r * DR_C + k] === v; k--) n++; for (let k = c + 1; k < DR_C && b[r * DR_C + k] === v; k++) n++; }
+      else { for (let k = r - 1; k >= 0 && b[k * DR_C + c] === v; k--) n++; for (let k = r + 1; k < DR_R && b[k * DR_C + c] === v; k++) n++; }
+      return n;
+    },
+    // Rows of three that a piece of pl standing at i would be in (0, 1 or 2), or -1 if it would make four.
+    lines(i, pl) { const h = this.run(i, pl, 1), v = this.run(i, pl, DR_C); if (h > 3 || v > 3) return -1; return (h === 3 ? 1 : 0) + (v === 3 ? 1 : 0); },
+    inThree(i) { const pl = this.b[i] - 1; return pl >= 0 && (this.run(i, pl, 1) === 3 || this.run(i, pl, DR_C) === 3); },
+    legal(pl) {
+      const b = this.b, out = [];
+      if (this.hand[pl] > 0) {
+        for (let i = 0; i < DR_N; i++) { if (b[i]) continue; const l = this.lines(i, pl); if (l < 0 || (l > 0 && this.noDrop)) continue; out.push({ type: 'place', pl, to: i }); }
+        // (Should no hollow be allowed, which the board can hardly come to, any empty one will do.)
+        if (!out.length) for (let i = 0; i < DR_N; i++) if (!b[i]) out.push({ type: 'place', pl, to: i });
+        return out;
+      }
+      for (let i = 0; i < DR_N; i++) {
+        if (b[i] !== pl + 1) continue;
+        for (const j of DR_ADJ[i]) {
+          if (b[j]) continue;
+          b[i] = 0; const l = this.lines(j, pl); b[i] = pl + 1;
+          if (l >= 0) out.push({ type: 'move', pl, from: i, to: j, three: l > 0 });
+        }
+      }
+      return out;
+    },
+    removals(pl) {
+      const opp = 1 - pl, pts = [];
+      for (let i = 0; i < DR_N; i++) if (this.b[i] === opp + 1) pts.push(i);
+      const free = pts.filter(i => !this.inThree(i));
+      return (free.length ? free : pts).map(i => ({ type: 'remove', pl, at: i }));
+    },
+    apply(m) {
+      const b = this.b, me = m.pl === 0;
+      if (m.type === 'remove') {
+        b[m.at] = 0; this.quiet = 0; this.taken[m.pl]++;
+        return { note: me ? 'You take one of the Scribe\'s sticks.' : 'The Scribe takes one of your nuts.', caps: [m.at] };
+      }
+      if (m.type === 'place') {
+        b[m.to] = m.pl + 1; this.hand[m.pl]--;
+        if (!this.hand[0] && !this.hand[1]) return { note: 'All twenty-four pieces are down. Now pieces move, one step along a row or column.' };
+        return { note: '' };
+      }
+      b[m.from] = 0; b[m.to] = m.pl + 1; this.quiet++;
+      if (this.lines(m.to, m.pl) > 0) {
+        const f = this.removals(m.pl);
+        if (f.length) return { note: me ? 'Three in a row.' : 'The Scribe makes three in a row.', followUp: f };
+      }
+      return { note: '' };
+    },
+    result(pl) {
+      if (this.hand[0] || this.hand[1]) return null;
+      for (const p of [0, 1]) if (this.onBoard(p) < 3) return { winner: 1 - p, text: p === 0 ? 'You are down to two nuts and can never make three again.' : 'The Scribe is down to two sticks and can never make three again.' };
+      if (!this.legal(pl).length) return { winner: 1 - pl, text: pl === 0 ? 'You have no move left.' : 'The Scribe has no move left.' };
+      if (this.quiet >= DR_CAP) return { winner: -1, text: 'Sixty moves each without a capture. The game is drawn.' };
+      return null;
+    },
+    snapshot() { return [this.b.slice(), this.hand.slice(), this.quiet, this.taken.slice()]; },
+    restore(s) { this.b = s[0].slice(); this.hand = s[1].slice(); this.quiet = s[2]; this.taken = s[3].slice(); },
+    turns(pl) {
+      const out = [];
+      for (const m of this.legal(pl)) {
+        if (m.type === 'move' && m.three) {
+          const s = this.snapshot(); const r = this.apply(m); this.restore(s);
+          if (r.followUp) { for (const f of r.followUp) out.push([m, f]); continue; }
+        }
+        out.push([m]);
+      }
+      return out.sort((a, b) => b.length - a.length); // captures first, so alpha-beta prunes more
+    },
+    terminal(pl, depth) {
+      const r = this.result(pl);
+      if (!r) return null;
+      return r.winner === -1 ? 0 : r.winner === pl ? 1000 + depth : -1000 - depth;
+    },
+    // Threats: empty hollows where a piece of pl would make exactly three and that one of pl's pieces, not part
+    // of that row, can step into (or, while placing, simply reach).
+    threats(pl) {
+      const b = this.b; let n = 0;
+      for (let i = 0; i < DR_N; i++) {
+        if (b[i]) continue;
+        if (this.lines(i, pl) <= 0) continue;
+        if (this.hand[pl] > 0) { n += 0.5; continue; }
+        for (const j of DR_ADJ[i]) {
+          if (b[j] !== pl + 1) continue;
+          b[j] = 0; const l = this.lines(i, pl); b[j] = pl + 1;
+          if (l > 0) { n++; break; }
+        }
+      }
+      return n;
+    },
+    evaluate(pl) {
+      const opp = 1 - pl;
+      let s = (this.count(pl) - this.count(opp)) * 20 + (this.threats(pl) - this.threats(opp)) * 4;
+      if (!this.hand[0] && !this.hand[1]) s += (this.legal(pl).length - this.legal(opp).length) * 0.3;
+      else { // while placing: pieces in pairs, ready to make threes later
+        for (let i = 0; i < DR_N; i++) { const v = this.b[i]; if (!v) continue; for (const j of DR_ADJ[i]) if (this.b[j] === v) s += v === pl + 1 ? 0.3 : -0.3; }
+      }
+      return s;
+    },
+    aiPlan(pl, depth) {
+      if (LEVEL.name === 'gentle' && Math.random() < 0.3) { const ts = this.turns(pl); return ts[(Math.random() * ts.length) | 0]; }
+      return bestPlan(this, pl, depth, this.hand[pl] > 0 ? 3 : 5);
+    },
+  };
+  /* ------------------------------------------------------------------- Adugo
+   * The jaguar game of the Bororo of Brazil (jogo da onça): one jaguar against fourteen dogs on an alquerque board
+   * of 5 x 5 points with a triangular den on one side. Points 0-24 are the square (r * 5 + c, row 0 the dogs' side,
+   * far from the den); 25-27 are the den's middle row (left, centre, right) and 28-30 its base. The den's sides and
+   * middle line run on from the square's lines, so the jaguar can jump into and out of it. */
+  const AD_N = 31, AD_DOGS = 14, AD_WIN = 5, AD_CAP = 200;
+  const AD_LINES = (() => {
+    const L = [];
+    for (let r = 0; r < 5; r++) L.push([0, 1, 2, 3, 4].map(c => r * 5 + c));
+    for (let c = 0; c < 5; c++) L.push(c === 2 ? [2, 7, 12, 17, 22, 26, 29] : [0, 1, 2, 3, 4].map(r => r * 5 + c));
+    L.push([0, 6, 12, 18, 24], [4, 8, 12, 16, 20], [10, 6, 2], [2, 8, 14], [10, 16, 22, 27, 30], [14, 18, 22, 25, 28], [25, 26, 27], [28, 29, 30]);
+    return L;
+  })();
+  const AD_ADJ = Array.from({ length: AD_N }, () => []);
+  const AD_JUMP = Array.from({ length: AD_N }, () => []); // [over, to]
+  for (const l of AD_LINES) for (let k = 0; k < l.length; k++) {
+    if (k + 1 < l.length) { AD_ADJ[l[k]].push(l[k + 1]); AD_ADJ[l[k + 1]].push(l[k]); }
+    if (k + 2 < l.length) { AD_JUMP[l[k]].push([l[k + 1], l[k + 2]]); AD_JUMP[l[k + 2]].push([l[k + 1], l[k]]); }
+  }
+  const AD_DOG = 1, AD_JAG = 2;
+  const ADUGO = {
+    id: 'adugo', name: 'Adugo', dice: false, ADJ: AD_ADJ, LINES: AD_LINES,
+    variants: [{ id: 'dogs', label: 'You lead the dogs' }, { id: 'jaguar', label: 'You play the jaguar' }], variant: 'dogs', variantLabel: 'Side',
+    setVariant(id) { this.variant = id === 'jaguar' ? 'jaguar' : 'dogs'; this.jagPl = this.variant === 'jaguar' ? 0 : 1; },
+    jagPl: 1,
+    get first() { return this.jagPl; },
+    get rules() {
+      return [
+        `${this.jagPl === 1 ? 'You lead the fourteen dogs and the Scribe plays the jaguar' : 'You play the jaguar and the Scribe leads the fourteen dogs'}. You can swap sides above. The jaguar starts in the middle of the square, the dogs on the half of it away from the den, and the jaguar moves first.`,
+        'Pieces move along a line to the next empty point, the den\'s lines included. Diagonals run only through some points.',
+        'The jaguar takes a dog by jumping over it along a line to the empty point just beyond, and may go on jumping, taking a dog with each jump, as long as it can. Taking is never compulsory, and the jaguar may stop whenever it likes. Dogs never take.',
+        'The jaguar wins by taking five dogs. The dogs win by hemming the jaguar in, so that it has no move.',
+        'After a hundred moves each without a result, the game is drawn.'
+      ];
+    },
+    source: 'Adugo as the Bororo and other peoples of Brazil play it, after Wikipedia, the Ludii game database and the Brazilian school rules of the jogo da onça: one jaguar and fourteen dogs, the jaguar first, jumps that may go on, five dogs to win. The draw after a hundred moves each is our house rule.',
+    init() {
+      this.b = new Int8Array(AD_N); for (let i = 0; i < 15; i++) if (i !== 12) this.b[i] = AD_DOG;
+      this.b[12] = AD_JAG; this.jag = 12; this.taken = 0; this.plies = 0; this.over = null;
+    },
+    side(pl) { return pl === this.jagPl ? AD_JAG : AD_DOG; },
+    dogs() { let n = 0; for (const v of this.b) if (v === AD_DOG) n++; return n; },
+    // Every chain of jumps from the jaguar's point: [ path of points landed on, dogs taken ].
+    chains() {
+      const out = [], b = this.b;
+      const go = (at, path, caps) => {
+        for (const [over, to] of AD_JUMP[at]) {
+          if (b[over] !== AD_DOG || b[to]) continue;
+          b[over] = 0; const p = path.concat([to]), c = caps.concat([over]);
+          out.push([p, c]);
+          go(to, p, c);
+          b[over] = AD_DOG;
+        }
+      };
+      const j = this.jag; b[j] = 0; go(j, [], []); b[j] = AD_JAG;
+      return out;
+    },
+    legal(pl) {
+      if (this.over) return [];
+      const out = [], b = this.b;
+      if (this.side(pl) === AD_JAG) {
+        for (const j of AD_ADJ[this.jag]) if (!b[j]) out.push({ pl, from: this.jag, to: j });
+        // A jump chain is chosen by where it ends; of two ending on the same point, the one taking more.
+        const best = new Map();
+        for (const [path, caps] of this.chains()) { const to = path[path.length - 1], o = best.get(to); if (!o || caps.length > o.caps.length) best.set(to, { pl, from: this.jag, to, path, caps, cap: caps.length }); }
+        for (const m of best.values()) out.push(m);
+        return out;
+      }
+      for (let i = 0; i < AD_N; i++) if (b[i] === AD_DOG) for (const j of AD_ADJ[i]) if (!b[j]) out.push({ pl, from: i, to: j });
+      return out;
+    },
+    apply(m) {
+      const b = this.b, me = m.pl === 0, res = { note: '' };
+      this.plies++;
+      b[m.to] = b[m.from]; b[m.from] = 0;
+      if (b[m.to] === AD_JAG) this.jag = m.to;
+      if (m.caps && m.caps.length) {
+        for (const c of m.caps) b[c] = 0;
+        this.taken += m.caps.length; res.caps = m.caps.slice();
+        const n = m.caps.length, what = n === 1 ? 'a dog' : `${n} dogs`;
+        res.note = me ? `Your jaguar takes ${what} (${this.taken} of ${AD_WIN}).` : `The jaguar takes ${n === 1 ? 'one of your dogs' : what} (${this.taken} of ${AD_WIN}).`;
+        if (this.taken >= AD_WIN) this.over = { winner: this.jagPl, text: me ? 'Your jaguar has taken five dogs.' : 'The jaguar has taken five of your dogs.' };
+      }
+      return res;
+    },
+    steps(m) { return m.path || [m.to]; },
+    result(pl) {
+      if (this.over) return this.over;
+      if (!this.legal(pl).length) {
+        const jag = this.side(pl) === AD_JAG;
+        return { winner: 1 - pl, text: jag ? (pl === 0 ? 'The dogs have hemmed your jaguar in.' : 'Your dogs have hemmed the jaguar in.') : (pl === 0 ? 'Your dogs have no move left.' : 'The dogs have no move left.') };
+      }
+      if (this.plies >= AD_CAP) return { winner: -1, text: 'A hundred moves each with no result. The game is drawn.' };
+      return null;
+    },
+    snapshot() { return [this.b.slice(), this.jag, this.taken, this.plies, this.over]; },
+    restore(s) { this.b = s[0].slice(); [, this.jag, this.taken, this.plies, this.over] = s; },
+    turns(pl) { return this.legal(pl).sort((a, b) => (b.cap || 0) - (a.cap || 0)).map(m => [m]); },
+    terminal(pl, depth) {
+      if (this.over) return this.over.winner === pl ? 1000 + depth : -1000 - depth;
+      if (this.side(pl) === AD_JAG && !this.legal(pl).length) return -1000 - depth;
+      if (this.plies >= AD_CAP) return 0;
+      return null;
+    },
+    // Scored for the jaguar: dogs taken, dogs it could take now, room to move, and how far it is from the den
+    // (a jaguar driven into the den is nearly caught). For the dogs, the same score turned round.
+    jagScore() {
+      const b = this.b, j = this.jag; let room = 0, hits = 0;
+      for (const k of AD_ADJ[j]) if (!b[k]) room++;
+      for (const [over, to] of AD_JUMP[j]) if (b[over] === AD_DOG && !b[to]) hits++;
+      if (!room && !hits) return -600;
+      const den = j >= 25 ? 3 : j >= 20 ? 1 : 0, row = j < 25 ? (j / 5) | 0 : j < 28 ? 5 : 6; // (the den is beyond row 4)
+      // The dogs press forward as a body: each dog's row toward the den, and dogs backed by another dog on the
+      // jaguar's line (which it cannot jump).
+      let push = 0;
+      for (let i = 0; i < AD_N; i++) if (b[i] === AD_DOG) push += i < 25 ? (i / 5) | 0 : i < 28 ? 5 : 6;
+      let press = 0; for (const k of AD_ADJ[j]) if (b[k] === AD_DOG) press++; // dogs closing round it
+      const free = room + hits;
+      return this.taken * 60 + hits * 14 + free * 7 - den * 10 - row * 3 - (free === 1 ? 25 : free === 2 ? 8 : 0) - push * 0.6 - press * 2;
+    },
+    evaluate(pl) { const t = this.jagScore(); return this.side(pl) === AD_JAG ? t : -t; },
+    aiPlan(pl, depth) { return bestPlan(this, pl, depth, 6); },
+  };
+  /* ------------------------------------------------------------ Toguz Korgool
+   * The Kyrgyz mancala of nine holes a side ("nine sheep droppings"; togyz kumalak in Kazakh). Holes 0-8 are yours,
+   * left to right as you face them; 9-17 the Scribe's, running back from your right to your left, so sowing goes
+   * round 0, 1 … 17, 0 (anticlockwise). Each player's hole number is i % 9 + 1. Trace indices 18 and 19 are your
+   * kazan and the Scribe's, where taken stones are kept. */
+  const TG_N = 18, TG_START = 9, TG_HALF = 81;
+  const TOGUZ = {
+    id: 'toguz', name: 'Toguz Korgool', dice: false, first: 0,
+    rules: [
+      'Each of you has a row of nine holes, nine stones in each: 162 in all. The holes are numbered 1 to 9 from each player\'s left. Between the rows lie the two kazans, where taken stones are kept. You move first.',
+      'Take all the stones from one of your holes and sow them one by one, anticlockwise, into the holes that follow, round to the Scribe\'s side and back as far as they go. The first stone goes back into the hole you emptied; if it held a single stone, that stone moves on to the next hole.',
+      'If your last stone lands in one of the Scribe\'s holes and makes the stones there an even number, you take them all into your kazan.',
+      'If your last stone lands in one of the Scribe\'s holes and makes exactly three, that hole becomes your tuzdyk: you take the three, and every stone sown into it from then on is yours. Each player may make only one tuzdyk a game; never in the other side\'s ninth hole, and not in the hole numbered the same as the other side\'s tuzdyk.',
+      'The game ends when the player to move has no stones left to sow: the stones still on the board go to the side they lie on. Whoever has more than 81 stones wins (as soon as anyone has 82, the game is over); 81 each is a draw.'
+    ],
+    source: 'Toguz korgool as the Toguz Korgool Federation plays it, as Wikipedia gives the rules: nine holes of nine stones, sowing from the hole emptied, even counts taken, one tuzdyk each, not in the ninth hole nor opposite the other side\'s, the stones on the board to the side they lie on at the end.',
+    init() { this.p = new Array(TG_N).fill(TG_START); this.kazan = [0, 0]; this.tuz = [-1, -1]; this.over = null; this.ply = 0; },
+    num: i => (i % 9) + 1,
+    sideOf: i => (i < 9 ? 0 : 1),
+    side(pl) { let n = 0; for (let k = 0; k < 9; k++) n += this.p[pl * 9 + k]; return n; },
+    tuzOwner(i) { return this.tuz[0] === i ? 0 : this.tuz[1] === i ? 1 : -1; },
+    legal(pl) { if (this.over) return []; const out = []; for (let k = 0; k < 9; k++) { const i = pl * 9 + k; if (this.p[i] && this.tuzOwner(i) < 0) out.push({ pl, hole: i }); } return out; },
+    // Would the last stone at hole `at` make a tuzdyk for pl, if it brought the hole to three?
+    canTuz(pl, at) {
+      if (this.tuz[pl] >= 0 || this.sideOf(at) === pl || this.num(at) === 9) return false;
+      const t = this.tuz[1 - pl]; return !(t >= 0 && this.num(t) === this.num(at));
+    },
+    apply(m) {
+      const p = this.p, pl = m.pl, me = pl === 0, trace = [], K = 18 + pl;
+      let n = p[m.hole], at = m.hole; p[m.hole] = 0; trace.push([m.hole, 0]);
+      if (n === 1) at = (at + 1) % TG_N; // a single stone moves on
+      for (let k = 0; k < n; k++) {
+        if (k > 0) at = (at + 1) % TG_N;
+        const o = this.tuzOwner(at);
+        if (o >= 0) { this.kazan[o]++; trace.push([18 + o, this.kazan[o]]); } else { p[at]++; trace.push([at, p[at]]); }
+      }
+      this.ply++;
+      let note = '', took = false;
+      if (this.tuzOwner(at) < 0 && this.sideOf(at) !== pl) {
+        if (p[at] % 2 === 0) {
+          const c = p[at]; this.kazan[pl] += c; p[at] = 0; trace.push([at, 0], [K, this.kazan[pl]]);
+          note = me ? `You take ${c} stones.` : `The Scribe takes ${c} of your stones.`; took = true;
+        } else if (p[at] === 3 && this.canTuz(pl, at)) {
+          this.tuz[pl] = at; this.kazan[pl] += 3; p[at] = 0; trace.push([at, 0], [K, this.kazan[pl]]);
+          note = me ? `Your tuzdyk: the Scribe's hole ${this.num(at)} is yours from now on.` : `The Scribe makes a tuzdyk of your hole ${this.num(at)}: every stone sown into it is the Scribe's.`; took = true;
+        }
+      }
+      if (this.kazan[pl] > TG_HALF) this.finish(trace);
+      else if (!this.legal(1 - pl).length) { this.finish(trace); note = (note ? note + ' ' : '') + (me ? 'The Scribe has no stones to sow; the rest are yours.' : 'You have no stones to sow; the rest are the Scribe\'s.'); }
+      return { trace, note, caps: took ? [1] : [] };
+    },
+    // The end: the stones on each side go to that side's kazan.
+    finish(trace) {
+      for (const q of [0, 1]) {
+        let rest = 0; for (let k = 0; k < 9; k++) { const i = q * 9 + k; if (this.p[i]) { rest += this.p[i]; this.p[i] = 0; trace.push([i, 0]); } }
+        if (rest) { this.kazan[q] += rest; trace.push([18 + q, this.kazan[q]]); }
+      }
+      const [a, b] = this.kazan;
+      this.over = { winner: a > b ? 0 : b > a ? 1 : -1, text: `Kazans: you ${a}, the Scribe ${b}.` };
+    },
+    result() { return this.over; },
+    snapshot() { return [this.p.slice(), this.kazan.slice(), this.tuz.slice(), this.over, this.ply]; },
+    restore(s) { this.p = s[0].slice(); this.kazan = s[1].slice(); this.tuz = s[2].slice(); this.over = s[3]; this.ply = s[4]; },
+    turns(pl) { return this.legal(pl).map(m => [m]); },
+    terminal(pl, depth) {
+      if (this.over) { const d = this.kazan[pl] - this.kazan[1 - pl]; return d > 0 ? 1000 + depth : d < 0 ? -1000 - depth : 0; }
+      if (this.kazan[pl] > TG_HALF) return 1000 + depth;
+      if (this.kazan[1 - pl] > TG_HALF) return -1000 - depth;
+      return null;
+    },
+    // Stones taken; a tuzdyk, worth more early in the game, when more stones will pass through it; and a little
+    // for stones still on one's own side.
+    evaluate(pl) {
+      const left = this.side(0) + this.side(1), tz = q => (this.tuz[q] >= 0 ? 4 + left / 18 : 0);
+      return this.kazan[pl] - this.kazan[1 - pl] + tz(pl) - tz(1 - pl) + 0.05 * (this.side(pl) - this.side(1 - pl));
+    },
+    aiPlan(pl, depth) { return bestPlan(this, pl, depth, 8); },
+  };
   /* -------------------------------------------------------------- Surakarta
      The Javanese game of loops, named after the city in Central Java: a 6 x 6
      grid of points, index r*6+c, row 0 nearest the visitor. The two circuits
@@ -15858,7 +16195,7 @@
     const out = {}; for (const k of Object.keys(v)) out[k] = unpackState(v[k]); return out;
   }
 
-  const api = { DICE_P, LEVELS, setLevel, packState, unpackState, level: () => LEVEL.name, ur: UR, senet: SENET, morris: MORRIS, oware: OWARE, brandubh: BRANDUBH, tables: TABLES, shatranj: SHATRANJ, foxgeese: FOXGEESE, draughts: DRAUGHTS, goose: GOOSE, reversi: REVERSI, dotsboxes: DOTSBOXES, halma: HALMA, go: GO, alquerque: ALQUERQUE, snakes: SNAKES, xiangqi: XIANGQI, tarocchi: TAROCCHI, mutorere: MUTORERE, konane: KONANE, fanorona: FANORONA, chess: CHESS, shogi: SHOGI, yut: YUT, pachisi: PACHISI, mahjong: MAHJONG, bao: BAO, landlord: LANDLORD, chinese: CHINESE, hex: HEX, gomoku: GOMOKU, dominoes: DOMINOES, tablut: TABLUT, makruk: MAKRUK, kalah: KALAH, cribbage: CRIBBAGE, morabaraba: MORABARABA, ludo: LUDO, janggi: JANGGI, chaturaji: CHATURAJI, seega: SEEGA, tab: TAB, baghchal: BAGHCHAL, fourseasons: FOURSEASONS, hounds: HOUNDS, latrunculi: LATRUNCULI, patolli: PATOLLI, mansion: MANSION, lifegame: LIFEGAME, jungle: JUNGLE, chaturanga: CHATURANGA, whist: WHIST, euchre: EUCHRE, patience: PATIENCE, karnoffel: KARNOFFEL, ombre: OMBRE, conquian: CONQUIAN, cassino: CASSINO, hearts: HEARTS, pinochle: PINOCHLE, skat: SKAT, rithmo: RITHMO, lewischess: LEWISCHESS, courier: COURIER, hazard: HAZARD, piquet: PIQUET, bezique: BEZIQUE, scopa: SCOPA, nard: NARD, xii: XII, koikoi: KOIKOI, idraughts: IDRAUGHTS, hnefatafl: HNEFATAFL, primero: PRIMERO, madiao: MADIAO, popejoan: POPEJOAN, nainjaune: NAINJAUNE, bellhammer: BELLHAMMER, lattaque: LATTAQUE, ganjifa: GANJIFA, zohnahl: ZOHNAHL, faro: FARO, gin: GIN, ecarte: ECARTE, spades: SPADES, bridge: BRIDGE, touring: TOURING, puluc: PULUC, salvo: SALVO, poker: POKER, mehen: MEHEN, surakarta: SURAKARTA, vingtun: VINGTUN, liubo: LIUBO, pegs: PEGS, dudo: DUDO };
+  const api = { DICE_P, LEVELS, setLevel, packState, unpackState, level: () => LEVEL.name, ur: UR, senet: SENET, morris: MORRIS, oware: OWARE, brandubh: BRANDUBH, tables: TABLES, shatranj: SHATRANJ, foxgeese: FOXGEESE, draughts: DRAUGHTS, goose: GOOSE, reversi: REVERSI, dotsboxes: DOTSBOXES, halma: HALMA, go: GO, alquerque: ALQUERQUE, snakes: SNAKES, xiangqi: XIANGQI, tarocchi: TAROCCHI, mutorere: MUTORERE, konane: KONANE, fanorona: FANORONA, chess: CHESS, shogi: SHOGI, yut: YUT, pachisi: PACHISI, mahjong: MAHJONG, bao: BAO, landlord: LANDLORD, chinese: CHINESE, hex: HEX, gomoku: GOMOKU, dominoes: DOMINOES, tablut: TABLUT, makruk: MAKRUK, kalah: KALAH, cribbage: CRIBBAGE, morabaraba: MORABARABA, ludo: LUDO, janggi: JANGGI, chaturaji: CHATURAJI, seega: SEEGA, tab: TAB, baghchal: BAGHCHAL, fourseasons: FOURSEASONS, hounds: HOUNDS, latrunculi: LATRUNCULI, patolli: PATOLLI, mansion: MANSION, lifegame: LIFEGAME, jungle: JUNGLE, chaturanga: CHATURANGA, whist: WHIST, euchre: EUCHRE, patience: PATIENCE, karnoffel: KARNOFFEL, ombre: OMBRE, conquian: CONQUIAN, cassino: CASSINO, hearts: HEARTS, pinochle: PINOCHLE, skat: SKAT, rithmo: RITHMO, lewischess: LEWISCHESS, courier: COURIER, hazard: HAZARD, piquet: PIQUET, bezique: BEZIQUE, scopa: SCOPA, nard: NARD, xii: XII, koikoi: KOIKOI, idraughts: IDRAUGHTS, hnefatafl: HNEFATAFL, primero: PRIMERO, madiao: MADIAO, popejoan: POPEJOAN, nainjaune: NAINJAUNE, bellhammer: BELLHAMMER, lattaque: LATTAQUE, ganjifa: GANJIFA, zohnahl: ZOHNAHL, faro: FARO, gin: GIN, ecarte: ECARTE, spades: SPADES, bridge: BRIDGE, touring: TOURING, puluc: PULUC, salvo: SALVO, poker: POKER, mehen: MEHEN, surakarta: SURAKARTA, vingtun: VINGTUN, liubo: LIUBO, pegs: PEGS, dudo: DUDO, dara: DARA, adugo: ADUGO, toguz: TOGUZ };
   // Where this file came from, so the hall can start a worker that loads the very same rules:
   // its address when it is a file of its own, its text when it is written into the page.
   const here = typeof document !== 'undefined' && document.currentScript;

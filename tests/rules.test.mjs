@@ -2880,7 +2880,7 @@ test('Patience: the Hint player keeps all 52 cards in play and sometimes wins', 
  * fresh init(). Every game that offers saving must come back exactly. */
 
 const SAVED = ['hearts', 'pinochle', 'skat', 'karnoffel', 'ombre', 'conquian', 'cassino', 'chess', 'xiangqi', 'janggi', 'makruk', 'shatranj', 'chaturanga', 'lewischess', 'courier', 'rithmo', 'whist', 'piquet', 'bezique', 'scopa', 'euchre', 'patience', 'draughts', 'tablut', 'halma', 'reversi', 'idraughts', 'hnefatafl',
-  'jungle', 'mutorere', 'oware', 'kalah', 'go', 'morris', 'morabaraba', 'brandubh', 'foxgeese', 'dotsboxes', 'alquerque', 'konane', 'fanorona', 'shogi', 'bao', 'chinese', 'hex', 'gomoku', 'seega', 'baghchal', 'latrunculi', 'mahjong', 'surakarta'];
+  'jungle', 'mutorere', 'oware', 'kalah', 'go', 'morris', 'morabaraba', 'brandubh', 'foxgeese', 'dotsboxes', 'alquerque', 'konane', 'fanorona', 'shogi', 'bao', 'chinese', 'hex', 'gomoku', 'seega', 'baghchal', 'latrunculi', 'mahjong', 'surakarta', 'dara', 'adugo', 'toguz'];
 const dataFields = g => {
   const out = {}, d = Object.getOwnPropertyDescriptors(g);
   for (const k of Object.keys(d)) if ('value' in d[k] && typeof d[k].value !== 'function' && !['rules', 'source', 'surface'].includes(k)) out[k] = d[k].value;
@@ -4283,4 +4283,116 @@ test("Liar's Dice: against the Scribe, the game is over for you when your last d
   DDG.apply({ pl: 0, seat: 0, kind: 'bid', q: 10, f: 6 }); DDG.apply({ pl: 1, seat: 1, kind: 'dudo' });
   DDG.apply({ pl: 0, kind: 'next' });
   assert.equal(DDG.final().winner, 1); assert.equal(DDG.final().title, 'Out of dice');
+});
+
+/* ---------------------------------------------------------- Dara */
+const DAG = rules.dara;
+test('Dara: twelve each placed, never four in a row, threes while placing take nothing (or are barred, under Options)', () => {
+  DAG.setToggle('nodrop', false); DAG.init();
+  assert.equal(DAG.legal(0).length, 30);
+  for (const i of [0, 1, 2]) DAG.b[i] = 1; // three of yours along the near row
+  assert.ok(!DAG.legal(0).some(m => m.to === 3), 'a fourth in the row is barred');
+  const r = DAG.apply({ type: 'place', pl: 0, to: 12 }); assert.ok(!r.followUp);
+  DAG.init(); DAG.b[0] = 1; DAG.b[1] = 1;
+  assert.ok(DAG.legal(0).some(m => m.to === 2), 'a three while placing is allowed');
+  DAG.setToggle('nodrop', true); assert.ok(!DAG.legal(0).some(m => m.to === 2), 'but not with the Niger rule');
+  DAG.setToggle('nodrop', false);
+});
+test('Dara: a move making exactly three takes one piece not in a three; two rows at once still take one', () => {
+  DAG.init(); DAG.hand = [0, 0];
+  // Yours: 0, 1 and 8; 8 steps to 2 to make 0-1-2.
+  for (const i of [0, 1, 8]) DAG.b[i] = 1;
+  for (const i of [20, 21, 22, 29, 27]) DAG.b[i] = 2; // the Scribe's: 20-21-22 a three, 29 and 27 loose
+  const m = DAG.legal(0).find(x => x.from === 8 && x.to === 2); assert.ok(m && m.three);
+  const r = DAG.apply(m); assert.ok(r.followUp);
+  assert.deepEqual(r.followUp.map(f => f.at).sort((a, b) => a - b), [27, 29], 'the three at 20-21-22 is safe');
+  DAG.apply(r.followUp[0]); assert.equal(DAG.onBoard(1), 4);
+  // Two rows at once: one capture. Yours at 0, 1 (the near row) and 8, 14 (column 3, below hollow 2); 3 steps into 2.
+  DAG.init(); DAG.hand = [0, 0];
+  for (const i of [0, 1, 3, 8, 14]) DAG.b[i] = 1; for (const i of [28, 29, 25]) DAG.b[i] = 2;
+  const two = DAG.legal(0).find(x => x.from === 3 && x.to === 2); assert.ok(two && two.three);
+  const r2 = DAG.apply(two); assert.equal(DAG.lines(2, 0), 2, 'a row and a column at once');
+  assert.ok(r2.followUp); DAG.apply(r2.followUp[0]); assert.equal(DAG.onBoard(1), 2, 'one taken');
+  assert.equal(DAG.result(1).winner, 0, 'down to two: the Scribe loses');
+});
+test('Dara: the Scribe plays a game out at every level', () => {
+  for (const lvl of ['gentle', 'fair', 'sharp']) {
+    rules.setLevel(lvl); DAG.init(); let pl = 0, k = 0, r = null;
+    while (!(r = DAG.result(pl)) && k++ < 400) { for (const m of DAG.aiPlan(pl, 2)) DAG.apply(m); pl = 1 - pl; }
+    assert.ok(r, lvl);
+  }
+  rules.setLevel('fair');
+});
+
+/* ---------------------------------------------------------- Adugo */
+const ADG = rules.adugo;
+test('Adugo: fourteen dogs and the jaguar in the middle; the jaguar first; the den joined to the square by its lines', () => {
+  ADG.setVariant('dogs'); ADG.init();
+  assert.equal(ADG.dogs(), 14); assert.equal(ADG.jag, 12); assert.equal(ADG.first, 1);
+  assert.equal(ADG.ADJ.reduce((a, l) => a + l.length, 0) / 2, 66, 'the lines of the square (56) and of the den (10)');
+  assert.deepEqual(ADG.ADJ[22].slice().sort((a, b) => a - b), [16, 17, 18, 21, 23, 25, 26, 27]);
+  ADG.setVariant('jaguar'); assert.equal(ADG.first, 0); ADG.setVariant('dogs');
+});
+test('Adugo: the jaguar jumps a dog, may go on jumping, and wins with five; hemmed in, it loses', () => {
+  ADG.setVariant('dogs'); ADG.init(); ADG.b.fill(0); ADG.b[12] = 2; ADG.jag = 12;
+  for (const i of [17, 26, 3]) ADG.b[i] = 1; // 12 over 17 to 22, then over 26 to 29 (down the den's middle line)
+  const ms = ADG.legal(1), chain = ms.find(m => m.to === 29);
+  assert.ok(chain && chain.caps.length === 2, 'two dogs in one turn');
+  assert.ok(ms.some(m => m.to === 22 && m.caps.length === 1), 'or stop after one');
+  assert.deepEqual(ADG.steps(chain), [22, 29]);
+  ADG.taken = 3; ADG.apply(chain);
+  assert.equal(ADG.taken, 5); assert.equal(ADG.result(0).winner, 1, 'five taken: the jaguar wins');
+  ADG.init(); ADG.b.fill(0); ADG.b[28] = 2; ADG.jag = 28; // in a corner of the den
+  for (const i of [25, 29, 22, 30]) ADG.b[i] = 1; // 25 backed by 22, 29 backed by 30
+  assert.equal(ADG.legal(1).length, 0); assert.equal(ADG.result(1).winner, 0, 'hemmed in: the dogs win');
+});
+test('Adugo: the Scribe plays a game out on either side', () => {
+  for (const v of ['dogs', 'jaguar']) {
+    ADG.setVariant(v); ADG.init(); let pl = ADG.first, k = 0, r = null;
+    while (!(r = ADG.result(pl)) && k++ < 500) { for (const m of ADG.aiPlan(pl, 2)) ADG.apply(m); pl = 1 - pl; }
+    assert.ok(r, v);
+  }
+  ADG.setVariant('dogs');
+});
+
+/* ---------------------------------------------------------- Toguz Korgool */
+const TGG = rules.toguz;
+test('Toguz Korgool: 162 stones; sowing from the emptied hole; an even number on the other side is taken', () => {
+  TGG.init();
+  assert.equal(TGG.p.reduce((a, b) => a + b, 0), 162);
+  TGG.apply({ pl: 0, hole: 0 }); // nine: one back into hole 1, then holes 2 to 9
+  assert.deepEqual(TGG.p.slice(0, 9), [1, 10, 10, 10, 10, 10, 10, 10, 10]); assert.equal(TGG.kazan[0], 0);
+  TGG.init(); TGG.apply({ pl: 0, hole: 8 }); // nine from hole 9: the last lands in the Scribe's hole 8, making 10
+  assert.equal(TGG.kazan[0], 10); assert.equal(TGG.p[16], 0);
+  TGG.init(); TGG.p[3] = 1; const p4 = TGG.p[4]; TGG.apply({ pl: 0, hole: 3 });
+  assert.equal(TGG.p[3], 0, 'a single stone moves on'); assert.equal(TGG.p[4], p4 + 1);
+});
+test('Toguz Korgool: a tuzdyk on three, one each, not the ninth hole nor opposite the other\'s; its stones go to its owner', () => {
+  TGG.init(); TGG.p.fill(0); TGG.p[7] = 4; TGG.p[10] = 2; TGG.p[0] = 1; // from your hole 8: 7, 8, 9 (Scribe's hole 1), 10 (its hole 2)
+  TGG.apply({ pl: 0, hole: 7 });
+  assert.equal(TGG.tuz[0], 10, 'the Scribe\'s hole 2 is your tuzdyk'); assert.equal(TGG.kazan[0], 3); assert.equal(TGG.p[10], 0);
+  TGG.p[8] = 3; TGG.apply({ pl: 0, hole: 8 }); // through the tuzdyk: that stone is yours
+  assert.equal(TGG.kazan[0], 4); assert.equal(TGG.p[10], 0);
+  assert.ok(!TGG.canTuz(0, 12), 'only one each');
+  assert.ok(!TGG.canTuz(1, 8), 'never the other side\'s ninth hole');
+  assert.ok(!TGG.canTuz(1, 1), 'nor the hole numbered as the other\'s tuzdyk (2)');
+  assert.ok(TGG.canTuz(1, 2));
+  assert.ok(!TGG.legal(1).some(m => m.hole === 10), 'a tuzdyk is not sown from');
+});
+test('Toguz Korgool: with no stones to sow the game ends, the rest to their side; more than 81 wins', () => {
+  TGG.init(); TGG.p.fill(0); TGG.kazan = [70, 80]; TGG.p[8] = 1; TGG.p[2] = 11;
+  TGG.apply({ pl: 0, hole: 8 }); // one stone to the Scribe's hole 1: odd, nothing taken; now the Scribe can sow it
+  assert.ok(!TGG.over);
+  TGG.p.fill(0); TGG.p[3] = 11; TGG.kazan = [70, 81]; TGG.p[9] = 0;
+  TGG.apply({ pl: 0, hole: 3 }); // sows onto the Scribe's side; the Scribe then has stones, play on
+  assert.ok(!TGG.over);
+  TGG.init(); TGG.p.fill(0); TGG.kazan = [75, 80]; TGG.p[0] = 2; TGG.p[5] = 5;
+  TGG.apply({ pl: 0, hole: 0 }); // the Scribe's side is empty after this: the game ends, your 7 to you
+  assert.ok(TGG.over); assert.equal(TGG.kazan[0], 82); assert.equal(TGG.over.winner, 0);
+  for (const lvl of ['gentle', 'sharp']) {
+    rules.setLevel(lvl); TGG.init(); let pl = 0, k = 0;
+    while (!TGG.over && k++ < 600) { for (const m of TGG.aiPlan(pl, 2)) TGG.apply(m); pl = 1 - pl; }
+    assert.ok(TGG.over, lvl); assert.equal(TGG.kazan[0] + TGG.kazan[1], 162);
+  }
+  rules.setLevel('fair');
 });

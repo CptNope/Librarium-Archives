@@ -98,6 +98,7 @@ function librarium_archives_exhibits() {
 		'jungle'     => __( 'Jungle (dou shou qi)', 'librarium-archives' ),
 		'puluc'      => 'Puluc',
 		'dudo'       => __( 'Liar\'s Dice (dudo)', 'librarium-archives' ),
+		'adugo'      => __( 'Adugo (jaguar and dogs)', 'librarium-archives' ),
 		'konane'     => __( 'Kōnane', 'librarium-archives' ),
 		'surakarta'  => 'Surakarta',
 		'yut'        => 'Yut Nori',
@@ -105,9 +106,11 @@ function librarium_archives_exhibits() {
 		'fanorona'   => 'Fanorona',
 		'bao'        => 'Bao',
 		'morabaraba' => __( 'Morabaraba', 'librarium-archives' ),
+		'dara'       => __( 'Dara', 'librarium-archives' ),
 		'seega'      => __( 'Seega', 'librarium-archives' ),
 		'tab'        => __( 'Tâb', 'librarium-archives' ),
 		'nard'       => __( 'Nard', 'librarium-archives' ),
+		'toguz'      => __( 'Toguz Korgool', 'librarium-archives' ),
 		'next'       => __( 'Librarium lectern', 'librarium-archives' ),
 	);
 }

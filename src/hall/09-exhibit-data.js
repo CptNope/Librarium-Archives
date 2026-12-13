@@ -776,9 +776,9 @@ const STOPS = [
     eyebrow: 'Wing VI · Librarium Archives', status: null, begin: 'mutorere',
     body: [
       'The other wings follow one long road, from Egypt and Mesopotamia through Europe to the shop shelf. But play has many homelands. This wing gathers games from the Pacific, Africa, Asia and the Americas: some ancient, some first written down by visitors, most still played today.',
-      'All twenty-two tables are open: Mū tōrere from Aotearoa New Zealand, Shogi, Gomoku and Hanafuda from Japan, Ganjifa from Mughal India, Ma Diao and Jungle from China, Zohn Ahl from the Kiowa, Puluc from the Maya, Liar\'s Dice from the Andes, Nard from Iran and the Caucasus, Makruk from Thailand, Bagh-chal from Nepal, Surakarta from Java, Kōnane from Hawaiʻi, Yut Nori and Janggi from Korea, Fanorona from Madagascar, Bao from the Swahili coast, Morabaraba from southern Africa, and Seega and Tâb from Egypt.'
+      'All twenty-five tables are open: Mū tōrere from Aotearoa New Zealand, Shogi, Gomoku and Hanafuda from Japan, Ganjifa from Mughal India, Ma Diao and Jungle from China, Zohn Ahl from the Kiowa, Puluc from the Maya, Liar\'s Dice from the Andes, Adugo from the Bororo of Brazil, Nard from Iran and the Caucasus, Toguz Korgool from Kyrgyzstan, Makruk from Thailand, Bagh-chal from Nepal, Surakarta from Java, Kōnane from Hawaiʻi, Yut Nori and Janggi from Korea, Fanorona from Madagascar, Bao from the Swahili coast, Morabaraba from southern Africa, Dara from Nigeria and Niger, and Seega and Tâb from Egypt.'
     ],
-    facts: [['Tables', 'Mū tōrere, Shogi, Gomoku, Hanafuda, Ganjifa, Ma Diao, Jungle, Zohn Ahl, Puluc, Liar\'s Dice, Nard, Makruk, Bagh-chal, Surakarta, Kōnane, Yut Nori, Janggi, Fanorona, Bao, Morabaraba, Seega, Tâb']],
+    facts: [['Tables', 'Mū tōrere, Shogi, Gomoku, Hanafuda, Ganjifa, Ma Diao, Jungle, Zohn Ahl, Puluc, Liar\'s Dice, Adugo, Nard, Toguz Korgool, Makruk, Bagh-chal, Surakarta, Kōnane, Yut Nori, Janggi, Fanorona, Bao, Morabaraba, Dara, Seega, Tâb']],
   },
   { id: 'mutorere', wing: 6, title: 'Mū tōrere', date: 'first described in 1917', rail: 'Mū tōrere',
     eyebrow: 'Aotearoa New Zealand · Māori', status: ['known', 'Still played'], game: 'mutorere',
@@ -889,6 +889,16 @@ const STOPS = [
     ],
     facts: [['Dice', 'Five each, under a cup'], ['Wild', 'Ones (aces) count as any face'], ['Call', '"Dudo!": I doubt it'], ['Win', 'Be the last with dice']],
     build: buildDudo },
+  { id: 'adugo', wing: 6, title: 'Adugo', short: 'Adugo (Jaguar and Dogs)', date: 'traditional', rail: 'Adugo',
+    eyebrow: 'Brazil · the Bororo of Mato Grosso', status: ['known', 'Still played'], game: 'adugo',
+    note: 'The board and stones are made for the hall after boards scratched in the earth. The jaguar\'s chains of jumps follow the Brazilian rules of the jogo da onça; the draw after a hundred moves each is our house rule.',
+    body: [
+      'Adugo, "jaguar" in the Bororo language, is a hunt game from Brazil: one jaguar against fourteen dogs. It has been reported among the Bororo of Mato Grosso and other peoples of Brazil, the Pareci and the Guaraní among them, and in Portuguese it is the jogo da onça, the jaguar game. The board is usually scratched into the earth and played with stones.',
+      'The board is an alquerque square of five by five points with a triangle on one side, the jaguar\'s den. The jaguar takes dogs by jumping them, as in draughts, and may take several in one turn; the dogs cannot take at all, and must hem the jaguar in. Five dogs taken wins for the jaguar.',
+      'The alquerque board is thought to have come to the Americas with the Spanish, and hunt games on it are played across South America: komikan, played by the Mapuche of Chile, may be the same game. Bagh-chal, the tiger game of Nepal in this wing, is a cousin on the same board.'
+    ],
+    facts: [['Board', 'The alquerque square and the den: 31 points'], ['Sides', 'One jaguar, fourteen dogs'], ['Jaguar wins', 'Taking five dogs'], ['Dogs win', 'Leaving it no move']],
+    build: buildAdugo },
   { id: 'konane', wing: 6, title: 'Kōnane', date: 'by 1778–79', rail: 'Kōnane',
     eyebrow: 'Hawaiʻi', status: ['known', 'Still played'], game: 'konane',
     body: [
@@ -947,6 +957,16 @@ const STOPS = [
     ],
     facts: [['Pieces', '12 cows each'], ['Board', '24 points, with diagonals'], ['Championships', 'Since 1997']],
     build: buildMorabaraba },
+  { id: 'dara', wing: 6, title: 'Dara', date: 'traditional', rail: 'Dara',
+    eyebrow: 'Nigeria and Niger · the Dakarkari and the Zarma', status: ['known', 'Still played'], game: 'dara',
+    note: 'The tray of sand, the nuts and the sticks are made for the hall after the game as it is played in Niger. Rows of three made while placing take nothing here; the Niger rule that forbids them altogether is under Options.',
+    body: [
+      'Dara is a game of threes from West Africa. The Dakarkari people of northern Nigeria play it, and in Niger it is popular among the Zarma, who call it dili; in Hausa it is doki, "horse". In Niger the board is thirty hollows scooped in the sand, with doum-palm nuts for one side and short sticks for the other.',
+      'Each player places twelve pieces, then moves them one step at a time, trying to make a row of exactly three, which takes an enemy piece. Rows of four are not allowed, so a good player builds pairs that one step will close, and opens and closes the same row of three again and again.',
+      'Games like it are played across the Sahara and West Africa under many names, among them wali and the Sudanese dala, on a board of six by six. Dara is said to go back at least to the 19th century, but little has been written of its history.'
+    ],
+    facts: [['Board', 'Five rows of six hollows'], ['Pieces', 'Twelve each: nuts and sticks'], ['Take', 'Make exactly three in a row'], ['Win', 'Leave the other side two pieces']],
+    build: buildDara },
   { id: 'seega', wing: 6, title: 'Seega', date: 'recorded in the 1820s', rail: 'Seega',
     eyebrow: 'Egypt · recorded by Edward Lane', status: ['known', 'Rules survive in writing'], game: 'seega',
     body: [
@@ -973,6 +993,16 @@ const STOPS = [
     ],
     facts: [['Board', '24 points, as backgammon'], ['Start', 'All fifteen on the head'], ['Hitting', 'None: one checker holds a point'], ['Played', 'Iran, the Caucasus, Russia']],
     build: buildNard },
+  { id: 'toguz', wing: 6, title: 'Toguz Korgool', date: 'traditional', rail: 'Toguz Korgool',
+    eyebrow: 'Kyrgyzstan and Kazakhstan', status: ['known', 'Still played'], game: 'toguz',
+    note: 'The board is made for the hall, with a ram\'s-horn border after Kyrgyz carving. The rules are the Toguz Korgool Federation\'s, as Wikipedia gives them.',
+    body: [
+      'Toguz korgool, "nine sheep droppings", is the mancala game of the Kyrgyz; Kazakhs play it as togyz kumalak. Two rows of nine holes hold nine stones each, 162 in all, and between them lie the two kazans, where each player keeps the stones they take.',
+      'Stones are sown anticlockwise from any of your holes, the first back into the hole you emptied. A last stone that makes an even number on the other side takes them all. One that makes three can turn the hole into a tuzdyk (tuz, "salt"), yours for the rest of the game: every stone sown into it is yours. Each player may make only one, and where and when to make it is the heart of the game.',
+      'It is played across Central Asia and taught as a sport. The Toguz Korgool Federation was founded in Bishkek in 1993, world championships are held every two years, tournaments are played as far off as London and Prague, and the game is part of the World Nomad Games.'
+    ],
+    facts: [['Holes', 'Nine a side, nine stones in each'], ['Stones', '162'], ['Take', 'An even number on the other side'], ['Win', 'More than 81 stones']],
+    build: buildToguz },
   { id: 'next', wing: 6, title: 'From These Tables to Yours', short: 'Librarium', date: 'Today', rail: 'Today',
     eyebrow: 'Librarium Games', status: null,
     body: [
