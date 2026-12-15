@@ -5211,6 +5211,56 @@ function buildTiengow(group) {
   group.userData.display = shown;
   return y;
 }
+/* --- Kriegspiel (Wing V): a chessboard on a club table, a folding screen of three leaves standing across its far
+ * edge, and beyond it the umpire's own board. On display, your army on your board and nothing of the enemy's;
+ * the umpire's board, behind the screen, holds both. The pieces are chess's (CHESS_SHAPES). */
+const KG_S = 0.085;
+function kgBoard(group, cx, cz, S, y) {
+  const W = 8 * S + 0.07;
+  const frame = new THREE.Mesh(new THREE.BoxGeometry(W, 0.04, W), new THREE.MeshStandardMaterial({ color: 0x2a170b, roughness: 0.5 }));
+  frame.position.set(cx, y + 0.02, cz); group.add(frame);
+  const px = 1024, sc = px / W, c0 = px / 2 - 4 * S * sc;
+  const top = topPlane(group, W, W, y + 0.0405, tex(px, px, g => {
+    g.fillStyle = '#2a170b'; g.fillRect(0, 0, px, px);
+    for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) { g.fillStyle = (r + c) % 2 ? '#6b3f24' : '#e3cfa2'; g.fillRect(c0 + c * S * sc, c0 + r * S * sc, S * sc, S * sc); }
+    g.fillStyle = '#e3cfa2'; g.font = `600 ${Math.round(S * sc * 0.26)}px Georgia, serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+    for (let c = 0; c < 8; c++) g.fillText('abcdefgh'[c], c0 + (c + 0.5) * S * sc, c0 + 8 * S * sc + (px - c0 - 8 * S * sc) / 2);
+    for (let r = 0; r < 8; r++) g.fillText(String(8 - r), c0 / 2, c0 + (r + 0.5) * S * sc);
+  }), { roughness: 0.5 });
+  top.position.x = cx; top.position.z = cz;
+  return y + 0.041;
+}
+// The screen: three leaves of dark wood with green baize panels, set across the table behind your board.
+function kgScreen(group, z, y) {
+  const wood = new THREE.MeshStandardMaterial({ color: 0x3a2412, roughness: 0.5 }), baize = new THREE.MeshStandardMaterial({ color: 0x1d4a2c, roughness: 0.9 });
+  const H = 0.34, Wl = 0.3;
+  [-1, 0, 1].forEach(k => {
+    const leaf = new THREE.Group();
+    const f = new THREE.Mesh(new THREE.BoxGeometry(Wl, H, 0.012), wood); f.position.y = H / 2; leaf.add(f);
+    const p = new THREE.Mesh(new THREE.BoxGeometry(Wl - 0.04, H - 0.05, 0.014), baize); p.position.y = H / 2; leaf.add(p);
+    leaf.position.set(k * (Wl - 0.012), y, z + (k ? 0.04 : 0)); leaf.rotation.y = k * 0.28; group.add(leaf);
+  });
+}
+function buildKriegspiel(group) {
+  const W = 1.24, D = 1.36;
+  const table = new THREE.Mesh(new THREE.BoxGeometry(W, 0.03, D), new THREE.MeshStandardMaterial({ color: 0x2e1a0e, roughness: 0.55 }));
+  table.position.set(0, TOP + 0.015, -0.2); group.add(table);
+  const y = kgBoard(group, 0, 0, KG_S, TOP + 0.03);
+  kgScreen(group, -0.46, TOP + 0.03);
+  const yU = kgBoard(group, 0, -0.66, 0.045, TOP + 0.03);
+  const shown = [];
+  const mats = [new THREE.MeshStandardMaterial({ color: 0xeee0c0, roughness: 0.4 }), new THREE.MeshStandardMaterial({ color: 0x241810, roughness: 0.35 })];
+  const back = 'rnbqkbnr';
+  for (let c = 0; c < 8; c++) {
+    for (const [r, t] of [[0, back[c]], [1, 'p']]) { const o = CHESS_SHAPES[t](mats[0]); o.position.set((c - 3.5) * KG_S, y, (3.5 - r) * KG_S); o.rotation.y = Math.PI / 2; group.add(o); shown.push(o); }
+  }
+  // The umpire's board, small, with both armies.
+  for (let c = 0; c < 8; c++) for (const [r, t, s] of [[0, back[c], 0], [1, 'p', 0], [6, 'p', 1], [7, back[c], 1]]) {
+    const o = CHESS_SHAPES[t](mats[s]); o.scale.setScalar(0.53); o.position.set((c - 3.5) * 0.045, yU, -0.66 + (3.5 - r) * 0.045); o.rotation.y = s ? -Math.PI / 2 : Math.PI / 2; group.add(o); shown.push(o); // (put away in play: the umpire's board is not yours to see)
+  }
+  group.userData.display = shown;
+  return y;
+}
 /* --- Backfill tables: Alquerque, Xiangqi, Snakes and Ladders */
 const AQ_S = 0.15;
 function aqCell(i) { const r = (i / 5) | 0, c = i % 5; return { x: (c - 2) * AQ_S, z: (2 - r) * AQ_S }; }
@@ -6214,9 +6264,9 @@ const STOPS = [
     eyebrow: 'Wing V · Librarium Archives', status: null, begin: 'mansion',
     body: [
       'With cheap colour printing, board games became products. Publishers in Salem, Springfield, London and Ravensburg sold games about virtue, money and getting ahead, and inventors patented their ideas. This wing runs from the first American board games to the ancestors of games still on the shelf, and ends with Librarium\'s own.',
-      'All seventeen tables are open: the Mansion of Happiness, Euchre, Conquian, the Checkered Game of Life, Pinochle, Reversi, Halma, Hearts, Dots and Boxes, Chinese checkers, the Landlord\'s Game, L\'Attaque, Gin Rummy, Contract Bridge, Spades, Kalah and Hex.'
+      'All twenty-one tables are open: the Mansion of Happiness, Poker, Euchre, Conquian, the Checkered Game of Life, Pinochle, Reversi, Halma, Hearts, Dots and Boxes, Chinese checkers, Kriegspiel, the Landlord\'s Game, Touring, L\'Attaque, Gin Rummy, Contract Bridge, Salvo, Spades, Kalah and Hex.'
     ],
-    facts: [['Tables', 'Mansion of Happiness, Euchre, Conquian, Checkered Game of Life, Pinochle, Reversi, Halma, Hearts, Dots and Boxes, Chinese checkers, the Landlord\'s Game, L\'Attaque, Gin Rummy, Contract Bridge, Spades, Kalah, Hex']],
+    facts: [['Tables', 'Mansion of Happiness, Poker, Euchre, Conquian, Checkered Game of Life, Pinochle, Reversi, Halma, Hearts, Dots and Boxes, Chinese checkers, Kriegspiel, the Landlord\'s Game, Touring, L\'Attaque, Gin Rummy, Contract Bridge, Salvo, Spades, Kalah, Hex']],
   },
   { id: 'mansion', wing: 5, title: 'The Mansion of Happiness', date: '1843 CE', rail: 'Mansion of Happiness',
     eyebrow: 'Salem, Massachusetts', status: ['known', 'Rules survive in print'], game: 'mansion',
@@ -6319,6 +6369,15 @@ const STOPS = [
     ],
     facts: [['First published', 'Ravensburger, 1892, as Stern-Halma'], ['Renamed', 'J. Pressman & Co., USA, 1928'], ['Board', 'A star of 121 holes']],
     build: buildChinese },
+  { id: 'kriegspiel', wing: 5, title: 'Kriegspiel', short: 'Kriegspiel (chess in the dark)', date: '1899 CE', rail: 'Kriegspiel',
+    eyebrow: 'England · chess with an umpire', status: ['known', 'Still played'], game: 'kriegspiel',
+    note: 'The screen and the umpire\'s board are made for the hall. The table plays the rules of the Chess Variant Pages, with the umpire answering "Any?" every turn; the Scribe plays blind as well, from its own pieces and what the umpire says, and is stronger at taking pieces than at finding a mate.',
+    body: [
+      'Kriegspiel is chess in which neither player sees the other\'s pieces. Each sits at a board of their own, with a screen between them, and an umpire with a third board sees everything. A player tries a move; the umpire says "No" if it is not legal, and the player tries again. He announces only what both may know: that a move was made, the square of a capture but not the pieces, a check and the line it comes along, and whether a pawn can capture. Everything else must be worked out.',
+      'Henry Michael Temple made the game in 1899, borrowing his name from the Kriegsspiel, the war game played on maps that Georg von Reisswitz devised in 1812 for the training of Prussian officers. Strong players took it up, and it has been played ever since in chess clubs. At the RAND Corporation the staff played it across a partition; online it is played as Wild 16 on the Internet Chess Club.'
+    ],
+    facts: [['Board', 'Your own; the umpire\'s sees all'], ['Umpire', '"No", captures, checks, "Try!"'], ['Made by', 'Henry Michael Temple, 1899'], ['Win', 'Checkmate, blind']],
+    build: buildKriegspiel },
   { id: 'landlord', wing: 5, title: 'The Landlord\'s Game', date: '1904 CE', rail: 'Landlord\'s Game',
     eyebrow: 'United States', status: ['known', 'Rules survive in the patent'], game: 'landlord',
     note: 'The board follows the drawing in Magie\'s patent, space for space. At the table you play the patent\'s rules against the Scribe, three times round by default or five as the patent has it.',
@@ -6732,7 +6791,7 @@ const SENET = Object.assign(SENET_RULES, {
   pieceH: 0,
 });
 const R = window.LibrariumRules;
-const GAMES = { ur: UR, senet: SENET, morris: R.morris, oware: R.oware, brandubh: R.brandubh, tables: R.tables, shatranj: R.shatranj, foxgeese: R.foxgeese, draughts: R.draughts, goose: R.goose, reversi: R.reversi, dotsboxes: R.dotsboxes, halma: R.halma, go: R.go, alquerque: R.alquerque, xiangqi: R.xiangqi, snakes: R.snakes, tarocchi: R.tarocchi, mutorere: R.mutorere, konane: R.konane, fanorona: R.fanorona, chess: R.chess, shogi: R.shogi, yut: R.yut, pachisi: R.pachisi, mahjong: R.mahjong, bao: R.bao, landlord: R.landlord, chinese: R.chinese, hex: R.hex, gomoku: R.gomoku, dominoes: R.dominoes, tablut: R.tablut, makruk: R.makruk, kalah: R.kalah, cribbage: R.cribbage, morabaraba: R.morabaraba, ludo: R.ludo, janggi: R.janggi, chaturaji: R.chaturaji, seega: R.seega, tab: R.tab, baghchal: R.baghchal, fourseasons: R.fourseasons, hounds: R.hounds, latrunculi: R.latrunculi, patolli: R.patolli, mansion: R.mansion, lifegame: R.lifegame, jungle: R.jungle, chaturanga: R.chaturanga, whist: R.whist, rithmo: R.rithmo, lewischess: R.lewischess, courier: R.courier, hazard: R.hazard, piquet: R.piquet, bezique: R.bezique, scopa: R.scopa, euchre: R.euchre, patience: R.patience, karnoffel: R.karnoffel, ombre: R.ombre, conquian: R.conquian, cassino: R.cassino, hearts: R.hearts, pinochle: R.pinochle, skat: R.skat, nard: R.nard, xii: R.xii, koikoi: R.koikoi, idraughts: R.idraughts, hnefatafl: R.hnefatafl, primero: R.primero, madiao: R.madiao, popejoan: R.popejoan, nainjaune: R.nainjaune, bellhammer: R.bellhammer, lattaque: R.lattaque, ganjifa: R.ganjifa, zohnahl: R.zohnahl, faro: R.faro, ecarte: R.ecarte, gin: R.gin, spades: R.spades, bridge: R.bridge, touring: R.touring, puluc: R.puluc, salvo: R.salvo, poker: R.poker, mehen: R.mehen, surakarta: R.surakarta, vingtun: R.vingtun, liubo: R.liubo, pegs: R.pegs, dudo: R.dudo, dara: R.dara, adugo: R.adugo, toguz: R.toguz, sholo: R.sholo, sungka: R.sungka, durak: R.durak, generala: R.generala, tiengow: R.tiengow };
+const GAMES = { ur: UR, senet: SENET, morris: R.morris, oware: R.oware, brandubh: R.brandubh, tables: R.tables, shatranj: R.shatranj, foxgeese: R.foxgeese, draughts: R.draughts, goose: R.goose, reversi: R.reversi, dotsboxes: R.dotsboxes, halma: R.halma, go: R.go, alquerque: R.alquerque, xiangqi: R.xiangqi, snakes: R.snakes, tarocchi: R.tarocchi, mutorere: R.mutorere, konane: R.konane, fanorona: R.fanorona, chess: R.chess, shogi: R.shogi, yut: R.yut, pachisi: R.pachisi, mahjong: R.mahjong, bao: R.bao, landlord: R.landlord, chinese: R.chinese, hex: R.hex, gomoku: R.gomoku, dominoes: R.dominoes, tablut: R.tablut, makruk: R.makruk, kalah: R.kalah, cribbage: R.cribbage, morabaraba: R.morabaraba, ludo: R.ludo, janggi: R.janggi, chaturaji: R.chaturaji, seega: R.seega, tab: R.tab, baghchal: R.baghchal, fourseasons: R.fourseasons, hounds: R.hounds, latrunculi: R.latrunculi, patolli: R.patolli, mansion: R.mansion, lifegame: R.lifegame, jungle: R.jungle, chaturanga: R.chaturanga, whist: R.whist, rithmo: R.rithmo, lewischess: R.lewischess, courier: R.courier, hazard: R.hazard, piquet: R.piquet, bezique: R.bezique, scopa: R.scopa, euchre: R.euchre, patience: R.patience, karnoffel: R.karnoffel, ombre: R.ombre, conquian: R.conquian, cassino: R.cassino, hearts: R.hearts, pinochle: R.pinochle, skat: R.skat, nard: R.nard, xii: R.xii, koikoi: R.koikoi, idraughts: R.idraughts, hnefatafl: R.hnefatafl, primero: R.primero, madiao: R.madiao, popejoan: R.popejoan, nainjaune: R.nainjaune, bellhammer: R.bellhammer, lattaque: R.lattaque, ganjifa: R.ganjifa, zohnahl: R.zohnahl, faro: R.faro, ecarte: R.ecarte, gin: R.gin, spades: R.spades, bridge: R.bridge, touring: R.touring, puluc: R.puluc, salvo: R.salvo, poker: R.poker, mehen: R.mehen, surakarta: R.surakarta, vingtun: R.vingtun, liubo: R.liubo, pegs: R.pegs, dudo: R.dudo, dara: R.dara, adugo: R.adugo, toguz: R.toguz, sholo: R.sholo, sungka: R.sungka, durak: R.durak, generala: R.generala, tiengow: R.tiengow, kriegspiel: R.kriegspiel };
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
 
 /* --------------------------------------------------------- tweens */
@@ -10037,6 +10096,85 @@ const TIENGOW_P = {
     return [[n[0], G.score[0]], [n[3], G.score[3]], [n[2], G.score[2]], [n[1], G.score[1]], `hand ${G.handNo} of ${G.hands4()} · banker ${G.banker === ME() ? 'you' : G.who(G.banker)} · tricks ${[0, 3, 2, 1].map(s => G.tricks[s]).join('–')}`];
   },
 };
+// Kriegspiel on your own board: only your army stands on it (both, once the game is over). The enemy moves behind
+// the screen; the umpire's words come in the message line, a capture is marked on its square, and a piece of
+// yours taken goes to the table's edge. Pick a piece, then a ring: a move the umpire refuses is answered "No",
+// and you try again. Online, and with a friend at this screen, the board is laid out from the seat at it.
+const KRIEGSPIEL_P = {
+  camW: 0.94, camD: 0.82, camElev: 62,
+  intro() { const G = GAMES.kriegspiel; return `${G.people ? `You play ${G.COLS[ME()]}.` : 'You play White and move first.'} You see only your own pieces. ` + this.prompt(); },
+  prompt() { return GAMES.kriegspiel.prompt0(ME()); },
+  choosePrompt() { return GAMES.kriegspiel.prompt0(ME()); },
+  y: () => GAMES.kriegspiel.surface,
+  // Square i on the board, turned so the seat at this screen sits at the near edge.
+  pos(i) { const f = ME() === 1, c = f ? 7 - (i & 7) : i & 7, r = f ? 7 - (i >> 3) : i >> 3; return V3((c - 3.5) * KG_S, this.y(), (3.5 - r) * KG_S); },
+  lostSpot(k) { return V3(0.47, TOP + 0.03, 0.3 - (k % 8) * 0.075); },
+  setup(ex) {
+    ex.group.userData.display.forEach(m => { m.visible = false; });
+    this.ex = ex; (this.pieces || []).forEach(m => ex.group.remove(m));
+    this.pieces = []; this.cell = Array(64).fill(null); this.lost = 0;
+    if (!this.mark || this.mark.parent !== ex.group) {
+      this.mark = new THREE.Mesh(new THREE.RingGeometry(0.024, 0.033, 28), new THREE.MeshBasicMaterial({ color: 0xc0392b, transparent: true, opacity: 0.85, depthWrite: false }));
+      this.mark.rotation.x = -Math.PI / 2; ex.group.add(this.mark);
+    }
+    this.mark.visible = false;
+    this.sync(true);
+  },
+  leave(ex) {
+    ex.group.userData.display.forEach(m => { m.visible = true; });
+    (this.pieces || []).forEach(m => ex.group.remove(m)); this.pieces = [];
+    if (this.mark) ex.group.remove(this.mark); this.mark = null;
+  },
+  make(t, pl, i) {
+    const mat = new THREE.MeshStandardMaterial({ color: pl ? 0x241810 : 0xeee0c0, roughness: pl ? 0.35 : 0.4 });
+    const o = CHESS_SHAPES['xkqbnrp'[t]](mat); o.userData.mats = [mat]; o.userData.t = t; o.userData.pl = pl;
+    o.rotation.y = (pl ? -1 : 1) * (ME() === 1 ? -1 : 1) * Math.PI / 2;
+    o.position.copy(this.pos(i)); this.ex.group.add(o); this.pieces.push(o); return o;
+  },
+  // Every piece this seat may see, where the state says: its own army, and both armies at the end.
+  sync(instant) {
+    const G = GAMES.kriegspiel, jobs = [], want = Array(64).fill(null);
+    for (const pl of G.over ? [0, 1] : [ME()]) { const sd = G.side[pl]; if (sd) for (let i = 0; i < 64; i++) if (sd.b[i]) want[i] = [sd.b[i], pl]; }
+    for (let i = 0; i < 64; i++) {
+      const m = this.cell[i], w = want[i];
+      if (m && (!w || m.userData.t !== w[0] || m.userData.pl !== w[1])) {
+        this.cell[i] = null;
+        if (!w && m.userData.pl === ME() && !G.over) jobs.push(hop(m, this.lostSpot(this.lost++), 0.4, 0.1)); else { this.ex.group.remove(m); this.pieces = this.pieces.filter(p => p !== m); }
+      }
+      if (w && !this.cell[i]) this.cell[i] = this.make(w[0], w[1], i);
+    }
+    return instant ? null : Promise.all(jobs);
+  },
+  meshesFor(m) { return m.pl === ME() && m.from !== undefined ? [this.cell[m.from]] : []; },
+  ringFor(m) { return m.pl === ME() && m.to !== undefined && !m.hidden ? this.pos(m.to) : null; },
+  fromFor(m) { return m.pl === ME() && m.from !== undefined && !m.hidden ? this.pos(m.from) : null; },
+  async play(m) {
+    const G = GAMES.kriegspiel, tok = play.token, mine = m.pl === ME() && !m.hidden, mesh = mine ? this.cell[m.from] : null;
+    const res = G.apply(m);
+    const ok = res.moveFacts ? res.moveFacts.ok : m.ok !== undefined ? m.ok : true;
+    if (mine && ok && mesh && G.side[m.pl] && G.side[m.pl].b[m.to]) {
+      // One's own move: the piece goes, and a castling rook after it; a pawn on the last rank becomes a queen.
+      this.cell[m.from] = null; const was = this.cell[m.to]; if (was) { this.ex.group.remove(was); this.pieces = this.pieces.filter(p => p !== was); }
+      this.cell[m.to] = mesh;
+      await hop(mesh, this.pos(m.to), 0.32, mesh.userData.t === 4 ? 0.08 : 0.03);
+      if (tok !== play.token) return res;
+    } else if (mine && !ok && mesh) {
+      // "No": the piece twitches where it stands.
+      const p = mesh.position.clone(); await tween(0.3, t => { mesh.position.x = p.x + Math.sin(t * 30) * 0.004 * (1 - t); }); mesh.position.copy(p);
+      sfx.notify && sfx.notify();
+    }
+    const cap = res.caps && res.caps.length ? res.caps[0] : null;
+    if (cap !== null && cap !== undefined) { this.mark.position.copy(this.pos(cap)); this.mark.position.y = this.y() + 0.002; this.mark.visible = true; }
+    else if (ok) this.mark.visible = false;
+    await this.sync(false);
+    return res;
+  },
+  score() {
+    const G = GAMES.kriegspiel, n = s => (G.side[s] ? G.side[s].b.filter(Boolean).length : 16 - G.log.filter(a => a.kind === 'move' && a.pl !== s && a.cap !== null).length);
+    const me = ME(), them = 1 - me;
+    return [[G.people ? G.COLS[me] : 'You', n(me)], [G.people ? G.COLS[them] : 'Scribe', n(them)], `pieces · move ${(G.ply >> 1) + 1}`];
+  },
+};
 // Surakarta at the table: a step is a short hop; a capture runs the circuit, along its lines and round its loops,
 // to the piece it takes, which goes to the side of the board.
 const SURAKARTA_P = {
@@ -12962,7 +13100,7 @@ const BEZIQUE_P = {
     return [['You', G.total[0] + live * G.score[0]], ['Scribe', G.total[1] + live * G.score[1]], `${G.variant === 'deal' ? 'one deal' : 'to 1,000'} · trumps ${trumps} · stock ${G.stock.length + (G.turnUp === null ? 0 : 1)}`];
   },
 };
-const PRES = { ur: racePresenter(UR), senet: racePresenter(SENET), morris: MORRIS_P, oware: OWARE_P, brandubh: BRANDUBH_P, tables: TABLES_P, shatranj: SHATRANJ_P, foxgeese: FOXGEESE_P, draughts: DRAUGHTS_P, goose: racePresenter(GOOSE), reversi: REVERSI_P, dotsboxes: DOTS_P, halma: HALMA_P, go: GO_P, alquerque: ALQUERQUE_P, xiangqi: XIANGQI_P, snakes: racePresenter(SNAKES), tarocchi: TAROCCHI_P, mutorere: MUTORERE_P, konane: KONANE_P, fanorona: FANORONA_P, chess: CHESS_P, shogi: SHOGI_P, yut: YUT_P, pachisi: PACHISI_P, mahjong: MAHJONG_P, bao: BAO_P, landlord: LANDLORD_P, chinese: CHINESE_P, hex: HEX_P, gomoku: GOMOKU_P, dominoes: DOMINOES_P, tablut: TABLUT_P, makruk: MAKRUK_P, kalah: KALAH_P, cribbage: CRIBBAGE_P, morabaraba: MORABARABA_P, ludo: LUDO_P, janggi: JANGGI_P, chaturaji: CHATURAJI_P, seega: SEEGA_P, tab: TAB_P, baghchal: BAGHCHAL_P, fourseasons: FOURSEASONS_P, hounds: HOUNDS_P, latrunculi: LATRUNCULI_P, patolli: PATOLLI_P, mansion: MANSION_P, lifegame: LIFEGAME_P, jungle: JUNGLE_P, chaturanga: CHATURANGA_P, whist: WHIST_P, rithmo: RITHMO_P, lewischess: LEWIS_P, courier: COURIER_P, hazard: HAZARD_P, piquet: PIQUET_P, bezique: BEZIQUE_P, scopa: SCOPA_P, euchre: EUCHRE_P, patience: PATIENCE_P, karnoffel: KARNOFFEL_P, ombre: OMBRE_P, conquian: CONQUIAN_P, cassino: CASSINO_P, hearts: HEARTS_P, pinochle: PINOCHLE_P, skat: SKAT_P, nard: NARD_P, xii: XII_P, koikoi: KOIKOI_P, idraughts: IDRAUGHTS_P, hnefatafl: HNEFATAFL_P, primero: PRIMERO_P, madiao: MADIAO_P, popejoan: POPEJOAN_P, nainjaune: NAINJAUNE_P, bellhammer: BELLHAMMER_P, lattaque: LATTAQUE_P, ganjifa: GANJIFA_P, zohnahl: ZOHNAHL_P, faro: FARO_P, ecarte: ECARTE_P, gin: GIN_P, spades: SPADES_P, bridge: BRIDGE_P, touring: TOURING_P, puluc: PULUC_P, salvo: SALVO_P, poker: POKER_P, mehen: MEHEN_P, surakarta: SURAKARTA_P, vingtun: VINGTUN_P, liubo: LIUBO_P, pegs: PEGS_P, dudo: DUDO_P, dara: DARA_P, adugo: ADUGO_P, toguz: TOGUZ_P, sholo: SHOLO_P, sungka: SUNGKA_P, durak: DURAK_P, generala: GENERALA_P, tiengow: TIENGOW_P };
+const PRES = { ur: racePresenter(UR), senet: racePresenter(SENET), morris: MORRIS_P, oware: OWARE_P, brandubh: BRANDUBH_P, tables: TABLES_P, shatranj: SHATRANJ_P, foxgeese: FOXGEESE_P, draughts: DRAUGHTS_P, goose: racePresenter(GOOSE), reversi: REVERSI_P, dotsboxes: DOTS_P, halma: HALMA_P, go: GO_P, alquerque: ALQUERQUE_P, xiangqi: XIANGQI_P, snakes: racePresenter(SNAKES), tarocchi: TAROCCHI_P, mutorere: MUTORERE_P, konane: KONANE_P, fanorona: FANORONA_P, chess: CHESS_P, shogi: SHOGI_P, yut: YUT_P, pachisi: PACHISI_P, mahjong: MAHJONG_P, bao: BAO_P, landlord: LANDLORD_P, chinese: CHINESE_P, hex: HEX_P, gomoku: GOMOKU_P, dominoes: DOMINOES_P, tablut: TABLUT_P, makruk: MAKRUK_P, kalah: KALAH_P, cribbage: CRIBBAGE_P, morabaraba: MORABARABA_P, ludo: LUDO_P, janggi: JANGGI_P, chaturaji: CHATURAJI_P, seega: SEEGA_P, tab: TAB_P, baghchal: BAGHCHAL_P, fourseasons: FOURSEASONS_P, hounds: HOUNDS_P, latrunculi: LATRUNCULI_P, patolli: PATOLLI_P, mansion: MANSION_P, lifegame: LIFEGAME_P, jungle: JUNGLE_P, chaturanga: CHATURANGA_P, whist: WHIST_P, rithmo: RITHMO_P, lewischess: LEWIS_P, courier: COURIER_P, hazard: HAZARD_P, piquet: PIQUET_P, bezique: BEZIQUE_P, scopa: SCOPA_P, euchre: EUCHRE_P, patience: PATIENCE_P, karnoffel: KARNOFFEL_P, ombre: OMBRE_P, conquian: CONQUIAN_P, cassino: CASSINO_P, hearts: HEARTS_P, pinochle: PINOCHLE_P, skat: SKAT_P, nard: NARD_P, xii: XII_P, koikoi: KOIKOI_P, idraughts: IDRAUGHTS_P, hnefatafl: HNEFATAFL_P, primero: PRIMERO_P, madiao: MADIAO_P, popejoan: POPEJOAN_P, nainjaune: NAINJAUNE_P, bellhammer: BELLHAMMER_P, lattaque: LATTAQUE_P, ganjifa: GANJIFA_P, zohnahl: ZOHNAHL_P, faro: FARO_P, ecarte: ECARTE_P, gin: GIN_P, spades: SPADES_P, bridge: BRIDGE_P, touring: TOURING_P, puluc: PULUC_P, salvo: SALVO_P, poker: POKER_P, mehen: MEHEN_P, surakarta: SURAKARTA_P, vingtun: VINGTUN_P, liubo: LIUBO_P, pegs: PEGS_P, dudo: DUDO_P, dara: DARA_P, adugo: ADUGO_P, toguz: TOGUZ_P, sholo: SHOLO_P, sungka: SUNGKA_P, durak: DURAK_P, generala: GENERALA_P, tiengow: TIENGOW_P, kriegspiel: KRIEGSPIEL_P };
 
 /* --------------------------------------------------------- camera */
 const cam = { pos: new THREE.Vector3(0, 1.62, 2.4), yaw: 0, pitch: -0.02 };
@@ -13473,7 +13611,7 @@ function toggleOn(g, t) { const v = ((store.toggles || {})[g.id] || {})[t.id]; r
 // Pass-and-play: two visitors share the screen at a two-player table with nothing hidden.
 // (The two-player card tables are here too: each hand shows only on its player's turn, behind a hand-off screen.)
 const HOTSEAT = new Set(['gin', 'ecarte', 'scopa', 'cassino', 'conquian', 'piquet', 'dominoes', 'koikoi', 'tarocchi', 'cribbage', 'primero', 'bezique', 'pinochle', 'faro',
-  'chinese', 'foxgeese', 'dara', 'adugo', 'toguz', 'sholo', 'sungka', 'go', 'morris', 'oware', 'brandubh', 'shatranj', 'draughts', 'reversi', 'dotsboxes', 'halma', 'alquerque', 'xiangqi', 'mutorere', 'konane', 'surakarta', 'fanorona', 'chess', 'shogi', 'bao', 'hex', 'gomoku', 'tablut', 'makruk', 'kalah', 'morabaraba', 'janggi', 'chaturanga', 'seega', 'baghchal', 'latrunculi', 'rithmo', 'jungle', 'lewischess', 'courier', 'idraughts', 'hnefatafl', 'lattaque', 'salvo',
+  'chinese', 'foxgeese', 'dara', 'adugo', 'toguz', 'sholo', 'sungka', 'go', 'morris', 'oware', 'brandubh', 'shatranj', 'draughts', 'reversi', 'dotsboxes', 'halma', 'alquerque', 'xiangqi', 'mutorere', 'konane', 'surakarta', 'fanorona', 'chess', 'shogi', 'bao', 'hex', 'gomoku', 'tablut', 'makruk', 'kalah', 'morabaraba', 'janggi', 'chaturanga', 'seega', 'baghchal', 'latrunculi', 'rithmo', 'jungle', 'lewischess', 'courier', 'idraughts', 'hnefatafl', 'lattaque', 'salvo', 'kriegspiel',
   // dice games too: each player throws for themselves
   'ur', 'senet', 'tables', 'goose', 'snakes', 'yut', 'pachisi', 'ludo', 'tab', 'hounds', 'patolli', 'mansion', 'lifegame', 'nard', 'xii', 'hazard', 'landlord', 'zohnahl', 'puluc', 'mehen', 'liubo']);
 // (At Faro a second punter may be a friend; alone at the table there is nobody to choose.)
@@ -15248,7 +15386,7 @@ function renderComponents(g) {
  * A long game against the Scribe is kept in this browser at the start of each of
  * your turns (between tricks, at card tables), and comes back when you sit down
  * again. Only the engine's own state is kept; the table is rebuilt from it. */
-const SAVE_OK = new Set(['ecarte', 'gin', 'touring', 'spades', 'bridge', 'primero', 'madiao', 'popejoan', 'poker', 'vingtun', 'dudo', 'durak', 'generala', 'tiengow', 'nainjaune', 'bellhammer', 'lattaque', 'salvo', 'faro', 'hearts', 'pinochle', 'skat', 'karnoffel', 'ombre', 'ganjifa', 'conquian', 'cassino', 'chess', 'xiangqi', 'janggi', 'makruk', 'shatranj', 'chaturanga', 'lewischess', 'courier', 'rithmo', 'whist', 'piquet', 'bezique', 'scopa', 'euchre', 'patience', 'draughts', 'tablut', 'halma', 'reversi', 'idraughts', 'hnefatafl', 'jungle', 'mutorere', 'oware', 'kalah', 'go', 'morris', 'morabaraba', 'brandubh', 'foxgeese', 'dotsboxes', 'alquerque', 'konane', 'fanorona', 'shogi', 'bao', 'chinese', 'hex', 'gomoku', 'seega', 'baghchal', 'latrunculi', 'mahjong', 'surakarta', 'dara', 'adugo', 'toguz', 'sholo', 'sungka']);
+const SAVE_OK = new Set(['ecarte', 'gin', 'touring', 'spades', 'bridge', 'primero', 'madiao', 'popejoan', 'poker', 'vingtun', 'dudo', 'durak', 'generala', 'tiengow', 'kriegspiel', 'nainjaune', 'bellhammer', 'lattaque', 'salvo', 'faro', 'hearts', 'pinochle', 'skat', 'karnoffel', 'ombre', 'ganjifa', 'conquian', 'cassino', 'chess', 'xiangqi', 'janggi', 'makruk', 'shatranj', 'chaturanga', 'lewischess', 'courier', 'rithmo', 'whist', 'piquet', 'bezique', 'scopa', 'euchre', 'patience', 'draughts', 'tablut', 'halma', 'reversi', 'idraughts', 'hnefatafl', 'jungle', 'mutorere', 'oware', 'kalah', 'go', 'morris', 'morabaraba', 'brandubh', 'foxgeese', 'dotsboxes', 'alquerque', 'konane', 'fanorona', 'shogi', 'bao', 'chinese', 'hex', 'gomoku', 'seega', 'baghchal', 'latrunculi', 'mahjong', 'surakarta', 'dara', 'adugo', 'toguz', 'sholo', 'sungka']);
 const SAVE_VERSION = 1;
 // Mahjong is kept only when it is your turn to discard: the table is laid out again from the hands, melds and discards.
 GAMES.mahjong.saveable = function () { return this.need.type === 'discard' && this.need.seat === 0 && this.winner === null; };
@@ -15319,7 +15457,7 @@ function clearSave(id) { if (store.saves && store.saves[id]) { delete store.save
  * every hint, and a guide that walks a first game at the hardest tables. */
 // Boards laid out on a square grid, where a square can take a name from the visitor's side: files a, b, c… from the
 // left, ranks 1, 2, 3… from the near edge. The names come from where each square is drawn, so every board agrees.
-const GRID_NAMES = new Set(['dara', 'adugo', 'sholo', 'chess', 'shatranj', 'chaturanga', 'lewischess', 'makruk', 'courier', 'xiangqi', 'janggi', 'shogi', 'draughts', 'tablut', 'brandubh', 'hnefatafl', 'jungle', 'rithmo', 'reversi', 'halma', 'go', 'gomoku', 'latrunculi', 'seega', 'alquerque', 'konane', 'fanorona', 'baghchal', 'foxgeese', 'morris', 'morabaraba', 'surakarta']);
+const GRID_NAMES = new Set(['dara', 'adugo', 'sholo', 'kriegspiel', 'chess', 'shatranj', 'chaturanga', 'lewischess', 'makruk', 'courier', 'xiangqi', 'janggi', 'shogi', 'draughts', 'tablut', 'brandubh', 'hnefatafl', 'jungle', 'rithmo', 'reversi', 'halma', 'go', 'gomoku', 'latrunculi', 'seega', 'alquerque', 'konane', 'fanorona', 'baghchal', 'foxgeese', 'morris', 'morabaraba', 'surakarta']);
 const squareNames = {};
 function squareName(g, i) {
   const key = g.id + ':' + (g.variant || '');
@@ -15336,6 +15474,8 @@ function squareName(g, i) {
 function moveText(g, m) {
   if (!m || g.dice) return '';
   if (m.label) return m.label;
+  // Kriegspiel: only one's own moves, and never at one screen shared by two (the list is seen by both).
+  if (g.id === 'kriegspiel' && (m.hidden || m.pl !== ME() || (play.hotseat && !play.online))) return 'a move, unseen';
   if (m.pass) return 'Pass';
   if (g.id === 'idraughts') return [m.from, ...m.path].map(idNumber).join(m.caps.length ? '×' : '–') + (m.crown ? ', crowned' : ''); // the board's own numbers, as the FMJD writes them
   if (g.id === 'hex') { const n = g.n; return 'abcdefghijk'[m.at % n] + (((m.at / n) | 0) + 1); }
@@ -16128,13 +16268,13 @@ function clearHighlights() {
  * (?join=CODE). Each seat has a token, kept in this browser, so a dropped connection or a reload comes back to
  * the same seat. */
 // The tables the server will play: the same list as server/referee.mjs (a test keeps the two in step).
-const ONLINE_GAMES = new Set(['go', 'morris', 'dara', 'adugo', 'toguz', 'sholo', 'sungka', 'oware', 'brandubh', 'shatranj', 'draughts', 'reversi', 'dotsboxes', 'halma', 'alquerque', 'xiangqi', 'mutorere', 'konane', 'surakarta', 'fanorona', 'chess', 'shogi', 'bao', 'hex', 'gomoku', 'tablut', 'makruk', 'kalah', 'morabaraba', 'janggi', 'chaturanga', 'seega', 'baghchal', 'latrunculi', 'rithmo', 'jungle', 'lewischess', 'courier', 'idraughts', 'hnefatafl', 'foxgeese', 'lattaque', 'salvo',
+const ONLINE_GAMES = new Set(['go', 'morris', 'dara', 'adugo', 'toguz', 'sholo', 'sungka', 'oware', 'brandubh', 'shatranj', 'draughts', 'reversi', 'dotsboxes', 'halma', 'alquerque', 'xiangqi', 'mutorere', 'konane', 'surakarta', 'fanorona', 'chess', 'shogi', 'bao', 'hex', 'gomoku', 'tablut', 'makruk', 'kalah', 'morabaraba', 'janggi', 'chaturanga', 'seega', 'baghchal', 'latrunculi', 'rithmo', 'jungle', 'lewischess', 'courier', 'idraughts', 'hnefatafl', 'foxgeese', 'lattaque', 'salvo', 'kriegspiel',
   'ur', 'senet', 'tables', 'goose', 'snakes', 'yut', 'pachisi', 'ludo', 'tab', 'hounds', 'patolli', 'mansion', 'lifegame', 'nard', 'xii', 'hazard', 'landlord', 'chinese', 'bellhammer', 'zohnahl', 'puluc', 'mehen', 'liubo',
   'gin', 'touring', 'ecarte', 'scopa', 'cassino', 'conquian', 'piquet', 'dominoes', 'koikoi', 'tarocchi', 'cribbage', 'primero', 'bezique', 'pinochle', 'faro',
   'hearts', 'spades', 'whist', 'euchre', 'bridge', 'karnoffel', 'madiao', 'popejoan', 'poker', 'vingtun', 'dudo', 'durak', 'nainjaune', 'skat', 'ombre', 'ganjifa', 'chaturaji', 'fourseasons', 'mahjong', 'generala', 'tiengow']);
 // The tables laid out from the seat at this screen (ME()): each player's own hand is always the near one, so
 // the second player's view stays on the near side, where a board game's turns round to the far side.
-const SEAT_LAID = new Set(['lattaque', 'salvo', 'gin', 'touring', 'ecarte', 'scopa', 'cassino', 'conquian', 'piquet', 'dominoes', 'koikoi', 'tarocchi', 'cribbage', 'primero', 'bezique', 'pinochle', 'hearts', 'spades', 'whist', 'euchre', 'bridge', 'karnoffel', 'madiao', 'popejoan', 'poker', 'vingtun', 'dudo', 'durak', 'nainjaune', 'skat', 'ombre', 'ganjifa', 'mahjong', 'tiengow']);
+const SEAT_LAID = new Set(['lattaque', 'salvo', 'gin', 'touring', 'ecarte', 'scopa', 'cassino', 'conquian', 'piquet', 'dominoes', 'koikoi', 'tarocchi', 'cribbage', 'primero', 'bezique', 'pinochle', 'hearts', 'spades', 'whist', 'euchre', 'bridge', 'karnoffel', 'madiao', 'popejoan', 'poker', 'vingtun', 'dudo', 'durak', 'nainjaune', 'skat', 'ombre', 'ganjifa', 'mahjong', 'tiengow', 'kriegspiel']);
 // The seat at this screen: 0 against the Scribe, or online the seat this player took. A card table shows this
 // seat's hand face up, and the other face down (online, as card backs: the page is never sent those cards).
 // At this screen it is 0, or at a card table with friends here, the seat whose turn it is (play.view, changed

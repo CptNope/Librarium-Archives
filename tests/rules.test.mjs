@@ -4664,3 +4664,71 @@ test('Tien Gow: every Scribe plays whole games, every tile accounted for', () =>
   }
   rules.setLevel('fair');
 });
+
+// Kriegspiel: chess with an umpire; each side sees only its own pieces.
+const KSG = rules.kriegspiel;
+const ksTry = (pl, from, to) => KSG.apply({ pl, from, to });
+const ksSq = s => 'abcdefgh'.indexOf(s[0]) + (+s[1] - 1) * 8;
+test('Kriegspiel: a legal try is made; an illegal one is answered No, and the same player tries again', () => {
+  KSG.init();
+  assert.equal(KSG.side[0].b.filter(Boolean).length, 16); assert.equal(KSG.side[1].b.filter(Boolean).length, 16);
+  const tries = KSG.legal(0);
+  assert.ok(tries.some(m => m.from === ksSq('e2') && m.to === ksSq('d3')), 'a pawn capture may always be tried');
+  let r = ksTry(0, ksSq('e2'), ksSq('d3'));
+  assert.equal(r.moveFacts.ok, false); assert.equal(KSG.cur, 0); assert.match(r.publicNote, /tries a move: No|try a move: No/);
+  assert.ok(!r.publicNote.includes('e2'), 'the other player does not hear the move tried');
+  assert.ok(!KSG.legal(0).some(m => m.from === ksSq('e2') && m.to === ksSq('d3')), 'a refused try is not offered again this turn');
+  r = ksTry(0, ksSq('e2'), ksSq('e4'));
+  assert.equal(r.moveFacts.ok, true); assert.equal(KSG.cur, 1); assert.deepEqual(KSG.side[0].tried, []);
+  assert.equal(KSG.side[0].b[ksSq('e4')], 6);
+});
+test('Kriegspiel: the umpire announces a capture by its square, a check by its line, and a pawn try', () => {
+  KSG.init();
+  for (const [pl, a, b] of [[0, 'e2', 'e4'], [1, 'd7', 'd5']]) ksTry(pl, ksSq(a), ksSq(b));
+  assert.equal(KSG.last.tries, true, 'White may take on d5: Try!');
+  const r = ksTry(0, ksSq('e4'), ksSq('d5'));
+  assert.equal(r.moveFacts.cap, ksSq('d5')); assert.match(r.publicNote, /Capture on d5/);
+  assert.equal(KSG.side[1].b[ksSq('d5')], 0);
+  // A check on the e-file: a white rook on an open file. (The board set by hand.)
+  KSG.init(); KSG.side[0].b = Array(64).fill(0); KSG.side[1].b = Array(64).fill(0);
+  KSG.side[0].b[ksSq('e1')] = 1; KSG.side[0].b[ksSq('a2')] = 5; KSG.side[1].b[ksSq('e8')] = 1; KSG.side[0].castle = [false, false]; KSG.side[1].castle = [false, false];
+  const c = ksTry(0, ksSq('a2'), ksSq('e2'));
+  assert.deepEqual(c.moveFacts.check, ['file']); assert.match(c.publicNote, /Check on the file/);
+  // Diagonals: from h8, the long diagonal is a1-h8.
+  KSG.init(); KSG.side[0].b = Array(64).fill(0); KSG.side[1].b = Array(64).fill(0);
+  KSG.side[0].b[ksSq('e1')] = 1; KSG.side[0].b[ksSq('c1')] = 3; KSG.side[1].b[ksSq('h8')] = 1; KSG.side[0].castle = [false, false]; KSG.side[1].castle = [false, false];
+  assert.deepEqual(ksTry(0, ksSq('c1'), ksSq('b2')).moveFacts.check, ['long']);
+});
+test('Kriegspiel: a page holding only its own side plays both players\' moves from what the umpire said', () => {
+  KSG.init();
+  const page = Object.create(KSG); page.init(); page.side[1] = null; page.ep = null; page.quiet = null;
+  const moves = [[0, 'e2', 'e4'], [1, 'd7', 'd5'], [0, 'e4', 'd5'], [1, 'd8', 'd5']];
+  for (const [pl, a, b] of moves) {
+    const r = ksTry(pl, ksSq(a), ksSq(b)), f = r.moveFacts;
+    const m = pl === 0 ? Object.assign({ pl, from: ksSq(a), to: ksSq(b) }, f) : f.ok ? { pl, hidden: true, ok: true, cap: f.cap, ep: f.ep, check: f.check, tries: f.tries } : { pl, hidden: true, ok: false };
+    page.apply(m);
+  }
+  assert.deepEqual(page.side[0], KSG.side[0], 'the page keeps its own side as the umpire does, the pawn taken on d5 gone');
+  assert.equal(page.ply, KSG.ply); assert.deepEqual(page.log, KSG.log);
+});
+test('Kriegspiel: the Scribe plays from its own pieces and the umpire only', () => {
+  for (const lvl of ['gentle', 'fair', 'sharp']) {
+    rules.setLevel(lvl); KSG.init();
+    // Moving the white pieces about must not change what Black's Scribe would try, given the same announcements.
+    const black = () => { const was = Math.random; Math.random = () => 0.42; try { return JSON.stringify(KSG.aiPlan(1)); } finally { Math.random = was; } };
+    ksTry(0, ksSq('g1'), ksSq('f3'));
+    const a = black(), keep = KSG.side[0].b.slice();
+    KSG.side[0].b = KSG.side[0].b.map(() => 0); KSG.side[0].b[ksSq('a1')] = 1;
+    assert.equal(black(), a, lvl); KSG.side[0].b = keep;
+  }
+  rules.setLevel('fair');
+});
+test('Kriegspiel: Scribes play whole games to an end', () => {
+  for (const lvl of ['gentle', 'fair', 'sharp']) {
+    rules.setLevel(lvl); KSG.init();
+    let k = 0;
+    while (!KSG.over && k++ < 8000) { const pl = KSG.cur, [m] = KSG.aiPlan(pl); assert.ok(m, `${lvl} has a try`); KSG.apply(m); }
+    assert.ok(KSG.over, lvl);
+  }
+  rules.setLevel('fair');
+});

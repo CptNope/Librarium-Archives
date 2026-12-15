@@ -3,7 +3,7 @@
  * every hint, and a guide that walks a first game at the hardest tables. */
 // Boards laid out on a square grid, where a square can take a name from the visitor's side: files a, b, c… from the
 // left, ranks 1, 2, 3… from the near edge. The names come from where each square is drawn, so every board agrees.
-const GRID_NAMES = new Set(['dara', 'adugo', 'sholo', 'chess', 'shatranj', 'chaturanga', 'lewischess', 'makruk', 'courier', 'xiangqi', 'janggi', 'shogi', 'draughts', 'tablut', 'brandubh', 'hnefatafl', 'jungle', 'rithmo', 'reversi', 'halma', 'go', 'gomoku', 'latrunculi', 'seega', 'alquerque', 'konane', 'fanorona', 'baghchal', 'foxgeese', 'morris', 'morabaraba', 'surakarta']);
+const GRID_NAMES = new Set(['dara', 'adugo', 'sholo', 'kriegspiel', 'chess', 'shatranj', 'chaturanga', 'lewischess', 'makruk', 'courier', 'xiangqi', 'janggi', 'shogi', 'draughts', 'tablut', 'brandubh', 'hnefatafl', 'jungle', 'rithmo', 'reversi', 'halma', 'go', 'gomoku', 'latrunculi', 'seega', 'alquerque', 'konane', 'fanorona', 'baghchal', 'foxgeese', 'morris', 'morabaraba', 'surakarta']);
 const squareNames = {};
 function squareName(g, i) {
   const key = g.id + ':' + (g.variant || '');
@@ -20,6 +20,8 @@ function squareName(g, i) {
 function moveText(g, m) {
   if (!m || g.dice) return '';
   if (m.label) return m.label;
+  // Kriegspiel: only one's own moves, and never at one screen shared by two (the list is seen by both).
+  if (g.id === 'kriegspiel' && (m.hidden || m.pl !== ME() || (play.hotseat && !play.online))) return 'a move, unseen';
   if (m.pass) return 'Pass';
   if (g.id === 'idraughts') return [m.from, ...m.path].map(idNumber).join(m.caps.length ? '×' : '–') + (m.crown ? ', crowned' : ''); // the board's own numbers, as the FMJD writes them
   if (g.id === 'hex') { const n = g.n; return 'abcdefghijk'[m.at % n] + (((m.at / n) | 0) + 1); }

@@ -79,6 +79,7 @@ build-sungka.js
 build-durak.js
 build-generala.js
 build-tiengow.js
+build-kriegspiel.js
 build-backfill-tables.js
 build-games-of-the-world.js
 build-finale-lectern.js
@@ -151,6 +152,7 @@ table-sungka.js
 table-durak.js
 table-generala.js
 table-tiengow.js
+table-kriegspiel.js
 table-surakarta.js
 table-chaturanga.js
 table-whist.js

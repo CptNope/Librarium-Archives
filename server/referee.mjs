@@ -23,7 +23,7 @@
 
 // The tables two people can play online: those that seat two at one screen, and the card tables that have a
 // view (VIEWS, below) keeping each player's hidden cards from the other.
-export const ONLINE = new Set(['go', 'morris', 'dara', 'adugo', 'toguz', 'sholo', 'sungka', 'oware', 'brandubh', 'shatranj', 'draughts', 'reversi', 'dotsboxes', 'halma', 'alquerque', 'xiangqi', 'mutorere', 'konane', 'surakarta', 'fanorona', 'chess', 'shogi', 'bao', 'hex', 'gomoku', 'tablut', 'makruk', 'kalah', 'morabaraba', 'janggi', 'chaturanga', 'seega', 'baghchal', 'latrunculi', 'rithmo', 'jungle', 'lewischess', 'courier', 'idraughts', 'hnefatafl', 'foxgeese', 'lattaque', 'salvo',
+export const ONLINE = new Set(['go', 'morris', 'dara', 'adugo', 'toguz', 'sholo', 'sungka', 'oware', 'brandubh', 'shatranj', 'draughts', 'reversi', 'dotsboxes', 'halma', 'alquerque', 'xiangqi', 'mutorere', 'konane', 'surakarta', 'fanorona', 'chess', 'shogi', 'bao', 'hex', 'gomoku', 'tablut', 'makruk', 'kalah', 'morabaraba', 'janggi', 'chaturanga', 'seega', 'baghchal', 'latrunculi', 'rithmo', 'jungle', 'lewischess', 'courier', 'idraughts', 'hnefatafl', 'foxgeese', 'lattaque', 'salvo', 'kriegspiel',
   'ur', 'senet', 'tables', 'goose', 'snakes', 'yut', 'pachisi', 'ludo', 'tab', 'hounds', 'patolli', 'mansion', 'lifegame', 'nard', 'xii', 'hazard', 'landlord', 'chinese', 'bellhammer', 'zohnahl', 'puluc', 'mehen', 'liubo',
   // Card tables, each with a view below that keeps the other hand and the stock face down.
   'gin', 'touring', 'ecarte', 'scopa', 'cassino', 'conquian', 'piquet', 'dominoes', 'koikoi', 'tarocchi', 'cribbage', 'primero', 'bezique', 'pinochle', 'faro',
@@ -327,6 +327,8 @@ export class Referee {
         if (Array.isArray(o.move[f])) o.move[f] = o.move[f].map(v => (still(v) ? alias[v] : v));
         else if (still(o.move[f])) o.move[f] = alias[o.move[f]];
       }
+      // A move this seat may not see at all, only hear of (Kriegspiel's): the view says what of it is sent.
+      if (spec.moveFor) o.move = spec.moveFor(seat, o.move, e.seat);
       return o;
     });
   }
@@ -356,6 +358,7 @@ export class Referee {
  *             that is hidden card by card is listed card by card)
  *   hidden    the places this seat may not see, as it stands (some open at the end of a hand)
  *   blank     places this seat is sent empty, not even as backs (optional; see Hearts)
+ *   moveFor   (seat, move, mover): the move as this seat is told of it (optional; see Kriegspiel)
  *   public    the state's other fields, each checked to hold nothing hidden (see the notes on each)
  *   moveCards the fields of a move that name cards
  *   sortHidden, sort   places the rules keep sorted (hands), and the rules' own sort for them
@@ -626,6 +629,17 @@ export const VIEWS = {
   // played each card and which were face up); a card played face up is seen by all.
   // Tien Gow: every hand is its player's, and a play thrown away face down is its player's secret (in the trick, and
   // in the last trick kept for show); a play made face up is seen by all.
+  // Kriegspiel: each player sees only their own side (its pieces, castling, the moves refused it, where it thinks
+  // the enemy king is); en passant and the fifty-move count are the umpire's alone. The other player's move comes
+  // as the umpire announced it: whether it was made, a capture's square, a check's line, a pawn try. At the end
+  // everything is shown.
+  kriegspiel: {
+    deck: [], epoch: () => 0, cards: () => [], hidden: () => [],
+    blank: (seat, st) => (st.over ? [] : [['side', 1 - seat], ['ep'], ['quiet']]),
+    public: ['side', 'cur', 'ply', 'ep', 'quiet', 'log', 'last', 'over', 'people', 'seat'],
+    moveCards: [],
+    moveFor: (seat, m, mover) => (seat === mover ? m : m.ok ? { pl: m.pl, hidden: true, ok: true, cap: m.cap, ep: m.ep, check: m.check, tries: m.tries } : { pl: m.pl, hidden: true, ok: false }),
+  },
   tiengow: {
     deck: Array.from({ length: 32 }, (_, i) => i),
     epoch: st => st.handNo,

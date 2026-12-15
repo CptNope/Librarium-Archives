@@ -261,3 +261,27 @@ test('card tables: no card a seat has not seen ever reaches it, and its page kee
   }
   console.log(report.join('\n'));
 });
+
+// Kriegspiel: neither player is ever told where the other's pieces are or which move they made, only what the
+// umpire announced; at the end both armies are shown.
+test('Kriegspiel online: the other side and the squares of its moves never reach a player', () => {
+  const ref = new Referee(R, 'kriegspiel', {});
+  let ev = ref.start(), turns = 0;
+  const check = (seat, list) => {
+    for (const e of ref.eventsFor(seat, list)) {
+      if (e.state && !(e.state.over)) assert.equal(e.state.side[1 - seat], null, `seat ${seat} is sent the other side`);
+      if (e.state && !e.state.over) { assert.equal(e.state.ep, null); assert.equal(e.state.quiet, null); }
+      if (e.before && !e.before.over) assert.equal(e.before.side[1 - seat], null);
+      if (e.type === 'move' && e.seat !== seat) { assert.equal(e.move.from, undefined); assert.equal(e.move.to, undefined); assert.equal(e.move.promo, undefined); assert.ok(e.move.hidden); }
+      if (e.type === 'move' && e.seat !== seat && e.note) assert.ok(!/[a-h][1-8]–[a-h][1-8]/.test(e.note), `seat ${seat} hears the move: ${e.note}`);
+      if (e.type === 'turn' && e.seat !== seat) assert.ok(!e.moves || !e.moves.length);
+    }
+  };
+  check(0, ev); check(1, ev);
+  while (ref.phase === 'choose' && turns++ < 4000) {
+    const seat = ref.cur, i = (Math.random() * ref.moves.length) | 0;
+    ev = ref.choose(seat, i); check(0, ev); check(1, ev);
+  }
+  assert.ok(ref.phase === 'over' || turns >= 4000);
+  if (ref.phase === 'over') { const s = ref.snapshotFor(0).state; assert.ok(s.side[1], 'at the end both armies are shown'); }
+});
