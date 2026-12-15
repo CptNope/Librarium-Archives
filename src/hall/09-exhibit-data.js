@@ -909,6 +909,15 @@ const STOPS = [
     ],
     facts: [['Dice', 'Five each, under a cup'], ['Wild', 'Ones (aces) count as any face'], ['Call', '"Dudo!": I doubt it'], ['Win', 'Be the last with dice']],
     build: buildDudo },
+  { id: 'generala', wing: 6, title: 'Generala', date: 'traditional', rail: 'Generala',
+    eyebrow: 'Latin America · poker dice', status: ['known', 'Still played'], game: 'generala',
+    note: 'The dice, tray and card are made for the hall. The table plays Generala as it is commonly played, with Escalera as 1-2-3-4-5 or 2-3-4-5-6 only and the bonus of 5 for a hand made on the first throw; the Double Generala is under Options.',
+    body: [
+      'Generala is played with five dice, a leather cup and a score card, wherever Spanish and Portuguese are spoken in the Americas, and it is especially loved in Argentina, Uruguay and Paraguay. Each player in turn throws up to three times, keeping what they like between throws, and must fill one box of the card: a number, a straight (escalera), a full house, four of a kind (poker), or five of a kind, the generala itself. Five alike on the first throw, a generala servida, wins the game outright.',
+      'Its hands come from poker dice, the old European game of throwing for poker hands, and no one knows when or where the card of boxes was added. In Bolivia a game built on it, cacho, has tournaments of its own. In English it has a cousin, Yacht, recorded in a book of games in 1938, and Yacht in turn became Yahtzee, sold by Edwin S. Lowe from 1956 after a Canadian couple who played it on their yacht asked him to make gift sets of it.'
+    ],
+    facts: [['Dice', 'Five, three throws a turn'], ['Card', 'Ten boxes, each filled once'], ['Best', 'Generala, five alike: 50'], ['Servida', 'Five alike at the first throw wins']],
+    build: buildGenerala },
   { id: 'adugo', wing: 6, title: 'Adugo', short: 'Adugo (Jaguar and Dogs)', date: 'traditional', rail: 'Adugo',
     eyebrow: 'Brazil · the Bororo of Mato Grosso', status: ['known', 'Still played'], game: 'adugo',
     note: 'The board and stones are made for the hall after boards scratched in the earth. The jaguar\'s chains of jumps follow the Brazilian rules of the jogo da onça; the draw after a hundred moves each is our house rule.',

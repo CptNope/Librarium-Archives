@@ -4524,3 +4524,63 @@ test('Durak: games play out at every size and level, with the people seats, and 
   }
   rules.setLevel('fair'); DKG.seats = 3;
 });
+
+// Generala: five dice, three throws a turn, a box of the card filled each turn.
+const GLG = rules.generala;
+const glFix = faces => { let k = 0; const was = Math.random; Math.random = () => (faces[k++ % faces.length] - 1) / 6 + 0.01; return () => { Math.random = was; }; };
+test('Generala: the boxes score as the card says, with 5 more for a hand made at the first throw', () => {
+  const p = GLG.points;
+  assert.equal(p([4, 4, 4, 2, 6], '4'), 12); assert.equal(p([4, 4, 4, 2, 6], '2'), 2); assert.equal(p([4, 4, 4, 2, 6], 'full'), 0);
+  assert.equal(p([2, 3, 4, 5, 6], 'escalera'), 20); assert.equal(p([5, 4, 3, 2, 1], 'escalera', true), 25); assert.equal(p([1, 3, 4, 5, 6], 'escalera'), 0, 'no straight that skips a face');
+  assert.equal(p([3, 3, 5, 5, 5], 'full'), 30); assert.equal(p([3, 3, 5, 5, 5], 'full', true), 35);
+  assert.equal(p([6, 6, 6, 6, 1], 'poker'), 40); assert.equal(p([6, 6, 6, 6, 6], 'poker'), 40, 'five alike is also four of a kind');
+  assert.equal(p([2, 2, 2, 2, 2], 'generala'), 50); assert.equal(p([2, 2, 2, 2, 2], 'generala', true), 50, 'no bonus on a Generala');
+});
+test('Generala: throw, keep, throw again, fill a box; the turn passes and the card fills', () => {
+  GLG.seats = 2; GLG.setVariant('classic'); GLG.init();
+  assert.deepEqual(GLG.legal(0).map(m => m.kind), ['roll'], 'a turn starts with the first throw');
+  assert.deepEqual(GLG.legal(1), [], 'and only for the player to move');
+  let undo = glFix([3, 3, 5, 6, 1]); GLG.apply({ pl: 0, seat: 0, kind: 'roll' }); undo();
+  assert.deepEqual(GLG.faces, [3, 3, 5, 6, 1]); assert.equal(GLG.rolls, 1);
+  const ms = GLG.legal(0);
+  assert.equal(ms.filter(m => m.kind === 'hold').length, 5); assert.equal(ms.filter(m => m.kind === 'score').length, 10);
+  GLG.apply({ pl: 0, seat: 0, kind: 'hold', i: 0 }); GLG.apply({ pl: 0, seat: 0, kind: 'hold', i: 1 });
+  undo = glFix([3, 4, 4]); GLG.apply({ pl: 0, seat: 0, kind: 'roll' }); undo();
+  assert.deepEqual(GLG.faces, [3, 3, 3, 4, 4], 'the kept dice stay');
+  assert.equal(GLG.legal(0).find(m => m.box === 'full').pts, 30, 'no bonus after the first throw');
+  GLG.apply({ pl: 0, seat: 0, kind: 'score', box: 'full' });
+  assert.equal(GLG.card[0].full, 30); assert.equal(GLG.toMove, 1); assert.equal(GLG.rolls, 0); assert.ok(GLG.held.every(h => !h));
+  // After a third throw, only boxes remain; a box crossed out scores 0.
+  for (let k = 0; k < 3; k++) GLG.apply({ pl: 1, seat: 1, kind: 'roll' });
+  assert.ok(GLG.legal(1).every(m => m.kind === 'score'));
+  const bad = GLG.legal(1).find(m => m.pts === 0); GLG.apply(bad); assert.equal(GLG.card[1][bad.box], 0);
+});
+test('Generala: five alike at the first throw wins at once (servida), while the Generala box is open', () => {
+  GLG.seats = 3; GLG.init();
+  const undo = glFix([6, 6, 6, 6, 6]); GLG.apply({ pl: 0, seat: 0, kind: 'roll' }); undo();
+  assert.ok(GLG.over); assert.equal(GLG.over.winner, 0); assert.match(GLG.over.text, /servida/);
+  GLG.init(); GLG.card[0].generala = 50;
+  const u2 = glFix([2, 2, 2, 2, 2]); GLG.apply({ pl: 0, seat: 0, kind: 'roll' }); u2();
+  assert.ok(!GLG.over, 'with the Generala box filled, it is only a throw');
+  GLG.seats = 2;
+});
+test('Generala: the Double Generala takes a second Generala, only once the first is scored', () => {
+  GLG.seats = 2; GLG.setVariant('doble'); GLG.init();
+  assert.equal(GLG.boxes().length, 11);
+  GLG.faces = [4, 4, 4, 4, 4]; GLG.rolls = 2;
+  assert.equal(GLG.legal(0).find(m => m.box === 'doble').pts, 0, 'not before a Generala');
+  GLG.card[0].generala = 50;
+  assert.equal(GLG.legal(0).find(m => m.box === 'doble').pts, 100);
+  GLG.setVariant('classic');
+});
+test('Generala: every Scribe plays whole games, filling every box', () => {
+  for (const lvl of ['gentle', 'fair', 'sharp']) {
+    rules.setLevel(lvl); GLG.seats = lvl === 'fair' ? 3 : 2; GLG.init(); GLG.people = GLG.seatList().map(() => true);
+    let k = 0;
+    while (!GLG.over && k++ < 2000) for (const m of GLG.aiPlan()) { const legal = GLG.legal(m.seat); assert.ok(legal.some(x => x.kind === m.kind && x.i === m.i && x.box === m.box), `${lvl}: ${JSON.stringify(m)}`); GLG.apply(m); if (GLG.over) break; }
+    assert.ok(GLG.over, lvl);
+    if (!/servida/.test(GLG.over.text)) for (const s of GLG.seatList()) assert.equal(GLG.open(s).length, 0);
+    delete GLG.people;
+  }
+  rules.setLevel('fair'); GLG.seats = 2;
+});

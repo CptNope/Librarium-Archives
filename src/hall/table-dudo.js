@@ -75,7 +75,7 @@ const DUDO_P = {
       if (e.type === 'throw') {
         // Every cup comes down over its dice and is shaken; then your own is lifted.
         for (const s of G.seatList()) { this.dice[s].forEach(d => { d.visible = false; }); const c = this.cups[s]; c.visible = (G.cups[s] || []).length > 0; if (c.visible) c.position.copy(this.cupDown(s)); }
-        this.writeSlate(); sfx.roll();
+        this.writeSlate(); sfx.roll(G);
         const base = G.seatList().map(s => this.cups[s].position.clone());
         await tween(0.6, t => G.seatList().forEach((s, k) => { const c = this.cups[s]; c.position.set(base[k].x + Math.sin(t * 38 + k) * 0.006 * (1 - t), base[k].y + Math.abs(Math.sin(t * 19 + k)) * 0.02 * (1 - t), base[k].z + Math.cos(t * 31 + k) * 0.006 * (1 - t)); }));
         if (tok !== play.token) return res;

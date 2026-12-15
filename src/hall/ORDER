@@ -77,6 +77,7 @@ build-toguz.js
 build-sholo.js
 build-sungka.js
 build-durak.js
+build-generala.js
 build-backfill-tables.js
 build-games-of-the-world.js
 build-finale-lectern.js
@@ -147,6 +148,7 @@ table-toguz.js
 table-sholo.js
 table-sungka.js
 table-durak.js
+table-generala.js
 table-surakarta.js
 table-chaturanga.js
 table-whist.js
