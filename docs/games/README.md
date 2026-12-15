@@ -2,7 +2,7 @@
 
 # Game by game
 
-One page for each of the hall's **106 exhibits**, 102 of them playable, in the order you walk them. Each page has the placard's history, a diagram of a turn, the rules as the table plays them and where they come from, what the table offers (the Scribe, a friend, Undo, Hint, saved games), how the Scribe plays and how strong it is, and the files that make it.
+One page for each of the hall's **109 exhibits**, 105 of them playable, in the order you walk them. Each page has the placard's history, a diagram of a turn, the rules as the table plays them and where they come from, what the table offers (the Scribe, a friend, Undo, Hint, saved games), how the Scribe plays and how strong it is, and the files that make it.
 
 The pages are written from the code and the other guides by `tools/build-docs.mjs`, so they change when the games do. For the reasoning behind the rule choices see [the exhibits guide](../exhibits.md); for the AI, [the Scribe](../scribe.md).
 
@@ -38,6 +38,7 @@ mindmap
       dice["The First Dice"]
       bellhammer["Bell and Hammer"]
       dudo["Liar's Dice (Dudo)"]
+      generala["Generala"]
     f3["The chess family"]
       chaturanga["Chaturanga"]
       shatranj["Shatranj"]
@@ -84,6 +85,7 @@ mindmap
       reversi["Reversi"]
     f8["Hidden positions"]
       salvo["Salvo"]
+      kriegspiel["Kriegspiel (chess in the dark)"]
     f9["Running and jumping races"]
       halma["Halma"]
       chinese["Chinese Checkers"]
@@ -128,6 +130,7 @@ mindmap
       madiao["Ma Diao"]
     f12["Tiles"]
       dominoes["Dominoes"]
+      tiengow["Tien Gow (Chinese dominoes)"]
       mahjong["Mahjong"]
     f13["Puzzles for one"]
       pegs["Peg Solitaire"]
@@ -147,9 +150,9 @@ One counter each on a printed course, with squares that help or hinder.
 
 ### Dice games
 
-The dice themselves, and betting and bluffing on them.
+The dice themselves, betting and bluffing on them, and filling a card with them.
 
-[The Başur Höyük Pieces](basur.md) (display) · [The First Dice](dice.md) · [Bell and Hammer](bellhammer.md) · [Liar's Dice](dudo.md)
+[The Başur Höyük Pieces](basur.md) (display) · [The First Dice](dice.md) · [Bell and Hammer](bellhammer.md) · [Liar's Dice](dudo.md) · [Generala](generala.md)
 
 ### The chess family
 
@@ -183,9 +186,9 @@ Surround, close in or flip to own the most of the board.
 
 ### Hidden positions
 
-Each side keeps something secret and finds out the other's by firing at it.
+Each side keeps something secret and finds out the other's by firing at it, or by trying moves against an umpire.
 
-[Salvo](salvo.md)
+[Salvo](salvo.md) · [Kriegspiel](kriegspiel.md)
 
 ### Running and jumping races
 
@@ -207,9 +210,9 @@ Tricks, bidding, melds, rummy, fishing, combinations and patience, and cards mad
 
 ### Tiles
 
-Dominoes and mahjong.
+Dominoes, Chinese dominoes and mahjong.
 
-[Dominoes](dominoes.md) · [Mahjong](mahjong.md)
+[Dominoes](dominoes.md) · [Tien Gow](tiengow.md) · [Mahjong](mahjong.md)
 
 ### Puzzles for one
 
@@ -221,8 +224,8 @@ A board to clear alone, by jumping.
 
 ```mermaid
 pie showData
-    title Rules status of the 106 exhibits
-    "Still played" : 34
+    title Rules status of the 109 exhibits
+    "Still played" : 37
     "Rules survive in print" : 19
     "Rules reconstructed" : 7
     "Rules survive in writing" : 7
@@ -257,8 +260,8 @@ pie showData
 xychart-beta
     title "Playable tables with each feature"
     x-axis ["Scribe", "Pass-and-play", "Online", "Undo", "Hint", "Saved", "Pack"]
-    y-axis "Tables" 0 --> 102
-    bar [99, 98, 100, 44, 65, 74, 20]
+    y-axis "Tables" 0 --> 105
+    bar [102, 101, 103, 44, 68, 77, 20]
 ```
 
 ## Wing I: The Dawn of Play
@@ -451,15 +454,15 @@ flowchart TB
     end
     subgraph r2[" "]
         direction LR
-        dotsboxes["Dots and Boxes<br/>late 19th century CE"] --> chinese["Chinese Checkers<br/>1892 CE"] --> landlord["The Landlord's Game<br/>1904 CE"] --> touring["Touring<br/>1906 CE"] --> lattaque["L'Attaque<br/>1909 CE"]
+        dotsboxes["Dots and Boxes<br/>late 19th century CE"] --> chinese["Chinese Checkers<br/>1892 CE"] --> kriegspiel["Kriegspiel (chess in the dark)<br/>1899 CE"] --> landlord["The Landlord's Game<br/>1904 CE"] --> touring["Touring<br/>1906 CE"]
     end
     subgraph r3[" "]
         direction LR
-        gin["Gin Rummy<br/>1909 CE"] --> bridge["Contract Bridge<br/>1925 CE"] --> salvo["Salvo<br/>1931 CE"] --> spades["Spades<br/>late 1930s CE"] --> kalah["Kalah<br/>1940 CE"]
+        lattaque["L'Attaque<br/>1909 CE"] --> gin["Gin Rummy<br/>1909 CE"] --> bridge["Contract Bridge<br/>1925 CE"] --> salvo["Salvo<br/>1931 CE"] --> spades["Spades<br/>late 1930s CE"]
     end
     subgraph r4[" "]
         direction LR
-        hex["Hex<br/>1942 CE"] --> out(["On to Wing VI"])
+        kalah["Kalah<br/>1940 CE"] --> hex["Hex<br/>1942 CE"] --> out(["On to Wing VI"])
     end
     r0 --> r1
     r1 --> r2
@@ -480,6 +483,7 @@ flowchart TB
 | [Hearts](hearts.md) | 1880s CE | Still played | ✓ | ✓ | ✓ | · | · | ✓ |
 | [Dots and Boxes](dotsboxes.md) | late 19th century CE | Rules survive in print | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | [Chinese Checkers](chinese.md) | 1892 CE | Rules survive in print | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| [Kriegspiel](kriegspiel.md) | 1899 CE | Still played | ✓ | ✓ | ✓ | · | ✓ | ✓ |
 | [The Landlord's Game](landlord.md) | 1904 CE | Rules survive in the patent | ✓ | ✓ | ✓ | · | · | · |
 | [Touring](touring.md) | 1906 CE | Rules survive in the patent | ✓ | · | ✓ | · | · | ✓ |
 | [L'Attaque](lattaque.md) | 1909 CE | Rules survive in print | ✓ | ✓ | ✓ | · | ✓ | ✓ |
@@ -502,29 +506,34 @@ flowchart TB
     end
     subgraph r1[" "]
         direction LR
-        ganjifa["Ganjifa<br/>16th century CE"] --> madiao["Ma Diao<br/>by c. 1600 CE"] --> makruk["Makruk<br/>traditional"] --> sholo["Sixteen Soldiers (Sholo Guti)<br/>recorded in 1909"] --> baghchal["Bagh-chal (Tigers and Goats)<br/>traditional"]
+        ganjifa["Ganjifa<br/>16th century CE"] --> madiao["Ma Diao<br/>by c. 1600 CE"] --> tiengow["Tien Gow (Chinese dominoes)<br/>rules written c. 1610 CE"] --> makruk["Makruk<br/>traditional"] --> sholo["Sixteen Soldiers (Sholo Guti)<br/>recorded in 1909"]
     end
     subgraph r2[" "]
         direction LR
-        jungle["Jungle (Dou Shou Qi)<br/>20th century"] --> zohnahl["Zohn Ahl<br/>recorded in the 1890s"] --> puluc["Puluc (Bul)<br/>recorded in 1906"] --> dudo["Liar's Dice (Dudo)<br/>traditional"] --> adugo["Adugo (Jaguar and Dogs)<br/>traditional"]
+        baghchal["Bagh-chal (Tigers and Goats)<br/>traditional"] --> jungle["Jungle (Dou Shou Qi)<br/>20th century"] --> zohnahl["Zohn Ahl<br/>recorded in the 1890s"] --> puluc["Puluc (Bul)<br/>recorded in 1906"] --> dudo["Liar's Dice (Dudo)<br/>traditional"]
     end
     subgraph r3[" "]
         direction LR
-        sungka["Sungka<br/>traditional"] --> konane["Kōnane<br/>by 1778–79"] --> surakarta["Surakarta<br/>first published in 1970"] --> yut["Yut Nori<br/>traditional"] --> janggi["Janggi<br/>traditional"]
+        generala["Generala<br/>traditional"] --> adugo["Adugo (Jaguar and Dogs)<br/>traditional"] --> sungka["Sungka<br/>traditional"] --> konane["Kōnane<br/>by 1778–79"] --> surakarta["Surakarta<br/>first published in 1970"]
     end
     subgraph r4[" "]
         direction LR
-        fanorona["Fanorona<br/>traditional"] --> bao["Bao<br/>in verse by the 1820s"] --> morabaraba["Morabaraba<br/>traditional"] --> dara["Dara<br/>traditional"] --> seega["Seega<br/>recorded in the 1820s"]
+        yut["Yut Nori<br/>traditional"] --> janggi["Janggi<br/>traditional"] --> fanorona["Fanorona<br/>traditional"] --> bao["Bao<br/>in verse by the 1820s"] --> morabaraba["Morabaraba<br/>traditional"]
     end
     subgraph r5[" "]
         direction LR
-        tab["Tâb<br/>recorded in the 1820s"] --> nard["Nard (Long Nardy)<br/>traditional"] --> toguz["Toguz Korgool<br/>traditional"] --> out(["The lectern"])
+        dara["Dara<br/>traditional"] --> seega["Seega<br/>recorded in the 1820s"] --> tab["Tâb<br/>recorded in the 1820s"] --> nard["Nard (Long Nardy)<br/>traditional"] --> toguz["Toguz Korgool<br/>traditional"]
+    end
+    subgraph r6[" "]
+        direction LR
+        out(["The lectern"])
     end
     r0 --> r1
     r1 --> r2
     r2 --> r3
     r3 --> r4
     r4 --> r5
+    r5 --> r6
 ```
 
 | Exhibit | Date | Rules | Scribe | Pass-and-play | Online | Undo | Hint | Saved |
@@ -535,6 +544,7 @@ flowchart TB
 | [Hanafuda](koikoi.md) | by 1816 CE (Edo period) | Still played | ✓ | ✓ | ✓ | · | ✓ | · |
 | [Ganjifa](ganjifa.md) | 16th century CE | Rules partly reconstructed | ✓ | ✓ | ✓ | · | · | ✓ |
 | [Ma Diao](madiao.md) | by c. 1600 CE | Rules partly reconstructed | ✓ | ✓ | ✓ | · | · | ✓ |
+| [Tien Gow](tiengow.md) | rules written c. 1610 CE | Still played | ✓ | ✓ | ✓ | · | ✓ | ✓ |
 | [Makruk](makruk.md) | traditional | Still played | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | [Sixteen Soldiers](sholo.md) | recorded in 1909 | Still played | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | [Bagh-chal](baghchal.md) | traditional | Still played | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
@@ -542,6 +552,7 @@ flowchart TB
 | [Zohn Ahl](zohnahl.md) | recorded in the 1890s | Rules recorded by Culin | ✓ | ✓ | ✓ | · | · | · |
 | [Puluc](puluc.md) | recorded in 1906 | Rules survive in writing | ✓ | ✓ | ✓ | · | ✓ | · |
 | [Liar's Dice](dudo.md) | traditional | Still played | ✓ | ✓ | ✓ | · | ✓ | ✓ |
+| [Generala](generala.md) | traditional | Still played | ✓ | ✓ | ✓ | · | ✓ | ✓ |
 | [Adugo](adugo.md) | traditional | Still played | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | [Sungka](sungka.md) | traditional | Still played | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | [Kōnane](konane.md) | by 1778–79 | Still played | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |

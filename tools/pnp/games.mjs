@@ -26,6 +26,21 @@ export const GAMES = {
       'Take a piece by moving onto its square. A king that is attacked is in check, and must get out of it at once. Checkmate, a check with no way out, wins. A player who is not in check but has no legal move is stalemated, and the game is drawn.',
     ],
   },
+  kriegspiel: {
+    source: 'Kriegspiel as the Chess Variant Pages give it, with the umpire answering "Any?" every turn.',
+    players: 'For two players and an umpire',
+    board: () => B.checker({ cols: 8, rows: 8, sq: 22 }),
+    boardNote: 'Print three boards: one for each player and one for the umpire, who keeps both armies on it. The players sit back to back, or with a screen between them, so neither sees the other\'s board.',
+    pieces: () => chessSet(18, { K: 'king', Q: 'queen', R: 'rooks', B: 'bishops', N: 'knights', P: 'pawns' }, [['K', 1], ['Q', 1], ['R', 2], ['B', 2], ['N', 2], ['P', 8]]),
+    needs: ['Three chess sets, or this sheet printed three times (one army each, both for the umpire)'],
+    rules: [
+      'Chess, but each player sees only their own pieces. Each sets up their own army on their own board; the umpire sets up both on a third. White moves first.',
+      'Say a move to the umpire, quietly. If it is legal on the umpire\'s board, the umpire makes it there and announces "White has moved". If not, the umpire says "No", and you try another. Everyone hears the "No", but not the move.',
+      'The umpire also announces a capture, by its square only ("Capture on e5"), and a check, by its line: on the file, on the rank, on the long or the short diagonal (of the two through the king\'s square), or by a knight.',
+      'Before a move you may ask "Any?": the umpire says whether you have a pawn capture ("Try!"), and if so you must try at least one. (At the hall\'s table the umpire answers for you every turn, and nothing is owed.)',
+      'Promotion is not announced. Everything else is chess: castling, en passant, checkmate to win, stalemate and the fifty-move rule to draw.',
+    ],
+  },
   ur: {
     players: 'For two players',
     art: [['ur-rosette', 'ur', ['rosette']], ['ur-eyes', 'ur', ['eyes']], ['ur-five', 'ur', ['five']], ['ur-grid', 'ur', ['grid']], ['ur-zig', 'ur', ['zig']]],

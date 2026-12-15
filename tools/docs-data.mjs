@@ -6,24 +6,24 @@
 export const FAMILIES = [
   ['Race games', 'Dice or sticks decide how far; the first home wins, or the first round the circle often enough.', ['senet', 'mehen', 'ur', 'hounds', 'liubo', 'xii', 'patolli', 'tables', 'nard', 'pachisi', 'ludo', 'yut', 'tab', 'zohnahl', 'puluc']],
   ['Roll and move on a printed track', 'One counter each on a printed course, with squares that help or hinder.', ['goose', 'snakes', 'mansion', 'lifegame', 'landlord']],
-  ['Dice games', 'The dice themselves, and betting and bluffing on them.', ['basur', 'dice', 'bellhammer', 'dudo']],
+  ['Dice games', 'The dice themselves, betting and bluffing on them, and filling a card with them.', ['basur', 'dice', 'bellhammer', 'dudo', 'generala']],
   ['The chess family', 'Armies with a king (or general) to trap, and their cousins: a den to reach, a flag to take.', ['chaturanga', 'shatranj', 'xiangqi', 'chaturaji', 'lewis', 'courier', 'fourseasons', 'newqueen', 'shogi', 'makruk', 'janggi', 'jungle', 'lattaque', 'rithmo']],
   ['Hunt and tafl games', 'Unequal sides: a king escaping a larger army, or hunters against a flock.', ['brandubh', 'hnefatafl', 'tablut', 'foxgeese', 'baghchal', 'adugo']],
   ['Capture games', 'Equal armies that take by jumping or by trapping between two.', ['petteia', 'latrunculi', 'seega', 'sholo', 'alquerque', 'draughts', 'idraughts', 'fanorona', 'konane', 'surakarta']],
   ['Alignment, connection and blocking', 'Make a line, join two edges, or leave the other side with no move.', ['morris', 'morabaraba', 'dara', 'gomoku', 'hex', 'mutorere']],
   ['Territory and enclosure', 'Surround, close in or flip to own the most of the board.', ['go', 'dotsboxes', 'reversi']],
-  ['Hidden positions', 'Each side keeps something secret and finds out the other\'s by firing at it.', ['salvo']],
+  ['Hidden positions', 'Each side keeps something secret and finds out the other\'s by firing at it, or by trying moves against an umpire.', ['salvo', 'kriegspiel']],
   ['Running and jumping races', 'Move a whole army across the board by steps and chains of hops.', ['halma', 'chinese']],
   ['Mancala', 'Sow seeds round a row of pits and capture by count.', ['oware', 'kalah', 'bao', 'toguz', 'sungka']],
   ['Cards', 'Tricks, bidding, melds, rummy, fishing, combinations and patience, and cards made for other uses.', ['cards', 'karnoffel', 'tarot', 'primero', 'courtcards', 'vingtun', 'ombre', 'cribbage', 'notforplay', 'faro', 'scopa', 'popejoan', 'whist', 'nainjaune', 'patience', 'cassino', 'durak', 'skat', 'ecarte', 'bezique', 'poker', 'euchre', 'conquian', 'pinochle', 'hearts', 'touring', 'gin', 'bridge', 'spades', 'koikoi', 'ganjifa', 'madiao']],
-  ['Tiles', 'Dominoes and mahjong.', ['dominoes', 'mahjong']],
+  ['Tiles', 'Dominoes, Chinese dominoes and mahjong.', ['dominoes', 'tiengow', 'mahjong']],
   ['Puzzles for one', 'A board to clear alone, by jumping.', ['pegs']],
 ];
 
 // Other names an exhibit goes by in docs/exhibits.md and docs/scribe.md, beyond its title and its engine's name.
 export const ALIASES = {
   ur: ['Ur', 'Royal Game of Ur'], scopa: ['Scopa'], euchre: ['Euchre'], bezique: ['Bézique'], karnoffel: ['Karnöffel'], ombre: ['Ombre'], conquian: ['Conquian'], cassino: ['Cassino'], skat: ['Skat'], pinochle: ['Pinochle'], hearts: ['Hearts'], primero: ['Primero', 'Primiera'], faro: ['Faro', 'Pharaon'], popejoan: ['Pope Joan'], nainjaune: ['Nain Jaune', 'Yellow Dwarf'], bellhammer: ['Bell and Hammer', 'Glocke und Hammer', 'Schimmel'], lattaque: ['L\'Attaque', 'The Attack'], ganjifa: ['Ganjifa'], zohnahl: ['Zohn Ahl'], madiao: ['Ma Diao', 'Madiao'], ecarte: ['Écarté', 'Ecarte'], touring: ['Touring'], gin: ['Gin Rummy', 'Gin'], bridge: ['Contract Bridge', 'Bridge'], spades: ['Spades'],
-  dice: ['Hazard', 'The first dice'], dudo: ['Liar\'s Dice', 'Dudo', 'Perudo'], dara: ['Dara', 'Doki', 'Derrah'], adugo: ['Adugo', 'Jaguar and Dogs', 'Jogo da onça'], toguz: ['Toguz Korgool', 'Togyz kumalak'], sholo: ['Sixteen Soldiers', 'Sholo Guti', 'Cows and leopards'], sungka: ['Sungka', 'Congkak', 'Dakon'], durak: ['Durak', 'Podkidnoy durak', 'The fool'], hounds: ['Hounds and Jackals'], go: ['Go', 'Weiqi'], latrunculi: ['Latrunculi', 'Ludus latrunculorum'],
+  dice: ['Hazard', 'The first dice'], dudo: ['Liar\'s Dice', 'Dudo', 'Perudo'], dara: ['Dara', 'Doki', 'Derrah'], adugo: ['Adugo', 'Jaguar and Dogs', 'Jogo da onça'], toguz: ['Toguz Korgool', 'Togyz kumalak'], sholo: ['Sixteen Soldiers', 'Sholo Guti', 'Cows and leopards'], sungka: ['Sungka', 'Congkak', 'Dakon'], durak: ['Durak', 'Podkidnoy durak', 'The fool'], generala: ['Generala', 'Generala servida'], tiengow: ['Tien Gow', 'Tin Kau', 'Tian jiu', 'Heaven and Nine'], kriegspiel: ['Kriegspiel', 'Chess in the dark', 'Wild 16'], hounds: ['Hounds and Jackals'], go: ['Go', 'Weiqi'], latrunculi: ['Latrunculi', 'Ludus latrunculorum'],
   xii: ['Duodecim scripta', 'Ludus duodecim scriptorum'], morris: ['Morris', "Nine Men's Morris"], oware: ['Oware', 'Mancala'],
   lewis: ['Medieval chess', 'Lewis chessmen'], cards: ['Piquet', 'Playing cards'], tarot: ['Tarocchi', 'Tarot'], newqueen: ['Chess', 'The New Queen'],
   pachisi: ['Pachisi', 'Chaupar'], koikoi: ['Hanafuda', 'Koi-koi'], chinese: ['Chinese checkers'], idraughts: ['International draughts'],
@@ -459,6 +459,32 @@ export const FLOWS = {
     R["Everyone draws back to six, attacker first"] --> O{"Only one player left holding cards?"}
     O -->|no| S
     O -->|yes| F(["That player is the durak, the fool"])`,
+  generala: `flowchart TD
+    S(["Your turn: throw all five dice"]) --> V{"Five alike at the first throw, Generala box open?"}
+    V -->|yes| W(["Generala servida: you win at once"])
+    V -->|no| K{"Throw again? (up to three throws)"}
+    K -->|"yes: keep any dice"| T["Throw the rest"] --> K
+    K -->|no| F["Fill one empty box, or cross one out"] --> N{"Every box filled?"}
+    N -->|no| S
+    N -->|yes| E(["The highest total wins"])`,
+  tiengow: `flowchart TD
+    L(["The leader plays a tile, a pair, or a set of three or four"]) --> O["Each other player plays as many tiles"]
+    O --> B{"A higher play of the very same kind?"}
+    B -->|yes| U["Played face up: it now leads the trick"]
+    B -->|"no, or would rather not"| D["Played face down"]
+    U --> T["The best play takes the trick, one trick a tile"]
+    D --> T
+    T --> M{"Eight tiles each played?"}
+    M -->|no| L
+    M -->|yes| H(["The last trick wins the hand; every other player settles with its winner against four tricks"])`,
+  kriegspiel: `flowchart TD
+    Y(["Try a move your pieces could make"]) --> U{"Legal on the umpire's board?"}
+    U -->|no| N["The umpire says No: try again"] --> Y
+    U -->|yes| M["The move is made; the umpire announces it"]
+    M --> A["A capture: its square. A check: its line. A pawn capture for the other side: Try!"]
+    A --> E{"Checkmate, stalemate or a draw?"}
+    E -->|no| O["The other player tries a move"] --> Y
+    E -->|yes| R(["The game ends: both armies are shown"])`,
   baghchal: `flowchart TD
     S(["Goats' turn"]) --> Q{"Goats still off the board?"}
     Q -->|yes| P["Place a goat on any empty point"]

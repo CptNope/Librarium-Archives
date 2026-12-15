@@ -459,6 +459,21 @@ export const GAMES = {
       'After four deals, the most stakes wins.',
     ],
   },
+  tiengow: {
+    source: 'Tien Gow as pagat.com and Wikipedia give it. The doubling for the way the last trick is won, and the banker\'s growing stakes for a run of wins, are left out.',
+    players: 'For four players',
+    cards: { kind: 'tiengow', ids: Array.from({ length: 32 }, (_, i) => i), h: 42, cols: 8, rows: 4, label: 'Tiles (cut out; glue to card for a firmer set)', back: false },
+    pieces: () => [chips(80, 'Stakes')],
+    needs: ['Nothing else'],
+    rules: [
+      '32 Chinese dominoes, eight to each player. Civil tiles come in pairs, from the highest: Heaven 6-6, Earth 1-1, Man 4-4, Harmony 1-3, Plum Flower 5-5, Long Three 3-3, Bench 2-2, Tiger\'s Head 5-6, Red Head Ten 4-6, Long Leg Seven 1-6, Red Mallet Six 1-5. Military tiles go by their total: nines 3-6 and 4-5, eights 2-6 and 3-5, sevens 2-5 and 3-4, the six 2-4, fives 1-4 and 2-3, the three 1-2.',
+      'Choose a banker by lot; the banker leads, and play goes counter-clockwise. Lead one tile or a set: a civil pair; a military pair of the same number (nines, eights, sevens or fives); Heaven with a nine, Earth with an eight, Man with a seven or Harmony with a five; the Supreme pair 2-4 and 1-2; or three or four tiles of one of those four families.',
+      'Each other player plays as many tiles: a higher play of the very same kind beats the one leading, or else the tiles go face down. You need not follow suit. The Supreme pair wins only when led. The first of two equal plays stands.',
+      'The best play takes the trick, one trick for each tile in it, and its player leads next. If the last trick is a single tile, a player who has taken nothing before it cannot win it.',
+      'Whoever takes the last trick wins the hand and is the next banker. Each other player settles with the winner: four tricks is even; fewer, pay the winner the difference; more, the winner pays you. No tricks at all pays 5. Payments to or from the banker are doubled; if the winner took all eight, everything is doubled again. A trick won with the Supreme pair collects 2 from each other player, one with a set of four, 4.',
+      'Play four hands, or eight; the most stakes wins.',
+    ],
+  },
   ganjifa: {
     players: 'For three players',
     cards: { kind: 'ganjifa', ids: Array.from({ length: 96 }, (_, i) => i), h: 46, label: 'Round cards (cut round each)' },

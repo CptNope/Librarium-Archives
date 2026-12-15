@@ -4,7 +4,7 @@
 
 **Wing V · The Modern Board Game** · 1892 CE · Germany and the United States
 
-[← Dots and Boxes](dotsboxes.md) · [All games](README.md) · [The Landlord's Game →](landlord.md)
+[← Dots and Boxes](dotsboxes.md) · [All games](README.md) · [Kriegspiel →](kriegspiel.md)
 
 | | |
 | --- | --- |

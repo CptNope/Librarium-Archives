@@ -4,7 +4,7 @@
 
 **Wing VI · Games of the World** · traditional · Thailand
 
-[← Ma Diao](madiao.md) · [All games](README.md) · [Sixteen Soldiers →](sholo.md)
+[← Tien Gow](tiengow.md) · [All games](README.md) · [Sixteen Soldiers →](sholo.md)
 
 | | |
 | --- | --- |

@@ -4,7 +4,7 @@
 
 **Wing VI · Games of the World** · traditional · Brazil · the Bororo of Mato Grosso
 
-[← Liar's Dice](dudo.md) · [All games](README.md) · [Sungka →](sungka.md)
+[← Generala](generala.md) · [All games](README.md) · [Sungka →](sungka.md)
 
 | | |
 | --- | --- |

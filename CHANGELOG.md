@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.80.0: Generala, Tien Gow and Kriegspiel
+
+Three new playable exhibits, against the Scribe, with friends at one screen, online, and as print and play.
+
+- **Generala** (Wing VI, Latin America): five dice, a felt tray and a leather cup, and the score card beside it, for two to four. Throw up to three times, clicking dice to keep them, and fill a box by clicking it on the card, where each open box shows in pencil what the throw would score. Escalera, Full, Poker and Generala, 5 more for a hand made at the first throw, and a Generala servida wins at once; a Double Generala is an option. The Scribe works out exactly which dice to keep, over both throws to come at Sharp.
+- **Tien Gow** (Wing VI, China): the trick-taking game of Chinese dominoes, for four, with tiles of ebony and white and red pips. Leads of a tile, a pair, the Supreme pair or a set of up to four; a play beats only a higher one of the very same kind, or goes face down; the last trick wins the hand, and every player settles with its winner against four tricks, the banker doubled. Online, each hand and every tile thrown face down stay hidden. Sharp plays each hand out many times over the tiles it has not seen.
+- **Kriegspiel** (Wing V, 1899): Henry Michael Temple's chess in the dark. Only your own army stands on your board; behind a screen, an umpire rules on every move, says "No" to an illegal one, and announces captures by square, checks by their line, and pawn tries. The Scribe plays blind too, from its own pieces and what it hears, keeping a list of where the enemy king may be. Online, the server sends each player only their own side, and the other's moves only as the umpire announced them (a new `moveFor` in the referee's views); at the end both armies are shown.
+- **Fixes:** Liar's Dice's table passed nothing to the dice sound, which threw when sound was on. Wing V's placard now counts all its tables (twenty-one, with Kriegspiel).
+- **Docs:** a page and turn diagram for each, the placards checked in the fact-check notes, the Scribe's methods and strength, the options, the online and WordPress guides; 109 exhibits, 105 playable, 103 online.
+- **Tests:** rules tests for all three (scoring, servida, the Double Generala; the tiles, sets, what beats what, discarding a set tile by tile, the settlement, the last single trick; a try refused, announcements of captures and checks, a page playing from the umpire's words alone, a Scribe that does not look at the other side), and an online test that the other side and the squares of its moves never reach a Kriegspiel player.
+
 ## 0.79.0: Sixteen Soldiers, Sungka and Durak
 
 Three new playable exhibits, against the Scribe, with friends at one screen, online, and as print and play.

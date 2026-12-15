@@ -92,6 +92,9 @@ Each exhibit's page in [games/](games/README.md) repeats its placard, the rules 
 - Wikipedia: Sixteen Soldiers, after Henry Parker, *Ancient Ceylon* (1909), and the Bangla Academy
 - Wikipedia: Sungka; Mancala World: Sungka (the opening)
 - Wikipedia: Durak; pagat.com: Podkidnoy Durak
+- Wikipedia: Generala, Yacht (dice game), Yahtzee, Cacho Alalay; playonlinedicegames.com: Generala
+- pagat.com: Tien Gow; Wikipedia: Tien Gow, Chinese dominoes; navpil.github.io: Tien Gow
+- Wikipedia: Kriegspiel (chess); The Chess Variant Pages: Kriegspiel
 - Wikipedia: Dara (game); Ludii: Dara; Board and Pieces: Derrah, after Provenzo and Provenzo, *Play It Again* (1981)
 - Wikipedia: Adugo; Ludii: Adugo, after Lima (2004) and Ferreira and others (2008); Ludoteca São Paulo Leituras: Regras do jogo da onça
 - Wikipedia: Toguz korgool, after the Toguz Korgool Federation

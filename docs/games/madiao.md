@@ -4,7 +4,7 @@
 
 **Wing VI · Games of the World** · by c. 1600 CE · China · the late Ming
 
-[← Ganjifa](ganjifa.md) · [All games](README.md) · [Makruk →](makruk.md)
+[← Ganjifa](ganjifa.md) · [All games](README.md) · [Tien Gow →](tiengow.md)
 
 | | |
 | --- | --- |

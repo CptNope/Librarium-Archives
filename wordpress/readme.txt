@@ -60,6 +60,9 @@ Online play is off unless you set the shortcode's online attribute (or the widge
 
 == Changelog ==
 
+= 0.80.0 =
+* Three new playable exhibits: Generala, the dice game of Latin America, for two to four; Tien Gow, the trick-taking game of Chinese dominoes; and Kriegspiel, chess in the dark with an umpire, where each side sees only its own pieces.
+
 = 0.79.0 =
 * Three new playable exhibits: Sixteen Soldiers (sholo guti) of Sri Lanka, India and Bangladesh; Sungka, the Philippine mancala; and Durak, the Russian card game for two to six where only the fool loses.
 

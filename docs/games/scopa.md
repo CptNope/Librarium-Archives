@@ -114,7 +114,7 @@ Keys, the move list, replays and the guide are the same at every table: see [Vis
 
 ## How the Scribe plays
 
-**Method:** Hidden information: plays only from what it can see; L'Attaque, from the fights it has seen; Salvo, from the shots it has fired; Liar's Dice, from its own dice and the bids; Durak, from its own hand and the table. See [the Scribe](../scribe.md).
+**Method:** Hidden information: plays only from what it can see; L'Attaque, from the fights it has seen; Salvo, from the shots it has fired; Liar's Dice, from its own dice and the bids; Durak, from its own hand and the table; Kriegspiel, blind: from its own pieces and the umpire's words. See [the Scribe](../scribe.md).
 
 **Games with hidden cards and tiles:** Scores each play for the cards taken (coins, sevens, the settebello) and a sweep, less the chance the other player can sweep what is left or take a seven, from the cards it has not seen. Sharp counts every card already taken; Fair remembers only the table. Gentle often plays at random
 

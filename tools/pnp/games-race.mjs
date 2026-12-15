@@ -649,6 +649,32 @@ export const GAMES = {
       'Whoever lost a die starts the next round, and everyone shakes again. A player with no dice left is out; the last with dice wins.',
     ],
   },
+  generala: {
+    players: 'For two to four players',
+    board: () => {
+      // The score card: a column for each of four players, a row for each box, the total at the foot.
+      const rows = ['Ones', 'Twos', 'Threes', 'Fours', 'Fives', 'Sixes', 'Escalera', 'Full', 'Poker', 'Generala', 'Double Generala', 'Total'];
+      const W = 180, rh = 13, top = 22, H = top + rh * (rows.length + 1) + 6, left = 52, cw = (W - left - 6) / 4, o = [frame(W, H)];
+      o.push(text(W / 2, 12, 'Generala', 7, { weight: 700 }));
+      for (let s = 0; s < 4; s++) o.push(rect(left + s * cw, top, cw, rh, '#efe2c4'), text(left + (s + 0.5) * cw, top + rh / 2, 'Name', 3.6));
+      rows.forEach((r, i) => {
+        const y = top + rh * (i + 1);
+        o.push(rect(6, y, left - 6, rh, i === rows.length - 1 ? '#efe2c4' : WASH), text(9, y + rh / 2, r, 4, { anchor: 'start', weight: i === rows.length - 1 ? 700 : 400 }));
+        for (let s = 0; s < 4; s++) o.push(rect(left + s * cw, y, cw, rh, i === rows.length - 1 ? '#efe2c4' : '#fbf6ea'));
+      });
+      return { w: W, h: H, body: o.join('') };
+    },
+    boardNote: 'The score card (la planilla): copy it for more games. Leave the Double Generala row out unless you play with it.',
+    needs: ['Five ordinary dice, a cup (or a cupped hand) and a pencil'],
+    rules: [
+      'Each turn, throw all five dice. You may keep any of them and throw the rest again, up to twice more; then fill one empty box on your score card with that throw. Every box is filled once, so ten turns (eleven with the Double Generala) make a game.',
+      'Ones to Sixes score the dice showing that number (three fours in Fours score 12). Escalera, 1-2-3-4-5 or 2-3-4-5-6, scores 20; Full, three of one number and two of another, 30; Poker, four alike, 40; Generala, five alike, 50.',
+      'An Escalera, Full or Poker made on the turn\'s first throw (servida) scores 5 more. A Generala on the first throw wins the game at once, as long as your Generala box is empty.',
+      'A throw may go in any box it fits; five alike also count as a Full or a Poker. If nothing fits, or you would rather not, cross out a box: it scores 0 and is filled.',
+      'If you like, play with a Double Generala: a second Generala, once the first is scored, scores 100.',
+      'When every box is filled, the highest total wins.',
+    ],
+  },
   zohnahl: {
     players: 'For two players',
     board: () => {
