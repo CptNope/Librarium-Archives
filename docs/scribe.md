@@ -215,6 +215,9 @@ Every Scribe is checked by simulation, playing level against level with seats sw
 | Toguz Korgool | 16–0 | 13–3 | 16 each, seats swapped |
 | Sixteen Soldiers | 12–0 | 1–0, 11 drawn | 12 each, seats swapped; two careful sides stand off until the sixty-move count |
 | Sungka | 17–3 | 12–8 | 20 each, seats swapped; Fair against Fair 9–11, the first seat winning 9, now that both open at once (taking turns from the start, the first seat won all 40) |
+| Generala | 28–12 | 55–43, 2 tied | 40 and 100 games of two, seats swapped; Fair scores 134 a game to Gentle's 98, Sharp 146 to Fair's 143: the dice decide much |
+| Tien Gow (two seats at the level, two at the level below) | top score in 38 games to 23 | top score in 29 games to 12 | 60 and 40 games of four hands, seats swapped (a shared top counts for both) |
+| Kriegspiel | 13–5, 42 drawn | 7–4, 49 drawn | 60 games each, colours swapped; blind, both sides take pieces far more readily than they mate, and most games end by the fifty-move rule |
 | Durak (one seat at the level, two at the level below) | the fool in 6% of games | the fool in 29% of games | 1,000 and 1,500 games of three players; a Fair seat among Fair ones is the fool in 32%, so the deal decides much |
 | Surakarta | 10–0 | 9–3 | 10 and 12, colours swapped |
 | Salvo | 59% | 57% | 400 and 200 games, seats swapped; the first player's salvo would win three games in four, so a round always ends with both salvos |

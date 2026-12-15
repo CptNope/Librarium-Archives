@@ -90,6 +90,12 @@ Keys, the move list, replays and the guide are the same at every table: see [Vis
 
 **Games with hidden cards and tiles:** Plays blind, as you do: it reads only its own pieces and what the umpire announces. It pictures the enemy army where it began, less every piece it has taken (Sharp also puts an enemy piece on each square where one of its own was taken), and keeps a list of the squares the enemy king may be on: after each enemy move the king may have stepped, and it cannot stand where the Scribe's pieces stand or attack; a check narrows it to the attacked squares, no check rules them out. It tries first a pawn capture when there is a Try, a recapture where it has just lost a piece, a way out of check, then the move that develops its pieces best against the pictured army, avoiding squares the pictured pawns attack. Late in the game it pushes pawns to queen, and with the enemy nearly bare (it knows how many men are left: sixteen less its captures) it hunts, spreading its heavy pieces over the squares the king may be on. Gentle tries any move, and a pawn capture when it hears Try.
 
+**Measured strength**
+
+| Fair vs Gentle | Sharp vs Fair | Games |
+| --- | --- | --- |
+| 13–5, 42 drawn | 7–4, 49 drawn | 60 games each, colours swapped; blind, both sides take pieces far more readily than they mate, and most games end by the fifty-move rule |
+
 ## Sources
 
 Checked in [the placard fact-check](../fact-check.md):

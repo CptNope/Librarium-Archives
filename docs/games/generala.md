@@ -105,6 +105,12 @@ Keys, the move list, replays and the guide are the same at every table: see [Vis
 
 **Games with hidden cards and tiles:** Works out exactly, over every way the dice can fall, which dice to keep and when to stop: Sharp looks across both throws to come, Fair only at the next. It fills the box that gains most over what the box is worth left open, so it crosses out Ones rather than waste a good Full. Gentle keeps its commonest face, takes the most points it can see, and now and then fills a box at random.
 
+**Measured strength**
+
+| Fair vs Gentle | Sharp vs Fair | Games |
+| --- | --- | --- |
+| 28–12 | 55–43, 2 tied | 40 and 100 games of two, seats swapped; Fair scores 134 a game to Gentle's 98, Sharp 146 to Fair's 143: the dice decide much |
+
 ## Sources
 
 Checked in [the placard fact-check](../fact-check.md):

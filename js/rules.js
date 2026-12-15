@@ -8903,7 +8903,7 @@
       // How many enemy men are left is known exactly: sixteen, less every capture it has made. With the enemy
       // nearly bare, it hunts: it spreads its heavy pieces to cover as many squares as it can, squeezing the king.
       const left = 16 - this.log.filter(a => a.kind === 'move' && a.pl === pl && a.cap !== null).length;
-      const hunt = left <= 6 && own.some(t => t === 2 || t === 5), K = new Set(this.side[pl].kb), track = hunt || lvl === 'sharp';
+      const hunt = left <= 3 && own.some(t => t === 2 || t === 5), K = new Set(this.side[pl].kb), track = hunt;
       // How many of the squares the enemy king may be on a move would attack (checking it, or fencing it in).
       const onK = () => { let n = 0; const O = Object.create(CHESS); O.b = C.b.map(v => (v && C.owner(v) === pl ? v : 0)); for (const k of K) if (O.attacked(k, pl)) n++; return n; };
       const onK0 = track ? onK() : 0;
