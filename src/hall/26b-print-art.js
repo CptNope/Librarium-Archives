@@ -13,6 +13,7 @@ const PRINT_ART = {
   rithmo: (pl, v) => { delete rmTexCache[pl + ':' + v]; return rmFace(pl, v); },
   domino: t => { delete DM_FACE[t]; return dmFace(t).map; }, // dmFace gives the material
   madiao: c => { mdFaceCache.delete(c); return mdFace(c); },
+  tiengow: t => { delete TG_FACES[t]; return tgFaceMat(t).map; }, // tgFaceMat gives the material
   tarot: c => { tcFaceCache.delete(c); return tcFace(c); },
   hanafuda: c => { hfFaceCache.delete(c); return hfFace(c); },
   touring: c => { trFaceCache.delete(c); return trFace(c); },

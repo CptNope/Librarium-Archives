@@ -4524,3 +4524,211 @@ test('Durak: games play out at every size and level, with the people seats, and 
   }
   rules.setLevel('fair'); DKG.seats = 3;
 });
+
+// Generala: five dice, three throws a turn, a box of the card filled each turn.
+const GLG = rules.generala;
+const glFix = faces => { let k = 0; const was = Math.random; Math.random = () => (faces[k++ % faces.length] - 1) / 6 + 0.01; return () => { Math.random = was; }; };
+test('Generala: the boxes score as the card says, with 5 more for a hand made at the first throw', () => {
+  const p = GLG.points;
+  assert.equal(p([4, 4, 4, 2, 6], '4'), 12); assert.equal(p([4, 4, 4, 2, 6], '2'), 2); assert.equal(p([4, 4, 4, 2, 6], 'full'), 0);
+  assert.equal(p([2, 3, 4, 5, 6], 'escalera'), 20); assert.equal(p([5, 4, 3, 2, 1], 'escalera', true), 25); assert.equal(p([1, 3, 4, 5, 6], 'escalera'), 0, 'no straight that skips a face');
+  assert.equal(p([3, 3, 5, 5, 5], 'full'), 30); assert.equal(p([3, 3, 5, 5, 5], 'full', true), 35);
+  assert.equal(p([6, 6, 6, 6, 1], 'poker'), 40); assert.equal(p([6, 6, 6, 6, 6], 'poker'), 40, 'five alike is also four of a kind');
+  assert.equal(p([2, 2, 2, 2, 2], 'generala'), 50); assert.equal(p([2, 2, 2, 2, 2], 'generala', true), 50, 'no bonus on a Generala');
+});
+test('Generala: throw, keep, throw again, fill a box; the turn passes and the card fills', () => {
+  GLG.seats = 2; GLG.setVariant('classic'); GLG.init();
+  assert.deepEqual(GLG.legal(0).map(m => m.kind), ['roll'], 'a turn starts with the first throw');
+  assert.deepEqual(GLG.legal(1), [], 'and only for the player to move');
+  let undo = glFix([3, 3, 5, 6, 1]); GLG.apply({ pl: 0, seat: 0, kind: 'roll' }); undo();
+  assert.deepEqual(GLG.faces, [3, 3, 5, 6, 1]); assert.equal(GLG.rolls, 1);
+  const ms = GLG.legal(0);
+  assert.equal(ms.filter(m => m.kind === 'hold').length, 5); assert.equal(ms.filter(m => m.kind === 'score').length, 10);
+  GLG.apply({ pl: 0, seat: 0, kind: 'hold', i: 0 }); GLG.apply({ pl: 0, seat: 0, kind: 'hold', i: 1 });
+  undo = glFix([3, 4, 4]); GLG.apply({ pl: 0, seat: 0, kind: 'roll' }); undo();
+  assert.deepEqual(GLG.faces, [3, 3, 3, 4, 4], 'the kept dice stay');
+  assert.equal(GLG.legal(0).find(m => m.box === 'full').pts, 30, 'no bonus after the first throw');
+  GLG.apply({ pl: 0, seat: 0, kind: 'score', box: 'full' });
+  assert.equal(GLG.card[0].full, 30); assert.equal(GLG.toMove, 1); assert.equal(GLG.rolls, 0); assert.ok(GLG.held.every(h => !h));
+  // After a third throw, only boxes remain; a box crossed out scores 0.
+  for (let k = 0; k < 3; k++) GLG.apply({ pl: 1, seat: 1, kind: 'roll' });
+  assert.ok(GLG.legal(1).every(m => m.kind === 'score'));
+  const bad = GLG.legal(1).find(m => m.pts === 0); GLG.apply(bad); assert.equal(GLG.card[1][bad.box], 0);
+});
+test('Generala: five alike at the first throw wins at once (servida), while the Generala box is open', () => {
+  GLG.seats = 3; GLG.init();
+  const undo = glFix([6, 6, 6, 6, 6]); GLG.apply({ pl: 0, seat: 0, kind: 'roll' }); undo();
+  assert.ok(GLG.over); assert.equal(GLG.over.winner, 0); assert.match(GLG.over.text, /servida/);
+  GLG.init(); GLG.card[0].generala = 50;
+  const u2 = glFix([2, 2, 2, 2, 2]); GLG.apply({ pl: 0, seat: 0, kind: 'roll' }); u2();
+  assert.ok(!GLG.over, 'with the Generala box filled, it is only a throw');
+  GLG.seats = 2;
+});
+test('Generala: the Double Generala takes a second Generala, only once the first is scored', () => {
+  GLG.seats = 2; GLG.setVariant('doble'); GLG.init();
+  assert.equal(GLG.boxes().length, 11);
+  GLG.faces = [4, 4, 4, 4, 4]; GLG.rolls = 2;
+  assert.equal(GLG.legal(0).find(m => m.box === 'doble').pts, 0, 'not before a Generala');
+  GLG.card[0].generala = 50;
+  assert.equal(GLG.legal(0).find(m => m.box === 'doble').pts, 100);
+  GLG.setVariant('classic');
+});
+test('Generala: every Scribe plays whole games, filling every box', () => {
+  for (const lvl of ['gentle', 'fair', 'sharp']) {
+    rules.setLevel(lvl); GLG.seats = lvl === 'fair' ? 3 : 2; GLG.init(); GLG.people = GLG.seatList().map(() => true);
+    let k = 0;
+    while (!GLG.over && k++ < 2000) for (const m of GLG.aiPlan()) { const legal = GLG.legal(m.seat); assert.ok(legal.some(x => x.kind === m.kind && x.i === m.i && x.box === m.box), `${lvl}: ${JSON.stringify(m)}`); GLG.apply(m); if (GLG.over) break; }
+    assert.ok(GLG.over, lvl);
+    if (!/servida/.test(GLG.over.text)) for (const s of GLG.seatList()) assert.equal(GLG.open(s).length, 0);
+    delete GLG.people;
+  }
+  rules.setLevel('fair'); GLG.seats = 2;
+});
+
+// Tien Gow: 32 Chinese dominoes, tricks of one to four tiles, the last trick wins the hand.
+const TWG = rules.tiengow;
+const twTot = () => TWG.hands.flat().length + TWG.trick.reduce((n, p) => n + p.tiles.length, 0) + TWG.tricks.reduce((a, b) => a + b, 0) * 1;
+test('Tien Gow: the 32 tiles, two of each civil kind and one of each military tile', () => {
+  const key = t => TWG.PIPS[t].join('-');
+  const civil = Array.from({ length: 22 }, (_, t) => key(t)), mil = Array.from({ length: 10 }, (_, t) => key(22 + t));
+  assert.equal(new Set(civil).size, 11); assert.equal(new Set(mil).size, 10);
+  assert.equal(new Set(civil.concat(mil)).size, 21, 'every throw of two dice once');
+  assert.deepEqual(TWG.PIPS[0], [6, 6]); assert.deepEqual(TWG.PIPS[2], [1, 1]); assert.deepEqual(TWG.PIPS[22], [3, 6]); assert.deepEqual(TWG.PIPS[31], [1, 2]);
+});
+test('Tien Gow: what makes a play, and what beats it', () => {
+  const c = TWG.combo;
+  assert.equal(c([0]).sub, 'civil'); assert.equal(c([22]).sub, 'military');
+  assert.ok(c([0, 1]) && c([0, 1]).sub === 'civil', 'two Heavens'); assert.equal(c([0, 2]), null, 'Heaven and Earth are not a pair');
+  assert.equal(c([22, 23]).sub, 'military'); assert.equal(c([22, 24]), null, 'a nine and an eight are not a pair');
+  assert.equal(c([28, 31]).sub, 'supreme'); assert.equal(c([0, 22]).sub, 'mixed', 'Heaven Nine'); assert.equal(c([0, 24]), null, 'Heaven goes with a nine');
+  assert.equal(c([0, 1, 22]).sub, '21'); assert.equal(c([0, 22, 23]).sub, '12'); assert.equal(c([0, 1, 22, 23]).type, 4); assert.equal(c([0, 1, 22, 24]), null);
+  TWG.init(); TWG.people = [true, true, true, true];
+  TWG.hands = [[2, 3, 24, 25, 4, 6, 8, 10], [0, 30, 1, 13, 14, 16, 18, 20], [12, 29, 5, 7, 9, 11, 15, 17], [22, 23, 26, 27, 28, 31, 19, 21]];
+  TWG.banker = 0; TWG.toMove = 0; TWG.trick = []; TWG.k = 0;
+  const lead = TWG.legal(0).filter(m => m.kind === 'lead');
+  assert.ok(lead.some(m => m.tiles.join() === '2,3'), 'the pair of Earths'); assert.ok(lead.some(m => m.tiles.join() === '2,3,24,25'), 'Earth and Eight, all four');
+  TWG.apply({ pl: 0, seat: 0, kind: 'lead', tiles: [2] });
+  assert.equal(TWG.toMove, 3, 'play goes counter-clockwise: you, East, North, West');
+  // East has no civil tile above Earth except none: every play is face down; the military tiles cannot beat a civil lead.
+  assert.ok(TWG.legal(3).every(m => m.kind === 'down'));
+  TWG.apply({ pl: 3, seat: 3, kind: 'down', tile: 31 });
+  // North holds no civil tile above Earth. West holds Heaven, which beats it.
+  assert.ok(TWG.legal(2).every(m => m.kind === 'down'));
+  TWG.apply({ pl: 2, seat: 2, kind: 'down', tile: 12 });
+  assert.ok(TWG.legal(1).some(m => m.kind === 'beat' && m.tiles[0] === 0));
+  const r = TWG.apply({ pl: 1, seat: 1, kind: 'beat', tiles: [0] });
+  assert.equal(TWG.tricks[1], 1); assert.equal(TWG.toMove, 1); assert.match(r.note, /takes the trick with Heaven/);
+  delete TWG.people;
+});
+test('Tien Gow: a set is followed tile by tile face down; a trick of two counts two', () => {
+  TWG.init(); TWG.people = [true, true, true, true];
+  TWG.hands = [[0, 1, 4, 6, 8, 10, 12, 14], [2, 3, 5, 7, 9, 11, 13, 15], [16, 17, 18, 19, 20, 21, 22, 23], [24, 25, 26, 27, 28, 29, 30, 31]];
+  TWG.banker = 0; TWG.toMove = 0; TWG.trick = []; TWG.k = 0;
+  TWG.apply({ pl: 0, seat: 0, kind: 'lead', tiles: [0, 1] });
+  assert.equal(TWG.k, 2);
+  assert.ok(TWG.legal(3).every(m => m.kind === 'down'), 'nothing beats two Heavens');
+  TWG.apply({ pl: 3, seat: 3, kind: 'down', tile: 24 });
+  assert.equal(TWG.toMove, 3, 'the same player throws a second tile');
+  TWG.apply({ pl: 3, seat: 3, kind: 'down', tile: 25 });
+  for (const s of [2, 1]) { TWG.apply(TWG.legal(s).find(m => m.kind === 'down')); TWG.apply(TWG.legal(s).find(m => m.kind === 'down')); }
+  assert.equal(TWG.tricks[0], 2); assert.equal(TWG.nTiles, 8);
+  delete TWG.people;
+});
+test('Tien Gow: the settlement against four tricks, the banker doubled, and the last single trick', () => {
+  TWG.init(); TWG.banker = 0;
+  TWG.tricks = [3, 0, 4, 1]; TWG.bonus = [0, 0, 0, 0];
+  // Winner East (3) took 1: South (banker) 3 pays 1 doubled, West 0 pays 5, North 4 is even.
+  assert.deepEqual(TWG.payments(3), [-2, -5, 0, 7]);
+  TWG.tricks = [8, 0, 0, 0];
+  assert.deepEqual(TWG.payments(0), [60, -20, -20, -20], 'all eight: every payment doubled again');
+  // Seven tiles each played, and the last trick a single: who took nothing cannot win it.
+  TWG.init(); TWG.people = [true, true, true, true];
+  TWG.hands = [[5], [0], [9], [12]]; TWG.tricks = [4, 0, 2, 2]; TWG.nTiles = 28; TWG.toMove = 0; TWG.trick = []; TWG.k = 0;
+  TWG.apply({ pl: 0, seat: 0, kind: 'lead', tiles: [5] });
+  TWG.apply(TWG.legal(3)[0]); TWG.apply(TWG.legal(2)[0]);
+  assert.ok(TWG.legal(1).every(m => m.kind === 'down'), 'West holds Heaven but has taken nothing');
+  delete TWG.people;
+});
+test('Tien Gow: every Scribe plays whole games, every tile accounted for', () => {
+  for (const lvl of ['gentle', 'fair', 'sharp']) {
+    rules.setLevel(lvl); TWG.setVariant('4'); TWG.init(); TWG.people = [true, true, true, true];
+    let k = 0;
+    while (!TWG.over && k++ < 3000) {
+      if (TWG.need === 'next') { assert.equal(TWG.nTiles, 32); TWG.apply({ pl: 0, kind: 'next' }); continue; }
+      const m = TWG.aiPlan()[0], s = TWG.toMove;
+      assert.ok(TWG.legal(s).some(x => x.kind === m.kind && String(x.tiles) === String(m.tiles) && x.tile === m.tile), `${lvl} ${JSON.stringify(m)}`);
+      TWG.apply(m);
+    }
+    assert.ok(TWG.over, lvl); assert.equal(TWG.score.reduce((a, b) => a + b, 0), 0, 'the scores balance');
+    delete TWG.people;
+  }
+  rules.setLevel('fair');
+});
+
+// Kriegspiel: chess with an umpire; each side sees only its own pieces.
+const KSG = rules.kriegspiel;
+const ksTry = (pl, from, to) => KSG.apply({ pl, from, to });
+const ksSq = s => 'abcdefgh'.indexOf(s[0]) + (+s[1] - 1) * 8;
+test('Kriegspiel: a legal try is made; an illegal one is answered No, and the same player tries again', () => {
+  KSG.init();
+  assert.equal(KSG.side[0].b.filter(Boolean).length, 16); assert.equal(KSG.side[1].b.filter(Boolean).length, 16);
+  const tries = KSG.legal(0);
+  assert.ok(tries.some(m => m.from === ksSq('e2') && m.to === ksSq('d3')), 'a pawn capture may always be tried');
+  let r = ksTry(0, ksSq('e2'), ksSq('d3'));
+  assert.equal(r.moveFacts.ok, false); assert.equal(KSG.cur, 0); assert.match(r.publicNote, /tries a move: No|try a move: No/);
+  assert.ok(!r.publicNote.includes('e2'), 'the other player does not hear the move tried');
+  assert.ok(!KSG.legal(0).some(m => m.from === ksSq('e2') && m.to === ksSq('d3')), 'a refused try is not offered again this turn');
+  r = ksTry(0, ksSq('e2'), ksSq('e4'));
+  assert.equal(r.moveFacts.ok, true); assert.equal(KSG.cur, 1); assert.deepEqual(KSG.side[0].tried, []);
+  assert.equal(KSG.side[0].b[ksSq('e4')], 6);
+});
+test('Kriegspiel: the umpire announces a capture by its square, a check by its line, and a pawn try', () => {
+  KSG.init();
+  for (const [pl, a, b] of [[0, 'e2', 'e4'], [1, 'd7', 'd5']]) ksTry(pl, ksSq(a), ksSq(b));
+  assert.equal(KSG.last.tries, true, 'White may take on d5: Try!');
+  const r = ksTry(0, ksSq('e4'), ksSq('d5'));
+  assert.equal(r.moveFacts.cap, ksSq('d5')); assert.match(r.publicNote, /Capture on d5/);
+  assert.equal(KSG.side[1].b[ksSq('d5')], 0);
+  // A check on the e-file: a white rook on an open file. (The board set by hand.)
+  KSG.init(); KSG.side[0].b = Array(64).fill(0); KSG.side[1].b = Array(64).fill(0);
+  KSG.side[0].b[ksSq('e1')] = 1; KSG.side[0].b[ksSq('a2')] = 5; KSG.side[1].b[ksSq('e8')] = 1; KSG.side[0].castle = [false, false]; KSG.side[1].castle = [false, false];
+  const c = ksTry(0, ksSq('a2'), ksSq('e2'));
+  assert.deepEqual(c.moveFacts.check, ['file']); assert.match(c.publicNote, /Check on the file/);
+  // Diagonals: from h8, the long diagonal is a1-h8.
+  KSG.init(); KSG.side[0].b = Array(64).fill(0); KSG.side[1].b = Array(64).fill(0);
+  KSG.side[0].b[ksSq('e1')] = 1; KSG.side[0].b[ksSq('c1')] = 3; KSG.side[1].b[ksSq('h8')] = 1; KSG.side[0].castle = [false, false]; KSG.side[1].castle = [false, false];
+  assert.deepEqual(ksTry(0, ksSq('c1'), ksSq('b2')).moveFacts.check, ['long']);
+});
+test('Kriegspiel: a page holding only its own side plays both players\' moves from what the umpire said', () => {
+  KSG.init();
+  const page = Object.create(KSG); page.init(); page.side[1] = null; page.ep = null; page.quiet = null;
+  const moves = [[0, 'e2', 'e4'], [1, 'd7', 'd5'], [0, 'e4', 'd5'], [1, 'd8', 'd5']];
+  for (const [pl, a, b] of moves) {
+    const r = ksTry(pl, ksSq(a), ksSq(b)), f = r.moveFacts;
+    const m = pl === 0 ? Object.assign({ pl, from: ksSq(a), to: ksSq(b) }, f) : f.ok ? { pl, hidden: true, ok: true, cap: f.cap, ep: f.ep, check: f.check, tries: f.tries } : { pl, hidden: true, ok: false };
+    page.apply(m);
+  }
+  assert.deepEqual(page.side[0], KSG.side[0], 'the page keeps its own side as the umpire does, the pawn taken on d5 gone');
+  assert.equal(page.ply, KSG.ply); assert.deepEqual(page.log, KSG.log);
+});
+test('Kriegspiel: the Scribe plays from its own pieces and the umpire only', () => {
+  for (const lvl of ['gentle', 'fair', 'sharp']) {
+    rules.setLevel(lvl); KSG.init();
+    // Moving the white pieces about must not change what Black's Scribe would try, given the same announcements.
+    const black = () => { const was = Math.random; Math.random = () => 0.42; try { return JSON.stringify(KSG.aiPlan(1)); } finally { Math.random = was; } };
+    ksTry(0, ksSq('g1'), ksSq('f3'));
+    const a = black(), keep = KSG.side[0].b.slice();
+    KSG.side[0].b = KSG.side[0].b.map(() => 0); KSG.side[0].b[ksSq('a1')] = 1;
+    assert.equal(black(), a, lvl); KSG.side[0].b = keep;
+  }
+  rules.setLevel('fair');
+});
+test('Kriegspiel: Scribes play whole games to an end', () => {
+  for (const lvl of ['gentle', 'fair', 'sharp']) {
+    rules.setLevel(lvl); KSG.init();
+    let k = 0;
+    while (!KSG.over && k++ < 8000) { const pl = KSG.cur, [m] = KSG.aiPlan(pl); assert.ok(m, `${lvl} has a try`); KSG.apply(m); }
+    assert.ok(KSG.over, lvl);
+  }
+  rules.setLevel('fair');
+});

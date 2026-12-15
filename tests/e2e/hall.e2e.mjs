@@ -25,7 +25,7 @@ let server, browser, page, base;
 const errors = [];
 
 // Every table a test touches is marked as seen, so its rules panel stays shut; the Scribe plays Gentle to keep it quick.
-const SEEN = ['newqueen', 'chess', 'dotsboxes', 'ur', 'snakes', 'tables', 'zohnahl', 'chinese', 'chaturaji', 'gin', 'touring', 'bao', 'scopa', 'patience', 'cassino', 'faro', 'bridge', 'euchre', 'puluc', 'salvo', 'poker', 'mehen', 'surakarta', 'vingtun', 'liubo', 'pegs', 'dudo', 'dara', 'adugo', 'toguz', 'sholo', 'sungka', 'durak'];
+const SEEN = ['generala', 'tiengow', 'kriegspiel', 'newqueen', 'chess', 'dotsboxes', 'ur', 'snakes', 'tables', 'zohnahl', 'chinese', 'chaturaji', 'gin', 'touring', 'bao', 'scopa', 'patience', 'cassino', 'faro', 'bridge', 'euchre', 'puluc', 'salvo', 'poker', 'mehen', 'surakarta', 'vingtun', 'liubo', 'pegs', 'dudo', 'dara', 'adugo', 'toguz', 'sholo', 'sungka', 'durak'];
 async function open(path = 'index.html') {
   page = await browser.newPage({ viewport: { width: 900, height: 560 } });
   page.on('pageerror', e => errors.push(String(e).slice(0, 300)));
@@ -654,6 +654,45 @@ test('newer still: Sixteen Soldiers moves, Sungka opens at once and sows, Durak 
   await sleep(1500);
   const n = await page.evaluate(() => { const G = window.__archives.play.game; return G.hands.flat().length + G.discard.length + G.talon.length + (G.turnUp !== null ? 1 : 0) + G.table.reduce((k, t) => k + (t.d === null ? 1 : 2), 0); });
   assert.equal(n, 36);
+  await leave();
+});
+
+test('newest: Generala throws, keeps and scores; Tien Gow leads and takes; Kriegspiel shows only your army', { timeout: LONG * 3 }, async () => {
+  // Generala: throw, keep two dice, throw again, and fill a box from the card.
+  await sit('generala'); await sleep(1500);
+  await yourTurn();
+  await page.evaluate(() => { const M = window.__archives; M.choose(M.play.moves.find(m => m.kind === 'roll')); });
+  await page.waitForFunction(() => window.__archives.play.game.rolls === 1 && window.__archives.play.phase === 'choose', null, { timeout: LONG });
+  await page.evaluate(() => { const M = window.__archives; M.choose(M.play.moves.find(m => m.kind === 'hold' && m.i === 0)); });
+  await page.waitForFunction(() => window.__archives.play.game.held[0] && window.__archives.play.phase === 'choose', null, { timeout: LONG });
+  const kept = await page.evaluate(() => window.__archives.play.game.faces[0]);
+  await page.evaluate(() => { const M = window.__archives; M.choose(M.play.moves.find(m => m.kind === 'roll')); });
+  await page.waitForFunction(() => window.__archives.play.game.rolls === 2 && window.__archives.play.phase === 'choose', null, { timeout: LONG });
+  assert.equal(await page.evaluate(() => window.__archives.play.game.faces[0]), kept, 'the kept die stays');
+  assert.ok(await page.evaluate(() => window.__archives.play.moves.filter(m => m.kind === 'score').every(m => window.__archives.play.P.meshesFor(m)[0])), 'every box is a cell on the card');
+  await page.evaluate(() => { const M = window.__archives; M.choose(M.play.moves.find(m => m.kind === 'score')); });
+  await page.waitForFunction(() => Object.values(window.__archives.play.game.card[0]).some(v => v !== null), null, { timeout: LONG });
+  await leave();
+  // Tien Gow: play until a trick is taken; every tile is somewhere.
+  await sit('tiengow'); await sleep(1500);
+  for (let k = 0; k < 6; k++) {
+    await yourTurn(LONG * 2);
+    if (await page.evaluate(() => window.__archives.play.game.tricks.some(t => t > 0))) break;
+    await page.evaluate(() => { const M = window.__archives; M.choose(M.play.moves[0]); });
+    await sleep(600);
+  }
+  assert.ok(await page.evaluate(() => window.__archives.play.game.tricks.some(t => t > 0)), 'a trick is taken');
+  await leave();
+  // Kriegspiel: e2-e4 is made; a pawn capture onto an empty square is refused; the Scribe's army is never drawn.
+  await sit('kriegspiel'); await sleep(1500);
+  await yourTurn();
+  await page.evaluate(() => { const M = window.__archives; M.choose(M.play.moves.find(m => m.from === 12 && m.to === 28)); });
+  await yourTurn(LONG * 2);
+  assert.equal(await page.evaluate(() => window.__archives.play.game.side[0].b[28]), 6);
+  await page.evaluate(() => { const M = window.__archives; M.choose(M.play.moves.find(m => m.from === 11 && m.to === 18)); });
+  await page.waitForFunction(() => window.__archives.play.phase === 'choose' && window.__archives.play.game.side[0].tried.length === 1, null, { timeout: LONG });
+  assert.equal(await page.evaluate(() => window.__archives.play.P.pieces.filter(p => p.visible && p.userData.pl === 1).length), 0, 'none of the Scribe\'s pieces shows');
+  assert.ok(await page.evaluate(() => [...document.querySelectorAll('#lm-moves li .t')].every(li => !/[a-h][1-8]–[a-h][1-8]/.test(li.textContent) || !li.closest('li').classList.contains('them'))));
   await leave();
 });
 

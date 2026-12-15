@@ -594,9 +594,9 @@ const STOPS = [
     eyebrow: 'Wing V · Librarium Archives', status: null, begin: 'mansion',
     body: [
       'With cheap colour printing, board games became products. Publishers in Salem, Springfield, London and Ravensburg sold games about virtue, money and getting ahead, and inventors patented their ideas. This wing runs from the first American board games to the ancestors of games still on the shelf, and ends with Librarium\'s own.',
-      'All seventeen tables are open: the Mansion of Happiness, Euchre, Conquian, the Checkered Game of Life, Pinochle, Reversi, Halma, Hearts, Dots and Boxes, Chinese checkers, the Landlord\'s Game, L\'Attaque, Gin Rummy, Contract Bridge, Spades, Kalah and Hex.'
+      'All twenty-one tables are open: the Mansion of Happiness, Poker, Euchre, Conquian, the Checkered Game of Life, Pinochle, Reversi, Halma, Hearts, Dots and Boxes, Chinese checkers, Kriegspiel, the Landlord\'s Game, Touring, L\'Attaque, Gin Rummy, Contract Bridge, Salvo, Spades, Kalah and Hex.'
     ],
-    facts: [['Tables', 'Mansion of Happiness, Euchre, Conquian, Checkered Game of Life, Pinochle, Reversi, Halma, Hearts, Dots and Boxes, Chinese checkers, the Landlord\'s Game, L\'Attaque, Gin Rummy, Contract Bridge, Spades, Kalah, Hex']],
+    facts: [['Tables', 'Mansion of Happiness, Poker, Euchre, Conquian, Checkered Game of Life, Pinochle, Reversi, Halma, Hearts, Dots and Boxes, Chinese checkers, Kriegspiel, the Landlord\'s Game, Touring, L\'Attaque, Gin Rummy, Contract Bridge, Salvo, Spades, Kalah, Hex']],
   },
   { id: 'mansion', wing: 5, title: 'The Mansion of Happiness', date: '1843 CE', rail: 'Mansion of Happiness',
     eyebrow: 'Salem, Massachusetts', status: ['known', 'Rules survive in print'], game: 'mansion',
@@ -699,6 +699,15 @@ const STOPS = [
     ],
     facts: [['First published', 'Ravensburger, 1892, as Stern-Halma'], ['Renamed', 'J. Pressman & Co., USA, 1928'], ['Board', 'A star of 121 holes']],
     build: buildChinese },
+  { id: 'kriegspiel', wing: 5, title: 'Kriegspiel', short: 'Kriegspiel (chess in the dark)', date: '1899 CE', rail: 'Kriegspiel',
+    eyebrow: 'England · chess with an umpire', status: ['known', 'Still played'], game: 'kriegspiel',
+    note: 'The screen and the umpire\'s board are made for the hall. The table plays the rules of the Chess Variant Pages, with the umpire answering "Any?" every turn; the Scribe plays blind as well, from its own pieces and what the umpire says, and is stronger at taking pieces than at finding a mate.',
+    body: [
+      'Kriegspiel is chess in which neither player sees the other\'s pieces. Each sits at a board of their own, with a screen between them, and an umpire with a third board sees everything. A player tries a move; the umpire says "No" if it is not legal, and the player tries again. He announces only what both may know: that a move was made, the square of a capture but not the pieces, a check and the line it comes along, and whether a pawn can capture. Everything else must be worked out.',
+      'Henry Michael Temple made the game in 1899, borrowing his name from the Kriegsspiel, the war game played on maps that Georg von Reisswitz devised in 1812 for the training of Prussian officers. Strong players took it up, and it has been played ever since in chess clubs. At the RAND Corporation the staff played it across a partition; online it is played as Wild 16 on the Internet Chess Club.'
+    ],
+    facts: [['Board', 'Your own; the umpire\'s sees all'], ['Umpire', '"No", captures, checks, "Try!"'], ['Made by', 'Henry Michael Temple, 1899'], ['Win', 'Checkmate, blind']],
+    build: buildKriegspiel },
   { id: 'landlord', wing: 5, title: 'The Landlord\'s Game', date: '1904 CE', rail: 'Landlord\'s Game',
     eyebrow: 'United States', status: ['known', 'Rules survive in the patent'], game: 'landlord',
     note: 'The board follows the drawing in Magie\'s patent, space for space. At the table you play the patent\'s rules against the Scribe, three times round by default or five as the patent has it.',
@@ -786,9 +795,9 @@ const STOPS = [
     eyebrow: 'Wing VI · Librarium Archives', status: null, begin: 'mutorere',
     body: [
       'The other wings follow one long road, from Egypt and Mesopotamia through Europe to the shop shelf. But play has many homelands. This wing gathers games from the Pacific, Africa, Asia and the Americas: some ancient, some first written down by visitors, most still played today.',
-      'All twenty-seven tables are open: Mū tōrere from Aotearoa New Zealand, Shogi, Gomoku and Hanafuda from Japan, Ganjifa from Mughal India, Ma Diao and Jungle from China, Zohn Ahl from the Kiowa, Puluc from the Maya, Liar\'s Dice from the Andes, Adugo from the Bororo of Brazil, Nard from Iran and the Caucasus, Toguz Korgool from Kyrgyzstan, Makruk from Thailand, Bagh-chal from Nepal, Sixteen Soldiers from Sri Lanka and Bangladesh, Sungka from the Philippines, Surakarta from Java, Kōnane from Hawaiʻi, Yut Nori and Janggi from Korea, Fanorona from Madagascar, Bao from the Swahili coast, Morabaraba from southern Africa, Dara from Nigeria and Niger, and Seega and Tâb from Egypt.'
+      'All twenty-nine tables are open: Mū tōrere from Aotearoa New Zealand, Shogi, Gomoku and Hanafuda from Japan, Ganjifa from Mughal India, Ma Diao, Tien Gow and Jungle from China, Zohn Ahl from the Kiowa, Puluc from the Maya, Liar\'s Dice from the Andes, Generala from Latin America, Adugo from the Bororo of Brazil, Nard from Iran and the Caucasus, Toguz Korgool from Kyrgyzstan, Makruk from Thailand, Bagh-chal from Nepal, Sixteen Soldiers from Sri Lanka and Bangladesh, Sungka from the Philippines, Surakarta from Java, Kōnane from Hawaiʻi, Yut Nori and Janggi from Korea, Fanorona from Madagascar, Bao from the Swahili coast, Morabaraba from southern Africa, Dara from Nigeria and Niger, and Seega and Tâb from Egypt.'
     ],
-    facts: [['Tables', 'Mū tōrere, Shogi, Gomoku, Hanafuda, Ganjifa, Ma Diao, Jungle, Zohn Ahl, Puluc, Liar\'s Dice, Adugo, Nard, Toguz Korgool, Makruk, Bagh-chal, Sixteen Soldiers, Sungka, Surakarta, Kōnane, Yut Nori, Janggi, Fanorona, Bao, Morabaraba, Dara, Seega, Tâb']],
+    facts: [['Tables', 'Mū tōrere, Shogi, Gomoku, Hanafuda, Ganjifa, Ma Diao, Tien Gow, Jungle, Zohn Ahl, Puluc, Liar\'s Dice, Generala, Adugo, Nard, Toguz Korgool, Makruk, Bagh-chal, Sixteen Soldiers, Sungka, Surakarta, Kōnane, Yut Nori, Janggi, Fanorona, Bao, Morabaraba, Dara, Seega, Tâb']],
   },
   { id: 'mutorere', wing: 6, title: 'Mū tōrere', date: 'first described in 1917', rail: 'Mū tōrere',
     eyebrow: 'Aotearoa New Zealand · Māori', status: ['known', 'Still played'], game: 'mutorere',
@@ -843,6 +852,15 @@ const STOPS = [
     ],
     facts: [['Pack', '40 money cards, four suits'], ['Players', 'Four: a banker against three'], ['Banker', 'Must take two of eight tricks'], ['Descendant', 'Mahjong']],
     build: buildMadiao },
+  { id: 'tiengow', wing: 6, title: 'Tien Gow', short: 'Tien Gow (Chinese dominoes)', date: 'rules written c. 1610 CE', rail: 'Tien Gow',
+    eyebrow: 'China · Heaven and Nine', status: ['known', 'Still played'], game: 'tiengow',
+    note: 'The tiles are made for the hall in ebony with white and red pips, after the traditional sets. The table plays the heart of the game as pagat.com gives it: the sets, the rule for the last trick and the settlement against four tricks, with the banker\'s payments doubled; the doubling for how the last trick is won and the banker\'s growing stakes are left out.',
+    body: [
+      'Chinese dominoes are long, narrow tiles of ebony, thirty-two to a set, with every throw of two dice on them: eleven pairs that appear twice, the civil suit, and ten that appear once, the military. Tien Gow, "Heaven and Nine", is their great trick-taking game for four. A player leads one tile, a pair or a set of up to four; the others must play as many tiles, and beat the lead only with a higher play of the very same kind, or throw their tiles away face down. Whoever takes the last trick wins the hand.',
+      'Dominoes were first recorded in China in the 13th century, when Zhou Mi listed them among the goods peddlers sold in Hangzhou, and a legend has them set in order in 1120, under the emperor Huizong. The earliest written rules for Tien Gow are Pan Zhiheng\'s, of about 1610, and his game had no sets of three or four. The suits were first called Chinese and barbarian; the Qing renamed them civil and military. The same tiles are used for Pai Gow, which takes its order of the tiles from Tien Gow.'
+    ],
+    facts: [['Tiles', '32 Chinese dominoes, eight each'], ['Suits', 'Civil (22) and military (10)'], ['Highest', 'Heaven, 6-6, and the nines'], ['Win', 'Take the last trick']],
+    build: buildTiengow },
   { id: 'makruk', wing: 6, title: 'Makruk', date: 'traditional', rail: 'Makruk',
     eyebrow: 'Thailand', status: ['known', 'Still played'], game: 'makruk',
     body: [
@@ -909,6 +927,15 @@ const STOPS = [
     ],
     facts: [['Dice', 'Five each, under a cup'], ['Wild', 'Ones (aces) count as any face'], ['Call', '"Dudo!": I doubt it'], ['Win', 'Be the last with dice']],
     build: buildDudo },
+  { id: 'generala', wing: 6, title: 'Generala', date: 'traditional', rail: 'Generala',
+    eyebrow: 'Latin America · poker dice', status: ['known', 'Still played'], game: 'generala',
+    note: 'The dice, tray and card are made for the hall. The table plays Generala as it is commonly played, with Escalera as 1-2-3-4-5 or 2-3-4-5-6 only and the bonus of 5 for a hand made on the first throw; the Double Generala is under Options.',
+    body: [
+      'Generala is played with five dice, a leather cup and a score card, wherever Spanish and Portuguese are spoken in the Americas, and it is especially loved in Argentina, Uruguay and Paraguay. Each player in turn throws up to three times, keeping what they like between throws, and must fill one box of the card: a number, a straight (escalera), a full house, four of a kind (poker), or five of a kind, the generala itself. Five alike on the first throw, a generala servida, wins the game outright.',
+      'Its hands come from poker dice, the old European game of throwing for poker hands, and no one knows when or where the card of boxes was added. In Bolivia a game built on it, cacho, has tournaments of its own. In English it has a cousin, Yacht, recorded in a book of games in 1938, and Yacht in turn became Yahtzee, sold by Edwin S. Lowe from 1956 after a Canadian couple who played it on their yacht asked him to make gift sets of it.'
+    ],
+    facts: [['Dice', 'Five, three throws a turn'], ['Card', 'Ten boxes, each filled once'], ['Best', 'Generala, five alike: 50'], ['Servida', 'Five alike at the first throw wins']],
+    build: buildGenerala },
   { id: 'adugo', wing: 6, title: 'Adugo', short: 'Adugo (Jaguar and Dogs)', date: 'traditional', rail: 'Adugo',
     eyebrow: 'Brazil · the Bororo of Mato Grosso', status: ['known', 'Still played'], game: 'adugo',
     note: 'The board and stones are made for the hall after boards scratched in the earth. The jaguar\'s chains of jumps follow the Brazilian rules of the jogo da onça; the draw after a hundred moves each is our house rule.',

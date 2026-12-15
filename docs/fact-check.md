@@ -188,6 +188,32 @@ The patent and Wikipedia's card counts agree on the 1906 pack, and Wikipedia giv
 - [Touring](https://healthy.uwaterloo.ca/museum/VirtualExhibits/CardGames/Touring/index.html), University of Waterloo, Elliott Avedon Museum and Archive of Games
 - [Touring, 1947 rules](https://www.houseofgames.ca/Rules/Touring_1958_Rules.html), Parker Brothers, at House of Games
 
+## Generala, Tien Gow and Kriegspiel (0.80.0)
+
+| Placard | Claims | Source |
+| --- | --- | --- |
+| Generala | five dice, three throws a turn, a box filled each turn; Escalera 20, Full 30, Poker 40, Generala 50; 5 more for a hand made on the first throw; a Generala on the first throw wins at once; most popular in Ibero-America | Wikipedia, Generala; playonlinedicegames.com, Generala |
+| Generala, history | comes from European dice poker; cacho in Bolivia is based on it; Yacht is an English cousin, recorded in 1938 (Wood and Goddard, *The Complete Book of Games*); Yahtzee sold by Edwin S. Lowe from 1956, after a Canadian couple who played it on their yacht asked him for gift sets | Wikipedia, Cacho Alalay; Wikipedia, Yacht (dice game); Wikipedia, Yahtzee |
+| Tien Gow | 32 tiles, 22 civil (eleven pairs) and 10 military; their ranks; four players, eight tiles each; leads of one to four tiles, the sets of three and four only from Heaven and Nine, Earth and Eight, Man and Seven, Harmony and Five; beat only with the very same kind, or discard face down; the last trick wins the hand; the early-death rule for the last single trick; the settlement against four tricks, no tricks paying 5, the banker doubled | pagat.com, Tien Gow; Wikipedia, Tien Gow; navpil.github.io |
+| Tien Gow, history | dominoes listed by Zhou Mi (1232–1298) among goods sold in Hangzhou; the legend of 1120 under Huizong (Wilkinson, 1895); Pan Zhiheng's rules of about 1610, without sets of three or four; the suits first called Chinese and barbarian, renamed under the Qing; Pai Gow takes its ranks from Tien Gow | Wikipedia, Tien Gow |
+| Tien Gow, the tiles | long and narrow, of ebony; white and red pips, every half of one or four red; Heaven, 6-6, with half its pips red | Wikipedia, Chinese dominoes |
+| Kriegspiel | each player sees only their own pieces; an umpire sees both; a refused move is answered "No"; captures announced by square, not pieces; checks by their line (file, rank, long or short diagonal, knight); "Any?" answered "Try!" | The Chess Variant Pages, Kriegspiel; Wikipedia, Kriegspiel (chess) |
+| Kriegspiel, history | invented by Henry Michael Temple in 1899, after the Kriegsspiel, Georg von Reisswitz's war game of 1812; played at RAND across a partition; Wild 16 on the Internet Chess Club | Wikipedia, Kriegspiel (chess) |
+
+The sources disagree on whether a capture names a pawn or a piece: Wikipedia's account of the Chess Variant Pages rules has "Pawn gone" and "Piece gone", the Chess Variant Pages' own page announces the square only. The table announces the square only. Tien Gow's pagat page gives no number of hands; four or eight is the table's choice, and the doubling for how the last trick is won, the banker's run of wins and the exceptions for a banker's certain lead are left out.
+
+- [Generala](https://en.wikipedia.org/wiki/Generala), Wikipedia
+- [Generala](https://playonlinedicegames.com/generala), playonlinedicegames.com
+- [Yacht (dice game)](https://en.wikipedia.org/wiki/Yacht_(dice_game)), Wikipedia
+- [Yahtzee](https://en.wikipedia.org/wiki/Yahtzee), Wikipedia
+- [Cacho Alalay](https://en.wikipedia.org/wiki/Cacho_Alalay), Wikipedia
+- [Tien Gow](https://www.pagat.com/multitrk/tiengow.html), pagat.com
+- [Tien Gow](https://en.wikipedia.org/wiki/Tien_Gow), Wikipedia
+- [Tien Gow](https://navpil.github.io/gupai/tien-gow.html), navpil.github.io
+- [Chinese dominoes](https://en.wikipedia.org/wiki/Chinese_dominoes), Wikipedia
+- [Kriegspiel (chess)](https://en.wikipedia.org/wiki/Kriegspiel_(chess)), Wikipedia
+- [Kriegspiel](https://www.chessvariants.com/incinf.dir/kriegspiel.html), The Chess Variant Pages
+
 ## Sixteen Soldiers, Sungka and Durak (0.79.0)
 
 | Placard | Claims | Source |

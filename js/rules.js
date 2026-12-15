@@ -8246,6 +8246,697 @@
     },
     aiPlan() { return [this.choose(this.actor)]; },
   };
+  /* -------------------------------------------------------------------- Generala
+   * The dice game of Latin America, kin to poker dice and to Yacht: five dice, three throws a turn, keeping what
+   * you like between them, and a box on the card to fill each turn. Two to four players, two by default, seated as
+   * at Liar's Dice (0 you, then round to the left). Played until every box is filled; a Generala on the first
+   * throw of a turn (servida) wins at once.
+   *
+   * The dice are plain faces 1 to 6 (nothing is hidden), held[i] says die i is kept, and rolls counts the throws
+   * made this turn. card[s][c] is seat s's score in box c, or null while the box is open. */
+  const GN_BOX = ['1', '2', '3', '4', '5', '6', 'escalera', 'full', 'poker', 'generala', 'doble'];
+  const GN_NAME = { 1: 'Ones', 2: 'Twos', 3: 'Threes', 4: 'Fours', 5: 'Fives', 6: 'Sixes', escalera: 'Escalera', full: 'Full', poker: 'Poker', generala: 'Generala', doble: 'Double Generala' };
+  const GN_BASE = { escalera: 20, full: 30, poker: 40, generala: 50, doble: 100 };
+  const GN_FACE = ['', 'one', 'two', 'three', 'four', 'five', 'six'];
+  // What a box is worth on average left open (roughly what a fair player expects to score in it later): the
+  // price of filling it now, which the Scribe weighs against the points it would take.
+  const GN_WORTH = { 1: 2, 2: 5, 3: 8, 4: 11, 5: 14, 6: 17, escalera: 13, full: 19, poker: 15, generala: 11, doble: 5 };
+  function gnCounts(d) { const c = [0, 0, 0, 0, 0, 0, 0]; for (const f of d) c[f]++; return c; }
+  function gnStraight(d) { const s = [...d].sort().join(''); return s === '12345' || s === '23456'; }
+  // The points dice d take in box b (servida: made on the turn's first throw).
+  function gnPoints(d, b, servida) {
+    const c = gnCounts(d), max = Math.max(...c);
+    if (/^[1-6]$/.test(b)) return c[+b] * +b;
+    const made = b === 'escalera' ? gnStraight(d) : b === 'full' ? (c.includes(3) && c.includes(2)) || max === 5 : b === 'poker' ? max >= 4 : max === 5;
+    if (!made) return 0;
+    return GN_BASE[b] + (servida && ['escalera', 'full', 'poker'].includes(b) ? 5 : 0);
+  }
+  // Every way of throwing k dice, as sorted faces with their chance (k from 0 to 5).
+  const GN_OUT = (() => {
+    const out = [[{ f: [], p: 1 }]];
+    for (let k = 1; k <= 5; k++) {
+      const m = new Map();
+      const rec = (pre, n) => { if (!n) { const key = pre.slice().sort().join(''); m.set(key, (m.get(key) || 0) + 1); return; } for (let f = 1; f <= 6; f++) { pre.push(f); rec(pre, n - 1); pre.pop(); } };
+      rec([], k);
+      out.push([...m].map(([key, n]) => ({ f: key.split('').map(Number), p: n / 6 ** k })));
+    }
+    return out;
+  })();
+  const GENERALA = {
+    id: 'generala', name: 'Generala', dice: false, seats: 2, seatCounts: [2, 3, 4], seatsDefault: 2,
+    get SEATS() { return ['You'].concat(roundNames(this.seats).slice(1)); },
+    variants: [{ id: 'classic', label: 'Ten boxes' }, { id: 'doble', label: 'With a Double Generala' }], variant: 'classic', variantLabel: 'Card',
+    setVariant(id) { this.variant = id === 'doble' ? 'doble' : 'classic'; },
+    get first() { return this.people ? this.toMove : this.toMove === 0 ? 0 : 1; },
+    get followPrompt() { return this.prompt0(); },
+    rules: [
+      'Five dice and a card of boxes: Ones to Sixes, Escalera (a straight), Full (a full house), Poker (four of a kind) and Generala (five of a kind). Each turn you throw up to three times and fill one box.',
+      'Throw all five; then keep any dice you like (click them) and throw the rest again, up to twice more. Stop when you like and choose a box. A box can be filled once, and the same throw may go in any box it fits.',
+      'Ones to Sixes score the dice of that face: three fours in Fours are 12. Escalera, 1-2-3-4-5 or 2-3-4-5-6, scores 20; Full, three of one face and two of another, 30; Poker, four of a kind, 40; Generala, all five alike, 50. An Escalera, Full or Poker made on the turn\'s first throw (servida) scores 5 more.',
+      'A Generala on the first throw of a turn (Generala servida) wins the game at once, while your Generala box is open.',
+      'When nothing fits, or nothing fits well, cross out a box: it scores 0 and is filled. When every box is filled, the highest total wins.',
+      'With a Double Generala (under Options), a second Generala, once the first is scored, goes in a box of its own for 100.'
+    ],
+    source: 'Generala as Wikipedia gives it, with the scores and the bonus of 5 for a hand made on the first throw that are the common rule; Escalera is 1-2-3-4-5 or 2-3-4-5-6 only (the straights that wrap round, or use a one as a two, are left out). Five alike may also go in Full or Poker, and a Generala servida wins only while the Generala box is open. The Double Generala, for 100, is an option.',
+    boxes() { return this.variant === 'doble' ? GN_BOX : GN_BOX.slice(0, 10); },
+    boxName: b => GN_NAME[b],
+    points: gnPoints,
+    init() {
+      if (!this.seatCounts.includes(this.seats)) this.seats = this.seatsDefault;
+      this.n = this.seats; this.card = this.seatList().map(() => Object.fromEntries(this.boxes().map(b => [b, null])));
+      this.faces = [1, 2, 3, 4, 5]; this.held = [false, false, false, false, false]; this.rolls = 0;
+      this.toMove = 0; this.turnNo = 1; this.over = null; this.last = null;
+    },
+    seatList() { return Array.from({ length: this.n }, (_, s) => s); },
+    who(s) { return isYou(this, s) ? 'You' : this.people ? roundNames(this.n)[s] : this.SEATS[s]; },
+    v(s, verb, verbs) { return isYou(this, s) ? verb : verbs; },
+    total(s) { return Object.values(this.card[s]).reduce((a, x) => a + (x || 0), 0); },
+    open(s) { return this.boxes().filter(b => this.card[s][b] === null); },
+    // Double Generala takes a second Generala only once the first has been scored (not crossed out).
+    fits(s, b) { return b !== 'doble' || this.card[s].generala > 0; },
+    diceText(d = this.faces) { return d.join(' '); },
+    prompt0() {
+      const s = this.toMove, me = this.who(s);
+      if (this.over) return this.over.text;
+      if (!this.rolls) return `${me === 'You' ? 'Your' : me + '\'s'} turn: throw the five dice.`;
+      if (this.rolls < 3) return `Throw ${this.rolls} of 3: ${this.diceText()}. Click dice to keep or free them and throw again, or choose a box.`;
+      return `Last throw: ${this.diceText()}. Choose a box to fill.`;
+    },
+    legal(pl) {
+      if (this.over) return [];
+      const s = this.toMove; if (!seatPlays(this, s, pl)) return [];
+      if (!this.rolls) return [{ pl, seat: s, kind: 'roll', label: 'Throw' }];
+      const out = [];
+      if (this.rolls < 3) {
+        for (let i = 0; i < 5; i++) out.push({ pl, seat: s, kind: 'hold', i, label: `${this.held[i] ? 'Free' : 'Keep'} the ${GN_FACE[this.faces[i]]}` });
+        if (!this.held.every(Boolean)) out.push({ pl, seat: s, kind: 'roll', label: 'Throw again' });
+      }
+      for (const b of this.open(s)) {
+        const pts = this.fits(s, b) ? gnPoints(this.faces, b, this.rolls === 1) : 0;
+        out.push({ pl, seat: s, kind: 'score', box: b, pts, label: pts ? `${GN_NAME[b]}: ${pts}` : `Cross out ${GN_NAME[b]}` });
+      }
+      return out;
+    },
+    apply(m) {
+      const s = m.seat, who = this.who(s);
+      if (m.kind === 'hold') { this.held[m.i] = !this.held[m.i]; return { note: '', events: [{ type: 'hold', i: m.i }] }; }
+      if (m.kind === 'roll') {
+        const thrown = [];
+        // (A throw played from the server carries its faces, so every page lands where the server did.)
+        for (let i = 0; i < 5; i++) if (!this.held[i]) { this.faces[i] = m.faces ? m.faces[i] : 1 + ((Math.random() * 6) | 0); thrown.push(i); }
+        this.rolls++;
+        let note = `${who} ${this.v(s, 'throw', 'throws')} ${this.diceText()}.`;
+        const c = gnCounts(this.faces);
+        if (this.rolls === 1 && Math.max(...c) === 5 && this.card[s].generala === null) {
+          note = `${who} ${this.v(s, 'throw', 'throws')} five ${GN_FACE[this.faces[0]]}s at the first throw: Generala servida!`;
+          this.over = { winner: this.people ? s : s === 0 ? 0 : 1, title: `${who} ${this.v(s, 'win', 'wins')}`, text: `${note} ${isYou(this, s) ? 'You win' : `${who} wins`} at once.`, seats: [s] };
+        }
+        return { note, events: [{ type: 'roll', dice: thrown }], moveFacts: { faces: this.faces.slice() } };
+      }
+      // A box is filled: the turn passes, and the dice are gathered up.
+      const pts = this.fits(s, m.box) ? gnPoints(this.faces, m.box, this.rolls === 1) : 0;
+      this.card[s][m.box] = pts;
+      this.last = { seat: s, box: m.box, pts };
+      const note = pts ? `${who} ${this.v(s, 'score', 'scores')} ${pts} in ${GN_NAME[m.box]}.` : `${who} ${this.v(s, 'cross', 'crosses')} out ${GN_NAME[m.box]}.`;
+      this.held = [false, false, false, false, false]; this.rolls = 0;
+      this.toMove = (s + 1) % this.n; if (this.toMove === 0) this.turnNo++;
+      if (this.seatList().every(t => !this.open(t).length)) {
+        const best = Math.max(...this.seatList().map(t => this.total(t))), top = this.seatList().filter(t => this.total(t) === best);
+        const scores = this.seatList().map(t => `${this.who(t)} ${this.total(t)}`).join(', ');
+        const title = top.length > 1 ? 'A tie' : `${this.who(top[0])} ${this.v(top[0], 'win', 'wins')}`;
+        this.over = { winner: top.length > 1 ? -1 : this.people ? top[0] : top[0] === 0 ? 0 : 1, title, text: `Every box is filled. ${scores}.`, seats: top };
+      }
+      return { note, events: [{ type: 'score', seat: s, box: m.box }] };
+    },
+    passTurn() { if (this.over) return 0; this.seat = this.toMove; return this.people ? this.seat : this.seat === 0 ? 0 : 1; },
+    get scribeName() { return this.SEATS[this.seat] || 'The Scribe'; },
+    ended() { return !!this.over; },
+    final() { return this.over; },
+    result() { return this.over || null; },
+    /* The Scribe. Sharp and Fair work out exactly, over every way the dice can fall, which dice to keep and when
+     * to stop: Sharp looks across both throws to come, Fair only at the next. Either fills the box that gains the
+     * most over what the box is worth left open, so it crosses out Ones rather than waste a good Full. Gentle
+     * keeps its commonest face and takes the most points it can see, with a slip now and then. */
+    boxValue(s, d, servida) {
+      let best = -1e9, box = null;
+      const left = this.open(s).length;
+      for (const b of this.open(s)) {
+        const pts = this.fits(s, b) ? gnPoints(d, b, servida) : 0;
+        // Near the end a box's worth matters less: there are fewer turns left to fill it well.
+        const v = pts - GN_WORTH[b] * Math.min(1, left / 4);
+        if (v > best) { best = v; box = b; }
+      }
+      return { v: best, box };
+    },
+    keepValue(s, d, rollsLeft, memo) {
+      const key = d.slice().sort().join('') + rollsLeft;
+      if (memo.has(key)) return memo.get(key);
+      let best = this.boxValue(s, d, false).v;
+      if (rollsLeft > 0) {
+        const sorted = d.slice().sort();
+        for (const keep of this.keeps(sorted)) {
+          let e = 0;
+          for (const o of GN_OUT[5 - keep.length]) e += o.p * this.keepValue(s, keep.concat(o.f), rollsLeft - 1, memo);
+          if (e > best) best = e;
+        }
+      }
+      memo.set(key, best);
+      return best;
+    },
+    // The different handfuls that can be kept from sorted dice (as sorted faces), each once.
+    keeps(sorted) {
+      const seen = new Set(), out = [];
+      for (let mask = 0; mask < 32; mask++) {
+        const k = sorted.filter((f, i) => mask & (1 << i)), key = k.join('');
+        if (k.length < 5 && !seen.has(key)) { seen.add(key); out.push(k); }
+      }
+      return out;
+    },
+    // The dice to keep (as faces) and whether to stop and score.
+    plan(s) {
+      const lvl = LEVEL.name, d = this.faces, left = 3 - this.rolls;
+      if (lvl === 'gentle') {
+        const c = gnCounts(d), f = c.indexOf(Math.max(...c)), stop = Math.max(...c) === 5 || gnStraight(d) || Math.random() < 0.15;
+        return { stop, keep: d.filter(x => x === f) };
+      }
+      const memo = new Map(), depth = lvl === 'sharp' ? left : Math.min(1, left);
+      let best = this.boxValue(s, d, this.rolls === 1).v, keep = null;
+      for (const k of this.keeps(d.slice().sort())) {
+        let e = 0;
+        for (const o of GN_OUT[5 - k.length]) e += o.p * this.keepValue(s, k.concat(o.f), depth - 1, memo);
+        if (e > best + 1e-9) { best = e; keep = k; }
+      }
+      return { stop: !keep, keep: keep || [] };
+    },
+    aiPlan() {
+      const s = this.toMove, pl = this.people ? s : s === 0 ? 0 : 1;
+      if (!this.rolls) return [{ pl, seat: s, kind: 'roll' }];
+      const p = this.rolls < 3 ? this.plan(s) : { stop: true };
+      if (p.stop) {
+        let box;
+        if (LEVEL.name === 'gentle') {
+          const opts = this.open(s).map(b => ({ b, pts: this.fits(s, b) ? gnPoints(this.faces, b, this.rolls === 1) : 0 }));
+          const top = Math.max(...opts.map(o => o.pts));
+          box = Math.random() < 0.2 ? opts[(Math.random() * opts.length) | 0].b : (opts.find(o => o.pts === top && top > 0) || opts.reduce((a, o) => (GN_WORTH[o.b] < GN_WORTH[a.b] ? o : a))).b;
+        } else box = this.boxValue(s, this.faces, this.rolls === 1).box;
+        const pts = this.fits(s, box) ? gnPoints(this.faces, box, this.rolls === 1) : 0;
+        return [{ pl, seat: s, kind: 'score', box, pts }];
+      }
+      // Hold exactly the dice to keep (the first of each face found), free the rest, and throw.
+      const want = p.keep.slice(), wantHeld = this.faces.map(f => { const k = want.indexOf(f); if (k >= 0) { want.splice(k, 1); return true; } return false; });
+      const out = [];
+      for (let i = 0; i < 5; i++) if (wantHeld[i] !== this.held[i]) out.push({ pl, seat: s, kind: 'hold', i });
+      out.push({ pl, seat: s, kind: 'roll' });
+      return out;
+    },
+  };
+  /* ---------------------------------------------------------------------- Tien Gow
+   * "Heaven and Nine", the trick-taking game of Chinese dominoes: 32 tiles, four players, eight tiles each. Seats
+   * as at Ma Diao (0 you, South; 1 West; 2 North; 3 East), and play goes the same way, counter-clockwise: you,
+   * East, North, West.
+   *
+   * Tiles are numbered 0-31. The civil suit, 22 tiles, eleven kinds of two each, highest first: tile i is kind
+   * i >> 1. The military suit, ten single tiles, 22-31: the nines (3-6, 4-5), eights (2-6, 3-5), sevens (2-5,
+   * 3-4), the six 2-4, the fives (1-4, 2-3) and the three 1-2. The six and the three together are the Supreme
+   * pair. A play is one tile or a set of two, three or four that the rules allow (see tgCombo). */
+  const TG_CIVIL = [[6, 6], [1, 1], [4, 4], [1, 3], [5, 5], [3, 3], [2, 2], [5, 6], [4, 6], [1, 6], [1, 5]];
+  const TG_CNAME = ['Heaven', 'Earth', 'Man', 'Harmony', 'Plum Flower', 'Long Three', 'Bench', 'Tiger\'s Head', 'Red Head Ten', 'Long Leg Seven', 'Red Mallet Six'];
+  const TG_MIL = [[3, 6], [4, 5], [2, 6], [3, 5], [2, 5], [3, 4], [2, 4], [1, 4], [2, 3], [1, 2]];
+  const TG_MRANK = [0, 0, 1, 1, 2, 2, 3, 4, 4, 5]; // nine, nine, eight, eight, seven, seven, six, five, five, three
+  const TG_MNUM = ['nine', 'eight', 'seven', 'six', 'five', 'three'];
+  const TG_PIPS = Array.from({ length: 32 }, (_, t) => (t < 22 ? TG_CIVIL[t >> 1] : TG_MIL[t - 22]));
+  const TG_SEAT = ['You', 'West', 'North', 'East'];
+  // The four families that make the sets of three and four: a civil kind with the military number beside it.
+  const TG_FAM = [{ kind: 0, m: 0, name: 'Heaven and Nine' }, { kind: 1, m: 1, name: 'Earth and Eight' }, { kind: 2, m: 2, name: 'Man and Seven' }, { kind: 3, m: 4, name: 'Harmony and Five' }];
+  const tgCivil = t => t < 22, tgKind = t => t >> 1, tgM = t => TG_MRANK[t - 22];
+  const tgPips = t => TG_PIPS[t].join('-');
+  const tgName = t => (tgCivil(t) ? `${TG_CNAME[tgKind(t)]} (${tgPips(t)})` : `the ${tgPips(t)} ${TG_MNUM[tgM(t)]}`);
+  const tgNext = s => (s + 3) % 4; // counter-clockwise, as at Ma Diao
+  const tgShuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  /* What a set of tiles is as a play, or null: { type, sub, rank, name }. Rank 0 is highest. A play beats another
+   * only of the same type and sub with a better rank; the Supreme pair beats nothing but cannot be beaten. */
+  function tgCombo(tiles) {
+    const t = tiles.slice().sort((a, b) => a - b), n = t.length;
+    const civ = t.filter(tgCivil), mil = t.filter(x => !tgCivil(x));
+    if (n === 1) return civ.length ? { type: 1, sub: 'civil', rank: tgKind(t[0]), name: tgName(t[0]) } : { type: 1, sub: 'military', rank: tgM(t[0]), name: tgName(t[0]) };
+    if (n === 2) {
+      if (civ.length === 2 && tgKind(civ[0]) === tgKind(civ[1])) return { type: 2, sub: 'civil', rank: tgKind(civ[0]), name: `the pair of ${TG_CNAME[tgKind(civ[0])]}` };
+      if (mil.length === 2 && t[0] === 28 && t[1] === 31) return { type: 2, sub: 'supreme', rank: -1, name: 'the Supreme pair' };
+      if (mil.length === 2 && tgM(mil[0]) === tgM(mil[1]) && tgM(mil[0]) !== 3) { const r = [0, 1, 2, -1, 3][tgM(mil[0])]; return { type: 2, sub: 'military', rank: r, name: `the pair of ${TG_MNUM[tgM(mil[0])]}s` }; }
+      if (civ.length === 1) { const f = TG_FAM.findIndex(F => F.kind === tgKind(civ[0]) && F.m === tgM(mil[0])); if (f >= 0) return { type: 2, sub: 'mixed', rank: f, name: `${TG_CNAME[TG_FAM[f].kind]} ${TG_MNUM[TG_FAM[f].m][0].toUpperCase() + TG_MNUM[TG_FAM[f].m].slice(1)}` }; }
+      return null;
+    }
+    // Sets of three and four come only from a family: two of its civil tiles and one or two of its military
+    // tiles, or one civil and both military. Each beats only a set made the same way.
+    const f = TG_FAM.findIndex(F => civ.every(x => tgKind(x) === F.kind) && mil.every(x => tgM(x) === F.m));
+    if (f < 0 || !civ.length || !mil.length || new Set(mil).size !== mil.length) return null;
+    if (n === 3) return { type: 3, sub: `${civ.length}${mil.length}`, rank: f, name: `${TG_FAM[f].name}, three tiles` };
+    if (n === 4 && civ.length === 2 && mil.length === 2) return { type: 4, sub: '22', rank: f, name: `${TG_FAM[f].name}, all four` };
+    return null;
+  }
+  const tgBeats = (a, b) => a.type === b.type && a.sub === b.sub && a.sub !== 'supreme' && a.rank < b.rank;
+  // Every play of k tiles to be made from a hand (each set once, though two identical civil tiles make the same).
+  function tgSets(hand, k) {
+    const out = [], seen = new Set(), h = hand.slice().sort((a, b) => a - b);
+    const rec = (i, pick) => {
+      if (pick.length === k) { const c = tgCombo(pick); if (c) { const key = pick.map(t => (tgCivil(t) ? 'c' + tgKind(t) : 'm' + t)).join(); if (!seen.has(key)) { seen.add(key); out.push({ tiles: pick.slice(), c }); } } return; }
+      for (let j = i; j < h.length; j++) { pick.push(h[j]); rec(j + 1, pick); pick.pop(); }
+    };
+    rec(0, []);
+    return out;
+  }
+  const TIENGOW = {
+    id: 'tiengow', name: 'Tien Gow', dice: false, cardName: tgName, seats: 4, handWord: 'tiles',
+    SEATS: TG_SEAT, PIPS: TG_PIPS, combo: tgCombo, isCivil: tgCivil,
+    get first() { return this.people ? this.toMove : this.toMove === undefined || this.toMove === 0 ? 0 : 1; },
+    get followPrompt() { return this.prompt0(); },
+    variants: [{ id: '4', label: 'Four hands' }, { id: '8', label: 'Eight hands' }], variant: '4', variantLabel: 'Game',
+    setVariant(id) { this.variant = id === '8' ? '8' : '4'; },
+    rules: [
+      'Four players, 32 Chinese dominoes, eight tiles each. There are two suits. Civil: eleven kinds, two of each, from the highest: Heaven 6-6, Earth 1-1, Man 4-4, Harmony 1-3, Plum Flower 5-5, Long Three 3-3, Bench 2-2, Tiger\'s Head 5-6, Red Head Ten 4-6, Long Leg Seven 1-6, Red Mallet Six 1-5. Military, by their total: nines 3-6 and 4-5, eights 2-6 and 3-5, sevens 2-5 and 3-4, the six 2-4, fives 1-4 and 2-3, the three 1-2.',
+      'The banker leads first; play goes counter-clockwise: you, East, North, West. Lead one tile, or a set: a pair of the same civil kind; a military pair of the same number (two nines, eights, sevens or fives); a mixed pair of Heaven and a nine, Earth and an eight, Man and a seven, or Harmony and a five; the Supreme pair, 2-4 and 1-2; or three or four tiles of one of those four families (Heaven Heaven Nine, Heaven Nine Nine, Heaven Heaven Nine Nine, and so on).',
+      'Everyone else plays as many tiles. To beat the play, play a higher one of the very same kind: a higher tile of the suit led, a higher pair of the same kind, a set of three made the same way (two civil and one military, or one and two). Otherwise play any tiles face down. You need not follow suit or try to win. The Supreme pair wins when it is led and beats nothing otherwise; the first of equal plays stands.',
+      'The best play takes the trick, one trick for each tile in it, and leads next. If the last trick is a single tile, a player who has taken nothing before it cannot win it.',
+      'Whoever takes the last trick wins the hand and becomes the next banker. Every other player settles with the winner: four tricks is even; fewer, they pay the winner the difference; more, the winner pays them. A player who took nothing pays 5. Every payment to or from the banker is doubled, and if the winner took all eight, every payment is doubled again. Winning a trick with the Supreme pair collects 2 from each other player, with a set of four, 4.',
+      'After four hands (or eight, under Options) the highest total wins.'
+    ],
+    source: 'Tien Gow as pagat.com and Wikipedia give it, with the tile ranks, the sets, the rule for the last trick and the settlement against four tricks from pagat. Play goes counter-clockwise as in Chinese games generally; the mixed pairs are from Wikipedia. The doubling for the way the last trick is won, the banker\'s growing stakes for a run of wins and the exceptions for a banker\'s certain first lead are left out, and the game is four or eight hands (our choice).',
+    init() { this.score = [0, 0, 0, 0]; this.handNo = 0; this.banker = (Math.random() * 4) | 0; this.over = null; this.decided = null; this.notes = []; this.deal(true); },
+    hands4() { return this.variant === '8' ? 8 : 4; },
+    deal(first) {
+      if (!first) this.banker = this.lastTrick ? this.lastTrick.winner : this.banker;
+      this.handNo++;
+      const d = tgShuffle(Array.from({ length: 32 }, (_, i) => i));
+      this.hands = [0, 1, 2, 3].map(s => d.slice(s * 8, s * 8 + 8));
+      this.trick = []; this.k = 0; this.tricks = [0, 0, 0, 0]; this.faceUp = []; this.nTiles = 0; this.lastTrick = null; this.bonus = [0, 0, 0, 0];
+      this.need = 'play'; this.toMove = this.banker; this.notes = [];
+      this.sortAll();
+    },
+    sortAll() { this.hands.forEach(h => h.sort((a, b) => a - b)); },
+    who(s) { return isYou(this, s) ? 'You' : this.people ? COMPASS[s] : TG_SEAT[s]; },
+    v(s, verb, verbs) { return isYou(this, s) ? verb : verbs; },
+    place(s) { return this.people ? COMPASS[s] : TG_SEAT[s]; },
+    // The best play in the trick so far: the lead, or the latest play that beat it.
+    best() { let b = null; for (const p of this.trick) if (p.up && p.tiles.length === this.k && (!b || tgBeats(p.c, b.c))) b = p; return b; },
+    // The entry of the player now playing (a play face down is made tile by tile).
+    mine(s) { return this.trick.find(p => p.seat === s); },
+    // Whether this player may win the trick: not on a last single trick with nothing taken before it.
+    canWin(s) { return !(this.k === 1 && this.nTiles === 28 && this.tricks[s] === 0); },
+    prompt0(me = 0) {
+      if (this.need === 'next') return this.notes.join(' ') + (this.decided ? ' Press See the result.' : ' Press Next hand when you are ready.');
+      const role = this.banker === me ? 'You are the banker.' : `${this.place(this.banker)} is the banker.`;
+      if (!this.trick.length) return `${role} Lead a tile (click it), or a set.`;
+      const b = this.best(), p = this.mine(me);
+      if (p && !p.up) return `Play ${this.k - p.tiles.length} more tile${this.k - p.tiles.length > 1 ? 's' : ''} face down.`;
+      const n = this.k === 1 ? 'a tile' : `${this.k} tiles`;
+      return `${role} ${b.c.name[0].toUpperCase() + b.c.name.slice(1)} holds the trick${b.seat !== me ? ` for ${this.place(b.seat)}` : ''}. Beat it with a higher play of the same kind, or play ${n} face down${this.k > 1 ? ', one at a time' : ''}.`;
+    },
+    legal(pl) {
+      if (this.over) return [];
+      if (this.need === 'next') return pl === 0 ? [{ pl, kind: 'next', label: this.decided ? 'See the result' : 'Next hand' }] : [];
+      const s = this.toMove; if (!seatPlays(this, s, pl)) return [];
+      const h = this.hands[s], out = [];
+      if (!this.trick.length) {
+        for (const t of h) out.push({ pl, seat: s, kind: 'lead', tiles: [t] });
+        for (const k of [2, 3, 4]) for (const x of tgSets(h, k)) out.push({ pl, seat: s, kind: 'lead', tiles: x.tiles, label: `Lead ${x.c.name}` });
+        return out;
+      }
+      const p = this.mine(s), b = this.best();
+      if (!p && this.canWin(s)) for (const x of tgSets(h, this.k)) if (tgBeats(x.c, b.c)) out.push({ pl, seat: s, kind: 'beat', tiles: x.tiles, label: this.k > 1 ? `Beat with ${x.c.name}` : undefined });
+      const up = new Set(this.k === 1 ? out.map(m => m.tiles[0]) : []);
+      for (const t of h) if (!up.has(t)) out.push({ pl, seat: s, kind: 'down', tile: t });
+      return out;
+    },
+    apply(m) {
+      if (m.kind === 'next') {
+        if (this.decided) { this.over = this.decided; return { note: '' }; }
+        this.deal();
+        return { note: `Hand ${this.handNo} of ${this.hands4()}. ${isYou(this, this.banker) ? 'You are' : this.place(this.banker) + ' is'} the banker and ${this.v(this.banker, 'lead', 'leads')}.`, events: [{ type: 'deal' }] };
+      }
+      const s = m.seat, h = this.hands[s], events = [];
+      const take = t => h.splice(h.indexOf(t), 1);
+      if (m.kind === 'lead' || m.kind === 'beat') {
+        m.tiles.forEach(take);
+        const c = tgCombo(m.tiles);
+        if (m.kind === 'lead') this.k = m.tiles.length;
+        this.trick.push({ seat: s, tiles: m.tiles.slice(), up: true, c });
+        this.faceUp.push(...m.tiles);
+        events.push({ type: 'play', seat: s, tiles: m.tiles.slice(), up: true });
+      } else {
+        take(m.tile);
+        let p = this.mine(s);
+        if (!p) { p = { seat: s, tiles: [], up: false, c: null }; this.trick.push(p); }
+        p.tiles.push(m.tile);
+        events.push({ type: 'play', seat: s, tiles: [m.tile], up: false });
+        if (p.tiles.length < this.k) return { note: '', events }; // the same player goes on discarding
+      }
+      if (this.trick.length < 4) { this.toMove = tgNext(s); return { note: '', events }; }
+      // The trick is complete.
+      const b = this.best(), w = b.seat, tiles = this.trick.flatMap(p => p.tiles);
+      this.tricks[w] += this.k; this.nTiles += this.k * 4;
+      this.lastTrick = { winner: w, k: this.k, plays: this.trick.map(p => ({ seat: p.seat, tiles: p.tiles.slice(), up: p.up })), name: b.c.name };
+      if (b.c.sub === 'supreme') this.bonus[w] += 2;
+      if (b.c.type === 4) this.bonus[w] += 4;
+      this.trick = []; this.toMove = w;
+      events.push({ type: 'trick', winner: w, tiles });
+      let note = `${this.who(w)} ${this.v(w, 'take', 'takes')} ${this.k === 1 ? 'the trick' : `${this.k} tricks`} with ${b.c.name}.`;
+      if (this.nTiles === 32) note += ' ' + this.endHand(w);
+      return { note, events };
+    },
+    // The hand's settlement: every other player against the winner of the last trick, by tricks against four.
+    payments(W) {
+      const pay = [0, 0, 0, 0], B = this.banker, all = this.tricks[W] === 8;
+      const flow = (from, to, n) => { const x = n * (from === B || to === B ? 2 : 1) * (all ? 2 : 1); pay[from] -= x; pay[to] += x; };
+      for (let s = 0; s < 4; s++) {
+        if (s === W) continue;
+        const t = this.tricks[s];
+        if (!t) flow(s, W, 5); else if (t < 4) flow(s, W, 4 - t); else if (t > 4) flow(W, s, t - 4);
+      }
+      // The bonuses for a trick won with the Supreme pair or a set of four: from each other player.
+      for (let s = 0; s < 4; s++) if (this.bonus[s]) for (let o = 0; o < 4; o++) if (o !== s) { const x = this.bonus[s] * (o === B || s === B ? 2 : 1); pay[o] -= x; pay[s] += x; }
+      return pay;
+    },
+    endHand(W) {
+      const pay = this.payments(W);
+      pay.forEach((p, s) => { this.score[s] += p; });
+      const fmt = n => (n > 0 ? '+' + n : String(n));
+      const each = list => [0, 3, 2, 1].map(s => `${isYou(this, s) ? 'you' : this.place(s)} ${list[s]}`).join(', ');
+      const lines = [`${this.who(W)} ${this.v(W, 'win', 'wins')} the hand${this.tricks[W] === 8 ? ', taking all eight' : ''}.`, `Tricks: ${each(this.tricks)}.`, `This hand: ${each(pay.map(fmt))}.`, `Totals: ${each(this.score)}.`];
+      if (this.handNo >= this.hands4()) {
+        const hi = Math.max(...this.score), top = [0, 1, 2, 3].filter(s => this.score[s] === hi);
+        const text = `Final totals: ${each(this.score)}.`;
+        this.decided = (this.people ? top.length > 1 ? { title: `${top.map(s => this.place(s)).join(' and ')} share the win` } : { title: `${this.place(top[0])} wins` }
+          : top.length > 1 ? (top.includes(0) ? { winner: 2, title: 'A shared win' } : { winner: 1, title: `${top.map(s => TG_SEAT[s]).join(' and ')} share the win` })
+          : { winner: top[0] === 0 ? 0 : 1, title: top[0] === 0 ? 'You win' : `${TG_SEAT[top[0]]} wins` });
+        Object.assign(this.decided, { text, seats: top }, this.people ? { winner: top.length > 1 ? 2 : top[0] === 0 ? 0 : 1 } : {});
+      }
+      this.notes = lines; this.need = 'next'; this.toMove = 0;
+      return lines.join(' ');
+    },
+    passTurn() { if (this.over) return 0; this.seat = this.toMove; return this.people ? this.seat : this.seat === 0 ? 0 : 1; },
+    get scribeName() { return TG_SEAT[this.seat] || 'The Scribe'; },
+    ended() { return !!this.over; },
+    final() { return this.over; },
+    result() { return this.over || null; },
+    /* The Scribe. It reckons which tiles it has not seen (in the other hands, or played face down) and calls a
+     * play sure when nothing made from those could beat it. It leads its biggest sure play, and otherwise leads
+     * its weakest tile, keeping its best single for the last trick; it beats a play cheaply when it has fewer
+     * than four tricks or the trick is the last, and throws its weakest tiles face down. Sharp deals the unseen
+     * tiles to the others many times and plays each hand out, to choose the play that pays it most. */
+    unseen(s) { const known = new Set(this.hands[s].concat(this.faceUp)); return Array.from({ length: 32 }, (_, i) => i).filter(t => !known.has(t)); },
+    sure(s, c, k, pool) {
+      if (c.sub === 'supreme') return true;
+      return !tgSets(pool, k).some(x => tgBeats(x.c, c));
+    },
+    // How much a tile is worth keeping: the lower the better rank, the more (civil kinds and military numbers on one scale).
+    worth(t) { return tgCivil(t) ? 11 - tgKind(t) : 6 - tgM(t) + (t === 28 || t === 31 ? 3 : 0); },
+    choose(s, ms) {
+      const pool = this.unseen(s), last = this.hands[s].length === 1;
+      if (!this.trick.length) {
+        const leads = ms.filter(m => m.kind === 'lead').map(m => ({ m, c: tgCombo(m.tiles) }));
+        const sure = leads.filter(x => this.sure(s, x.c, x.m.tiles.length, pool)).sort((a, b) => b.m.tiles.length - a.m.tiles.length || a.c.rank - b.c.rank);
+        // A sure single is kept for the last trick when it is the only one.
+        const keepLast = sure.filter(x => x.m.tiles.length === 1).length === 1 && this.hands[s].length > 2;
+        const pickSure = sure.find(x => !(keepLast && x.m.tiles.length === 1));
+        if (pickSure) return pickSure.m;
+        const singles = leads.filter(x => x.m.tiles.length === 1).sort((a, b) => this.worth(a.m.tiles[0]) - this.worth(b.m.tiles[0]));
+        return (singles[0] || leads[0]).m;
+      }
+      const beats = ms.filter(m => m.kind === 'beat'), downs = ms.filter(m => m.kind === 'down');
+      const lastTrick = this.nTiles + this.k * 4 === 32;
+      const cheap = () => beats.reduce((a, b) => (tgCombo(b.tiles).rank > tgCombo(a.tiles).rank ? b : a));
+      if (beats.length && (lastTrick || this.tricks[s] + this.k <= 5 || LEVEL.name === 'gentle' || !downs.length)) return cheap();
+      return downs.reduce((a, b) => (this.worth(b.tile) < this.worth(a.tile) ? b : a));
+    },
+    aiPlan() {
+      if (this.need === 'next') return [{ pl: 0, kind: 'next' }];
+      const s = this.toMove, pl = this.people ? s : s === 0 ? 0 : 1, ms = this.legal(pl);
+      if (ms.length === 1) return [ms[0]];
+      if (LEVEL.name === 'gentle' && !this.rollout && Math.random() < 0.4) return [ms[(Math.random() * ms.length) | 0]];
+      if (LEVEL.name === 'sharp' && !this.rollout && ms.length > 1) return [this.sample(s, ms)];
+      return [this.choose(s, ms)];
+    },
+    sample(s, ms) {
+      const pool = this.unseen(s), N = 40, tally = ms.map(() => 0);
+      for (let k = 0; k < N; k++) {
+        const d = tgShuffle(pool.slice()), hands = this.hands.map((h, o) => (o === s ? h.slice() : []));
+        // Tiles already played face down are out of the hands; each other hand gets as many as it holds.
+        for (let o = 0; o < 4; o++) if (o !== s) hands[o] = d.splice(0, this.hands[o].length);
+        ms.forEach((m, i) => {
+          const w = Object.create(TIENGOW);
+          Object.assign(w, { rollout: true, people: [true, true, true, true], hands: hands.map(h => h.slice()), trick: this.trick.map(p => ({ ...p, tiles: p.tiles.slice() })), k: this.k, tricks: this.tricks.slice(), faceUp: this.faceUp.slice(), nTiles: this.nTiles, toMove: s, need: 'play', banker: this.banker, score: [0, 0, 0, 0], handNo: 1, variant: '8', bonus: this.bonus.slice(), notes: [], lastTrick: null });
+          w.apply(Object.assign({}, m, { pl: s }));
+          let guard = 0;
+          while (w.need === 'play' && guard++ < 80) { const t = w.toMove; w.apply(w.choose(t, w.legal(t))); }
+          tally[i] += w.score[s];
+        });
+      }
+      let bi = 0; tally.forEach((v, i) => { if (v > tally[bi]) bi = i; });
+      return ms[bi];
+    },
+  };
+  /* ------------------------------------------------------------------ Kriegspiel
+   * Chess in the dark, Henry Michael Temple's game of 1899: each player sees only their own pieces, and an umpire,
+   * who sees both, rules each move legal or not and announces what both may know: that a move was made or
+   * refused, the square of a capture, a check and its line, and whether the player to move has a pawn capture.
+   *
+   * Each side's pieces are kept apart, side[pl].b (64 squares, the chess piece types 1-6, 0 for none), with that
+   * side's castling rights and the moves the umpire has refused it this turn (tried). The board is put together
+   * only to rule on a move (full). Online the server sends each player only their own side; a move comes to the
+   * other player as what the umpire announced (moveFor in server/referee.mjs), and a page plays it from that.
+   * Squares as at chess: r*8+c, rank 0 nearest white. Seat 0 is white and moves first. */
+  const KG_COL = ['White', 'Black'];
+  const KG_SQ = i => 'abcdefgh'[i & 7] + ((i >> 3) + 1);
+  const KG_LINE = { file: 'on the file', rank: 'on the rank', long: 'on the long diagonal', short: 'on the short diagonal', knight: 'by a knight' };
+  const KRIEGSPIEL = {
+    id: 'kriegspiel', name: 'Kriegspiel', dice: false, first: 0, cardName: () => '', handWord: 'pieces',
+    COLS: KG_COL, sq: KG_SQ,
+    get followPrompt() { return this.prompt0(this.cur); },
+    rules: [
+      'Chess, but you see only your own pieces. The umpire sees both and rules on every move. You are White and move first; the Scribe\'s pieces are hidden from you, as yours are from it.',
+      'Try any move your pieces could make on an empty board. If it is legal, it is made. If not (a piece stands in the way, the move leaves your king in check, a pawn moves onto a piece or captures nothing), the umpire says "No" and you try again: everyone hears the "No", but not the move tried.',
+      'After a move the umpire announces a capture and its square (not the pieces), and a check and its line: on the file, on the rank, on the long or the short diagonal (of the two through the king\'s square), or by a knight. He also says whether the player to move has a pawn capture ("Try!").',
+      'Castling, en passant and promotion (always to a queen) are as in chess; a promotion is not announced. Checkmate wins; stalemate, bare kings, or fifty moves each without a capture or pawn move are draws. At the end both armies are shown.'
+    ],
+    source: 'Kriegspiel as the Chess Variant Pages give it: a move refused with "No", captures announced by square only, checks by their line, and "Any?" answered "Try!" or "No". Here the umpire answers "Any?" for the player to move every turn, without the duty to try a pawn capture that asking brings. Promotion is always to a queen, and there is no draw by repetition.',
+    init() {
+      const back = [5, 4, 3, 2, 1, 3, 4, 5], w = Array(64).fill(0), b = Array(64).fill(0);
+      for (let c = 0; c < 8; c++) { w[c] = back[c]; w[8 + c] = 6; b[48 + c] = 6; b[56 + c] = back[c]; }
+      this.side = [{ b: w, castle: [true, true], tried: [], kb: [60] }, { b, castle: [true, true], tried: [], kb: [4] }];
+      this.cur = 0; this.ply = 0; this.ep = -1; this.quiet = 0; this.log = []; this.last = null; this.over = null;
+    },
+    who(pl) { return this.people ? KG_COL[pl] : pl === 0 ? 'You' : 'The Scribe'; },
+    v(pl, a, b) { return !this.people && pl === 0 ? a : b; },
+    // The board as the umpire sees it: a chess position to rule on (CHESS's own rules, chess.js).
+    full() {
+      const C = Object.create(CHESS), b = Array(64).fill(0);
+      for (let i = 0; i < 64; i++) { if (this.side[0].b[i]) b[i] = this.side[0].b[i]; if (this.side[1].b[i]) b[i] = this.side[1].b[i] + 8; }
+      Object.assign(C, { b, castle: [this.side[0].castle.slice(), this.side[1].castle.slice()], ep: this.ep, quiet: this.quiet, ply: this.ply });
+      return C;
+    },
+    // What a player may try: every move its pieces could make if the board held nothing else, and every pawn
+    // capture, less what the umpire has already refused this turn.
+    attempts(pl) {
+      const own = this.side[pl], C = Object.create(CHESS), b = Array(64).fill(0);
+      for (let i = 0; i < 64; i++) if (own.b[i]) b[i] = own.b[i] + 8 * pl;
+      Object.assign(C, { b, castle: [[false, false], [false, false]], ep: -1, quiet: 0, ply: 0 }); C.castle[pl] = own.castle.slice();
+      const out = [], seen = new Set(own.tried);
+      const add = (from, to) => { const k = from + '-' + to; if (seen.has(k)) return; seen.add(k); const m = { pl, from, to }; if (own.b[from] === 6 && (to >> 3) === (pl === 0 ? 7 : 0)) m.promo = true; out.push(m); };
+      for (const m of C.pseudo(pl)) add(m.from, m.to);
+      const dr = pl === 0 ? 1 : -1;
+      for (let i = 0; i < 64; i++) if (own.b[i] === 6) for (const dc of [-1, 1]) { const r = (i >> 3) + dr, c = (i & 7) + dc; if (r >= 0 && r < 8 && c >= 0 && c < 8 && !own.b[r * 8 + c]) add(i, r * 8 + c); }
+      return out;
+    },
+    legal(pl) { if (this.over || pl !== this.cur || !this.side[pl]) return []; return this.attempts(pl); },
+    // The lines along which the king of pl is checked: file, rank, long or short diagonal, or knight.
+    checkLines(C, pl) {
+      const k = C.b.indexOf(1 + 8 * pl); if (k < 0) return [];
+      const kr = k >> 3, kc = k & 7, out = [];
+      for (let i = 0; i < 64; i++) {
+        const v = C.b[i]; if (!v || C.owner(v) === pl) continue;
+        // Does this one enemy piece give check? (The board with every other enemy piece lifted.)
+        const one = C.b.slice(); for (let j = 0; j < 64; j++) if (j !== i && one[j] && C.owner(one[j]) !== pl) one[j] = 0;
+        const t = Object.create(CHESS); t.b = one;
+        if (!t.attacked(k, 1 - pl)) continue;
+        const r = i >> 3, c = i & 7;
+        if (C.type(v) === 4) out.push('knight');
+        else if (r === kr) out.push('rank');
+        else if (c === kc) out.push('file');
+        else {
+          // The two diagonals through the king's square: the one the checker stands on, long or short.
+          const lenA = 8 - Math.abs(kr - kc), lenB = 8 - Math.abs(kr + kc - 7);
+          const onA = r - c === kr - kc;
+          out.push((onA ? lenA >= lenB : lenB >= lenA) ? 'long' : 'short');
+        }
+      }
+      return out;
+    },
+    /* Where each side believes the enemy king can be (side[o].kb, kept with its own pieces and as private): only
+     * its own pieces and the umpire's words go into it. After an enemy move the king may have stepped (or
+     * castled); it cannot stand where one's own pieces stand or attack, as a king may not be left in check. After
+     * one's own move, a check puts it where one's pieces attack, and no check puts it anywhere else. Lines are
+     * judged with only one's own pieces on the board, so the guess can be wrong; an empty guess starts again. */
+    ownAttacks(o) {
+      const O = Object.create(CHESS); O.b = this.side[o].b.map(t => (t ? t + 8 * o : 0));
+      const at = new Set(); for (let i = 0; i < 64; i++) if (!O.b[i] && O.attacked(i, o)) at.add(i);
+      return at;
+    },
+    believe(o, a) {
+      const own = this.side[o]; if (!own || a.kind !== 'move') return;
+      let K = new Set(own.kb), at = this.ownAttacks(o);
+      if (a.pl !== o) {
+        const wide = new Set(K);
+        for (const k of K) { const r = k >> 3, c = k & 7; for (const [dr, dc] of SH_KING) { const rr = r + dr, cc = c + dc; if (rr >= 0 && rr < 8 && cc >= 0 && cc < 8) wide.add(rr * 8 + cc); } if (k === 4 || k === 60) { wide.add(k + 2); wide.add(k - 2); } }
+        K = new Set([...wide].filter(k => !own.b[k] && !at.has(k)));
+      } else {
+        K = new Set([...K].filter(k => !own.b[k] && (a.check.length ? at.has(k) : !at.has(k))));
+      }
+      if (!K.size) for (let i = 0; i < 64; i++) if (!own.b[i] && (a.pl !== o || !a.check.length || at.has(i))) K.add(i);
+      own.kb = [...K].sort((x, y) => x - y);
+    },
+    // The umpire's words on an announcement, as a player hears them.
+    announce(a) {
+      if (a.kind === 'no') return `${this.who(a.pl)} ${this.v(a.pl, 'try', 'tries')} a move: No.`;
+      const parts = [`${this.who(a.pl)} ${this.v(a.pl, 'have', 'has')} moved.`];
+      if (a.cap !== null) parts.push(`Capture on ${KG_SQ(a.cap)}${a.ep ? ', en passant' : ''}.`);
+      for (const l of a.check) parts.push(`Check ${KG_LINE[l]}.`);
+      if (a.tries) parts.push(`${this.who(1 - a.pl)} ${this.v(1 - a.pl, 'have', 'has')} a pawn capture: Try!`);
+      return parts.join(' ');
+    },
+    apply(m) {
+      if (m.ok !== undefined || m.hidden) return this.replay(m);
+      const pl = m.pl, C = this.full(), real = C.legal(pl).find(x => x.from === m.from && x.to === m.to);
+      const mine = `${KG_SQ(m.from)}–${KG_SQ(m.to)}`;
+      if (!real) {
+        this.side[pl].tried.push(m.from + '-' + m.to);
+        const a = { pl, ply: this.ply, kind: 'no' }; this.log.push(a); this.last = a;
+        return { note: this.people || pl === 0 ? `${this.who(pl)} ${this.v(pl, 'try', 'tries')} ${mine}: No.` : this.announce(a), publicNote: this.announce(a), moveFacts: { ok: false }, caps: [] };
+      }
+      C.raw(real);
+      for (let i = 0; i < 64; i++) { const v = C.b[i]; this.side[0].b[i] = v && C.owner(v) === 0 ? C.type(v) : 0; this.side[1].b[i] = v && C.owner(v) === 1 ? C.type(v) : 0; }
+      this.side[0].castle = C.castle[0].slice(); this.side[1].castle = C.castle[1].slice();
+      this.ep = C.ep; this.quiet = C.quiet; this.ply = C.ply;
+      const next = 1 - pl, cap = real.cap ? (real.epTake !== undefined ? real.epTake : real.to) : null;
+      const tries = C.legal(next).some(x => C.type(C.b[x.from]) === 6 && x.cap);
+      const a = { pl, ply: this.ply - 1, kind: 'move', cap, ep: real.epTake !== undefined, check: this.checkLines(C, next), tries };
+      this.side[pl].tried = []; this.cur = next; this.log.push(a); this.last = a;
+      this.believe(0, a); this.believe(1, a);
+      const end = C.result(next);
+      let tail = '';
+      if (end) {
+        const col = KG_COL[end.winner === -1 ? 0 : end.winner];
+        tail = end.winner === -1 ? ` ${end.text}` : ` Checkmate: ${this.people ? `${col} wins` : end.winner === 0 ? 'you win' : 'the Scribe wins'}.`;
+        this.over = { winner: end.winner, title: end.winner === -1 ? 'A draw' : this.people ? `${col} wins` : end.winner === 0 ? 'You win' : 'The Scribe wins', text: (end.winner === -1 ? end.text : `Checkmate. ${this.people ? `${col} wins` : end.winner === 0 ? 'You win' : 'The Scribe wins'}.`) + ' Both armies are shown.' };
+      }
+      const said = this.announce(a) + tail;
+      return { note: (this.people || pl === 0 ? `${this.who(pl)} ${this.v(pl, 'play', 'plays')} ${mine}${real.promo ? ', a queen' : ''}. ` : '') + said, publicNote: said, caps: cap !== null ? [cap] : [],
+        moveFacts: { ok: true, cap, ep: a.ep, check: a.check, tries, promo: !!real.promo, castle: !!real.castle } };
+    },
+    /* A move played from what the umpire said of it (online, on a page that holds only its own side): one's own
+     * move as made, the other player's as announced, a capture taking one's own piece from its square. */
+    replay(m) {
+      const pl = m.pl, a = m.ok ? { pl, ply: this.ply, kind: 'move', cap: m.cap, ep: !!m.ep, check: m.check || [], tries: !!m.tries } : { pl, ply: this.ply, kind: 'no' };
+      const own = !m.hidden && this.side[pl];
+      if (!m.ok) { if (own) own.tried.push(m.from + '-' + m.to); this.log.push(a); this.last = a; return { note: this.announce(a), caps: [] }; }
+      if (own) {
+        const t = own.b[m.from]; own.b[m.from] = 0; own.b[m.to] = t === 6 && (m.to >> 3) === (pl === 0 ? 7 : 0) ? 2 : t;
+        const home = pl === 0 ? 0 : 56;
+        if (t === 1 && Math.abs(m.to - m.from) === 2) { const [rf, rt] = m.to > m.from ? [home + 7, home + 5] : [home, home + 3]; own.b[rt] = own.b[rf]; own.b[rf] = 0; }
+        if (t === 1) own.castle = [false, false];
+        if (m.from === home) own.castle[0] = false; if (m.from === home + 7) own.castle[1] = false;
+        own.tried = [];
+      }
+      const them = this.side[1 - pl];
+      if (m.cap !== null && m.cap !== undefined && them) {
+        them.b[m.cap] = 0; const home = pl === 0 ? 56 : 0;
+        if (m.cap === home) them.castle[0] = false; if (m.cap === home + 7) them.castle[1] = false;
+      }
+      this.ply++; this.cur = 1 - pl; this.log.push(a); this.last = a;
+      this.believe(0, a); this.believe(1, a);
+      return { note: this.announce(a), caps: m.cap !== null && m.cap !== undefined ? [m.cap] : [] };
+    },
+    passTurn() { return this.over ? 0 : this.cur; },
+    prompt0(me = 0) {
+      if (this.over) return this.over.text;
+      if (this.cur !== me) return `${this.who(this.cur)} ${this.v(this.cur, 'are', 'is')} to move.`;
+      const l = this.last, tried = this.side[me] ? this.side[me].tried.length : 0;
+      const heard = l && l.kind === 'move' && l.pl !== me ? this.announce(l) + ' ' : '';
+      return `${heard}${tried ? `${tried} ${tried === 1 ? 'try' : 'tries'} refused. ` : ''}Your move: click a piece, then a square.`;
+    },
+    result() { return this.over || null; },
+    snapshot() { return JSON.stringify([this.side, this.cur, this.ply, this.ep, this.quiet, this.log, this.last, this.over]); },
+    restore(s) { [this.side, this.cur, this.ply, this.ep, this.quiet, this.log, this.last, this.over] = JSON.parse(s); },
+    /* The Scribe plays blind too: it reads only its own pieces and the umpire's announcements. It pictures the
+     * enemy army where it began, less what it has taken (Sharp also moves a piece onto each square where the
+     * enemy has taken one of its own), and tries first what is most likely to be legal and good: a pawn capture
+     * when there is a Try, a recapture where it has just lost a piece, a way out of check, then the move that
+     * best develops its pieces against that pictured army. Gentle tries any move, a pawn capture when it can. */
+    phantom(pl) {
+      const ph = Array(64).fill(0), back = [5, 4, 3, 2, 1, 3, 4, 5], e = 1 - pl;
+      for (let c = 0; c < 8; c++) { ph[(e === 0 ? 0 : 56) + c] = back[c]; ph[(e === 0 ? 8 : 48) + c] = 6; }
+      for (const a of this.log) {
+        if (a.kind !== 'move' || a.cap === null) continue;
+        if (a.pl === pl) ph[a.cap] = 0;
+        else if (LEVEL.name === 'sharp') ph[a.cap] = 4;
+      }
+      for (let i = 0; i < 64; i++) if (this.side[pl].b[i]) ph[i] = 0;
+      return ph;
+    },
+    aiPlan(pl = this.cur) {
+      const ms = this.legal(pl), own = this.side[pl].b, lvl = LEVEL.name;
+      if (!ms.length) return [];
+      const l = this.last, theirs = l && l.kind === 'move' && l.pl !== pl ? l : null;
+      const pawnCap = m => own[m.from] === 6 && (m.from & 7) !== (m.to & 7);
+      if (lvl === 'gentle') {
+        const tries = theirs && theirs.tries ? ms.filter(pawnCap) : [];
+        const pool = tries.length && Math.random() < 0.7 ? tries : ms.filter(m => !pawnCap(m) || Math.random() < 0.3);
+        return [(pool.length ? pool : ms)[(Math.random() * (pool.length || ms.length)) | 0]];
+      }
+      const ph = this.phantom(pl), V = [0, 0, 9, 3.2, 3, 5, 1];
+      const C = Object.create(CHESS), b = Array(64).fill(0);
+      for (let i = 0; i < 64; i++) { if (own[i]) b[i] = own[i] + 8 * pl; else if (ph[i]) b[i] = ph[i] + 8 * (1 - pl); }
+      Object.assign(C, { b, castle: [[false, false], [false, false]], ep: -1, quiet: 0, ply: this.ply }); C.castle[pl] = this.side[pl].castle.slice();
+      const inCheck = theirs && theirs.check.length;
+      // Late in the game, pawns are the way to win blind: push them to queen. And with no capture for a long
+      // while (as far as it knows: its own pawn moves and every capture), a pawn move keeps the game alive.
+      const men = own.filter(Boolean).length + ph.filter(Boolean).length, late = men <= 16;
+      let calm = 0; for (let i = this.log.length - 1; i >= 0; i--) { const a = this.log[i]; if (a.kind === 'move' && a.cap !== null) break; calm++; }
+      // How many enemy men are left is known exactly: sixteen, less every capture it has made. With the enemy
+      // nearly bare, it hunts: it spreads its heavy pieces to cover as many squares as it can, squeezing the king.
+      const left = 16 - this.log.filter(a => a.kind === 'move' && a.pl === pl && a.cap !== null).length;
+      const hunt = left <= 3 && own.some(t => t === 2 || t === 5), K = new Set(this.side[pl].kb), track = hunt;
+      // How many of the squares the enemy king may be on a move would attack (checking it, or fencing it in).
+      const onK = () => { let n = 0; const O = Object.create(CHESS); O.b = C.b.map(v => (v && C.owner(v) === pl ? v : 0)); for (const k of K) if (O.attacked(k, pl)) n++; return n; };
+      const onK0 = track ? onK() : 0;
+      const cover = () => { let n = 0; const O = Object.create(CHESS); O.b = C.b.map(v => (v && C.owner(v) === pl ? v : 0)); for (let i = 0; i < 64; i++) if (!O.b[i] && O.attacked(i, pl)) n++; return n; };
+      const cover0 = hunt ? cover() : 0;
+      const score = m => {
+        let s = Math.random() * 0.3;
+        if (pawnCap(m)) s += theirs && theirs.tries ? 6 : ph[m.to] ? 1 : -4;
+        if (theirs && theirs.cap === m.to) s += 6 + (V[own[m.from]] < 4 ? 1 : 0);
+        if (ph[m.to] && !pawnCap(m)) s += V[ph[m.to]] * 0.6 - V[own[m.from]] * 0.25;
+        if (inCheck) s += own[m.from] === 1 ? 3 : theirs.cap === m.to ? 4 : 0;
+        if (own[m.from] === 1 && Math.abs(m.to - m.from) === 2) s += 2.5;
+        // The move on the pictured board, as if the square were empty (a pictured piece may well be gone): how it
+        // develops, and whether it stands where the pictured army attacks it.
+        const s0 = C.snapshot(); C.b[m.to] = 0; const b0 = C.evaluate(pl);
+        C.raw({ pl, from: m.from, to: m.to, cap: 0, promo: m.promo }); s += (C.evaluate(pl) - b0) * 2;
+        if (C.attacked(m.to, 1 - pl) && !(theirs && theirs.cap === m.to)) s -= V[own[m.from]] * (hunt ? 0.2 : lvl === 'sharp' ? 0.9 : 0.7);
+        if (hunt) s += (cover() - cover0) * 0.2;
+        if (track && K.size) { const n = onK(); s += (n - onK0) * (hunt ? 1.2 : 0.25) + (hunt && n === K.size ? 3 : 0); }
+        C.restore(s0);
+        // A piece set where a pictured enemy pawn would take it is a risk.
+        const r = m.to >> 3, c = m.to & 7, fr = pl === 0 ? r + 1 : r - 1;
+        for (const dc of [-1, 1]) if (fr >= 0 && fr < 8 && c + dc >= 0 && c + dc < 8 && ph[fr * 8 + c + dc] === 6) s -= V[own[m.from]] * 0.4;
+        if (own[m.from] === 1 && !inCheck && this.ply < 30 && Math.abs(m.to - m.from) !== 2) s -= 1.5;
+        if (own[m.from] === 6 && !pawnCap(m)) { const rank = pl === 0 ? m.to >> 3 : 7 - (m.to >> 3); if (late) s += 0.8 + rank * 0.5; if (m.promo) s += 9; if (calm > 60) s += 3; }
+        return s;
+      };
+      let best = ms[0], bs = -1e9;
+      for (const m of ms) { const s = score(m); if (s > bs) { bs = s; best = m; } }
+      return [best];
+    },
+  };
   /* -------------------------------------------------------------- Surakarta
      The Javanese game of loops, named after the city in Central Java: a 6 x 6
      grid of points, index r*6+c, row 0 nearest the visitor. The two circuits
@@ -16717,7 +17408,7 @@
     const out = {}; for (const k of Object.keys(v)) out[k] = unpackState(v[k]); return out;
   }
 
-  const api = { DICE_P, LEVELS, setLevel, packState, unpackState, level: () => LEVEL.name, ur: UR, senet: SENET, morris: MORRIS, oware: OWARE, brandubh: BRANDUBH, tables: TABLES, shatranj: SHATRANJ, foxgeese: FOXGEESE, draughts: DRAUGHTS, goose: GOOSE, reversi: REVERSI, dotsboxes: DOTSBOXES, halma: HALMA, go: GO, alquerque: ALQUERQUE, snakes: SNAKES, xiangqi: XIANGQI, tarocchi: TAROCCHI, mutorere: MUTORERE, konane: KONANE, fanorona: FANORONA, chess: CHESS, shogi: SHOGI, yut: YUT, pachisi: PACHISI, mahjong: MAHJONG, bao: BAO, landlord: LANDLORD, chinese: CHINESE, hex: HEX, gomoku: GOMOKU, dominoes: DOMINOES, tablut: TABLUT, makruk: MAKRUK, kalah: KALAH, cribbage: CRIBBAGE, morabaraba: MORABARABA, ludo: LUDO, janggi: JANGGI, chaturaji: CHATURAJI, seega: SEEGA, tab: TAB, baghchal: BAGHCHAL, fourseasons: FOURSEASONS, hounds: HOUNDS, latrunculi: LATRUNCULI, patolli: PATOLLI, mansion: MANSION, lifegame: LIFEGAME, jungle: JUNGLE, chaturanga: CHATURANGA, whist: WHIST, euchre: EUCHRE, patience: PATIENCE, karnoffel: KARNOFFEL, ombre: OMBRE, conquian: CONQUIAN, cassino: CASSINO, hearts: HEARTS, pinochle: PINOCHLE, skat: SKAT, rithmo: RITHMO, lewischess: LEWISCHESS, courier: COURIER, hazard: HAZARD, piquet: PIQUET, bezique: BEZIQUE, scopa: SCOPA, nard: NARD, xii: XII, koikoi: KOIKOI, idraughts: IDRAUGHTS, hnefatafl: HNEFATAFL, primero: PRIMERO, madiao: MADIAO, popejoan: POPEJOAN, nainjaune: NAINJAUNE, bellhammer: BELLHAMMER, lattaque: LATTAQUE, ganjifa: GANJIFA, zohnahl: ZOHNAHL, faro: FARO, gin: GIN, ecarte: ECARTE, spades: SPADES, bridge: BRIDGE, touring: TOURING, puluc: PULUC, salvo: SALVO, poker: POKER, mehen: MEHEN, surakarta: SURAKARTA, vingtun: VINGTUN, liubo: LIUBO, pegs: PEGS, dudo: DUDO, dara: DARA, adugo: ADUGO, toguz: TOGUZ, sholo: SHOLO, sungka: SUNGKA, durak: DURAK };
+  const api = { DICE_P, LEVELS, setLevel, packState, unpackState, level: () => LEVEL.name, ur: UR, senet: SENET, morris: MORRIS, oware: OWARE, brandubh: BRANDUBH, tables: TABLES, shatranj: SHATRANJ, foxgeese: FOXGEESE, draughts: DRAUGHTS, goose: GOOSE, reversi: REVERSI, dotsboxes: DOTSBOXES, halma: HALMA, go: GO, alquerque: ALQUERQUE, snakes: SNAKES, xiangqi: XIANGQI, tarocchi: TAROCCHI, mutorere: MUTORERE, konane: KONANE, fanorona: FANORONA, chess: CHESS, shogi: SHOGI, yut: YUT, pachisi: PACHISI, mahjong: MAHJONG, bao: BAO, landlord: LANDLORD, chinese: CHINESE, hex: HEX, gomoku: GOMOKU, dominoes: DOMINOES, tablut: TABLUT, makruk: MAKRUK, kalah: KALAH, cribbage: CRIBBAGE, morabaraba: MORABARABA, ludo: LUDO, janggi: JANGGI, chaturaji: CHATURAJI, seega: SEEGA, tab: TAB, baghchal: BAGHCHAL, fourseasons: FOURSEASONS, hounds: HOUNDS, latrunculi: LATRUNCULI, patolli: PATOLLI, mansion: MANSION, lifegame: LIFEGAME, jungle: JUNGLE, chaturanga: CHATURANGA, whist: WHIST, euchre: EUCHRE, patience: PATIENCE, karnoffel: KARNOFFEL, ombre: OMBRE, conquian: CONQUIAN, cassino: CASSINO, hearts: HEARTS, pinochle: PINOCHLE, skat: SKAT, rithmo: RITHMO, lewischess: LEWISCHESS, courier: COURIER, hazard: HAZARD, piquet: PIQUET, bezique: BEZIQUE, scopa: SCOPA, nard: NARD, xii: XII, koikoi: KOIKOI, idraughts: IDRAUGHTS, hnefatafl: HNEFATAFL, primero: PRIMERO, madiao: MADIAO, popejoan: POPEJOAN, nainjaune: NAINJAUNE, bellhammer: BELLHAMMER, lattaque: LATTAQUE, ganjifa: GANJIFA, zohnahl: ZOHNAHL, faro: FARO, gin: GIN, ecarte: ECARTE, spades: SPADES, bridge: BRIDGE, touring: TOURING, puluc: PULUC, salvo: SALVO, poker: POKER, mehen: MEHEN, surakarta: SURAKARTA, vingtun: VINGTUN, liubo: LIUBO, pegs: PEGS, dudo: DUDO, dara: DARA, adugo: ADUGO, toguz: TOGUZ, sholo: SHOLO, sungka: SUNGKA, durak: DURAK, generala: GENERALA, tiengow: TIENGOW, kriegspiel: KRIEGSPIEL };
   // Where this file came from, so the hall can start a worker that loads the very same rules:
   // its address when it is a file of its own, its text when it is written into the page.
   const here = typeof document !== 'undefined' && document.currentScript;

@@ -30,10 +30,11 @@ mindmap
       Salvo, from the shots it has fired
       Liar's Dice, from its own dice and the bids
       Durak, from its own hand and the table
+      Kriegspiel, blind: from its own pieces and the umpire's words
     Sampling the unseen cards
       deals what it cannot see at random and plays each deal out, as Tarocchi's Sharp does
       Karnöffel · Ombre · Skat · Hearts
-      Primero · Ma Diao · Pope Joan · Nain Jaune
+      Primero · Ma Diao · Tien Gow · Pope Joan · Nain Jaune
       Écarté · Spades · Contract Bridge
       Poker, against hands that drew as many cards
       Vingt-et-un, dealing out the banker's hand
@@ -46,6 +47,7 @@ mindmap
       Liubo, two throws ahead at Sharp
       Faro, as a punter beside you
       Bell and Hammer, bidding up to each card's sampled worth
+      Generala, keeping the dice worked out exactly over every throw
     Nothing to choose
       the throw moves your one counter
       Game of the Goose · Snakes and Ladders · Mansion of Happiness · Zohn Ahl
@@ -144,7 +146,10 @@ The Scribe never looks at the visitor's hand or the deck. Each game's Scribe wor
 | Salvo | Knows only its own shots: the misses, the hits and the ship each struck, the ships sunk and the empty squares round them. A ship hit but not sunk is finished first, along its line once two squares are known, since each ship sunk is a shot fewer for you. Otherwise Fair counts, for every open square, the ways the ships still afloat could lie over it, and fires at the most likely; Sharp draws a hundred or more whole fleets that agree with everything it has seen and fires where most of them have a ship. Gentle fires at random, but follows up a hit. |
 | Poker | Works out its chance of winning the pot by dealing out the unseen cards many times: the others' hands at random (at Fair and Sharp, only hands that would have drawn as many cards as each player did), then the draw still to come and the showdown. It bets or raises when that chance is well above its share of the table, calls when the pot pays for the risk, and otherwise checks or folds. At the draw it keeps a pair, two pairs or threes, four to a flush or an open straight, and stands pat on anything better. Gentle deals out few hands, guesses wide and seldom raises; Sharp deals out more, and now and then bluffs after standing pat against one player. |
 | Vingt-et-un | As a punter it stakes little, since a punter loses on average: the punters play first, and one who goes over has lost before the banker plays. Fair stakes 1 or 2, Sharp 1, unless it is well behind near the end, when it stakes all it may. It draws to 16 and on a soft 17 (Gentle at a guess); Sharp deals out the banker's hand many times from the cards it has not seen and draws when that wins more. As banker it sticks at 17; Sharp weighs sticking against one more card, against the hands still in, each dealt out as one that would have stood |
+| Tien Gow | Reckons the tiles it has not seen (in the other hands, or thrown face down) and calls a play sure when nothing that could be made from them would beat it. It leads its biggest sure play, keeping a lone sure single for the last trick, and otherwise leads its weakest tile; it beats a play with its cheapest winning play when it has fewer than four tricks or the trick is the last, and throws its weakest tiles face down. Sharp deals the unseen tiles to the others forty times and plays each hand out, to choose the play that pays it most. Gentle plays at random four times in ten. |
+| Generala | Works out exactly, over every way the dice can fall, which dice to keep and when to stop: Sharp looks across both throws to come, Fair only at the next. It fills the box that gains most over what the box is worth left open, so it crosses out Ones rather than waste a good Full. Gentle keeps its commonest face, takes the most points it can see, and now and then fills a box at random. |
 | Liar's Dice | Knows only its own dice and the bids. It counts the dice it cannot see as unknown, each showing the face bid (with ones, if they are wild) one time in three, or one in six for ones, and doubts a bid that is less likely than about even (Fair a little sooner than Sharp; Gentle at a guess). Otherwise it makes the raise most likely to be true, now and then a bluff. Sharp also reads the bids: it credits each other player with a die of every face they have bid. With the calza on, it calls a bid exact when that is likely enough |
+| Kriegspiel | Plays blind, as you do: it reads only its own pieces and what the umpire announces. It pictures the enemy army where it began, less every piece it has taken (Sharp also puts an enemy piece on each square where one of its own was taken), and keeps a list of the squares the enemy king may be on: after each enemy move the king may have stepped, and it cannot stand where the Scribe's pieces stand or attack; a check narrows it to the attacked squares, no check rules them out. It tries first a pawn capture when there is a Try, a recapture where it has just lost a piece, a way out of check, then the move that develops its pieces best against the pictured army, avoiding squares the pictured pawns attack. Late in the game it pushes pawns to queen, and with the enemy nearly bare (it knows how many men are left: sixteen less its captures) it hunts, spreading its heavy pieces over the squares the king may be on. Gentle tries any move, and a pawn capture when it hears Try. |
 | Durak | Plays by rules of thumb from its own hand and the table. Every card has a worth (its rank, and nine more for a trump). It attacks with its cheapest card, throws in only cheap non-trumps while the talon lasts and anything once it is gone, beats with the cheapest card that will do, and picks up rather than spend a high trump early on a small attack. Sharp gives away every spare non-trump when a defender picks up; Gentle often plays a card at random |
 | Gin Rummy | Takes the upcard or the discard when it fits a meld or nearly does; throws the card that leaves least deadwood, keeping pairs and near-runs, and avoids feeding you cards next to those you took from the pile. Knocks as soon as it can. Sharp plays as Fair: a one-draw look-ahead and searches that played whole hands out were tried, and none played better |
 | Spades | Bids its sure and likely tricks (aces, guarded kings, high and long spades, short suits to ruff with) and nil with almost nothing. Plays Whist's book, but ducks for bags once its side has made the bid, covers a partner's nil and leads low into an opponent's. Sharp deals the unseen cards round many times and plays each deal out, for the card that scores its side best |
@@ -210,6 +215,9 @@ Every Scribe is checked by simulation, playing level against level with seats sw
 | Toguz Korgool | 16–0 | 13–3 | 16 each, seats swapped |
 | Sixteen Soldiers | 12–0 | 1–0, 11 drawn | 12 each, seats swapped; two careful sides stand off until the sixty-move count |
 | Sungka | 17–3 | 12–8 | 20 each, seats swapped; Fair against Fair 9–11, the first seat winning 9, now that both open at once (taking turns from the start, the first seat won all 40) |
+| Generala | 28–12 | 55–43, 2 tied | 40 and 100 games of two, seats swapped; Fair scores 134 a game to Gentle's 98, Sharp 146 to Fair's 143: the dice decide much |
+| Tien Gow (two seats at the level, two at the level below) | top score in 38 games to 23 | top score in 29 games to 12 | 60 and 40 games of four hands, seats swapped (a shared top counts for both) |
+| Kriegspiel | 13–5, 42 drawn | 7–4, 49 drawn | 60 games each, colours swapped; blind, both sides take pieces far more readily than they mate, and most games end by the fifty-move rule |
 | Durak (one seat at the level, two at the level below) | the fool in 6% of games | the fool in 29% of games | 1,000 and 1,500 games of three players; a Fair seat among Fair ones is the fool in 32%, so the deal decides much |
 | Surakarta | 10–0 | 9–3 | 10 and 12, colours swapped |
 | Salvo | 59% | 57% | 400 and 200 games, seats swapped; the first player's salvo would win three games in four, so a round always ends with both salvos |

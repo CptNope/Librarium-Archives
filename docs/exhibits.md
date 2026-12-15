@@ -2,7 +2,7 @@
 
 The Archives are one long hall in six wings, walked in date order from the first board games to games still played around the world today. Each exhibit has a placard (history, dates and how sure we are of the rules) and, where the rules are known well enough, a table where the visitor plays the Scribe.
 
-**106 exhibits, 102 of them playable.** Each one also has [a page of its own](games/README.md), with a turn diagram, the rules as played and the Scribe's notes. The hall ends at a lectern featuring Librarium's own games (Phoenix Farm, Calendra, The Great Chase and Royal Threadcount) under an arch signed *Different fables for different tables*.
+**109 exhibits, 105 of them playable.** Each one also has [a page of its own](games/README.md), with a turn diagram, the rules as played and the Scribe's notes. The hall ends at a lectern featuring Librarium's own games (Phoenix Farm, Calendra, The Great Chase and Royal Threadcount) under an arch signed *Different fables for different tables*.
 
 ```mermaid
 pie showData
@@ -11,8 +11,8 @@ pie showData
     "Wing II · 10 of 11" : 11
     "Wing III · 12 of 12" : 12
     "Wing IV · 28 of 30" : 30
-    "Wing V · 20 of 20" : 20
-    "Wing VI · 27 of 27" : 27
+    "Wing V · 21 of 21" : 21
+    "Wing VI · 29 of 29" : 29
 ```
 
 ```mermaid
@@ -258,6 +258,7 @@ timeline
     1880s CE : Hearts
     late 19th century CE : Dots and Boxes
     1892 CE : Chinese checkers
+    1899 CE : Kriegspiel
     1904 CE : The Landlord's Game
     1906 CE : Touring
     1909 CE : L'Attaque : Gin Rummy
@@ -281,6 +282,7 @@ timeline
 | Hearts | 1880s CE (Black Lady, 1909) | Still played | Playable: three to six players, passing, the queen of spades, shooting the moon |
 | Dots and Boxes | late 19th century CE | Survive in print (Lucas's *pipopipette*) | Playable, on a 4 × 4 or 5 × 5 grid of boxes |
 | Chinese checkers (Stern-Halma) | 1892 CE | Still played | Playable, for two, three, four or six, with ten marbles each |
+| Kriegspiel | 1899 CE (Henry Michael Temple) | Still played | Playable: chess with an umpire, each side seeing only its own pieces; against a blind Scribe, with a friend at this screen, or online |
 | The Landlord's Game | 1904 CE | Survive in the patent | Playable, on a board read from the patent drawing |
 | Touring | 1906 CE (United States) | Survive in the patent | Playable: the 1906 pack of 100 cards, a 50-mile trip finished exactly, against the Scribe or online |
 | L'Attaque | 1909 CE (Edan's patent) | Survive in print | Playable: 36 pieces a side with hidden ranks, against the Scribe, with a friend at this screen, or online |
@@ -309,6 +311,7 @@ Rule choices:
 - **Salvo** is the pencil-and-paper game the pads of the 1930s and 1940s printed: a 10 × 10 sea for each player, rows A to J and columns 1 to 10, and the fleet of nine ships the University of Waterloo's Elliott Avedon Museum gives (a battleship of 4, two cruisers of 3, four destroyers of 2 and two submarines of 1), laid straight and never touching, not even at a corner. A salvo is one shot for each ship afloat when the round began, so the second player fires the round out even after losing its last ship, and both fleets sunk in one round is a draw (without that, the first to fire won three games in four between Scribes). Finish the round can be turned off under Options, for the stricter game where each salvo counts the ships afloat as it begins and the first to sink the whole fleet wins. Each shot is answered at once and a hit names the ship it struck, which some players did not tell; you set out your fleet by drawing arrangements rather than square by square. The Scribe at Fair and Sharp finishes a ship it has hit before hunting again, since each ship sunk is a shot fewer for you.
 - **Poker** is draw poker as the American Hoyle of 1875 and R. F. Foster's *Practical Poker* (1905) give it: a 52-card pack, five cards each, a round of betting, one draw and a second round, the hands from a straight flush down to the highest card, the ace high or low in a straight, no wild cards. The limits are the hall's: everyone antes 1 each deal, bets and raises are 2 before the draw and 4 after with three raises a round, a draw of at most three cards, and 50 chips each for twelve deals (or twenty-four). Two can be changed under Options: Draw up to five (the older rule; if the pack runs out, the cards already thrown are shuffled to make more), and Bets of 5 and 10. A player who cannot cover a bet calls with what is left and plays for the main pot only; side pots go to the best hand among those who put that much in. Jackpots (opening only on a pair of jacks or better) are not played.
 - **Kalah:** sow anticlockwise past your own store but never the Scribe's; a last seed in your store moves again, and one in your own empty pit captures the pit opposite (if it holds seeds). When a side is empty, the other side keeps its seeds.
+- **Kriegspiel:** the Chess Variant Pages' rules: a move refused is answered "No" (heard by both, the move tried by neither), a capture announced by its square only, a check by its line (file, rank, the long or the short diagonal through the king's square, or a knight), and "Any?" answered for the player to move every turn, without the duty to try a pawn capture. Promotion is always to a queen and not announced; no draw by repetition. The Scribe plays blind too, from its own pieces and the announcements.
 - **Hex:** red (you) joins the near and far edges, blue the sides, and you always move first. The swap rule is off by default, so the first move's advantage is yours; turn it on above the board and the Scribe may take your first stone, reflected across the board into blue, after which you move again.
 - **Gin Rummy:** Wikipedia's standard game: ten cards each, the upcard offered first to the non-dealer, a draw and a discard each turn (not the card just taken from the pile), a knock at 10 or less, gin with none. The defender lays off on the knocker's melds (found for you, and never on a gin). The knocker scores the difference; gin scores 25 more; an undercut scores the difference and 25. A hand with two cards left in the stock is void. To 100 (or 50), with 100 for the game and 25 for each hand won.
 - **Contract Bridge:** the laws as Wikipedia gives them: the auction with doubles and redoubles, the declarer as the first of the side to name the strain, the dummy laid down after the opening lead, and contract scoring with vulnerability, overtricks, undertricks, the insult, slams and honours. When your side wins the contract you play both your hand and North's. Chicago is the default (four deals, vulnerability by deal, 300 or 500 for a game and 50 for a part score); a rubber is the best of three games, with 700 or 500. A deal passed out is dealt again.
@@ -326,6 +329,7 @@ mindmap
       Gomoku
       Hanafuda
       Ma Diao
+      Tien Gow
       Jungle
       Yut Nori
       Janggi
@@ -356,6 +360,8 @@ mindmap
       Puluc
     The Andes
       Liar's Dice
+    Latin America
+      Generala
     Brazil
       Adugo
     Java
@@ -370,9 +376,11 @@ mindmap
 | Hanafuda (koi-koi) | by 1816 (Edo period; hana-awase banned that year) | Still played | Playable: koi-koi, with the cards painted after the traditional designs |
 | Ganjifa | 16th century CE (Mughal India) | Partly reconstructed (Chatto, Wilkins, McLeod) | Playable: three players with the 96-card Mughal pack, by day or by night |
 | Ma Diao | by c. 1600 CE (late Ming) | Partly reconstructed (Andrew Lo, after Pan Zhiheng and Feng Menglong) | Playable: a banker against three, eight tricks, with money cards drawn in our own style |
+| Tien Gow (Chinese dominoes) | rules written c. 1610 CE (Pan Zhiheng) | Still played | Playable: four players, 32 tiles, tricks of one to four tiles, four or eight hands |
 | Jungle (dou shou qi) | 20th century | Still played | Playable on the 7 × 9 board with two rivers |
 | Puluc (bul) | recorded in 1906 (Sapper) | Recorded by Sapper, Culin and Bell; Verbeeck (1998) | Playable: five stones a side on a road of nine spaces, with prisoners carried home in towers |
 | Liar's Dice (Dudo) | traditional | Still played | Playable: three to six players, five dice each under a cup, ones wild, calza optional |
+| Generala | traditional | Still played | Playable: two to four players, five dice, ten boxes, with an optional Double Generala |
 | Adugo (jaguar and dogs) | traditional | Still played | Playable as either side: one jaguar against fourteen dogs, on the alquerque square with the den |
 | Zohn Ahl | recorded in the 1890s (Culin) | Recorded by Culin (1898, 1907) | Playable: two awls round forty stones, with eight or sixteen counters |
 | Makruk | traditional | Still played | Playable, with the counting rules kept for you |
@@ -403,6 +411,8 @@ Rule choices:
 - **Zohn Ahl:** after Culin's account as Wikipedia gives it: forty stones in four tens, creeks at two opposite gaps and dry branches at the other two; four staves, none flat counting 10, one to three flat counting as many, and with the green sahe flat 1, 2, 3 or 6; 10, 6, and 1 or 3 with the sahe throw again. The two awls start at the same creek and go opposite ways; landing on your own 20th or 40th stone falls in (back to the start, a counter to the other side); landing on the other awl whips it back for a counter; going right round takes a counter. Win them all. How many counters there were is not fixed: eight or sixteen here. Two players only, not the teams the Kiowa also played in.
 - **Puluc:** R. C. Bell's two-player game (1960) from Karl Sapper's account of the Kekchi (1906): a road of nine spaces between two houses, five stones a side running at each other, one throw of four maize kernels a turn (the black sides counted, none counting 5). A stone may jump others but not land on its own side; landing on an enemy stone or tower takes it, the tower turns for its owner's house, and a tower that gets home kills the enemy stones in it and frees its own. Bell also lets a player free their own stone from the middle of a tower they control; the hall frees them only when the tower gets home, unless Free your own from a tower is turned on under Options: then the part of the tower from the enemy stone on yours upward may move on by itself, leaving your stone free on the space. After 200 throws each, the side that has killed more wins (Bell gives no limit).
 - **Liar's Dice:** Dudo as commonly played: five dice and a cup each; bids on how many of one face lie under all the cups together, ones wild and no opening on ones (both can be turned off: Ones are wild under Options). A raise is more of any face, or as many of a higher face; to ones, half as many rounded up; back from ones, more than twice as many. The table offers each face at the lowest raise and one above it. Dudo lifts every cup: a short bid costs the bidder a die, one that stands costs the doubter. The calza (calling the bid exact, to win a die back or lose one) is under Options, off by default. The loser starts the next round; the last with dice wins. Palifico, the special round at one die, is left out. Against the Scribe, losing your last die ends the game.
+- **Tien Gow:** after pagat.com and Wikipedia: 22 civil tiles (eleven kinds, two each) and 10 military; play counter-clockwise; a lead of one tile, a civil or military pair, a mixed pair (Heaven with a nine, Earth with an eight, Man with a seven, Harmony with a five, after Wikipedia), the Supreme pair (wins only when led), or three or four tiles of those families; a play beats only a higher one of the very same kind, otherwise tiles go face down; the last single trick cannot be won by a player with no tricks before it. The last trick's winner wins the hand and settles with each player against four tricks (no tricks pays 5), the banker's payments doubled and all doubled again for all eight; 2 from each for a trick won with the Supreme pair, 4 for a set of four. The doubling for how the last trick is won and the banker's growing stakes are left out; four or eight hands are our choice.
+- **Generala:** after Wikipedia: five dice, three throws a turn, ten boxes; Escalera 20, Full 30, Poker 40, Generala 50, 5 more for an Escalera, Full or Poker made at the first throw, and a Generala at the first throw winning at once while the Generala box is open. Only 1-2-3-4-5 and 2-3-4-5-6 are straights; five alike may also go in Full or Poker. The Double Generala (100, once a Generala is scored) is an option.
 - **Dara:** after Wikipedia and the Ludii game database: five rows of six, twelve pieces each, placed one at a time, then moved one step along a row or column. A move that makes exactly three in a row takes one enemy piece not in a three (any, if all are); two rows at once still take one. No placing or move may make four in a row. Rows of three made while placing take nothing; the rule of Niger that forbids them is under Options (off). A player down to two pieces loses. House rules: a player with no move loses, and sixty moves each without a capture is a draw.
 - **Adugo:** after Wikipedia, Ludii and the Brazilian school rules of the jogo da onça: the alquerque square of 5 × 5 points and the triangular den, joined by the lines that run on from the square, 31 points in all. The jaguar starts in the middle, the fourteen dogs on the half away from the den, and the jaguar moves first. The jaguar may go on jumping after a capture and may stop when it likes; capturing is never compulsory. Five dogs taken wins for the jaguar; a jaguar with no move loses. You choose your side under Options. House rule: a hundred moves each without a result is a draw. A chain of jumps is chosen by where it ends; of two chains ending on the same point, the table offers the one that takes more.
 - **Toguz Korgool:** the Toguz Korgool Federation's rules as Wikipedia gives them: nine holes of nine stones each; sowing anticlockwise from the hole emptied (a single stone moves on); an even number made on the other side is taken; a last stone making three on the other side makes a tuzdyk, one each, never in the other side's ninth hole nor in the hole numbered as the other's tuzdyk, and stones sown into it go to its owner. The game ends when the player to move has nothing to sow, the stones left going to the side they lie on, or as soon as a kazan holds more than 81.

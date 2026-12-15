@@ -121,12 +121,12 @@ test('tables where the number is chosen, for three or more: people and the Scrib
 
 test('card tables whose seats are chosen: every size, with people and the Scribe', { timeout: 900000 }, () => {
   const tables = [...ONLINE].filter(id => R[id].seatCounts);
-  assert.deepEqual(tables.sort(), ['dudo', 'durak', 'hearts', 'nainjaune', 'poker', 'popejoan', 'vingtun']);
+  assert.deepEqual(tables.sort(), ['dudo', 'durak', 'generala', 'hearts', 'nainjaune', 'poker', 'popejoan', 'vingtun']);
   for (const id of tables) for (const t of R[id].seatCounts) for (const k of [...new Set([2, t])]) {
     const { ref } = playOut(id, { settings: { seats: t, players: k }, maxActions: 1500 });
     assert.equal(ref.n, t, `${id}: the table's size`);
     assert.equal(ref.engine.n, t, `${id}: the engine seats as many`);
-    assert.equal((ref.engine.hands || ref.engine.cups).length, id === 'popejoan' ? t + 1 : t, `${id}: a hand (or a cup of dice) for every seat`);
+    assert.equal((ref.engine.hands || ref.engine.cups || ref.engine.card).length, id === 'popejoan' ? t + 1 : t, `${id}: a hand (a cup of dice, a column of the score card) for every seat`);
     assert.equal(ref.seats.length, k, `${id}: as many people as the host chose`);
     assert.equal(Referee.unpack(R, ref.pack()).n, t, `${id}: a sleeping room wakes at its size`);
   }
@@ -260,4 +260,28 @@ test('card tables: no card a seat has not seen ever reaches it, and its page kee
     assert.ok(inStep / moves > 0.8, `${id}: the page should play most moves itself`);
   }
   console.log(report.join('\n'));
+});
+
+// Kriegspiel: neither player is ever told where the other's pieces are or which move they made, only what the
+// umpire announced; at the end both armies are shown.
+test('Kriegspiel online: the other side and the squares of its moves never reach a player', () => {
+  const ref = new Referee(R, 'kriegspiel', {});
+  let ev = ref.start(), turns = 0;
+  const check = (seat, list) => {
+    for (const e of ref.eventsFor(seat, list)) {
+      if (e.state && !(e.state.over)) assert.equal(e.state.side[1 - seat], null, `seat ${seat} is sent the other side`);
+      if (e.state && !e.state.over) { assert.equal(e.state.ep, null); assert.equal(e.state.quiet, null); }
+      if (e.before && !e.before.over) assert.equal(e.before.side[1 - seat], null);
+      if (e.type === 'move' && e.seat !== seat) { assert.equal(e.move.from, undefined); assert.equal(e.move.to, undefined); assert.equal(e.move.promo, undefined); assert.ok(e.move.hidden); }
+      if (e.type === 'move' && e.seat !== seat && e.note) assert.ok(!/[a-h][1-8]–[a-h][1-8]/.test(e.note), `seat ${seat} hears the move: ${e.note}`);
+      if (e.type === 'turn' && e.seat !== seat) assert.ok(!e.moves || !e.moves.length);
+    }
+  };
+  check(0, ev); check(1, ev);
+  while (ref.phase === 'choose' && turns++ < 4000) {
+    const seat = ref.cur, i = (Math.random() * ref.moves.length) | 0;
+    ev = ref.choose(seat, i); check(0, ev); check(1, ev);
+  }
+  assert.ok(ref.phase === 'over' || turns >= 4000);
+  if (ref.phase === 'over') { const s = ref.snapshotFor(0).state; assert.ok(s.side[1], 'at the end both armies are shown'); }
 });
