@@ -843,6 +843,15 @@ const STOPS = [
     ],
     facts: [['Pack', '40 money cards, four suits'], ['Players', 'Four: a banker against three'], ['Banker', 'Must take two of eight tricks'], ['Descendant', 'Mahjong']],
     build: buildMadiao },
+  { id: 'tiengow', wing: 6, title: 'Tien Gow', short: 'Tien Gow (Chinese dominoes)', date: 'rules written c. 1610 CE', rail: 'Tien Gow',
+    eyebrow: 'China · Heaven and Nine', status: ['known', 'Still played'], game: 'tiengow',
+    note: 'The tiles are made for the hall in ebony with white and red pips, after the traditional sets. The table plays the heart of the game as pagat.com gives it: the sets, the rule for the last trick and the settlement against four tricks, with the banker\'s payments doubled; the doubling for how the last trick is won and the banker\'s growing stakes are left out.',
+    body: [
+      'Chinese dominoes are long, narrow tiles of ebony, thirty-two to a set, with every throw of two dice on them: eleven pairs that appear twice, the civil suit, and ten that appear once, the military. Tien Gow, "Heaven and Nine", is their great trick-taking game for four. A player leads one tile, a pair or a set of up to four; the others must play as many tiles, and beat the lead only with a higher play of the very same kind, or throw their tiles away face down. Whoever takes the last trick wins the hand.',
+      'Dominoes were first recorded in China in the 13th century, when Zhou Mi listed them among the goods peddlers sold in Hangzhou, and a legend has them set in order in 1120, under the emperor Huizong. The earliest written rules for Tien Gow are Pan Zhiheng\'s, of about 1610, and his game had no sets of three or four. The suits were first called Chinese and barbarian; the Qing renamed them civil and military. The same tiles are used for Pai Gow, which takes its order of the tiles from Tien Gow.'
+    ],
+    facts: [['Tiles', '32 Chinese dominoes, eight each'], ['Suits', 'Civil (22) and military (10)'], ['Highest', 'Heaven, 6-6, and the nines'], ['Win', 'Take the last trick']],
+    build: buildTiengow },
   { id: 'makruk', wing: 6, title: 'Makruk', date: 'traditional', rail: 'Makruk',
     eyebrow: 'Thailand', status: ['known', 'Still played'], game: 'makruk',
     body: [

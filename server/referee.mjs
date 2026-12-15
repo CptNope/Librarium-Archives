@@ -28,7 +28,7 @@ export const ONLINE = new Set(['go', 'morris', 'dara', 'adugo', 'toguz', 'sholo'
   // Card tables, each with a view below that keeps the other hand and the stock face down.
   'gin', 'touring', 'ecarte', 'scopa', 'cassino', 'conquian', 'piquet', 'dominoes', 'koikoi', 'tarocchi', 'cribbage', 'primero', 'bezique', 'pinochle', 'faro',
   // Tables for three or four: the people the host chose, and the Scribe in the other seats.
-  'hearts', 'spades', 'whist', 'euchre', 'bridge', 'karnoffel', 'madiao', 'popejoan', 'poker', 'vingtun', 'dudo', 'durak', 'nainjaune', 'skat', 'ombre', 'ganjifa', 'chaturaji', 'fourseasons', 'mahjong', 'generala']);
+  'hearts', 'spades', 'whist', 'euchre', 'bridge', 'karnoffel', 'madiao', 'popejoan', 'poker', 'vingtun', 'dudo', 'durak', 'nainjaune', 'skat', 'ombre', 'ganjifa', 'chaturaji', 'fourseasons', 'mahjong', 'generala', 'tiengow']);
 
 // A table's settings as a page sends them (the host's variant and on-off rules; at a table for three or four,
 // how many people play and whether two friends are partners), kept to plain, short values.
@@ -624,6 +624,20 @@ export const VIEWS = {
   // Ma Diao: each hand and the stock are secret. A card that does not beat the trick is played face down, and
   // stays its player's secret in the trick, in the tricks taken and in the last trick (the rules record who
   // played each card and which were face up); a card played face up is seen by all.
+  // Tien Gow: every hand is its player's, and a play thrown away face down is its player's secret (in the trick, and
+  // in the last trick kept for show); a play made face up is seen by all.
+  tiengow: {
+    deck: Array.from({ length: 32 }, (_, i) => i),
+    epoch: st => st.handNo,
+    cards: st => [0, 1, 2, 3].map(s => ['hands', s]).concat([['faceUp']], st.trick.map((p, i) => ['trick', i, 'tiles']),
+      st.lastTrick ? st.lastTrick.plays.map((p, j) => ['lastTrick', 'plays', j, 'tiles']) : []),
+    hidden: (seat, st) => [0, 1, 2, 3].filter(s => s !== seat).map(s => ['hands', s]).concat(
+      st.trick.flatMap((p, i) => (!p.up && p.seat !== seat ? [['trick', i, 'tiles']] : [])),
+      st.lastTrick ? st.lastTrick.plays.flatMap((p, j) => (!p.up && p.seat !== seat ? [['lastTrick', 'plays', j, 'tiles']] : [])) : []),
+    public: ['score', 'handNo', 'banker', 'over', 'decided', 'notes', 'trick', 'k', 'tricks', 'nTiles', 'lastTrick', 'bonus', 'need', 'toMove', 'people', 'seat', 'variant'],
+    sortHidden: ['hands'], sort: (G, h) => h.sort((a, b) => a - b),
+    moveCards: ['tile', 'tiles'],
+  },
   madiao: {
     deck: Array.from({ length: 40 }, (_, i) => i),
     epoch: st => st.dealNo,

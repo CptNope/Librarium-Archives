@@ -4584,3 +4584,83 @@ test('Generala: every Scribe plays whole games, filling every box', () => {
   }
   rules.setLevel('fair'); GLG.seats = 2;
 });
+
+// Tien Gow: 32 Chinese dominoes, tricks of one to four tiles, the last trick wins the hand.
+const TWG = rules.tiengow;
+const twTot = () => TWG.hands.flat().length + TWG.trick.reduce((n, p) => n + p.tiles.length, 0) + TWG.tricks.reduce((a, b) => a + b, 0) * 1;
+test('Tien Gow: the 32 tiles, two of each civil kind and one of each military tile', () => {
+  const key = t => TWG.PIPS[t].join('-');
+  const civil = Array.from({ length: 22 }, (_, t) => key(t)), mil = Array.from({ length: 10 }, (_, t) => key(22 + t));
+  assert.equal(new Set(civil).size, 11); assert.equal(new Set(mil).size, 10);
+  assert.equal(new Set(civil.concat(mil)).size, 21, 'every throw of two dice once');
+  assert.deepEqual(TWG.PIPS[0], [6, 6]); assert.deepEqual(TWG.PIPS[2], [1, 1]); assert.deepEqual(TWG.PIPS[22], [3, 6]); assert.deepEqual(TWG.PIPS[31], [1, 2]);
+});
+test('Tien Gow: what makes a play, and what beats it', () => {
+  const c = TWG.combo;
+  assert.equal(c([0]).sub, 'civil'); assert.equal(c([22]).sub, 'military');
+  assert.ok(c([0, 1]) && c([0, 1]).sub === 'civil', 'two Heavens'); assert.equal(c([0, 2]), null, 'Heaven and Earth are not a pair');
+  assert.equal(c([22, 23]).sub, 'military'); assert.equal(c([22, 24]), null, 'a nine and an eight are not a pair');
+  assert.equal(c([28, 31]).sub, 'supreme'); assert.equal(c([0, 22]).sub, 'mixed', 'Heaven Nine'); assert.equal(c([0, 24]), null, 'Heaven goes with a nine');
+  assert.equal(c([0, 1, 22]).sub, '21'); assert.equal(c([0, 22, 23]).sub, '12'); assert.equal(c([0, 1, 22, 23]).type, 4); assert.equal(c([0, 1, 22, 24]), null);
+  TWG.init(); TWG.people = [true, true, true, true];
+  TWG.hands = [[2, 3, 24, 25, 4, 6, 8, 10], [0, 30, 1, 13, 14, 16, 18, 20], [12, 29, 5, 7, 9, 11, 15, 17], [22, 23, 26, 27, 28, 31, 19, 21]];
+  TWG.banker = 0; TWG.toMove = 0; TWG.trick = []; TWG.k = 0;
+  const lead = TWG.legal(0).filter(m => m.kind === 'lead');
+  assert.ok(lead.some(m => m.tiles.join() === '2,3'), 'the pair of Earths'); assert.ok(lead.some(m => m.tiles.join() === '2,3,24,25'), 'Earth and Eight, all four');
+  TWG.apply({ pl: 0, seat: 0, kind: 'lead', tiles: [2] });
+  assert.equal(TWG.toMove, 3, 'play goes counter-clockwise: you, East, North, West');
+  // East has no civil tile above Earth except none: every play is face down; the military tiles cannot beat a civil lead.
+  assert.ok(TWG.legal(3).every(m => m.kind === 'down'));
+  TWG.apply({ pl: 3, seat: 3, kind: 'down', tile: 31 });
+  // North holds no civil tile above Earth. West holds Heaven, which beats it.
+  assert.ok(TWG.legal(2).every(m => m.kind === 'down'));
+  TWG.apply({ pl: 2, seat: 2, kind: 'down', tile: 12 });
+  assert.ok(TWG.legal(1).some(m => m.kind === 'beat' && m.tiles[0] === 0));
+  const r = TWG.apply({ pl: 1, seat: 1, kind: 'beat', tiles: [0] });
+  assert.equal(TWG.tricks[1], 1); assert.equal(TWG.toMove, 1); assert.match(r.note, /takes the trick with Heaven/);
+  delete TWG.people;
+});
+test('Tien Gow: a set is followed tile by tile face down; a trick of two counts two', () => {
+  TWG.init(); TWG.people = [true, true, true, true];
+  TWG.hands = [[0, 1, 4, 6, 8, 10, 12, 14], [2, 3, 5, 7, 9, 11, 13, 15], [16, 17, 18, 19, 20, 21, 22, 23], [24, 25, 26, 27, 28, 29, 30, 31]];
+  TWG.banker = 0; TWG.toMove = 0; TWG.trick = []; TWG.k = 0;
+  TWG.apply({ pl: 0, seat: 0, kind: 'lead', tiles: [0, 1] });
+  assert.equal(TWG.k, 2);
+  assert.ok(TWG.legal(3).every(m => m.kind === 'down'), 'nothing beats two Heavens');
+  TWG.apply({ pl: 3, seat: 3, kind: 'down', tile: 24 });
+  assert.equal(TWG.toMove, 3, 'the same player throws a second tile');
+  TWG.apply({ pl: 3, seat: 3, kind: 'down', tile: 25 });
+  for (const s of [2, 1]) { TWG.apply(TWG.legal(s).find(m => m.kind === 'down')); TWG.apply(TWG.legal(s).find(m => m.kind === 'down')); }
+  assert.equal(TWG.tricks[0], 2); assert.equal(TWG.nTiles, 8);
+  delete TWG.people;
+});
+test('Tien Gow: the settlement against four tricks, the banker doubled, and the last single trick', () => {
+  TWG.init(); TWG.banker = 0;
+  TWG.tricks = [3, 0, 4, 1]; TWG.bonus = [0, 0, 0, 0];
+  // Winner East (3) took 1: South (banker) 3 pays 1 doubled, West 0 pays 5, North 4 is even.
+  assert.deepEqual(TWG.payments(3), [-2, -5, 0, 7]);
+  TWG.tricks = [8, 0, 0, 0];
+  assert.deepEqual(TWG.payments(0), [60, -20, -20, -20], 'all eight: every payment doubled again');
+  // Seven tiles each played, and the last trick a single: who took nothing cannot win it.
+  TWG.init(); TWG.people = [true, true, true, true];
+  TWG.hands = [[5], [0], [9], [12]]; TWG.tricks = [4, 0, 2, 2]; TWG.nTiles = 28; TWG.toMove = 0; TWG.trick = []; TWG.k = 0;
+  TWG.apply({ pl: 0, seat: 0, kind: 'lead', tiles: [5] });
+  TWG.apply(TWG.legal(3)[0]); TWG.apply(TWG.legal(2)[0]);
+  assert.ok(TWG.legal(1).every(m => m.kind === 'down'), 'West holds Heaven but has taken nothing');
+  delete TWG.people;
+});
+test('Tien Gow: every Scribe plays whole games, every tile accounted for', () => {
+  for (const lvl of ['gentle', 'fair', 'sharp']) {
+    rules.setLevel(lvl); TWG.setVariant('4'); TWG.init(); TWG.people = [true, true, true, true];
+    let k = 0;
+    while (!TWG.over && k++ < 3000) {
+      if (TWG.need === 'next') { assert.equal(TWG.nTiles, 32); TWG.apply({ pl: 0, kind: 'next' }); continue; }
+      const m = TWG.aiPlan()[0], s = TWG.toMove;
+      assert.ok(TWG.legal(s).some(x => x.kind === m.kind && String(x.tiles) === String(m.tiles) && x.tile === m.tile), `${lvl} ${JSON.stringify(m)}`);
+      TWG.apply(m);
+    }
+    assert.ok(TWG.over, lvl); assert.equal(TWG.score.reduce((a, b) => a + b, 0), 0, 'the scores balance');
+    delete TWG.people;
+  }
+  rules.setLevel('fair');
+});
