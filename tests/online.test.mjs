@@ -126,7 +126,7 @@ test('card tables whose seats are chosen: every size, with people and the Scribe
     const { ref } = playOut(id, { settings: { seats: t, players: k }, maxActions: 1500 });
     assert.equal(ref.n, t, `${id}: the table's size`);
     assert.equal(ref.engine.n, t, `${id}: the engine seats as many`);
-    assert.equal((ref.engine.hands || ref.engine.cups).length, id === 'popejoan' ? t + 1 : t, `${id}: a hand (or a cup of dice) for every seat`);
+    assert.equal((ref.engine.hands || ref.engine.cups || ref.engine.card).length, id === 'popejoan' ? t + 1 : t, `${id}: a hand (a cup of dice, a column of the score card) for every seat`);
     assert.equal(ref.seats.length, k, `${id}: as many people as the host chose`);
     assert.equal(Referee.unpack(R, ref.pack()).n, t, `${id}: a sleeping room wakes at its size`);
   }

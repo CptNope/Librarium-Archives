@@ -8342,7 +8342,8 @@
       if (m.kind === 'hold') { this.held[m.i] = !this.held[m.i]; return { note: '', events: [{ type: 'hold', i: m.i }] }; }
       if (m.kind === 'roll') {
         const thrown = [];
-        for (let i = 0; i < 5; i++) if (!this.held[i]) { this.faces[i] = 1 + ((Math.random() * 6) | 0); thrown.push(i); }
+        // (A throw played from the server carries its faces, so every page lands where the server did.)
+        for (let i = 0; i < 5; i++) if (!this.held[i]) { this.faces[i] = m.faces ? m.faces[i] : 1 + ((Math.random() * 6) | 0); thrown.push(i); }
         this.rolls++;
         let note = `${who} ${this.v(s, 'throw', 'throws')} ${this.diceText()}.`;
         const c = gnCounts(this.faces);
@@ -8350,7 +8351,7 @@
           note = `${who} ${this.v(s, 'throw', 'throws')} five ${GN_FACE[this.faces[0]]}s at the first throw: Generala servida!`;
           this.over = { winner: this.people ? s : s === 0 ? 0 : 1, title: `${who} ${this.v(s, 'win', 'wins')}`, text: `${note} ${isYou(this, s) ? 'You win' : `${who} wins`} at once.`, seats: [s] };
         }
-        return { note, events: [{ type: 'roll', dice: thrown }] };
+        return { note, events: [{ type: 'roll', dice: thrown }], moveFacts: { faces: this.faces.slice() } };
       }
       // A box is filled: the turn passes, and the dice are gathered up.
       const pts = this.fits(s, m.box) ? gnPoints(this.faces, m.box, this.rolls === 1) : 0;
