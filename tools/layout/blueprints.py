@@ -19,7 +19,7 @@ LEN = Z0 - ZF
 DIV = HALL['dividers']
 st = lambda z: Z0 - z  # station along the hall, metres
 EX = [s for s in STOPS if s['build']]
-ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI']
+ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII']
 WING_NAME = ['The Dawn of Play', 'Strategy Takes the Table', 'Kings, Cards and Courts', 'Printed Boards and Parlour Tables', 'The Modern Board Game', 'Games of the World']
 WING_DATES = ['c. 3100 – 2000 BCE', 'c. 500 BCE – 1000 CE', 'c. 480 – 1450 CE', 'c. 1300 – 1900 CE', 'c. 1840 CE – today', 'across the oceans']
 EDGES = [Z0] + DIV + [ZF]  # z of each wing's start and end
@@ -148,7 +148,7 @@ def frame(sh):
     t.append(text(x0 + 5, b + 6, 'KEY PLAN', 2.2, SOFT, ls=0.2))
     kx0, kx1, ky, kh = x0 + 5, xr - 5, b + 12, 5
     hl = getattr(sh, 'key', None)
-    for i in range(6):
+    for i in range(len(EDGES) - 1):
         xa_ = kx0 + st(EDGES[i]) / LEN * (kx1 - kx0); xb_ = kx0 + st(EDGES[i + 1]) / LEN * (kx1 - kx0)
         on = hl == i + 1 or hl == 'all'
         t.append(rect(xa_, ky, xb_ - xa_, kh, 0.3, INK, 'url(#poche)' if on else 'none'))
@@ -157,7 +157,7 @@ def frame(sh):
     b = band(20)
     t.append(text(x0 + 5, b + 6, 'STATUS', 2.2, SOFT, ls=0.2))
     t.append(rect(x0 + 5, b + 8.5, 70, 7.5, 0.45, ACC))
-    t.append(text(x0 + 40, b + 13.8, 'AS BUILT · RECORD DRAWING', 3.0, ACC, 'middle', 'bold', ls=0.12))
+    t.append(text(x0 + 40, b + 13.8, getattr(sh, 'status', 'AS BUILT · RECORD DRAWING'), 3.0, ACC, 'middle', 'bold', ls=0.12))
     # Sheet title, scale, date, number at the foot.
     yfoot = y1 - 100
     t.append(line(x0, yfoot, xr, yfoot, 0.35))
@@ -302,7 +302,7 @@ def plan(sh, za, zb, x0, y0, k, labels=True, detail=True, show_names=True):
         if not (zb <= z <= za): continue
         cx, side = side_x = s['side'] * 2.55, s['side']
         x1, y1_, x2, y2 = X(z + 0.95), Y(cx - 0.65), X(z - 0.95), Y(cx + 0.65)
-        ex.append(rect(x1, y1_, x2 - x1, y2 - y1_, 0.35, INK, BG))
+        ex.append(rect(x1, y1_, x2 - x1, y2 - y1_, 0.35, ACC if s.get('proposed') else INK, BG, '1.6 0.8' if s.get('proposed') else None))
         if detail:
             ex.append(rect(X(z + 0.875), Y(cx - 0.575), 1.75 * k, 1.15 * k, 0.15, SOFT))
             pf = Y(cx - side * 0.65)  # aisle face
@@ -405,9 +405,10 @@ def section_bubble(sh, x, y, letter, ref, arrow=None):
     sh.add('Annotations', ''.join(o))
 
 # ---------------------------------------------------------------- the wing plans
-def wing_sheet(w):
+def wing_sheet(w, status=None):
     za, zb = EDGES[w - 1], EDGES[w]
-    za2 = za + (0 if w == 1 else 2.0); zb2 = zb - (0 if w == 6 else 2.0)
+    last = w == len(EDGES) - 1
+    za2 = za + (0 if w == 1 else 2.0); zb2 = zb - (0 if last else 2.0)
     exw = [s for s in EX if s['wing'] == w]
     x0 = DX0 + 24; avail = DX1 - x0 - 8
     top0 = DY0 + 22; budget = (DY1 + 4) - top0
@@ -420,10 +421,11 @@ def wing_sheet(w):
         if (len(br) - 1) * row_h + sched_h <= budget: break
     sh = Sheet(f'A-10{w}', f'Wing {ROMAN[w - 1]} floor plan: {WING_NAME[w - 1]}', f'1:{sc} on ARCH D')
     sh.key = w
+    if status: sh.status = status; sh.title += ' (proposed)'
     frame(sh)
     nrow = len(br) - 1
     title_mark(sh, DX0, DY0 + 8, f'{w}', f'Wing {ROMAN[w - 1]} · {WING_NAME[w - 1]} · floor plan',
-               f'SCALE 1:{sc}  ·  {WING_DATES[w - 1].upper()}  ·  {za - zb:.3f} ' + ('ENTRANCE WALL TO ARCH' if w == 1 else 'ARCH TO CLOSED ARCH' if w == 6 else 'ARCH TO ARCH') + f'  ·  {len(exw)} EXHIBITS' + (f'  ·  IN {nrow} ROWS' if nrow > 1 else ''), f'A-10{w}')
+               f'SCALE 1:{sc}  ·  {WING_DATES[w - 1].upper()}  ·  {za - zb:.3f} ' + ('ENTRANCE WALL TO ARCH' if w == 1 else 'ARCH TO CLOSED ARCH' if last else 'ARCH TO ARCH') + f'  ·  {len(exw)} EXHIBITS' + (f'  ·  IN {nrow} ROWS' if nrow > 1 else ''), f'A-10{w}')
     every, lab = (5, 10) if sc <= 75 else (10, 20) if sc <= 150 else (20, 50)
     rows = []
     for r in range(nrow):
@@ -445,7 +447,7 @@ def wing_sheet(w):
                 zm = (inrow[0]['z'] + inrow[1]['z']) / 2
                 dim_v(sh, X(zm), Y(-1.9), Y(1.9), 'AISLE 3.800', ext=None)
         if r == nrow - 1 and inrow:
-            dim_h(sh, X(inrow[-1]['z']), X(zb), ybot + 12, f'{inrow[-1]["z"] - zb:.3f}' + (' TO CLOSED ARCH' if w == 6 else ' TO ARCH'), True, None)
+            dim_h(sh, X(inrow[-1]['z']), X(zb), ybot + 12, f'{inrow[-1]["z"] - zb:.3f}' + (' TO CLOSED ARCH' if last else ' TO ARCH'), True, None)
     def at(z):
         for ra, rb, X, Y in rows:
             if rb <= z <= ra: return X, Y
@@ -459,7 +461,7 @@ def wing_sheet(w):
     if w == 2:
         d = DIV[0]; X, Y = at(d)
         section_bubble(sh, X(d) - 15, Y(1.2), 'B', 'A-201', 'right')
-    if w == 6:
+    if w == 6 and last:
         X, Y = at(ZF + 6)
         section_bubble(sh, X(ZF + 7.5), Y(1.2), 'C', 'A-201', 'right')
     X, Y = rows[0][2], rows[0][3]
@@ -857,8 +859,24 @@ def details():
     scale_bar(sh, nx, by + 6, k3, 20)
     return sh
 
-sheets = [cover()] + [wing_sheet(w) for w in range(1, 7)] + [sections(), details()]
+sheets = [cover()] + [wing_sheet(w) for w in range(1, len(EDGES))] + [sections(), details()]
 names = {'A-000': 'cover-key-plan', 'A-201': 'sections-elevations', 'A-501': 'details'}
+
+# A proposed wing (tools/layout/proposed-wing-*.json), laid out beyond the closed arch as layoutHall() would place it:
+# the closed arch opens, the first exhibit stands LAYOUT.afterArch past it, and the hall closes LAYOUT.toArch after the last.
+import glob
+for pf in sorted(glob.glob(os.path.join(ROOT, 'tools', 'layout', 'proposed-wing-*.json'))):
+    P = json.load(open(pf, encoding='utf-8'))
+    LAY = L['LAYOUT']; w = P['wing']
+    if w != len(EDGES): continue  # only the next wing after those built
+    z = ZF - LAY['afterArch'] + LAY['step']; new = []
+    for i, item in enumerate(P['exhibits']):
+        z -= LAY['step']
+        new.append(dict(item, id='proposed-%d' % i, wing=w, build=True, proposed=True, z=z, side=1 if i % 2 else -1, tag=w * 100 + i + 1, game=''))
+    DIV = DIV + [ZF]; ZF = z - LAY['toArch']; EX = EX + new; EDGES = [Z0] + DIV + [ZF]; LEN = Z0 - ZF
+    WING_NAME = WING_NAME + [P['name']]; WING_DATES = WING_DATES + [P['dates']]
+    sh = wing_sheet(w, P['status'])
+    sheets.append(sh); names[sh.num] = 'wing-%s-proposed' % ROMAN[w - 1].lower()
 for f in os.listdir(OUT):
     if f.startswith('librarium-') and f.endswith('.svg'): os.remove(os.path.join(OUT, f))  # sheets from an earlier run
 for sh in sheets:

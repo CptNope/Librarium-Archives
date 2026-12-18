@@ -50,6 +50,7 @@ pie showData
 
 ## Open
 
+- [ ] Wing VII, Games of Reason: Tangram, the Icosian Game, the Fifteen Puzzle, the Tower of Hanoi, Nim, Kayles, Sprouts and Sim ([proposed](proposed-exhibits.md#wing-vii-games-of-reason-proposed))
 - [ ] Swap the type-set wordmark for Librarium's logo files
 - [ ] Hare and Hounds (the French military game), once the lines of its eleven-point board can be checked against a primary source
 - [ ] A stronger Brandubh attacker (the defenders still win most Scribe-against-Scribe games)
