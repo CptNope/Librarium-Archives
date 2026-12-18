@@ -65,6 +65,7 @@ No bundler, no framework: a static page on three.js, with every sound effect syn
 | [Rule engines and presenters](docs/engines.md) | The contract every game implements, a feature matrix of all 81, and how to add a game |
 | [WordPress plugin](docs/wordpress.md) | Install, shortcode attributes, how it loads, security, every exhibit id |
 | [Development](docs/development.md) | Scripts, debug mode, tests, CI and deployment, workflow |
+| [Drawings and 3D models](docs/drawings.md) | Blueprints of the hall to open in Inkscape, and glTF models of it to open in Blender: what each sheet and file holds, and how to make them again |
 | [Sources](docs/sources.md) | Historical notes and the sources behind the placards |
 | [Roadmap](docs/roadmap.md) | What's next, and how the Archives grew |
 | [Proposed exhibits](docs/proposed-exhibits.md) | Games suggested for the hall, researched, with the decisions still to make |
