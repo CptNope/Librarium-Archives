@@ -12,6 +12,8 @@ npm run build:artifact      # writes dist/artifact.html (everything inlined)
 npm run build:wp            # writes dist/librarium-archives.zip
 npm run test:plugin         # builds the plugin, then runs the PHP render and sanitise tests (needs php and zip)
 npm run test:e2e            # browser tests (needs Playwright and Chromium, see Testing)
+npm run build:blueprints    # the hall's blueprints, docs/blueprints/*.svg (Python 3 too; see docs/drawings.md)
+npm run build:models        # the hall as glTF for Blender, dist/models/*.glb (Playwright and Chromium)
 ```
 
 Local plugin builds load three.js from cdnjs unless `vendor/three.min.js` exists; CI downloads it and bundles it.
@@ -39,6 +41,7 @@ tools/build-artifact.mjs      Inlines everything into dist/artifact.html
 tools/build-wp.mjs            Builds the WordPress plugin into dist/librarium-archives.zip
 tools/build-pnp.mjs           Print and play: a PDF per playable table, Letter and A4, into dist/print/ (tools/pnp/ holds the games)
 tools/encode-music.mjs        Re-encodes the soundtrack's masters into music/ (needs ffmpeg)
+tools/layout/                 The hall's layout as data, its blueprints (docs/blueprints/) and its glTF export (docs/drawings.md)
 music/                        The soundtrack: 14 MP3 files (docs/soundtrack.md)
 wordpress/                    Plugin PHP, Elementor widget and readme.txt
 embed-demo.html               A stand-in WordPress page that embeds the Archives

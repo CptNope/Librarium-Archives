@@ -9,6 +9,8 @@
     "build:docs": "node tools/build-docs.mjs",
     "build:artifact": "node tools/build-artifact.mjs",
     "build:wp": "node tools/build-wp.mjs",
+    "build:blueprints": "node tools/layout/layout-data.cjs && python3 tools/layout/blueprints.py",
+    "build:models": "node tools/layout/export-models.mjs",
     "test:plugin": "node tools/build-wp.mjs && php tests/plugin-render.test.php render && php tests/plugin-render.test.php sanitize",
     "test:e2e": "node --test --test-concurrency=1 tests/e2e/hall.e2e.mjs",
     "test:online": "node tests/online-run.mjs"
