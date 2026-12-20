@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.82.0: notes from Librarium Games, the hall
+
+The second part of Librarium Games' Version 2 notes: the placards, print and play, the keys and the credits. (0.81.0, the tables, is its own pull request.)
+
+- **Placards:** only **Take a seat and play** stays below the scroll. The grey note on how a table was reconstructed and where it comes from now sits at the bottom of the scroll, after the details.
+- **Print and play vault:** the A4 and Letter links are gone from the placards and gathered in one vault, opened from the Games Desk in the entrance. It lists every playable table by wing, with a search box and an A4 or Letter choice (the paper of the visitor's country to start). Each PDF unlocks once the visitor has beaten the Scribe at that table, at any level; a locked one says so and takes you to the table.
+- **Keys:** WASD walks (A and D step sideways) and the arrow keys look: left and right turn, up and down look up and down. The **?** panel gains three settings: the keys (**WASD walk · arrows look**, **Arrows walk · WASD look** for southpaws, or **Both walk**, as before), looking up and down **Normal** or **Inverted**, and the touch joystick on the left or the right. The panel now scrolls when it is taller than the screen.
+- **Credits:** "Made by Librarium Games", without the list of its games. Design and development lists the publisher, Librarium Games; the year, 2027; the designers, Jeremy Anderson & Alexander Massar; programming, Jeremy Anderson Tech; and editing, Alexander Massar. A place for the beta testers at the end, and for founding supporters once there are any (a list at the top of `src/hall/19c-credits.js`).
+- **Docs:** the visiting guide's controls table and print-and-play section.
+- **Tests:** the placard's single button and its note last, the vault locked and unlocked with both papers, and the keys walking and looking, swapped for a southpaw.
+
 ## 0.80.0: Generala, Tien Gow and Kriegspiel
 
 Three new playable exhibits, against the Scribe, with friends at one screen, online, and as print and play.

@@ -1,10 +1,18 @@
 /* ------------------------------------------------------------- credits
  * The credits: a slow roll over the hall, set like the end of a film, while the main theme plays. It lists
- * who the Archives were made for, every exhibit wing by wing, the soundtrack, and what the hall is built
- * with. It rolls up by itself in about the length of the theme. Wheel, drag or keys move it, and it carries
+ * who made the Archives, every exhibit wing by wing, the soundtrack, what the hall is built with, who designed,
+ * built and edited it, and (once named) its beta testers and founding supporters. It rolls up by itself in about the length of the theme. Wheel, drag or keys move it, and it carries
  * on after a moment; Pause holds it. With reduced motion it does not roll at all: it is a page to scroll.
  * Opened from the lectern at the end of the hall and from the soundtrack panel; Esc or × closes it, and the
  * music goes back to where the visitor stands. */
+/* Who made the Archives. Add a beta tester or a founding supporter by name here, and the roll gains its section. */
+const CREDITS = {
+  year: '2027',
+  designers: ['Jeremy Anderson', 'Alexander Massar'],
+  editing: ['Alexander Massar'],
+  betaTesters: [],
+  foundingSupporters: [],
+};
 const creditsBox = $('#lm-credits');
 const credits = (() => {
   if (!creditsBox) return { open() {}, get on() { return false; } };
@@ -28,13 +36,8 @@ const credits = (() => {
       if (href) { const a = el('a', 'crname', name, p); a.href = href; a.target = '_blank'; a.rel = 'noopener'; } else el('span', 'crname', name, p);
     };
 
-    const made = block('Made for');
-    const next = STOPS.find(s => s.id === 'next');
+    const made = block('Made by');
     const house = el('a', 'crhouse', 'Librarium Games', made); house.href = 'https://librarium.games/'; house.target = '_blank'; house.rel = 'noopener';
-    if (next && next.games) {
-      const g = el('p', 'crgames', null, made);
-      next.games.forEach((x, i) => { if (i) el('span', 'crdot', ' · ', g); el('span', null, x.name, g); });
-    }
 
     const ex = block('The exhibits');
     for (let w = 1; w <= 6; w++) {
@@ -58,7 +61,21 @@ const credits = (() => {
     pair(tools, 'Online play', 'Cloudflare Workers');
 
     const by = block('Design and development');
-    pair(by, 'Built by', 'Jeremy Anderson Tech', 'https://jeremyanderson.tech/');
+    pair(by, 'Publisher', 'Librarium Games', 'https://librarium.games/');
+    pair(by, 'Year', CREDITS.year);
+    pair(by, 'Designers', CREDITS.designers.join(' & '));
+    pair(by, 'Programming', 'Jeremy Anderson Tech', 'https://jeremyanderson.tech/');
+    pair(by, 'Editing', CREDITS.editing.join(' & '));
+
+    // Names to come, in CREDITS at the top of this file. The beta testers keep their place even before the first name;
+    // the founding supporters appear once there is one.
+    for (const [label, names, empty] of [['Beta testers', CREDITS.betaTesters, 'The first visitors to test the hall will be thanked here.'], ['Founding supporters', CREDITS.foundingSupporters, null]]) {
+      if (!names.length && !empty) continue;
+      const s = block(label);
+      if (!names.length) { el('p', 'crnote', empty, s); continue; }
+      const ul = el('ul', 'crpieces', null, s);
+      for (const n of names) el('li', null, n, ul);
+    }
 
     const end = el('section', 'crend');
     el('p', 'crmark', 'Librarium', end);

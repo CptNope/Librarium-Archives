@@ -43,6 +43,29 @@
         </div>
         <p class="onsmall" id="lm-lookNote"></p>
       </div>
+      <div class="setting" role="group" aria-labelledby="lm-keysLabel">
+        <p class="decklabel" id="lm-keysLabel">Keys for walking and looking</p>
+        <div class="seg three" role="radiogroup" aria-labelledby="lm-keysLabel">
+          <button type="button" role="radio" data-keys="wasd" aria-checked="true">WASD walk · arrows look</button>
+          <button type="button" role="radio" data-keys="arrows" aria-checked="false">Arrows walk · WASD look</button>
+          <button type="button" role="radio" data-keys="both" aria-checked="false">Both walk</button>
+        </div>
+        <p class="onsmall">Like a game pad: one hand walks and strafes, the other looks round. The second is for southpaws.</p>
+      </div>
+      <div class="setting" role="group" aria-labelledby="lm-invLabel">
+        <p class="decklabel" id="lm-invLabel">Looking up and down with the keys</p>
+        <div class="seg" role="radiogroup" aria-labelledby="lm-invLabel">
+          <button type="button" role="radio" data-inv="0" aria-checked="true">Normal</button>
+          <button type="button" role="radio" data-inv="1" aria-checked="false">Inverted</button>
+        </div>
+      </div>
+      <div class="setting" role="group" aria-labelledby="lm-joyLabel">
+        <p class="decklabel" id="lm-joyLabel">Joystick, on a touch screen</p>
+        <div class="seg" role="radiogroup" aria-labelledby="lm-joyLabel">
+          <button type="button" role="radio" data-joy="0" aria-checked="true">On the left</button>
+          <button type="button" role="radio" data-joy="1" aria-checked="false">On the right</button>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -101,6 +124,20 @@
     </header>
     <p class="passkey">A stamp for every exhibit you visit. A seal for every table where you have beaten the Scribe: bronze at Gentle, silver at Fair, gold at Sharp. Kept in this browser only.</p>
     <div class="indexcols passcols" id="lm-passCols"></div>
+  </section>
+  <section class="index vault" id="lm-vault" role="dialog" aria-labelledby="lm-vaultTitle" hidden>
+    <header class="indexhead">
+      <h2 id="lm-vaultTitle">Print and play</h2>
+      <span class="indexcount" id="lm-vaultCount"></span>
+      <input type="search" id="lm-vaultSearch" placeholder="Find a game" aria-label="Find a game to print" autocomplete="off">
+      <div class="chips" id="lm-vaultPaper" role="group" aria-label="Paper">
+        <button data-p="a4" aria-pressed="false">A4</button><button data-p="letter" aria-pressed="false">Letter</button>
+      </div>
+      <button class="indexclose" id="lm-vaultClose" aria-label="Close print and play">×</button>
+    </header>
+    <p class="passkey">Every table as a PDF to print at home: the rules, the board, and the pieces or cards to cut out. Each unlocks once you have beaten the Scribe at its table, at any level.</p>
+    <div class="indexcols" id="lm-vaultCols"></div>
+    <p class="indexnone" id="lm-vaultNone" hidden>Nothing matches. Try another word.</p>
   </section>
   <section class="index" id="lm-index" role="dialog" aria-labelledby="lm-indexTitle" hidden>
     <header class="indexhead">
