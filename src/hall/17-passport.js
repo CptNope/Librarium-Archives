@@ -3,7 +3,7 @@ const passport = $('#lm-passport'), passBtn = $('#lm-passBtnRail');
 const SEAL = ['Gentle', 'Fair', 'Sharp'];
 function renderPassport() {
   const cols = $('#lm-passCols'); cols.innerHTML = '';
-  const exhibits = STOPS.filter(isExhibit); // the entrance, the Games Desk, wing entrances and the lectern carry no stamp
+  const exhibits = STOPS.filter(isExhibit); // the lobby and its desks, wing entrances and the lectern carry no stamp
   const tables = STOPS.filter(s => s.game), seen = exhibits.filter(s => store.visited[s.id]).length;
   const played = tables.filter(s => (store.record[s.game] || [0, 0, 0]).some(Boolean)).length;
   const won = tables.filter(s => (store.record[s.game] || [0])[0] > 0).length;
@@ -110,9 +110,16 @@ function renderPlacard(s) {
     const b = document.createElement('button'); b.className = 'btn primary'; b.textContent = 'Take a seat and play';
     b.addEventListener('click', () => startGame(s)); act.appendChild(b);
     act.appendChild(printLinks(s));
-  } else if (s.desk) { // the Games Desk: rooms to play online, and saved games to carry on
-    const b = document.createElement('button'); b.className = 'btn primary'; b.type = 'button'; b.textContent = 'Open the Games Desk';
-    b.addEventListener('click', () => openDesk()); act.appendChild(b);
+  } else if (s.desk) { // a desk in the lobby: each opens its own panel
+    const DESK = { // [the button's words, what it opens]
+      online: ['Open the Augur\'s Desk', () => openDesk()], // rooms to play online, and saved games to carry on
+      music: ['Open the Auracle', () => openMusic(true)],
+      // The print-and-play vault (17b-print-vault.js) where the hall has one; until then each placard keeps its links.
+      print: typeof openVault === 'function' ? ['Browse the Merchanary', () => openVault(true)] : null,
+      passport: ['Show your passport', () => openPassport(true)],
+    }[s.desk];
+    if (DESK) { const b = document.createElement('button'); b.className = 'btn primary'; b.type = 'button'; b.textContent = DESK[0]; b.addEventListener('click', DESK[1]); act.appendChild(b); }
+    else { const n = document.createElement('span'); n.className = 'soon'; n.textContent = 'Each table\'s papers are on its placard, below the scroll.'; act.appendChild(n); }
   } else if (s.link) {
     const a = document.createElement('a'); a.className = 'btn primary'; a.href = s.link[1]; a.target = '_blank'; a.rel = 'noopener'; a.textContent = s.link[0]; act.appendChild(a);
     if (s.id === 'next' && creditsBox) { // the end of the hall: the credits

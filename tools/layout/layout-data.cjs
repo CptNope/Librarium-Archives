@@ -14,7 +14,7 @@ const sandbox = new Proxy(target, { has: () => true, get: (t, k) => (k === Symbo
 const ctx = vm.createContext({ sandbox });
 vm.runInContext(`with (sandbox) { ${read('05-hall.js')}\n${read('09-exhibit-data.js')}\n layoutHall();
   result = { HALL: { half: HALL.half, zNear: HALL.zNear, zFar: HALL.zFar, h: HALL.h, dividers: HALL.dividers.slice() }, LAYOUT: Object.assign({}, LAYOUT),
-    STOPS: STOPS.map(s => ({ id: s.id, wing: s.wing, title: s.title, short: s.short, date: s.date, eyebrow: s.eyebrow, game: s.game, build: !!s.build, z: s.z, side: s.side })) }; }`, ctx);
+    STOPS: STOPS.map(s => ({ id: s.id, wing: s.wing, title: s.title, short: s.short, date: s.date, eyebrow: s.eyebrow, game: s.game, build: !!s.build, desk: s.desk || null, z: s.z, side: s.side })) }; }`, ctx);
 const data = target.result;
 fs.mkdirSync(path.dirname(out), { recursive: true });
 fs.writeFileSync(out, JSON.stringify(data, null, 1));

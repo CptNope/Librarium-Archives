@@ -23,10 +23,10 @@ function flyTo(pos, target, dur = 1.6) {
 function stopView(stop) {
   if (stop.id === 'hall') return { pos: V3(0, 1.62, 2.4), target: V3(0, 1.75, -12) };
   if (/^wing\d$/.test(stop.id)) {
-    const d = HALL.dividers[+stop.id.slice(4) - 2];
+    const d = HALL.dividers[+stop.id.slice(4) - 1]; // (the arch into that wing)
     return { pos: V3(0, 1.62, d - 1.2), target: V3(0, 1.85, d - 14) };
   }
-  if (stop.id === 'lobby') { const g = stop.group; return { pos: g.localToWorld(V3(0.15, 1.66, 2.35)), target: g.localToWorld(V3(0, 1.25, -0.35)) }; }
+  if (stop.desk) { const g = stop.group; return { pos: g.localToWorld(V3(0.15, 1.66, 2.35)), target: g.localToWorld(V3(0, 1.25, -0.35)) }; } // a desk in the lobby
   if (stop.id === 'next') return { pos: V3(0, 1.62, lectern.position.z + 3), target: V3(0, 1.15, lectern.position.z) };
   const g = stop.group;
   return { pos: g.localToWorld(V3(0, 1.66, 2.15)), target: g.localToWorld(V3(0, 1.08, 0)) };

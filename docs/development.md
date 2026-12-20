@@ -114,7 +114,7 @@ flowchart TB
         b5["the single-file build; offline"]
     end
     subgraph onlinetests["npm run test:online · a local server"]
-        o1["WebSocket players: rooms, seats,<br/>the Games Desk, saved games"]
+        o1["WebSocket players: rooms, seats,<br/>the Augur's Desk, saved games"]
         o2["--e2e: the hall against a WebSocket player,<br/>at every kind of online table"]
     end
     unit --> php --> browser

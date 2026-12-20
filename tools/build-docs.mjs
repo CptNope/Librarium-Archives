@@ -20,8 +20,9 @@ const R = createRequire(import.meta.url)(join(ROOT, 'js/rules.js'));
 // The placards. Model builders are code, so they are swapped for their names before the data is evaluated.
 const STOPS = new Function(read('src/hall/09-exhibit-data.js')
   .replace(/build: *([A-Za-z_$][\w$]*)/g, (m, name) => `build: ${JSON.stringify(name)}`) + ';return STOPS;')();
-const EXHIBITS = STOPS.filter(s => !s.begin && s.id !== 'next' && s.id !== 'lobby');
-const WINGS = STOPS.filter(s => s.begin || s.id === 'hall');
+// (Hall L, the lobby, wing 0, holds desks, not exhibits; each wing's introduction is the stop that begins it.)
+const EXHIBITS = STOPS.filter(s => s.wing > 0 && !s.begin && s.id !== 'next');
+const WINGS = STOPS.filter(s => s.wing > 0 && s.begin);
 const WING_NAME = ['', 'I', 'II', 'III', 'IV', 'V', 'VI'];
 
 const hallSrc = readdirSync(join(ROOT, 'src/hall')).filter(f => f.endsWith('.js')).map(f => ({ f: 'src/hall/' + f, s: read('src/hall/' + f) }));

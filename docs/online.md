@@ -1,6 +1,6 @@
 # Online play
 
-Friends can play a table together from their own phones or computers: two people at most tables, and up to eight at the biggest. One opens a room, at the **Games Desk** by the entrance or at a table, and the others join it with the room's six-letter code or a link. The game itself is kept on a small server on Cloudflare's free plan. The server throws the dice, deals the cards, checks every move against the rules, and sends each player the game as they may see it. The Scribe plays any seat no person takes, on the server.
+Friends can play a table together from their own phones or computers: two people at most tables, and up to eight at the biggest. One opens a room, at the **Augur's Desk** by the entrance or at a table, and the others join it with the room's six-letter code or a link. The game itself is kept on a small server on Cloudflare's free plan. The server throws the dice, deals the cards, checks every move against the rules, and sends each player the game as they may see it. The Scribe plays any seat no person takes, on the server.
 
 Online play is offered at 103 tables, every one but Patience and Peg Solitaire:
 
@@ -14,9 +14,9 @@ At every table with more seats than people, two or more people play, and the Scr
 
 ## For visitors
 
-### At the Games Desk
+### At the Augur's Desk
 
-The Games Desk stands on the left as you come in, with a notice board of the four steps behind it (the **Games Desk** stop on the rail, or the people button at the top of the screen, which opens the same panel from anywhere).
+The Augur's Desk stands on the left as you come in, with a notice board of the four steps behind it (the **Augur's Desk** stop on the rail, or the people button at the top of the screen, which opens the same panel from anywhere).
 
 | Step | What happens |
 | --- | --- |
@@ -32,13 +32,13 @@ A browser that was in a room within the day offers **Back to room …** at the d
 
 ### Saved games
 
-The table's **Save** button (in **Options** on a phone) saves the game to a file, to carry on later at the Games Desk under **Carry on a saved game**.
+The table's **Save** button (in **Options** on a phone) saves the game to a file, to carry on later at the Augur's Desk under **Carry on a saved game**.
 
 | Game | Saved | Carried on |
 | --- | --- | --- |
 | Against the Scribe | At the start of your turn: before your throw at a dice table. The two-player tables, and the tables that keep their game between visits | It goes straight back to its table, as it was, against the Scribe |
 | At one screen with a friend | At the start of either player's turn: before a throw at a dice table | Straight back to its table at one screen, with the same player to move |
-| Online, in a room from the Games Desk | At any time, by either player. Only the one who presses Save gets the file | Bring the file to the desk. In a room, it is suggested to your friend; with no room, a room opens for it and the suggestion waits for whoever joins. **Each player sits in the seat they had**, whoever opened the room |
+| Online, in a room from the Augur's Desk | At any time, by either player. Only the one who presses Save gets the file | Bring the file to the desk. In a room, it is suggested to your friend; with no room, a room opens for it and the suggestion waits for whoever joins. **Each player sits in the seat they had**, whoever opened the room |
 
 An online game's file is **sealed**: the server compresses the whole game, both hands and the stock included, and encrypts and signs it with a key only the server has (AES-GCM; `server/seal.mjs`). The file says which game it is and when it was saved, but nobody can read the cards in it or change it: a changed file, or one from another server, is refused. The file is about 1 to 30 KB.
 
@@ -103,7 +103,7 @@ At these tables (Chinese checkers, Halma, Dots and Boxes, Dominoes, Scopa, Cassi
 - **The Scribe plays at once,** on the server, its choices before the throw included: Hazard's stake and main, the Landlord's lot tickets and the way out of jail.
 - **Two people at a table of four** sit across from each other (at Ludo, red and yellow). At the partnership tables (Scopa, Cassino, Cribbage, Pinochle, Pachisi and Yut Nori) that makes them partners, against the Scribe's two seats; three people take the first three seats round, and the Scribe partners the second.
 - **The result** names the winning seat; on its owner's screen it reads "You win".
-- **At the Games Desk,** a room seats two. Suggesting a table for four there asks whether your friend sits as partner or opponent, and the Scribe takes the other two seats. A saved game for three or more people carries on from a room at its table instead.
+- **At the Augur's Desk,** a room seats two. Suggesting a table for four there asks whether your friend sits as partner or opponent, and the Scribe takes the other two seats. A saved game for three or more people carries on from a room at its table instead.
 
 ### Chat
 
@@ -147,7 +147,7 @@ sequenceDiagram
 ```
 
 - **The Worker** (`server/worker.mjs`) opens rooms and passes each WebSocket to its room. A room's code names its Durable Object.
-- **Room seats and game seats.** The host is room seat 0, and the friends who join take the next seats in turn. Each room seat has a game seat (`meta.seatMap`). At a table for four, the people's game seats come from the host's choice (`peopleSeats` in the referee: partners across, opponents side by side). In a Games Desk room, the one who suggests a game takes the game's first seat for people, and a saved game puts each player back in the seat they had. Every message about the game is in the game's seats, and `snapshot.you` tells each page its own (`snapshot.people` lists every person's seat).
+- **Room seats and game seats.** The host is room seat 0, and the friends who join take the next seats in turn. Each room seat has a game seat (`meta.seatMap`). At a table for four, the people's game seats come from the host's choice (`peopleSeats` in the referee: partners across, opponents side by side). In a Augur's Desk room, the one who suggests a game takes the game's first seat for people, and a saved game puts each player back in the seat they had. Every message about the game is in the game's seats, and `snapshot.you` tells each page its own (`snapshot.people` lists every person's seat).
 - **The seal's key** is the `SAVE_KEY` secret if one is set (32 random bytes, base64: `npx wrangler secret put SAVE_KEY`), or else a key the server makes for itself the first time and keeps in a Durable Object named `__keys`. Either way there is nothing to set up. A key set later makes earlier files unreadable, so set it before people save, or not at all.
 - **The room** (`server/room.mjs`) is one Durable Object per game. It holds the seats' tokens and the referee, and saves the referee to its storage after every action. It uses the WebSocket hibernation API, so a room whose players are thinking costs nothing, and a bare `ping` is answered without waking it.
 - **The referee** (`server/referee.mjs`) runs the game as the hall's turn loop does (`beginTurn`, `humanThrow` and `choose` in `src/hall/23-learning-the-game.js`), with a second person instead of the Scribe. It loads the same `js/rules.js` as the page, gives each room an engine of its own, and has the engines draw their random numbers from `crypto.getRandomValues`.
@@ -185,7 +185,7 @@ On the page, a card back is drawn as a card with a back on both sides (`crCard` 
 | `{t:'choose', i}` | The move at place `i` in the list you were offered |
 | `{t:'pass'}` | Pass, at a table where you may |
 | `{t:'again'}` | A new game of the same, once this one is over |
-| `{t:'propose', game, variant, toggles}` | Suggest a game (a Games Desk room only) |
+| `{t:'propose', game, variant, toggles}` | Suggest a game (a Augur's Desk room only) |
 | `{t:'propose', save}` | Suggest carrying on a saved game: `save` is the file's sealed text |
 | `{t:'answer', yes}` | Accept or decline the other player's suggestion |
 | `{t:'withdraw'}` | Take back your own suggestion |
@@ -197,7 +197,7 @@ On the page, a card back is drawn as a card with a back on both sides (`crCard` 
 
 | From the server | Meaning |
 | --- | --- |
-| `welcome` | Your seat and its token, the game and the host's settings, whether this is a Games Desk room (`lobby`), whether your friend is here, the suggestion on the table, and the room's last 30 chat messages (`chat`); and the room's roster: `players` (its seats for people), `joined`, and who is `here` |
+| `welcome` | Your seat and its token, the game and the host's settings, whether this is a Augur's Desk room (`lobby`), whether your friend is here, the suggestion on the table, and the room's last 30 chat messages (`chat`); and the room's roster: `players` (its seats for people), `joined`, and who is `here` |
 | `snapshot` | The whole game as you may see it: on starting, on Play again or a suggestion accepted (`fresh`), a saved game carried on (`resumed`), and on coming back. `snap.you` is your seat in this game |
 | `proposal` | The suggestion on the table (or none), and who `declined` or `withdrew` the last |
 | `saved` | Your saved game: the sealed text, with the game, your seat and when |
@@ -246,8 +246,8 @@ Figures from Cloudflare's [Durable Objects pricing](https://developers.cloudflar
 | Command | What it checks |
 | --- | --- |
 | `npm test` (`tests/online.test.mjs`) | The referee, in Node: every online table played out at random by two players, packed and unpacked along the way as a sleeping room would be; moves out of turn or not offered refused; and the page's own copy landing on the server's state after every move. At the card tables: every field listed, and no seat ever sent a card it has not seen. Each table for four is played with two people as partners, two as opponents, three, and four, and only a person is ever asked to move |
-| `npm run test:online` | Starts a local server (`wrangler dev`, after `npm install` in `server/`) and plays whole games through it with two WebSocket players: rooms, seats, a refused move, a dropped connection rejoined with its token, a third player turned away, a code that was never opened, and Play again; tables for four with two, three and four people (no game until all have joined, a fifth turned away, the Scribe's seats never asked to move); then a Games Desk room: no game until one is accepted, a suggestion declined and the next accepted, the one who suggested it moving first, a game saved (sealed, to the saver alone), a changed file refused, and the file carried on in a new room with each player back in their seat; and chat: a message to everyone, the sender too, cleaned and cut at 300 characters, empty ones dropped, the thirteenth in 30 seconds refused, and the history sent again to a player who comes back |
-| `npm run test:online -- --e2e` (or `--e2e-only`, with `--shard=1/4` for a quarter of the tests) | The same, then the hall in Chromium against a WebSocket player: as host at chess (opening the room from the Opponent row), and as guest at Ur (joining by link, the camera across the table, the notes turned round, its own throws, and a reload back into the same seat); and at the card tables, joining gin, Scopa and ten more in the second seat and opening Écarté as host, with the other hand and the stock only ever backs and the view from your own hand's side; the end of a Scopa hand from each seat, with the scores read once; the two boards for four, joined across the board (the view from your own side, your own dice at Chaturaji); Ludo at a table of four with two people, joined as yellow across the board, every seat named by its colour; the ten card tables for three or four and Mahjong, joined as the second person (across the table, or beside you at a table for three), with that hand in front of you and every other hand backs; the Games Desk (a suggestion accepted, a sealed save, the table left and come back to, and the file carried on in a new room); chat at the desk and at the table (a message with markup shown as text, one sent from the page reaching the friend, one that comes with the panel shut counted and shown under the bar, and keys typed in the chat leaving the table alone); and saved games against the Scribe (chess) and at one screen (Ur) going to a file and coming back |
+| `npm run test:online` | Starts a local server (`wrangler dev`, after `npm install` in `server/`) and plays whole games through it with two WebSocket players: rooms, seats, a refused move, a dropped connection rejoined with its token, a third player turned away, a code that was never opened, and Play again; tables for four with two, three and four people (no game until all have joined, a fifth turned away, the Scribe's seats never asked to move); then a Augur's Desk room: no game until one is accepted, a suggestion declined and the next accepted, the one who suggested it moving first, a game saved (sealed, to the saver alone), a changed file refused, and the file carried on in a new room with each player back in their seat; and chat: a message to everyone, the sender too, cleaned and cut at 300 characters, empty ones dropped, the thirteenth in 30 seconds refused, and the history sent again to a player who comes back |
+| `npm run test:online -- --e2e` (or `--e2e-only`, with `--shard=1/4` for a quarter of the tests) | The same, then the hall in Chromium against a WebSocket player: as host at chess (opening the room from the Opponent row), and as guest at Ur (joining by link, the camera across the table, the notes turned round, its own throws, and a reload back into the same seat); and at the card tables, joining gin, Scopa and ten more in the second seat and opening Écarté as host, with the other hand and the stock only ever backs and the view from your own hand's side; the end of a Scopa hand from each seat, with the scores read once; the two boards for four, joined across the board (the view from your own side, your own dice at Chaturaji); Ludo at a table of four with two people, joined as yellow across the board, every seat named by its colour; the ten card tables for three or four and Mahjong, joined as the second person (across the table, or beside you at a table for three), with that hand in front of you and every other hand backs; the Augur's Desk (a suggestion accepted, a sealed save, the table left and come back to, and the file carried on in a new room); chat at the desk and at the table (a message with markup shown as text, one sent from the page reaching the friend, one that comes with the panel shut counted and shown under the bar, and keys typed in the chat leaving the table alone); and saved games against the Scribe (chess) and at one screen (Ur) going to a file and coming back |
 
 ## What comes next
 

@@ -4,19 +4,20 @@ The hall as built, for planning, presenting and modelling: a set of blueprints y
 
 ## Blueprints
 
-Nine sheets in [`docs/blueprints/`](blueprints/), each an SVG drawn at true size on an ARCH D sheet (36 × 24 in, landscape), in millimetres, white on blueprint blue. In Inkscape every sheet is split into named layers (walls, shelving, exhibits, overhead, dimensions, annotations, tables, title block) that can be hidden, locked or recoloured one at a time. One unit in the 3D hall is one metre; stations are metres from the entrance wall.
+Ten sheets in [`docs/blueprints/`](blueprints/), each an SVG drawn at true size on an ARCH D sheet (36 × 24 in, landscape), in millimetres, white on blueprint blue. In Inkscape every sheet is split into named layers (walls, shelving, exhibits, overhead, dimensions, annotations, tables, title block) that can be hidden, locked or recoloured one at a time. One unit in the 3D hall is one metre; stations are metres from the entrance wall.
 
 | Sheet | What it shows |
 |---|---|
 | [A-000](blueprints/librarium-A-000-cover-key-plan.svg) | Cover: the whole hall as a key plan at 1:500, the wing schedule, the sheet index, the hall's main dimensions, and a typical bay at 1:100 showing how stops are spaced |
-| [A-101](blueprints/librarium-A-101-wing-i-plan.svg) | Wing I · The Dawn of Play, floor plan at 1:50, with the Games Desk |
+| [A-100](blueprints/librarium-A-100-hall-l-lobby-plan.svg) | Hall L · The Lobby, floor plan at 1:50: the entrance wall to the arch into Wing I, with its four desks (the Augur's Desk, the Auracle, the Merchanary, the Cardinal) and a desk schedule |
+| [A-101](blueprints/librarium-A-101-wing-i-plan.svg) | Wing I · The Dawn of Play, floor plan at 1:50, from the lobby's arch |
 | [A-102](blueprints/librarium-A-102-wing-ii-plan.svg) | Wing II · Strategy Takes the Table, at 1:75 |
 | [A-103](blueprints/librarium-A-103-wing-iii-plan.svg) | Wing III · Kings, Cards and Courts, at 1:75 |
 | [A-104](blueprints/librarium-A-104-wing-iv-plan.svg) | Wing IV · Printed Boards and Parlour Tables, at 1:100 |
 | [A-105](blueprints/librarium-A-105-wing-v-plan.svg) | Wing V · The Modern Board Game, at 1:100 |
 | [A-106](blueprints/librarium-A-106-wing-vi-plan.svg) | Wing VI · Games of the World, at 1:100, with the lectern and the closed arch |
 | [A-201](blueprints/librarium-A-201-sections-elevations.svg) | Section A-A across the hall (1:25), elevations of an arch between wings and of the closed arch (1:50), section D-D along the hall through an arch (1:50) |
-| [A-501](blueprints/librarium-A-501-details.svg) | Details: the exhibit plinth, the Games Desk, the finale lectern and a wing banner |
+| [A-501](blueprints/librarium-A-501-details.svg) | Details: the exhibit plinth, the Augur's Desk, the finale lectern and a wing banner |
 | [A-107](blueprints/librarium-A-107-wing-vii-proposed.svg) | **Proposed:** Wing VII · Games of Reason, at 1:50, dashed and marked for discussion ([proposed exhibits](proposed-exhibits.md#wing-vii-games-of-reason-proposed)) |
 
 Each wing plan shows the walls, the book shelving and its uprights, the runner, the ceiling beams, banners and arches (dashed, overhead), and every plinth with its brass plaque and a tag: **401** is Wing IV's first exhibit. The exhibit names stand beside the plinths, with a schedule of every exhibit (tag, name, date, origin, side, station, the table it opens) on the sheet. Long wings are drawn in rows that meet at match lines. The tables on the plinths vary by game and are drawn as a dashed outline.

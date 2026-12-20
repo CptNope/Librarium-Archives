@@ -60,6 +60,9 @@ Online play is off unless you set the shortcode's online attribute (or the widge
 
 == Changelog ==
 
+= 0.86.0 =
+* Hall L, the lobby: its own tab and arch, and four desks: the Augur's Desk (online play), the Auracle (music), the Merchanary (print and play) and the Cardinal (the passport).
+
 = 0.80.0 =
 * Three new playable exhibits: Generala, the dice game of Latin America, for two to four; Tien Gow, the trick-taking game of Chinese dominoes; and Kriegspiel, chess in the dark with an umpire, where each side sees only its own pieces.
 
