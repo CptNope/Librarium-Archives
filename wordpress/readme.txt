@@ -60,6 +60,9 @@ Online play is off unless you set the shortcode's online attribute (or the widge
 
 == Changelog ==
 
+= 0.84.0 =
+* A Pieces chart at the chess and tafl tables: each piece beside a small board marked with how it moves.
+
 = 0.80.0 =
 * Three new playable exhibits: Generala, the dice game of Latin America, for two to four; Tien Gow, the trick-taking game of Chinese dominoes; and Kriegspiel, chess in the dark with an umpire, where each side sees only its own pieces.
 

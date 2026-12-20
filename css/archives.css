@@ -289,6 +289,35 @@
 #lm-app .cppics{display:flex;gap:4px;align-items:center;min-width:64px}
 #lm-app .cpimg{display:block;flex:none;border-radius:2px}
 #lm-app .cpimg.face{box-shadow:0 1px 3px rgba(0,0,0,.45)}
+/* The chart of moves (21e-pieces.js): picture, a small board with the piece in the middle, then the words */
+#lm-app .rules.pieces{width:min(470px,calc(100vw - 32px))}
+#lm-app .pmlegend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:10px 0 2px;font:12.5px var(--f-ui);color:var(--parchment)}
+#lm-app .pmlegend span{display:inline-flex;align-items:center;gap:6px}
+#lm-app .pmkey{width:18px;height:18px;flex:none;background:#efe4cb;border-radius:2px}
+#lm-app .rules ul.pmlist{list-style:none;padding:0;margin:8px 0 0;display:flex;flex-direction:column}
+#lm-app .rules .pmlist li{display:grid;grid-template-columns:auto 112px minmax(0,1fr);gap:12px;align-items:center;margin:0;padding:10px 0;border-top:1px solid var(--line)}
+#lm-app .rules .pmlist li:first-child{border-top:0}
+#lm-app .pmpics{flex-direction:column;min-width:56px}
+#lm-app .pmpics .cpimg{width:52px!important;height:auto!important}
+#lm-app .pmtext{display:flex;flex-direction:column;gap:2px;min-width:0}
+#lm-app .pmtext b{font-weight:600;color:var(--parchment)}
+#lm-app .pmboard{display:block;width:112px;height:112px;border-radius:2px;box-shadow:0 1px 3px rgba(0,0,0,.45)}
+#lm-app .pmground{fill:#efe4cb}
+#lm-app .pmdark{fill:#dccbaa}
+#lm-app .pmline{stroke:#7a5a36;stroke-width:.5}
+#lm-app .pmwater,#lm-app .pmriver{fill:#8fb8d0}
+#lm-app .pmray{stroke:#8e2a16;stroke-width:1.1;stroke-linecap:round;opacity:.55}
+#lm-app .pmdot{fill:#8e2a16}
+#lm-app .pmmove{fill:#efe4cb;stroke:#8e2a16;stroke-width:1}
+#lm-app .pmcond{fill:none;stroke:#8e2a16;stroke-width:1;stroke-dasharray:1.4 1.1}
+#lm-app .pmtake{stroke:#8e2a16;stroke-width:1.4;stroke-linecap:round;fill:none}
+#lm-app .pmblock{fill:#3b2b1c}
+#lm-app .pmscreen{fill:#9a9284;stroke:#4a4236;stroke-width:.6}
+#lm-app .pmown{fill:#f8f1e0;stroke:#3b2b1c;stroke-width:.7}
+#lm-app .pmenemy{fill:#3b2b1c;stroke:#120c07;stroke-width:.6}
+#lm-app .pmpiece{fill:#f6a01a;stroke:#3b2b1c;stroke-width:.8}
+#lm-app .pmpieceline{stroke:#3b2b1c;stroke-width:.6}
+@container archives (max-width:520px){#lm-app .rules .pmlist li{grid-template-columns:96px minmax(0,1fr)}#lm-app .rules .pmlist li .pmpics{display:none}#lm-app .pmboard{width:96px;height:96px}}
 #lm-app .cptext{display:flex;flex-direction:column;gap:2px;min-width:0}
 #lm-app .cptext b{font-weight:600;color:var(--parchment)}
 #lm-app .cpnative{font-size:15px;color:var(--gold)}

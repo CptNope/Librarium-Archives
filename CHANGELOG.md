@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.84.0: how the pieces move
+
+From Librarium Games' Version 2 notes: a button like Scoring for the chess and tafl games, showing each piece beside a small board marked with its moves.
+
+- **Pieces**, beside the score at seventeen tables: Chess (and Kriegspiel), Chaturanga, Chaturaji, Shatranj, Medieval chess, Courier chess, Four Seasons, Makruk, Xiangqi, Janggi, Shogi, Jungle, Rithmomachia, Brandubh, Hnefatafl and Tablut. Each piece's picture, from the Components list, beside a small board with the piece in the middle, moving up, and every place it can reach marked. The marks are drawn as SVG, and each chart's legend lists only the marks it uses: moves or takes, any distance, moves only, takes only, only sometimes (the pawn's double step, the soldier across the river, the promoted shogi piece), a point that stops the move (the Chinese horse's leg and elephant's eye, Rithmomachia's squares between), and the piece a cannon jumps.
+- Xiangqi and Janggi boards are drawn as points and lines, with the palace's cross where it decides the move and the river behind the soldier. Jungle draws the river beside the animals: the rat swims, the lion and tiger leap it. The tafl charts add how a piece is taken and how the king is taken, at each table by its own rules. Rithmomachia's pieces are drawn by shape.
+- The moves follow each engine's rules text. One chart at a time: Scoring, the rules, the moves list and the chat each close it.
+- **Docs:** the visiting guide. **Tests:** a browser test that every picture named is in the Components list and every chart marks something, that Xiangqi and Hnefatafl show a row and a board for every piece, that the rules close the chart, and that a race game has no Pieces button.
+
 ## 0.80.0: Generala, Tien Gow and Kriegspiel
 
 Three new playable exhibits, against the Scribe, with friends at one screen, online, and as print and play.
