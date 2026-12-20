@@ -3090,17 +3090,19 @@ function bhGavel() {
 }
 function buildBellhammer(group) {
   const y = cardTable(group, ['#2c5a34', '#27512f', '#33653c', '#224a2a'], 1.12, 0.9), shown = [];
+  group.userData.bhCards = {}; // the table moves each card to its owner once sold
   for (const card of BH_ORDER) {
     const edge = new THREE.MeshStandardMaterial({ color: 0xe8dcc0, roughness: 0.7 });
     const m = new THREE.Mesh(new THREE.BoxGeometry(BH_CARD_W, 0.002, BH_CARD_H), [edge, edge, new THREE.MeshStandardMaterial({ map: bhCardTexture(card), roughness: 0.6 }), new THREE.MeshStandardMaterial({ color: 0x6a4a20 }), edge, edge]);
     const at = bhCardSpot(card); m.position.set(at.x, y + 0.001, at.z); group.add(m);
+    group.userData.bhCards[card] = m;
   }
   const bowl = bhBowl(); bowl.position.set(-0.08, y, -0.07); group.add(bowl); group.userData.bowl = bowl;
   const gavel = bhGavel(); gavel.position.set(0.12, y, -0.08); gavel.rotation.y = 0.4; group.add(gavel); group.userData.gavel = gavel;
   // On display: the dice as just thrown (a three, a five and the bell up, the rest blank), and counters in the bowl.
   BH_MARKS.forEach((mk, k) => {
     const d = bhDie(mk), up = mk === 3 || mk === 5 || mk === 'bell';
-    d.position.set(-0.1 + (k % 4) * 0.055, y + BH_DIE / 2, 0.08 + ((k / 4) | 0) * 0.06);
+    d.position.set(-0.1 + (k % 4) * 0.055, y + BH_DIE / 2, 0.035 + ((k / 4) | 0) * 0.06);
     d.rotation.set(up ? 0 : Math.PI / 2, k * 0.7, 0);
     group.add(d); shown.push(d);
   });
@@ -5696,9 +5698,10 @@ const STOPS = [
     body: [
       'Play any table but Patience with friends on their own phones or computers. A room opened here is for two: one of you opens it and sends the other its six-letter code, or a link. For three or more people, open a room at the table itself, with Online in its Opponent row. Once you are both in a room here, either of you suggests a game, with its size and rules, and the other accepts or declines. Whoever suggests a game moves first, and when it ends, either of you suggests the next.',
       'The game is kept on the Archives\' server, which throws the dice and deals the cards, so neither of you ever sees the other\'s hand. If a connection drops, the player comes back to the same seat.',
-      'Any game can be saved to a file with the table\'s Save button: an online game, a game against the Scribe, or a game played at one screen with a friend. Bring the file back here, or to the Games Desk button at the top of the screen, to carry on. An online game\'s file is sealed, so only the server can read it and the hidden cards stay hidden. Your friend accepts it before the game goes on.'
+      'Any game can be saved to a file with the table\'s Save button: an online game, a game against the Scribe, or a game played at one screen with a friend. Bring the file back here, or to the Games Desk button at the top of the screen, to carry on. An online game\'s file is sealed, so only the server can read it and the hidden cards stay hidden. Your friend accepts it before the game goes on.',
+      'The desk keeps the print-and-play vault too: every table as a PDF to print at home, the rules, the board and the pieces or cards to cut out. Each one unlocks once you have beaten the Scribe at its table.',
     ],
-    facts: [['Open', 'A room, then send the code'], ['Suggest', 'Either player picks the game'], ['Save', 'To a file, from the table'], ['Carry on', 'Bring the file back here']],
+    facts: [['Open', 'A room, then send the code'], ['Suggest', 'Either player picks the game'], ['Save', 'To a file, from the table'], ['Carry on', 'Bring the file back here'], ['Print and play', 'Each table\'s PDF, once you have won there']],
   },
   { id: 'senet', wing: 1, title: 'Senet', date: 'c. 3100 BCE', rail: 'Senet',
     eyebrow: 'Egypt · Early Dynastic period', status: ['recon', 'Rules reconstructed'], game: 'senet',
@@ -12951,8 +12954,8 @@ const NAINJAUNE_P = {
     return G.purse.map((x, s) => [n[s], x]).concat([`deal ${G.dealNo} of ${G.limit} · Dwarf ${G.board.dwarf}, King ${G.board.king}, Queen ${G.board.queen}, Jack ${G.board.jack}, Ten ${G.board.ten}`]);
   },
 };
-// Bell and Hammer: the cards along the far side, each with a counter of its owner's colour on it once sold; the
-// pot in the bowl; each player's counters in front of their seat; the eight dice in the middle.
+// Bell and Hammer: the cards along the far side until each is sold, then beside its owner's counters, turned to
+// face them; the pot in the bowl; each player's counters in front of their seat; the eight dice in the middle.
 const BELLHAMMER_P = {
   camW: 1.05,
   uiDice: true, // its throw is a move, not the hall's Throw button: shown in the bar all the same
@@ -12972,12 +12975,13 @@ const BELLHAMMER_P = {
   },
   leave(ex) {
     ex.group.userData.display.forEach(m => { m.visible = true; });
+    for (const [c, m] of Object.entries(ex.group.userData.bhCards || {})) { const at = bhCardSpot(c); m.position.x = at.x; m.position.z = at.z; m.rotation.y = 0; }
     (this.dice || []).forEach(d => { d.visible = false; });
     for (const k of ['chips', 'owners']) { if (this[k]) ex.group.remove(this[k]); this[k] = null; }
   },
   y: () => GAMES.bellhammer.surface,
   // Where die k comes to rest: two rows in the middle of the table; up shows its mark, otherwise a blank face.
-  dieSpot(k) { return V3(-0.1 + (k % 4) * 0.055, this.y() + BH_DIE / 2, 0.08 + ((k / 4) | 0) * 0.06); },
+  dieSpot(k) { return V3(-0.1 + (k % 4) * 0.055, this.y() + BH_DIE / 2, 0.035 + ((k / 4) | 0) * 0.06); },
   restDie(d, k, up) { d.position.copy(this.dieSpot(k)); d.rotation.set(up ? 0 : Math.PI / 2, k * 0.7, 0, 'YXZ'); }, // tipped first, then turned: flat either way
   // Each purse in front of its seat, clockwise from yours (on your left first); the far side is kept for the cards,
   // so a seat across the table keeps its purse in a far corner.
@@ -12993,8 +12997,26 @@ const BELLHAMMER_P = {
     const bowl = this.ex.group.userData.bowl, pot = [];
     for (let n = G.pot, k = 0; n > 0; k++) { const a = k * 2.4, r = k ? 0.028 + (k % 2) * 0.016 : 0; pot.push({ x: bowl.position.x + Math.cos(a) * r, z: bowl.position.z + Math.sin(a) * r, n: Math.min(10, n), col: 4 }); n -= 10; }
     this.potChips.userData.lay(pot, y + 0.008);
-    // A counter of the owner's colour on each card sold.
-    this.owners.userData.lay(G.CARDS.filter(c => G.owner[c] >= 0).map(c => { const at = bhCardSpot(c); return { x: at.x + BH_CARD_W / 2 - 0.018, z: at.z + BH_CARD_H / 2 - 0.018, n: 1, col: BH_CHIP[G.owner[c]] }; }), y + 0.002);
+    // Each card sold sits beside its owner's counters (the counter-on-the-card marker is gone).
+    this.owners.userData.lay([], y + 0.002);
+    for (const c of G.CARDS) { const m = this.card(c); if (!m) continue; const at = this.cardSpot(c); m.position.x = at.x; m.position.z = at.z; m.rotation.y = at.ry; }
+  },
+  card(c) { return (this.ex.group.userData.bhCards || {})[c]; },
+  // Where a card lies: in the row on the far side until sold; then a little in from its owner's purse, toward the
+  // middle of the table, side by side with their other cards and turned to read from their seat.
+  cardSpot(c) {
+    const G = GAMES.bellhammer, w = G.owner[c];
+    if (!(w >= 0)) { const at = bhCardSpot(c); return { x: at.x, z: at.z, ry: 0 }; }
+    const p = this.purseSpot(w), mine = BH_ORDER.filter(k => G.owner[k] === w), i = mine.indexOf(c);
+    const gap = mine.length > 1 ? Math.min(0.12, 0.42 / (mine.length - 1)) : 0; // side by side, overlapping only when there are many
+    const len = Math.hypot(p.x, p.z) || 1, dx = -p.x / len, dz = -p.z / len, off = (i - (mine.length - 1) / 2) * gap;
+    return { x: p.x + dx * 0.115 - dz * off, z: p.z + dz * 0.115 + dx * off, ry: Math.atan2(p.x, p.z) };
+  },
+  // A card just sold slides over to its new owner (and the others of theirs shuffle along to make room).
+  async moveCards() {
+    const G = GAMES.bellhammer, from = {}, to = {};
+    for (const c of G.CARDS) { const m = this.card(c); if (!m) continue; from[c] = { x: m.position.x, z: m.position.z, ry: m.rotation.y }; to[c] = this.cardSpot(c); }
+    await tween(0.45, t => { const e = t * t * (3 - 2 * t); for (const c in to) { const m = this.card(c), a = from[c], b = to[c]; m.position.x = a.x + (b.x - a.x) * e; m.position.z = a.z + (b.z - a.z) * e; m.rotation.y = a.ry + (b.ry - a.ry) * e; } });
   },
   async gavel() {
     const g = this.ex.group.userData.gavel; if (!g) return;
@@ -13016,7 +13038,7 @@ const BELLHAMMER_P = {
     if (m.kind === 'throw' && m.faces) await this.throwDice(m.faces);
     if (tok !== play.token) return { note: '' };
     const res = G.apply(m);
-    for (const e of res.events || []) if (e.type === 'sold') { await this.gavel(); if (tok !== play.token) return res; }
+    for (const e of res.events || []) if (e.type === 'sold') { await this.gavel(); if (tok !== play.token) return res; await this.moveCards(); if (tok !== play.token) return res; }
     this.lay();
     return res;
   },
@@ -13311,11 +13333,11 @@ let placardAside = false;
 function asideFor(on) {
   root.classList.toggle('lm-dialog', !!on || !index.hidden || !passport.hidden);
   if (on && placardOpen) { placardAside = true; showPlacard(false); }
-  else if (!on && placardAside && index.hidden && passport.hidden) { placardAside = false; showPlacard(true); }
+  else if (!on && placardAside && index.hidden && passport.hidden && vault.hidden) { placardAside = false; showPlacard(true); }
 }
 function openPassport(on) {
   if (on && mode !== 'gallery') return;
-  if (on) openIndex(false);
+  if (on) { openIndex(false); openVault(false); }
   if (on) asideFor(true);
   passport.hidden = !on; passBtn.setAttribute('aria-expanded', String(on));
   if (!on) asideFor(false);
@@ -13325,7 +13347,7 @@ passBtn.addEventListener('click', () => openPassport(passport.hidden));
 $('#lm-passClose').addEventListener('click', () => openPassport(false));
 passport.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); openPassport(false); } });
 function openIndex(on) {
-  if (on) openPassport(false);
+  if (on) { openPassport(false); openVault(false); }
   if (on && mode !== 'gallery') return;
   if (on) asideFor(true);
   index.hidden = !on; indexBtn.setAttribute('aria-expanded', String(on));
@@ -13376,16 +13398,18 @@ function renderPlacard(s) {
     s.facts.forEach(([k, v]) => { const dt = document.createElement('dt'); dt.textContent = k; const dd = document.createElement('dd'); dd.textContent = v; dl.append(dt, dd); });
   }
   if (s.game) { const rec = recordText(s.game); if (rec) el('p', 'record', rec); }
+  if (s.game && s.note) el('p', 'srcnote', s.note); // e.g. that the table plays a modern reconstruction: read last, after the details
   body.scrollTop = 0;
   const act = $('#lm-placardActions'); act.innerHTML = '';
-  if (s.game) {
-    if (s.note) { const n = document.createElement('span'); n.className = 'soon recon'; n.textContent = s.note; act.appendChild(n); } // e.g. that the table plays a modern reconstruction
+  if (s.game) { // the one thing below the scroll: the way to the table (print and play is in the lobby's vault)
     const b = document.createElement('button'); b.className = 'btn primary'; b.textContent = 'Take a seat and play';
     b.addEventListener('click', () => startGame(s)); act.appendChild(b);
-    act.appendChild(printLinks(s));
-  } else if (s.desk) { // the Games Desk: rooms to play online, and saved games to carry on
+  } else if (s.desk) { // the Games Desk: rooms to play online, and saved games to carry on; and the print-and-play vault
     const b = document.createElement('button'); b.className = 'btn primary'; b.type = 'button'; b.textContent = 'Open the Games Desk';
     b.addEventListener('click', () => openDesk()); act.appendChild(b);
+    const v = document.createElement('button'); v.className = 'btn'; v.type = 'button'; v.textContent = 'Print and play';
+    v.title = 'Every table as a PDF to print at home, each unlocked by beating the Scribe at it';
+    v.addEventListener('click', () => openVault(true)); act.appendChild(v);
   } else if (s.link) {
     const a = document.createElement('a'); a.className = 'btn primary'; a.href = s.link[1]; a.target = '_blank'; a.rel = 'noopener'; a.textContent = s.link[0]; act.appendChild(a);
     if (s.id === 'next' && creditsBox) { // the end of the hall: the credits
@@ -13403,6 +13427,67 @@ function renderPlacard(s) {
 let placardOpen = false;
 function showPlacard(on) { placardOpen = on; $('#lm-placard').classList.toggle('away', !on); updateJoy(); if (!on && !tour.on) narrator.stop(); }
 
+/* ------------------------------------------------------------- the print-and-play vault
+ * Every playable table as a PDF to print at home, kept in one place in the lobby (opened from the Games Desk),
+ * searchable and set out wing by wing like All exhibits. A table's PDF unlocks once the visitor has beaten the
+ * Scribe there, at any level: the passport's seal. A locked one offers the way to its table instead. The paper,
+ * A4 or US Letter, starts from the browser's language and is remembered. The lock is a reward, not a guard: the
+ * PDFs themselves are public files. */
+const vault = $('#lm-vault'), vaultSearch = $('#lm-vaultSearch');
+const vaultPaper = () => (store.paper === 'a4' || store.paper === 'letter' ? store.paper : printPaper());
+const vaultOpenTo = s => !!(store.best && store.best[s.game] !== undefined);
+function renderVault() {
+  const q = vaultSearch.value.trim().toLowerCase(), cols = $('#lm-vaultCols'), paper = vaultPaper();
+  cols.innerHTML = '';
+  const tables = STOPS.filter(s => s.game), open = tables.filter(vaultOpenTo).length;
+  $('#lm-vaultCount').textContent = `${open} of ${tables.length} unlocked`;
+  $('#lm-vaultPaper').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.p === paper)));
+  let shown = 0;
+  for (const w of WINGS) {
+    const items = STOPS.map((s, i) => [s, i]).filter(([s]) => s.wing === w.n && s.game)
+      .filter(([s]) => !q || [s.title, s.short, s.rail, s.eyebrow, s.date].join(' ').toLowerCase().includes(q));
+    if (!items.length) continue;
+    const col = document.createElement('section'); col.className = 'indexwing';
+    const h = document.createElement('h3'); h.innerHTML = '<span class="r"></span><span class="n"></span><span class="dd"></span>';
+    h.querySelector('.r').textContent = w.roman; h.querySelector('.n').textContent = w.title;
+    h.querySelector('.dd').textContent = `${items.filter(([s]) => vaultOpenTo(s)).length} of ${items.length} unlocked`;
+    col.appendChild(h);
+    const ul = document.createElement('ul'); ul.className = 'vaultlist';
+    for (const [s, i] of items) {
+      const li = document.createElement('li');
+      if (vaultOpenTo(s)) {
+        const a = document.createElement('a'); a.className = 'vopen'; a.href = `${PRINT_BASE}${s.id}-${paper}.pdf`; a.target = '_blank'; a.rel = 'noopener';
+        a.innerHTML = '<span class="t"></span><span class="d"></span>';
+        a.querySelector('.t').textContent = s.title; a.querySelector('.d').textContent = paper === 'letter' ? 'PDF · Letter' : 'PDF · A4';
+        a.title = `Print and play ${s.title}: the rules, the board, and the pieces or cards to cut out (${paper === 'letter' ? 'US Letter' : 'A4'})`;
+        li.appendChild(a);
+      } else {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'vlocked';
+        b.innerHTML = '<span class="t"></span><span class="d"><svg viewBox="0 0 20 20" width="11" height="11" aria-hidden="true"><path d="M6 9V6.5a4 4 0 018 0V9M5 9h10v8H5z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>Beat the Scribe</span>';
+        b.querySelector('.t').textContent = s.title;
+        b.title = `Locked until you beat the Scribe at ${s.title}, at any level. Go to its table.`;
+        b.addEventListener('click', () => { openVault(false); goStop(i); });
+        li.appendChild(b);
+      }
+      ul.appendChild(li); shown++;
+    }
+    col.appendChild(ul); cols.appendChild(col);
+  }
+  $('#lm-vaultNone').hidden = shown > 0;
+}
+function openVault(on) {
+  if (on && mode !== 'gallery') return;
+  if (!on && vault.hidden) return;
+  if (on) { openIndex(false); openPassport(false); asideFor(true); }
+  vault.hidden = !on;
+  if (!on) asideFor(false);
+  if (on) { renderVault(); vaultSearch.focus({ preventScroll: true }); }
+}
+$('#lm-vaultClose').addEventListener('click', () => openVault(false));
+vaultSearch.addEventListener('input', renderVault);
+vaultSearch.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); openVault(false); } e.stopPropagation(); });
+vault.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); openVault(false); } });
+$('#lm-vaultPaper').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; store.paper = b.dataset.p; save(); renderVault(); });
 /* ------------------------------------------------- read aloud and the tour
  * The browser's own speech synthesis reads placards: no audio files and no
  * outside service. Where it is missing, the button does not appear and the
@@ -14058,11 +14143,19 @@ if (musicBtn && musicPanel) {
 ['pointerdown', 'keydown'].forEach(t => root.addEventListener(t, () => music.unlock(), { once: true, capture: true }));
 /* ------------------------------------------------------------- credits
  * The credits: a slow roll over the hall, set like the end of a film, while the main theme plays. It lists
- * who the Archives were made for, every exhibit wing by wing, the soundtrack, and what the hall is built
- * with. It rolls up by itself in about the length of the theme. Wheel, drag or keys move it, and it carries
+ * who made the Archives, every exhibit wing by wing, the soundtrack, what the hall is built with, who designed,
+ * built and edited it, and (once named) its beta testers and founding supporters. It rolls up by itself in about the length of the theme. Wheel, drag or keys move it, and it carries
  * on after a moment; Pause holds it. With reduced motion it does not roll at all: it is a page to scroll.
  * Opened from the lectern at the end of the hall and from the soundtrack panel; Esc or × closes it, and the
  * music goes back to where the visitor stands. */
+/* Who made the Archives. Add a beta tester or a founding supporter by name here, and the roll gains its section. */
+const CREDITS = {
+  year: '2027',
+  designers: ['Jeremy Anderson', 'Alexander Massar'],
+  editing: ['Alexander Massar'],
+  betaTesters: [],
+  foundingSupporters: [],
+};
 const creditsBox = $('#lm-credits');
 const credits = (() => {
   if (!creditsBox) return { open() {}, get on() { return false; } };
@@ -14086,13 +14179,8 @@ const credits = (() => {
       if (href) { const a = el('a', 'crname', name, p); a.href = href; a.target = '_blank'; a.rel = 'noopener'; } else el('span', 'crname', name, p);
     };
 
-    const made = block('Made for');
-    const next = STOPS.find(s => s.id === 'next');
+    const made = block('Made by');
     const house = el('a', 'crhouse', 'Librarium Games', made); house.href = 'https://librarium.games/'; house.target = '_blank'; house.rel = 'noopener';
-    if (next && next.games) {
-      const g = el('p', 'crgames', null, made);
-      next.games.forEach((x, i) => { if (i) el('span', 'crdot', ' · ', g); el('span', null, x.name, g); });
-    }
 
     const ex = block('The exhibits');
     for (let w = 1; w <= 6; w++) {
@@ -14108,7 +14196,7 @@ const credits = (() => {
     const mu = block('The soundtrack');
     const pieces = el('ul', 'crpieces', null, mu);
     for (const t of MUSIC_TRACKS) if (t.take === 'First take') el('li', null, t.title, pieces);
-    el('p', 'crnote', 'Two takes of each, made with Suno for Librarium Games', mu);
+    el('p', 'crnote', 'Two takes of each, made for Librarium Games', mu); // made on a paid Suno plan, which asks for no credit (docs/soundtrack.md)
 
     const tools = block('Built with');
     pair(tools, 'The hall', 'three.js', 'https://threejs.org/');
@@ -14116,7 +14204,21 @@ const credits = (() => {
     pair(tools, 'Online play', 'Cloudflare Workers');
 
     const by = block('Design and development');
-    pair(by, 'Built by', 'Jeremy Anderson Tech', 'https://jeremyanderson.tech/');
+    pair(by, 'Publisher', 'Librarium Games', 'https://librarium.games/');
+    pair(by, 'Year', CREDITS.year);
+    pair(by, 'Designers', CREDITS.designers.join(' & '));
+    pair(by, 'Programming', 'Jeremy Anderson Tech', 'https://jeremyanderson.tech/');
+    pair(by, 'Editing', CREDITS.editing.join(' & '));
+
+    // Names to come, in CREDITS at the top of this file. The beta testers keep their place even before the first name;
+    // the founding supporters appear once there is one.
+    for (const [label, names, empty] of [['Beta testers', CREDITS.betaTesters, 'The first visitors to test the hall will be thanked here.'], ['Founding supporters', CREDITS.foundingSupporters, null]]) {
+      if (!names.length && !empty) continue;
+      const s = block(label);
+      if (!names.length) { el('p', 'crnote', empty, s); continue; }
+      const ul = el('ul', 'crpieces', null, s);
+      for (const n of names) el('li', null, n, ul);
+    }
 
     const end = el('section', 'crend');
     el('p', 'crmark', 'Librarium', end);
@@ -14374,6 +14476,13 @@ const scTrump = (G, fallback = 1) => (G && G.trump >= 0 && G.trump < 4 ? G.trump
  * cowries and pyramids: 1 marked, 0 not. Dice: the pips up. Bell and Hammer's dice: 1 to 6, 0 blank, b a bell, h
  * the hammer. 'card:bell' is one of Bell and Hammer's picture cards. Drawn once and kept. */
 const SC_PIC = new Map();
+// A tall tile's face turned on its side, for a chart row: { image, thumb } as scThumb wants. Kept once drawn.
+function scSideways(key, img, thumb) {
+  if (SC_PIC.has(key)) return SC_PIC.get(key);
+  const cv = document.createElement('canvas'); cv.width = img.height; cv.height = img.width; const g = cv.getContext('2d');
+  g.translate(cv.width, 0); g.rotate(Math.PI / 2); g.drawImage(img, 0, 0);
+  const t = { image: cv, thumb }; SC_PIC.set(key, t); return t;
+}
 const SC_STICK = { sticks: ['#efe4c8', '#2a1d14'], hounds: ['#e6d3a8', '#3a2414'], yut: ['#e8d8b0', '#5a3a1c'], tab: ['#d9c78f', '#3e5a2a'], staves: ['#d8b880', '#7a5228'] };
 const SC_DIE = '#efe6d2', SC_PIP = '#2a1a10';
 function scThrowPic(id) {
@@ -15030,6 +15139,38 @@ const SCORING = {
         { name: 'Played without proposing, or refused the first proposal, and lost', note: 'to the other player', cards: [], pts: '2' }] },
       { head: 'Every suit ranks', rows: [{ name: 'King, queen, jack, ace, ten, nine, eight, seven', cards: [12, 11, 10, 0, 9, 8, 7, 6].map(r => SC_FR(1, r)), pts: '' }] }],
     foot: 'The first to 5 points wins.',
+  },
+  tiengow: { // the ranks follow tgCombo and tgBeats in src/rules/tiengow.js; tiles are numbered as the rules number them
+    face: t => scSideways('tg' + t, tgFaceMat(t).map.image, 0.17), // laid on their side, so a row stays short
+    title: 'Tiles, sets and settling at Tien Gow',
+    intro: 'A play beats only a higher play of the very same kind: a civil tile a lower civil tile, a military pair a lower military pair, a set of three made two-and-one a lower one made two-and-one. Anything else is played face down.',
+    sections: [
+      { head: 'Civil tiles, highest first: two of each', rows: [
+        { name: 'Heaven', note: '6-6', cards: [0], pts: '1st' }, { name: 'Earth', note: '1-1', cards: [2], pts: '2nd' },
+        { name: 'Man', note: '4-4', cards: [4], pts: '3rd' }, { name: 'Harmony', note: '1-3', cards: [6], pts: '4th' },
+        { name: 'Plum Flower', note: '5-5', cards: [8], pts: '5th' }, { name: 'Long Three', note: '3-3', cards: [10], pts: '6th' },
+        { name: 'Bench', note: '2-2', cards: [12], pts: '7th' }, { name: 'Tiger\'s Head', note: '5-6', cards: [14], pts: '8th' },
+        { name: 'Red Head Ten', note: '4-6', cards: [16], pts: '9th' }, { name: 'Long Leg Seven', note: '1-6', cards: [18], pts: '10th' },
+        { name: 'Red Mallet Six', note: '1-5', cards: [20], pts: '11th' }] },
+      { head: 'Military tiles, highest first: one of each, the two of a number equal', rows: [
+        { name: 'Nines', cards: [22, 23], pts: '1st' }, { name: 'Eights', cards: [24, 25], pts: '2nd' },
+        { name: 'Sevens', cards: [26, 27], pts: '3rd' }, { name: 'Six', cards: [28], pts: '4th' },
+        { name: 'Fives', cards: [29, 30], pts: '5th' }, { name: 'Three', cards: [31], pts: '6th' }] },
+      { head: 'Pairs: each beats only a higher pair of its own kind', rows: [
+        { name: 'Civil pairs', note: 'two of a civil kind, ranked as the tiles', cards: [0, 1], pts: '' },
+        { name: 'Mixed pairs', note: 'Heaven and a nine, then Earth and an eight, Man and a seven, Harmony and a five', cards: [0, 22], pts: '' },
+        { name: 'Military pairs', note: 'two nines, then two eights, two sevens, two fives', cards: [22, 23], pts: '' },
+        { name: 'The Supreme pair', note: 'the six and the three: wins when led, beats nothing otherwise', cards: [28, 31], pts: '+2 each' }] },
+      { head: 'Sets of three and four: one family, Heaven and Nine highest', rows: [
+        { name: 'Two civil and one military', note: 'Heaven Heaven Nine, Earth Earth Eight, Man Man Seven, Harmony Harmony Five', cards: [0, 1, 22], pts: '' },
+        { name: 'One civil and both military', note: 'Heaven Nine Nine, and so on', cards: [0, 22, 23], pts: '' },
+        { name: 'All four', note: 'two civil and both military of a family', cards: [0, 1, 22, 23], pts: '+4 each' }] },
+      { head: 'Settling the hand: whoever takes the last trick wins it', rows: [
+        { name: 'Four tricks', note: 'even with the winner', cards: [], pts: '0' },
+        { name: 'Fewer than four', note: 'pay the winner the difference', cards: [], pts: '−' },
+        { name: 'More than four', note: 'the winner pays you the difference', cards: [], pts: '+' },
+        { name: 'No tricks at all', note: 'pay the winner', cards: [], pts: '−5' }] }],
+    foot: 'Every payment to or from the banker is doubled, and doubled again if the winner took all eight tricks. A trick won with the Supreme pair collects 2 from each other player; one won with a set of four, 4.',
   },
   whist: {
     face: scFrench,
@@ -15730,7 +15871,7 @@ function renderRules(g) {
 function leaveGame() {
   if (mode !== 'play') return;
   if (play.online && !net.switching) { if (net.lobby) onlineToDesk(); else onlineLeave(); } // a desk room stays open: back to the desk
-  play.token++; clearHighlights(); clearLastMove(); $('#lm-choices').hidden = true;
+  play.token++; clearHighlights(); clearLastMove(); $('#lm-choices').hidden = true; releaseNext();
   if (play.P && play.P.leave) play.P.leave(play.ex);
   $('#lm-coach').hidden = true; $('#lm-moves').hidden = true; showScoring(false); $('#lm-choices').classList.remove('replaybar'); hudMenu(false);
   if (labelsNow) { labelsNow = null; relabel(play.ex.group); } // the exhibit on display goes back to its own default
@@ -15828,6 +15969,7 @@ const seatTag = s => {
 const multiScores = (val, tail) => (play.game.names ? [...play.game.seatList().map(s => [seatTag(s), val(s)]), ...(tail ? [tail] : [])] : null);
 function renderDice(g, r, shaking = false) {
   const d = $('#lm-dice'); d.innerHTML = ''; d.classList.toggle('shake', shaking);
+  d.classList.toggle('rows2', g.id === 'bellhammer'); // eight dice: two rows of four, so the message keeps its room
   const faces = r ? r.faces : g.pipDice ? (g.oneDie ? [1] : [1, 1]) : g.sticks ? Array(g.sticks).fill(0) : g.id === 'patolli' ? [0, 0, 0, 0, 0] : g.id === 'bellhammer' ? [0, 0, 0, 0, 0, 0, 0, 0] : [0, 0, 0, 0]; // (g.sticks: how many a table throws, where not four)
   faces.forEach((f, i) => {
     const ns = 'http://www.w3.org/2000/svg';
@@ -15863,9 +16005,9 @@ function renderDice(g, r, shaking = false) {
       e.setAttribute('fill', '#1d140c'); e.setAttribute('stroke', '#a8977a'); e.setAttribute('stroke-width', '1.2'); svg.appendChild(e);
       if (r && f) { const c = document.createElementNS(ns, 'circle'); c.setAttribute('cx', '15'); c.setAttribute('cy', '15'); c.setAttribute('r', '4'); c.setAttribute('fill', '#f2ead8'); svg.appendChild(c); }
     } else if (g.id === 'zohnahl') { // a stave: the flat side up shows its groove, red, or green on the sahe (the fourth)
-      const p = document.createElementNS(ns, 'rect'); p.setAttribute('x', '10'); p.setAttribute('y', '2'); p.setAttribute('width', '10'); p.setAttribute('height', '26'); p.setAttribute('rx', '4');
+      const p = document.createElementNS(ns, 'rect'); p.setAttribute('x', '7.5'); p.setAttribute('y', '2'); p.setAttribute('width', '15'); p.setAttribute('height', '26'); p.setAttribute('rx', '5'); // half as wide again, so the colour shows
       p.setAttribute('fill', r && f ? '#e2c48a' : '#6a4422'); p.setAttribute('stroke', '#a8977a'); p.setAttribute('stroke-width', '1.2'); svg.appendChild(p);
-      if (r && f) { const l = document.createElementNS(ns, 'rect'); l.setAttribute('x', '13.6'); l.setAttribute('y', '5'); l.setAttribute('width', '2.8'); l.setAttribute('height', '20'); l.setAttribute('fill', d.children.length === 3 ? '#2a7a4a' : '#b0281a'); svg.appendChild(l); }
+      if (r && f) { const l = document.createElementNS(ns, 'rect'); l.setAttribute('x', '12.6'); l.setAttribute('y', '5'); l.setAttribute('width', '4.8'); l.setAttribute('height', '20'); l.setAttribute('fill', d.children.length === 3 ? '#2a7a4a' : '#b0281a'); svg.appendChild(l); }
     } else if (g.id === 'puluc') { // a maize kernel, blackened on one side: black up counts
       const e = document.createElementNS(ns, 'path'); e.setAttribute('d', 'M15 4 C22 4 24 12 22 19 C20 25 17 27 15 27 C13 27 10 25 8 19 C6 12 8 4 15 4 Z');
       e.setAttribute('fill', r && f ? '#1a1410' : '#e8b830'); e.setAttribute('stroke', '#a8977a'); e.setAttribute('stroke-width', '1.2'); svg.appendChild(e);
@@ -15883,6 +16025,24 @@ function renderDice(g, r, shaking = false) {
   });
 }
 const readTime = note => Math.min(2800, 700 + note.length * 22);
+/* Pacing. Messages that come one after another (the Scribe's moves, an auction, a deal) each stay long enough to
+ * read and then make way for the next: Messages: auto, the default. Messages: step holds each until Next (or
+ * Enter). One setting for every table, kept between visits. Online play always runs on auto, so a room never waits
+ * on one player's reading. */
+const stepping = () => store.stepMsgs === true;
+let nextWaiter = null;
+function showPacing() { const on = stepping(), b = $('#lm-pacingBtn'); b.textContent = on ? 'Pace: step' : 'Pace: auto'; b.setAttribute('aria-pressed', String(on)); }
+function releaseNext() { const r = nextWaiter; nextWaiter = null; $('#lm-nextBtn').hidden = true; if (r) r(); }
+function readPause(ms) {
+  if (!stepping() || play.online) return wait(ms);
+  return new Promise(r => { releaseNext(); nextWaiter = r; const b = $('#lm-nextBtn'); b.hidden = false; b.focus({ preventScroll: true }); });
+}
+$('#lm-nextBtn').addEventListener('click', releaseNext);
+$('#lm-pacingBtn').addEventListener('click', () => {
+  store.stepMsgs = !stepping(); save(); showPacing(); if (!stepping()) releaseNext();
+  srBox.textContent = stepping() ? 'Messages wait for Next.' : 'Messages go on by themselves.';
+});
+showPacing();
 function rollText(g, r) { return g.rollName ? g.rollName(r) : g.pipDice && r.faces.length === 1 ? String(r.faces[0]) : g.pipDice ? (r.faces[0] === r.faces[1] ? `double ${r.faces[0]}s` : `${r.faces[0]} and ${r.faces[1]}`) : String(r.value); }
 // A throw is shown in the bar beside the message: the dice shaken there, then the throw. A table whose own pieces
 // lie in view (Hazard's dice, Zohn Ahl's staves) turns them in place to show it too (P.showThrow): nothing is
@@ -16026,7 +16186,7 @@ async function choose(m) {
       play.phase = 'throw'; $('#lm-throwBtn').disabled = false; return;
     }
   }
-  if (res.note) { setMsg(turnName(), res.note); await wait(readTime(res.note)); if (tok !== play.token) return; }
+  if (res.note) { setMsg(turnName(), res.note); await readPause(readTime(res.note)); if (tok !== play.token) return; }
   beginTurn(nextPl(g, after(g, play.cur || 0)));
 }
 async function aiTurn(pl = 1) {
@@ -16039,7 +16199,7 @@ async function aiTurn(pl = 1) {
         const res = await P.play(step);
         if (tok !== play.token) return;
         updateScore();
-        if (res.note) { setMsg(play.seats ? who : 'The Scribe', res.note); await wait(Math.min(1600, readTime(res.note))); if (tok !== play.token) return; }
+        if (res.note) { setMsg(play.seats ? who : 'The Scribe', res.note); await readPause(Math.min(1600, readTime(res.note))); if (tok !== play.token) return; }
       }
     }
     const r = g.roll();
@@ -16047,7 +16207,7 @@ async function aiTurn(pl = 1) {
     const moves = g.legal(pl, r.value, r);
     if (!moves.length) {
       setMsg(who, `${who} threw ${rollText(g, r)} and cannot move.`);
-      await wait(1300); if (tok !== play.token) return;
+      await readPause(1300); if (tok !== play.token) return;
       beginTurn(nextPl(g, after(g, pl))); return;
     }
     setMsg(who, `${who} threw ${rollText(g, r)}.`);
@@ -16063,11 +16223,11 @@ async function aiTurn(pl = 1) {
       markLastMove(from, to);
       if (tok !== play.token) return;
       updateScore();
-      if (res.note) setMsg(who, res.note);
+      if (res.note) { setMsg(who, res.note); if (stepping() && step !== m) { await readPause(0); if (tok !== play.token) return; } }
     }
     if (g.done(pl)) return finish(g.final ? g.final() : { winner: pl, text: g.winText ? g.winText(pl) : '' });
     if (g.extra(m, r.value)) { setMsg(who, (res.note ? res.note + ' ' : '') + `${who} throws again.`); await wait(900); if (tok !== play.token) return; aiTurn(pl); return; }
-    if (res.note) { setMsg(who, res.note); await wait(readTime(res.note) + 250); if (tok !== play.token) return; }
+    if (res.note) { setMsg(who, res.note); await readPause(readTime(res.note) + 250); if (tok !== play.token) return; }
     beginTurn(nextPl(g, after(g, pl)));
     return;
   }
@@ -16085,7 +16245,7 @@ async function aiTurn(pl = 1) {
     recordMove(pl, m, text, res);
     sfx.move(g, m, res);
     updateScore();
-    if (res.note) { setMsg(who, res.note); said = true; }
+    if (res.note) { setMsg(who, res.note); said = true; if (stepping()) { await readPause(0); if (tok !== play.token) return; said = false; } }
   }
   if (said) { await wait(1000); if (tok !== play.token) return; }
   beginTurn(nextPl(g, after(g, pl)));
@@ -17249,12 +17409,23 @@ function touchCopy() {
     hint.textContent = 'Drag to look · Joystick or tap the floor to walk · Pinch to zoom';
     STOPS[0].facts = [['Look', 'Drag the view'], ['Walk', 'Use the joystick, or tap the floor'], ['Zoom', 'Pinch, here and at the tables'], ['Visit', 'Tap an exhibit or the timeline']];
   } else {
-    hint.textContent = `Drag to look · WASD or arrows to walk · ${embedded ? 'Ctrl + scroll' : 'Scroll'} to zoom · Click an exhibit`;
-    STOPS[0].facts = [['Look', 'Drag the view'], ['Walk', 'WASD or arrow keys, or click the floor'], ['Zoom', embedded ? 'Ctrl + scroll, or pinch' : 'Scroll, or pinch'], ['Visit', 'Click an exhibit or use the timeline']];
+    hint.textContent = `Drag to look · ${walkWords()} · ${embedded ? 'Ctrl + scroll' : 'Scroll'} to zoom · Click an exhibit`;
+    const k = controls().keys;
+    STOPS[0].facts = [['Look', k === 'both' ? 'Drag the view' : `Drag the view, or the ${k === 'arrows' ? 'WASD' : 'arrow'} keys`], ['Walk', `${k === 'arrows' ? 'Arrow keys' : k === 'both' ? 'WASD or arrow keys' : 'WASD'}, or click the floor`], ['Zoom', embedded ? 'Ctrl + scroll, or pinch' : 'Scroll, or pinch'], ['Visit', 'Click an exhibit or use the timeline']];
   }
   if (current === 0 && placardOpen) renderPlacard(STOPS[0]);
 }
-const KEYMAP = { KeyW: 'f', ArrowUp: 'f', KeyS: 'b', ArrowDown: 'b', KeyA: 'l', ArrowLeft: 'l', KeyD: 'r', ArrowRight: 'r' };
+/* Keys. By default WASD walk and strafe and the arrows look, like a console's two sticks: move on the left hand,
+ * look on the right. The controls panel can swap them (southpaw: the arrows walk, WASD look), or have both walk,
+ * as the Archives first did. Held keys: f b l r to move, lu ld ll lr to look. */
+const MOVE_WASD = { KeyW: 'f', KeyS: 'b', KeyA: 'l', KeyD: 'r' }, MOVE_ARROWS = { ArrowUp: 'f', ArrowDown: 'b', ArrowLeft: 'l', ArrowRight: 'r' };
+const LOOK_WASD = { KeyW: 'lu', KeyS: 'ld', KeyA: 'll', KeyD: 'lr' }, LOOK_ARROWS = { ArrowUp: 'lu', ArrowDown: 'ld', ArrowLeft: 'll', ArrowRight: 'lr' };
+const controls = () => Object.assign({ keys: 'wasd', invert: false, joyRight: false }, store.controls || {});
+function keyAction(code) {
+  const k = controls().keys;
+  return k === 'both' ? MOVE_WASD[code] || MOVE_ARROWS[code] : k === 'arrows' ? MOVE_ARROWS[code] || LOOK_WASD[code] : MOVE_WASD[code] || LOOK_ARROWS[code];
+}
+const walkWords = () => ({ both: 'WASD or arrows to walk', arrows: 'Arrows to walk · WASD to look', wasd: 'WASD to walk · arrows to look' })[controls().keys] || 'WASD to walk · arrows to look';
 // On its own page the Archives always take the keyboard. Embedded, it only does so
 // while the pointer is over it or focus is inside it, so the host page still scrolls.
 let pointerInside = false;
@@ -17278,10 +17449,12 @@ window.addEventListener('keydown', e => {
     if (e.code === 'Escape') { if (play.selected) { select(play.selected); play.kb = -1; play.hover = null; } else leaveGame(); }
     return;
   }
-  if (KEYMAP[e.code]) { keys.add(KEYMAP[e.code]); camTween = null; stopTour(); e.preventDefault(); }
+  const k = keyAction(e.code);
+  if (k) { keys.add(k); camTween = null; stopTour(); e.preventDefault(); }
 });
 window.addEventListener('keyup', e => {
-  if (KEYMAP[e.code]) { keys.delete(KEYMAP[e.code]); if (!keys.size && mode === 'gallery') settleNearest(); }
+  const k = keyAction(e.code);
+  if (k) { keys.delete(k); if (k.length === 1 && !['f', 'b', 'l', 'r'].some(x => keys.has(x)) && mode === 'gallery') settleNearest(); } // after walking, not after looking
 });
 window.addEventListener('blur', () => keys.clear());
 function settleNearest() {
@@ -17300,6 +17473,32 @@ function settleNearest() {
   }
 }
 
+/* ------------------------------------------------------------- controls
+ * Three settings in the Help and settings panel (the ? button), beside which way dragging turns: which keys walk
+ * and which look (WASD and arrows; swapped for a southpaw; or both walking), looking up and down with the keys
+ * normal or inverted, and the touch joystick on the left or the right. Kept in this browser, for every visit. */
+function applyControls() { root.classList.toggle('joyright', controls().joyRight); }
+function renderControls() {
+  const c = controls();
+  for (const b of helpPanel.querySelectorAll('[data-keys]')) b.setAttribute('aria-checked', String(b.dataset.keys === c.keys));
+  for (const b of helpPanel.querySelectorAll('[data-inv]')) b.setAttribute('aria-checked', String((b.dataset.inv === '1') === !!c.invert));
+  for (const b of helpPanel.querySelectorAll('[data-joy]')) b.setAttribute('aria-checked', String((b.dataset.joy === '1') === !!c.joyRight));
+}
+function setControls(patch) {
+  store.controls = Object.assign(controls(), patch); save();
+  keys.clear(); applyControls(); renderControls(); touchCopy();
+}
+for (const b of helpPanel.querySelectorAll('[data-keys]')) b.addEventListener('click', () => setControls({ keys: b.dataset.keys }));
+for (const b of helpPanel.querySelectorAll('[data-inv]')) b.addEventListener('click', () => setControls({ invert: b.dataset.inv === '1' }));
+for (const b of helpPanel.querySelectorAll('[data-joy]')) b.addEventListener('click', () => setControls({ joyRight: b.dataset.joy === '1' }));
+// Arrow keys move between the choices of a group, as in the drag setting above them.
+for (const seg of [...helpPanel.querySelectorAll('.seg')].slice(1)) seg.addEventListener('keydown', e => {
+  if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) return;
+  const bs = [...seg.querySelectorAll('[role="radio"]')], i = bs.findIndex(b => b.getAttribute('aria-checked') === 'true');
+  const n = bs[(i + (e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? bs.length - 1 : 1)) % bs.length];
+  e.preventDefault(); e.stopPropagation(); n.click(); n.focus();
+});
+applyControls(); renderControls();
 /* -------------------------------------------------------------- loop */
 const clock = new THREE.Clock();
 let t = 0;
@@ -17360,6 +17559,8 @@ function step() {
     if (keys.has('r')) cam.pos.addScaledVector(r, sp); if (keys.has('l')) cam.pos.addScaledVector(r, -sp);
     if (jf) cam.pos.addScaledVector(f, sp * jf);
     if (jt) cam.yaw -= jt * 1.7 * dt;
+    if (keys.has('ll')) cam.yaw += 1.8 * dt; if (keys.has('lr')) cam.yaw -= 1.8 * dt; // looking, on the keys the controls give it
+    if (keys.has('lu') || keys.has('ld')) { const up = (keys.has('lu') ? 1 : 0) - (keys.has('ld') ? 1 : 0); cam.pitch = Math.max(-0.95, Math.min(0.7, cam.pitch + up * (controls().invert ? -1 : 1) * 1.1 * dt)); }
     cam.pos.x = Math.max(-1.3, Math.min(1.3, cam.pos.x)); cam.pos.z = Math.max(HALL.zFar + 3.2, Math.min(HALL.zNear - 0.8, cam.pos.z));
     cam.pos.y += (1.62 - cam.pos.y) * Math.min(1, dt * 4);
     $('#lm-hint').style.opacity = 0;
@@ -17497,7 +17698,7 @@ async function boot() {
 // Inspect the live state from the console with ?debug in the address.
 if (/[?&]debug\b/.test(location.search)) {
   window.__archives = { crFace, art: printArt,
-    renderer, scene, RES, mergeStats, play, GAMES, PRES, STOPS, cam, view, joy, camera, choose, humanThrow, startGame, leaveGame, goStop, scribe, bootTimes, select, music,
+    renderer, scene, RES, mergeStats, play, GAMES, PRES, STOPS, cam, view, joy, camera, choose, humanThrow, startGame, leaveGame, goStop, scribe, bootTimes, select, music, store, openVault, setControls, keys,
     // Put the camera at an exhibit straight away, without the glide (for slow test machines).
     jump(id) {
       const i = STOPS.findIndex(x => x.id === id); goStop(i, false); showPlacard(false);

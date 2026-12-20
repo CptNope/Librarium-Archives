@@ -1,6 +1,6 @@
 # The soundtrack
 
-The Archives have their own music: a quiet piece for the entrance hall, with a hushed choir and a little Latin, two instrumental pieces for each of the six wings, and the main theme, an orchestral overture with a chanted Latin choir, which plays under the credits. Each comes in two takes: 16 tracks and about 39 minutes in all. Jeremy Anderson made them with [Suno](https://suno.com) (model v6) on a Pro plan, for Librarium Games. Songs made while subscribed to Pro belong to the person who made them and may be used commercially ([Suno: "Does Suno own the music I make?"](https://help.suno.com/en/articles/2416769)).
+The Archives have their own music: a quiet piece for the entrance hall, with a hushed choir and a little Latin, two instrumental pieces for each of the six wings, and the main theme, an orchestral overture with a chanted Latin choir, which plays under the credits. Each comes in two takes: 16 tracks and about 39 minutes in all. Jeremy Anderson made them with [Suno](https://suno.com) (model v6) on a Pro plan, for Librarium Games. Songs made while subscribed to Pro belong to the person who made them and may be used commercially ([Suno: "Does Suno own the music I make?"](https://help.suno.com/en/articles/2416769)). Only songs from the free plan must credit Suno, so the credits roll does not name it. Under Suno's terms in force since 3 September 2026, commercial use covers songs downloaded through Suno within the plan's monthly allowance: a new or replaced track should be downloaded that way.
 
 ## What plays where
 

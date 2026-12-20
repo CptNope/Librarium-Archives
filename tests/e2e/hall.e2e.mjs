@@ -24,6 +24,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 let server, browser, page, base;
 const errors = [];
 
+// Held keys are tested by how far they move, with slack: headless frames are slow, and the loop caps each one at 0.05 s.
 // Every table a test touches is marked as seen, so its rules panel stays shut; the Scribe plays Gentle to keep it quick.
 const SEEN = ['xiangqi', 'janggi', 'jungle', 'generala', 'tiengow', 'kriegspiel', 'newqueen', 'chess', 'dotsboxes', 'ur', 'snakes', 'tables', 'zohnahl', 'chinese', 'chaturaji', 'gin', 'touring', 'bao', 'scopa', 'patience', 'cassino', 'faro', 'bridge', 'euchre', 'puluc', 'salvo', 'poker', 'mehen', 'surakarta', 'vingtun', 'liubo', 'pegs', 'dudo', 'dara', 'adugo', 'toguz', 'sholo', 'sungka', 'durak'];
 async function open(path = 'index.html') {
@@ -93,14 +94,45 @@ test('the hall loads, and the passport has a stamp for every exhibit', { timeout
   assert.equal(await page.evaluate(() => document.getElementById('lm-passport').hidden), true);
 });
 
-test('a playable placard links to its print-and-play PDFs, Letter and A4; a display does not', { timeout: LONG }, async () => {
-  const links = await page.evaluate(() => {
-    const A = window.__archives, at = id => { A.goStop(A.STOPS.findIndex(s => s.id === id), false); return [...document.querySelectorAll('#lm-placardActions .printLinks a')].map(a => a.getAttribute('href')); };
-    return { ur: at('ur'), basur: at('basur') };
+test('a placard has only its Play button below; print and play is in the lobby vault, unlocked by beating the Scribe', { timeout: LONG }, async () => {
+  const r = await page.evaluate(() => {
+    const A = window.__archives, was = A.store.best ? Object.assign({}, A.store.best) : undefined, wasPaper = A.store.paper;
+    A.goStop(A.STOPS.findIndex(s => s.id === 'ur'), false);
+    const actions = [...document.querySelectorAll('#lm-placardActions > *')].map(e => e.textContent);
+    const noted = A.STOPS.findIndex(s => s.game && s.note); A.goStop(noted, false);
+    const noteLast = document.querySelector('#lm-placardBody').lastElementChild.className;
+    A.goStop(A.STOPS.findIndex(s => s.id === 'ur'), false);
+    const row = () => [...document.querySelectorAll('#lm-vaultCols li')].find(li => li.textContent.includes(A.STOPS.find(s => s.id === 'ur').title)).firstElementChild;
+    A.store.best = {}; A.openVault(true);
+    const locked = row().className, basur = document.querySelector('#lm-vaultCols').textContent.includes(A.STOPS.find(s => s.id === 'basur').title);
+    A.store.best = { ur: 0 }; A.store.paper = 'letter'; A.openVault(false); A.openVault(true);
+    const letter = row().getAttribute('href');
+    document.querySelector('#lm-vaultPaper button[data-p="a4"]').click();
+    const a4 = row().getAttribute('href');
+    A.openVault(false); A.store.best = was; A.store.paper = wasPaper;
+    return { actions, noteLast, locked, basur, letter, a4 };
   });
-  assert.equal(links.ur.length, 2);
-  assert.ok(links.ur.some(h => /\/print\/ur-letter\.pdf$/.test(h)) && links.ur.some(h => /\/print\/ur-a4\.pdf$/.test(h)), links.ur.join(' '));
-  assert.deepEqual(links.basur, []);
+  assert.deepEqual(r.actions, ['Take a seat and play']);
+  assert.equal(r.noteLast, 'srcnote', 'the reconstruction and source note comes last in the scroll');
+  assert.equal(r.locked, 'vlocked');
+  assert.equal(r.basur, false, 'a display has no PDF');
+  assert.match(r.letter, /\/print\/ur-letter\.pdf$/); assert.match(r.a4, /\/print\/ur-a4\.pdf$/);
+});
+
+test('WASD walks and the arrows look; the controls can swap them for a southpaw', { timeout: LONG }, async () => {
+  const hold = async (key, ms = 400) => { await page.keyboard.down(key); await sleep(ms); await page.keyboard.up(key); await sleep(150); };
+  const at = () => page.evaluate(() => { const c = window.__archives.cam; return { z: c.pos.z, x: c.pos.x, yaw: c.yaw }; });
+  await page.evaluate(() => { const A = window.__archives; A.leaveGame(); A.jump('hall'); A.setControls({ keys: 'wasd' }); document.activeElement && document.activeElement.blur(); });
+  let a = await at(); await hold('ArrowLeft'); let b = await at();
+  assert.ok(b.yaw > a.yaw + 0.05 && Math.abs(b.z - a.z) < 0.05, `the left arrow turns: ${JSON.stringify([a, b])}`);
+  a = await at(); await hold('KeyW'); b = await at();
+  assert.ok(Math.hypot(b.x - a.x, b.z - a.z) > 0.1 && Math.abs(b.yaw - a.yaw) < 0.01, 'W walks');
+  await page.evaluate(() => window.__archives.setControls({ keys: 'arrows' }));
+  a = await at(); await hold('KeyA'); b = await at();
+  assert.ok(b.yaw > a.yaw + 0.05, 'southpaw: A turns');
+  a = await at(); await hold('ArrowUp'); b = await at();
+  assert.ok(Math.hypot(b.x - a.x, b.z - a.z) > 0.1, 'southpaw: the up arrow walks');
+  await page.evaluate(() => window.__archives.setControls({ keys: 'wasd' }));
 });
 
 test('the hall draws in few calls: static meshes are merged and far exhibits are culled', { timeout: LONG }, async () => {

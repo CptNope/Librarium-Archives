@@ -7,6 +7,26 @@ From Librarium Games' Version 2 notes: on the Xiangqi, Janggi and Jungle tables 
 - **Xiangqi, Janggi, Jungle:** every piece now reads upright to whoever is looking, both sides' pieces alike, in the original script or in English. At one screen and against the Scribe they face the near seat; online, the player in the far seat sees them all turned to face them. The cause was the way a disc's top face is mapped; a new `capReads` remaps it (`src/hall/03b-labels.js`). Janggi's octagonal pieces keep a flat edge toward each player.
 - Shogi's pieces are left as they are: their wedge points at the opponent, which is how the game shows whose piece is whose.
 - **Tests:** a browser test that the pieces face the near seat, and the far seat when it is the one looking.
+## 0.82.0: notes from Librarium Games, the hall
+
+The second part of Librarium Games' Version 2 notes: the placards, print and play, the keys and the credits. (0.81.0 has the first part, the tables.)
+
+- **Placards:** only **Take a seat and play** stays below the scroll. The grey note on how a table was reconstructed and where it comes from now sits at the bottom of the scroll, after the details.
+- **Print and play vault:** the A4 and Letter links are gone from the placards and gathered in one vault, opened from the Games Desk in the entrance. It lists every playable table by wing, with a search box and an A4 or Letter choice (the paper of the visitor's country to start). Each PDF unlocks once the visitor has beaten the Scribe at that table, at any level; a locked one says so and takes you to the table.
+- **Keys:** WASD walks (A and D step sideways) and the arrow keys look: left and right turn, up and down look up and down. The **?** panel gains three settings: the keys (**WASD walk · arrows look**, **Arrows walk · WASD look** for southpaws, or **Both walk**, as before), looking up and down **Normal** or **Inverted**, and the touch joystick on the left or the right. The panel now scrolls when it is taller than the screen.
+- **Credits:** "Made by Librarium Games", without the list of its games. Design and development lists the publisher, Librarium Games; the year, 2027; the designers, Jeremy Anderson & Alexander Massar; programming, Jeremy Anderson Tech; and editing, Alexander Massar. The soundtrack line no longer names Suno: the tracks were made on a paid plan, which asks for no credit. A place for the beta testers at the end, and for founding supporters once there are any (a list at the top of `src/hall/19c-credits.js`).
+- **Docs:** the visiting guide's controls table and print-and-play section.
+- **Tests:** the placard's single button and its note last, the vault locked and unlocked with both papers, and the keys walking and looking, swapped for a southpaw.
+## 0.81.0: notes from Librarium Games, first part
+
+The first fixes from Librarium Games' second round of patch notes.
+
+- **Bell and Hammer:** each card, once sold, slides over beside its owner's counters and turns to face them, so you can see who owns what at a glance. It replaces the counter of the owner's colour that sat on the card. The eight dice in the message bar sit in two rows of four, so the message has room again. The dice on the table sit nearer the bowl, clear of your cards.
+- **Puluc:** when every piece a side has left is a prisoner in the other's towers, with none in its house to come out, the game ends there, without playing out the towers carrying them home. The rules say so.
+- **Tien Gow:** a chart under Scoring: the eleven civil tiles and six military numbers in order, the civil, mixed and military pairs, the Supreme pair, the sets of three and four, and how the hand is settled, each with the tiles themselves.
+- **Zohn Ahl:** the staves in the message bar are half as wide again, so the colour of each groove shows.
+- **Pace:** a new setting beside Hints. Pace: auto (the default) lets messages go on by themselves, as before. Pace: step holds each until Next (or Enter): the Scribe's moves, auctions and deals at every table. One setting for every table, remembered; online play always runs on auto.
+- **Tests:** Puluc ending on a last piece taken prisoner, and not while a piece is still in its house.
 
 ## 0.80.0: Generala, Tien Gow and Kriegspiel
 
