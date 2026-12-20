@@ -195,6 +195,7 @@ table-registry.js
 15-ui-placard-rail.js
 16-navigation.js
 17-passport.js
+17b-print-vault.js
 18-read-aloud-and-the.js
 19-sound.js
 19b-music.js
@@ -210,6 +211,7 @@ table-registry.js
 23c-chat.js
 24-input.js
 25-touch-zoom.js
+25b-controls.js
 26-loop.js
 26b-print-art.js
 27-boot.js

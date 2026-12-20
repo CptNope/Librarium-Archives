@@ -43,7 +43,7 @@ function xqFace(pl, t) {
   }), () => xqFace(pl, t));
   return xqTexCache[key];
 }
-const xqDiscGeo = new THREE.CylinderGeometry(0.03, 0.03, 0.016, 32);
+const xqDiscGeo = capReads(new THREE.CylinderGeometry(0.03, 0.03, 0.016, 32));
 const xqSideMat = new THREE.MeshStandardMaterial({ color: 0xd8c49a, roughness: 0.5 });
 function xqPiece(pl, t) {
   const top = new THREE.MeshStandardMaterial({ map: xqFace(pl, t), roughness: 0.45 });

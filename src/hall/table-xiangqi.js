@@ -7,7 +7,7 @@ const XIANGQI_P = {
     if (!ex.pieces) { ex.pieces = []; for (let i = 0; i < 90; i++) { const v = G.b[i]; if (v) { const m = xqPiece(v >= 8 ? 1 : 0, v & 7); ex.group.add(m); ex.pieces.push(m); } } }
     this.cell = Array(90).fill(null); this.lost = [0, 0];
     const pool = ex.pieces.slice();
-    ex.pieces.forEach(m => { m.visible = true; });
+    ex.pieces.forEach(m => { m.visible = true; m.rotation.y = readerYaw(); });
     for (let i = 0; i < 90; i++) {
       const v = G.b[i]; if (!v) continue;
       const k = pool.findIndex(m => m.userData.pl === (v >= 8 ? 1 : 0) && m.userData.t === (v & 7));
