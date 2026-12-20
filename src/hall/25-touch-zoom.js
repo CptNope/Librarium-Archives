@@ -157,12 +157,23 @@ function touchCopy() {
     hint.textContent = 'Drag to look · Joystick or tap the floor to walk · Pinch to zoom';
     STOPS[0].facts = [['Look', 'Drag the view'], ['Walk', 'Use the joystick, or tap the floor'], ['Zoom', 'Pinch, here and at the tables'], ['Visit', 'Tap an exhibit or the timeline']];
   } else {
-    hint.textContent = `Drag to look · WASD or arrows to walk · ${embedded ? 'Ctrl + scroll' : 'Scroll'} to zoom · Click an exhibit`;
-    STOPS[0].facts = [['Look', 'Drag the view'], ['Walk', 'WASD or arrow keys, or click the floor'], ['Zoom', embedded ? 'Ctrl + scroll, or pinch' : 'Scroll, or pinch'], ['Visit', 'Click an exhibit or use the timeline']];
+    hint.textContent = `Drag to look · ${walkWords()} · ${embedded ? 'Ctrl + scroll' : 'Scroll'} to zoom · Click an exhibit`;
+    const k = controls().keys;
+    STOPS[0].facts = [['Look', k === 'both' ? 'Drag the view' : `Drag the view, or the ${k === 'arrows' ? 'WASD' : 'arrow'} keys`], ['Walk', `${k === 'arrows' ? 'Arrow keys' : k === 'both' ? 'WASD or arrow keys' : 'WASD'}, or click the floor`], ['Zoom', embedded ? 'Ctrl + scroll, or pinch' : 'Scroll, or pinch'], ['Visit', 'Click an exhibit or use the timeline']];
   }
   if (current === 0 && placardOpen) renderPlacard(STOPS[0]);
 }
-const KEYMAP = { KeyW: 'f', ArrowUp: 'f', KeyS: 'b', ArrowDown: 'b', KeyA: 'l', ArrowLeft: 'l', KeyD: 'r', ArrowRight: 'r' };
+/* Keys. By default WASD walk and strafe and the arrows look, like a console's two sticks: move on the left hand,
+ * look on the right. The controls panel can swap them (southpaw: the arrows walk, WASD look), or have both walk,
+ * as the Archives first did. Held keys: f b l r to move, lu ld ll lr to look. */
+const MOVE_WASD = { KeyW: 'f', KeyS: 'b', KeyA: 'l', KeyD: 'r' }, MOVE_ARROWS = { ArrowUp: 'f', ArrowDown: 'b', ArrowLeft: 'l', ArrowRight: 'r' };
+const LOOK_WASD = { KeyW: 'lu', KeyS: 'ld', KeyA: 'll', KeyD: 'lr' }, LOOK_ARROWS = { ArrowUp: 'lu', ArrowDown: 'ld', ArrowLeft: 'll', ArrowRight: 'lr' };
+const controls = () => Object.assign({ keys: 'wasd', invert: false, joyRight: false }, store.controls || {});
+function keyAction(code) {
+  const k = controls().keys;
+  return k === 'both' ? MOVE_WASD[code] || MOVE_ARROWS[code] : k === 'arrows' ? MOVE_ARROWS[code] || LOOK_WASD[code] : MOVE_WASD[code] || LOOK_ARROWS[code];
+}
+const walkWords = () => ({ both: 'WASD or arrows to walk', arrows: 'Arrows to walk · WASD to look', wasd: 'WASD to walk · arrows to look' })[controls().keys] || 'WASD to walk · arrows to look';
 // On its own page the Archives always take the keyboard. Embedded, it only does so
 // while the pointer is over it or focus is inside it, so the host page still scrolls.
 let pointerInside = false;
@@ -186,10 +197,12 @@ window.addEventListener('keydown', e => {
     if (e.code === 'Escape') { if (play.selected) { select(play.selected); play.kb = -1; play.hover = null; } else leaveGame(); }
     return;
   }
-  if (KEYMAP[e.code]) { keys.add(KEYMAP[e.code]); camTween = null; stopTour(); e.preventDefault(); }
+  const k = keyAction(e.code);
+  if (k) { keys.add(k); camTween = null; stopTour(); e.preventDefault(); }
 });
 window.addEventListener('keyup', e => {
-  if (KEYMAP[e.code]) { keys.delete(KEYMAP[e.code]); if (!keys.size && mode === 'gallery') settleNearest(); }
+  const k = keyAction(e.code);
+  if (k) { keys.delete(k); if (k.length === 1 && !['f', 'b', 'l', 'r'].some(x => keys.has(x)) && mode === 'gallery') settleNearest(); } // after walking, not after looking
 });
 window.addEventListener('blur', () => keys.clear());
 function settleNearest() {

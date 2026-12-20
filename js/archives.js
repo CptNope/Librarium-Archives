@@ -5688,9 +5688,10 @@ const STOPS = [
     body: [
       'Play any table but Patience with friends on their own phones or computers. A room opened here is for two: one of you opens it and sends the other its six-letter code, or a link. For three or more people, open a room at the table itself, with Online in its Opponent row. Once you are both in a room here, either of you suggests a game, with its size and rules, and the other accepts or declines. Whoever suggests a game moves first, and when it ends, either of you suggests the next.',
       'The game is kept on the Archives\' server, which throws the dice and deals the cards, so neither of you ever sees the other\'s hand. If a connection drops, the player comes back to the same seat.',
-      'Any game can be saved to a file with the table\'s Save button: an online game, a game against the Scribe, or a game played at one screen with a friend. Bring the file back here, or to the Games Desk button at the top of the screen, to carry on. An online game\'s file is sealed, so only the server can read it and the hidden cards stay hidden. Your friend accepts it before the game goes on.'
+      'Any game can be saved to a file with the table\'s Save button: an online game, a game against the Scribe, or a game played at one screen with a friend. Bring the file back here, or to the Games Desk button at the top of the screen, to carry on. An online game\'s file is sealed, so only the server can read it and the hidden cards stay hidden. Your friend accepts it before the game goes on.',
+      'The desk keeps the print-and-play vault too: every table as a PDF to print at home, the rules, the board and the pieces or cards to cut out. Each one unlocks once you have beaten the Scribe at its table.',
     ],
-    facts: [['Open', 'A room, then send the code'], ['Suggest', 'Either player picks the game'], ['Save', 'To a file, from the table'], ['Carry on', 'Bring the file back here']],
+    facts: [['Open', 'A room, then send the code'], ['Suggest', 'Either player picks the game'], ['Save', 'To a file, from the table'], ['Carry on', 'Bring the file back here'], ['Print and play', 'Each table\'s PDF, once you have won there']],
   },
   { id: 'senet', wing: 1, title: 'Senet', date: 'c. 3100 BCE', rail: 'Senet',
     eyebrow: 'Egypt · Early Dynastic period', status: ['recon', 'Rules reconstructed'], game: 'senet',
@@ -13322,11 +13323,11 @@ let placardAside = false;
 function asideFor(on) {
   root.classList.toggle('lm-dialog', !!on || !index.hidden || !passport.hidden);
   if (on && placardOpen) { placardAside = true; showPlacard(false); }
-  else if (!on && placardAside && index.hidden && passport.hidden) { placardAside = false; showPlacard(true); }
+  else if (!on && placardAside && index.hidden && passport.hidden && vault.hidden) { placardAside = false; showPlacard(true); }
 }
 function openPassport(on) {
   if (on && mode !== 'gallery') return;
-  if (on) openIndex(false);
+  if (on) { openIndex(false); openVault(false); }
   if (on) asideFor(true);
   passport.hidden = !on; passBtn.setAttribute('aria-expanded', String(on));
   if (!on) asideFor(false);
@@ -13336,7 +13337,7 @@ passBtn.addEventListener('click', () => openPassport(passport.hidden));
 $('#lm-passClose').addEventListener('click', () => openPassport(false));
 passport.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); openPassport(false); } });
 function openIndex(on) {
-  if (on) openPassport(false);
+  if (on) { openPassport(false); openVault(false); }
   if (on && mode !== 'gallery') return;
   if (on) asideFor(true);
   index.hidden = !on; indexBtn.setAttribute('aria-expanded', String(on));
@@ -13387,16 +13388,18 @@ function renderPlacard(s) {
     s.facts.forEach(([k, v]) => { const dt = document.createElement('dt'); dt.textContent = k; const dd = document.createElement('dd'); dd.textContent = v; dl.append(dt, dd); });
   }
   if (s.game) { const rec = recordText(s.game); if (rec) el('p', 'record', rec); }
+  if (s.game && s.note) el('p', 'srcnote', s.note); // e.g. that the table plays a modern reconstruction: read last, after the details
   body.scrollTop = 0;
   const act = $('#lm-placardActions'); act.innerHTML = '';
-  if (s.game) {
-    if (s.note) { const n = document.createElement('span'); n.className = 'soon recon'; n.textContent = s.note; act.appendChild(n); } // e.g. that the table plays a modern reconstruction
+  if (s.game) { // the one thing below the scroll: the way to the table (print and play is in the lobby's vault)
     const b = document.createElement('button'); b.className = 'btn primary'; b.textContent = 'Take a seat and play';
     b.addEventListener('click', () => startGame(s)); act.appendChild(b);
-    act.appendChild(printLinks(s));
-  } else if (s.desk) { // the Games Desk: rooms to play online, and saved games to carry on
+  } else if (s.desk) { // the Games Desk: rooms to play online, and saved games to carry on; and the print-and-play vault
     const b = document.createElement('button'); b.className = 'btn primary'; b.type = 'button'; b.textContent = 'Open the Games Desk';
     b.addEventListener('click', () => openDesk()); act.appendChild(b);
+    const v = document.createElement('button'); v.className = 'btn'; v.type = 'button'; v.textContent = 'Print and play';
+    v.title = 'Every table as a PDF to print at home, each unlocked by beating the Scribe at it';
+    v.addEventListener('click', () => openVault(true)); act.appendChild(v);
   } else if (s.link) {
     const a = document.createElement('a'); a.className = 'btn primary'; a.href = s.link[1]; a.target = '_blank'; a.rel = 'noopener'; a.textContent = s.link[0]; act.appendChild(a);
     if (s.id === 'next' && creditsBox) { // the end of the hall: the credits
@@ -13414,6 +13417,67 @@ function renderPlacard(s) {
 let placardOpen = false;
 function showPlacard(on) { placardOpen = on; $('#lm-placard').classList.toggle('away', !on); updateJoy(); if (!on && !tour.on) narrator.stop(); }
 
+/* ------------------------------------------------------------- the print-and-play vault
+ * Every playable table as a PDF to print at home, kept in one place in the lobby (opened from the Games Desk),
+ * searchable and set out wing by wing like All exhibits. A table's PDF unlocks once the visitor has beaten the
+ * Scribe there, at any level: the passport's seal. A locked one offers the way to its table instead. The paper,
+ * A4 or US Letter, starts from the browser's language and is remembered. The lock is a reward, not a guard: the
+ * PDFs themselves are public files. */
+const vault = $('#lm-vault'), vaultSearch = $('#lm-vaultSearch');
+const vaultPaper = () => (store.paper === 'a4' || store.paper === 'letter' ? store.paper : printPaper());
+const vaultOpenTo = s => !!(store.best && store.best[s.game] !== undefined);
+function renderVault() {
+  const q = vaultSearch.value.trim().toLowerCase(), cols = $('#lm-vaultCols'), paper = vaultPaper();
+  cols.innerHTML = '';
+  const tables = STOPS.filter(s => s.game), open = tables.filter(vaultOpenTo).length;
+  $('#lm-vaultCount').textContent = `${open} of ${tables.length} unlocked`;
+  $('#lm-vaultPaper').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.p === paper)));
+  let shown = 0;
+  for (const w of WINGS) {
+    const items = STOPS.map((s, i) => [s, i]).filter(([s]) => s.wing === w.n && s.game)
+      .filter(([s]) => !q || [s.title, s.short, s.rail, s.eyebrow, s.date].join(' ').toLowerCase().includes(q));
+    if (!items.length) continue;
+    const col = document.createElement('section'); col.className = 'indexwing';
+    const h = document.createElement('h3'); h.innerHTML = '<span class="r"></span><span class="n"></span><span class="dd"></span>';
+    h.querySelector('.r').textContent = w.roman; h.querySelector('.n').textContent = w.title;
+    h.querySelector('.dd').textContent = `${items.filter(([s]) => vaultOpenTo(s)).length} of ${items.length} unlocked`;
+    col.appendChild(h);
+    const ul = document.createElement('ul'); ul.className = 'vaultlist';
+    for (const [s, i] of items) {
+      const li = document.createElement('li');
+      if (vaultOpenTo(s)) {
+        const a = document.createElement('a'); a.className = 'vopen'; a.href = `${PRINT_BASE}${s.id}-${paper}.pdf`; a.target = '_blank'; a.rel = 'noopener';
+        a.innerHTML = '<span class="t"></span><span class="d"></span>';
+        a.querySelector('.t').textContent = s.title; a.querySelector('.d').textContent = paper === 'letter' ? 'PDF · Letter' : 'PDF · A4';
+        a.title = `Print and play ${s.title}: the rules, the board, and the pieces or cards to cut out (${paper === 'letter' ? 'US Letter' : 'A4'})`;
+        li.appendChild(a);
+      } else {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'vlocked';
+        b.innerHTML = '<span class="t"></span><span class="d"><svg viewBox="0 0 20 20" width="11" height="11" aria-hidden="true"><path d="M6 9V6.5a4 4 0 018 0V9M5 9h10v8H5z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>Beat the Scribe</span>';
+        b.querySelector('.t').textContent = s.title;
+        b.title = `Locked until you beat the Scribe at ${s.title}, at any level. Go to its table.`;
+        b.addEventListener('click', () => { openVault(false); goStop(i); });
+        li.appendChild(b);
+      }
+      ul.appendChild(li); shown++;
+    }
+    col.appendChild(ul); cols.appendChild(col);
+  }
+  $('#lm-vaultNone').hidden = shown > 0;
+}
+function openVault(on) {
+  if (on && mode !== 'gallery') return;
+  if (!on && vault.hidden) return;
+  if (on) { openIndex(false); openPassport(false); asideFor(true); }
+  vault.hidden = !on;
+  if (!on) asideFor(false);
+  if (on) { renderVault(); vaultSearch.focus({ preventScroll: true }); }
+}
+$('#lm-vaultClose').addEventListener('click', () => openVault(false));
+vaultSearch.addEventListener('input', renderVault);
+vaultSearch.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); openVault(false); } e.stopPropagation(); });
+vault.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); openVault(false); } });
+$('#lm-vaultPaper').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; store.paper = b.dataset.p; save(); renderVault(); });
 /* ------------------------------------------------- read aloud and the tour
  * The browser's own speech synthesis reads placards: no audio files and no
  * outside service. Where it is missing, the button does not appear and the
@@ -14069,11 +14133,19 @@ if (musicBtn && musicPanel) {
 ['pointerdown', 'keydown'].forEach(t => root.addEventListener(t, () => music.unlock(), { once: true, capture: true }));
 /* ------------------------------------------------------------- credits
  * The credits: a slow roll over the hall, set like the end of a film, while the main theme plays. It lists
- * who the Archives were made for, every exhibit wing by wing, the soundtrack, and what the hall is built
- * with. It rolls up by itself in about the length of the theme. Wheel, drag or keys move it, and it carries
+ * who made the Archives, every exhibit wing by wing, the soundtrack, what the hall is built with, who designed,
+ * built and edited it, and (once named) its beta testers and founding supporters. It rolls up by itself in about the length of the theme. Wheel, drag or keys move it, and it carries
  * on after a moment; Pause holds it. With reduced motion it does not roll at all: it is a page to scroll.
  * Opened from the lectern at the end of the hall and from the soundtrack panel; Esc or × closes it, and the
  * music goes back to where the visitor stands. */
+/* Who made the Archives. Add a beta tester or a founding supporter by name here, and the roll gains its section. */
+const CREDITS = {
+  year: '2027',
+  designers: ['Jeremy Anderson', 'Alexander Massar'],
+  editing: ['Alexander Massar'],
+  betaTesters: [],
+  foundingSupporters: [],
+};
 const creditsBox = $('#lm-credits');
 const credits = (() => {
   if (!creditsBox) return { open() {}, get on() { return false; } };
@@ -14097,13 +14169,8 @@ const credits = (() => {
       if (href) { const a = el('a', 'crname', name, p); a.href = href; a.target = '_blank'; a.rel = 'noopener'; } else el('span', 'crname', name, p);
     };
 
-    const made = block('Made for');
-    const next = STOPS.find(s => s.id === 'next');
+    const made = block('Made by');
     const house = el('a', 'crhouse', 'Librarium Games', made); house.href = 'https://librarium.games/'; house.target = '_blank'; house.rel = 'noopener';
-    if (next && next.games) {
-      const g = el('p', 'crgames', null, made);
-      next.games.forEach((x, i) => { if (i) el('span', 'crdot', ' · ', g); el('span', null, x.name, g); });
-    }
 
     const ex = block('The exhibits');
     for (let w = 1; w <= 6; w++) {
@@ -14119,7 +14186,7 @@ const credits = (() => {
     const mu = block('The soundtrack');
     const pieces = el('ul', 'crpieces', null, mu);
     for (const t of MUSIC_TRACKS) if (t.take === 'First take') el('li', null, t.title, pieces);
-    el('p', 'crnote', 'Two takes of each, made with Suno for Librarium Games', mu);
+    el('p', 'crnote', 'Two takes of each, made for Librarium Games', mu); // made on a paid Suno plan, which asks for no credit (docs/soundtrack.md)
 
     const tools = block('Built with');
     pair(tools, 'The hall', 'three.js', 'https://threejs.org/');
@@ -14127,7 +14194,21 @@ const credits = (() => {
     pair(tools, 'Online play', 'Cloudflare Workers');
 
     const by = block('Design and development');
-    pair(by, 'Built by', 'Jeremy Anderson Tech', 'https://jeremyanderson.tech/');
+    pair(by, 'Publisher', 'Librarium Games', 'https://librarium.games/');
+    pair(by, 'Year', CREDITS.year);
+    pair(by, 'Designers', CREDITS.designers.join(' & '));
+    pair(by, 'Programming', 'Jeremy Anderson Tech', 'https://jeremyanderson.tech/');
+    pair(by, 'Editing', CREDITS.editing.join(' & '));
+
+    // Names to come, in CREDITS at the top of this file. The beta testers keep their place even before the first name;
+    // the founding supporters appear once there is one.
+    for (const [label, names, empty] of [['Beta testers', CREDITS.betaTesters, 'The first visitors to test the hall will be thanked here.'], ['Founding supporters', CREDITS.foundingSupporters, null]]) {
+      if (!names.length && !empty) continue;
+      const s = block(label);
+      if (!names.length) { el('p', 'crnote', empty, s); continue; }
+      const ul = el('ul', 'crpieces', null, s);
+      for (const n of names) el('li', null, n, ul);
+    }
 
     const end = el('section', 'crend');
     el('p', 'crmark', 'Librarium', end);
@@ -17318,12 +17399,23 @@ function touchCopy() {
     hint.textContent = 'Drag to look · Joystick or tap the floor to walk · Pinch to zoom';
     STOPS[0].facts = [['Look', 'Drag the view'], ['Walk', 'Use the joystick, or tap the floor'], ['Zoom', 'Pinch, here and at the tables'], ['Visit', 'Tap an exhibit or the timeline']];
   } else {
-    hint.textContent = `Drag to look · WASD or arrows to walk · ${embedded ? 'Ctrl + scroll' : 'Scroll'} to zoom · Click an exhibit`;
-    STOPS[0].facts = [['Look', 'Drag the view'], ['Walk', 'WASD or arrow keys, or click the floor'], ['Zoom', embedded ? 'Ctrl + scroll, or pinch' : 'Scroll, or pinch'], ['Visit', 'Click an exhibit or use the timeline']];
+    hint.textContent = `Drag to look · ${walkWords()} · ${embedded ? 'Ctrl + scroll' : 'Scroll'} to zoom · Click an exhibit`;
+    const k = controls().keys;
+    STOPS[0].facts = [['Look', k === 'both' ? 'Drag the view' : `Drag the view, or the ${k === 'arrows' ? 'WASD' : 'arrow'} keys`], ['Walk', `${k === 'arrows' ? 'Arrow keys' : k === 'both' ? 'WASD or arrow keys' : 'WASD'}, or click the floor`], ['Zoom', embedded ? 'Ctrl + scroll, or pinch' : 'Scroll, or pinch'], ['Visit', 'Click an exhibit or use the timeline']];
   }
   if (current === 0 && placardOpen) renderPlacard(STOPS[0]);
 }
-const KEYMAP = { KeyW: 'f', ArrowUp: 'f', KeyS: 'b', ArrowDown: 'b', KeyA: 'l', ArrowLeft: 'l', KeyD: 'r', ArrowRight: 'r' };
+/* Keys. By default WASD walk and strafe and the arrows look, like a console's two sticks: move on the left hand,
+ * look on the right. The controls panel can swap them (southpaw: the arrows walk, WASD look), or have both walk,
+ * as the Archives first did. Held keys: f b l r to move, lu ld ll lr to look. */
+const MOVE_WASD = { KeyW: 'f', KeyS: 'b', KeyA: 'l', KeyD: 'r' }, MOVE_ARROWS = { ArrowUp: 'f', ArrowDown: 'b', ArrowLeft: 'l', ArrowRight: 'r' };
+const LOOK_WASD = { KeyW: 'lu', KeyS: 'ld', KeyA: 'll', KeyD: 'lr' }, LOOK_ARROWS = { ArrowUp: 'lu', ArrowDown: 'ld', ArrowLeft: 'll', ArrowRight: 'lr' };
+const controls = () => Object.assign({ keys: 'wasd', invert: false, joyRight: false }, store.controls || {});
+function keyAction(code) {
+  const k = controls().keys;
+  return k === 'both' ? MOVE_WASD[code] || MOVE_ARROWS[code] : k === 'arrows' ? MOVE_ARROWS[code] || LOOK_WASD[code] : MOVE_WASD[code] || LOOK_ARROWS[code];
+}
+const walkWords = () => ({ both: 'WASD or arrows to walk', arrows: 'Arrows to walk · WASD to look', wasd: 'WASD to walk · arrows to look' })[controls().keys] || 'WASD to walk · arrows to look';
 // On its own page the Archives always take the keyboard. Embedded, it only does so
 // while the pointer is over it or focus is inside it, so the host page still scrolls.
 let pointerInside = false;
@@ -17347,10 +17439,12 @@ window.addEventListener('keydown', e => {
     if (e.code === 'Escape') { if (play.selected) { select(play.selected); play.kb = -1; play.hover = null; } else leaveGame(); }
     return;
   }
-  if (KEYMAP[e.code]) { keys.add(KEYMAP[e.code]); camTween = null; stopTour(); e.preventDefault(); }
+  const k = keyAction(e.code);
+  if (k) { keys.add(k); camTween = null; stopTour(); e.preventDefault(); }
 });
 window.addEventListener('keyup', e => {
-  if (KEYMAP[e.code]) { keys.delete(KEYMAP[e.code]); if (!keys.size && mode === 'gallery') settleNearest(); }
+  const k = keyAction(e.code);
+  if (k) { keys.delete(k); if (k.length === 1 && !['f', 'b', 'l', 'r'].some(x => keys.has(x)) && mode === 'gallery') settleNearest(); } // after walking, not after looking
 });
 window.addEventListener('blur', () => keys.clear());
 function settleNearest() {
@@ -17369,6 +17463,32 @@ function settleNearest() {
   }
 }
 
+/* ------------------------------------------------------------- controls
+ * Three settings in the Help and settings panel (the ? button), beside which way dragging turns: which keys walk
+ * and which look (WASD and arrows; swapped for a southpaw; or both walking), looking up and down with the keys
+ * normal or inverted, and the touch joystick on the left or the right. Kept in this browser, for every visit. */
+function applyControls() { root.classList.toggle('joyright', controls().joyRight); }
+function renderControls() {
+  const c = controls();
+  for (const b of helpPanel.querySelectorAll('[data-keys]')) b.setAttribute('aria-checked', String(b.dataset.keys === c.keys));
+  for (const b of helpPanel.querySelectorAll('[data-inv]')) b.setAttribute('aria-checked', String((b.dataset.inv === '1') === !!c.invert));
+  for (const b of helpPanel.querySelectorAll('[data-joy]')) b.setAttribute('aria-checked', String((b.dataset.joy === '1') === !!c.joyRight));
+}
+function setControls(patch) {
+  store.controls = Object.assign(controls(), patch); save();
+  keys.clear(); applyControls(); renderControls(); touchCopy();
+}
+for (const b of helpPanel.querySelectorAll('[data-keys]')) b.addEventListener('click', () => setControls({ keys: b.dataset.keys }));
+for (const b of helpPanel.querySelectorAll('[data-inv]')) b.addEventListener('click', () => setControls({ invert: b.dataset.inv === '1' }));
+for (const b of helpPanel.querySelectorAll('[data-joy]')) b.addEventListener('click', () => setControls({ joyRight: b.dataset.joy === '1' }));
+// Arrow keys move between the choices of a group, as in the drag setting above them.
+for (const seg of [...helpPanel.querySelectorAll('.seg')].slice(1)) seg.addEventListener('keydown', e => {
+  if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) return;
+  const bs = [...seg.querySelectorAll('[role="radio"]')], i = bs.findIndex(b => b.getAttribute('aria-checked') === 'true');
+  const n = bs[(i + (e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? bs.length - 1 : 1)) % bs.length];
+  e.preventDefault(); e.stopPropagation(); n.click(); n.focus();
+});
+applyControls(); renderControls();
 /* -------------------------------------------------------------- loop */
 const clock = new THREE.Clock();
 let t = 0;
@@ -17429,6 +17549,8 @@ function step() {
     if (keys.has('r')) cam.pos.addScaledVector(r, sp); if (keys.has('l')) cam.pos.addScaledVector(r, -sp);
     if (jf) cam.pos.addScaledVector(f, sp * jf);
     if (jt) cam.yaw -= jt * 1.7 * dt;
+    if (keys.has('ll')) cam.yaw += 1.8 * dt; if (keys.has('lr')) cam.yaw -= 1.8 * dt; // looking, on the keys the controls give it
+    if (keys.has('lu') || keys.has('ld')) { const up = (keys.has('lu') ? 1 : 0) - (keys.has('ld') ? 1 : 0); cam.pitch = Math.max(-0.95, Math.min(0.7, cam.pitch + up * (controls().invert ? -1 : 1) * 1.1 * dt)); }
     cam.pos.x = Math.max(-1.3, Math.min(1.3, cam.pos.x)); cam.pos.z = Math.max(HALL.zFar + 3.2, Math.min(HALL.zNear - 0.8, cam.pos.z));
     cam.pos.y += (1.62 - cam.pos.y) * Math.min(1, dt * 4);
     $('#lm-hint').style.opacity = 0;
@@ -17566,7 +17688,7 @@ async function boot() {
 // Inspect the live state from the console with ?debug in the address.
 if (/[?&]debug\b/.test(location.search)) {
   window.__archives = { crFace, art: printArt,
-    renderer, scene, RES, mergeStats, play, GAMES, PRES, STOPS, cam, view, joy, camera, choose, humanThrow, startGame, leaveGame, goStop, scribe, bootTimes, select, music,
+    renderer, scene, RES, mergeStats, play, GAMES, PRES, STOPS, cam, view, joy, camera, choose, humanThrow, startGame, leaveGame, goStop, scribe, bootTimes, select, music, store, openVault, setControls, keys,
     // Put the camera at an exhibit straight away, without the glide (for slow test machines).
     jump(id) {
       const i = STOPS.findIndex(x => x.id === id); goStop(i, false); showPlacard(false);

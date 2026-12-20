@@ -21,7 +21,9 @@ flowchart LR
 | --- | --- | --- |
 | **Look** | Drag with one finger | Drag |
 | **Which way dragging turns** | The **?** button, in the hall: **Turns the way you drag** (drag right to look right, the default) or **Pulls the hall** (like moving a photo) | The same |
-| **Walk** | Joystick at bottom left: up and down to walk, left and right to turn. Or tap the floor to walk there | WASD or arrow keys, or click the floor |
+| **Walk** | Joystick at bottom left (or right, in the **?** panel): up and down to walk, left and right to turn. Or tap the floor to walk there | WASD (A and D step sideways), or click the floor |
+| **Look with the keys** | | The arrow keys: left and right turn, up and down look up and down |
+| **Swap the keys** | The **?** panel: **WASD walk · arrows look** (the default), **Arrows walk · WASD look** (for southpaws) or **Both walk**; looking up and down **Normal** or **Inverted** | The same |
 | **Zoom** | Pinch, in the hall and at the tables | Scroll wheel or trackpad pinch (Ctrl + scroll when embedded in a page) |
 | **At a zoomed-in table** | Drag with one or two fingers to pan | Drag to pan |
 | **Visit an exhibit** | Tap it, or use the bar at the bottom | Click it, or use the bar at the bottom |
@@ -138,7 +140,7 @@ On the left as you come in, the **Games Desk** is where you play online: open a 
 
 ## Print and play
 
-Every playable table's placard has a **Print and play** link: a PDF to print at home and play at a real table. It opens in a new tab on the paper your browser's language suggests, US Letter or A4, and the small link beside it gives the other size.
+Every playable table has a PDF to print at home and play at a real table, kept in the **Print and play** vault at the Games Desk in the lobby. The vault is set out wing by wing like All exhibits, with a search box; each table's PDF unlocks once you have beaten the Scribe there, at any level (the same win that puts a seal in your passport), and a locked one takes you to its table. Choose A4 or US Letter at the top; it starts from your browser's language and is remembered.
 
 Each PDF holds:
 

@@ -42,7 +42,8 @@
 #lm-app .soundbtn{right:calc(108px + env(safe-area-inset-right,0px));display:grid;place-items:center}
 #lm-app .musicbtn{right:calc(154px + env(safe-area-inset-right,0px));display:grid;place-items:center}
 #lm-app .helppanel .jukehead h3{margin:0;font-family:var(--f-display);font-size:20px;font-weight:400;color:var(--parchment)}
-#lm-app .helppanel .helpbody{display:grid;gap:16px;padding:4px 16px 18px}
+#lm-app .helppanel .helpbody{display:grid;gap:16px;padding:4px 16px 18px;overflow:auto;min-height:0;overscroll-behavior:contain}
+#lm-app .seg.three button{flex:1 1 5.5rem;font-size:13px}
 #lm-app .helppanel .helpbody > .btn{justify-self:start}
 #lm-app .setting{display:grid;gap:8px}
 #lm-app .seg{display:flex;flex-wrap:wrap;border:1px solid var(--line)}
@@ -215,6 +216,12 @@
 #lm-app .indexwing li button{width:100%;display:grid;grid-template-columns:1fr auto;align-items:baseline;column-gap:8px;padding:7px 8px;border:0;border-left:2px solid transparent;background:none;text-align:left;cursor:pointer;color:inherit}
 #lm-app .indexwing li button:hover,#lm-app .indexwing li button:focus-visible{background:rgba(236,223,195,.06);border-left-color:var(--gold)}
 #lm-app .indexwing li button.on{border-left-color:var(--gold)}
+#lm-app .vaultlist a,#lm-app .vaultlist button{width:100%;display:grid;grid-template-columns:1fr auto;align-items:baseline;column-gap:8px;padding:7px 8px;border:0;border-left:2px solid transparent;background:none;text-align:left;cursor:pointer;color:inherit;text-decoration:none}
+#lm-app .vaultlist a:hover,#lm-app .vaultlist a:focus-visible,#lm-app .vaultlist button:hover,#lm-app .vaultlist button:focus-visible{background:rgba(236,223,195,.06);border-left-color:var(--gold)}
+#lm-app .vaultlist .t{font-family:var(--f-body);font-size:15px;color:var(--parchment)}
+#lm-app .vaultlist .d{font-family:var(--f-ui);font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);white-space:nowrap}
+#lm-app .vaultlist .vlocked .t{color:var(--dust)}
+#lm-app .vaultlist .vlocked .d{color:var(--dust);display:inline-flex;align-items:center;gap:5px}
 #lm-app .indexwing li .t{font-family:var(--f-body);font-size:15px;color:var(--parchment)}
 #lm-app .indexwing li button.seen .t::after{content:"";display:inline-block;width:5px;height:5px;margin-left:7px;border-radius:50%;background:var(--verdigris);vertical-align:middle}
 #lm-app .indexwing li .d{grid-column:1;font-family:var(--f-ui);font-size:10.5px;letter-spacing:.06em;color:var(--dust)}
@@ -227,6 +234,8 @@
 #lm-app .placard .gamelist a:hover{text-decoration:underline}
 #lm-app .placard .gamelist span{font-size:13.5px;color:var(--parchment)}
 #lm-app .placard .record{font-size:13px;color:var(--dust);border-top:1px solid var(--line);padding-top:12px;margin-top:16px}
+#lm-app .placard .srcnote{font-size:12.5px;line-height:1.5;color:var(--dust);border-top:1px solid var(--line);padding-top:12px;margin-top:16px}
+#lm-app .placard .record+.srcnote{border-top:0;padding-top:0;margin-top:10px}
 #lm-app .level{display:inline-flex;align-items:center;gap:2px;background:var(--panel);border:1px solid var(--line);border-radius:2px;padding:2px 2px 2px 10px;font-family:var(--f-ui);font-size:11px;letter-spacing:.06em}
 #lm-app .level span{color:var(--dust);text-transform:uppercase;letter-spacing:.16em;font-size:10px;margin-right:6px}
 #lm-app .level button{min-height:30px;padding:0 9px;border:0;background:none;border-radius:2px;font-family:var(--f-ui);font-size:11.5px;color:var(--parchment)}
@@ -241,6 +250,7 @@
 #lm-app .joy .knob{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffc55a,var(--gold) 55%,#b8700c);box-shadow:0 4px 14px rgba(0,0,0,.55);transition:transform .18s ease-out}
 #lm-app .joy.active .knob{transition:none}
 #lm-app .joy.active{border-color:var(--gold)}
+#lm-app.joyright .joy{left:auto;right:calc(18px + env(safe-area-inset-right,0px))}
 #lm-app .hint{position:absolute;left:50%;bottom:calc(var(--rail-h,80px) + 4px);transform:translateX(-50%);font-family:var(--f-ui);font-size:11.5px;letter-spacing:.06em;color:var(--dust);background:rgba(8,6,5,.6);padding:6px 12px;border-radius:99px;white-space:nowrap;pointer-events:none;transition:opacity .6s}
 
 /* Play HUD */
