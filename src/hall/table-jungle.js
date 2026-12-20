@@ -7,7 +7,7 @@ const JUNGLE_P = {
     ex.group.userData.display.forEach(m => { m.visible = false; });
     (ex.pieces || []).forEach(m => ex.group.remove(m)); ex.pieces = [];
     this.ex = ex; this.cell = Array(63).fill(null); this.lost = [0, 0];
-    G.b.forEach((v, i) => { if (!v) return; const p = juPiece(v); p.position.copy(this.pos(i)); ex.group.add(p); ex.pieces.push(p); this.cell[i] = p; });
+    G.b.forEach((v, i) => { if (!v) return; const p = juPiece(v); p.position.copy(this.pos(i)); p.rotation.y = readerYaw(); ex.group.add(p); ex.pieces.push(p); this.cell[i] = p; });
   },
   leave(ex) { ex.group.userData.display.forEach(m => { m.visible = true; }); (ex.pieces || []).forEach(m => ex.group.remove(m)); ex.pieces = []; },
   pos(i) { const c = juCell(i); return V3(c.x, GAMES.jungle.surface + 0.008, c.z); },

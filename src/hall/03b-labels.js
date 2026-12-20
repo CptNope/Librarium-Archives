@@ -11,6 +11,17 @@ let labelsNow = null;
 const labelsEn = (dflt = 'orig') => (labelsNow || dflt) === 'en';
 const labelsFor = g => (LABEL_TABLES.has(g.id) ? (store.labels && store.labels[g.id]) || LABEL_DEFAULT[g.id] || 'orig' : null);
 const RELABEL = new WeakMap();
+/* Words on top of a disc. three.js maps a cylinder's top cap with the picture's left-to-right running along z, so a
+ * character printed on a Xiangqi, Janggi or Jungle piece lay sideways to both players. capReads remaps the cap: the
+ * picture's left-to-right along +x and its top toward -z, so at no rotation a piece reads upright from the near seat.
+ * At a game, readerYaw turns every piece, both sides', toward whoever is looking: the near seat at one screen and against the
+ * Scribe, and online each player's own seat (the far one sees the board from the other side). */
+function capReads(geo) {
+  const cap = geo.groups[1], pos = geo.attributes.position, uv = geo.attributes.uv, r = geo.parameters.radiusTop;
+  for (let k = cap.start; k < cap.start + cap.count; k++) { const i = geo.index.getX(k); uv.setXY(i, 0.5 + pos.getX(i) / (2 * r), 0.5 - pos.getZ(i) / (2 * r)); }
+  uv.needsUpdate = true; return geo;
+}
+const readerYaw = () => (play.online && play.online.seat === 1 ? Math.PI : 0);
 function labelled(t, again) { RELABEL.set(t, again); return t; }
 function relabel(group) {
   group.traverse(o => {

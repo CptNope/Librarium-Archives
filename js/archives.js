@@ -117,6 +117,17 @@ let labelsNow = null;
 const labelsEn = (dflt = 'orig') => (labelsNow || dflt) === 'en';
 const labelsFor = g => (LABEL_TABLES.has(g.id) ? (store.labels && store.labels[g.id]) || LABEL_DEFAULT[g.id] || 'orig' : null);
 const RELABEL = new WeakMap();
+/* Words on top of a disc. three.js maps a cylinder's top cap with the picture's left-to-right running along z, so a
+ * character printed on a Xiangqi, Janggi or Jungle piece lay sideways to both players. capReads remaps the cap: the
+ * picture's left-to-right along +x and its top toward -z, so at no rotation a piece reads upright from the near seat.
+ * At a game, readerYaw turns every piece, both sides', toward whoever is looking: the near seat at one screen and against the
+ * Scribe, and online each player's own seat (the far one sees the board from the other side). */
+function capReads(geo) {
+  const cap = geo.groups[1], pos = geo.attributes.position, uv = geo.attributes.uv, r = geo.parameters.radiusTop;
+  for (let k = cap.start; k < cap.start + cap.count; k++) { const i = geo.index.getX(k); uv.setXY(i, 0.5 + pos.getX(i) / (2 * r), 0.5 - pos.getZ(i) / (2 * r)); }
+  uv.needsUpdate = true; return geo;
+}
+const readerYaw = () => (play.online && play.online.seat === 1 ? Math.PI : 0);
 function labelled(t, again) { RELABEL.set(t, again); return t; }
 function relabel(group) {
   group.traverse(o => {
@@ -1475,13 +1486,12 @@ function juFace(pl, k) {
   });
   return juTexCache[key];
 }
-const juDiscGeo = new THREE.CylinderGeometry(0.03, 0.031, 0.016, 32);
+const juDiscGeo = capReads(new THREE.CylinderGeometry(0.03, 0.031, 0.016, 32));
 const juSideMat = [new THREE.MeshStandardMaterial({ color: 0x2c5aa0, roughness: 0.45 }), new THREE.MeshStandardMaterial({ color: 0xa8281e, roughness: 0.45 })];
 function juPiece(v) {
   const pl = v > 10 ? 1 : 0, k = v % 10;
   const top = new THREE.MeshStandardMaterial({ map: juFace(pl, k), roughness: 0.45 });
   const m = new THREE.Mesh(juDiscGeo, [juSideMat[pl], top, juSideMat[pl]]);
-  m.rotation.y = pl ? Math.PI : 0; // each side reads its own pieces
   m.userData.mats = [top];
   return m;
 }
@@ -4513,8 +4523,8 @@ function jgFace(pl, t) {
 const jgSideMat = new THREE.MeshStandardMaterial({ color: 0xd9c9a0, roughness: 0.5 });
 function jgPiece(pl, t) {
   const r = JG_R[t], top = new THREE.MeshStandardMaterial({ map: jgFace(pl, t), roughness: 0.45 });
-  const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 1.04, 0.018, 8), [jgSideMat, top, jgSideMat]);
-  m.rotation.y = Math.PI / 8; m.userData.mats = [top]; m.userData.pl = pl; m.userData.t = t; return m;
+  const m = new THREE.Mesh(capReads(new THREE.CylinderGeometry(r, r * 1.04, 0.018, 8).rotateY(Math.PI / 8)), [jgSideMat, top, jgSideMat]); // a flat edge toward each player
+ m.userData.mats = [top]; m.userData.pl = pl; m.userData.t = t; return m;
 }
 function buildJanggi(group) {
   const W = 8 * XQ_S + 0.12, D = 9 * XQ_S + 0.12;
@@ -5306,7 +5316,7 @@ function xqFace(pl, t) {
   }), () => xqFace(pl, t));
   return xqTexCache[key];
 }
-const xqDiscGeo = new THREE.CylinderGeometry(0.03, 0.03, 0.016, 32);
+const xqDiscGeo = capReads(new THREE.CylinderGeometry(0.03, 0.03, 0.016, 32));
 const xqSideMat = new THREE.MeshStandardMaterial({ color: 0xd8c49a, roughness: 0.5 });
 function xqPiece(pl, t) {
   const top = new THREE.MeshStandardMaterial({ map: xqFace(pl, t), roughness: 0.45 });
@@ -7741,7 +7751,7 @@ const XIANGQI_P = {
     if (!ex.pieces) { ex.pieces = []; for (let i = 0; i < 90; i++) { const v = G.b[i]; if (v) { const m = xqPiece(v >= 8 ? 1 : 0, v & 7); ex.group.add(m); ex.pieces.push(m); } } }
     this.cell = Array(90).fill(null); this.lost = [0, 0];
     const pool = ex.pieces.slice();
-    ex.pieces.forEach(m => { m.visible = true; });
+    ex.pieces.forEach(m => { m.visible = true; m.rotation.y = readerYaw(); });
     for (let i = 0; i < 90; i++) {
       const v = G.b[i]; if (!v) continue;
       const k = pool.findIndex(m => m.userData.pl === (v >= 8 ? 1 : 0) && m.userData.t === (v & 7));
@@ -9209,7 +9219,7 @@ const JUNGLE_P = {
     ex.group.userData.display.forEach(m => { m.visible = false; });
     (ex.pieces || []).forEach(m => ex.group.remove(m)); ex.pieces = [];
     this.ex = ex; this.cell = Array(63).fill(null); this.lost = [0, 0];
-    G.b.forEach((v, i) => { if (!v) return; const p = juPiece(v); p.position.copy(this.pos(i)); ex.group.add(p); ex.pieces.push(p); this.cell[i] = p; });
+    G.b.forEach((v, i) => { if (!v) return; const p = juPiece(v); p.position.copy(this.pos(i)); p.rotation.y = readerYaw(); ex.group.add(p); ex.pieces.push(p); this.cell[i] = p; });
   },
   leave(ex) { ex.group.userData.display.forEach(m => { m.visible = true; }); (ex.pieces || []).forEach(m => ex.group.remove(m)); ex.pieces = []; },
   pos(i) { const c = juCell(i); return V3(c.x, GAMES.jungle.surface + 0.008, c.z); },
@@ -10808,7 +10818,7 @@ const JANGGI_P = {
     ex.group.userData.display.forEach(m => { m.visible = false; });
     (ex.pieces || []).forEach(m => ex.group.remove(m)); ex.pieces = [];
     this.ex = ex; this.cell = Array(90).fill(null); this.lost = [0, 0];
-    G.b.forEach((v, i) => { if (!v) return; const m = jgPiece(v > 8 ? 1 : 0, v & 7); m.position.copy(this.pos(i)); ex.group.add(m); ex.pieces.push(m); this.cell[i] = m; });
+    G.b.forEach((v, i) => { if (!v) return; const m = jgPiece(v > 8 ? 1 : 0, v & 7); m.position.copy(this.pos(i)); m.rotation.y = readerYaw(); ex.group.add(m); ex.pieces.push(m); this.cell[i] = m; });
   },
   leave(ex) { ex.group.userData.display.forEach(m => { m.visible = true; }); (ex.pieces || []).forEach(m => ex.group.remove(m)); ex.pieces = []; },
   pos(i) { const c = xqCell(i); return V3(c.x, GAMES.janggi.surface + 0.009, c.z); },

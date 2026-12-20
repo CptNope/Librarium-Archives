@@ -25,7 +25,7 @@ let server, browser, page, base;
 const errors = [];
 
 // Every table a test touches is marked as seen, so its rules panel stays shut; the Scribe plays Gentle to keep it quick.
-const SEEN = ['generala', 'tiengow', 'kriegspiel', 'newqueen', 'chess', 'dotsboxes', 'ur', 'snakes', 'tables', 'zohnahl', 'chinese', 'chaturaji', 'gin', 'touring', 'bao', 'scopa', 'patience', 'cassino', 'faro', 'bridge', 'euchre', 'puluc', 'salvo', 'poker', 'mehen', 'surakarta', 'vingtun', 'liubo', 'pegs', 'dudo', 'dara', 'adugo', 'toguz', 'sholo', 'sungka', 'durak'];
+const SEEN = ['xiangqi', 'janggi', 'jungle', 'generala', 'tiengow', 'kriegspiel', 'newqueen', 'chess', 'dotsboxes', 'ur', 'snakes', 'tables', 'zohnahl', 'chinese', 'chaturaji', 'gin', 'touring', 'bao', 'scopa', 'patience', 'cassino', 'faro', 'bridge', 'euchre', 'puluc', 'salvo', 'poker', 'mehen', 'surakarta', 'vingtun', 'liubo', 'pegs', 'dudo', 'dara', 'adugo', 'toguz', 'sholo', 'sungka', 'durak'];
 async function open(path = 'index.html') {
   page = await browser.newPage({ viewport: { width: 900, height: 560 } });
   page.on('pageerror', e => errors.push(String(e).slice(0, 300)));
@@ -113,6 +113,22 @@ test('the hall draws in few calls: static meshes are merged and far exhibits are
   const merged = await page.evaluate(() => window.__archives.mergeStats.merged);
   assert.ok(merged > 1000, `only ${merged} meshes merged away`);
   for (const id of ['wing4', 'wing6']) { const n = await calls(id); assert.ok(n < 800, `${n} draw calls at ${id}`); }
+});
+
+test('xiangqi, janggi and jungle: every piece reads upright to whoever is looking', { timeout: LONG * 2 }, async () => {
+  for (const id of ['xiangqi', 'janggi', 'jungle']) {
+    await sit(id); await yourTurn();
+    const r = await page.evaluate(() => {
+      const A = window.__archives, P = A.play, yaws = () => [...new Set(P.ex.pieces.filter(m => m.visible).map(m => +m.rotation.y.toFixed(3)))];
+      const near = yaws();
+      P.online = { seat: 1 }; P.P.setup(P.ex); const far = yaws(); // the far seat, as online: the same pieces, turned round
+      P.online = null; P.P.setup(P.ex);
+      return { near, far };
+    });
+    assert.deepEqual(r.near, [0], `${id}: both sides' pieces face the near seat`);
+    assert.deepEqual(r.far, [3.142], `${id}: online, the far seat sees them all face it`);
+    await page.evaluate(() => window.__archives.leaveGame());
+  }
 });
 
 test('chess: the Scribe answers from its worker; Undo, the move list, and a resumed game', { timeout: LONG * 3 }, async () => {
