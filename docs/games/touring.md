@@ -8,7 +8,7 @@
 
 | | |
 | --- | --- |
-| In the Archives | Playable against the Scribe, or with a friend online |
+| In the Archives | Playable against the Scribe, or with friends online, 2, 3, 4 or 6 players |
 | Rules | Rules survive in the patent |
 | How we know them | Survive in the patent |
 | Family | [Cards](README.md#cards) |
@@ -69,12 +69,14 @@ flowchart TD
     N --> R
 ```
 
+Seats: You, West, North, East.
+
 ## The rules as played here
 
-1. A race by motor car over 50 miles, finishing exactly. Five cards each; each turn, draw a card, then play one or throw one away. The pack: mileage cards of 1, 3, 5 and 10 miles, Go, the delays Collision, Out of Gasoline and Puncture, their remedies Hauled In and Gasoline, and City Limits and Country.
+1. A race by motor car over 50 miles, finishing exactly. Two, three, four or six play: three each drive their own car, four play two pairs and six three pairs, partners sitting across the table and driving one car together. Five cards each; each turn, draw a card, then play one or throw one away. The pack: mileage cards of 1, 3, 5 and 10 miles, Go, the delays Collision, Out of Gasoline and Puncture, their remedies Hauled In and Gasoline, and City Limits and Country.
 2. No mileage may be played until you have played a Go. Mileage is added to your trip; no card may take you past the distance, so the last miles must come exactly.
 3. The trip starts within city limits, where the speed limit is 5 miles an hour and 10-mile cards may not be played. Either player may play Country, which opens the road to 10 miles an hour for both, or City Limits to bring the limit back to 5.
-4. Play a delay on the other player while they are moving. It costs them an hour's run for every hour it shows (Collision 1 hour, Out of Gasoline 1, Puncture 2): 5 miles an hour in the city, 10 in the country. Their last mileage cards are taken back until at least that many miles are gone.
+4. Play a delay on another car while it is moving (with three cars or more, you choose which). It costs them an hour's run for every hour it shows (Collision 1 hour, Out of Gasoline 1, Puncture 2): 5 miles an hour in the city, 10 in the country. Their last mileage cards are taken back until at least that many miles are gone.
 5. A delayed car stops. To move again, play the remedy and then a Go: Hauled In after a Collision, Gasoline after Out of Gasoline. A Puncture needs only a Go.
 6. When the pack runs out, a new one is shuffled from the cards thrown away and from the cards under the top of each player's Go pile and of the road pile; delays already played stay out. The first to finish the trip exactly wins. If the pack runs out a fourth time, the trip ends there, and the car further along wins.
 
@@ -90,7 +92,8 @@ flowchart TD
 | --- | --- |
 | The Scribe | Gentle, Fair or Sharp (see [the Scribe](../scribe.md#levels)) |
 | Pass-and-play with a friend | No |
-| Online with friends | Yes, for 2 people, on their own devices (see [Online play](../online.md)) |
+| Players at one screen | 2, 3, 4 or 6, chosen under Options; each seat beyond yours goes to the Scribe or to a friend |
+| Online with friends | Yes, at a table of 2, 3, 4 or 6, with 2 or more people on their own devices; the Scribe plays any seat no person takes (see [Online play](../online.md#choosing-how-many-sit-at-the-table)) |
 | Undo | No |
 | Hint | No |
 | Saved and resumed | Yes |

@@ -3535,6 +3535,46 @@ test('Touring: whole games between Scribes finish, every card accounted for', ()
   rules.setLevel('fair');
 });
 
+test('Touring for three, four and six: a car each, or partners across sharing one; a delay on the car chosen', () => {
+  const T = Object.create(TRG);
+  T.seats = 4; T.init();
+  assert.equal(T.cars, 2); assert.deepEqual(T.carSeats(0), [0, 2], 'you and North drive one car'); assert.deepEqual(T.carSeats(1), [1, 3]);
+  assert.equal(T.carName(0), 'You and North'); assert.equal(T.carName(1), 'West and East');
+  // North's mileage goes on the car you share.
+  T.toMove = 2; T.need = [null, null]; T.hands[2] = [tr('m5')];
+  T.apply({ pl: 1, kind: 'play', card: tr('m5') }); assert.equal(T.total(0), 5, 'a partner drives the shared car');
+  assert.equal(T.toMove, 3, 'play passes to the left');
+  // East finishes for West and East: both win.
+  T.trip[1] = trAll('m10').slice(0, 4).concat(trAll('m5').slice(1, 2)); T.need = [null, null]; T.hands[3] = [trAll('m5')[2]];
+  T.apply({ pl: 1, kind: 'play', card: trAll('m5')[2] });
+  assert.deepEqual(T.over.seats, [1, 3]); assert.equal(T.over.winner, 1); assert.match(T.over.title, /West and East win/);
+  // Three cars: a delay is played on the car chosen, and only on a moving one.
+  T.seats = 3; T.init(); assert.equal(T.cars, 3);
+  T.toMove = 0; T.need = [null, null, null]; T.trip[2] = [trAll('m5')[0], trAll('m5')[1]]; T.hands[0] = [tr('puncture')];
+  const on = T.legal(0).filter(m => m.kind === 'play').map(m => m.on);
+  assert.deepEqual(on, [1, 2], 'one move for each car the puncture could stop');
+  const r = T.apply({ pl: 0, kind: 'play', card: tr('puncture'), on: 2 });
+  assert.equal(T.need[2], 'go'); assert.equal(T.need[1], null); assert.equal(T.total(2), 0); assert.match(r.note, /Puncture on East/);
+  // Six: three pairs, partners across (0 and 3).
+  T.seats = 6; T.init(); assert.equal(T.cars, 3); assert.deepEqual(T.carSeats(0), [0, 3]); assert.equal(T.hands.length, 6);
+  // Back to two, as the table has always been.
+  T.seats = 2; T.init(); assert.equal(T.cars, 2); assert.equal(T.who(1), 'The Scribe');
+});
+test('Touring for three, four and six: whole games between Scribes, every card accounted for', () => {
+  const T = Object.create(TRG);
+  for (const n of [3, 4, 6]) for (let g = 0; g < 3; g++) {
+    T.seats = n; T.init(); let k = 0;
+    while (!T.over && k++ < 6000) {
+      const pl = T.passTurn();
+      for (const m0 of T.aiPlan(pl)) { const m = Object.assign({}, m0, { pl }); assert.ok(T.legal(pl).some(x => x.kind === m.kind && x.card === m.card && x.on === m.on), `${n}: ${JSON.stringify(m)}`); T.apply(m); }
+      const all = T.hands.flat().concat(T.stock, T.pile, T.trip.flat(), T.battle.flat(), T.roadPile);
+      assert.equal(new Set(all).size, 100); assert.equal(all.length, 100);
+    }
+    assert.ok(T.over, `${n}: finished`);
+    if (T.over.seats.length) assert.ok(T.over.seats.every(s => T.carOf(s) === T.carOf(T.over.seats[0])), `${n}: the winners drive one car`);
+  }
+});
+
 /* ---------------------------------------------------------- Spades */
 
 const SPG = rules.spades;

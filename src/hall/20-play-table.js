@@ -48,7 +48,7 @@ async function startGame(ex) {
   if (seats && PASS_FOUR.has(g.id)) { // the rules name each army by its colour; the hall names a Scribe's as such
     g.colours = g.SEATS.slice();
     g.names = seats.map((k, s) => (k === 'scribe' ? `The ${g.SEATS[s].toLowerCase()} Scribe` : g.SEATS[s]));
-  } else if (seats && HIDDEN_SEATS.has(g.id)) { // a card table: each seat by its place, South, West…
+  } else if (seats && (HIDDEN_SEATS.has(g.id) || MORE_SEATS.has(g.id))) { // a card table: each seat by its place, South, West…
     g.names = seats.map((k, s) => g.who(s));
   } else if (seats) { // the rules name every seat: you (when you are the only person here), a friend by colour, or a Scribe
     const one = seats.filter(k => k !== 'scribe').length === 1;

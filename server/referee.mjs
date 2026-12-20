@@ -400,10 +400,11 @@ export const VIEWS = {
   touring: {
     deck: Array.from({ length: 100 }, (_, i) => i),
     epoch: st => st.handNo * 10 + st.packs,
-    cards: () => [['hands', 0], ['hands', 1], ['stock'], ['pile'], ['trip', 0], ['trip', 1], ['battle', 0], ['battle', 1], ['roadPile'], ['drawn']],
-    hidden: (seat, st) => [['stock']].concat(st.over ? [] : [['hands', 1 - seat]], st.over || st.toMove === seat ? [] : [['drawn']]),
+    // Two to six seats: a hand for each, and a trip and a Go pile for each car (partners across share one).
+    cards: st => st.hands.map((h, s) => ['hands', s]).concat([['stock'], ['pile']], st.trip.map((t, k) => ['trip', k]), st.battle.map((t, k) => ['battle', k]), [['roadPile'], ['drawn']]),
+    hidden: (seat, st) => [['stock']].concat(st.over ? [] : st.hands.map((h, s) => s).filter(s => s !== seat).map(s => ['hands', s]), st.over || st.toMove === seat ? [] : [['drawn']]),
     sortHidden: ['hands'], sort: (G, h) => { const t = Object.create(G); t.hands = [h]; t.sort(0); },
-    public: ['target', 'PACKS', 'dealer', 'handNo', 'over', 'decided', 'notes', 'discarding', 'need', 'packs', 'toMove'],
+    public: ['target', 'PACKS', 'dealer', 'handNo', 'over', 'decided', 'notes', 'discarding', 'need', 'packs', 'toMove', 'n', 'cars', 'seats', 'people'],
     moveCards: ['card'],
   },
   // Écarté (32 cards: 2 to 6 are not dealt, but backs are drawn for the whole French deck). The talon is face
