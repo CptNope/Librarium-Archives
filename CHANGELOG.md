@@ -9,6 +9,41 @@ From Librarium Games' Version 2 notes: Touring with 3 players (1v1v1), 4 (2v2) a
 - **The table** lays out each car's trip and Go pile, yours near; with three cars the other two share the far side. The other hands lie face down round the edge, on the sides as well. The score line names each car by its drivers ("You and North 23 · West and East 12").
 - **At one screen and online**, every seat can go to a friend, as at Hearts: the hand-off screen at one device, or the host's choice of table size and people online (two people at four as partners or opponents). The referee's view keeps every other hand hidden.
 - **Docs:** the rules text, the exhibit and online guides, the engine notes. **Tests:** rules tests for the shared car, play to the left, the pair's win and the aimed delay; whole games between Scribes at three, four and six with every card accounted for; Touring added to the seat-count tests (every size, with people and with the Scribe) and the online seat-count test; a browser test that every hand and every car has its place at three, four and six.
+## 0.84.0: how the pieces move
+
+From Librarium Games' Version 2 notes: a button like Scoring for the chess and tafl games, showing each piece beside a small board marked with its moves.
+
+- **Pieces**, beside the score at seventeen tables: Chess (and Kriegspiel), Chaturanga, Chaturaji, Shatranj, Medieval chess, Courier chess, Four Seasons, Makruk, Xiangqi, Janggi, Shogi, Jungle, Rithmomachia, Brandubh, Hnefatafl and Tablut. Each piece's picture, from the Components list, beside a small board with the piece in the middle, moving up, and every place it can reach marked. The marks are drawn as SVG, and each chart's legend lists only the marks it uses: moves or takes, any distance, moves only, takes only, only sometimes (the pawn's double step, the soldier across the river, the promoted shogi piece), a point that stops the move (the Chinese horse's leg and elephant's eye, Rithmomachia's squares between), and the piece a cannon jumps.
+- Xiangqi and Janggi boards are drawn as points and lines, with the palace's cross where it decides the move and the river behind the soldier. Jungle draws the river beside the animals: the rat swims, the lion and tiger leap it. The tafl charts add how a piece is taken and how the king is taken, at each table by its own rules. Rithmomachia's pieces are drawn by shape.
+- The moves follow each engine's rules text. One chart at a time: Scoring, the rules, the moves list and the chat each close it.
+- **Docs:** the visiting guide. **Tests:** a browser test that every picture named is in the Components list and every chart marks something, that Xiangqi and Hnefatafl show a row and a board for every piece, that the rules close the chart, and that a race game has no Pieces button.
+## 0.83.0: pieces that read the right way up
+
+From Librarium Games' Version 2 notes: on the Xiangqi, Janggi and Jungle tables the characters lay sideways to both players.
+
+- **Xiangqi, Janggi, Jungle:** every piece now reads upright to whoever is looking, both sides' pieces alike, in the original script or in English. At one screen and against the Scribe they face the near seat; online, the player in the far seat sees them all turned to face them. The cause was the way a disc's top face is mapped; a new `capReads` remaps it (`src/hall/03b-labels.js`). Janggi's octagonal pieces keep a flat edge toward each player.
+- Shogi's pieces are left as they are: their wedge points at the opponent, which is how the game shows whose piece is whose.
+- **Tests:** a browser test that the pieces face the near seat, and the far seat when it is the one looking.
+## 0.82.0: notes from Librarium Games, the hall
+
+The second part of Librarium Games' Version 2 notes: the placards, print and play, the keys and the credits. (0.81.0 has the first part, the tables.)
+
+- **Placards:** only **Take a seat and play** stays below the scroll. The grey note on how a table was reconstructed and where it comes from now sits at the bottom of the scroll, after the details.
+- **Print and play vault:** the A4 and Letter links are gone from the placards and gathered in one vault, opened from the Games Desk in the entrance. It lists every playable table by wing, with a search box and an A4 or Letter choice (the paper of the visitor's country to start). Each PDF unlocks once the visitor has beaten the Scribe at that table, at any level; a locked one says so and takes you to the table.
+- **Keys:** WASD walks (A and D step sideways) and the arrow keys look: left and right turn, up and down look up and down. The **?** panel gains three settings: the keys (**WASD walk · arrows look**, **Arrows walk · WASD look** for southpaws, or **Both walk**, as before), looking up and down **Normal** or **Inverted**, and the touch joystick on the left or the right. The panel now scrolls when it is taller than the screen.
+- **Credits:** "Made by Librarium Games", without the list of its games. Design and development lists the publisher, Librarium Games; the year, 2027; the designers, Jeremy Anderson & Alexander Massar; programming, Jeremy Anderson Tech; and editing, Alexander Massar. The soundtrack line no longer names Suno: the tracks were made on a paid plan, which asks for no credit. A place for the beta testers at the end, and for founding supporters once there are any (a list at the top of `src/hall/19c-credits.js`).
+- **Docs:** the visiting guide's controls table and print-and-play section.
+- **Tests:** the placard's single button and its note last, the vault locked and unlocked with both papers, and the keys walking and looking, swapped for a southpaw.
+## 0.81.0: notes from Librarium Games, first part
+
+The first fixes from Librarium Games' second round of patch notes.
+
+- **Bell and Hammer:** each card, once sold, slides over beside its owner's counters and turns to face them, so you can see who owns what at a glance. It replaces the counter of the owner's colour that sat on the card. The eight dice in the message bar sit in two rows of four, so the message has room again. The dice on the table sit nearer the bowl, clear of your cards.
+- **Puluc:** when every piece a side has left is a prisoner in the other's towers, with none in its house to come out, the game ends there, without playing out the towers carrying them home. The rules say so.
+- **Tien Gow:** a chart under Scoring: the eleven civil tiles and six military numbers in order, the civil, mixed and military pairs, the Supreme pair, the sets of three and four, and how the hand is settled, each with the tiles themselves.
+- **Zohn Ahl:** the staves in the message bar are half as wide again, so the colour of each groove shows.
+- **Pace:** a new setting beside Hints. Pace: auto (the default) lets messages go on by themselves, as before. Pace: step holds each until Next (or Enter): the Scribe's moves, auctions and deals at every table. One setting for every table, remembered; online play always runs on auto.
+- **Tests:** Puluc ending on a last piece taken prisoner, and not while a piece is still in its house.
 
 ## 0.80.0: Generala, Tien Gow and Kriegspiel
 

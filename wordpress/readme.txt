@@ -62,6 +62,15 @@ Online play is off unless you set the shortcode's online attribute (or the widge
 
 = 0.85.0 =
 * Touring for three, four (two pairs) and six (three pairs), with friends at one screen or online.
+= 0.84.0 =
+* A Pieces chart at the chess and tafl tables: each piece beside a small board marked with how it moves.
+= 0.83.0 =
+* Xiangqi, Janggi and Jungle: every piece now reads upright to whoever is looking, online from either seat.
+= 0.82.0 =
+* The placards keep only their Play button; print and play moves to a vault at the Games Desk, each PDF unlocked by beating the Scribe at its table.
+* WASD walks and the arrow keys look, with settings for southpaws, inverted looking and the joystick side. New credits.
+= 0.81.0 =
+* Fixes and improvements from Librarium Games' review: Bell and Hammer's cards move to their owners and its dice sit in two rows, Puluc ends when a side's last pieces are all prisoners, a ranking chart for Tien Gow, wider staves at Zohn Ahl, and a Pace setting that holds each message until Next.
 
 = 0.80.0 =
 * Three new playable exhibits: Generala, the dice game of Latin America, for two to four; Tien Gow, the trick-taking game of Chinese dominoes; and Kriegspiel, chess in the dark with an umpire, where each side sees only its own pieces.

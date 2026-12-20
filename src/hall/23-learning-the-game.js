@@ -266,7 +266,7 @@ function renderRules(g) {
 function leaveGame() {
   if (mode !== 'play') return;
   if (play.online && !net.switching) { if (net.lobby) onlineToDesk(); else onlineLeave(); } // a desk room stays open: back to the desk
-  play.token++; clearHighlights(); clearLastMove(); $('#lm-choices').hidden = true;
+  play.token++; clearHighlights(); clearLastMove(); $('#lm-choices').hidden = true; releaseNext();
   if (play.P && play.P.leave) play.P.leave(play.ex);
   $('#lm-coach').hidden = true; $('#lm-moves').hidden = true; showScoring(false); $('#lm-choices').classList.remove('replaybar'); hudMenu(false);
   if (labelsNow) { labelsNow = null; relabel(play.ex.group); } // the exhibit on display goes back to its own default
@@ -364,6 +364,7 @@ const seatTag = s => {
 const multiScores = (val, tail) => (play.game.names ? [...play.game.seatList().map(s => [seatTag(s), val(s)]), ...(tail ? [tail] : [])] : null);
 function renderDice(g, r, shaking = false) {
   const d = $('#lm-dice'); d.innerHTML = ''; d.classList.toggle('shake', shaking);
+  d.classList.toggle('rows2', g.id === 'bellhammer'); // eight dice: two rows of four, so the message keeps its room
   const faces = r ? r.faces : g.pipDice ? (g.oneDie ? [1] : [1, 1]) : g.sticks ? Array(g.sticks).fill(0) : g.id === 'patolli' ? [0, 0, 0, 0, 0] : g.id === 'bellhammer' ? [0, 0, 0, 0, 0, 0, 0, 0] : [0, 0, 0, 0]; // (g.sticks: how many a table throws, where not four)
   faces.forEach((f, i) => {
     const ns = 'http://www.w3.org/2000/svg';
@@ -399,9 +400,9 @@ function renderDice(g, r, shaking = false) {
       e.setAttribute('fill', '#1d140c'); e.setAttribute('stroke', '#a8977a'); e.setAttribute('stroke-width', '1.2'); svg.appendChild(e);
       if (r && f) { const c = document.createElementNS(ns, 'circle'); c.setAttribute('cx', '15'); c.setAttribute('cy', '15'); c.setAttribute('r', '4'); c.setAttribute('fill', '#f2ead8'); svg.appendChild(c); }
     } else if (g.id === 'zohnahl') { // a stave: the flat side up shows its groove, red, or green on the sahe (the fourth)
-      const p = document.createElementNS(ns, 'rect'); p.setAttribute('x', '10'); p.setAttribute('y', '2'); p.setAttribute('width', '10'); p.setAttribute('height', '26'); p.setAttribute('rx', '4');
+      const p = document.createElementNS(ns, 'rect'); p.setAttribute('x', '7.5'); p.setAttribute('y', '2'); p.setAttribute('width', '15'); p.setAttribute('height', '26'); p.setAttribute('rx', '5'); // half as wide again, so the colour shows
       p.setAttribute('fill', r && f ? '#e2c48a' : '#6a4422'); p.setAttribute('stroke', '#a8977a'); p.setAttribute('stroke-width', '1.2'); svg.appendChild(p);
-      if (r && f) { const l = document.createElementNS(ns, 'rect'); l.setAttribute('x', '13.6'); l.setAttribute('y', '5'); l.setAttribute('width', '2.8'); l.setAttribute('height', '20'); l.setAttribute('fill', d.children.length === 3 ? '#2a7a4a' : '#b0281a'); svg.appendChild(l); }
+      if (r && f) { const l = document.createElementNS(ns, 'rect'); l.setAttribute('x', '12.6'); l.setAttribute('y', '5'); l.setAttribute('width', '4.8'); l.setAttribute('height', '20'); l.setAttribute('fill', d.children.length === 3 ? '#2a7a4a' : '#b0281a'); svg.appendChild(l); }
     } else if (g.id === 'puluc') { // a maize kernel, blackened on one side: black up counts
       const e = document.createElementNS(ns, 'path'); e.setAttribute('d', 'M15 4 C22 4 24 12 22 19 C20 25 17 27 15 27 C13 27 10 25 8 19 C6 12 8 4 15 4 Z');
       e.setAttribute('fill', r && f ? '#1a1410' : '#e8b830'); e.setAttribute('stroke', '#a8977a'); e.setAttribute('stroke-width', '1.2'); svg.appendChild(e);
@@ -419,6 +420,24 @@ function renderDice(g, r, shaking = false) {
   });
 }
 const readTime = note => Math.min(2800, 700 + note.length * 22);
+/* Pacing. Messages that come one after another (the Scribe's moves, an auction, a deal) each stay long enough to
+ * read and then make way for the next: Messages: auto, the default. Messages: step holds each until Next (or
+ * Enter). One setting for every table, kept between visits. Online play always runs on auto, so a room never waits
+ * on one player's reading. */
+const stepping = () => store.stepMsgs === true;
+let nextWaiter = null;
+function showPacing() { const on = stepping(), b = $('#lm-pacingBtn'); b.textContent = on ? 'Pace: step' : 'Pace: auto'; b.setAttribute('aria-pressed', String(on)); }
+function releaseNext() { const r = nextWaiter; nextWaiter = null; $('#lm-nextBtn').hidden = true; if (r) r(); }
+function readPause(ms) {
+  if (!stepping() || play.online) return wait(ms);
+  return new Promise(r => { releaseNext(); nextWaiter = r; const b = $('#lm-nextBtn'); b.hidden = false; b.focus({ preventScroll: true }); });
+}
+$('#lm-nextBtn').addEventListener('click', releaseNext);
+$('#lm-pacingBtn').addEventListener('click', () => {
+  store.stepMsgs = !stepping(); save(); showPacing(); if (!stepping()) releaseNext();
+  srBox.textContent = stepping() ? 'Messages wait for Next.' : 'Messages go on by themselves.';
+});
+showPacing();
 function rollText(g, r) { return g.rollName ? g.rollName(r) : g.pipDice && r.faces.length === 1 ? String(r.faces[0]) : g.pipDice ? (r.faces[0] === r.faces[1] ? `double ${r.faces[0]}s` : `${r.faces[0]} and ${r.faces[1]}`) : String(r.value); }
 // A throw is shown in the bar beside the message: the dice shaken there, then the throw. A table whose own pieces
 // lie in view (Hazard's dice, Zohn Ahl's staves) turns them in place to show it too (P.showThrow): nothing is
@@ -562,7 +581,7 @@ async function choose(m) {
       play.phase = 'throw'; $('#lm-throwBtn').disabled = false; return;
     }
   }
-  if (res.note) { setMsg(turnName(), res.note); await wait(readTime(res.note)); if (tok !== play.token) return; }
+  if (res.note) { setMsg(turnName(), res.note); await readPause(readTime(res.note)); if (tok !== play.token) return; }
   beginTurn(nextPl(g, after(g, play.cur || 0)));
 }
 async function aiTurn(pl = 1) {
@@ -575,7 +594,7 @@ async function aiTurn(pl = 1) {
         const res = await P.play(step);
         if (tok !== play.token) return;
         updateScore();
-        if (res.note) { setMsg(play.seats ? who : 'The Scribe', res.note); await wait(Math.min(1600, readTime(res.note))); if (tok !== play.token) return; }
+        if (res.note) { setMsg(play.seats ? who : 'The Scribe', res.note); await readPause(Math.min(1600, readTime(res.note))); if (tok !== play.token) return; }
       }
     }
     const r = g.roll();
@@ -583,7 +602,7 @@ async function aiTurn(pl = 1) {
     const moves = g.legal(pl, r.value, r);
     if (!moves.length) {
       setMsg(who, `${who} threw ${rollText(g, r)} and cannot move.`);
-      await wait(1300); if (tok !== play.token) return;
+      await readPause(1300); if (tok !== play.token) return;
       beginTurn(nextPl(g, after(g, pl))); return;
     }
     setMsg(who, `${who} threw ${rollText(g, r)}.`);
@@ -599,11 +618,11 @@ async function aiTurn(pl = 1) {
       markLastMove(from, to);
       if (tok !== play.token) return;
       updateScore();
-      if (res.note) setMsg(who, res.note);
+      if (res.note) { setMsg(who, res.note); if (stepping() && step !== m) { await readPause(0); if (tok !== play.token) return; } }
     }
     if (g.done(pl)) return finish(g.final ? g.final() : { winner: pl, text: g.winText ? g.winText(pl) : '' });
     if (g.extra(m, r.value)) { setMsg(who, (res.note ? res.note + ' ' : '') + `${who} throws again.`); await wait(900); if (tok !== play.token) return; aiTurn(pl); return; }
-    if (res.note) { setMsg(who, res.note); await wait(readTime(res.note) + 250); if (tok !== play.token) return; }
+    if (res.note) { setMsg(who, res.note); await readPause(readTime(res.note) + 250); if (tok !== play.token) return; }
     beginTurn(nextPl(g, after(g, pl)));
     return;
   }
@@ -621,7 +640,7 @@ async function aiTurn(pl = 1) {
     recordMove(pl, m, text, res);
     sfx.move(g, m, res);
     updateScore();
-    if (res.note) { setMsg(who, res.note); said = true; }
+    if (res.note) { setMsg(who, res.note); said = true; if (stepping()) { await readPause(0); if (tok !== play.token) return; said = false; } }
   }
   if (said) { await wait(1000); if (tok !== play.token) return; }
   beginTurn(nextPl(g, after(g, pl)));

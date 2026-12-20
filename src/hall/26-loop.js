@@ -58,6 +58,8 @@ function step() {
     if (keys.has('r')) cam.pos.addScaledVector(r, sp); if (keys.has('l')) cam.pos.addScaledVector(r, -sp);
     if (jf) cam.pos.addScaledVector(f, sp * jf);
     if (jt) cam.yaw -= jt * 1.7 * dt;
+    if (keys.has('ll')) cam.yaw += 1.8 * dt; if (keys.has('lr')) cam.yaw -= 1.8 * dt; // looking, on the keys the controls give it
+    if (keys.has('lu') || keys.has('ld')) { const up = (keys.has('lu') ? 1 : 0) - (keys.has('ld') ? 1 : 0); cam.pitch = Math.max(-0.95, Math.min(0.7, cam.pitch + up * (controls().invert ? -1 : 1) * 1.1 * dt)); }
     cam.pos.x = Math.max(-1.3, Math.min(1.3, cam.pos.x)); cam.pos.z = Math.max(HALL.zFar + 3.2, Math.min(HALL.zNear - 0.8, cam.pos.z));
     cam.pos.y += (1.62 - cam.pos.y) * Math.min(1, dt * 4);
     $('#lm-hint').style.opacity = 0;

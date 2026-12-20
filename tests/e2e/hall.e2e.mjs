@@ -24,8 +24,9 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 let server, browser, page, base;
 const errors = [];
 
+// Held keys are tested by how far they move, with slack: headless frames are slow, and the loop caps each one at 0.05 s.
 // Every table a test touches is marked as seen, so its rules panel stays shut; the Scribe plays Gentle to keep it quick.
-const SEEN = ['generala', 'tiengow', 'kriegspiel', 'newqueen', 'chess', 'dotsboxes', 'ur', 'snakes', 'tables', 'zohnahl', 'chinese', 'chaturaji', 'gin', 'touring', 'bao', 'scopa', 'patience', 'cassino', 'faro', 'bridge', 'euchre', 'puluc', 'salvo', 'poker', 'mehen', 'surakarta', 'vingtun', 'liubo', 'pegs', 'dudo', 'dara', 'adugo', 'toguz', 'sholo', 'sungka', 'durak'];
+const SEEN = ['xiangqi', 'janggi', 'jungle', 'hnefatafl', 'generala', 'tiengow', 'kriegspiel', 'newqueen', 'chess', 'dotsboxes', 'ur', 'snakes', 'tables', 'zohnahl', 'chinese', 'chaturaji', 'gin', 'touring', 'bao', 'scopa', 'patience', 'cassino', 'faro', 'bridge', 'euchre', 'puluc', 'salvo', 'poker', 'mehen', 'surakarta', 'vingtun', 'liubo', 'pegs', 'dudo', 'dara', 'adugo', 'toguz', 'sholo', 'sungka', 'durak'];
 async function open(path = 'index.html') {
   page = await browser.newPage({ viewport: { width: 900, height: 560 } });
   page.on('pageerror', e => errors.push(String(e).slice(0, 300)));
@@ -93,14 +94,45 @@ test('the hall loads, and the passport has a stamp for every exhibit', { timeout
   assert.equal(await page.evaluate(() => document.getElementById('lm-passport').hidden), true);
 });
 
-test('a playable placard links to its print-and-play PDFs, Letter and A4; a display does not', { timeout: LONG }, async () => {
-  const links = await page.evaluate(() => {
-    const A = window.__archives, at = id => { A.goStop(A.STOPS.findIndex(s => s.id === id), false); return [...document.querySelectorAll('#lm-placardActions .printLinks a')].map(a => a.getAttribute('href')); };
-    return { ur: at('ur'), basur: at('basur') };
+test('a placard has only its Play button below; print and play is in the lobby vault, unlocked by beating the Scribe', { timeout: LONG }, async () => {
+  const r = await page.evaluate(() => {
+    const A = window.__archives, was = A.store.best ? Object.assign({}, A.store.best) : undefined, wasPaper = A.store.paper;
+    A.goStop(A.STOPS.findIndex(s => s.id === 'ur'), false);
+    const actions = [...document.querySelectorAll('#lm-placardActions > *')].map(e => e.textContent);
+    const noted = A.STOPS.findIndex(s => s.game && s.note); A.goStop(noted, false);
+    const noteLast = document.querySelector('#lm-placardBody').lastElementChild.className;
+    A.goStop(A.STOPS.findIndex(s => s.id === 'ur'), false);
+    const row = () => [...document.querySelectorAll('#lm-vaultCols li')].find(li => li.textContent.includes(A.STOPS.find(s => s.id === 'ur').title)).firstElementChild;
+    A.store.best = {}; A.openVault(true);
+    const locked = row().className, basur = document.querySelector('#lm-vaultCols').textContent.includes(A.STOPS.find(s => s.id === 'basur').title);
+    A.store.best = { ur: 0 }; A.store.paper = 'letter'; A.openVault(false); A.openVault(true);
+    const letter = row().getAttribute('href');
+    document.querySelector('#lm-vaultPaper button[data-p="a4"]').click();
+    const a4 = row().getAttribute('href');
+    A.openVault(false); A.store.best = was; A.store.paper = wasPaper;
+    return { actions, noteLast, locked, basur, letter, a4 };
   });
-  assert.equal(links.ur.length, 2);
-  assert.ok(links.ur.some(h => /\/print\/ur-letter\.pdf$/.test(h)) && links.ur.some(h => /\/print\/ur-a4\.pdf$/.test(h)), links.ur.join(' '));
-  assert.deepEqual(links.basur, []);
+  assert.deepEqual(r.actions, ['Take a seat and play']);
+  assert.equal(r.noteLast, 'srcnote', 'the reconstruction and source note comes last in the scroll');
+  assert.equal(r.locked, 'vlocked');
+  assert.equal(r.basur, false, 'a display has no PDF');
+  assert.match(r.letter, /\/print\/ur-letter\.pdf$/); assert.match(r.a4, /\/print\/ur-a4\.pdf$/);
+});
+
+test('WASD walks and the arrows look; the controls can swap them for a southpaw', { timeout: LONG }, async () => {
+  const hold = async (key, ms = 400) => { await page.keyboard.down(key); await sleep(ms); await page.keyboard.up(key); await sleep(150); };
+  const at = () => page.evaluate(() => { const c = window.__archives.cam; return { z: c.pos.z, x: c.pos.x, yaw: c.yaw }; });
+  await page.evaluate(() => { const A = window.__archives; A.leaveGame(); A.jump('hall'); A.setControls({ keys: 'wasd' }); document.activeElement && document.activeElement.blur(); });
+  let a = await at(); await hold('ArrowLeft'); let b = await at();
+  assert.ok(b.yaw > a.yaw + 0.05 && Math.abs(b.z - a.z) < 0.05, `the left arrow turns: ${JSON.stringify([a, b])}`);
+  a = await at(); await hold('KeyW'); b = await at();
+  assert.ok(Math.hypot(b.x - a.x, b.z - a.z) > 0.1 && Math.abs(b.yaw - a.yaw) < 0.01, 'W walks');
+  await page.evaluate(() => window.__archives.setControls({ keys: 'arrows' }));
+  a = await at(); await hold('KeyA'); b = await at();
+  assert.ok(b.yaw > a.yaw + 0.05, 'southpaw: A turns');
+  a = await at(); await hold('ArrowUp'); b = await at();
+  assert.ok(Math.hypot(b.x - a.x, b.z - a.z) > 0.1, 'southpaw: the up arrow walks');
+  await page.evaluate(() => window.__archives.setControls({ keys: 'wasd' }));
 });
 
 test('the hall draws in few calls: static meshes are merged and far exhibits are culled', { timeout: LONG }, async () => {
@@ -113,6 +145,52 @@ test('the hall draws in few calls: static meshes are merged and far exhibits are
   const merged = await page.evaluate(() => window.__archives.mergeStats.merged);
   assert.ok(merged > 1000, `only ${merged} meshes merged away`);
   for (const id of ['wing4', 'wing6']) { const n = await calls(id); assert.ok(n < 800, `${n} draw calls at ${id}`); }
+});
+
+test('the Pieces chart: a small board for every piece, at the chess and tafl tables', { timeout: LONG * 2 }, async () => {
+  // Every named picture is in the Components list, and every chart has something marked.
+  const bad = await page.evaluate(() => {
+    const A = window.__archives, out = [];
+    for (const [id, spec] of Object.entries(A.pieceMoves)) for (const it of spec.items) {
+      const C = A.components[id === 'kriegspiel' ? 'chess' : id];
+      for (const n of it.pics || (C ? [it.name] : [])) if (!C || !C.items.some(c => c.name === n)) out.push(`${id}: no picture called ${n}`);
+      if (!['step', 'slide', 'move', 'take'].some(k => it[k] && it[k].length)) out.push(`${id}: ${it.name} marks nothing`);
+    }
+    return out;
+  });
+  assert.deepEqual(bad, []);
+  for (const id of ['xiangqi', 'hnefatafl']) {
+    await sit(id); await yourTurn();
+    const r = await page.evaluate(id => {
+      const btn = document.getElementById('lm-piecesBtn'); btn.click();
+      const box = document.getElementById('lm-pieces'), n = box.querySelectorAll('.pmlist li').length, boards = box.querySelectorAll('svg.pmboard').length;
+      document.getElementById('lm-rulesBtn').click(); // another panel shuts it
+      const shut = box.hidden; document.getElementById('lm-rulesBtn').click();
+      return { shown: !btn.hidden, n, boards, want: window.__archives.pieceMoves[window.__archives.play.game.id].items.length, shut };
+    }, id);
+    assert.ok(r.shown, `${id}: the Pieces button shows`);
+    assert.equal(r.n, r.want, `${id}: a row for every piece`); assert.equal(r.boards, r.want, `${id}: a board in every row`);
+    assert.ok(r.shut, `${id}: opening the rules shuts the chart`);
+  }
+  await sit('ur'); await sleep(1500);
+  assert.equal(await page.evaluate(() => document.getElementById('lm-piecesBtn').hidden), true, 'no Pieces button at a race game');
+  await page.evaluate(() => window.__archives.leaveGame());
+});
+
+test('xiangqi, janggi and jungle: every piece reads upright to whoever is looking', { timeout: LONG * 2 }, async () => {
+  for (const id of ['xiangqi', 'janggi', 'jungle']) {
+    await sit(id); await yourTurn();
+    const r = await page.evaluate(() => {
+      const A = window.__archives, P = A.play, yaws = () => [...new Set(P.ex.pieces.filter(m => m.visible).map(m => +m.rotation.y.toFixed(3)))];
+      const near = yaws();
+      P.online = { seat: 1 }; P.P.setup(P.ex); const far = yaws(); // the far seat, as online: the same pieces, turned round
+      P.online = null; P.P.setup(P.ex);
+      return { near, far };
+    });
+    assert.deepEqual(r.near, [0], `${id}: both sides' pieces face the near seat`);
+    assert.deepEqual(r.far, [3.142], `${id}: online, the far seat sees them all face it`);
+    await page.evaluate(() => window.__archives.leaveGame());
+  }
 });
 
 test('chess: the Scribe answers from its worker; Undo, the move list, and a resumed game', { timeout: LONG * 3 }, async () => {

@@ -38,11 +38,11 @@ let placardAside = false;
 function asideFor(on) {
   root.classList.toggle('lm-dialog', !!on || !index.hidden || !passport.hidden);
   if (on && placardOpen) { placardAside = true; showPlacard(false); }
-  else if (!on && placardAside && index.hidden && passport.hidden) { placardAside = false; showPlacard(true); }
+  else if (!on && placardAside && index.hidden && passport.hidden && vault.hidden) { placardAside = false; showPlacard(true); }
 }
 function openPassport(on) {
   if (on && mode !== 'gallery') return;
-  if (on) openIndex(false);
+  if (on) { openIndex(false); openVault(false); }
   if (on) asideFor(true);
   passport.hidden = !on; passBtn.setAttribute('aria-expanded', String(on));
   if (!on) asideFor(false);
@@ -52,7 +52,7 @@ passBtn.addEventListener('click', () => openPassport(passport.hidden));
 $('#lm-passClose').addEventListener('click', () => openPassport(false));
 passport.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); openPassport(false); } });
 function openIndex(on) {
-  if (on) openPassport(false);
+  if (on) { openPassport(false); openVault(false); }
   if (on && mode !== 'gallery') return;
   if (on) asideFor(true);
   index.hidden = !on; indexBtn.setAttribute('aria-expanded', String(on));
@@ -103,16 +103,18 @@ function renderPlacard(s) {
     s.facts.forEach(([k, v]) => { const dt = document.createElement('dt'); dt.textContent = k; const dd = document.createElement('dd'); dd.textContent = v; dl.append(dt, dd); });
   }
   if (s.game) { const rec = recordText(s.game); if (rec) el('p', 'record', rec); }
+  if (s.game && s.note) el('p', 'srcnote', s.note); // e.g. that the table plays a modern reconstruction: read last, after the details
   body.scrollTop = 0;
   const act = $('#lm-placardActions'); act.innerHTML = '';
-  if (s.game) {
-    if (s.note) { const n = document.createElement('span'); n.className = 'soon recon'; n.textContent = s.note; act.appendChild(n); } // e.g. that the table plays a modern reconstruction
+  if (s.game) { // the one thing below the scroll: the way to the table (print and play is in the lobby's vault)
     const b = document.createElement('button'); b.className = 'btn primary'; b.textContent = 'Take a seat and play';
     b.addEventListener('click', () => startGame(s)); act.appendChild(b);
-    act.appendChild(printLinks(s));
-  } else if (s.desk) { // the Games Desk: rooms to play online, and saved games to carry on
+  } else if (s.desk) { // the Games Desk: rooms to play online, and saved games to carry on; and the print-and-play vault
     const b = document.createElement('button'); b.className = 'btn primary'; b.type = 'button'; b.textContent = 'Open the Games Desk';
     b.addEventListener('click', () => openDesk()); act.appendChild(b);
+    const v = document.createElement('button'); v.className = 'btn'; v.type = 'button'; v.textContent = 'Print and play';
+    v.title = 'Every table as a PDF to print at home, each unlocked by beating the Scribe at it';
+    v.addEventListener('click', () => openVault(true)); act.appendChild(v);
   } else if (s.link) {
     const a = document.createElement('a'); a.className = 'btn primary'; a.href = s.link[1]; a.target = '_blank'; a.rel = 'noopener'; a.textContent = s.link[0]; act.appendChild(a);
     if (s.id === 'next' && creditsBox) { // the end of the hall: the credits

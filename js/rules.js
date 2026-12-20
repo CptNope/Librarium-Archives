@@ -16517,7 +16517,7 @@
       'Land on an enemy piece and you take it prisoner: your piece sits on top of it, and the tower turns round and heads back to your house, taking any piece it lands on as it goes. A tower belongs to whoever is on top, so the enemy can land on it and take the whole tower, freeing their own pieces in it.',
       'A piece that runs off the far end of the road goes home to your house, to come out again. A tower that gets home kills the enemy pieces in it, and yours in it are free again.',
       'With Free your own from a tower on (under Options), as R. C. Bell allows: when a tower of yours holds one of your stones under an enemy one, you may move just the part from that enemy stone up, and leave your stone free on the space.',
-      'Kill all five of the Scribe\'s pieces to win.'
+      'Kill all five of the Scribe\'s pieces to win. If every piece a side has left is a prisoner in the other\'s towers, with none in its house to come out, it can never move again, and it has lost: the game ends there, without carrying the prisoners home.'
     ],
     source: 'After R. C. Bell, Board and Table Games from Many Civilizations (1960), from Karl Sapper\'s account of the Kekchi Maya (1906). Bell\'s rescue of a piece from the middle of a tower is an option, off unless chosen, so your pieces in a tower go free when it gets home; and after 200 throws each, the side that has killed more pieces wins: those are our choices.',
     init() {
@@ -16531,6 +16531,7 @@
     stackOf(piece) { return this.st.find(s => this.top(s) === piece) || null; },
     house(pl) { return this.pc.findIndex(p => p.pl === pl && p.at === 'house'); },
     alive(pl) { return this.pc.filter(p => p.pl === pl && p.at !== 'dead').length; },
+    trapped(pl) { return this.alive(pl) > 0 && this.house(pl) < 0 && !this.st.some(s => this.owner(s) === pl); },
     // Which way a stack goes: out toward the enemy's house, or (with prisoners) back to its owner's.
     dir(pl, home) { const out = pl ? -1 : 1; return home ? -out : out; },
     entry(pl, v) { return pl ? this.N + 1 - v : v; },
@@ -16606,6 +16607,9 @@
         s.pos = m.to;
       }
       for (const pl of [0, 1]) if (!this.alive(pl)) this.over = { winner: 1 - pl, text: pl ? 'You have killed every one of the Scribe\'s pieces.' : 'The Scribe has killed every one of your pieces.' };
+      // A side whose pieces left are all prisoners in the enemy's towers (none in its house, none on top of a stack) can
+      // never move again: those towers will carry them home. No need to play that out; the game ends now.
+      for (const pl of [0, 1]) if (!this.over && this.trapped(pl)) this.over = { winner: 1 - pl, text: pl ? 'Every piece the Scribe has left is your prisoner: it can never move again.' : 'Every piece you have left is the Scribe\'s prisoner: you can never move again.' };
       if (freeNote) res.note = (freeNote + ' ' + res.note).trim();
       if (!this.over && this.throws >= 400) {
         const a = this.killed[0], c = this.killed[1];

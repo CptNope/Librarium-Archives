@@ -3845,6 +3845,18 @@ test('Puluc: a piece that runs off the far end goes home to come out again', () 
   PU.init(); PU.pc[0].at = 'board'; PU.st.push({ pos: 8, pcs: [0], home: false });
   const m = puGo(0, 2, x => x.kind === 'off'); assert.equal(m.to, 10); assert.equal(PU.pc[0].at, 'house'); assert.equal(PU.st.length, 0);
 });
+test('Puluc: when your last piece is taken prisoner the game ends at once', () => {
+  PU.init(); for (let k = 1; k < 5; k++) PU.pc[k].at = 'dead'; // you have one piece left, out on 3
+  PU.pc[0].at = 'board'; PU.st.push({ pos: 3, pcs: [0], home: false });
+  PU.pc[5].at = 'board'; PU.st.push({ pos: 5, pcs: [5], home: false }); // a Scribe's piece two spaces away
+  puGo(1, 2, x => x.from === 5 && x.to === 3);
+  assert.ok(PU.done(), 'no dragging it home first'); assert.equal(PU.final().winner, 1);
+  assert.match(PU.final().text, /prisoner/);
+  // But not while you still have a piece in your house to come out with.
+  PU.init(); for (let k = 2; k < 5; k++) PU.pc[k].at = 'dead';
+  PU.pc[0].at = 'board'; PU.st.push({ pos: 3, pcs: [0], home: false }); PU.pc[5].at = 'board'; PU.st.push({ pos: 5, pcs: [5], home: false });
+  puGo(1, 2, x => x.from === 5 && x.to === 3); assert.ok(!PU.done());
+});
 test('Puluc: killing all five wins; 300 Scribe-against-Scribe games finish', () => {
   PU.init(); for (let k = 5; k < 10; k++) PU.pc[k].at = 'dead'; PU.pc[9].at = 'board'; PU.pc[0].at = 'board'; PU.st.push({ pos: 2, pcs: [9, 0], home: true });
   puGo(0, 2, x => x.kind === 'home'); assert.equal(PU.final().winner, 0);
