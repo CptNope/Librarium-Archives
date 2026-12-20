@@ -145,7 +145,8 @@ const playersChosen = g => { const c = (store.players || {})[g.id] || {}; return
  * work by real seat, as online (g.people). */
 const PASS_FOUR = new Set(['chaturaji', 'fourseasons']);
 const HIDDEN_SEATS = new Set(['hearts', 'spades', 'whist', 'euchre', 'bridge', 'karnoffel', 'madiao', 'popejoan', 'poker', 'vingtun', 'dudo', 'durak', 'nainjaune', 'skat', 'ombre', 'ganjifa', 'mahjong', 'generala', 'tiengow']); // (Generala hides nothing: it is here for its seats by place)
-const seatedHere = g => PASS_FOUR.has(g.id) || HIDDEN_SEATS.has(g.id);
+const MORE_SEATS = new Set(['touring']); // a table for two that seats more when asked: with more, as HIDDEN_SEATS
+const seatedHere = g => PASS_FOUR.has(g.id) || HIDDEN_SEATS.has(g.id) || (MORE_SEATS.has(g.id) && g.seats > 2);
 // A seat's name as the rules give it with people seated (South, West… or an army's colour).
 const seatColour = (g, s) => { if (g.colours || g.SEATS) return (g.colours || g.SEATS)[s]; const t = Object.create(g); t.people = Array(g.seats).fill(true); return t.who(s); };
 function seatsFor(g) { // who sits in each seat: 'you', 'friend' or 'scribe'; null at two

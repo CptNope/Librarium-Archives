@@ -43,6 +43,29 @@
         </div>
         <p class="onsmall" id="lm-lookNote"></p>
       </div>
+      <div class="setting" role="group" aria-labelledby="lm-keysLabel">
+        <p class="decklabel" id="lm-keysLabel">Keys for walking and looking</p>
+        <div class="seg three" role="radiogroup" aria-labelledby="lm-keysLabel">
+          <button type="button" role="radio" data-keys="wasd" aria-checked="true">WASD walk · arrows look</button>
+          <button type="button" role="radio" data-keys="arrows" aria-checked="false">Arrows walk · WASD look</button>
+          <button type="button" role="radio" data-keys="both" aria-checked="false">Both walk</button>
+        </div>
+        <p class="onsmall">Like a game pad: one hand walks and strafes, the other looks round. The second is for southpaws.</p>
+      </div>
+      <div class="setting" role="group" aria-labelledby="lm-invLabel">
+        <p class="decklabel" id="lm-invLabel">Looking up and down with the keys</p>
+        <div class="seg" role="radiogroup" aria-labelledby="lm-invLabel">
+          <button type="button" role="radio" data-inv="0" aria-checked="true">Normal</button>
+          <button type="button" role="radio" data-inv="1" aria-checked="false">Inverted</button>
+        </div>
+      </div>
+      <div class="setting" role="group" aria-labelledby="lm-joyLabel">
+        <p class="decklabel" id="lm-joyLabel">Joystick, on a touch screen</p>
+        <div class="seg" role="radiogroup" aria-labelledby="lm-joyLabel">
+          <button type="button" role="radio" data-joy="0" aria-checked="true">On the left</button>
+          <button type="button" role="radio" data-joy="1" aria-checked="false">On the right</button>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -102,6 +125,20 @@
     <p class="passkey">A stamp for every exhibit you visit. A seal for every table where you have beaten the Scribe: bronze at Gentle, silver at Fair, gold at Sharp. Kept in this browser only.</p>
     <div class="indexcols passcols" id="lm-passCols"></div>
   </section>
+  <section class="index vault" id="lm-vault" role="dialog" aria-labelledby="lm-vaultTitle" hidden>
+    <header class="indexhead">
+      <h2 id="lm-vaultTitle">Print and play</h2>
+      <span class="indexcount" id="lm-vaultCount"></span>
+      <input type="search" id="lm-vaultSearch" placeholder="Find a game" aria-label="Find a game to print" autocomplete="off">
+      <div class="chips" id="lm-vaultPaper" role="group" aria-label="Paper">
+        <button data-p="a4" aria-pressed="false">A4</button><button data-p="letter" aria-pressed="false">Letter</button>
+      </div>
+      <button class="indexclose" id="lm-vaultClose" aria-label="Close print and play">×</button>
+    </header>
+    <p class="passkey">Every table as a PDF to print at home: the rules, the board, and the pieces or cards to cut out. Each unlocks once you have beaten the Scribe at its table, at any level.</p>
+    <div class="indexcols" id="lm-vaultCols"></div>
+    <p class="indexnone" id="lm-vaultNone" hidden>Nothing matches. Try another word.</p>
+  </section>
   <section class="index" id="lm-index" role="dialog" aria-labelledby="lm-indexTitle" hidden>
     <header class="indexhead">
       <h2 id="lm-indexTitle">All exhibits</h2>
@@ -121,6 +158,7 @@
       <div class="hudtitle" id="lm-hudTitle"></div>
       <div class="score" id="lm-score"></div>
       <button class="hudbtn" id="lm-scoringBtn" hidden aria-expanded="false" aria-controls="lm-scoring" title="What scores at this table, with the cards themselves">Scoring</button>
+      <button class="hudbtn" id="lm-piecesBtn" hidden aria-expanded="false" aria-controls="lm-pieces" title="How each piece moves, on a small board">Pieces</button>
       <button class="hudbtn hudmenu" id="lm-hudMenuBtn" aria-expanded="false" aria-controls="lm-hudMore"><svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Options</button>
       <div class="hudmore" id="lm-hudMore">
         <div class="level" id="lm-level" role="group" aria-label="How hard the Scribe plays">
@@ -132,6 +170,7 @@
         <div class="level" id="lm-variant" role="group" aria-label="Game variant" hidden></div>
         <button class="hudbtn" id="lm-movesBtn" hidden aria-expanded="false" aria-controls="lm-moves">Moves</button>
         <button class="hudbtn" id="lm-marksBtn" aria-pressed="true" title="Ring the pieces you can move and the places they can go (M)">Hints: on</button>
+        <button class="hudbtn" id="lm-pacingBtn" aria-pressed="false" title="Messages. Auto: each stays long enough to read, then the game goes on. Step: each waits for Next. One setting for every table.">Pace: auto</button>
         <button class="hudbtn" id="lm-saveBtn" hidden title="Save this game to a file, to carry on later at the Augur's Desk">Save</button>
         <button class="hudbtn" id="lm-rulesBtn" aria-expanded="false" aria-controls="lm-rules">Rules</button>
       </div>
@@ -140,6 +179,7 @@
     </div>
     <div class="rules" id="lm-rules" role="region" aria-label="Rules of this game" hidden></div>
     <div class="rules scoring" id="lm-scoring" role="region" aria-label="What scores at this table" hidden></div>
+    <div class="rules scoring pieces" id="lm-pieces" role="region" aria-label="How the pieces move" hidden></div>
     <div class="rules moves" id="lm-moves" role="region" aria-label="Moves so far" hidden>
       <button class="panelclose" id="lm-movesClose" aria-label="Close the moves">×</button>
       <h3>Moves</h3>
@@ -165,6 +205,7 @@
       <div class="msg" id="lm-msg" aria-live="polite"></div>
       <div class="choices" id="lm-choices" role="group" aria-label="Choices" hidden></div>
       <button class="btn primary" id="lm-throwBtn">Throw</button>
+      <button class="btn primary" id="lm-nextBtn" hidden title="On to the next message (Enter)">Next</button>
       <button class="btn" id="lm-passBtn" hidden>Pass</button>
       <button class="btn" id="lm-undoBtn" hidden title="Take back your last move">Undo</button>
       <button class="btn" id="lm-hintBtn" hidden title="Ask the Scribe for a good move">Hint</button>

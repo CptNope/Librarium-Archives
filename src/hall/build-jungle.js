@@ -17,13 +17,12 @@ function juFace(pl, k) {
   });
   return juTexCache[key];
 }
-const juDiscGeo = new THREE.CylinderGeometry(0.03, 0.031, 0.016, 32);
+const juDiscGeo = capReads(new THREE.CylinderGeometry(0.03, 0.031, 0.016, 32));
 const juSideMat = [new THREE.MeshStandardMaterial({ color: 0x2c5aa0, roughness: 0.45 }), new THREE.MeshStandardMaterial({ color: 0xa8281e, roughness: 0.45 })];
 function juPiece(v) {
   const pl = v > 10 ? 1 : 0, k = v % 10;
   const top = new THREE.MeshStandardMaterial({ map: juFace(pl, k), roughness: 0.45 });
   const m = new THREE.Mesh(juDiscGeo, [juSideMat[pl], top, juSideMat[pl]]);
-  m.rotation.y = pl ? Math.PI : 0; // each side reads its own pieces
   m.userData.mats = [top];
   return m;
 }

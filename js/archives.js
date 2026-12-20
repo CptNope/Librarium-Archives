@@ -117,6 +117,17 @@ let labelsNow = null;
 const labelsEn = (dflt = 'orig') => (labelsNow || dflt) === 'en';
 const labelsFor = g => (LABEL_TABLES.has(g.id) ? (store.labels && store.labels[g.id]) || LABEL_DEFAULT[g.id] || 'orig' : null);
 const RELABEL = new WeakMap();
+/* Words on top of a disc. three.js maps a cylinder's top cap with the picture's left-to-right running along z, so a
+ * character printed on a Xiangqi, Janggi or Jungle piece lay sideways to both players. capReads remaps the cap: the
+ * picture's left-to-right along +x and its top toward -z, so at no rotation a piece reads upright from the near seat.
+ * At a game, readerYaw turns every piece, both sides', toward whoever is looking: the near seat at one screen and against the
+ * Scribe, and online each player's own seat (the far one sees the board from the other side). */
+function capReads(geo) {
+  const cap = geo.groups[1], pos = geo.attributes.position, uv = geo.attributes.uv, r = geo.parameters.radiusTop;
+  for (let k = cap.start; k < cap.start + cap.count; k++) { const i = geo.index.getX(k); uv.setXY(i, 0.5 + pos.getX(i) / (2 * r), 0.5 - pos.getZ(i) / (2 * r)); }
+  uv.needsUpdate = true; return geo;
+}
+const readerYaw = () => (play.online && play.online.seat === 1 ? Math.PI : 0);
 function labelled(t, again) { RELABEL.set(t, again); return t; }
 function relabel(group) {
   group.traverse(o => {
@@ -1485,13 +1496,12 @@ function juFace(pl, k) {
   });
   return juTexCache[key];
 }
-const juDiscGeo = new THREE.CylinderGeometry(0.03, 0.031, 0.016, 32);
+const juDiscGeo = capReads(new THREE.CylinderGeometry(0.03, 0.031, 0.016, 32));
 const juSideMat = [new THREE.MeshStandardMaterial({ color: 0x2c5aa0, roughness: 0.45 }), new THREE.MeshStandardMaterial({ color: 0xa8281e, roughness: 0.45 })];
 function juPiece(v) {
   const pl = v > 10 ? 1 : 0, k = v % 10;
   const top = new THREE.MeshStandardMaterial({ map: juFace(pl, k), roughness: 0.45 });
   const m = new THREE.Mesh(juDiscGeo, [juSideMat[pl], top, juSideMat[pl]]);
-  m.rotation.y = pl ? Math.PI : 0; // each side reads its own pieces
   m.userData.mats = [top];
   return m;
 }
@@ -3090,17 +3100,19 @@ function bhGavel() {
 }
 function buildBellhammer(group) {
   const y = cardTable(group, ['#2c5a34', '#27512f', '#33653c', '#224a2a'], 1.12, 0.9), shown = [];
+  group.userData.bhCards = {}; // the table moves each card to its owner once sold
   for (const card of BH_ORDER) {
     const edge = new THREE.MeshStandardMaterial({ color: 0xe8dcc0, roughness: 0.7 });
     const m = new THREE.Mesh(new THREE.BoxGeometry(BH_CARD_W, 0.002, BH_CARD_H), [edge, edge, new THREE.MeshStandardMaterial({ map: bhCardTexture(card), roughness: 0.6 }), new THREE.MeshStandardMaterial({ color: 0x6a4a20 }), edge, edge]);
     const at = bhCardSpot(card); m.position.set(at.x, y + 0.001, at.z); group.add(m);
+    group.userData.bhCards[card] = m;
   }
   const bowl = bhBowl(); bowl.position.set(-0.08, y, -0.07); group.add(bowl); group.userData.bowl = bowl;
   const gavel = bhGavel(); gavel.position.set(0.12, y, -0.08); gavel.rotation.y = 0.4; group.add(gavel); group.userData.gavel = gavel;
   // On display: the dice as just thrown (a three, a five and the bell up, the rest blank), and counters in the bowl.
   BH_MARKS.forEach((mk, k) => {
     const d = bhDie(mk), up = mk === 3 || mk === 5 || mk === 'bell';
-    d.position.set(-0.1 + (k % 4) * 0.055, y + BH_DIE / 2, 0.08 + ((k / 4) | 0) * 0.06);
+    d.position.set(-0.1 + (k % 4) * 0.055, y + BH_DIE / 2, 0.035 + ((k / 4) | 0) * 0.06);
     d.rotation.set(up ? 0 : Math.PI / 2, k * 0.7, 0);
     group.add(d); shown.push(d);
   });
@@ -4523,8 +4535,8 @@ function jgFace(pl, t) {
 const jgSideMat = new THREE.MeshStandardMaterial({ color: 0xd9c9a0, roughness: 0.5 });
 function jgPiece(pl, t) {
   const r = JG_R[t], top = new THREE.MeshStandardMaterial({ map: jgFace(pl, t), roughness: 0.45 });
-  const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 1.04, 0.018, 8), [jgSideMat, top, jgSideMat]);
-  m.rotation.y = Math.PI / 8; m.userData.mats = [top]; m.userData.pl = pl; m.userData.t = t; return m;
+  const m = new THREE.Mesh(capReads(new THREE.CylinderGeometry(r, r * 1.04, 0.018, 8).rotateY(Math.PI / 8)), [jgSideMat, top, jgSideMat]); // a flat edge toward each player
+ m.userData.mats = [top]; m.userData.pl = pl; m.userData.t = t; return m;
 }
 function buildJanggi(group) {
   const W = 8 * XQ_S + 0.12, D = 9 * XQ_S + 0.12;
@@ -5316,7 +5328,7 @@ function xqFace(pl, t) {
   }), () => xqFace(pl, t));
   return xqTexCache[key];
 }
-const xqDiscGeo = new THREE.CylinderGeometry(0.03, 0.03, 0.016, 32);
+const xqDiscGeo = capReads(new THREE.CylinderGeometry(0.03, 0.03, 0.016, 32));
 const xqSideMat = new THREE.MeshStandardMaterial({ color: 0xd8c49a, roughness: 0.5 });
 function xqPiece(pl, t) {
   const top = new THREE.MeshStandardMaterial({ map: xqFace(pl, t), roughness: 0.45 });
@@ -7916,7 +7928,7 @@ const XIANGQI_P = {
     if (!ex.pieces) { ex.pieces = []; for (let i = 0; i < 90; i++) { const v = G.b[i]; if (v) { const m = xqPiece(v >= 8 ? 1 : 0, v & 7); ex.group.add(m); ex.pieces.push(m); } } }
     this.cell = Array(90).fill(null); this.lost = [0, 0];
     const pool = ex.pieces.slice();
-    ex.pieces.forEach(m => { m.visible = true; });
+    ex.pieces.forEach(m => { m.visible = true; m.rotation.y = readerYaw(); });
     for (let i = 0; i < 90; i++) {
       const v = G.b[i]; if (!v) continue;
       const k = pool.findIndex(m => m.userData.pl === (v >= 8 ? 1 : 0) && m.userData.t === (v & 7));
@@ -9384,7 +9396,7 @@ const JUNGLE_P = {
     ex.group.userData.display.forEach(m => { m.visible = false; });
     (ex.pieces || []).forEach(m => ex.group.remove(m)); ex.pieces = [];
     this.ex = ex; this.cell = Array(63).fill(null); this.lost = [0, 0];
-    G.b.forEach((v, i) => { if (!v) return; const p = juPiece(v); p.position.copy(this.pos(i)); ex.group.add(p); ex.pieces.push(p); this.cell[i] = p; });
+    G.b.forEach((v, i) => { if (!v) return; const p = juPiece(v); p.position.copy(this.pos(i)); p.rotation.y = readerYaw(); ex.group.add(p); ex.pieces.push(p); this.cell[i] = p; });
   },
   leave(ex) { ex.group.userData.display.forEach(m => { m.visible = true; }); (ex.pieces || []).forEach(m => ex.group.remove(m)); ex.pieces = []; },
   pos(i) { const c = juCell(i); return V3(c.x, GAMES.jungle.surface + 0.008, c.z); },
@@ -10983,7 +10995,7 @@ const JANGGI_P = {
     ex.group.userData.display.forEach(m => { m.visible = false; });
     (ex.pieces || []).forEach(m => ex.group.remove(m)); ex.pieces = [];
     this.ex = ex; this.cell = Array(90).fill(null); this.lost = [0, 0];
-    G.b.forEach((v, i) => { if (!v) return; const m = jgPiece(v > 8 ? 1 : 0, v & 7); m.position.copy(this.pos(i)); ex.group.add(m); ex.pieces.push(m); this.cell[i] = m; });
+    G.b.forEach((v, i) => { if (!v) return; const m = jgPiece(v > 8 ? 1 : 0, v & 7); m.position.copy(this.pos(i)); m.rotation.y = readerYaw(); ex.group.add(m); ex.pieces.push(m); this.cell[i] = m; });
   },
   leave(ex) { ex.group.userData.display.forEach(m => { m.visible = true; }); (ex.pieces || []).forEach(m => ex.group.remove(m)); ex.pieces = []; },
   pos(i) { const c = xqCell(i); return V3(c.x, GAMES.janggi.surface + 0.009, c.z); },
@@ -12949,10 +12961,19 @@ const BRIDGE_P = fourHandsPresenter('bridge', {
 /* Touring at the table. Every card's place follows from the state (place()), and after each move the cards that
  * moved go there: the pack and the cards thrown away in the middle, with the road (City Limits or Country) beside
  * them; each car's trip as a row of mileage cards, its Go pile at the row's left end; the hands at the edges.
- * Online, the table is laid out from the local player's seat (ME()): their hand and their car are the near ones. */
+ * Online, the table is laid out from the local player's seat (ME()): their hand and their car are the near ones.
+ * With three to six at the table (seats), the other hands lie face down at their places round the edge, on the
+ * sides as well, and with three cars the two others share the far side, each on its own half (rowOf). Partners
+ * across the table drive one car, so at four there are still two rows. A delay at three cars or more is played in
+ * two steps: the card, then the ring on the Go pile of the car it is to stop. */
 const TOURING_P = {
-  camW: 1.15,
-  intro() { const G = GAMES.touring; return `${G.dealer ? 'The Scribe deals' : 'You deal'}; the trip is ${G.target} miles, and starts within city limits. ` + this.prompt(); },
+  camW: 1.15, oneClick: true, // (a card with one move plays at once; a delay with a choice of cars waits for its ring)
+  intro() {
+    const G = GAMES.touring;
+    if (G.duel) return `${G.dealer ? 'The Scribe deals' : 'You deal'}; the trip is ${G.target} miles, and starts within city limits. ` + this.prompt();
+    const mate = G.teams ? ` You and ${G.who((ME() + G.cars) % G.n)}, across the table, drive one car together.` : '';
+    return `${G.who(G.dealer)} ${G.v(G.dealer, 'deal', 'deals')}; the trip is ${G.target} miles, and starts within city limits.${mate} ` + this.prompt();
+  },
   prompt() { return GAMES.touring.prompt0(ME()); },
   choosePrompt() { return GAMES.touring.prompt0(ME()); },
   setup(ex) { ex.group.userData.display.forEach(m => { m.visible = false; }); this.ex = ex; this.redeal(); },
@@ -12963,24 +12984,45 @@ const TOURING_P = {
     if (!m) { m = trCard(c); m.scale.set(1.1, 1, 1.1); if (from) m.position.copy(from); this.ex.group.add(m); this.cards.push(m); this.mesh.set(c, m); }
     return m;
   },
+  // Where a car's cards lie: its Go pile, then its trip running right from x0 within width, on the row at z.
+  // Two cars: yours near and the other far, as always. Three: yours near, the next to your left on the far left
+  // half, the other on the far right half. With more than two seats every row is drawn in, clear of the side hands.
+  rowOf(k) {
+    const G = GAMES.touring, mine = G.carOf(ME()), r = ((k - mine) % (G.cars || 2) + (G.cars || 2)) % (G.cars || 2), wide = !G.n || G.n === 2;
+    if (r === 0) return wide ? { battle: TR_BATTLE_X, x0: TR_TRIP_X0, width: 0.8, z: TR_ROW_Z } : { battle: -0.42, x0: -0.33, width: 0.72, z: TR_ROW_Z };
+    if ((G.cars || 2) === 2) return wide ? { battle: TR_BATTLE_X, x0: TR_TRIP_X0, width: 0.8, z: -TR_ROW_Z } : { battle: -0.42, x0: -0.33, width: 0.72, z: -TR_ROW_Z };
+    return r === 1 ? { battle: -0.42, x0: -0.34, width: 0.3, z: -TR_ROW_Z } : { battle: 0.08, x0: 0.16, width: 0.3, z: -TR_ROW_Z };
+  },
+  // Where a seat's hand lies: [x, z, turn, spread along z]. You near; at two the other far; with more, round the
+  // table clockwise from you, as play passes to the left: the sides, then the far edge.
+  handAt(p) {
+    const G = GAMES.touring, n = G.n || 2, k = ((p - ME()) % n + n) % n;
+    if (k === 0) return [0, TR_HAND_Z, 0, false];
+    if (2 * k === n) return [0, -TR_HAND_Z, Math.PI, false];
+    const left = 2 * k < n, side = left ? k : n - k, many = n === 6; // at six, two hands to a side: near and far
+    const z = many ? (side === 1 ? 0.1 : -0.1) : 0;
+    return [left ? -0.535 : 0.535, z, left ? -Math.PI / 2 : Math.PI / 2, true];
+  },
   // Where every card lies now: [card, position, face up, turn].
   place() {
-    const G = GAMES.touring, me = ME(), y = this.y(), out = [], near = p => (p === me ? 1 : -1);
+    const G = GAMES.touring, me = ME(), y = this.y(), out = [];
     G.stock.forEach((c, k) => out.push([c, V3(TR_STOCK_X, y + k * 0.0003, 0), false, 0]));
     G.pile.forEach((c, k) => out.push([c, V3(TR_PILE_X, y + k * 0.0004, 0), true, ((c % 7) - 3) * 0.03]));
     G.roadPile.forEach((c, k) => out.push([c, V3(TR_ROAD_X, y + k * 0.0004, 0), true, ((c % 5) - 2) * 0.02]));
-    for (const p of [0, 1]) {
-      const z = TR_ROW_Z * near(p), n = G.trip[p].length, dx = Math.min(TR_TRIP_DX, 0.8 / Math.max(1, n));
-      G.trip[p].forEach((c, i) => out.push([c, V3(TR_TRIP_X0 + i * dx, y + i * 0.0004, z), true, 0]));
+    G.trip.forEach((trip, k) => {
+      const row = this.rowOf(k), dx = Math.min(TR_TRIP_DX, row.width / Math.max(1, trip.length));
+      trip.forEach((c, i) => out.push([c, V3(row.x0 + i * dx, y + i * 0.0004, row.z), true, 0]));
       // The Go pile: the top card says how the car stands; a delay on it lies a little askew.
-      G.battle[p].forEach((c, i) => out.push([c, V3(TR_BATTLE_X, y + i * 0.0004, z), true, G.HOURS[G.kind(c)] ? 0.14 : 0]));
-      const h = G.hands[p], open = p === me || !!G.over, w = p === me ? 0.074 : 0.056, hz = TR_HAND_Z * near(p);
+      G.battle[k].forEach((c, i) => out.push([c, V3(row.battle, y + i * 0.0004, row.z), true, G.HOURS[G.kind(c)] ? 0.14 : 0]));
+    });
+    G.hands.forEach((h, p) => {
+      const [hx, hz, ry, side] = this.handAt(p), open = p === me || !!G.over, w = p === me ? 0.074 : side ? 0.022 : 0.056;
       h.forEach((c, i) => {
-        const at = V3((i - (h.length - 1) / 2) * w, y + i * 0.0004, hz);
+        const d = (i - (h.length - 1) / 2) * w, at = side ? V3(hx, y + i * 0.0004, hz + d) : V3(hx + d, y + i * 0.0004, hz);
         if (p === me && c === G.drawn) at.z -= 0.025; // the card just drawn, a little forward
-        out.push([c, at, open && c >= 0, p === me ? 0 : Math.PI]);
+        out.push([c, at, open && c >= 0, ry]);
       });
-    }
+    });
     return out;
   },
   // Every card to its place: at once, or hopping there. Cards in hold stay where they are for now.
@@ -13009,7 +13051,9 @@ const TOURING_P = {
     if (m.pl !== ME() || (m.kind !== 'play' && m.kind !== 'discard')) return [];
     const mesh = this.mesh.get(m.card); return mesh ? [mesh] : [];
   },
-  ringFor: () => null,
+  // A delay with a choice of cars: a ring on the Go pile of the car it would stop.
+  ringFor(m) { if (m.on === undefined) return null; const row = this.rowOf(m.on); return V3(row.battle, this.y() + 0.004, row.z); },
+  ringTone: () => 'ember',
   fromFor: () => null,
   async play(m) {
     const G = GAMES.touring, tok = play.token;
@@ -13024,9 +13068,11 @@ const TOURING_P = {
     return res;
   },
   // Seat 0 is "You" and seat 1 "Scribe": the hall puts the names right for the seat at this screen (forSeat).
+  // With more at the table, each car by its drivers.
   score() {
-    const G = GAMES.touring;
-    return [['You', G.total(0)], ['Scribe', G.total(1)], `miles of ${G.target} · ${G.road === 'city' ? 'within city limits, 5 mph' : 'in the country, 10 mph'} · pack ${G.stock.length}`];
+    const G = GAMES.touring, tail = `miles of ${G.target} · ${G.road === 'city' ? 'within city limits, 5 mph' : 'in the country, 10 mph'} · pack ${G.stock.length}`;
+    if (G.duel) return [['You', G.total(0)], ['Scribe', G.total(1)], tail];
+    return G.carList().map(k => [G.carName(k), G.total(k)]).concat([tail]);
   },
 };
 // Nain Jaune: the board in the middle, the hands round it, the talon face down in the far corner. Each card
@@ -13116,8 +13162,8 @@ const NAINJAUNE_P = {
     return G.purse.map((x, s) => [n[s], x]).concat([`deal ${G.dealNo} of ${G.limit} · Dwarf ${G.board.dwarf}, King ${G.board.king}, Queen ${G.board.queen}, Jack ${G.board.jack}, Ten ${G.board.ten}`]);
   },
 };
-// Bell and Hammer: the cards along the far side, each with a counter of its owner's colour on it once sold; the
-// pot in the bowl; each player's counters in front of their seat; the eight dice in the middle.
+// Bell and Hammer: the cards along the far side until each is sold, then beside its owner's counters, turned to
+// face them; the pot in the bowl; each player's counters in front of their seat; the eight dice in the middle.
 const BELLHAMMER_P = {
   camW: 1.05,
   uiDice: true, // its throw is a move, not the hall's Throw button: shown in the bar all the same
@@ -13137,12 +13183,13 @@ const BELLHAMMER_P = {
   },
   leave(ex) {
     ex.group.userData.display.forEach(m => { m.visible = true; });
+    for (const [c, m] of Object.entries(ex.group.userData.bhCards || {})) { const at = bhCardSpot(c); m.position.x = at.x; m.position.z = at.z; m.rotation.y = 0; }
     (this.dice || []).forEach(d => { d.visible = false; });
     for (const k of ['chips', 'owners']) { if (this[k]) ex.group.remove(this[k]); this[k] = null; }
   },
   y: () => GAMES.bellhammer.surface,
   // Where die k comes to rest: two rows in the middle of the table; up shows its mark, otherwise a blank face.
-  dieSpot(k) { return V3(-0.1 + (k % 4) * 0.055, this.y() + BH_DIE / 2, 0.08 + ((k / 4) | 0) * 0.06); },
+  dieSpot(k) { return V3(-0.1 + (k % 4) * 0.055, this.y() + BH_DIE / 2, 0.035 + ((k / 4) | 0) * 0.06); },
   restDie(d, k, up) { d.position.copy(this.dieSpot(k)); d.rotation.set(up ? 0 : Math.PI / 2, k * 0.7, 0, 'YXZ'); }, // tipped first, then turned: flat either way
   // Each purse in front of its seat, clockwise from yours (on your left first); the far side is kept for the cards,
   // so a seat across the table keeps its purse in a far corner.
@@ -13158,8 +13205,26 @@ const BELLHAMMER_P = {
     const bowl = this.ex.group.userData.bowl, pot = [];
     for (let n = G.pot, k = 0; n > 0; k++) { const a = k * 2.4, r = k ? 0.028 + (k % 2) * 0.016 : 0; pot.push({ x: bowl.position.x + Math.cos(a) * r, z: bowl.position.z + Math.sin(a) * r, n: Math.min(10, n), col: 4 }); n -= 10; }
     this.potChips.userData.lay(pot, y + 0.008);
-    // A counter of the owner's colour on each card sold.
-    this.owners.userData.lay(G.CARDS.filter(c => G.owner[c] >= 0).map(c => { const at = bhCardSpot(c); return { x: at.x + BH_CARD_W / 2 - 0.018, z: at.z + BH_CARD_H / 2 - 0.018, n: 1, col: BH_CHIP[G.owner[c]] }; }), y + 0.002);
+    // Each card sold sits beside its owner's counters (the counter-on-the-card marker is gone).
+    this.owners.userData.lay([], y + 0.002);
+    for (const c of G.CARDS) { const m = this.card(c); if (!m) continue; const at = this.cardSpot(c); m.position.x = at.x; m.position.z = at.z; m.rotation.y = at.ry; }
+  },
+  card(c) { return (this.ex.group.userData.bhCards || {})[c]; },
+  // Where a card lies: in the row on the far side until sold; then a little in from its owner's purse, toward the
+  // middle of the table, side by side with their other cards and turned to read from their seat.
+  cardSpot(c) {
+    const G = GAMES.bellhammer, w = G.owner[c];
+    if (!(w >= 0)) { const at = bhCardSpot(c); return { x: at.x, z: at.z, ry: 0 }; }
+    const p = this.purseSpot(w), mine = BH_ORDER.filter(k => G.owner[k] === w), i = mine.indexOf(c);
+    const gap = mine.length > 1 ? Math.min(0.12, 0.42 / (mine.length - 1)) : 0; // side by side, overlapping only when there are many
+    const len = Math.hypot(p.x, p.z) || 1, dx = -p.x / len, dz = -p.z / len, off = (i - (mine.length - 1) / 2) * gap;
+    return { x: p.x + dx * 0.115 - dz * off, z: p.z + dz * 0.115 + dx * off, ry: Math.atan2(p.x, p.z) };
+  },
+  // A card just sold slides over to its new owner (and the others of theirs shuffle along to make room).
+  async moveCards() {
+    const G = GAMES.bellhammer, from = {}, to = {};
+    for (const c of G.CARDS) { const m = this.card(c); if (!m) continue; from[c] = { x: m.position.x, z: m.position.z, ry: m.rotation.y }; to[c] = this.cardSpot(c); }
+    await tween(0.45, t => { const e = t * t * (3 - 2 * t); for (const c in to) { const m = this.card(c), a = from[c], b = to[c]; m.position.x = a.x + (b.x - a.x) * e; m.position.z = a.z + (b.z - a.z) * e; m.rotation.y = a.ry + (b.ry - a.ry) * e; } });
   },
   async gavel() {
     const g = this.ex.group.userData.gavel; if (!g) return;
@@ -13181,7 +13246,7 @@ const BELLHAMMER_P = {
     if (m.kind === 'throw' && m.faces) await this.throwDice(m.faces);
     if (tok !== play.token) return { note: '' };
     const res = G.apply(m);
-    for (const e of res.events || []) if (e.type === 'sold') { await this.gavel(); if (tok !== play.token) return res; }
+    for (const e of res.events || []) if (e.type === 'sold') { await this.gavel(); if (tok !== play.token) return res; await this.moveCards(); if (tok !== play.token) return res; }
     this.lay();
     return res;
   },
@@ -13478,11 +13543,11 @@ let placardAside = false;
 function asideFor(on) {
   root.classList.toggle('lm-dialog', !!on || !index.hidden || !passport.hidden);
   if (on && placardOpen) { placardAside = true; showPlacard(false); }
-  else if (!on && placardAside && index.hidden && passport.hidden) { placardAside = false; showPlacard(true); }
+  else if (!on && placardAside && index.hidden && passport.hidden && vault.hidden) { placardAside = false; showPlacard(true); }
 }
 function openPassport(on) {
   if (on && mode !== 'gallery') return;
-  if (on) openIndex(false);
+  if (on) { openIndex(false); openVault(false); }
   if (on) asideFor(true);
   passport.hidden = !on; passBtn.setAttribute('aria-expanded', String(on));
   if (!on) asideFor(false);
@@ -13492,7 +13557,7 @@ passBtn.addEventListener('click', () => openPassport(passport.hidden));
 $('#lm-passClose').addEventListener('click', () => openPassport(false));
 passport.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); openPassport(false); } });
 function openIndex(on) {
-  if (on) openPassport(false);
+  if (on) { openPassport(false); openVault(false); }
   if (on && mode !== 'gallery') return;
   if (on) asideFor(true);
   index.hidden = !on; indexBtn.setAttribute('aria-expanded', String(on));
@@ -13543,23 +13608,20 @@ function renderPlacard(s) {
     s.facts.forEach(([k, v]) => { const dt = document.createElement('dt'); dt.textContent = k; const dd = document.createElement('dd'); dd.textContent = v; dl.append(dt, dd); });
   }
   if (s.game) { const rec = recordText(s.game); if (rec) el('p', 'record', rec); }
+  if (s.game && s.note) el('p', 'srcnote', s.note); // e.g. that the table plays a modern reconstruction: read last, after the details
   body.scrollTop = 0;
   const act = $('#lm-placardActions'); act.innerHTML = '';
-  if (s.game) {
-    if (s.note) { const n = document.createElement('span'); n.className = 'soon recon'; n.textContent = s.note; act.appendChild(n); } // e.g. that the table plays a modern reconstruction
+  if (s.game) { // the one thing below the scroll: the way to the table (print and play is in the lobby's vault)
     const b = document.createElement('button'); b.className = 'btn primary'; b.textContent = 'Take a seat and play';
     b.addEventListener('click', () => startGame(s)); act.appendChild(b);
-    act.appendChild(printLinks(s));
   } else if (s.desk) { // a desk in the lobby: each opens its own panel
     const DESK = { // [the button's words, what it opens]
       online: ['Open the Augur\'s Desk', () => openDesk()], // rooms to play online, and saved games to carry on
       music: ['Open the Auracle', () => openMusic(true)],
-      // The print-and-play vault (17b-print-vault.js) where the hall has one; until then each placard keeps its links.
-      print: typeof openVault === 'function' ? ['Browse the Merchanary', () => openVault(true)] : null,
+      print: ['Browse the Merchanary', () => openVault(true)], // the print-and-play vault (17b-print-vault.js)
       passport: ['Show your passport', () => openPassport(true)],
     }[s.desk];
-    if (DESK) { const b = document.createElement('button'); b.className = 'btn primary'; b.type = 'button'; b.textContent = DESK[0]; b.addEventListener('click', DESK[1]); act.appendChild(b); }
-    else { const n = document.createElement('span'); n.className = 'soon'; n.textContent = 'Each table\'s papers are on its placard, below the scroll.'; act.appendChild(n); }
+    const b = document.createElement('button'); b.className = 'btn primary'; b.type = 'button'; b.textContent = DESK[0]; b.addEventListener('click', DESK[1]); act.appendChild(b);
   } else if (s.link) {
     const a = document.createElement('a'); a.className = 'btn primary'; a.href = s.link[1]; a.target = '_blank'; a.rel = 'noopener'; a.textContent = s.link[0]; act.appendChild(a);
     if (s.id === 'next' && creditsBox) { // the end of the hall: the credits
@@ -13577,6 +13639,67 @@ function renderPlacard(s) {
 let placardOpen = false;
 function showPlacard(on) { placardOpen = on; $('#lm-placard').classList.toggle('away', !on); updateJoy(); if (!on && !tour.on) narrator.stop(); }
 
+/* ------------------------------------------------------------- the print-and-play vault
+ * Every playable table as a PDF to print at home, kept in one place in the lobby (the Merchanary, one of Hall L's desks),
+ * searchable and set out wing by wing like All exhibits. A table's PDF unlocks once the visitor has beaten the
+ * Scribe there, at any level: the passport's seal. A locked one offers the way to its table instead. The paper,
+ * A4 or US Letter, starts from the browser's language and is remembered. The lock is a reward, not a guard: the
+ * PDFs themselves are public files. */
+const vault = $('#lm-vault'), vaultSearch = $('#lm-vaultSearch');
+const vaultPaper = () => (store.paper === 'a4' || store.paper === 'letter' ? store.paper : printPaper());
+const vaultOpenTo = s => !!(store.best && store.best[s.game] !== undefined);
+function renderVault() {
+  const q = vaultSearch.value.trim().toLowerCase(), cols = $('#lm-vaultCols'), paper = vaultPaper();
+  cols.innerHTML = '';
+  const tables = STOPS.filter(s => s.game), open = tables.filter(vaultOpenTo).length;
+  $('#lm-vaultCount').textContent = `${open} of ${tables.length} unlocked`;
+  $('#lm-vaultPaper').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.p === paper)));
+  let shown = 0;
+  for (const w of WINGS) {
+    const items = STOPS.map((s, i) => [s, i]).filter(([s]) => s.wing === w.n && s.game)
+      .filter(([s]) => !q || [s.title, s.short, s.rail, s.eyebrow, s.date].join(' ').toLowerCase().includes(q));
+    if (!items.length) continue;
+    const col = document.createElement('section'); col.className = 'indexwing';
+    const h = document.createElement('h3'); h.innerHTML = '<span class="r"></span><span class="n"></span><span class="dd"></span>';
+    h.querySelector('.r').textContent = w.roman; h.querySelector('.n').textContent = w.title;
+    h.querySelector('.dd').textContent = `${items.filter(([s]) => vaultOpenTo(s)).length} of ${items.length} unlocked`;
+    col.appendChild(h);
+    const ul = document.createElement('ul'); ul.className = 'vaultlist';
+    for (const [s, i] of items) {
+      const li = document.createElement('li');
+      if (vaultOpenTo(s)) {
+        const a = document.createElement('a'); a.className = 'vopen'; a.href = `${PRINT_BASE}${s.id}-${paper}.pdf`; a.target = '_blank'; a.rel = 'noopener';
+        a.innerHTML = '<span class="t"></span><span class="d"></span>';
+        a.querySelector('.t').textContent = s.title; a.querySelector('.d').textContent = paper === 'letter' ? 'PDF · Letter' : 'PDF · A4';
+        a.title = `Print and play ${s.title}: the rules, the board, and the pieces or cards to cut out (${paper === 'letter' ? 'US Letter' : 'A4'})`;
+        li.appendChild(a);
+      } else {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'vlocked';
+        b.innerHTML = '<span class="t"></span><span class="d"><svg viewBox="0 0 20 20" width="11" height="11" aria-hidden="true"><path d="M6 9V6.5a4 4 0 018 0V9M5 9h10v8H5z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>Beat the Scribe</span>';
+        b.querySelector('.t').textContent = s.title;
+        b.title = `Locked until you beat the Scribe at ${s.title}, at any level. Go to its table.`;
+        b.addEventListener('click', () => { openVault(false); goStop(i); });
+        li.appendChild(b);
+      }
+      ul.appendChild(li); shown++;
+    }
+    col.appendChild(ul); cols.appendChild(col);
+  }
+  $('#lm-vaultNone').hidden = shown > 0;
+}
+function openVault(on) {
+  if (on && mode !== 'gallery') return;
+  if (!on && vault.hidden) return;
+  if (on) { openIndex(false); openPassport(false); asideFor(true); }
+  vault.hidden = !on;
+  if (!on) asideFor(false);
+  if (on) { renderVault(); vaultSearch.focus({ preventScroll: true }); }
+}
+$('#lm-vaultClose').addEventListener('click', () => openVault(false));
+vaultSearch.addEventListener('input', renderVault);
+vaultSearch.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); openVault(false); } e.stopPropagation(); });
+vault.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); openVault(false); } });
+$('#lm-vaultPaper').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; store.paper = b.dataset.p; save(); renderVault(); });
 /* ------------------------------------------------- read aloud and the tour
  * The browser's own speech synthesis reads placards: no audio files and no
  * outside service. Where it is missing, the button does not appear and the
@@ -13812,7 +13935,8 @@ const playersChosen = g => { const c = (store.players || {})[g.id] || {}; return
  * work by real seat, as online (g.people). */
 const PASS_FOUR = new Set(['chaturaji', 'fourseasons']);
 const HIDDEN_SEATS = new Set(['hearts', 'spades', 'whist', 'euchre', 'bridge', 'karnoffel', 'madiao', 'popejoan', 'poker', 'vingtun', 'dudo', 'durak', 'nainjaune', 'skat', 'ombre', 'ganjifa', 'mahjong', 'generala', 'tiengow']); // (Generala hides nothing: it is here for its seats by place)
-const seatedHere = g => PASS_FOUR.has(g.id) || HIDDEN_SEATS.has(g.id);
+const MORE_SEATS = new Set(['touring']); // a table for two that seats more when asked: with more, as HIDDEN_SEATS
+const seatedHere = g => PASS_FOUR.has(g.id) || HIDDEN_SEATS.has(g.id) || (MORE_SEATS.has(g.id) && g.seats > 2);
 // A seat's name as the rules give it with people seated (South, West… or an army's colour).
 const seatColour = (g, s) => { if (g.colours || g.SEATS) return (g.colours || g.SEATS)[s]; const t = Object.create(g); t.people = Array(g.seats).fill(true); return t.who(s); };
 function seatsFor(g) { // who sits in each seat: 'you', 'friend' or 'scribe'; null at two
@@ -14231,11 +14355,19 @@ if (musicBtn && musicPanel) {
 ['pointerdown', 'keydown'].forEach(t => root.addEventListener(t, () => music.unlock(), { once: true, capture: true }));
 /* ------------------------------------------------------------- credits
  * The credits: a slow roll over the hall, set like the end of a film, while the main theme plays. It lists
- * who the Archives were made for, every exhibit wing by wing, the soundtrack, and what the hall is built
- * with. It rolls up by itself in about the length of the theme. Wheel, drag or keys move it, and it carries
+ * who made the Archives, every exhibit wing by wing, the soundtrack, what the hall is built with, who designed,
+ * built and edited it, and (once named) its beta testers and founding supporters. It rolls up by itself in about the length of the theme. Wheel, drag or keys move it, and it carries
  * on after a moment; Pause holds it. With reduced motion it does not roll at all: it is a page to scroll.
  * Opened from the lectern at the end of the hall and from the soundtrack panel; Esc or × closes it, and the
  * music goes back to where the visitor stands. */
+/* Who made the Archives. Add a beta tester or a founding supporter by name here, and the roll gains its section. */
+const CREDITS = {
+  year: '2027',
+  designers: ['Jeremy Anderson', 'Alexander Massar'],
+  editing: ['Alexander Massar'],
+  betaTesters: [],
+  foundingSupporters: [],
+};
 const creditsBox = $('#lm-credits');
 const credits = (() => {
   if (!creditsBox) return { open() {}, get on() { return false; } };
@@ -14259,13 +14391,8 @@ const credits = (() => {
       if (href) { const a = el('a', 'crname', name, p); a.href = href; a.target = '_blank'; a.rel = 'noopener'; } else el('span', 'crname', name, p);
     };
 
-    const made = block('Made for');
-    const next = STOPS.find(s => s.id === 'next');
+    const made = block('Made by');
     const house = el('a', 'crhouse', 'Librarium Games', made); house.href = 'https://librarium.games/'; house.target = '_blank'; house.rel = 'noopener';
-    if (next && next.games) {
-      const g = el('p', 'crgames', null, made);
-      next.games.forEach((x, i) => { if (i) el('span', 'crdot', ' · ', g); el('span', null, x.name, g); });
-    }
 
     const ex = block('The exhibits');
     for (let w = 1; w <= 6; w++) {
@@ -14281,7 +14408,7 @@ const credits = (() => {
     const mu = block('The soundtrack');
     const pieces = el('ul', 'crpieces', null, mu);
     for (const t of MUSIC_TRACKS) if (t.take === 'First take') el('li', null, t.title, pieces);
-    el('p', 'crnote', 'Two takes of each, made with Suno for Librarium Games', mu);
+    el('p', 'crnote', 'Two takes of each, made for Librarium Games', mu); // made on a paid Suno plan, which asks for no credit (docs/soundtrack.md)
 
     const tools = block('Built with');
     pair(tools, 'The hall', 'three.js', 'https://threejs.org/');
@@ -14289,7 +14416,21 @@ const credits = (() => {
     pair(tools, 'Online play', 'Cloudflare Workers');
 
     const by = block('Design and development');
-    pair(by, 'Built by', 'Jeremy Anderson Tech', 'https://jeremyanderson.tech/');
+    pair(by, 'Publisher', 'Librarium Games', 'https://librarium.games/');
+    pair(by, 'Year', CREDITS.year);
+    pair(by, 'Designers', CREDITS.designers.join(' & '));
+    pair(by, 'Programming', 'Jeremy Anderson Tech', 'https://jeremyanderson.tech/');
+    pair(by, 'Editing', CREDITS.editing.join(' & '));
+
+    // Names to come, in CREDITS at the top of this file. The beta testers keep their place even before the first name;
+    // the founding supporters appear once there is one.
+    for (const [label, names, empty] of [['Beta testers', CREDITS.betaTesters, 'The first visitors to test the hall will be thanked here.'], ['Founding supporters', CREDITS.foundingSupporters, null]]) {
+      if (!names.length && !empty) continue;
+      const s = block(label);
+      if (!names.length) { el('p', 'crnote', empty, s); continue; }
+      const ul = el('ul', 'crpieces', null, s);
+      for (const n of names) el('li', null, n, ul);
+    }
 
     const end = el('section', 'crend');
     el('p', 'crmark', 'Librarium', end);
@@ -14412,7 +14553,7 @@ async function startGame(ex) {
   if (seats && PASS_FOUR.has(g.id)) { // the rules name each army by its colour; the hall names a Scribe's as such
     g.colours = g.SEATS.slice();
     g.names = seats.map((k, s) => (k === 'scribe' ? `The ${g.SEATS[s].toLowerCase()} Scribe` : g.SEATS[s]));
-  } else if (seats && HIDDEN_SEATS.has(g.id)) { // a card table: each seat by its place, South, West…
+  } else if (seats && (HIDDEN_SEATS.has(g.id) || MORE_SEATS.has(g.id))) { // a card table: each seat by its place, South, West…
     g.names = seats.map((k, s) => g.who(s));
   } else if (seats) { // the rules name every seat: you (when you are the only person here), a friend by colour, or a Scribe
     const one = seats.filter(k => k !== 'scribe').length === 1;
@@ -14439,7 +14580,7 @@ async function startGame(ex) {
   $('#lm-saveBtn').hidden = !(on ? net.lobby : SAVE_OK.has(g.id) || HOTSEAT.has(g.id)); // online, a desk room's game is saved by the server, sealed
   $('#lm-winLeave').textContent = on && net.lobby ? 'Back to the room' : 'Back to the hall';
   refreshAids();
-  renderRules(g); scoringFor(g);
+  renderRules(g); scoringFor(g); piecesFor(g);
   if (!store.rulesSeen[g.id]) { $('#lm-rules').hidden = false; store.rulesSeen[g.id] = true; save(); }
   clearLastMove();
   if (g.dice) renderDice(g, null);
@@ -14547,6 +14688,13 @@ const scTrump = (G, fallback = 1) => (G && G.trump >= 0 && G.trump < 4 ? G.trump
  * cowries and pyramids: 1 marked, 0 not. Dice: the pips up. Bell and Hammer's dice: 1 to 6, 0 blank, b a bell, h
  * the hammer. 'card:bell' is one of Bell and Hammer's picture cards. Drawn once and kept. */
 const SC_PIC = new Map();
+// A tall tile's face turned on its side, for a chart row: { image, thumb } as scThumb wants. Kept once drawn.
+function scSideways(key, img, thumb) {
+  if (SC_PIC.has(key)) return SC_PIC.get(key);
+  const cv = document.createElement('canvas'); cv.width = img.height; cv.height = img.width; const g = cv.getContext('2d');
+  g.translate(cv.width, 0); g.rotate(Math.PI / 2); g.drawImage(img, 0, 0);
+  const t = { image: cv, thumb }; SC_PIC.set(key, t); return t;
+}
 const SC_STICK = { sticks: ['#efe4c8', '#2a1d14'], hounds: ['#e6d3a8', '#3a2414'], yut: ['#e8d8b0', '#5a3a1c'], tab: ['#d9c78f', '#3e5a2a'], staves: ['#d8b880', '#7a5228'] };
 const SC_DIE = '#efe6d2', SC_PIP = '#2a1a10';
 function scThrowPic(id) {
@@ -15204,6 +15352,38 @@ const SCORING = {
       { head: 'Every suit ranks', rows: [{ name: 'King, queen, jack, ace, ten, nine, eight, seven', cards: [12, 11, 10, 0, 9, 8, 7, 6].map(r => SC_FR(1, r)), pts: '' }] }],
     foot: 'The first to 5 points wins.',
   },
+  tiengow: { // the ranks follow tgCombo and tgBeats in src/rules/tiengow.js; tiles are numbered as the rules number them
+    face: t => scSideways('tg' + t, tgFaceMat(t).map.image, 0.17), // laid on their side, so a row stays short
+    title: 'Tiles, sets and settling at Tien Gow',
+    intro: 'A play beats only a higher play of the very same kind: a civil tile a lower civil tile, a military pair a lower military pair, a set of three made two-and-one a lower one made two-and-one. Anything else is played face down.',
+    sections: [
+      { head: 'Civil tiles, highest first: two of each', rows: [
+        { name: 'Heaven', note: '6-6', cards: [0], pts: '1st' }, { name: 'Earth', note: '1-1', cards: [2], pts: '2nd' },
+        { name: 'Man', note: '4-4', cards: [4], pts: '3rd' }, { name: 'Harmony', note: '1-3', cards: [6], pts: '4th' },
+        { name: 'Plum Flower', note: '5-5', cards: [8], pts: '5th' }, { name: 'Long Three', note: '3-3', cards: [10], pts: '6th' },
+        { name: 'Bench', note: '2-2', cards: [12], pts: '7th' }, { name: 'Tiger\'s Head', note: '5-6', cards: [14], pts: '8th' },
+        { name: 'Red Head Ten', note: '4-6', cards: [16], pts: '9th' }, { name: 'Long Leg Seven', note: '1-6', cards: [18], pts: '10th' },
+        { name: 'Red Mallet Six', note: '1-5', cards: [20], pts: '11th' }] },
+      { head: 'Military tiles, highest first: one of each, the two of a number equal', rows: [
+        { name: 'Nines', cards: [22, 23], pts: '1st' }, { name: 'Eights', cards: [24, 25], pts: '2nd' },
+        { name: 'Sevens', cards: [26, 27], pts: '3rd' }, { name: 'Six', cards: [28], pts: '4th' },
+        { name: 'Fives', cards: [29, 30], pts: '5th' }, { name: 'Three', cards: [31], pts: '6th' }] },
+      { head: 'Pairs: each beats only a higher pair of its own kind', rows: [
+        { name: 'Civil pairs', note: 'two of a civil kind, ranked as the tiles', cards: [0, 1], pts: '' },
+        { name: 'Mixed pairs', note: 'Heaven and a nine, then Earth and an eight, Man and a seven, Harmony and a five', cards: [0, 22], pts: '' },
+        { name: 'Military pairs', note: 'two nines, then two eights, two sevens, two fives', cards: [22, 23], pts: '' },
+        { name: 'The Supreme pair', note: 'the six and the three: wins when led, beats nothing otherwise', cards: [28, 31], pts: '+2 each' }] },
+      { head: 'Sets of three and four: one family, Heaven and Nine highest', rows: [
+        { name: 'Two civil and one military', note: 'Heaven Heaven Nine, Earth Earth Eight, Man Man Seven, Harmony Harmony Five', cards: [0, 1, 22], pts: '' },
+        { name: 'One civil and both military', note: 'Heaven Nine Nine, and so on', cards: [0, 22, 23], pts: '' },
+        { name: 'All four', note: 'two civil and both military of a family', cards: [0, 1, 22, 23], pts: '+4 each' }] },
+      { head: 'Settling the hand: whoever takes the last trick wins it', rows: [
+        { name: 'Four tricks', note: 'even with the winner', cards: [], pts: '0' },
+        { name: 'Fewer than four', note: 'pay the winner the difference', cards: [], pts: '−' },
+        { name: 'More than four', note: 'the winner pays you the difference', cards: [], pts: '+' },
+        { name: 'No tricks at all', note: 'pay the winner', cards: [], pts: '−5' }] }],
+    foot: 'Every payment to or from the banker is doubled, and doubled again if the winner took all eight tricks. A trick won with the Supreme pair collects 2 from each other player; one won with a set of four, 4.',
+  },
   whist: {
     face: scFrench,
     trumped: true,
@@ -15363,7 +15543,8 @@ function renderScoring() {
   if (S.foot) { const p = document.createElement('p'); p.className = 'src'; p.textContent = text(S.foot); box.appendChild(p); }
 }
 function showScoring(on) {
-  const box = $('#lm-scoring');
+  const box = $('#lm-scoring'), pm = $('#lm-pieces');
+  if (pm && !pm.hidden) { pm.hidden = true; $('#lm-piecesBtn').setAttribute('aria-expanded', 'false'); } // one chart open at a time, and each other panel shuts both
   if (on) { renderScoring(); $('#lm-rules').hidden = true; $('#lm-moves').hidden = true; $('#lm-movesBtn').setAttribute('aria-expanded', 'false'); if (typeof chatShow === 'function') chatShow(false); }
   box.hidden = !on; $('#lm-scoringBtn').setAttribute('aria-expanded', String(on));
 }
@@ -15565,6 +15746,181 @@ function renderComponents(g) {
   const back = document.createElement('button'); back.className = 'hudbtn'; back.textContent = 'Back to the rules';
   back.addEventListener('click', () => { renderRules(g); r.scrollTop = 0; const b = $('#lm-componentsBtn'); if (b) b.focus({ preventScroll: true }); }); r.appendChild(back);
 }
+/* ------------------------------------------------------------- how the pieces move
+ * At the chess and tafl tables, a Pieces button beside Scoring opens a chart of how each piece moves: its picture
+ * (from the Components list), and beside it a small board with the piece in the middle and every place it can go
+ * marked. Forward is up the chart. A line through the dots is a move of any distance, stopped by the first piece in
+ * the way. Asked for in Librarium Games' Version 2 notes.
+ *
+ * PIECE_MOVES[id] = { board: 'squares' | 'points', cond?: legend words for the dashed mark, own?, enemy?: legend words
+ *   for the example pieces, items: [{ name, pics?,
+ *   n?, step?, slide?, move?, take?, cond?, block?, screen?, water?, own?, enemy?, centre?, glyph?, role? }] }.
+ *   Places are [across, forward] from the piece. step: moves or takes there. slide: directions it runs in. move: moves
+ *   only. take: takes only. cond: only sometimes (cond names when). block: a piece there stops the move. screen: the
+ *   piece a cannon jumps. water, own, enemy: drawn on the board for the example. palace: the palace's cross round
+ *   the piece. river: the row the river runs along, as a band of water
+ *   (-0.5: between the piece's row and the one behind it). pics: names in COMPONENTS (the
+ *   item's own name if left out). role: the words under it (else the Components role).
+ * The moves follow each engine's rules text (src/rules), which is the authority. */
+const PM_ORTH = [[0, 1], [1, 0], [0, -1], [-1, 0]], PM_DIAG = [[1, 1], [1, -1], [-1, -1], [-1, 1]], PM_K8 = PM_ORTH.concat(PM_DIAG);
+const PM_KN = [[1, 2], [2, 1], [2, -1], [1, -2], [-1, -2], [-2, -1], [-2, 1], [-1, 2]], PM_AL = [[2, 2], [2, -2], [-2, -2], [-2, 2]];
+const PM_FWD_TAKE = [[1, 1], [-1, 1]];
+// The leg a Chinese horse can be stopped on, for each of its eight landings: the point next to it in the long direction.
+const PM_LEGS = PM_KN.map(([x, y]) => (Math.abs(y) === 2 ? [0, Math.sign(y)] : [Math.sign(x), 0]));
+const PM_OLD = { // the old moves, shared by the tables that came from shatranj
+  king: { step: PM_K8 }, fers: { step: PM_DIAG, n: 5 }, alfil: { step: PM_AL, n: 5 }, knight: { step: PM_KN, n: 5 },
+  rook: { slide: PM_ORTH }, pawn: { move: [[0, 1]], take: PM_FWD_TAKE, n: 5 },
+};
+const pmOld = (names) => names.map(([name, kind, more]) => Object.assign({ name }, PM_OLD[kind], more));
+const PM_TAFL = (king, defender, attacker, kingTaken, kingNote) => ({ board: 'squares', own: 'the side taking', enemy: 'the piece taken', items: [
+  { name: 'Every piece', pics: [king, defender, attacker], slide: PM_ORTH, role: 'The king, the defenders and the attackers all move like a chess rook: any distance in a straight line, without jumping.' },
+  { name: 'Taking a piece', pics: [attacker], n: 5, centre: false, enemy: [[0, 0]], own: [[-1, 0]], step: [[1, 0]], take: [[0, 0]], role: 'Move a piece to the far side of an enemy, so that it stands between two of yours in a row or a column, and it is taken. A corner or the empty throne can stand in for one of yours.' },
+  { name: 'Taking the king', pics: [king], n: 5, centre: false, enemy: [[0, 0]], own: kingTaken, take: [[0, 0]], role: kingNote },
+] });
+const PIECE_MOVES = {
+  chess: { board: 'squares', cond: 'only from its first square', items: [
+    { name: 'King', step: PM_K8, role: 'One square any way. Castling, once, moves it two squares toward a rook that has not moved.' },
+    { name: 'Queen', slide: PM_K8 }, { name: 'Rook', slide: PM_ORTH }, { name: 'Bishop', slide: PM_DIAG },
+    { name: 'Knight', step: PM_KN, n: 5, role: 'Jumps in an L, over anything between.' },
+    { name: 'Pawn', move: [[0, 1]], cond: [[0, 2]], take: PM_FWD_TAKE, n: 5, role: 'Moves one square forward, two from its first square; takes one square diagonally forward, and a pawn that has just passed it (en passant). Becomes a queen on the far rank.' }] },
+  chaturanga: { board: 'squares', items: pmOld([['King', 'king'], ['Counsellor', 'fers'], ['Elephant', 'alfil', { role: 'Jumps exactly two squares diagonally, over anything between (the shatranj move: its true one is unknown).' }], ['Horse', 'knight'], ['Chariot', 'rook'], ['Foot soldier', 'pawn']]) },
+  shatranj: { board: 'squares', items: pmOld([['King', 'king'], ['Counsellor', 'fers'], ['Elephant', 'alfil', { role: 'Jumps exactly two squares diagonally, over anything between.' }], ['Horse', 'knight'], ['Rook', 'rook'], ['Pawn', 'pawn']]) },
+  lewischess: { board: 'squares', items: pmOld([['King', 'king'], ['Queen (fers)', 'fers'], ['Bishop (alfin)', 'alfil'], ['Knight', 'knight'], ['Rook (warder)', 'rook'], ['Pawn', 'pawn']]) },
+  courier: { board: 'squares', items: pmOld([['King', 'king'], ['Queen (fers)', 'fers'], ['Bishop (alfil)', 'alfil'], ['Courier', 'rook', { slide: PM_DIAG }], ['Fool', 'fers', { step: PM_ORTH }], ['Sage', 'king'], ['Knight', 'knight'], ['Rook', 'rook'], ['Pawn', 'pawn']]) },
+  makruk: { board: 'squares', items: pmOld([['King', 'king'], ['Seed', 'fers'], ['Nobleman', 'fers', { step: PM_DIAG.concat([[0, 1]]) }], ['Horse', 'knight'], ['Boat', 'rook'], ['Cowrie', 'pawn'], ['Turned cowrie', 'fers']]) },
+  chaturaji: { board: 'squares', items: pmOld([['King', 'king'], ['Elephant', 'rook'], ['Horse', 'knight'], ['Boat', 'alfil'], ['Pawn', 'pawn']]) },
+  fourseasons: { board: 'squares', items: pmOld([['King', 'king'], ['Rook', 'rook'], ['Knight', 'knight'], ['Alfil', 'alfil'], ['Pawn', 'pawn', { role: 'One square straight ahead, never two; takes one square diagonally ahead. Two of your pawns march up the board and two across it. At the edge it becomes a general.' }], ['General', 'fers']]) },
+  xiangqi: { board: 'points', cond: 'only across the river', items: [
+    { name: 'General', step: PM_ORTH, n: 5, palace: true, role: 'One point along a line, inside the palace. The two generals may never face each other on an open file.' },
+    { name: 'Advisor', step: PM_DIAG, n: 5, palace: true },
+    { name: 'Elephant', step: PM_AL, block: PM_DIAG, n: 5, role: 'Exactly two points diagonally, stopped by a piece in between. It never crosses the river.' },
+    { name: 'Horse', step: PM_KN, block: PM_ORTH, n: 5, role: 'One point straight, then one diagonally outward; stopped by a piece on the first point.' },
+    { name: 'Chariot', slide: PM_ORTH },
+    { name: 'Cannon', move: [[0, 1], [1, 0], [2, 0], [3, 0], [-1, 0], [-2, 0], [-3, 0], [0, -1], [0, -2], [0, -3]], screen: [[0, 2]], take: [[0, 3]], role: 'Moves like a chariot. To take, it jumps exactly one piece of either colour, here the grey one, and takes the first piece beyond it.' },
+    { name: 'Soldier', step: [[0, 1]], cond: [[1, 0], [-1, 0]], n: 5, river: -0.5, role: 'One point forward. Here it has crossed the river (blue), so it may also step one point sideways. It never goes back.' }] },
+  janggi: { board: 'points', cond: 'only inside the enemy palace', items: [
+    { name: 'General', title: 'General and guards', pics: ['General', 'Guard'], step: PM_K8, n: 5, palace: true, role: 'The general and the guards: one step along the palace lines, the diagonals included where the palace draws them. They never leave it.' },
+    { name: 'Elephant', step: [[2, 3], [3, 2], [3, -2], [2, -3], [-2, -3], [-3, -2], [-3, 2], [-2, 3]], block: [[0, 1], [1, 0], [0, -1], [-1, 0], [1, 2], [2, 1], [2, -1], [1, -2], [-1, -2], [-2, -1], [-2, 1], [-1, 2]], role: 'One point straight, then two diagonally outward; stopped by a piece anywhere on the way.' },
+    { name: 'Horse', step: PM_KN, block: PM_ORTH, n: 5, role: 'One point straight, then one diagonally outward; stopped by a piece on the first point.' },
+    { name: 'Chariot', slide: PM_ORTH, role: 'Any distance in a straight line, and along the palace diagonals.' },
+    { name: 'Cannon', screen: [[0, 1], [1, 0]], step: [[0, 2], [0, 3], [2, 0], [3, 0]], role: 'Must jump exactly one piece, here the grey ones, to move or to take, landing anywhere beyond. It may not jump or take another cannon.' },
+    { name: 'Soldier', step: [[0, 1], [1, 0], [-1, 0]], cond: PM_FWD_TAKE, n: 5, role: 'One point forward or sideways, and diagonally forward inside the enemy palace.' }] },
+  shogi: { board: 'squares', cond: 'once promoted', items: [
+    { name: 'King', step: PM_K8, n: 5 },
+    { name: 'Rook', slide: PM_ORTH, cond: PM_DIAG, role: 'As in chess. Promoted, the dragon also steps one square diagonally.' },
+    { name: 'Bishop', slide: PM_DIAG, cond: PM_ORTH, role: 'As in chess. Promoted, the horse also steps one square straight.' },
+    { name: 'Gold general', step: [[0, 1], [1, 1], [-1, 1], [1, 0], [-1, 0], [0, -1]], n: 5, role: 'One step any way but diagonally back. Promoted silvers, knights, lances and pawns move the same way.' },
+    { name: 'Silver general', step: [[0, 1]].concat(PM_DIAG), n: 5 },
+    { name: 'Knight', step: [[1, 2], [-1, 2]], n: 5, role: 'Two forward and one across, jumping: the only piece that jumps.' },
+    { name: 'Lance', slide: [[0, 1]] },
+    { name: 'Pawn', step: [[0, 1]], n: 5, role: 'One step forward, and it takes the same way.' }] },
+  jungle: { board: 'squares', items: [
+    { name: 'Every animal', pics: ['Elephant', 'Wolf', 'Cat'], n: 5, step: [[0, 1], [0, -1], [-1, 0]], water: [[1, -1], [1, 0], [1, 1], [2, -1], [2, 0], [2, 1]], role: 'One square forward, back or sideways; never into the river (blue). It takes an enemy of the same rank or lower; the rat takes the elephant, and the elephant never takes the rat.' },
+    { name: 'Rat', n: 5, step: PM_ORTH, water: [[1, -1], [1, 0], [1, 1], [2, -1], [2, 0], [2, 1]], role: 'The only swimmer: it steps into the river too. It cannot take anything as it goes in or comes out.' },
+    { name: 'Lion and tiger', pics: ['Lion', 'Tiger'], step: [[0, 1], [0, -1], [-1, 0], [3, 0]], water: [[1, -1], [1, 0], [1, 1], [2, -1], [2, 0], [2, 1]], role: 'They step like the others, and leap straight across the river along a row or a column, taking what they land on. A rat in the water on the way blocks the leap.' }] },
+  rithmo: { board: 'squares', items: [
+    { name: 'Round', glyph: 'round', step: PM_ORTH, n: 5, role: 'Exactly one square along a row or a column.' },
+    { name: 'Triangle', glyph: 'triangle', step: PM_ORTH.map(([x, y]) => [2 * x, 2 * y]), block: PM_ORTH, n: 5, role: 'Exactly two squares along a row or a column, never over another piece.' },
+    { name: 'Square', glyph: 'square', step: PM_ORTH.map(([x, y]) => [3 * x, 3 * y]), block: PM_ORTH.flatMap(([x, y]) => [[x, y], [2 * x, 2 * y]]), role: 'Exactly three squares along a row or a column, never over another piece.' },
+    { name: 'Pyramid', glyph: 'pyramid', step: PM_ORTH.flatMap(([x, y]) => [[x, y], [2 * x, 2 * y], [3 * x, 3 * y]]), role: 'One, two or three squares along a row or a column, never over another piece. Every piece takes by meeting an enemy of exactly its own value; the other captures (assault, ambuscade, siege) are in the rules.' }] },
+  brandubh: PM_TAFL('King', 'Defender', 'Attacker', [[-1, 0], [1, 0]], 'Two attackers on opposite sides take him; beside the throne it takes three, and on it four.'),
+  hnefatafl: PM_TAFL('King', 'Defender', 'Attacker', PM_ORTH, 'Attackers on all four sides take him, or three beside the throne. He cannot be taken on the edge of the board.'),
+  tablut: PM_TAFL('King', 'Swede', 'Muscovite', [[-1, 0], [1, 0]], 'Two Muscovites on opposite sides take him, like any other piece; on the throne it takes four, and beside it three.'),
+};
+PIECE_MOVES.kriegspiel = PIECE_MOVES.chess; // its own pieces are chess's, unseen by the other side
+const PM_PICS = { kriegspiel: 'chess' };
+
+const SVGNS = 'http://www.w3.org/2000/svg';
+function pmSvg(tag, attrs, parent) { const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+// The little board: n by n, the piece in the middle, forward up. One unit a square.
+function pmBoard(spec, it) {
+  const n = it.n || 7, h = (n - 1) / 2, pts = spec.board === 'points', u = 10;
+  const svg = pmSvg('svg', { viewBox: `0 0 ${n * u} ${n * u}`, class: 'pmboard', role: 'img', 'aria-label': `How the ${it.name.toLowerCase()} moves` });
+  const at = ([x, y]) => [(x + h + 0.5) * u, (h - y + 0.5) * u];
+  const inside = ([x, y]) => Math.abs(x) <= h && Math.abs(y) <= h;
+  pmSvg('rect', { x: 0, y: 0, width: n * u, height: n * u, class: 'pmground' }, svg);
+  if (pts) { // lines through the points
+    for (let i = 0; i < n; i++) { pmSvg('line', { x1: u / 2, y1: (i + 0.5) * u, x2: (n - 0.5) * u, y2: (i + 0.5) * u, class: 'pmline' }, svg); pmSvg('line', { x1: (i + 0.5) * u, y1: u / 2, x2: (i + 0.5) * u, y2: (n - 0.5) * u, class: 'pmline' }, svg); }
+  } else for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if ((r + c) % 2) pmSvg('rect', { x: c * u, y: r * u, width: u, height: u, class: 'pmdark' }, svg);
+  if (it.river != null) { const y = (h - it.river + 0.5) * u; pmSvg('rect', { x: 0, y: y - 0.3 * u, width: n * u, height: 0.6 * u, class: 'pmriver' }, svg); } // a band of water between two rows of points
+  if (it.palace) { const [a1, b1] = at([-1, 1]), [a2, b2] = at([1, -1]); pmSvg('path', { d: `M${a1} ${b1}L${a2} ${b2}M${a2} ${b1}L${a1} ${b2}`, class: 'pmline' }, svg); } // the palace's cross
+  for (const w of it.water || []) { const [cx, cy] = at(w); pmSvg('rect', { x: cx - u / 2, y: cy - u / 2, width: u, height: u, class: 'pmwater' }, svg); }
+  const centre = it.centre !== false;
+  for (const d of it.slide || []) { // a line out to the edge, a dot on every square of it
+    let k = 1; while (inside([d[0] * (k + 1), d[1] * (k + 1)])) k++;
+    const [x1, y1] = at([0, 0]), [x2, y2] = at([d[0] * k, d[1] * k]);
+    pmSvg('line', { x1, y1, x2, y2, class: 'pmray' }, svg);
+    for (let j = 1; j <= k; j++) { const [cx, cy] = at([d[0] * j, d[1] * j]); pmSvg('circle', { cx, cy, r: 1.9, class: 'pmdot' }, svg); }
+  }
+  const disc = (p, cls) => { const [cx, cy] = at(p); pmSvg('circle', { cx, cy, r: 3.6, class: cls }, svg); };
+  for (const p of it.own || []) disc(p, 'pmown');
+  for (const p of it.enemy || []) disc(p, 'pmenemy');
+  for (const p of it.screen || []) disc(p, 'pmscreen');
+  for (const p of it.block || []) { const [cx, cy] = at(p); pmSvg('rect', { x: cx - 1.5, y: cy - 1.5, width: 3, height: 3, transform: `rotate(45 ${cx} ${cy})`, class: 'pmblock' }, svg); }
+  for (const p of it.step || []) if (inside(p)) { const [cx, cy] = at(p); pmSvg('circle', { cx, cy, r: 2.4, class: 'pmdot' }, svg); }
+  for (const p of it.move || []) if (inside(p)) { const [cx, cy] = at(p); pmSvg('circle', { cx, cy, r: 2.1, class: 'pmmove' }, svg); }
+  for (const p of it.cond || []) if (inside(p)) { const [cx, cy] = at(p); pmSvg('circle', { cx, cy, r: 2.4, class: 'pmcond' }, svg); }
+  for (const p of it.take || []) { const [cx, cy] = at(p), s = 2.4; pmSvg('path', { d: `M${cx - s} ${cy - s}L${cx + s} ${cy + s}M${cx + s} ${cy - s}L${cx - s} ${cy + s}`, class: 'pmtake' }, svg); }
+  if (centre) { // the piece itself
+    const [cx, cy] = at([0, 0]), g = it.glyph;
+    if (g === 'triangle') pmSvg('path', { d: `M${cx} ${cy - 3.6}L${cx + 3.6} ${cy + 2.8}L${cx - 3.6} ${cy + 2.8}Z`, class: 'pmpiece' }, svg);
+    else if (g === 'square') pmSvg('rect', { x: cx - 3.2, y: cy - 3.2, width: 6.4, height: 6.4, class: 'pmpiece' }, svg);
+    else if (g === 'pyramid') { pmSvg('path', { d: `M${cx} ${cy - 4}L${cx + 4} ${cy + 3.2}L${cx - 4} ${cy + 3.2}Z`, class: 'pmpiece' }, svg); pmSvg('path', { d: `M${cx} ${cy - 4}L${cx} ${cy + 3.2}`, class: 'pmpieceline' }, svg); }
+    else pmSvg('circle', { cx, cy, r: 3.6, class: 'pmpiece' }, svg);
+  }
+  return svg;
+}
+// The marks a game's chart uses, each drawn as it is on the boards.
+function pmLegend(spec) {
+  const used = k => spec.items.some(it => it[k] && it[k].length), wrap = document.createElement('div'); wrap.className = 'pmlegend';
+  const add = (draw, words) => { const s = document.createElement('span'), svg = pmSvg('svg', { viewBox: '0 0 10 10', class: 'pmkey', 'aria-hidden': 'true' }); draw(svg); s.append(svg, document.createTextNode(words)); wrap.appendChild(s); };
+  if (used('step') || used('slide')) add(s => pmSvg('circle', { cx: 5, cy: 5, r: 2.4, class: 'pmdot' }, s), 'moves or takes');
+  if (used('slide')) add(s => { pmSvg('line', { x1: 0, y1: 5, x2: 10, y2: 5, class: 'pmray' }, s); pmSvg('circle', { cx: 5, cy: 5, r: 1.9, class: 'pmdot' }, s); }, 'any distance, stopped by the first piece');
+  if (used('move')) add(s => pmSvg('circle', { cx: 5, cy: 5, r: 2.1, class: 'pmmove' }, s), 'moves only');
+  if (used('take')) add(s => pmSvg('path', { d: 'M2.6 2.6L7.4 7.4M7.4 2.6L2.6 7.4', class: 'pmtake' }, s), 'takes');
+  if (used('cond')) add(s => pmSvg('circle', { cx: 5, cy: 5, r: 2.4, class: 'pmcond' }, s), spec.cond);
+  if (used('block')) add(s => pmSvg('rect', { x: 3.5, y: 3.5, width: 3, height: 3, transform: 'rotate(45 5 5)', class: 'pmblock' }, s), 'a piece here stops it');
+  if (used('own')) add(s => pmSvg('circle', { cx: 5, cy: 5, r: 3.6, class: 'pmown' }, s), spec.own || 'yours');
+  if (used('enemy')) add(s => pmSvg('circle', { cx: 5, cy: 5, r: 3.6, class: 'pmenemy' }, s), spec.enemy || 'the enemy');
+  if (used('screen')) add(s => pmSvg('circle', { cx: 5, cy: 5, r: 3.6, class: 'pmscreen' }, s), 'the piece it jumps');
+  return wrap;
+}
+function pmPics(gid, it) {
+  const C = COMPONENTS[PM_PICS[gid] || gid], box = document.createElement('div'); box.className = 'cppics pmpics';
+  if (!C) return box;
+  for (const name of it.pics || [it.name]) {
+    const c = C.items.find(x => x.name === name); if (!c) continue;
+    try { box.appendChild(c.make ? cpPhoto(c.make()) : cpFace(c.faces[0])); } catch (e) { console.warn('No picture for', name, e); } // the chart stands without it
+  }
+  if (!box.childElementCount) box.classList.add('none'); // a piece with no picture (Rithmomachia's) keeps its column, blank
+  return box;
+}
+function renderPieces() {
+  const g = play.game, spec = PIECE_MOVES[g.id], box = $('#lm-pieces'); box.innerHTML = '';
+  if (!spec) return;
+  const x = document.createElement('button'); x.className = 'panelclose'; x.setAttribute('aria-label', 'Close the chart of moves'); x.textContent = '×';
+  x.addEventListener('click', () => { showPieces(false); $('#lm-piecesBtn').focus({ preventScroll: true }); }); box.appendChild(x);
+  const h = document.createElement('h3'); h.textContent = 'How the pieces move'; box.appendChild(h);
+  const p = document.createElement('p'); p.className = 'scintro'; p.textContent = spec.items.some(it => it.centre === false) ? 'Each piece stands in the middle of its board, moving up toward the other side.' : 'Each piece stands in the middle of its board, moving up toward the other side, and every place it can reach is marked.'; box.appendChild(p);
+  box.appendChild(pmLegend(spec));
+  const C = COMPONENTS[PM_PICS[g.id] || g.id], ul = document.createElement('ul'); ul.className = 'pmlist';
+  for (const it of spec.items) {
+    const li = document.createElement('li'), t = document.createElement('div'); t.className = 'pmtext';
+    const c = C && C.items.find(x => x.name === it.name);
+    const b = document.createElement('b'); b.textContent = it.title || it.name; t.appendChild(b);
+    if (c && c.native) { const nn = document.createElement('span'); nn.className = 'cpnative'; nn.textContent = c.native; t.appendChild(nn); }
+    const r = document.createElement('span'); r.className = 'cprole'; r.textContent = it.role || (c && c.role) || ''; t.appendChild(r);
+    li.append(pmPics(g.id, it), pmBoard(spec, it), t); ul.appendChild(li);
+  }
+  box.appendChild(ul);
+}
+function showPieces(on) {
+  const box = $('#lm-pieces');
+  if (on) { showScoring(false); renderPieces(); $('#lm-rules').hidden = true; $('#lm-moves').hidden = true; $('#lm-movesBtn').setAttribute('aria-expanded', 'false'); if (typeof chatShow === 'function') chatShow(false); }
+  box.hidden = !on; $('#lm-piecesBtn').setAttribute('aria-expanded', String(on));
+}
+function piecesFor(g) { $('#lm-piecesBtn').hidden = !PIECE_MOVES[g.id]; showPieces(false); }
+$('#lm-piecesBtn').addEventListener('click', () => { hudMenu(false); showPieces($('#lm-pieces').hidden); });
 /* ---------------------------------------------------- saved games
  * A long game against the Scribe is kept in this browser at the start of each of
  * your turns (between tricks, at card tables), and comes back when you sit down
@@ -15903,7 +16259,7 @@ function renderRules(g) {
 function leaveGame() {
   if (mode !== 'play') return;
   if (play.online && !net.switching) { if (net.lobby) onlineToDesk(); else onlineLeave(); } // a desk room stays open: back to the desk
-  play.token++; clearHighlights(); clearLastMove(); $('#lm-choices').hidden = true;
+  play.token++; clearHighlights(); clearLastMove(); $('#lm-choices').hidden = true; releaseNext();
   if (play.P && play.P.leave) play.P.leave(play.ex);
   $('#lm-coach').hidden = true; $('#lm-moves').hidden = true; showScoring(false); $('#lm-choices').classList.remove('replaybar'); hudMenu(false);
   if (labelsNow) { labelsNow = null; relabel(play.ex.group); } // the exhibit on display goes back to its own default
@@ -16001,6 +16357,7 @@ const seatTag = s => {
 const multiScores = (val, tail) => (play.game.names ? [...play.game.seatList().map(s => [seatTag(s), val(s)]), ...(tail ? [tail] : [])] : null);
 function renderDice(g, r, shaking = false) {
   const d = $('#lm-dice'); d.innerHTML = ''; d.classList.toggle('shake', shaking);
+  d.classList.toggle('rows2', g.id === 'bellhammer'); // eight dice: two rows of four, so the message keeps its room
   const faces = r ? r.faces : g.pipDice ? (g.oneDie ? [1] : [1, 1]) : g.sticks ? Array(g.sticks).fill(0) : g.id === 'patolli' ? [0, 0, 0, 0, 0] : g.id === 'bellhammer' ? [0, 0, 0, 0, 0, 0, 0, 0] : [0, 0, 0, 0]; // (g.sticks: how many a table throws, where not four)
   faces.forEach((f, i) => {
     const ns = 'http://www.w3.org/2000/svg';
@@ -16036,9 +16393,9 @@ function renderDice(g, r, shaking = false) {
       e.setAttribute('fill', '#1d140c'); e.setAttribute('stroke', '#a8977a'); e.setAttribute('stroke-width', '1.2'); svg.appendChild(e);
       if (r && f) { const c = document.createElementNS(ns, 'circle'); c.setAttribute('cx', '15'); c.setAttribute('cy', '15'); c.setAttribute('r', '4'); c.setAttribute('fill', '#f2ead8'); svg.appendChild(c); }
     } else if (g.id === 'zohnahl') { // a stave: the flat side up shows its groove, red, or green on the sahe (the fourth)
-      const p = document.createElementNS(ns, 'rect'); p.setAttribute('x', '10'); p.setAttribute('y', '2'); p.setAttribute('width', '10'); p.setAttribute('height', '26'); p.setAttribute('rx', '4');
+      const p = document.createElementNS(ns, 'rect'); p.setAttribute('x', '7.5'); p.setAttribute('y', '2'); p.setAttribute('width', '15'); p.setAttribute('height', '26'); p.setAttribute('rx', '5'); // half as wide again, so the colour shows
       p.setAttribute('fill', r && f ? '#e2c48a' : '#6a4422'); p.setAttribute('stroke', '#a8977a'); p.setAttribute('stroke-width', '1.2'); svg.appendChild(p);
-      if (r && f) { const l = document.createElementNS(ns, 'rect'); l.setAttribute('x', '13.6'); l.setAttribute('y', '5'); l.setAttribute('width', '2.8'); l.setAttribute('height', '20'); l.setAttribute('fill', d.children.length === 3 ? '#2a7a4a' : '#b0281a'); svg.appendChild(l); }
+      if (r && f) { const l = document.createElementNS(ns, 'rect'); l.setAttribute('x', '12.6'); l.setAttribute('y', '5'); l.setAttribute('width', '4.8'); l.setAttribute('height', '20'); l.setAttribute('fill', d.children.length === 3 ? '#2a7a4a' : '#b0281a'); svg.appendChild(l); }
     } else if (g.id === 'puluc') { // a maize kernel, blackened on one side: black up counts
       const e = document.createElementNS(ns, 'path'); e.setAttribute('d', 'M15 4 C22 4 24 12 22 19 C20 25 17 27 15 27 C13 27 10 25 8 19 C6 12 8 4 15 4 Z');
       e.setAttribute('fill', r && f ? '#1a1410' : '#e8b830'); e.setAttribute('stroke', '#a8977a'); e.setAttribute('stroke-width', '1.2'); svg.appendChild(e);
@@ -16056,6 +16413,24 @@ function renderDice(g, r, shaking = false) {
   });
 }
 const readTime = note => Math.min(2800, 700 + note.length * 22);
+/* Pacing. Messages that come one after another (the Scribe's moves, an auction, a deal) each stay long enough to
+ * read and then make way for the next: Messages: auto, the default. Messages: step holds each until Next (or
+ * Enter). One setting for every table, kept between visits. Online play always runs on auto, so a room never waits
+ * on one player's reading. */
+const stepping = () => store.stepMsgs === true;
+let nextWaiter = null;
+function showPacing() { const on = stepping(), b = $('#lm-pacingBtn'); b.textContent = on ? 'Pace: step' : 'Pace: auto'; b.setAttribute('aria-pressed', String(on)); }
+function releaseNext() { const r = nextWaiter; nextWaiter = null; $('#lm-nextBtn').hidden = true; if (r) r(); }
+function readPause(ms) {
+  if (!stepping() || play.online) return wait(ms);
+  return new Promise(r => { releaseNext(); nextWaiter = r; const b = $('#lm-nextBtn'); b.hidden = false; b.focus({ preventScroll: true }); });
+}
+$('#lm-nextBtn').addEventListener('click', releaseNext);
+$('#lm-pacingBtn').addEventListener('click', () => {
+  store.stepMsgs = !stepping(); save(); showPacing(); if (!stepping()) releaseNext();
+  srBox.textContent = stepping() ? 'Messages wait for Next.' : 'Messages go on by themselves.';
+});
+showPacing();
 function rollText(g, r) { return g.rollName ? g.rollName(r) : g.pipDice && r.faces.length === 1 ? String(r.faces[0]) : g.pipDice ? (r.faces[0] === r.faces[1] ? `double ${r.faces[0]}s` : `${r.faces[0]} and ${r.faces[1]}`) : String(r.value); }
 // A throw is shown in the bar beside the message: the dice shaken there, then the throw. A table whose own pieces
 // lie in view (Hazard's dice, Zohn Ahl's staves) turns them in place to show it too (P.showThrow): nothing is
@@ -16199,7 +16574,7 @@ async function choose(m) {
       play.phase = 'throw'; $('#lm-throwBtn').disabled = false; return;
     }
   }
-  if (res.note) { setMsg(turnName(), res.note); await wait(readTime(res.note)); if (tok !== play.token) return; }
+  if (res.note) { setMsg(turnName(), res.note); await readPause(readTime(res.note)); if (tok !== play.token) return; }
   beginTurn(nextPl(g, after(g, play.cur || 0)));
 }
 async function aiTurn(pl = 1) {
@@ -16212,7 +16587,7 @@ async function aiTurn(pl = 1) {
         const res = await P.play(step);
         if (tok !== play.token) return;
         updateScore();
-        if (res.note) { setMsg(play.seats ? who : 'The Scribe', res.note); await wait(Math.min(1600, readTime(res.note))); if (tok !== play.token) return; }
+        if (res.note) { setMsg(play.seats ? who : 'The Scribe', res.note); await readPause(Math.min(1600, readTime(res.note))); if (tok !== play.token) return; }
       }
     }
     const r = g.roll();
@@ -16220,7 +16595,7 @@ async function aiTurn(pl = 1) {
     const moves = g.legal(pl, r.value, r);
     if (!moves.length) {
       setMsg(who, `${who} threw ${rollText(g, r)} and cannot move.`);
-      await wait(1300); if (tok !== play.token) return;
+      await readPause(1300); if (tok !== play.token) return;
       beginTurn(nextPl(g, after(g, pl))); return;
     }
     setMsg(who, `${who} threw ${rollText(g, r)}.`);
@@ -16236,11 +16611,11 @@ async function aiTurn(pl = 1) {
       markLastMove(from, to);
       if (tok !== play.token) return;
       updateScore();
-      if (res.note) setMsg(who, res.note);
+      if (res.note) { setMsg(who, res.note); if (stepping() && step !== m) { await readPause(0); if (tok !== play.token) return; } }
     }
     if (g.done(pl)) return finish(g.final ? g.final() : { winner: pl, text: g.winText ? g.winText(pl) : '' });
     if (g.extra(m, r.value)) { setMsg(who, (res.note ? res.note + ' ' : '') + `${who} throws again.`); await wait(900); if (tok !== play.token) return; aiTurn(pl); return; }
-    if (res.note) { setMsg(who, res.note); await wait(readTime(res.note) + 250); if (tok !== play.token) return; }
+    if (res.note) { setMsg(who, res.note); await readPause(readTime(res.note) + 250); if (tok !== play.token) return; }
     beginTurn(nextPl(g, after(g, pl)));
     return;
   }
@@ -16258,7 +16633,7 @@ async function aiTurn(pl = 1) {
     recordMove(pl, m, text, res);
     sfx.move(g, m, res);
     updateScore();
-    if (res.note) { setMsg(who, res.note); said = true; }
+    if (res.note) { setMsg(who, res.note); said = true; if (stepping()) { await readPause(0); if (tok !== play.token) return; said = false; } }
   }
   if (said) { await wait(1000); if (tok !== play.token) return; }
   beginTurn(nextPl(g, after(g, pl)));
@@ -17422,12 +17797,23 @@ function touchCopy() {
     hint.textContent = 'Drag to look · Joystick or tap the floor to walk · Pinch to zoom';
     STOPS[0].facts = [['Look', 'Drag the view'], ['Walk', 'Use the joystick, or tap the floor'], ['Zoom', 'Pinch, here and at the tables'], ['Visit', 'Tap an exhibit or the timeline']];
   } else {
-    hint.textContent = `Drag to look · WASD or arrows to walk · ${embedded ? 'Ctrl + scroll' : 'Scroll'} to zoom · Click an exhibit`;
-    STOPS[0].facts = [['Look', 'Drag the view'], ['Walk', 'WASD or arrow keys, or click the floor'], ['Zoom', embedded ? 'Ctrl + scroll, or pinch' : 'Scroll, or pinch'], ['Visit', 'Click an exhibit or use the timeline']];
+    hint.textContent = `Drag to look · ${walkWords()} · ${embedded ? 'Ctrl + scroll' : 'Scroll'} to zoom · Click an exhibit`;
+    const k = controls().keys;
+    STOPS[0].facts = [['Look', k === 'both' ? 'Drag the view' : `Drag the view, or the ${k === 'arrows' ? 'WASD' : 'arrow'} keys`], ['Walk', `${k === 'arrows' ? 'Arrow keys' : k === 'both' ? 'WASD or arrow keys' : 'WASD'}, or click the floor`], ['Zoom', embedded ? 'Ctrl + scroll, or pinch' : 'Scroll, or pinch'], ['Visit', 'Click an exhibit or use the timeline']];
   }
   if (current === 0 && placardOpen) renderPlacard(STOPS[0]);
 }
-const KEYMAP = { KeyW: 'f', ArrowUp: 'f', KeyS: 'b', ArrowDown: 'b', KeyA: 'l', ArrowLeft: 'l', KeyD: 'r', ArrowRight: 'r' };
+/* Keys. By default WASD walk and strafe and the arrows look, like a console's two sticks: move on the left hand,
+ * look on the right. The controls panel can swap them (southpaw: the arrows walk, WASD look), or have both walk,
+ * as the Archives first did. Held keys: f b l r to move, lu ld ll lr to look. */
+const MOVE_WASD = { KeyW: 'f', KeyS: 'b', KeyA: 'l', KeyD: 'r' }, MOVE_ARROWS = { ArrowUp: 'f', ArrowDown: 'b', ArrowLeft: 'l', ArrowRight: 'r' };
+const LOOK_WASD = { KeyW: 'lu', KeyS: 'ld', KeyA: 'll', KeyD: 'lr' }, LOOK_ARROWS = { ArrowUp: 'lu', ArrowDown: 'ld', ArrowLeft: 'll', ArrowRight: 'lr' };
+const controls = () => Object.assign({ keys: 'wasd', invert: false, joyRight: false }, store.controls || {});
+function keyAction(code) {
+  const k = controls().keys;
+  return k === 'both' ? MOVE_WASD[code] || MOVE_ARROWS[code] : k === 'arrows' ? MOVE_ARROWS[code] || LOOK_WASD[code] : MOVE_WASD[code] || LOOK_ARROWS[code];
+}
+const walkWords = () => ({ both: 'WASD or arrows to walk', arrows: 'Arrows to walk · WASD to look', wasd: 'WASD to walk · arrows to look' })[controls().keys] || 'WASD to walk · arrows to look';
 // On its own page the Archives always take the keyboard. Embedded, it only does so
 // while the pointer is over it or focus is inside it, so the host page still scrolls.
 let pointerInside = false;
@@ -17451,10 +17837,12 @@ window.addEventListener('keydown', e => {
     if (e.code === 'Escape') { if (play.selected) { select(play.selected); play.kb = -1; play.hover = null; } else leaveGame(); }
     return;
   }
-  if (KEYMAP[e.code]) { keys.add(KEYMAP[e.code]); camTween = null; stopTour(); e.preventDefault(); }
+  const k = keyAction(e.code);
+  if (k) { keys.add(k); camTween = null; stopTour(); e.preventDefault(); }
 });
 window.addEventListener('keyup', e => {
-  if (KEYMAP[e.code]) { keys.delete(KEYMAP[e.code]); if (!keys.size && mode === 'gallery') settleNearest(); }
+  const k = keyAction(e.code);
+  if (k) { keys.delete(k); if (k.length === 1 && !['f', 'b', 'l', 'r'].some(x => keys.has(x)) && mode === 'gallery') settleNearest(); } // after walking, not after looking
 });
 window.addEventListener('blur', () => keys.clear());
 function settleNearest() {
@@ -17473,6 +17861,32 @@ function settleNearest() {
   }
 }
 
+/* ------------------------------------------------------------- controls
+ * Three settings in the Help and settings panel (the ? button), beside which way dragging turns: which keys walk
+ * and which look (WASD and arrows; swapped for a southpaw; or both walking), looking up and down with the keys
+ * normal or inverted, and the touch joystick on the left or the right. Kept in this browser, for every visit. */
+function applyControls() { root.classList.toggle('joyright', controls().joyRight); }
+function renderControls() {
+  const c = controls();
+  for (const b of helpPanel.querySelectorAll('[data-keys]')) b.setAttribute('aria-checked', String(b.dataset.keys === c.keys));
+  for (const b of helpPanel.querySelectorAll('[data-inv]')) b.setAttribute('aria-checked', String((b.dataset.inv === '1') === !!c.invert));
+  for (const b of helpPanel.querySelectorAll('[data-joy]')) b.setAttribute('aria-checked', String((b.dataset.joy === '1') === !!c.joyRight));
+}
+function setControls(patch) {
+  store.controls = Object.assign(controls(), patch); save();
+  keys.clear(); applyControls(); renderControls(); touchCopy();
+}
+for (const b of helpPanel.querySelectorAll('[data-keys]')) b.addEventListener('click', () => setControls({ keys: b.dataset.keys }));
+for (const b of helpPanel.querySelectorAll('[data-inv]')) b.addEventListener('click', () => setControls({ invert: b.dataset.inv === '1' }));
+for (const b of helpPanel.querySelectorAll('[data-joy]')) b.addEventListener('click', () => setControls({ joyRight: b.dataset.joy === '1' }));
+// Arrow keys move between the choices of a group, as in the drag setting above them.
+for (const seg of [...helpPanel.querySelectorAll('.seg')].slice(1)) seg.addEventListener('keydown', e => {
+  if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) return;
+  const bs = [...seg.querySelectorAll('[role="radio"]')], i = bs.findIndex(b => b.getAttribute('aria-checked') === 'true');
+  const n = bs[(i + (e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? bs.length - 1 : 1)) % bs.length];
+  e.preventDefault(); e.stopPropagation(); n.click(); n.focus();
+});
+applyControls(); renderControls();
 /* -------------------------------------------------------------- loop */
 const clock = new THREE.Clock();
 let t = 0;
@@ -17533,6 +17947,8 @@ function step() {
     if (keys.has('r')) cam.pos.addScaledVector(r, sp); if (keys.has('l')) cam.pos.addScaledVector(r, -sp);
     if (jf) cam.pos.addScaledVector(f, sp * jf);
     if (jt) cam.yaw -= jt * 1.7 * dt;
+    if (keys.has('ll')) cam.yaw += 1.8 * dt; if (keys.has('lr')) cam.yaw -= 1.8 * dt; // looking, on the keys the controls give it
+    if (keys.has('lu') || keys.has('ld')) { const up = (keys.has('lu') ? 1 : 0) - (keys.has('ld') ? 1 : 0); cam.pitch = Math.max(-0.95, Math.min(0.7, cam.pitch + up * (controls().invert ? -1 : 1) * 1.1 * dt)); }
     cam.pos.x = Math.max(-1.3, Math.min(1.3, cam.pos.x)); cam.pos.z = Math.max(HALL.zFar + 3.2, Math.min(HALL.zNear - 0.8, cam.pos.z));
     cam.pos.y += (1.62 - cam.pos.y) * Math.min(1, dt * 4);
     $('#lm-hint').style.opacity = 0;
@@ -17671,8 +18087,8 @@ async function boot() {
 }
 // Inspect the live state from the console with ?debug in the address.
 if (/[?&]debug\b/.test(location.search)) {
-  window.__archives = { crFace, art: printArt,
-    renderer, scene, RES, mergeStats, play, GAMES, PRES, STOPS, cam, view, joy, camera, choose, humanThrow, startGame, leaveGame, goStop, scribe, bootTimes, select, music,
+  window.__archives = { crFace, art: printArt, pieceMoves: PIECE_MOVES, components: COMPONENTS,
+    renderer, scene, RES, mergeStats, play, GAMES, PRES, STOPS, cam, view, joy, camera, choose, humanThrow, startGame, leaveGame, goStop, scribe, bootTimes, select, music, store, openVault, setControls, keys,
     // Put the camera at an exhibit straight away, without the glide (for slow test machines).
     jump(id) {
       const i = STOPS.findIndex(x => x.id === id); goStop(i, false); showPlacard(false);

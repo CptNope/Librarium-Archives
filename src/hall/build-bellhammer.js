@@ -93,17 +93,19 @@ function bhGavel() {
 }
 function buildBellhammer(group) {
   const y = cardTable(group, ['#2c5a34', '#27512f', '#33653c', '#224a2a'], 1.12, 0.9), shown = [];
+  group.userData.bhCards = {}; // the table moves each card to its owner once sold
   for (const card of BH_ORDER) {
     const edge = new THREE.MeshStandardMaterial({ color: 0xe8dcc0, roughness: 0.7 });
     const m = new THREE.Mesh(new THREE.BoxGeometry(BH_CARD_W, 0.002, BH_CARD_H), [edge, edge, new THREE.MeshStandardMaterial({ map: bhCardTexture(card), roughness: 0.6 }), new THREE.MeshStandardMaterial({ color: 0x6a4a20 }), edge, edge]);
     const at = bhCardSpot(card); m.position.set(at.x, y + 0.001, at.z); group.add(m);
+    group.userData.bhCards[card] = m;
   }
   const bowl = bhBowl(); bowl.position.set(-0.08, y, -0.07); group.add(bowl); group.userData.bowl = bowl;
   const gavel = bhGavel(); gavel.position.set(0.12, y, -0.08); gavel.rotation.y = 0.4; group.add(gavel); group.userData.gavel = gavel;
   // On display: the dice as just thrown (a three, a five and the bell up, the rest blank), and counters in the bowl.
   BH_MARKS.forEach((mk, k) => {
     const d = bhDie(mk), up = mk === 3 || mk === 5 || mk === 'bell';
-    d.position.set(-0.1 + (k % 4) * 0.055, y + BH_DIE / 2, 0.08 + ((k / 4) | 0) * 0.06);
+    d.position.set(-0.1 + (k % 4) * 0.055, y + BH_DIE / 2, 0.035 + ((k / 4) | 0) * 0.06);
     d.rotation.set(up ? 0 : Math.PI / 2, k * 0.7, 0);
     group.add(d); shown.push(d);
   });
