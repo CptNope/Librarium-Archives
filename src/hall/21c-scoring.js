@@ -15,6 +15,13 @@ const scTrump = (G, fallback = 1) => (G && G.trump >= 0 && G.trump < 4 ? G.trump
  * cowries and pyramids: 1 marked, 0 not. Dice: the pips up. Bell and Hammer's dice: 1 to 6, 0 blank, b a bell, h
  * the hammer. 'card:bell' is one of Bell and Hammer's picture cards. Drawn once and kept. */
 const SC_PIC = new Map();
+// A tall tile's face turned on its side, for a chart row: { image, thumb } as scThumb wants. Kept once drawn.
+function scSideways(key, img, thumb) {
+  if (SC_PIC.has(key)) return SC_PIC.get(key);
+  const cv = document.createElement('canvas'); cv.width = img.height; cv.height = img.width; const g = cv.getContext('2d');
+  g.translate(cv.width, 0); g.rotate(Math.PI / 2); g.drawImage(img, 0, 0);
+  const t = { image: cv, thumb }; SC_PIC.set(key, t); return t;
+}
 const SC_STICK = { sticks: ['#efe4c8', '#2a1d14'], hounds: ['#e6d3a8', '#3a2414'], yut: ['#e8d8b0', '#5a3a1c'], tab: ['#d9c78f', '#3e5a2a'], staves: ['#d8b880', '#7a5228'] };
 const SC_DIE = '#efe6d2', SC_PIP = '#2a1a10';
 function scThrowPic(id) {
@@ -671,6 +678,38 @@ const SCORING = {
         { name: 'Played without proposing, or refused the first proposal, and lost', note: 'to the other player', cards: [], pts: '2' }] },
       { head: 'Every suit ranks', rows: [{ name: 'King, queen, jack, ace, ten, nine, eight, seven', cards: [12, 11, 10, 0, 9, 8, 7, 6].map(r => SC_FR(1, r)), pts: '' }] }],
     foot: 'The first to 5 points wins.',
+  },
+  tiengow: { // the ranks follow tgCombo and tgBeats in src/rules/tiengow.js; tiles are numbered as the rules number them
+    face: t => scSideways('tg' + t, tgFaceMat(t).map.image, 0.17), // laid on their side, so a row stays short
+    title: 'Tiles, sets and settling at Tien Gow',
+    intro: 'A play beats only a higher play of the very same kind: a civil tile a lower civil tile, a military pair a lower military pair, a set of three made two-and-one a lower one made two-and-one. Anything else is played face down.',
+    sections: [
+      { head: 'Civil tiles, highest first: two of each', rows: [
+        { name: 'Heaven', note: '6-6', cards: [0], pts: '1st' }, { name: 'Earth', note: '1-1', cards: [2], pts: '2nd' },
+        { name: 'Man', note: '4-4', cards: [4], pts: '3rd' }, { name: 'Harmony', note: '1-3', cards: [6], pts: '4th' },
+        { name: 'Plum Flower', note: '5-5', cards: [8], pts: '5th' }, { name: 'Long Three', note: '3-3', cards: [10], pts: '6th' },
+        { name: 'Bench', note: '2-2', cards: [12], pts: '7th' }, { name: 'Tiger\'s Head', note: '5-6', cards: [14], pts: '8th' },
+        { name: 'Red Head Ten', note: '4-6', cards: [16], pts: '9th' }, { name: 'Long Leg Seven', note: '1-6', cards: [18], pts: '10th' },
+        { name: 'Red Mallet Six', note: '1-5', cards: [20], pts: '11th' }] },
+      { head: 'Military tiles, highest first: one of each, the two of a number equal', rows: [
+        { name: 'Nines', cards: [22, 23], pts: '1st' }, { name: 'Eights', cards: [24, 25], pts: '2nd' },
+        { name: 'Sevens', cards: [26, 27], pts: '3rd' }, { name: 'Six', cards: [28], pts: '4th' },
+        { name: 'Fives', cards: [29, 30], pts: '5th' }, { name: 'Three', cards: [31], pts: '6th' }] },
+      { head: 'Pairs: each beats only a higher pair of its own kind', rows: [
+        { name: 'Civil pairs', note: 'two of a civil kind, ranked as the tiles', cards: [0, 1], pts: '' },
+        { name: 'Mixed pairs', note: 'Heaven and a nine, then Earth and an eight, Man and a seven, Harmony and a five', cards: [0, 22], pts: '' },
+        { name: 'Military pairs', note: 'two nines, then two eights, two sevens, two fives', cards: [22, 23], pts: '' },
+        { name: 'The Supreme pair', note: 'the six and the three: wins when led, beats nothing otherwise', cards: [28, 31], pts: '+2 each' }] },
+      { head: 'Sets of three and four: one family, Heaven and Nine highest', rows: [
+        { name: 'Two civil and one military', note: 'Heaven Heaven Nine, Earth Earth Eight, Man Man Seven, Harmony Harmony Five', cards: [0, 1, 22], pts: '' },
+        { name: 'One civil and both military', note: 'Heaven Nine Nine, and so on', cards: [0, 22, 23], pts: '' },
+        { name: 'All four', note: 'two civil and both military of a family', cards: [0, 1, 22, 23], pts: '+4 each' }] },
+      { head: 'Settling the hand: whoever takes the last trick wins it', rows: [
+        { name: 'Four tricks', note: 'even with the winner', cards: [], pts: '0' },
+        { name: 'Fewer than four', note: 'pay the winner the difference', cards: [], pts: '−' },
+        { name: 'More than four', note: 'the winner pays you the difference', cards: [], pts: '+' },
+        { name: 'No tricks at all', note: 'pay the winner', cards: [], pts: '−5' }] }],
+    foot: 'Every payment to or from the banker is doubled, and doubled again if the winner took all eight tricks. A trick won with the Supreme pair collects 2 from each other player; one won with a set of four, 4.',
   },
   whist: {
     face: scFrench,

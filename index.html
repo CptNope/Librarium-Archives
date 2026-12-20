@@ -132,6 +132,7 @@
         <div class="level" id="lm-variant" role="group" aria-label="Game variant" hidden></div>
         <button class="hudbtn" id="lm-movesBtn" hidden aria-expanded="false" aria-controls="lm-moves">Moves</button>
         <button class="hudbtn" id="lm-marksBtn" aria-pressed="true" title="Ring the pieces you can move and the places they can go (M)">Hints: on</button>
+        <button class="hudbtn" id="lm-pacingBtn" aria-pressed="false" title="Messages. Auto: each stays long enough to read, then the game goes on. Step: each waits for Next. One setting for every table.">Pace: auto</button>
         <button class="hudbtn" id="lm-saveBtn" hidden title="Save this game to a file, to carry on later at the Games Desk">Save</button>
         <button class="hudbtn" id="lm-rulesBtn" aria-expanded="false" aria-controls="lm-rules">Rules</button>
       </div>
@@ -165,6 +166,7 @@
       <div class="msg" id="lm-msg" aria-live="polite"></div>
       <div class="choices" id="lm-choices" role="group" aria-label="Choices" hidden></div>
       <button class="btn primary" id="lm-throwBtn">Throw</button>
+      <button class="btn primary" id="lm-nextBtn" hidden title="On to the next message (Enter)">Next</button>
       <button class="btn" id="lm-passBtn" hidden>Pass</button>
       <button class="btn" id="lm-undoBtn" hidden title="Take back your last move">Undo</button>
       <button class="btn" id="lm-hintBtn" hidden title="Ask the Scribe for a good move">Hint</button>

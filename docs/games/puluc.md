@@ -74,7 +74,7 @@ flowchart TD
 4. Land on an enemy piece and you take it prisoner: your piece sits on top of it, and the tower turns round and heads back to your house, taking any piece it lands on as it goes. A tower belongs to whoever is on top, so the enemy can land on it and take the whole tower, freeing their own pieces in it.
 5. A piece that runs off the far end of the road goes home to your house, to come out again. A tower that gets home kills the enemy pieces in it, and yours in it are free again.
 6. With Free your own from a tower on (under Options), as R. C. Bell allows: when a tower of yours holds one of your stones under an enemy one, you may move just the part from that enemy stone up, and leave your stone free on the space.
-7. Kill all five of the Scribe's pieces to win.
+7. Kill all five of the Scribe's pieces to win. If every piece a side has left is a prisoner in the other's towers, with none in its house to come out, it can never move again, and it has lost: the game ends there, without carrying the prisoners home.
 
 **Source:** After R. C. Bell, Board and Table Games from Many Civilizations (1960), from Karl Sapper's account of the Kekchi Maya (1906). Bell's rescue of a piece from the middle of a tower is an option, off unless chosen, so your pieces in a tower go free when it gets home; and after 200 throws each, the side that has killed more pieces wins: those are our choices.
 

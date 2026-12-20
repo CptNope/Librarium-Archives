@@ -254,6 +254,8 @@
 #lm-app .hudbottom{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));width:min(560px,calc(100vw - 32px));display:flex;align-items:center;gap:14px;background:var(--panel);border:1px solid var(--line);padding:12px 14px;border-radius:3px;box-shadow:0 14px 40px rgba(0,0,0,.5)}
 #lm-app .dice{display:flex;gap:6px;flex:0 0 auto}
 #lm-app .dice svg{width:30px;height:30px}
+#lm-app .dice.rows2{display:grid;grid-template-columns:repeat(4,auto);gap:2px 4px}
+#lm-app .dice.rows2 svg{width:24px;height:24px}
 #lm-app .dice.shake svg{animation:shake .12s linear infinite alternate}
 @keyframes shake{from{transform:rotate(-12deg) translateY(-2px)}to{transform:rotate(12deg) translateY(2px)}}
 #lm-app .msg{flex:1;min-width:0;font-size:14px;line-height:1.35}
@@ -376,6 +378,7 @@
   #lm-app .hudtitle{font-size:18px;width:100%}
   #lm-app .hudbottom{gap:10px;padding:10px}
   #lm-app .dice svg{width:24px;height:24px}
+  #lm-app .dice.rows2 svg{width:20px;height:20px}
 }
 @media (prefers-reduced-motion:reduce){
   #lm-app .placard,#lm-app .loader,#lm-app .hint{transition:none}

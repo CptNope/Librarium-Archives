@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.81.0: notes from Librarium Games, first part
+
+The first fixes from Librarium Games' second round of patch notes.
+
+- **Bell and Hammer:** each card, once sold, slides over beside its owner's counters and turns to face them, so you can see who owns what at a glance. It replaces the counter of the owner's colour that sat on the card. The eight dice in the message bar sit in two rows of four, so the message has room again. The dice on the table sit nearer the bowl, clear of your cards.
+- **Puluc:** when every piece a side has left is a prisoner in the other's towers, with none in its house to come out, the game ends there, without playing out the towers carrying them home. The rules say so.
+- **Tien Gow:** a chart under Scoring: the eleven civil tiles and six military numbers in order, the civil, mixed and military pairs, the Supreme pair, the sets of three and four, and how the hand is settled, each with the tiles themselves.
+- **Zohn Ahl:** the staves in the message bar are half as wide again, so the colour of each groove shows.
+- **Pace:** a new setting beside Hints. Pace: auto (the default) lets messages go on by themselves, as before. Pace: step holds each until Next (or Enter): the Scribe's moves, auctions and deals at every table. One setting for every table, remembered; online play always runs on auto.
+- **Tests:** Puluc ending on a last piece taken prisoner, and not while a piece is still in its house.
+
 ## 0.80.0: Generala, Tien Gow and Kriegspiel
 
 Three new playable exhibits, against the Scribe, with friends at one screen, online, and as print and play.
