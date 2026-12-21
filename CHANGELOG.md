@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.83.0: pieces that read the right way up
+
+From Librarium Games' Version 2 notes: on the Xiangqi, Janggi and Jungle tables the characters lay sideways to both players.
+
+- **Xiangqi, Janggi, Jungle:** every piece now reads upright to whoever is looking, both sides' pieces alike, in the original script or in English. At one screen and against the Scribe they face the near seat; online, the player in the far seat sees them all turned to face them. The cause was the way a disc's top face is mapped; a new `capReads` remaps it (`src/hall/03b-labels.js`). Janggi's octagonal pieces keep a flat edge toward each player.
+- Shogi's pieces are left as they are: their wedge points at the opponent, which is how the game shows whose piece is whose.
+- **Tests:** a browser test that the pieces face the near seat, and the far seat when it is the one looking.
 ## 0.82.0: notes from Librarium Games, the hall
 
 The second part of Librarium Games' Version 2 notes: the placards, print and play, the keys and the credits. (0.81.0 has the first part, the tables.)

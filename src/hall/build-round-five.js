@@ -85,8 +85,8 @@ function jgFace(pl, t) {
 const jgSideMat = new THREE.MeshStandardMaterial({ color: 0xd9c9a0, roughness: 0.5 });
 function jgPiece(pl, t) {
   const r = JG_R[t], top = new THREE.MeshStandardMaterial({ map: jgFace(pl, t), roughness: 0.45 });
-  const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 1.04, 0.018, 8), [jgSideMat, top, jgSideMat]);
-  m.rotation.y = Math.PI / 8; m.userData.mats = [top]; m.userData.pl = pl; m.userData.t = t; return m;
+  const m = new THREE.Mesh(capReads(new THREE.CylinderGeometry(r, r * 1.04, 0.018, 8).rotateY(Math.PI / 8)), [jgSideMat, top, jgSideMat]); // a flat edge toward each player
+ m.userData.mats = [top]; m.userData.pl = pl; m.userData.t = t; return m;
 }
 function buildJanggi(group) {
   const W = 8 * XQ_S + 0.12, D = 9 * XQ_S + 0.12;

@@ -26,7 +26,7 @@ const errors = [];
 
 // Held keys are tested by how far they move, with slack: headless frames are slow, and the loop caps each one at 0.05 s.
 // Every table a test touches is marked as seen, so its rules panel stays shut; the Scribe plays Gentle to keep it quick.
-const SEEN = ['generala', 'tiengow', 'kriegspiel', 'newqueen', 'chess', 'dotsboxes', 'ur', 'snakes', 'tables', 'zohnahl', 'chinese', 'chaturaji', 'gin', 'touring', 'bao', 'scopa', 'patience', 'cassino', 'faro', 'bridge', 'euchre', 'puluc', 'salvo', 'poker', 'mehen', 'surakarta', 'vingtun', 'liubo', 'pegs', 'dudo', 'dara', 'adugo', 'toguz', 'sholo', 'sungka', 'durak'];
+const SEEN = ['xiangqi', 'janggi', 'jungle', 'generala', 'tiengow', 'kriegspiel', 'newqueen', 'chess', 'dotsboxes', 'ur', 'snakes', 'tables', 'zohnahl', 'chinese', 'chaturaji', 'gin', 'touring', 'bao', 'scopa', 'patience', 'cassino', 'faro', 'bridge', 'euchre', 'puluc', 'salvo', 'poker', 'mehen', 'surakarta', 'vingtun', 'liubo', 'pegs', 'dudo', 'dara', 'adugo', 'toguz', 'sholo', 'sungka', 'durak'];
 async function open(path = 'index.html') {
   page = await browser.newPage({ viewport: { width: 900, height: 560 } });
   page.on('pageerror', e => errors.push(String(e).slice(0, 300)));
@@ -122,15 +122,17 @@ test('a placard has only its Play button below; print and play is in the lobby v
 test('WASD walks and the arrows look; the controls can swap them for a southpaw', { timeout: LONG }, async () => {
   const hold = async (key, ms = 400) => { await page.keyboard.down(key); await sleep(ms); await page.keyboard.up(key); await sleep(150); };
   const at = () => page.evaluate(() => { const c = window.__archives.cam; return { z: c.pos.z, x: c.pos.x, yaw: c.yaw }; });
+  // Each check starts facing down the open aisle with nothing focused, so a wall or a desk never stops the walk.
+  const reset = () => page.evaluate(() => { const A = window.__archives; A.cam.yaw = 0; A.cam.pitch = 0; A.cam.pos.x = 0; A.keys.clear(); document.activeElement && document.activeElement.blur(); });
   await page.evaluate(() => { const A = window.__archives; A.leaveGame(); A.jump('hall'); A.setControls({ keys: 'wasd' }); document.activeElement && document.activeElement.blur(); });
-  let a = await at(); await hold('ArrowLeft'); let b = await at();
+  await reset(); let a = await at(); await hold('ArrowLeft'); let b = await at();
   assert.ok(b.yaw > a.yaw + 0.05 && Math.abs(b.z - a.z) < 0.05, `the left arrow turns: ${JSON.stringify([a, b])}`);
-  a = await at(); await hold('KeyW'); b = await at();
+  await reset(); a = await at(); await hold('KeyW', 600); b = await at();
   assert.ok(Math.hypot(b.x - a.x, b.z - a.z) > 0.1 && Math.abs(b.yaw - a.yaw) < 0.01, 'W walks');
   await page.evaluate(() => window.__archives.setControls({ keys: 'arrows' }));
-  a = await at(); await hold('KeyA'); b = await at();
+  await reset(); a = await at(); await hold('KeyA'); b = await at();
   assert.ok(b.yaw > a.yaw + 0.05, 'southpaw: A turns');
-  a = await at(); await hold('ArrowUp'); b = await at();
+  await reset(); a = await at(); await hold('ArrowUp', 600); b = await at();
   assert.ok(Math.hypot(b.x - a.x, b.z - a.z) > 0.1, 'southpaw: the up arrow walks');
   await page.evaluate(() => window.__archives.setControls({ keys: 'wasd' }));
 });
@@ -145,6 +147,22 @@ test('the hall draws in few calls: static meshes are merged and far exhibits are
   const merged = await page.evaluate(() => window.__archives.mergeStats.merged);
   assert.ok(merged > 1000, `only ${merged} meshes merged away`);
   for (const id of ['wing4', 'wing6']) { const n = await calls(id); assert.ok(n < 800, `${n} draw calls at ${id}`); }
+});
+
+test('xiangqi, janggi and jungle: every piece reads upright to whoever is looking', { timeout: LONG * 2 }, async () => {
+  for (const id of ['xiangqi', 'janggi', 'jungle']) {
+    await sit(id); await yourTurn();
+    const r = await page.evaluate(() => {
+      const A = window.__archives, P = A.play, yaws = () => [...new Set(P.ex.pieces.filter(m => m.visible).map(m => +m.rotation.y.toFixed(3)))];
+      const near = yaws();
+      P.online = { seat: 1 }; P.P.setup(P.ex); const far = yaws(); // the far seat, as online: the same pieces, turned round
+      P.online = null; P.P.setup(P.ex);
+      return { near, far };
+    });
+    assert.deepEqual(r.near, [0], `${id}: both sides' pieces face the near seat`);
+    assert.deepEqual(r.far, [3.142], `${id}: online, the far seat sees them all face it`);
+    await page.evaluate(() => window.__archives.leaveGame());
+  }
 });
 
 test('chess: the Scribe answers from its worker; Undo, the move list, and a resumed game', { timeout: LONG * 3 }, async () => {

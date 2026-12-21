@@ -60,6 +60,8 @@ Online play is off unless you set the shortcode's online attribute (or the widge
 
 == Changelog ==
 
+= 0.83.0 =
+* Xiangqi, Janggi and Jungle: every piece now reads upright to whoever is looking, online from either seat.
 = 0.82.0 =
 * The placards keep only their Play button; print and play moves to a vault at the Games Desk, each PDF unlocked by beating the Scribe at its table.
 * WASD walks and the arrow keys look, with settings for southpaws, inverted looking and the joystick side. New credits.
