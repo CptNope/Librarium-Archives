@@ -60,6 +60,8 @@ Online play is off unless you set the shortcode's online attribute (or the widge
 
 == Changelog ==
 
+= 0.85.0 =
+* Touring for three, four (two pairs) and six (three pairs), with friends at one screen or online.
 = 0.84.0 =
 * A Pieces chart at the chess and tafl tables: each piece beside a small board marked with how it moves.
 = 0.83.0 =

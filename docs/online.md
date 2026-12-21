@@ -75,7 +75,7 @@ At a table for three or four, the online panel asks **who plays** before you ope
 | 4 people | Every seat is a person |
 | 2 people at a table for three (Skat, Ombre) | You sit South, your friend next to you (West at Skat, East at Ombre), and the Scribe takes the third seat |
 | 3 people at a table for three | Every seat is a person |
-| At Hearts, Poker, Vingt-et-un and Liar's Dice (three to six), and Durak (two to six), Generala (two to four), and Pope Joan and Nain Jaune (three to eight), any size of table | The people take the first seats round from South (two people at a table of four sit across); the Scribe plays the rest |
+| At Hearts, Poker, Vingt-et-un and Liar's Dice (three to six), and Durak (two to six), Generala (two to four), Touring (two, three, four or six), and Pope Joan and Nain Jaune (three to eight), any size of table | The people take the first seats round from South (two people at a table of four sit across; at Touring for four, as partners or opponents, as the host chooses); the Scribe plays the rest |
 
 - **The game begins when everyone has joined.** Send the code or the link to each friend. The panel counts who is in ("2 of 4 players have joined"), and a fifth person is told the room is full.
 - **Your hand is always the near one.** The table turns so each player sits at the near side, with the others where they really sit: partner across, left and right opponents to the sides.

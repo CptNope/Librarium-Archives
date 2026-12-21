@@ -105,7 +105,7 @@ for (const id of ROUNDS) {
       if (g.variants) g.setVariant(g.variants[0].id); g.init();
       assert.equal(g.n, n);
       if (g.hands || g.cups) { // (Generala deals nothing: everyone throws the same five dice)
-        const sizes = (g.hands || g.cups).slice(0, n).map(h => h.length); // (at Liar's Dice, the dice under each cup)
+        const sizes = (g.hands || g.cups).slice(0, n).map((h, s) => h.length - (g.drawn != null && s === g.toMove ? 1 : 0)); // (at Liar's Dice, the dice under each cup; at Touring the first player has drawn already)
         assert.ok(sizes.every(k => k === sizes[0]) && sizes[0] >= (id === 'vingtun' ? 0 : 5), `${id} for ${n}: even hands (${sizes})`); // (at Vingt-et-un the stakes come before the deal)
       }
       assert.equal(g.SEATS.length >= n && new Set(g.seatList().map(s => g.who(s))).size, n, `${id} for ${n}: a name for every seat`);
@@ -123,4 +123,4 @@ for (const id of ROUNDS) {
     g.seats = 4; delete g.people; g.init(); assert.equal(g.n, 4, `${id}: four when nothing says otherwise`);
   });
 }
-test('the card tables whose seats are chosen', () => assert.deepEqual(ROUNDS.sort(), ['dudo', 'durak', 'generala', 'hearts', 'nainjaune', 'poker', 'popejoan', 'vingtun']));
+test('the card tables whose seats are chosen', () => assert.deepEqual(ROUNDS.sort(), ['dudo', 'durak', 'generala', 'hearts', 'nainjaune', 'poker', 'popejoan', 'touring', 'vingtun']));

@@ -323,6 +323,32 @@ test('touring: a Go and miles are played where they belong, and every one of the
   await leave();
 });
 
+test('touring for three, four and six: every hand and every car on the table, and a delay rung on the car it stops', { timeout: LONG * 3 }, async () => {
+  for (const n of [3, 4, 6]) {
+    await sit('touring'); await sleep(1500);
+    await page.evaluate(n => document.querySelector(`#lm-variant [aria-label="${n} players"]`).click(), n); await sleep(2500);
+    const s = await page.evaluate(() => {
+      const M = window.__archives, T = M.GAMES.touring, P = M.PRES.touring;
+      const rows = T.carList().map(k => P.rowOf(k)), spots = new Set(rows.map(r => `${r.battle},${r.z}`));
+      const hands = new Set(T.seatList().map(p => P.handAt(p).slice(0, 2).join(',')));
+      return { n: T.n, cars: T.cars, meshes: P.mesh.size, rows: spots.size, hands: hands.size, score: document.getElementById('lm-score').textContent, ring: P.ringFor({ on: T.cars - 1 }) && P.ringFor({ on: T.cars - 1 }).toArray() };
+    });
+    assert.equal(s.n, n); assert.equal(s.cars, n === 3 ? 3 : n / 2, `${n}: a car each, or one for each pair`);
+    assert.equal(s.meshes, 100, `${n}: a hundred cards laid out`); assert.equal(s.rows, s.cars, `${n}: a row for every car`); assert.equal(s.hands, n, `${n}: a place for every hand`);
+    assert.ok(s.ring, `${n}: a delay can be rung on a car`);
+    if (n === 4) assert.match(s.score, /You and North/);
+    // A few turns as the Scribe would play them.
+    for (let k = 0; k < 4; k++) {
+      await page.waitForFunction(() => { const T = window.__archives.GAMES.touring; return T.over || (T.toMove === 0 && window.__archives.play.moves.length); }, null, { timeout: LONG });
+      await page.evaluate(async () => { const M = window.__archives, T = M.GAMES.touring; if (T.over) return; for (const m of T.aiPlan()) await M.choose(Object.assign({}, m, { pl: 0 })); });
+      await sleep(600);
+    }
+    assert.equal(await page.evaluate(() => window.__archives.PRES.touring.mesh.size), 100, `${n}: still a hundred cards`);
+    await page.evaluate(() => document.querySelector('#lm-variant [aria-label="2 players"]').click()); await sleep(1500); // back to two for the other tests
+    await leave();
+  }
+});
+
 test('throws: shown beside the message, and Zohn Ahl\'s own staves turn in place to show the throw', { timeout: LONG * 2 }, async () => {
   for (const id of ['ur', 'zohnahl']) try {
     await sit(id); await sleep(1500);

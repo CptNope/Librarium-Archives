@@ -284,7 +284,7 @@ timeline
 | Chinese checkers (Stern-Halma) | 1892 CE | Still played | Playable, for two, three, four or six, with ten marbles each |
 | Kriegspiel | 1899 CE (Henry Michael Temple) | Still played | Playable: chess with an umpire, each side seeing only its own pieces; against a blind Scribe, with a friend at this screen, or online |
 | The Landlord's Game | 1904 CE | Survive in the patent | Playable, on a board read from the patent drawing |
-| Touring | 1906 CE (United States) | Survive in the patent | Playable: the 1906 pack of 100 cards, a 50-mile trip finished exactly, against the Scribe or online |
+| Touring | 1906 CE (United States) | Survive in the patent | Playable: the 1906 pack of 100 cards, a 50-mile trip finished exactly, for two, three, four (two pairs) or six (three pairs), against the Scribe, with friends at one screen, or online |
 | L'Attaque | 1909 CE (Edan's patent) | Survive in print | Playable: 36 pieces a side with hidden ranks, against the Scribe, with a friend at this screen, or online |
 | Gin Rummy | 1909 CE (New York) | Still played | Playable: two-handed, knocking, gin and undercuts, to 100 or 50 |
 | Contract Bridge | 1925 CE (Vanderbilt's scoring) | Still played | Playable: four seats, a full auction, dummy, Chicago or a rubber |

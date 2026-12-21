@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.85.0: Touring for three, four and six
+
+From Librarium Games' Version 2 notes: Touring with 3 players (1v1v1), 4 (2v2) and 6 (2v2v2), online included.
+
+- **Players: 2, 3, 4 or 6**, beside Play at the Touring table. Three each drive their own car. Four and six play in pairs, partners across the table driving one car together, as at Mille Bornes, its descendant: either partner's mileage, Go or remedy goes on the shared car, and the pair wins together. Play passes to the left; the dealer moves round.
+- **A delay is aimed.** With three cars, a delay card offers every moving car: click the card, then the ring on the Go pile of the car to stop (the Scribe picks the car furthest along). Country and City Limits still set the road for every car.
+- **The table** lays out each car's trip and Go pile, yours near; with three cars the other two share the far side. The other hands lie face down round the edge, on the sides as well. The score line names each car by its drivers ("You and North 23 · West and East 12").
+- **At one screen and online**, every seat can go to a friend, as at Hearts: the hand-off screen at one device, or the host's choice of table size and people online (two people at four as partners or opponents). The referee's view keeps every other hand hidden.
+- **Docs:** the rules text, the exhibit and online guides, the engine notes. **Tests:** rules tests for the shared car, play to the left, the pair's win and the aimed delay; whole games between Scribes at three, four and six with every card accounted for; Touring added to the seat-count tests (every size, with people and with the Scribe) and the online seat-count test; a browser test that every hand and every car has its place at three, four and six.
 ## 0.84.0: how the pieces move
 
 From Librarium Games' Version 2 notes: a button like Scoring for the chess and tafl games, showing each piece beside a small board marked with its moves.
