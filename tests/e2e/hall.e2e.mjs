@@ -122,15 +122,17 @@ test('a placard has only its Play button below; print and play is in the lobby v
 test('WASD walks and the arrows look; the controls can swap them for a southpaw', { timeout: LONG }, async () => {
   const hold = async (key, ms = 400) => { await page.keyboard.down(key); await sleep(ms); await page.keyboard.up(key); await sleep(150); };
   const at = () => page.evaluate(() => { const c = window.__archives.cam; return { z: c.pos.z, x: c.pos.x, yaw: c.yaw }; });
+  // Each check starts facing down the open aisle with nothing focused, so a wall or a desk never stops the walk.
+  const reset = () => page.evaluate(() => { const A = window.__archives; A.cam.yaw = 0; A.cam.pitch = 0; A.cam.pos.x = 0; A.keys.clear(); document.activeElement && document.activeElement.blur(); });
   await page.evaluate(() => { const A = window.__archives; A.leaveGame(); A.jump('hall'); A.setControls({ keys: 'wasd' }); document.activeElement && document.activeElement.blur(); });
-  let a = await at(); await hold('ArrowLeft'); let b = await at();
+  await reset(); let a = await at(); await hold('ArrowLeft'); let b = await at();
   assert.ok(b.yaw > a.yaw + 0.05 && Math.abs(b.z - a.z) < 0.05, `the left arrow turns: ${JSON.stringify([a, b])}`);
-  a = await at(); await hold('KeyW'); b = await at();
+  await reset(); a = await at(); await hold('KeyW', 600); b = await at();
   assert.ok(Math.hypot(b.x - a.x, b.z - a.z) > 0.1 && Math.abs(b.yaw - a.yaw) < 0.01, 'W walks');
   await page.evaluate(() => window.__archives.setControls({ keys: 'arrows' }));
-  a = await at(); await hold('KeyA'); b = await at();
+  await reset(); a = await at(); await hold('KeyA'); b = await at();
   assert.ok(b.yaw > a.yaw + 0.05, 'southpaw: A turns');
-  a = await at(); await hold('ArrowUp'); b = await at();
+  await reset(); a = await at(); await hold('ArrowUp', 600); b = await at();
   assert.ok(Math.hypot(b.x - a.x, b.z - a.z) > 0.1, 'southpaw: the up arrow walks');
   await page.evaluate(() => window.__archives.setControls({ keys: 'wasd' }));
 });
