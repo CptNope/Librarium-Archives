@@ -61,6 +61,7 @@ function buildHall() {
   buildDivider(HALL.dividers[3], 'Wing IV', 'PRINTED BOARDS AND PARLOUR TABLES');
   buildDivider(HALL.dividers[4], 'Wing V', 'THE MODERN BOARD GAME');
   buildDivider(HALL.dividers[5], 'Wing VI', 'GAMES OF THE WORLD');
+  buildDivider(HALL.dividers[6], 'Wing VII', 'GAMES OF REASON');
   buildEndArch();
   buildBanner(HALL.zNear - 6.6, 'The Lobby', 'Hall L  ·  the four desks');
   buildBanner(HALL.dividers[0] - 3.6, 'The Dawn of Play', 'Wing I  ·  c. 3100 – 2000 BCE');
@@ -69,6 +70,7 @@ function buildHall() {
   buildBanner(HALL.dividers[3] - 3.6, 'Printed Boards and Parlour Tables', 'Wing IV  ·  c. 1300 – 1900 CE');
   buildBanner(HALL.dividers[4] - 3.6, 'The Modern Board Game', 'Wing V  ·  c. 1840 CE – today');
   buildBanner(HALL.dividers[5] - 3.6, 'Games of the World', 'Wing VI  ·  across the oceans');
+  buildBanner(HALL.dividers[6] - 3.6, 'Games of Reason', 'Wing VII  ·  c. 1813 – 1969 CE');
 }
 
 function buildShelves(len, midZ) {

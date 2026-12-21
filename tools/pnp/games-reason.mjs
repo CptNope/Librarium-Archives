@@ -1,0 +1,105 @@
+// Print and play: Wing VII, the games of reason (the Fifteen Puzzle, the Tower of Hanoi, Nim, Kayles and Sim).
+import { disc, repeat, text, f, INK, RED, WASH } from './draw.mjs';
+// A square of card to cut out, with a numeral (the Fifteen Puzzle's blocks) or a word.
+const block = (d, s) => `<rect x="0.3" y="0.3" width="${d - 0.6}" height="${d - 0.6}" rx="0.8" fill="none" stroke="#9a8a76" stroke-width="0.2" stroke-dasharray="1 0.8"/>
+  <rect x="1" y="1" width="${d - 2}" height="${d - 2}" rx="1.2" fill="#f4ecdc" stroke="#8a6a40" stroke-width="0.5"/>${text(d / 2, d / 2 + 0.4, s, d * 0.46, { family: 'Georgia, serif' })}`;
+// A disc to cut out for the Tower of Hanoi, seen from the side: its width grows with its number. Each is drawn
+// centred in a cell as wide as the largest, so they all print in one group.
+const RING_W = 88;
+const ring = k => { const w = 16 + k * 9, h = 12, x = (RING_W - w) / 2;
+  return `<rect x="${x + 0.3}" y="0.3" width="${w - 0.6}" height="${h - 0.6}" rx="5" fill="none" stroke="#9a8a76" stroke-width="0.2" stroke-dasharray="1 0.8"/>
+  <rect x="${x + 1}" y="1" width="${w - 2}" height="${h - 2}" rx="4.5" fill="${k % 2 ? '#7a5232' : '#e8cf9e'}" stroke="${INK}" stroke-width="0.4"/>${text(RING_W / 2, h / 2 + 0.3, String(k), 5, { fill: k % 2 ? '#f4ecdc' : INK, weight: 600 })}`; };
+
+export const GAMES = {
+  fifteen: {
+    players: 'For one player',
+    board: () => {
+      const sq = 30, m = 8, W = 4 * sq + 2 * m, o = [`<rect x="1" y="1" width="${W - 2}" height="${W - 2}" rx="3" fill="#e2c799" stroke="${INK}" stroke-width="0.6"/>`, `<rect x="${m}" y="${m}" width="${4 * sq}" height="${4 * sq}" fill="${WASH}" stroke="${INK}" stroke-width="0.5"/>`];
+      for (let i = 1; i < 4; i++) o.push(`<line x1="${m + i * sq}" y1="${m}" x2="${m + i * sq}" y2="${m + 4 * sq}" stroke="${INK}" stroke-width="0.25" stroke-dasharray="1.2 1"/>`, `<line x1="${m}" y1="${m + i * sq}" x2="${m + 4 * sq}" y2="${m + i * sq}" stroke="${INK}" stroke-width="0.25" stroke-dasharray="1.2 1"/>`);
+      for (let v = 1; v < 16; v++) o.push(text(m + ((v - 1) % 4) * sq + sq / 2, m + ((v - 1) >> 2) * sq + sq / 2, String(v), 7, { fill: '#c9b48e', family: 'Georgia, serif' }));
+      o.push(text(W / 2, W - m / 2, 'THE GEM PUZZLE', 3.2, { fill: INK }));
+      return { w: W, h: W, body: o.join('') };
+    },
+    boardNote: 'The tray, with the finished order printed faintly in it. For a real puzzle, glue the blocks to card and make a frame of card strips round four by four of them, with no room to spare, so they can only slide.',
+    pieces: () => [{ label: 'Blocks: 15', d: 30, items: Array.from({ length: 15 }, (_, i) => block(30, String(i + 1))) }],
+    needs: ['Card and glue for a frame, if you want the blocks to slide rather than be lifted'],
+    rules: [
+      'A puzzle for one. Put the fifteen blocks in the tray in any order, leaving one square empty.',
+      'A move slides one block next to the empty square into it, up, down or sideways. Never lift a block out.',
+      'Solve it by putting the blocks in order, 1 to 15 along the rows, with the empty square in the bottom right-hand corner.',
+      'Beware: if you put the blocks in at random, half the time the puzzle cannot be solved. To be sure of a puzzle that can, start from the finished order and slide the blocks about for a while, then hand it to someone else.',
+    ],
+  },
+  hanoi: {
+    players: 'For one player',
+    board: () => {
+      const W = 296, H = 64, o = [`<rect x="1" y="1" width="${W - 2}" height="${H - 2}" rx="3" fill="#e8cf9e" stroke="${INK}" stroke-width="0.6"/>`];
+      ['START', '', 'FINISH'].forEach((lab, i) => { const x = 52 + i * 96; o.push(`<line x1="${x - 44}" y1="34" x2="${x + 44}" y2="34" stroke="${INK}" stroke-width="0.25" stroke-dasharray="1.5 1.2"/>`, `<circle cx="${x}" cy="34" r="3.5" fill="#7a5232" stroke="${INK}" stroke-width="0.4"/>`, text(x, 50, lab, 3.2)); });
+      o.push(text(W / 2, 10, "LA TOUR D'HANOÏ · N. CLAUS (DE SIAM) · 1883", 3.4));
+      return { w: W, h: H, body: o.join('') };
+    },
+    boardNote: 'Three places for the pegs: pencils stood in lumps of clay, or no pegs at all, stacking the cut-out discs flat on each place.',
+    pieces: () => [{ label: 'Discs: 8, numbered from the smallest', w: RING_W, h: 12, items: Array.from({ length: 8 }, (_, i) => ring(i + 1)) }],
+    needs: ['Three pegs (pencils), if you want them'],
+    rules: [
+      'A puzzle for one. Stack the discs on the left-hand place, the largest at the bottom and each on the next larger. Start with three or four discs; Lucas sold the puzzle with eight.',
+      'A move takes the top disc from one place and puts it on another, either on an empty place or on a larger disc. A disc may never go on a smaller one.',
+      'Solve it by moving the whole tower to the right-hand place. With n discs it can be done in 2ⁿ − 1 moves and no fewer: 7 for three, 15 for four, 255 for eight.',
+      'The way to do it: to move a tower, move all of it but its largest disc out of the way, move the largest, then move the rest back on top. Moving the smallest disc every other move, always round the places in the same direction, does the same.',
+    ],
+  },
+  nim: {
+    players: 'For two players',
+    board: () => {
+      const W = 200, rows = [3, 4, 5, 7], o = [`<rect x="1" y="1" width="${W - 2}" height="102" rx="3" fill="${WASH}" stroke="${INK}" stroke-width="0.5"/>`];
+      rows.forEach((n, r) => { o.push(text(14, 20 + r * 22, ['I', 'II', 'III', 'IV'][r], 4.4, { fill: RED, family: 'Georgia, serif' })); for (let k = 0; k < 11; k++) o.push(`<circle cx="${32 + k * 15}" cy="${20 + r * 22}" r="5.5" fill="none" stroke="#c9b48e" stroke-width="0.35" stroke-dasharray="1.2 1"/>`); });
+      return { w: W, h: 104, body: o.join('') };
+    },
+    boardNote: 'Four rows to lay heaps out in, each with room for up to eleven counters. Any counters will do: coins, beans, matches.',
+    pieces: () => [{ label: 'Counters: 32', d: 14, items: repeat(32, disc(14, 'light', '')) }],
+    needs: ['Nothing else (or 32 coins, beans or matches)'],
+    rules: [
+      'Lay out the heaps: three heaps of 3, 4 and 5 counters; or, as in the film Last Year at Marienbad, four rows of 1, 3, 5 and 7; or four of 5, 7, 9 and 11.',
+      'Take turns. On your turn take as many counters as you like from one heap: one, several or the whole heap, but from one heap only.',
+      'Whoever takes the last counter wins. Agree first if you are playing the misère game, where whoever takes the last counter loses.',
+      'Bouton\'s secret: write each heap\'s size in binary (as fours, twos and ones) and count each column. If every column comes out even, the player who has just moved is winning. Try to leave it so.',
+    ],
+  },
+  kayles: {
+    players: 'For two players',
+    board: () => {
+      const W = 228, o = [`<rect x="1" y="1" width="${W - 2}" height="40" rx="3" fill="#d7e3cf" stroke="${INK}" stroke-width="0.5"/>`];
+      for (let i = 0; i < 13; i++) { const x = 18 + i * 16; o.push(`<circle cx="${x}" cy="21" r="6" fill="${i === 1 ? 'none' : '#fff'}" stroke="${INK}" stroke-width="0.4"${i === 1 ? ' stroke-dasharray="1.2 1"' : ''}/>`, text(x, 34.5, String(i + 1), 3)); }
+      o.push(text(18 + 16, 13, 'down', 2.8, { fill: RED }));
+      return { w: W, h: 42, body: o.join('') };
+    },
+    boardNote: 'Thirteen places in a row. In Dudeney\'s game the second pin is already down at the start (the dashed place).',
+    pieces: () => [{ label: 'Pins: 13 (or coins)', d: 14, items: repeat(13, disc(14, { fill: '#e0c08a', ink: INK, ring: '#8c2a1c' }, '')) }],
+    needs: ['Nothing else (or thirteen coins)'],
+    rules: [
+      'Stand a pin on every place but the second, as Dudeney set the game in 1907. (You can also play with all thirteen standing.)',
+      'Take turns. On your turn knock down one pin, or two pins that stand side by side with no gap between them. Take the pins away.',
+      'Whoever knocks down the last pin wins.',
+      'The first player can always win Dudeney\'s game. To find out how, try knocking down the sixth pin first.',
+    ],
+  },
+  sim: {
+    players: 'For two players',
+    board: () => {
+      const W = 150, c = W / 2, R = 58, o = [`<rect x="1" y="1" width="${W - 2}" height="${W - 2}" rx="3" fill="${WASH}" stroke="${INK}" stroke-width="0.5"/>`], P = [];
+      for (let i = 0; i < 6; i++) { const a = Math.PI / 2 + i * Math.PI / 3; P.push([c + R * Math.cos(a), c + R * Math.sin(a)]); }
+      for (let a = 0; a < 6; a++) for (let b = a + 1; b < 6; b++) o.push(`<line x1="${f(P[a][0])}" y1="${f(P[a][1])}" x2="${f(P[b][0])}" y2="${f(P[b][1])}" stroke="#c9b48e" stroke-width="0.3" stroke-dasharray="1.2 1.4"/>`);
+      P.forEach(([x, y], i) => o.push(`<circle cx="${f(x)}" cy="${f(y)}" r="2.4" fill="${INK}"/>`, text(x + (x - c) * 0.12, y + (y - c) * 0.12, String(i + 1), 4)));
+      return { w: W, h: W, body: o.join('') };
+    },
+    boardNote: 'Six dots with the fifteen lines between them marked faintly. Print several, or copy the dots onto scrap paper: a game uses up a sheet.',
+    pieces: () => [],
+    needs: ['A red pencil and a blue one'],
+    rules: [
+      'Each player takes a pencil: red or blue. Red goes first.',
+      'Take turns drawing one of the fifteen lines between two dots in your own colour. A line may not be drawn twice.',
+      'If you complete a triangle of three lines in your own colour, with its corners on dots, you lose. Triangles of the other colour, or of mixed colours, do not count.',
+      'There can never be a draw: by the time all fifteen lines are drawn, someone must have made a triangle of their own colour. With perfect play the second player wins.',
+    ],
+  },
+};

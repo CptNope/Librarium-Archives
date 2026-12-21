@@ -26,7 +26,7 @@ const errors = [];
 
 // Held keys are tested by how far they move, with slack: headless frames are slow, and the loop caps each one at 0.05 s.
 // Every table a test touches is marked as seen, so its rules panel stays shut; the Scribe plays Gentle to keep it quick.
-const SEEN = ['xiangqi', 'janggi', 'jungle', 'hnefatafl', 'generala', 'tiengow', 'kriegspiel', 'newqueen', 'chess', 'dotsboxes', 'ur', 'snakes', 'tables', 'zohnahl', 'chinese', 'chaturaji', 'gin', 'touring', 'bao', 'scopa', 'patience', 'cassino', 'faro', 'bridge', 'euchre', 'puluc', 'salvo', 'poker', 'mehen', 'surakarta', 'vingtun', 'liubo', 'pegs', 'dudo', 'dara', 'adugo', 'toguz', 'sholo', 'sungka', 'durak'];
+const SEEN = ['nim', 'kayles', 'sim', 'hanoi', 'fifteen', 'xiangqi', 'janggi', 'jungle', 'hnefatafl', 'generala', 'tiengow', 'kriegspiel', 'newqueen', 'chess', 'dotsboxes', 'ur', 'snakes', 'tables', 'zohnahl', 'chinese', 'chaturaji', 'gin', 'touring', 'bao', 'scopa', 'patience', 'cassino', 'faro', 'bridge', 'euchre', 'puluc', 'salvo', 'poker', 'mehen', 'surakarta', 'vingtun', 'liubo', 'pegs', 'dudo', 'dara', 'adugo', 'toguz', 'sholo', 'sungka', 'durak'];
 async function open(path = 'index.html') {
   page = await browser.newPage({ viewport: { width: 900, height: 560 } });
   page.on('pageerror', e => errors.push(String(e).slice(0, 300)));
@@ -104,7 +104,7 @@ test('Hall L: the lobby has its own tab and four desks, each opening its panel; 
     out.actions = actions;
     return out;
   });
-  assert.deepEqual(r.tabs, ['L', 'I', 'II', 'III', 'IV', 'V', 'VI']);
+  assert.deepEqual(r.tabs, ['L', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII']);
   assert.deepEqual(r.desks.map(d => d.id), ['lobby', 'auracle', 'merchanary', 'cardinal'], 'the four desks, in the order you meet them');
   assert.ok(r.desks.every(d => d.built), 'every desk stands in the lobby');
   assert.ok(r.desks.every((d, k) => !k || d.z < r.desks[k - 1].z), 'one after another down the lobby');
@@ -707,6 +707,35 @@ test('newest tables: Liubo throws six sticks, Peg Solitaire jumps and undoes, Li
   await page.evaluate(() => document.getElementById('lm-undoBtn').click()); await sleep(600); await yourTurn();
   assert.equal(await page.evaluate(() => window.__archives.play.game.left), 32, 'Undo puts the peg back');
   assert.ok(await page.evaluate(() => !document.getElementById('lm-hintBtn').hidden && !document.getElementById('lm-hintBtn').disabled), 'Hint is offered');
+  await leave();
+  // Wing VII: a counter taken at Nim goes to the dish, and the Scribe answers; a pin falls at Kayles; a line is drawn at Sim;
+  // the Tower of Hanoi counts a move against the fewest; the Fifteen Puzzle slides a block into the gap, and Undo slides it back.
+  await sit('nim'); await sleep(1500); await yourTurn();
+  await page.evaluate(() => { const M = window.__archives, P = M.play; M.choose(P.moves.find(m => m.heap === 2 && m.take === 2)); });
+  await page.waitForFunction(() => window.__archives.play.game.total <= 9 && window.__archives.play.phase === 'choose' && window.__archives.play.cur === 0, null, { timeout: LONG });
+  assert.equal(await page.evaluate(() => window.__archives.play.ex.pieces.length), 12, 'every counter is on the table, in a heap or the dish');
+  await leave();
+  await sit('kayles'); await sleep(1500); await yourTurn();
+  assert.equal(await page.evaluate(() => window.__archives.play.game.standing), 12, 'Dudeney\'s row: the second pin down');
+  await page.evaluate(() => { const M = window.__archives, P = M.play; M.choose(P.moves.find(m => m.at === 5 && !m.two)); });
+  await page.waitForFunction(() => window.__archives.play.game.standing <= 10 && window.__archives.play.cur === 0 && window.__archives.play.phase === 'choose', null, { timeout: LONG });
+  await leave();
+  await sit('sim'); await sleep(1500); await yourTurn();
+  assert.equal(await page.evaluate(() => window.__archives.play.rings.length), 15, 'a ring on every line');
+  await page.evaluate(() => { const M = window.__archives, P = M.play; M.choose(P.moves[0]); });
+  await page.waitForFunction(() => window.__archives.play.game.by.filter(p => p >= 0).length === 2 && window.__archives.play.phase === 'choose', null, { timeout: LONG });
+  await leave();
+  await sit('hanoi'); await sleep(1500); await yourTurn();
+  await page.evaluate(() => { const M = window.__archives, P = M.play; M.choose(P.moves.find(m => m.disc === 1)); });
+  await page.waitForFunction(() => window.__archives.play.game.moves === 1 && window.__archives.play.phase === 'choose', null, { timeout: LONG });
+  assert.ok(await page.evaluate(() => !document.getElementById('lm-hintBtn').hidden && !document.getElementById('lm-hintBtn').disabled), 'Hint is offered');
+  await leave();
+  await sit('fifteen'); await sleep(1500); await yourTurn();
+  const before = await page.evaluate(() => window.__archives.play.game.t.join());
+  await page.evaluate(() => { const M = window.__archives, P = M.play; M.choose(P.moves.find(m => m.from !== undefined)); });
+  await page.waitForFunction(() => window.__archives.play.game.moves === 1 && window.__archives.play.phase === 'choose', null, { timeout: LONG });
+  await page.evaluate(() => document.getElementById('lm-undoBtn').click()); await sleep(600); await yourTurn();
+  assert.equal(await page.evaluate(() => window.__archives.play.game.t.join()), before, 'Undo slides the block back');
   await leave();
   // Liar's Dice: four players with five dice each; a bid, then Dudo when it comes round, and every cup lifted.
   await sit('dudo'); await sleep(1500);

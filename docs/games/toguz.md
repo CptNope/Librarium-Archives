@@ -4,7 +4,7 @@
 
 **Wing VI · Games of the World** · traditional · Kyrgyzstan and Kazakhstan
 
-[← Nard](nard.md) · [All games](README.md) · [The lectern →](README.md#the-end-of-the-hall)
+[← Nard](nard.md) · [All games](README.md) · [The Fifteen Puzzle →](fifteen.md)
 
 | | |
 | --- | --- |

@@ -60,6 +60,10 @@ mindmap
       Dots and Boxes endgame solver
       Gomoku continuous fours
       Peg Solitaire's Hint: a known solution, or a search to one peg
+      The Fifteen Puzzle's Hint: weighted A*
+      The Tower of Hanoi's Hint: the recursive solution
+      Nim and Kayles: nim-sums and Grundy values
+      Sim, solved outright
 ```
 
 ## Levels
@@ -275,6 +279,11 @@ Known weak spots: in Brandubh the visitor's side still wins most games against S
 | Mehen | Marbles home, how far the rest have come, and, for the side whose lion is to move, the chance it pounces on each marble it can reach with one throw; a lion near enemy marbles and facing them is worth a little more. Sharp looks two throws ahead, the other side's and its own, taking the best move for each throw |
 | Liubo | Fish caught; each piece on the board, an owl worth more, by how far it has come round; against that, the chance an enemy owl can reach each of its pieces with one throw (a piece on a T is safe), and the chance its own owls end on a T next throw. Sharp looks two throws ahead |
 | Peg Solitaire | There is no Scribe. The Hint follows a known solution from the start of each board while you stay on it; off it, a search (pegs as a bitmask, dead positions remembered) finds a way to one peg, in the centre first on the English board, and if none is found in time it plays the jump that leaves most jumps open, toward the middle |
+| The Fifteen Puzzle | There is no Scribe. The Hint follows a solution found by weighted A* (the Manhattan distance weighted 2.4, within 150,000 positions, then weighted 5 if that runs out): about 70 slides from a full scramble, where the shortest is usually 50 to 60. If you leave its path it searches again from where you are; if the search runs out, the Hint slides the block that brings the tray nearest to order |
+| The Tower of Hanoi | There is no Scribe. The Hint is the next move of the shortest way home from wherever the discs stand: to bring disc n to the right-hand peg, first clear every smaller disc onto the third peg, recursively |
+| Nim | Bouton's rule: the nim-sum (the heaps added in binary without carrying) left at zero. In the misère game the same, until at most one heap has more than one counter; then it leaves an odd number of single counters. Sharp always plays the rule; Fair three moves in four; Gentle one in three, otherwise a random take |
+| Kayles | Each run of standing pins has a Grundy value (0, 1, 2, 3, 1, 4, 3, 2, 1, 4, 2, 6, 4 for runs of 0 to 12), and the position's value is the runs' values added as in Nim. Sharp knocks down whatever leaves zero; Fair three moves in four, Gentle one in three |
+| Sim | The whole game is solved by memoised search when the table opens (112,096 positions, a few dozen milliseconds), and it agrees with the 1974 result: the second player wins. Sharp, and Fair with eight lines or fewer left, play a winning line whenever there is one. Otherwise the Scribe never closes its own triangle if it can help it, and keeps down the pairs of its own lines that a third would close; Gentle plays half its moves at random among the safe ones |
 | Dara | Pieces most of all; then threats, the empty hollows where one step would make exactly three (while placing, pairs that could become threes). Moves that make three, with each piece they could take, are tried first |
 | Adugo | Scored for the jaguar: dogs taken; dogs it can jump now; forks, the points one step away from which it could jump two dogs at once; loose dogs, those with an empty point behind them on a line the jaguar can reach, counting more the nearer it is to them; and the field, the empty points it can reach by steps alone (a jaguar with room to roam cannot be hemmed in). Against that, few ways out and being driven into the den. Its jumps are played out at the end of the search. The dogs use the same score turned round, so they learn to close the field and keep a dog behind each dog
 | Toguz Korgool | Stones in each kazan; a tuzdyk, worth more early, when more stones will pass through it; and a little for stones on one's own side |

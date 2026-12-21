@@ -5,7 +5,7 @@
 (function () {
   const { scene, STOPS } = window.__archives;
   const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI'];
-  const WING_NAME = ['The Dawn of Play', 'Strategy Takes the Table', 'Kings, Cards and Courts', 'Printed Boards and Parlour Tables', 'The Modern Board Game', 'Games of the World'];
+  const WING_NAME = ['The Dawn of Play', 'Strategy Takes the Table', 'Kings, Cards and Courts', 'Printed Boards and Parlour Tables', 'The Modern Board Game', 'Games of the World', 'Games of Reason'];
   scene.updateMatrixWorld(true);
 
   // Wing edges in z: the entrance wall, the five arches, the closed arch (from tools/layout/layout-data.cjs).

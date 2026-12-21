@@ -17,7 +17,8 @@ export const FAMILIES = [
   ['Mancala', 'Sow seeds round a row of pits and capture by count.', ['oware', 'kalah', 'bao', 'toguz', 'sungka']],
   ['Cards', 'Tricks, bidding, melds, rummy, fishing, combinations and patience, and cards made for other uses.', ['cards', 'karnoffel', 'tarot', 'primero', 'courtcards', 'vingtun', 'ombre', 'cribbage', 'notforplay', 'faro', 'scopa', 'popejoan', 'whist', 'nainjaune', 'patience', 'cassino', 'durak', 'skat', 'ecarte', 'bezique', 'poker', 'euchre', 'conquian', 'pinochle', 'hearts', 'touring', 'gin', 'bridge', 'spades', 'koikoi', 'ganjifa', 'madiao']],
   ['Tiles', 'Dominoes, Chinese dominoes and mahjong.', ['dominoes', 'tiengow', 'mahjong']],
-  ['Puzzles for one', 'A board to clear alone, by jumping.', ['pegs']],
+  ['Puzzles for one', 'A board to clear alone, by jumping, or a tray or tower to put in order.', ['pegs', 'fifteen', 'hanoi']],
+  ['Games of pure reason', 'No dice and nothing hidden: take away, knock down or draw, with a theory that says who wins.', ['nim', 'kayles', 'sim']],
 ];
 
 // Other names an exhibit goes by in docs/exhibits.md and docs/scribe.md, beyond its title and its engine's name.
@@ -186,6 +187,33 @@ export const FLOWS = {
     J -->|no| N{"One peg left?"}
     N -->|yes| W(["Solved: in the centre is the classic finish"])
     N -->|no| L(["The pegs left are your score: fewer is better"])`,
+  fifteen: `flowchart TD
+    S(["Fifteen blocks in a tray of sixteen, scrambled; one square empty"]) --> M["Slide a block beside the gap into it"]
+    M --> D{"1 to 15 in order, the gap in the corner?"}
+    D -->|yes| W(["Solved"])
+    D -->|no| M`,
+  hanoi: `flowchart TD
+    S(["The tower on the left-hand peg, largest at the bottom"]) --> M["Move the top disc of one peg onto another peg"]
+    M --> C{"Is it on a smaller disc?"}
+    C -->|yes| X["Not allowed: take it back"] --> M
+    C -->|no| D{"The whole tower on the right-hand peg?"}
+    D -->|yes| W(["Solved: in 2ⁿ − 1 moves is the fewest"])
+    D -->|no| M`,
+  nim: `flowchart TD
+    S(["Heaps of counters on the tray"]) --> T["Choose one heap; take one counter or more from it"]
+    T --> E{"Any counters left?"}
+    E -->|yes| O["The other player's turn"] --> T
+    E -->|no| W(["Whoever took the last counter wins (in the misère game, loses)"])`,
+  kayles: `flowchart TD
+    S(["A row of pins, the second already down"]) --> T["Knock down one pin, or two standing side by side"]
+    T --> E{"Any pins standing?"}
+    E -->|yes| O["The other player's turn"] --> T
+    E -->|no| W(["Whoever knocked down the last pin wins"])`,
+  sim: `flowchart TD
+    S(["Six dots; fifteen lines between them, none drawn"]) --> T["Draw one undrawn line in your own colour"]
+    T --> C{"Does it close a triangle of your own colour?"}
+    C -->|yes| L(["You lose"])
+    C -->|no| O["The other player's turn"] --> T`,
   liubo: `flowchart TD
     S(["Six pieces each off the board; two fish in the water"]) --> T["Throw six sticks: count the marked sides; none counts 6"]
     T --> M["Move one piece that many stations round the ring, or bring one on at your T"]
@@ -832,11 +860,18 @@ export const WIN = {
   ludo: 'All four tokens home', halma: 'All your men in the far camp', chinese: 'All your marbles in the far point', shogi: 'Checkmate',
   makruk: 'Checkmate', yut: 'All four pieces home (at four, your team\'s)', janggi: 'Checkmate', fanorona: 'Every enemy stone taken', nard: 'All fifteen borne off',
   tab: 'Every Scribe piece taken', chaturanga: 'Checkmate, stalemate, or a bare raja',
+  nim: 'The last counter (in the misère game, the Scribe takes it)', kayles: 'The last pin knocked down', sim: 'The Scribe closes a triangle of its own colour',
+  hanoi: 'The tower on the right-hand peg', fifteen: 'The blocks in order',
 };
 
 // Notes for a game that the other guides do not cover, printed under "How the Scribe plays".
 export const NOTES = {
   faro: 'There is no Scribe at this table: the bank only deals, and the cards decide. The odds are the game\'s own: a split costs half the bet, and calling the turn pays four for one against odds of five to one.',
+  hanoi: 'A puzzle for one, with no Scribe to play against. Hint gives the next move of the shortest solution from wherever the discs stand, worked out afresh each time.',
+  fifteen: 'A puzzle for one, with no Scribe to play against. Every deal can be solved: the tray never deals the half of all arrangements that cannot. Hint follows a solution the hall finds by search (weighted A*), short though not always the shortest.',
+  nim: 'At Sharp the Scribe plays Bouton\'s rule exactly: it leaves the heaps with an even count in every binary column (the nim-sum zero), and near the misère end it leaves an odd number of single counters. Gentle and Fair play the rule some of the time.',
+  kayles: 'At Sharp the Scribe adds up the Grundy values of the runs of pins (the theory Guy and Smith worked out in 1956) and knocks down the pin or pair that leaves zero, whenever it can. Gentle and Fair do so some of the time.',
+  sim: 'The Scribe has the whole game solved, worked out when the table opens: at Sharp, and at Fair near the end, it plays a winning line whenever one exists. Otherwise it avoids closing its own triangles and keeps its own open pairs few.',
   patience: 'There is no Scribe at this table. Hint suggests a move by rule of thumb (a card up to a foundation, then a move that turns over a hidden card, then the waste, then the stock). Played on its own, that rule wins about 36% of draw-one deals and 10% of draw-three deals, over 300 deals each.',
 };
 

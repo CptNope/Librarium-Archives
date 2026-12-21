@@ -17444,6 +17444,366 @@
     aiPlan(pl, depth) { return bestPlan(this, pl, depth, 6); },
   };
 
+  /* -------------------------------------------------------------------- Nim
+   * Charles L. Bouton's game of 1901: heaps of counters, a move takes any number from one heap. heaps[k] is the
+   * number left in heap k. In the normal game whoever takes the last counter wins; in the misère game (the form
+   * Bouton found more widely known) whoever takes it loses. The Scribe's theory is Bouton's: the nim-sum, the
+   * heaps added in binary without carrying, is 0 in a safe position for the player who has just moved. */
+  const NIM_START = { bouton: [3, 4, 5], marienbad: [1, 3, 5, 7], big: [5, 7, 9, 11] };
+  const nimSum = h => h.reduce((a, b) => a ^ b, 0);
+  const NIM = {
+    id: 'nim', name: 'Nim', dice: false, first: 0,
+    variants: [{ id: 'bouton', label: 'Three heaps: 3, 4, 5' }, { id: 'marienbad', label: 'Marienbad: 1, 3, 5, 7' }, { id: 'big', label: 'Four heaps: 5, 7, 9, 11' }], variant: 'bouton', variantLabel: 'Heaps',
+    setVariant(id) { this.variant = NIM_START[id] ? id : 'bouton'; },
+    toggles: [{ id: 'misere', label: 'Last counter loses', help: 'The misère game: whoever takes the last counter loses. Bouton thought it the better known.' }],
+    misere: false,
+    setToggle(id, on) { if (id === 'misere') this.misere = !!on; },
+    rules: [
+      'Counters lie in heaps. Take turns: take as many counters as you like from one heap, at least one and as many as the whole heap.',
+      'Whoever takes the last counter wins. With "Last counter loses" on, the misère game, whoever takes it loses.',
+      'Click a counter to take it and every counter to its right in that heap.',
+      'Bouton\'s secret: write each heap in binary and add the columns without carrying. If every column comes to an even number, the position is safe for the player who has just moved, and from it the other can never reach safety.'
+    ],
+    source: 'Charles L. Bouton, "Nim, a game with a complete mathematical theory", Annals of Mathematics, 1901: three heaps, a move takes any number from one heap, and the player who takes the last counter wins; he gives the misère game, where the last counter loses, as the more widely known. The 1, 3, 5, 7 rows are those of the film Last Year at Marienbad (1961). The heaps of 3, 4, 5 and 5, 7, 9, 11 are the hall\'s.',
+    get followPrompt() { return this.prompt0(); },
+    init() { this.heaps = (NIM_START[this.variant] || NIM_START.bouton).slice(); this.last = -1; this.over = null; this.taken = 0; },
+    get total() { return this.heaps.reduce((a, b) => a + b, 0); },
+    prompt0() { return `${this.total} counter${this.total === 1 ? '' : 's'} left in ${this.heaps.filter(Boolean).length} heap${this.heaps.filter(Boolean).length === 1 ? '' : 's'}. Click a counter to take it and those to its right.`; },
+    legal(pl) {
+      if (!this.total) return [];
+      const out = [];
+      this.heaps.forEach((n, heap) => { for (let take = 1; take <= n; take++) out.push({ pl, heap, take }); });
+      return out;
+    },
+    apply(m) {
+      this.heaps[m.heap] -= m.take; this.last = m.pl;
+      const who = m.pl === 0 ? 'You take' : 'The Scribe takes';
+      return { note: `${who} ${m.take} from the ${['first', 'second', 'third', 'fourth'][m.heap]} heap, leaving ${this.heaps[m.heap]}.` };
+    },
+    result() {
+      if (this.total) return null;
+      const w = this.misere ? 1 - this.last : this.last;
+      return { winner: w, text: `${this.last === 0 ? 'You took' : 'The Scribe took'} the last counter${this.misere ? ', and in the misère game the last counter loses' : ''}.` };
+    },
+    snapshot() { return [this.heaps.slice(), this.last]; },
+    restore(s) { this.heaps = s[0].slice(); this.last = s[1]; },
+    /* Bouton's move: in the normal game, make the nim-sum 0. In the misère game the same until only one heap is
+     * bigger than one; then leave an odd number of heaps of one. With no safe move, take one counter from the
+     * biggest heap and hope. Sharp always plays it, Fair most of the time, Gentle now and then. */
+    best(pl) {
+      const h = this.heaps, big = h.filter(x => x > 1).length;
+      if (this.misere && big <= 1) { // the misère end: leave an odd number of heaps of one
+        const ones = h.filter(x => x === 1).length;
+        if (big === 1) { const k = h.findIndex(x => x > 1); return { pl, heap: k, take: ones % 2 ? h[k] : h[k] - 1 }; }
+        return { pl, heap: h.findIndex(x => x === 1), take: 1 }; // only ones left: nothing to choose
+      }
+      const s = nimSum(h);
+      for (let k = 0; k < h.length; k++) { const target = h[k] ^ s; if (target < h[k]) return { pl, heap: k, take: h[k] - target }; }
+      const k = h.indexOf(Math.max(...h)); // no safe move: take one from the biggest heap and hope
+      return { pl, heap: k, take: 1 };
+    },
+    aiPlan(pl) {
+      if (!this.total) return [];
+      const p = { gentle: 0.35, fair: 0.75, sharp: 1 }[LEVEL.name] ?? 0.75;
+      if (Math.random() < p) return [this.best(pl)];
+      const ms = this.legal(pl);
+      return [ms[(Math.random() * ms.length) | 0]];
+    },
+  };
+  /* ----------------------------------------------------------------- Kayles
+   * Henry Dudeney's game in The Canterbury Puzzles (1907), puzzle 73: a row of thirteen kayle-pins with the second
+   * already down. A move knocks down one pin, or two side by side; whoever knocks down the last pin wins. up[i] is
+   * true while pin i (0 at the left) stands. The Scribe's theory is Sprague and Grundy's: each run of pins standing
+   * together is worth a Grundy value, and a position is lost for the player to move when they add (without
+   * carrying) to 0. */
+  const KY_N = 13;
+  const KY_START = { dudeney: i => i !== 1, full: () => true, ten: i => i < 10 };
+  const kyG = [0]; // Grundy values of a run of n pins, worked out as needed
+  function kyGrundy(n) {
+    for (let m = kyG.length; m <= n; m++) {
+      const seen = new Set();
+      for (let i = 0; i < m; i++) { seen.add(kyG[i] ^ kyG[m - 1 - i]); if (i + 1 < m) seen.add(kyG[i] ^ kyG[m - 2 - i]); }
+      let g = 0; while (seen.has(g)) g++; kyG.push(g);
+    }
+    return kyG[n];
+  }
+  const kyRuns = up => { const out = []; let n = 0; for (const u of up.concat(false)) { if (u) n++; else if (n) { out.push(n); n = 0; } } return out; };
+  const kyValue = up => kyRuns(up).reduce((a, n) => a ^ kyGrundy(n), 0);
+  const KAYLES = {
+    id: 'kayles', name: 'Kayles', dice: false, first: 0,
+    variants: [{ id: 'dudeney', label: 'Dudeney\'s: 13, the second down' }, { id: 'full', label: 'A full row of 13' }, { id: 'ten', label: 'A row of 10' }], variant: 'dudeney', variantLabel: 'Row',
+    setVariant(id) { this.variant = KY_START[id] ? id : 'dudeney'; },
+    rules: [
+      'A row of kayle-pins. Take turns knocking pins down: one pin, or two that stand side by side. Pins with a gap between them cannot be taken together.',
+      'Whoever knocks down the last pin wins.',
+      'Click a pin, then the ring on it to knock it down alone, or a ring between it and a neighbour to knock down both.',
+      'Dudeney\'s row has thirteen pins with the second already down. Whoever moves first can always win it, and so can the first player at a full row; at Sharp the Scribe always finds the winning knock when there is one.'
+    ],
+    source: 'Henry Ernest Dudeney, The Canterbury Puzzles (1907), puzzle 73, "The Game of Kayles": thirteen in a row with the second removed; one pin or two adjoining pins a turn; whoever knocks down the last wins. Sam Loyd\'s "daisy game" of 1896, plucking one petal or two neighbours from a daisy of thirteen, is the same game round a circle (Knuth\'s index of the Dudeney and Loyd columns). The full row and the row of ten are the hall\'s.',
+    get followPrompt() { return this.prompt0(); },
+    init() { const f = KY_START[this.variant] || KY_START.dudeney; this.n = this.variant === 'ten' ? 10 : KY_N; this.up = Array.from({ length: this.n }, (_, i) => f(i)); this.last = -1; },
+    get standing() { return this.up.filter(Boolean).length; },
+    prompt0() { return `${this.standing} pin${this.standing === 1 ? '' : 's'} standing. Click a pin, then a ring: one pin, or two side by side.`; },
+    legal(pl) {
+      const out = [];
+      for (let i = 0; i < this.n; i++) {
+        if (!this.up[i]) continue;
+        out.push({ pl, at: i, two: false });
+        if (i + 1 < this.n && this.up[i + 1]) out.push({ pl, at: i, two: true });
+      }
+      return out;
+    },
+    apply(m) {
+      this.up[m.at] = false; if (m.two) this.up[m.at + 1] = false; this.last = m.pl;
+      const who = m.pl === 0 ? 'You knock down' : 'The Scribe knocks down';
+      return { note: `${who} ${m.two ? `pins ${m.at + 1} and ${m.at + 2}` : `pin ${m.at + 1}`}.` };
+    },
+    result() {
+      if (this.standing) return null;
+      return { winner: this.last, text: `${this.last === 0 ? 'You knocked' : 'The Scribe knocked'} down the last pin.` };
+    },
+    snapshot() { return [this.up.slice(), this.last]; },
+    restore(s) { this.up = s[0].slice(); this.last = s[1]; },
+    // A move that leaves the runs adding to 0, if there is one; else one at random. Sharp always looks; Fair mostly.
+    best(pl) {
+      const ms = this.legal(pl);
+      for (const m of ms) { const u = this.up.slice(); u[m.at] = false; if (m.two) u[m.at + 1] = false; if (!kyValue(u)) return m; }
+      return ms[(Math.random() * ms.length) | 0];
+    },
+    aiPlan(pl) {
+      if (!this.standing) return [];
+      const p = { gentle: 0.35, fair: 0.75, sharp: 1 }[LEVEL.name] ?? 0.75;
+      if (Math.random() < p) return [this.best(pl)];
+      const ms = this.legal(pl); return [ms[(Math.random() * ms.length) | 0]];
+    },
+    grundy: kyGrundy, value() { return kyValue(this.up); },
+  };
+  /* -------------------------------------------------------------------- Sim
+   * Gustavus J. Simmons's game of 1969: six dots, the corners of a hexagon, and the fifteen lines that join them.
+   * Each player draws lines in their own colour; whoever completes a triangle of their own colour loses. Lines are
+   * numbered 0-14 in the order of SIM_EDGES (pairs of dots, dot 0 nearest the visitor, round to the left). by[e] is
+   * -1 for a line not drawn, else the player who drew it. Six dots are the fewest for which a triangle cannot be
+   * avoided (Ramsey's R(3, 3) = 6), so the game is never drawn; with perfect play the second player wins. */
+  const SIM_EDGES = []; for (let a = 0; a < 6; a++) for (let b = a + 1; b < 6; b++) SIM_EDGES.push([a, b]);
+  const simId = (a, b) => SIM_EDGES.findIndex(([x, y]) => x === Math.min(a, b) && y === Math.max(a, b));
+  const SIM_TRI = []; for (let a = 0; a < 6; a++) for (let b = a + 1; b < 6; b++) for (let c = b + 1; c < 6; c++) SIM_TRI.push([simId(a, b), simId(a, c), simId(b, c)]);
+  const SIM_TRI_MASK = SIM_TRI.map(t => t.reduce((m, e) => m | (1 << e), 0));
+  const SIM_TRI_OF = SIM_EDGES.map((_, e) => SIM_TRI_MASK.filter(t => t & (1 << e)));
+  const simMemo = new Map(); // the whole game fits: about 110,000 positions, solved in a blink and kept
+  // Does the player to move, holding the lines in me, win against them? A line that closes a triangle of one's own loses.
+  function simWins(me, them) {
+    const key = me * 32768 + them, h = simMemo.get(key); if (h !== undefined) return h;
+    let res = false;
+    for (let e = 0; e < 15 && !res; e++) {
+      if ((me | them) & (1 << e)) continue;
+      const m2 = me | (1 << e);
+      if (SIM_TRI_OF[e].some(t => (m2 & t) === t)) continue;
+      if (!simWins(them, m2)) res = true;
+    }
+    simMemo.set(key, res); return res;
+  }
+  const SIM = {
+    id: 'sim', name: 'Sim', dice: false, first: 0, EDGES: SIM_EDGES, TRI: SIM_TRI,
+    rules: [
+      'Six dots stand at the corners of a hexagon, and fifteen lines could join them. You draw in red and go first; the Scribe draws in blue.',
+      'Take turns drawing one line that has not been drawn, in your own colour.',
+      'Whoever completes a triangle of their own colour, three of their lines joining three of the dots, loses. Triangles of mixed colours, and crossings in the middle, do not count.',
+      'The game can never end in a draw: with six dots a one-coloured triangle cannot be avoided. With perfect play the second player always wins, so the Scribe at Sharp cannot be beaten.'
+    ],
+    source: 'Gustavus J. Simmons, "The game of SIM", Journal of Recreational Mathematics 2 (1969); Martin Gardner, Mathematical Games, Scientific American, February 1973. That the second player wins was found by computer search in 1974. The colours are the hall\'s.',
+    followPrompt: '',
+    init() { this.by = Array(15).fill(-1); this.lost = -1; this.tri = null; this.last = -1; },
+    mask(pl) { return this.by.reduce((m, p, e) => (p === pl ? m | (1 << e) : m), 0); },
+    legal(pl) { if (this.lost >= 0) return []; const out = []; for (let e = 0; e < 15; e++) if (this.by[e] < 0) out.push({ pl, e }); return out; },
+    // Would drawing e close a triangle of pl's own?
+    closes(pl, e) { const m = this.mask(pl) | (1 << e); return SIM_TRI_MASK.find(t => (t & (1 << e)) && (m & t) === t); },
+    apply(m) {
+      const t = this.closes(m.pl, m.e);
+      this.by[m.e] = m.pl; this.last = m.e;
+      if (t !== undefined) { this.lost = m.pl; this.tri = SIM_TRI[SIM_TRI_MASK.indexOf(t)]; }
+      const [a, b] = SIM_EDGES[m.e];
+      return { note: `${m.pl === 0 ? 'You draw' : 'The Scribe draws'} the line from dot ${a + 1} to dot ${b + 1}${t !== undefined ? `, closing a triangle of ${m.pl === 0 ? 'your' : 'its'} own` : ''}.` };
+    },
+    result() {
+      if (this.lost < 0) return null;
+      return { winner: 1 - this.lost, text: this.lost === 0 ? 'You completed a red triangle.' : 'The Scribe completed a blue triangle.' };
+    },
+    snapshot() { return [this.by.slice(), this.lost, this.tri, this.last]; },
+    restore(s) { this.by = s[0].slice(); [, this.lost, this.tri, this.last] = s; },
+    /* Sharp plays the solved game: a line after which the other player cannot win, when there is one. Fair and Gentle
+     * avoid closing their own triangle, and prefer lines that make few pairs of their own lines meeting at a dot
+     * (each such pair is a triangle waiting to be closed); Fair solves the last eight lines exactly. */
+    aiPlan(pl) {
+      const me = this.mask(pl), them = this.mask(1 - pl), free = this.legal(pl), lvl = LEVEL.name;
+      if (!free.length) return [];
+      const safe = free.filter(m => this.closes(pl, m.e) === undefined);
+      if (!safe.length) return [free[0]];
+      if (lvl === 'sharp' || (lvl === 'fair' && free.length <= 8)) {
+        const win = safe.filter(m => !simWins(them, me | (1 << m.e)));
+        if (win.length) return [win[(Math.random() * win.length) | 0]];
+      }
+      if (lvl === 'gentle' && Math.random() < 0.5) return [safe[(Math.random() * safe.length) | 0]];
+      const risk = m => { const m2 = me | (1 << m.e); return SIM_TRI_OF[m.e].filter(t => ((m2 & t) !== t) && !(t & them) && (m2 & t) !== (1 << m.e)).length; };
+      const lowest = Math.min(...safe.map(risk)), pick = safe.filter(m => risk(m) === lowest);
+      return [pick[(Math.random() * pick.length) | 0]];
+    },
+    wins: simWins,
+  };
+  /* ------------------------------------------------------- The Tower of Hanoi
+   * Édouard Lucas's puzzle of 1883, sold as by "Professor N. Claus (of Siam)", an anagram of Lucas d'Amiens: three
+   * pegs and a tower of discs, the largest at the bottom. Move the whole tower to the right-hand peg, one disc at a
+   * time, never a larger disc on a smaller. pegs[k] lists the discs on peg k from the bottom, 1 the smallest. The
+   * fewest moves for n discs is 2^n - 1; the box of 1883 had eight (255). */
+  const HANOI = {
+    id: 'hanoi', name: 'The Tower of Hanoi', dice: false, solo: true, first: 0,
+    variants: [3, 4, 5, 6, 7, 8].map(n => ({ id: String(n), label: `${n} discs${n === 8 ? ' (1883)' : ''}` })), variant: '5', variantLabel: 'Discs',
+    setVariant(id) { const n = +id; this.variant = n >= 3 && n <= 8 ? String(n) : '5'; },
+    rules: [
+      'A tower of discs stands on the left-hand peg, the largest at the bottom. Move the whole tower to the right-hand peg.',
+      'Move one disc at a time: the top disc of any peg, onto another peg. Never put a disc on a smaller one.',
+      'Click the top disc of a peg, then the ring on the peg it goes to. The counter shows your moves against the fewest possible: for n discs, 2 to the power n, less one.',
+      'Lucas\'s box held eight discs: 255 moves at the least. His legend gave the priests of Brahma sixty-four discs of gold, and the world would end when they finished.'
+    ],
+    source: 'The rules and the legend as Édouard Lucas published them in Paris in 1883, as the work of "Professor N. Claus (of Siam), Mandarin of the College of Li-Sou-Stian" (an anagram of Lucas d\'Amiens), with eight discs; the English translation of the instructions by Paul K. Stockmeyer. Fewer discs, the move counter, Undo and Hint are the hall\'s.',
+    get n() { return +this.variant; },
+    get least() { return 2 ** this.n - 1; },
+    get followPrompt() { return this.prompt0(); },
+    init() { this.pegs = [Array.from({ length: this.n }, (_, i) => this.n - i), [], []]; this.moves = 0; this.over = null; },
+    top(k) { const p = this.pegs[k]; return p.length ? p[p.length - 1] : 0; },
+    prompt0() { return `${this.moves} move${this.moves === 1 ? '' : 's'}; the fewest is ${this.least}. Click a top disc, then the peg it goes to.`; },
+    legal(pl) {
+      if (this.over || pl !== 0) return [];
+      const out = [];
+      for (let from = 0; from < 3; from++) { const d = this.top(from); if (!d) continue; for (let to = 0; to < 3; to++) if (to !== from && (!this.top(to) || this.top(to) > d)) out.push({ pl, from, to, disc: d }); }
+      out.push({ pl, kind: 'giveup', label: 'Give up' });
+      return out;
+    },
+    apply(m) {
+      if (m.kind === 'giveup') { this.over = { winner: 1, title: 'Put away for now', text: `${this.pegs[2].length} of ${this.n} discs on the right-hand peg after ${this.moves} moves.` }; return { note: '' }; }
+      this.pegs[m.to].push(this.pegs[m.from].pop()); this.moves++;
+      if (this.pegs[2].length === this.n) {
+        const best = this.moves === this.least;
+        this.over = { winner: 0, title: best ? 'Solved in the fewest moves' : 'Solved', text: `The tower of ${this.n} stands on the right-hand peg after ${this.moves} moves${best ? ', the fewest possible' : `; the fewest is ${this.least}`}.` };
+      }
+      return { note: '' };
+    },
+    passTurn() { return 0; },
+    ended() { return !!this.over; },
+    final() { return this.over; },
+    result() { return null; },
+    snapshot() { return [this.pegs.map(p => p.slice()), this.moves, this.over]; },
+    restore(s) { this.pegs = s[0].map(p => p.slice()); this.moves = s[1]; this.over = s[2]; },
+    /* Hint: the next move of the shortest way home from wherever the discs stand. Put disc k on peg t: if it is
+     * there, put the discs above it, k - 1, on t too; if not, first move k - 1 and everything smaller onto the third
+     * peg, then move k. The largest disc not yet on the right-hand peg decides the first move. */
+    where() { const at = []; this.pegs.forEach((p, k) => p.forEach(d => { at[d] = k; })); return at; },
+    next() {
+      const at = this.where();
+      const go = (d, t) => { // the first move to bring discs 1..d onto peg t
+        if (!d) return null;
+        if (at[d] === t) return go(d - 1, t);
+        const spare = 3 - at[d] - t, pre = go(d - 1, spare);
+        return pre || { from: at[d], to: t, disc: d };
+      };
+      return go(this.n, 2);
+    },
+    aiPlan(pl = 0) {
+      const m = this.next(), ms = this.legal(0);
+      return m ? [ms.find(x => x.from === m.from && x.to === m.to)] : [ms[ms.length - 1]];
+    },
+  };
+  /* ------------------------------------------------------- The Fifteen Puzzle
+   * The craze of 1880: fifteen numbered blocks in a tray of sixteen squares, the sixteenth empty. Slide a block
+   * next to the gap into it; bring the blocks into order, 1 to 15 in rows with the gap at the bottom right. t[i] is
+   * the block in square i (row r = i >> 2, 0 the far row, column i & 3), 0 the gap. Half of all scrambles cannot be
+   * solved; the table deals only those that can (an even permutation with the gap's row counted, as Johnson and
+   * Story proved in 1879). */
+  const FF_GOAL = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 0];
+  const ffMd = (t) => { let d = 0; for (let i = 0; i < 16; i++) { const v = t[i]; if (v) d += Math.abs((i >> 2) - ((v - 1) >> 2)) + Math.abs((i & 3) - ((v - 1) & 3)); } return d; };
+  const ffNb = i => [i - 4, i + 4, (i & 3) ? i - 1 : -1, (i & 3) < 3 ? i + 1 : -1].filter(j => j >= 0 && j < 16);
+  // Can the blocks in t be brought to order? Inversions plus the gap's row from the bottom: an odd total solves.
+  function ffSolvable(t) {
+    let inv = 0; const a = t.filter(Boolean);
+    for (let i = 0; i < a.length; i++) for (let j = i + 1; j < a.length; j++) if (a[i] > a[j]) inv++;
+    const rowFromBottom = 4 - (t.indexOf(0) >> 2);
+    return (inv + rowFromBottom) % 2 === 1;
+  }
+  /* A way home: weighted A* on the Manhattan distance (fast, not always the shortest). Returns the squares the gap
+   * moves to, in order, or null when the budget runs out. */
+  function ffSolve(t0, budget = 150000, w = 2.4) {
+    const key = t => t.join(','), start = t0.slice(), open = [[w * ffMd(start), 0, start, start.indexOf(0), null]], seen = new Map([[key(start), null]]);
+    let n = 0;
+    const push = x => { open.push(x); let i = open.length - 1; while (i) { const p = (i - 1) >> 1; if (open[p][0] <= open[i][0]) break; [open[p], open[i]] = [open[i], open[p]]; i = p; } };
+    const pop = () => { const top = open[0], last = open.pop(); if (open.length) { open[0] = last; let i = 0; for (;;) { const l = 2 * i + 1, r = l + 1; let m = i; if (l < open.length && open[l][0] < open[m][0]) m = l; if (r < open.length && open[r][0] < open[m][0]) m = r; if (m === i) break; [open[m], open[i]] = [open[i], open[m]]; i = m; } } return top; };
+    while (open.length && n++ < budget) {
+      const [, g, t, z, back] = pop();
+      if (!ffMd(t)) { const path = []; let b = back, cur = t; while (b) { path.unshift(cur.indexOf(0)); cur = b.t; b = b.back; } return path; }
+      for (const j of ffNb(z)) {
+        const u = t.slice(); u[z] = u[j]; u[j] = 0; const k = key(u);
+        if (seen.has(k)) continue; seen.set(k, true);
+        push([g + 1 + w * ffMd(u), g + 1, u, j, { t, back }]);
+      }
+    }
+    return null;
+  }
+  const FIFTEEN = {
+    id: 'fifteen', name: 'The Fifteen Puzzle', dice: false, solo: true, first: 0,
+    variants: [{ id: 'craze', label: 'A full scramble' }, { id: 'easy', label: 'A light scramble' }], variant: 'craze', variantLabel: 'Deal',
+    setVariant(id) { this.variant = id === 'easy' ? 'easy' : 'craze'; },
+    rules: [
+      'Fifteen numbered blocks lie in a tray of sixteen squares, with one square empty. Slide a block next to the gap into it.',
+      'Bring the blocks into order: 1 to 4 along the far row, then 5 to 8, 9 to 12, and 13, 14, 15 with the gap at the bottom right.',
+      'Click a block beside the gap to slide it.',
+      'Half of all the ways to put the blocks in the tray cannot be solved: swap any two blocks of a solved tray and no sliding will ever undo it. That was the craze\'s cruel joke. This table only deals trays that can be solved.'
+    ],
+    source: 'The puzzle as Matthias Rice of Boston sold it from December 1879, the Gem Puzzle: "Place the blocks in the box irregularly, then move until in regular order"; invented by Noyes Palmer Chapman, the postmaster of Canastota, New York (Slocum and Sonneveld, The 15 Puzzle, 2006). Which trays can be solved was proved by Johnson and Story in the American Journal of Mathematics in 1879. Dealing only solvable trays, the light scramble, Undo and Hint are the hall\'s.',
+    get followPrompt() { return this.prompt0(); },
+    init() {
+      let t;
+      if (this.variant === 'easy') { // a short random walk back from home: about twenty slides away
+        t = FF_GOAL.slice(); let z = 15, prev = -1;
+        for (let k = 0; k < 24; k++) { const ns = ffNb(z).filter(j => j !== prev); const j = ns[(Math.random() * ns.length) | 0]; t[z] = t[j]; t[j] = 0; prev = z; z = j; }
+        if (!ffMd(t)) { t[15] = t[14]; t[14] = 0; }
+      } else {
+        do { t = FF_GOAL.slice(); for (let i = 15; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [t[i], t[j]] = [t[j], t[i]]; } } while (!ffSolvable(t) || !ffMd(t));
+      }
+      this.t = t; this.moves = 0; this.over = null; this.path = null;
+    },
+    get gap() { return this.t.indexOf(0); },
+    get placed() { return this.t.filter((v, i) => v && v === FF_GOAL[i]).length; },
+    prompt0() { return `${this.placed} of 15 blocks in place, after ${this.moves} slide${this.moves === 1 ? '' : 's'}. Click a block beside the gap.`; },
+    legal(pl) {
+      if (this.over || pl !== 0) return [];
+      const out = ffNb(this.gap).map(from => ({ pl, from, to: this.gap, block: this.t[from] }));
+      out.push({ pl, kind: 'giveup', label: 'Give up' });
+      return out;
+    },
+    apply(m) {
+      if (m.kind === 'giveup') { this.over = { winner: 1, title: 'Put away for now', text: `${this.placed} of 15 blocks in place after ${this.moves} slides.` }; return { note: '' }; }
+      this.t[m.to] = this.t[m.from]; this.t[m.from] = 0; this.moves++;
+      if (this.path && this.path[0] === m.from) this.path.shift(); else this.path = null; // still on the way Hint found?
+      if (!ffMd(this.t)) this.over = { winner: 0, title: 'In regular order', text: `All fifteen blocks in order after ${this.moves} slides.` };
+      return { note: '' };
+    },
+    passTurn() { return 0; },
+    ended() { return !!this.over; },
+    final() { return this.over; },
+    result() { return null; },
+    snapshot() { return [this.t.slice(), this.moves, this.over]; },
+    restore(s) { this.t = s[0].slice(); this.moves = s[1]; this.over = s[2]; this.path = null; },
+    solvable: ffSolvable, solve: ffSolve, GOAL: FF_GOAL,
+    // Hint: the next slide on a way home, found once and followed while the tray stays on it.
+    aiPlan(pl = 0) {
+      const ms = this.legal(0);
+      if (!this.path || !this.path.length) this.path = ffSolve(this.t) || ffSolve(this.t, 150000, 5); // a greedier search when the first runs out
+      const go = this.path && this.path[0];
+      const m = ms.find(x => x.from === go);
+      if (m) return [m];
+      // No way found in time: the slide that brings the blocks nearest home.
+      const near = x => { const u = this.t.slice(); u[x.to] = u[x.from]; u[x.from] = 0; return ffMd(u); };
+      return [ms.filter(x => x.kind !== 'giveup').reduce((a, b) => (near(b) < near(a) ? b : a))];
+    },
+  };
   /* Saved games go to JSON. Boards kept in typed arrays, and the odd Set or Map,
    * are tagged on the way out and rebuilt on the way back. */
   const TYPED = { Int8Array, Uint8Array, Int16Array, Uint16Array, Int32Array, Uint32Array, Float32Array, Float64Array };
@@ -17464,7 +17824,7 @@
     const out = {}; for (const k of Object.keys(v)) out[k] = unpackState(v[k]); return out;
   }
 
-  const api = { DICE_P, LEVELS, setLevel, packState, unpackState, level: () => LEVEL.name, ur: UR, senet: SENET, morris: MORRIS, oware: OWARE, brandubh: BRANDUBH, tables: TABLES, shatranj: SHATRANJ, foxgeese: FOXGEESE, draughts: DRAUGHTS, goose: GOOSE, reversi: REVERSI, dotsboxes: DOTSBOXES, halma: HALMA, go: GO, alquerque: ALQUERQUE, snakes: SNAKES, xiangqi: XIANGQI, tarocchi: TAROCCHI, mutorere: MUTORERE, konane: KONANE, fanorona: FANORONA, chess: CHESS, shogi: SHOGI, yut: YUT, pachisi: PACHISI, mahjong: MAHJONG, bao: BAO, landlord: LANDLORD, chinese: CHINESE, hex: HEX, gomoku: GOMOKU, dominoes: DOMINOES, tablut: TABLUT, makruk: MAKRUK, kalah: KALAH, cribbage: CRIBBAGE, morabaraba: MORABARABA, ludo: LUDO, janggi: JANGGI, chaturaji: CHATURAJI, seega: SEEGA, tab: TAB, baghchal: BAGHCHAL, fourseasons: FOURSEASONS, hounds: HOUNDS, latrunculi: LATRUNCULI, patolli: PATOLLI, mansion: MANSION, lifegame: LIFEGAME, jungle: JUNGLE, chaturanga: CHATURANGA, whist: WHIST, euchre: EUCHRE, patience: PATIENCE, karnoffel: KARNOFFEL, ombre: OMBRE, conquian: CONQUIAN, cassino: CASSINO, hearts: HEARTS, pinochle: PINOCHLE, skat: SKAT, rithmo: RITHMO, lewischess: LEWISCHESS, courier: COURIER, hazard: HAZARD, piquet: PIQUET, bezique: BEZIQUE, scopa: SCOPA, nard: NARD, xii: XII, koikoi: KOIKOI, idraughts: IDRAUGHTS, hnefatafl: HNEFATAFL, primero: PRIMERO, madiao: MADIAO, popejoan: POPEJOAN, nainjaune: NAINJAUNE, bellhammer: BELLHAMMER, lattaque: LATTAQUE, ganjifa: GANJIFA, zohnahl: ZOHNAHL, faro: FARO, gin: GIN, ecarte: ECARTE, spades: SPADES, bridge: BRIDGE, touring: TOURING, puluc: PULUC, salvo: SALVO, poker: POKER, mehen: MEHEN, surakarta: SURAKARTA, vingtun: VINGTUN, liubo: LIUBO, pegs: PEGS, dudo: DUDO, dara: DARA, adugo: ADUGO, toguz: TOGUZ, sholo: SHOLO, sungka: SUNGKA, durak: DURAK, generala: GENERALA, tiengow: TIENGOW, kriegspiel: KRIEGSPIEL };
+  const api = { DICE_P, LEVELS, setLevel, packState, unpackState, level: () => LEVEL.name, nim: NIM, kayles: KAYLES, sim: SIM, hanoi: HANOI, fifteen: FIFTEEN, ur: UR, senet: SENET, morris: MORRIS, oware: OWARE, brandubh: BRANDUBH, tables: TABLES, shatranj: SHATRANJ, foxgeese: FOXGEESE, draughts: DRAUGHTS, goose: GOOSE, reversi: REVERSI, dotsboxes: DOTSBOXES, halma: HALMA, go: GO, alquerque: ALQUERQUE, snakes: SNAKES, xiangqi: XIANGQI, tarocchi: TAROCCHI, mutorere: MUTORERE, konane: KONANE, fanorona: FANORONA, chess: CHESS, shogi: SHOGI, yut: YUT, pachisi: PACHISI, mahjong: MAHJONG, bao: BAO, landlord: LANDLORD, chinese: CHINESE, hex: HEX, gomoku: GOMOKU, dominoes: DOMINOES, tablut: TABLUT, makruk: MAKRUK, kalah: KALAH, cribbage: CRIBBAGE, morabaraba: MORABARABA, ludo: LUDO, janggi: JANGGI, chaturaji: CHATURAJI, seega: SEEGA, tab: TAB, baghchal: BAGHCHAL, fourseasons: FOURSEASONS, hounds: HOUNDS, latrunculi: LATRUNCULI, patolli: PATOLLI, mansion: MANSION, lifegame: LIFEGAME, jungle: JUNGLE, chaturanga: CHATURANGA, whist: WHIST, euchre: EUCHRE, patience: PATIENCE, karnoffel: KARNOFFEL, ombre: OMBRE, conquian: CONQUIAN, cassino: CASSINO, hearts: HEARTS, pinochle: PINOCHLE, skat: SKAT, rithmo: RITHMO, lewischess: LEWISCHESS, courier: COURIER, hazard: HAZARD, piquet: PIQUET, bezique: BEZIQUE, scopa: SCOPA, nard: NARD, xii: XII, koikoi: KOIKOI, idraughts: IDRAUGHTS, hnefatafl: HNEFATAFL, primero: PRIMERO, madiao: MADIAO, popejoan: POPEJOAN, nainjaune: NAINJAUNE, bellhammer: BELLHAMMER, lattaque: LATTAQUE, ganjifa: GANJIFA, zohnahl: ZOHNAHL, faro: FARO, gin: GIN, ecarte: ECARTE, spades: SPADES, bridge: BRIDGE, touring: TOURING, puluc: PULUC, salvo: SALVO, poker: POKER, mehen: MEHEN, surakarta: SURAKARTA, vingtun: VINGTUN, liubo: LIUBO, pegs: PEGS, dudo: DUDO, dara: DARA, adugo: ADUGO, toguz: TOGUZ, sholo: SHOLO, sungka: SUNGKA, durak: DURAK, generala: GENERALA, tiengow: TIENGOW, kriegspiel: KRIEGSPIEL };
   // Where this file came from, so the hall can start a worker that loads the very same rules:
   // its address when it is a file of its own, its text when it is written into the page.
   const here = typeof document !== 'undefined' && document.currentScript;

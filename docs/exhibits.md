@@ -1,8 +1,8 @@
 # The exhibits
 
-The Archives are one long hall in six wings, walked in date order from the first board games to games still played around the world today. Each exhibit has a placard (history, dates and how sure we are of the rules) and, where the rules are known well enough, a table where the visitor plays the Scribe.
+The Archives are one long hall in seven wings, walked in date order from the first board games to games still played around the world today. Each exhibit has a placard (history, dates and how sure we are of the rules) and, where the rules are known well enough, a table where the visitor plays the Scribe.
 
-**109 exhibits, 105 of them playable.** Each one also has [a page of its own](games/README.md), with a turn diagram, the rules as played and the Scribe's notes. The hall ends at a lectern featuring Librarium's own games (Phoenix Farm, Calendra, The Great Chase and Royal Threadcount) under an arch signed *Different fables for different tables*.
+**114 exhibits, 110 of them playable.** Each one also has [a page of its own](games/README.md), with a turn diagram, the rules as played and the Scribe's notes. The hall ends at a lectern featuring Librarium's own games (Phoenix Farm, Calendra, The Great Chase and Royal Threadcount) under an arch signed *Different fables for different tables*.
 
 ```mermaid
 pie showData
@@ -13,6 +13,7 @@ pie showData
     "Wing IV · 28 of 30" : 30
     "Wing V · 21 of 21" : 21
     "Wing VI · 29 of 29" : 29
+    "Wing VII · 5 of 5" : 5
 ```
 
 ```mermaid
@@ -23,7 +24,8 @@ flowchart LR
     W3 -->|arch| W4["Wing IV<br/>Printed Boards and Parlour Tables<br/><small>c. 1300–1900 CE</small>"]
     W4 -->|arch| W5["Wing V<br/>The Modern Board Game<br/><small>c. 1840 CE – today</small>"]
     W5 -->|arch| W6["Wing VI<br/>Games of the World"]
-    W6 --> L([Librarium lectern])
+    W6 -->|arch| W7["Wing VII<br/>Games of Reason<br/><small>c. 1813–1969 CE</small>"]
+    W7 --> L([Librarium lectern])
 ```
 
 How the **Rules** column reads:
@@ -431,6 +433,38 @@ Rule choices:
 - **Nard:** long nard after bkgm.com and Wikipedia: all fifteen on the head, counterclockwise for both, no hitting, one checker off the head a turn (two on a first throw of 3-3, 4-4 or 6-6), no six-point wall unless an enemy checker is already past it, both dice used where possible (the larger if only one), bearing off as in backgammon. A win before the loser bears off any checker is a mars.
 - **Tâb:** four rows of nine. Four palm sticks: 1 (a tâb), 2, 3, 4, or 6 for no white face; a tâb, 4 or 6 throws again. A piece needs a tâb to start. Pieces run along their own row, back along the next, out along the third, then round the two middle rows; once in its life a piece may go through the enemy's home row instead, and it cannot move there while its owner has pieces at home. Landing on an enemy piece takes it; you may not land on your own. Each throw is moved at once, and Lane's stacking is left out. Taking every enemy piece wins; after 150 throws each the side with more pieces wins (house rule).
 - **Morabaraba:** Mind Sports South Africa's rules on the board with diagonals: twelve cows each, mills along any line including the diagonals, flying at three, and a draw when both sides have three and no cow is shot in ten moves each. The rule that a broken mill cannot be remade at once is left out, and a mill always shoots.
+
+## Wing VII: Games of Reason (c. 1813–1969 CE)
+
+Puzzles and games that mathematicians made, solved or named. They have no dice and nothing hidden; the games for two have a theory that says who wins, and the Scribe plays it. Three more are planned: Tangram, the Icosian Game and Sprouts (see [proposed exhibits](proposed-exhibits.md)).
+
+```mermaid
+mindmap
+  root((Wing VII))
+    Puzzles for one
+      The Fifteen Puzzle
+      The Tower of Hanoi
+    Games for two
+      Nim
+      Kayles
+      Sim
+```
+
+| Exhibit | Date | Rules | In the Archives |
+| --- | --- | --- | --- |
+| The Fifteen Puzzle | 1880 CE | Still sold | Playable: a full or a light scramble, solvable every time |
+| The Tower of Hanoi | 1883 CE | Still sold | Playable with three to eight discs, against the fewest moves |
+| Nim | named 1901 CE (Bouton) | Still played | Playable: Bouton's heaps, Marienbad's rows or four larger heaps, normal or misère |
+| Kayles | 1907 CE (Dudeney) | Rules survive in print | Playable: Dudeney's row of thirteen with the second down, a full row, or ten |
+| Sim | 1969 CE (Simmons) | Still played | Playable: six dots and fifteen lines in red and blue |
+
+Rule choices:
+
+- **The Fifteen Puzzle:** the blocks are dealt by shuffling and keeping only an arrangement that can be solved; the light scramble is 24 random slides from the finished order. There is no score but the count of slides.
+- **The Tower of Hanoi:** the tower starts on the left-hand peg and is finished on the right-hand one, as Lucas's box asks. Five discs by default; eight, as sold in 1883, is a choice.
+- **Nim:** Bouton's three heaps of 3, 4 and 5 are the hall's choice (Bouton gives no fixed start), as are the four heaps of 5, 7, 9 and 11; the rows of 1, 3, 5 and 7 are the film's. The misère switch is Bouton's own variant.
+- **Kayles:** Dudeney's own set-up, the second pin down, is the default; the full row and the row of ten are the hall's.
+- **Sim:** red, the visitor, draws first, so against the Scribe at Sharp the visitor cannot win; at a friend's table the second player has the edge.
 
 ## Not yet playable
 

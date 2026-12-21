@@ -20,8 +20,8 @@ DIV = HALL['dividers']
 st = lambda z: Z0 - z  # station along the hall, metres
 EX = [s for s in STOPS if s['build']]
 ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII']
-WING_NAME = ['The Dawn of Play', 'Strategy Takes the Table', 'Kings, Cards and Courts', 'Printed Boards and Parlour Tables', 'The Modern Board Game', 'Games of the World']
-WING_DATES = ['c. 3100 – 2000 BCE', 'c. 500 BCE – 1000 CE', 'c. 480 – 1450 CE', 'c. 1300 – 1900 CE', 'c. 1840 CE – today', 'across the oceans']
+WING_NAME = ['The Dawn of Play', 'Strategy Takes the Table', 'Kings, Cards and Courts', 'Printed Boards and Parlour Tables', 'The Modern Board Game', 'Games of the World', 'Games of Reason']
+WING_DATES = ['c. 3100 – 2000 BCE', 'c. 500 BCE – 1000 CE', 'c. 480 – 1450 CE', 'c. 1300 – 1900 CE', 'c. 1840 CE – today', 'across the oceans', 'c. 1813 – 1969 CE']
 EDGES = DIV + [ZF]  # z of each wing's start and end: Wing I from the lobby's arch (DIV[0]), each to the next arch
 LOBBY_EDGES = (Z0, DIV[0])  # Hall L, the lobby: the entrance wall to its arch
 DESKS = [s for s in STOPS if s.get('desk')]  # its four desks, each with z and side
@@ -29,7 +29,7 @@ DESK_NAME = {'lobby': "AUGUR'S DESK", 'auracle': 'AURACLE', 'merchanary': 'MERCH
 DESK_SIZE = {'lobby': (2.02, 0.76), 'auracle': (1.08, 0.68), 'merchanary': (1.92, 0.74), 'cardinal': (1.6, 0.74)}  # along the wall, out from it
 DESK_OPENS = {'online': 'Online rooms and saved games', 'music': 'The music', 'print': 'Print and play, paid in wins', 'passport': 'The passport'}
 # Tag each exhibit with its wing number and index: 101, 102 ... 630.
-for w in range(1, 7):
+for w in range(1, max(e['wing'] for e in EX) + 1):
     for i, s in enumerate([e for e in EX if e['wing'] == w]):
         s['tag'] = w * 100 + i + 1
 DATE = datetime.date.today().isoformat(); REV = 'v' + json.load(open(os.path.join(ROOT, 'package.json')))['version']
@@ -511,7 +511,7 @@ def wing_sheet(w, status=None):
     if w == 2:
         d = DIV[1]; X, Y = at(d)
         section_bubble(sh, X(d) - 15, Y(1.2), 'B', 'A-201', 'right')
-    if w == 6 and last:
+    if last and w == len(EDGES) - 1 and not status:
         X, Y = at(ZF + 6)
         section_bubble(sh, X(ZF + 7.5), Y(1.2), 'C', 'A-201', 'right')
     X, Y = rows[0][2], rows[0][3]
@@ -594,7 +594,7 @@ def cover():
     o.append(rect(DX0, cy, tw, rh * 9, 0.35))
     sh.add('Tables', '\n'.join(o))
     sx = DX0 + tw + 20
-    idx = [('A-000', 'Cover sheet, key plan and sheet index'), ('A-100', 'Hall L floor plan: The Lobby')] + [(f'A-10{i + 1}', f'Wing {ROMAN[i]} floor plan: {WING_NAME[i]}') for i in range(6)] + [('A-201', 'Sections A-A and D-D, elevations B and C'), ('A-501', "Details: plinth, Augur's Desk, lectern, banner")]
+    idx = [('A-000', 'Cover sheet, key plan and sheet index'), ('A-100', 'Hall L floor plan: The Lobby')] + [(f'A-10{i + 1}', f'Wing {ROMAN[i]} floor plan: {WING_NAME[i]}') for i in range(len(EDGES) - 1)] + [('A-201', 'Sections A-A and D-D, elevations B and C'), ('A-501', "Details: plinth, Augur's Desk, lectern, banner")]
     o = [text(sx, ty, 'SHEET INDEX', 3.6, INK, 'start', 'bold', font=FONTW, ls=0.12)]
     for i, (n, t_) in enumerate(idx):
         yy = cy + 3.7 + i * 5.4
@@ -902,7 +902,7 @@ def details():
     dim_h(sh, bx, bx + 5.6 * k3, by + 7, '5.600', True, by)
     dim_v(sh, bx + 5.6 * k3 + 7, by, by - 1.2 * k3, '1.200', ext=bx + 5.6 * k3)
     nx = bx + 5.6 * k3 + 24
-    for i, t_ in enumerate(['CENTRE AT +3.750, ON TWO BRASS CHAINS 5.000 APART TO THE CEILING.', 'ONE PER HALL: THE LOBBY\'S AT 6.600 FROM THE ENTRANCE; I TO VI 3.600 PAST', 'EACH WING\'S ARCH, FACING THE VISITOR WHO HAS JUST COME THROUGH.']):
+    for i, t_ in enumerate(['CENTRE AT +3.750, ON TWO BRASS CHAINS 5.000 APART TO THE CEILING.', 'ONE PER HALL: THE LOBBY\'S AT 6.600 FROM THE ENTRANCE; I TO VII 3.600 PAST', 'EACH WING\'S ARCH, FACING THE VISITOR WHO HAS JUST COME THROUGH.']):
         sh.add('Annotations', text(nx, by - 40 + i * 5, t_, 2.4, SOFT))
     for i, (wn, tl, dt) in enumerate(zip(ROMAN, WING_NAME, WING_DATES)):
         yy = by - 18 + i * 0 if False else by - 22 + (i // 2) * 7

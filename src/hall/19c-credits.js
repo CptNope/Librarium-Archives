@@ -40,7 +40,7 @@ const credits = (() => {
     const house = el('a', 'crhouse', 'Librarium Games', made); house.href = 'https://librarium.games/'; house.target = '_blank'; house.rel = 'noopener';
 
     const ex = block('The exhibits');
-    for (let w = 1; w <= 6; w++) {
+    for (let w = 1; w <= 7; w++) {
       const wing = el('div', 'crwing', null, ex);
       const h = el('h4', null, null, wing); el('span', 'crnum', ROMAN_WINGS[w], h); el('span', null, MUSIC_WINGS[w - 1], h);
       const ul = el('ul', null, null, wing);

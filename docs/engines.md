@@ -259,6 +259,11 @@ Saved games store the engine's plain data fields as JSON. Typed-array boards, Se
 | Contract Bridge | `bridge` | Cards: four seats, an auction, a dummy, Chicago or rubber scoring | A natural bidding system aimed at the partnership's contract; Whist's book in play; Sharp samples the hidden hands | `passTurn`, `variants`, a two-step bid (a level, then a strain, by `followUp`), you play dummy for your side |
 | Patience | `patience` | Cards: solo (Klondike) | Hint heuristic only (no opponent) | `solo`, `variants`, a presenter with `oneClick` |
 | Peg Solitaire | `pegs` | Solo: jumps on the English board of 33 holes or the French of 37 | Hint only: a book of solutions, then a search to one peg (no opponent) | `solo`, `variants`, a giveup move; `solve(b, centre, budget)` |
+| The Fifteen Puzzle | `fifteen` | Solo: slide fifteen blocks into order; deals only solvable scrambles (inversions and the gap's row) | Hint only: weighted A* on the Manhattan distance, the path kept while you follow it | `solo`, `variants`, a giveup move; `solvable(t)`, `solve(t)` |
+| The Tower of Hanoi | `hanoi` | Solo: three pegs, three to eight discs | Hint only: the next move of the shortest solution from wherever the discs stand | `solo`, `variants`, a giveup move; `least`, `next()` |
+| Nim | `nim` | Take-away: any number from one heap; normal or misère | Bouton's nim-sum at Sharp, some of the time below | `variants`, `toggles` (misère), `best(pl)` |
+| Kayles | `kayles` | Take-away: one pin or two adjoining from a row | Grundy values of the runs (Guy and Smith) at Sharp | `variants`, `grundy(n)`, `value()`, `best(pl)` |
+| Sim | `sim` | Six dots, fifteen lines, two colours; a triangle of your own loses | The whole game solved when the table opens (112,096 positions, memoised); a heuristic below Sharp | `EDGES`, `TRI`, `wins(me, them)`, `closes(pl, e)` |
 | Scopa | `scopa` | Cards: fishing (captures by value or sum) | Sweep-risk estimate; Sharp counts the cards taken | `passTurn`, `variants`, rings for the set a card takes |
 | Xiangqi | `xiangqi` | Chess family | Search | |
 | Rithmomachia | `rithmo` | Number captures (modern reconstruction) | Search | captures made for the mover after each move |

@@ -23,7 +23,7 @@ const STOPS = new Function(read('src/hall/09-exhibit-data.js')
 // (Hall L, the lobby, wing 0, holds desks, not exhibits; each wing's introduction is the stop that begins it.)
 const EXHIBITS = STOPS.filter(s => s.wing > 0 && !s.begin && s.id !== 'next');
 const WINGS = STOPS.filter(s => s.wing > 0 && s.begin);
-const WING_NAME = ['', 'I', 'II', 'III', 'IV', 'V', 'VI'];
+const WING_NAME = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
 
 const hallSrc = readdirSync(join(ROOT, 'src/hall')).filter(f => f.endsWith('.js')).map(f => ({ f: 'src/hall/' + f, s: read('src/hall/' + f) }));
 const rulesSrc = readdirSync(join(ROOT, 'src/rules')).filter(f => f.endsWith('.js')).map(f => ({ f: 'src/rules/' + f, s: read('src/rules/' + f) }));

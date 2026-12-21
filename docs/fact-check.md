@@ -188,6 +188,27 @@ The patent and Wikipedia's card counts agree on the 1906 pack, and Wikipedia giv
 - [Touring](https://healthy.uwaterloo.ca/museum/VirtualExhibits/CardGames/Touring/index.html), University of Waterloo, Elliott Avedon Museum and Archive of Games
 - [Touring, 1947 rules](https://www.houseofgames.ca/Rules/Touring_1958_Rules.html), Parker Brothers, at House of Games
 
+## Wing VII: Games of Reason (0.87.0)
+
+| Placard | Claims | Source |
+| --- | --- | --- |
+| The Fifteen Puzzle | made by Noyes Palmer Chapman, postmaster of Canastota, New York; sold by Matthias Rice of Boston from December 1879 as the Gem Puzzle, with the line "Place the blocks in the box irregularly, then move until in regular order"; the craze from January to July 1880; a prize offered by a Worcester dentist; Chapman's patent application of February 1880 refused; Johnson and Story's proof of 1879 that half the arrangements cannot be solved; Loyd's claim false | Slocum and Sonneveld, *The 15 Puzzle* (2006), as summarised by Wikipedia and the authors' site; Johnson and Story, *American Journal of Mathematics* 2 (1879) |
+| The Tower of Hanoi | Paris, 1883, as the work of "Professor N. Claus (of Siam), Mandarin of the College of Li-Sou-Stian", an anagram of Lucas d'Amiens; an authentic brain-teaser "of the Annamites, brought back from Tonkin"; eight wooden discs; the tower of Brahma at Benares with sixty-four discs of gold; 2ⁿ − 1 moves | The 1883 instructions in Paul K. Stockmeyer's English translation (College of William and Mary); Wikipedia |
+| Nim | the name and complete theory from Charles L. Bouton, *Annals of Mathematics* 3 (1901–02), pp. 35–39; three heaps; any number from one heap; the last counter wins; the misère form, which Bouton thought "more widely known"; played "at a number of American colleges"; Sprague and Grundy in the 1930s; the rows of 1, 3, 5 and 7 in *Last Year at Marienbad* (1961) | Bouton's paper; Wikipedia |
+| Kayles | from French *quilles*; Dudeney, *The Canterbury Puzzles*, first edition 1907, puzzle 73: thirteen pins in a row, the second down, one pin or two adjoining knocked down, "the player who knocked down the last pin was the winner"; the first player wins by the sixth or tenth pin; Loyd's daisy of thirteen petals in 1896; Guy and Smith's solution of 1956 | Dudeney's book (Project Gutenberg); Donald Knuth's index of the Dudeney–Loyd columns; Guy and Smith, "The G-values of various games" (1956) |
+| Sim | Gustavus J. Simmons of the Sandia laboratories, "The game of SIM", *Journal of Recreational Mathematics* 2(2), 1969; Martin Gardner's column, *Scientific American*, February 1973; no draw (the Ramsey number R(3, 3) = 6); a second-player win found by computer in 1974; a human strategy published in 2020 | Wikipedia; the hall's own engine, which solves the game when the table opens and finds the second player winning |
+
+Kayles is credited to Dudeney, but the daisy game, Kayles round a circle of thirteen petals, was printed by Sam Loyd in the *Brooklyn Daily Eagle* on 18 October 1896 and again in *Tit-Bits* in 1897; the placard says Loyd printed it in 1896 and leaves the game's date at Dudeney's 1907. Some sources give *The Canterbury Puzzles* as 1908; the first edition is dated 1907. Dudeney's own solution is to knock down the sixth pin or the tenth, counting the fallen pin as the second; the Scribe's search agrees, and finds the full row of thirteen a first-player win too.
+
+The Fifteen Puzzle's Worcester dentist and the patent date are from Slocum and Sonneveld as Wikipedia gives them; we have not seen the book itself. The Tower of Hanoi's placard says the fewest moves for sixty-four discs, at one a second, takes more than five hundred billion years: 2⁶⁴ − 1 seconds is about 585 billion years.
+
+- [The 15 Puzzle](https://en.wikipedia.org/wiki/15_puzzle), Wikipedia
+- [Tower of Hanoi](https://en.wikipedia.org/wiki/Tower_of_Hanoi), Wikipedia, and Paul K. Stockmeyer's translation of the 1883 instructions
+- [Nim](https://en.wikipedia.org/wiki/Nim), Wikipedia, and C. L. Bouton, "Nim, a game with a complete mathematical theory", *Annals of Mathematics* 3 (1901)
+- [The Canterbury Puzzles](https://www.gutenberg.org/ebooks/27635), Henry Ernest Dudeney, Project Gutenberg
+- [Kayles](https://en.wikipedia.org/wiki/Kayles), Wikipedia
+- [Sim (game)](https://en.wikipedia.org/wiki/Sim_(game)), Wikipedia
+
 ## Generala, Tien Gow and Kriegspiel (0.80.0)
 
 | Placard | Claims | Source |

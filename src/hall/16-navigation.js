@@ -3,8 +3,8 @@
  * previous and next, and an index of every exhibit with search and filters. */
 const rail = $('#lm-rail');
 // Hall L, the lobby with its four desks (wing 0), then Wings I to VI.
-const ROMAN_WINGS = ['L', 'I', 'II', 'III', 'IV', 'V', 'VI'];
-const WINGS = [0, 1, 2, 3, 4, 5, 6].map(n => {
+const ROMAN_WINGS = ['L', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
+const WINGS = [0, 1, 2, 3, 4, 5, 6, 7].map(n => {
   const intro = STOPS.findIndex(x => x.wing === n && (x.id === 'hall' || x.id === 'wing' + n));
   return { n, roman: ROMAN_WINGS[n], intro, title: STOPS[intro].title, dates: n === 0 ? 'Four desks' : STOPS[intro].date, kind: n ? 'Wing' : 'Hall' };
 });
