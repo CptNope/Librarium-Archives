@@ -26,7 +26,7 @@ const errors = [];
 
 // Held keys are tested by how far they move, with slack: headless frames are slow, and the loop caps each one at 0.05 s.
 // Every table a test touches is marked as seen, so its rules panel stays shut; the Scribe plays Gentle to keep it quick.
-const SEEN = ['xiangqi', 'janggi', 'jungle', 'generala', 'tiengow', 'kriegspiel', 'newqueen', 'chess', 'dotsboxes', 'ur', 'snakes', 'tables', 'zohnahl', 'chinese', 'chaturaji', 'gin', 'touring', 'bao', 'scopa', 'patience', 'cassino', 'faro', 'bridge', 'euchre', 'puluc', 'salvo', 'poker', 'mehen', 'surakarta', 'vingtun', 'liubo', 'pegs', 'dudo', 'dara', 'adugo', 'toguz', 'sholo', 'sungka', 'durak'];
+const SEEN = ['xiangqi', 'janggi', 'jungle', 'hnefatafl', 'generala', 'tiengow', 'kriegspiel', 'newqueen', 'chess', 'dotsboxes', 'ur', 'snakes', 'tables', 'zohnahl', 'chinese', 'chaturaji', 'gin', 'touring', 'bao', 'scopa', 'patience', 'cassino', 'faro', 'bridge', 'euchre', 'puluc', 'salvo', 'poker', 'mehen', 'surakarta', 'vingtun', 'liubo', 'pegs', 'dudo', 'dara', 'adugo', 'toguz', 'sholo', 'sungka', 'durak'];
 async function open(path = 'index.html') {
   page = await browser.newPage({ viewport: { width: 900, height: 560 } });
   page.on('pageerror', e => errors.push(String(e).slice(0, 300)));
@@ -147,6 +147,36 @@ test('the hall draws in few calls: static meshes are merged and far exhibits are
   const merged = await page.evaluate(() => window.__archives.mergeStats.merged);
   assert.ok(merged > 1000, `only ${merged} meshes merged away`);
   for (const id of ['wing4', 'wing6']) { const n = await calls(id); assert.ok(n < 800, `${n} draw calls at ${id}`); }
+});
+
+test('the Pieces chart: a small board for every piece, at the chess and tafl tables', { timeout: LONG * 2 }, async () => {
+  // Every named picture is in the Components list, and every chart has something marked.
+  const bad = await page.evaluate(() => {
+    const A = window.__archives, out = [];
+    for (const [id, spec] of Object.entries(A.pieceMoves)) for (const it of spec.items) {
+      const C = A.components[id === 'kriegspiel' ? 'chess' : id];
+      for (const n of it.pics || (C ? [it.name] : [])) if (!C || !C.items.some(c => c.name === n)) out.push(`${id}: no picture called ${n}`);
+      if (!['step', 'slide', 'move', 'take'].some(k => it[k] && it[k].length)) out.push(`${id}: ${it.name} marks nothing`);
+    }
+    return out;
+  });
+  assert.deepEqual(bad, []);
+  for (const id of ['xiangqi', 'hnefatafl']) {
+    await sit(id); await yourTurn();
+    const r = await page.evaluate(id => {
+      const btn = document.getElementById('lm-piecesBtn'); btn.click();
+      const box = document.getElementById('lm-pieces'), n = box.querySelectorAll('.pmlist li').length, boards = box.querySelectorAll('svg.pmboard').length;
+      document.getElementById('lm-rulesBtn').click(); // another panel shuts it
+      const shut = box.hidden; document.getElementById('lm-rulesBtn').click();
+      return { shown: !btn.hidden, n, boards, want: window.__archives.pieceMoves[window.__archives.play.game.id].items.length, shut };
+    }, id);
+    assert.ok(r.shown, `${id}: the Pieces button shows`);
+    assert.equal(r.n, r.want, `${id}: a row for every piece`); assert.equal(r.boards, r.want, `${id}: a board in every row`);
+    assert.ok(r.shut, `${id}: opening the rules shuts the chart`);
+  }
+  await sit('ur'); await sleep(1500);
+  assert.equal(await page.evaluate(() => document.getElementById('lm-piecesBtn').hidden), true, 'no Pieces button at a race game');
+  await page.evaluate(() => window.__archives.leaveGame());
 });
 
 test('xiangqi, janggi and jungle: every piece reads upright to whoever is looking', { timeout: LONG * 2 }, async () => {

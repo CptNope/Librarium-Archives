@@ -60,6 +60,8 @@ Online play is off unless you set the shortcode's online attribute (or the widge
 
 == Changelog ==
 
+= 0.84.0 =
+* A Pieces chart at the chess and tafl tables: each piece beside a small board marked with how it moves.
 = 0.83.0 =
 * Xiangqi, Janggi and Jungle: every piece now reads upright to whoever is looking, online from either seat.
 = 0.82.0 =

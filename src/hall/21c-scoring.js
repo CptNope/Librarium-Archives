@@ -870,7 +870,8 @@ function renderScoring() {
   if (S.foot) { const p = document.createElement('p'); p.className = 'src'; p.textContent = text(S.foot); box.appendChild(p); }
 }
 function showScoring(on) {
-  const box = $('#lm-scoring');
+  const box = $('#lm-scoring'), pm = $('#lm-pieces');
+  if (pm && !pm.hidden) { pm.hidden = true; $('#lm-piecesBtn').setAttribute('aria-expanded', 'false'); } // one chart open at a time, and each other panel shuts both
   if (on) { renderScoring(); $('#lm-rules').hidden = true; $('#lm-moves').hidden = true; $('#lm-movesBtn').setAttribute('aria-expanded', 'false'); if (typeof chatShow === 'function') chatShow(false); }
   box.hidden = !on; $('#lm-scoringBtn').setAttribute('aria-expanded', String(on));
 }
