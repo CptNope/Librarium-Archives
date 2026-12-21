@@ -60,6 +60,8 @@ mindmap
       Dots and Boxes endgame solver
       Gomoku continuous fours
       Peg Solitaire's Hint: a known solution, or a search to one peg
+      Tangram's Hint: a solution, or a short search
+      The Icosian Game: the Scribe's five, and a search for the voyage
       The Fifteen Puzzle's Hint: weighted A*
       The Tower of Hanoi's Hint: the recursive solution
       Nim and Kayles: nim-sums and Grundy values
@@ -279,6 +281,8 @@ Known weak spots: in Brandubh the visitor's side still wins most games against S
 | Mehen | Marbles home, how far the rest have come, and, for the side whose lion is to move, the chance it pounces on each marble it can reach with one throw; a lion near enemy marbles and facing them is worth a little more. Sharp looks two throws ahead, the other side's and its own, taking the best move for each throw |
 | Liubo | Fish caught; each piece on the board, an owl worth more, by how far it has come round; against that, the chance an enemy owl can reach each of its pieces with one throw (a piece on a T is safe), and the chance its own owls end on a T next throw. Sharp looks two throws ahead |
 | Peg Solitaire | There is no Scribe. The Hint follows a known solution from the start of each board while you stay on it; off it, a search (pegs as a bitmask, dead positions remembered) finds a way to one peg, in the centre first on the English board, and if none is found in time it plays the jump that leaves most jumps open, toward the middle |
+| Tangram | There is no Scribe. Hint takes one step at a time (pick up a piece, turn it, lay it) towards a filling of the figure: its own solution if every piece already down matches it, otherwise one found by a search from the pieces down (largest pieces first, every turn, at most 4,000 tries); if no filling keeps them, Hint picks up a piece that is in the way |
+| The Icosian Game | The Scribe lays the first five pegs, as the first player of Hamilton's game for two: every row of five can be finished, so it chooses at random among them, and at Sharp among those that leave the fewest ways to finish (two). Hint searches for a voyage from the pegs down and gives its next hole, or says to take a peg back when none finishes |
 | The Fifteen Puzzle | There is no Scribe. The Hint follows a solution found by weighted A* (the Manhattan distance weighted 2.4, within 150,000 positions, then weighted 5 if that runs out): about 70 slides from a full scramble, where the shortest is usually 50 to 60. If you leave its path it searches again from where you are; if the search runs out, the Hint slides the block that brings the tray nearest to order |
 | The Tower of Hanoi | There is no Scribe. The Hint is the next move of the shortest way home from wherever the discs stand: to bring disc n to the right-hand peg, first clear every smaller disc onto the third peg, recursively |
 | Nim | Bouton's rule: the nim-sum (the heaps added in binary without carrying) left at zero. In the misère game the same, until at most one heap has more than one counter; then it leaves an odd number of single counters. Sharp always plays the rule; Fair three moves in four; Gentle one in three, otherwise a random take |

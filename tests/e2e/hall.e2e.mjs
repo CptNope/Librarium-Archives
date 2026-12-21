@@ -26,7 +26,7 @@ const errors = [];
 
 // Held keys are tested by how far they move, with slack: headless frames are slow, and the loop caps each one at 0.05 s.
 // Every table a test touches is marked as seen, so its rules panel stays shut; the Scribe plays Gentle to keep it quick.
-const SEEN = ['nim', 'kayles', 'sim', 'hanoi', 'fifteen', 'xiangqi', 'janggi', 'jungle', 'hnefatafl', 'generala', 'tiengow', 'kriegspiel', 'newqueen', 'chess', 'dotsboxes', 'ur', 'snakes', 'tables', 'zohnahl', 'chinese', 'chaturaji', 'gin', 'touring', 'bao', 'scopa', 'patience', 'cassino', 'faro', 'bridge', 'euchre', 'puluc', 'salvo', 'poker', 'mehen', 'surakarta', 'vingtun', 'liubo', 'pegs', 'dudo', 'dara', 'adugo', 'toguz', 'sholo', 'sungka', 'durak'];
+const SEEN = ['tangram', 'icosian', 'nim', 'kayles', 'sim', 'hanoi', 'fifteen', 'xiangqi', 'janggi', 'jungle', 'hnefatafl', 'generala', 'tiengow', 'kriegspiel', 'newqueen', 'chess', 'dotsboxes', 'ur', 'snakes', 'tables', 'zohnahl', 'chinese', 'chaturaji', 'gin', 'touring', 'bao', 'scopa', 'patience', 'cassino', 'faro', 'bridge', 'euchre', 'puluc', 'salvo', 'poker', 'mehen', 'surakarta', 'vingtun', 'liubo', 'pegs', 'dudo', 'dara', 'adugo', 'toguz', 'sholo', 'sungka', 'durak'];
 async function open(path = 'index.html') {
   page = await browser.newPage({ viewport: { width: 900, height: 560 } });
   page.on('pageerror', e => errors.push(String(e).slice(0, 300)));
@@ -724,6 +724,20 @@ test('newest tables: Liubo throws six sticks, Peg Solitaire jumps and undoes, Li
   assert.equal(await page.evaluate(() => window.__archives.play.rings.length), 15, 'a ring on every line');
   await page.evaluate(() => { const M = window.__archives, P = M.play; M.choose(P.moves[0]); });
   await page.waitForFunction(() => window.__archives.play.game.by.filter(p => p >= 0).length === 2 && window.__archives.play.phase === 'choose', null, { timeout: LONG });
+  await leave();
+  await sit('tangram'); await sleep(1500); await yourTurn();
+  await page.evaluate(() => { const M = window.__archives, P = M.play; M.choose(P.moves.find(m => m.kind === 'hold' && m.piece === 0)); });
+  await page.waitForFunction(() => window.__archives.play.game.hold === 0 && window.__archives.play.phase === 'choose', null, { timeout: LONG });
+  assert.ok(await page.evaluate(() => window.__archives.play.rings.length > 0), 'rings where the large triangle fits');
+  for (let k = 0; k < 12 && !(await page.evaluate(() => window.__archives.play.game.down)); k++) { // follow the Scribe's advice: turn until it matches, then lay it
+    await page.evaluate(() => { const M = window.__archives, P = M.play, want = JSON.stringify(P.game.aiPlan()[0]); M.choose(P.moves.find(m => JSON.stringify(m) === want)); }); await sleep(500); await yourTurn();
+  }
+  assert.ok(await page.evaluate(() => window.__archives.play.game.down >= 1), 'a piece laid on the figure');
+  await leave();
+  await sit('icosian'); await sleep(1500); await yourTurn();
+  assert.equal(await page.evaluate(() => window.__archives.play.game.path.length), 5, 'the Scribe laid five pegs');
+  await page.evaluate(() => { const M = window.__archives, P = M.play; M.choose(P.moves.find(m => m.v !== undefined)); });
+  await page.waitForFunction(() => window.__archives.play.game.path.length === 6 && window.__archives.play.phase === 'choose', null, { timeout: LONG });
   await leave();
   await sit('hanoi'); await sleep(1500); await yourTurn();
   await page.evaluate(() => { const M = window.__archives, P = M.play; M.choose(P.moves.find(m => m.disc === 1)); });

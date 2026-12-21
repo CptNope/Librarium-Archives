@@ -188,6 +188,19 @@ The patent and Wikipedia's card counts agree on the 1906 pack, and Wikipedia giv
 - [Touring](https://healthy.uwaterloo.ca/museum/VirtualExhibits/CardGames/Touring/index.html), University of Waterloo, Elliott Avedon Museum and Archive of Games
 - [Touring, 1947 rules](https://www.houseofgames.ca/Rules/Touring_1958_Rules.html), Parker Brothers, at House of Games
 
+## Tangram and the Icosian Game (0.88.0)
+
+| Placard | Claims | Source |
+| --- | --- | --- |
+| Tangram | seven pieces cut from a square; *qiqiao ban*, "seven boards of skill"; the oldest surviving books of figures printed in China in 1813; ivory sets sold in Canton by about 1802; books printed in 1817 and 1818 in London, Paris, Copenhagen, Amsterdam, Milan and New York; a French cartoon of a couple ignoring their screaming baby; Sam Loyd's *The Eighth Book of Tan* (1903), a hoax shown up by 1910; the thirteen convex figures (Wang Fu Traing and Hsiung Chuan-Chih, 1942) | Jerry Slocum, *The Tangram Book* (2003), as summarised by chinesepuzzles.org, HowStuffWorks and The Conversation; the British Library's Asian and African studies blog (2014); Wikipedia |
+| The Icosian Game | invented by Hamilton in 1856 and shown to the British Association in Dublin in 1857; his icosian calculus; sold to Jaques and Son on John Graves's advice for a £25 fee; sold from 1859 as a flat board and as *The Travellers' Dodecahedron, or a voyage round the world*; "too easy"; numbered pegs laid in order; the game for two, five pegs then finish; thirty voyages | Wikipedia (citing Biggs 1995, Sowell 2001 and the Puzzle Museum); Trinity College Dublin's Hamilton pages; David Darling's *Encyclopedia of Science*; the hall's own search, which finds 60 voyages from one hole, thirty each way round |
+
+The books of 1817 and 1818 are listed by city as chinesepuzzles.org gives them (England, France, Switzerland, Italy, the Netherlands, Denmark, Germany and the United States); the placard names six of the cities. Wikipedia dates Loyd's book 1908 in one place and 1903 in another; the British Library and the Dover reprint give 1903. Some books say the board's holes were lettered with the consonants B to Z; we have not seen that in a source we could check, so the hall's pegs are numbered, as Wikipedia describes.
+
+- [Tangram](https://en.wikipedia.org/wiki/Tangram), Wikipedia, and [Tangram Arrangements](https://chinesepuzzles.org/tangram/), chinesepuzzles.org
+- [A popular Chinese game: the Qi qiao tu or tangram](https://britishlibrary.typepad.co.uk/asian-and-african/2014/11/a-popular-chinese-game-the-qi-qiao-tu-or-tangram.html), British Library
+- [Icosian game](https://en.wikipedia.org/wiki/Icosian_game), Wikipedia, and [The Icosian Calculus](https://www.maths.tcd.ie/pub/HistMath/People/Hamilton/Icosian/), Trinity College Dublin
+
 ## Wing VII: Games of Reason (0.87.0)
 
 | Placard | Claims | Source |

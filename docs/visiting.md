@@ -82,7 +82,9 @@ flowchart LR
 - **Tien Gow:** your tiles lie at the near edge, face up. Click a tile to lead it or to play it (a single that can win is played face up, any other face down); a set is led, or beats, by its button. To follow a lead of several tiles without beating it, click tiles one at a time: they go face down.
 - **Kriegspiel:** only your own army stands on your board. Pick a piece, then a ring, as at chess: the umpire makes the move or says "No", and you try again. His words come in the message line; a capture is marked on its square in red. With a friend at this screen, the device changes hands between turns.
 - **Durak:** your hand is at the near edge. Click a card to attack, throw in or beat; Pick up and Pass are buttons. When you have nothing of a rank on the table, the table still asks you, and you pass, so no one learns from the turn being skipped what you hold.
-- **Playing alone:** Patience, Peg Solitaire, the Fifteen Puzzle and the Tower of Hanoi have no Scribe. At Patience, click a card to move it (a card with one place to go goes there at once) and click the stock to turn cards; at Peg Solitaire, click a peg, then the hole it jumps to. Use Undo, Hint or Give up as you like.
+- **Playing alone:** Patience, Peg Solitaire, Tangram, the Icosian Game, the Fifteen Puzzle and the Tower of Hanoi have no Scribe. At Patience, click a card to move it (a card with one place to go goes there at once) and click the stock to turn cards; at Peg Solitaire, click a peg, then the hole it jumps to. Use Undo, Hint or Give up as you like.
+- **Tangram:** click a piece in the box to pick it up; **Turn** turns it an eighth of a turn and **Turn over** flips the parallelogram; rings show every place it fits as it is turned now. Click a piece on the figure to pick it up again.
+- **The Icosian Game:** click a ring to lay the next numbered peg; a red cord follows the voyage. **Take back the last peg** when you are stuck (the Scribe's five stay put).
 - **The Fifteen Puzzle and the Tower of Hanoi:** click a block beside the gap to slide it; at the Tower, click a top disc and then the ring on the peg it goes to (a disc with one place to go goes there at once). The score line counts your moves, and at the Tower the fewest possible. Hint gives the next move of a solution; **Give up** ends the puzzle.
 - **Nim, Kayles and Sim:** at Nim, click a counter to take it and every counter to its right in its heap. At Kayles, click a pin: an end pin with one move falls at once, otherwise rings show the single knock and the pairs it can make. At Sim, click a ring on an undrawn line to draw it in your colour (red); a triangle of your own colour loses.
 - **The table lamp:** sitting down brings up a warm light over the board while the hall's candles ease back; it fades when you leave.
@@ -113,6 +115,8 @@ flowchart LR
 | | Tien Gow | four hands (default) · eight |
 | | Generala | ten boxes (default) · with a Double Generala |
 | Board | Peg Solitaire | English, 33 holes (default) · French, 37 holes |
+| Figure | Tangram | the square (default) · the triangle · the rectangle · the parallelogram · the trapezoid · a house · a boat · a tower |
+| Start | The Icosian Game | the Scribe lays five pegs (default) · start anywhere |
 | Discs | The Tower of Hanoi | 3 to 8 (5 by default; 8 as in 1883) |
 | Deal | The Fifteen Puzzle | a full scramble (default) · a light scramble |
 | Heaps | Nim | 3, 4, 5 (Bouton's, default) · 1, 3, 5, 7 (Marienbad) · 5, 7, 9, 11; and the switch **Last counter loses** for the misère game |
