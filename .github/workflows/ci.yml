@@ -41,6 +41,7 @@ jobs:
         run: npm run build:artifact
       - name: Install Playwright and Chromium
         run: |
+          sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list* # the runner's Microsoft package source sometimes refuses (403) and fails apt; nothing here needs it
           npm install --no-save playwright@1.63.0
           npx playwright install --with-deps chromium
       - name: Browser tests

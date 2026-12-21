@@ -49,6 +49,7 @@ jobs:
           mkdir -p vendor
           curl -sSfL https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js -o vendor/three.min.js
           node tools/fetch-fonts.mjs
+          sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list* # the runner's Microsoft package source sometimes refuses (403) and fails apt; nothing here needs it
           sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk
           npm install --no-save playwright@1.63.0
           npx playwright install --with-deps chromium
