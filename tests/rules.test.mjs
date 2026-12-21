@@ -2882,7 +2882,7 @@ test('Patience: the Hint player keeps all 52 cards in play and sometimes wins', 
  * The hall saves an engine's plain data fields as JSON and restores them over a
  * fresh init(). Every game that offers saving must come back exactly. */
 
-const SAVED = ['hearts', 'pinochle', 'skat', 'karnoffel', 'ombre', 'conquian', 'cassino', 'chess', 'xiangqi', 'janggi', 'makruk', 'shatranj', 'chaturanga', 'lewischess', 'courier', 'rithmo', 'whist', 'piquet', 'bezique', 'scopa', 'euchre', 'patience', 'draughts', 'tablut', 'halma', 'reversi', 'idraughts', 'hnefatafl',
+const SAVED = ['nim', 'kayles', 'sim', 'hanoi', 'fifteen', 'hearts', 'pinochle', 'skat', 'karnoffel', 'ombre', 'conquian', 'cassino', 'chess', 'xiangqi', 'janggi', 'makruk', 'shatranj', 'chaturanga', 'lewischess', 'courier', 'rithmo', 'whist', 'piquet', 'bezique', 'scopa', 'euchre', 'patience', 'draughts', 'tablut', 'halma', 'reversi', 'idraughts', 'hnefatafl',
   'jungle', 'mutorere', 'oware', 'kalah', 'go', 'morris', 'morabaraba', 'brandubh', 'foxgeese', 'dotsboxes', 'alquerque', 'konane', 'fanorona', 'shogi', 'bao', 'chinese', 'hex', 'gomoku', 'seega', 'baghchal', 'latrunculi', 'mahjong', 'surakarta', 'dara', 'adugo', 'toguz', 'sholo', 'sungka'];
 const dataFields = g => {
   const out = {}, d = Object.getOwnPropertyDescriptors(g);
@@ -4786,4 +4786,82 @@ test('Kriegspiel: Scribes play whole games to an end', () => {
     assert.ok(KSG.over, lvl);
   }
   rules.setLevel('fair');
+});
+
+/* ---------------------------------------------------------- Wing VII: Games of Reason */
+// Play a two-player game out: the Scribe at `level` for seat `scribe`, random moves for the other.
+const outPlay = (g, scribe, level) => {
+  g.init(); let pl = g.first, n = 0;
+  while (!g.result() && n++ < 200) {
+    rules.setLevel(pl === scribe ? level : 'gentle');
+    const ms = g.legal(pl), m = pl === scribe ? g.aiPlan(pl)[0] : ms[(Math.random() * ms.length) | 0];
+    g.apply(m); pl = 1 - pl;
+  }
+  return g.result();
+};
+test('Nim: a move takes from one heap; the last counter wins, or loses in the misère game', () => {
+  const G = rules.nim; G.setVariant('bouton'); G.setToggle('misere', false); G.init();
+  assert.deepEqual(G.heaps, [3, 4, 5]); assert.equal(G.legal(0).length, 12);
+  G.apply({ pl: 0, heap: 2, take: 5 }); assert.deepEqual(G.heaps, [3, 4, 0]); assert.equal(G.result(), null);
+  G.apply({ pl: 1, heap: 0, take: 3 }); G.apply({ pl: 0, heap: 1, take: 4 });
+  assert.equal(G.result().winner, 0, 'the last counter wins');
+  G.setToggle('misere', true); G.init(); G.heaps = [0, 0, 1]; G.apply({ pl: 1, heap: 2, take: 1 });
+  assert.equal(G.result().winner, 0, 'in misère, whoever takes the last loses'); G.setToggle('misere', false);
+  G.setVariant('marienbad'); G.init(); assert.deepEqual(G.heaps, [1, 3, 5, 7]);
+});
+test('Nim: at Sharp the Scribe leaves a nim-sum of zero, and never loses a won game', () => {
+  const G = rules.nim;
+  for (const [v, mis] of [['bouton', false], ['marienbad', false], ['bouton', true], ['big', true]]) {
+    G.setVariant(v); G.setToggle('misere', mis);
+    G.init(); const seat = G.heaps.reduce((x, y) => x ^ y, 0) ? 0 : 1; // the Scribe takes the winning seat: first when the nim-sum is not zero
+    for (let k = 0; k < 30; k++) assert.equal(outPlay(G, seat, 'sharp').winner, seat, `${v}${mis ? ' misère' : ''}`);
+  }
+  G.setVariant('bouton'); G.setToggle('misere', false); G.init(); G.heaps = [2, 4, 5];
+  const m = G.best(0); G.apply(m); assert.equal(G.heaps.reduce((a, b) => a ^ b, 0), 0, 'nim-sum zero');
+});
+test('Kayles: one pin or two adjoining; Grundy values as Guy and Smith give them; Sharp finds Dudeney\'s winning knock', () => {
+  const G = rules.kayles; G.setVariant('dudeney'); G.init();
+  assert.equal(G.n, 13); assert.equal(G.standing, 12); assert.equal(G.up[1], false);
+  assert.deepEqual(Array.from({ length: 13 }, (_, n) => G.grundy(n)), [0, 1, 2, 3, 1, 4, 3, 2, 1, 4, 2, 6, 4]);
+  assert.ok(!G.legal(0).some(m => m.two && (m.at === 0 || m.at === 1)), 'no pair across the fallen pin');
+  rules.setLevel('sharp'); const m = G.aiPlan(0)[0];
+  assert.ok(!m.two && (m.at === 5 || m.at === 9), `the sixth or the tenth pin (got ${JSON.stringify(m)})`);
+  G.apply(m); assert.equal(G.value(), 0);
+  for (let k = 0; k < 30; k++) assert.equal(outPlay(G, 0, 'sharp').winner, 0);
+});
+test('Sim: fifteen lines, twenty triangles; closing your own triangle loses; the second player wins the solved game', () => {
+  const G = rules.sim; G.init();
+  assert.equal(G.EDGES.length, 15); assert.equal(G.TRI.length, 20); assert.equal(G.legal(0).length, 15);
+  const e = (a, b) => G.EDGES.findIndex(([x, y]) => x === Math.min(a, b) && y === Math.max(a, b));
+  G.apply({ pl: 0, e: e(0, 1) }); G.apply({ pl: 1, e: e(3, 4) }); G.apply({ pl: 0, e: e(1, 2) }); G.apply({ pl: 1, e: e(4, 5) });
+  assert.equal(G.result(), null); assert.ok(G.closes(0, e(0, 2)));
+  G.apply({ pl: 0, e: e(0, 2) }); assert.equal(G.result().winner, 1, 'red closed a red triangle');
+  assert.equal(G.wins(0, 0), false, 'from the empty board the player to move loses');
+  for (let k = 0; k < 20; k++) assert.equal(outPlay(G, 1, 'sharp').winner, 1);
+});
+test('The Tower of Hanoi: no disc on a smaller; Hint solves in 2^n - 1 from the start and finishes from anywhere', () => {
+  const G = rules.hanoi;
+  for (const n of [3, 5, 8]) {
+    G.setVariant(String(n)); G.init(); assert.equal(G.least, 2 ** n - 1);
+    while (!G.ended()) G.apply(G.aiPlan()[0]);
+    assert.equal(G.moves, 2 ** n - 1); assert.equal(G.pegs[2].length, n); assert.match(G.final().title, /fewest/);
+  }
+  G.setVariant('4'); G.init(); G.apply({ pl: 0, from: 0, to: 1, disc: 1 });
+  assert.ok(!G.legal(0).some(m => m.disc === 2 && m.to === 1), 'disc 2 may not go on disc 1');
+  for (let k = 0; k < 5; k++) { const ms = G.legal(0).filter(m => !m.kind); G.apply(ms[k % ms.length]); }
+  while (!G.ended()) G.apply(G.aiPlan()[0]);
+  assert.equal(G.pegs[2].length, 4); assert.equal(G.final().winner, 0);
+  G.init(); G.apply({ pl: 0, kind: 'giveup' }); assert.equal(G.final().winner, 1);
+});
+test('The Fifteen Puzzle: only solvable scrambles are dealt, and Hint brings them home', () => {
+  const G = rules.fifteen;
+  assert.ok(G.solvable(G.GOAL)); const bad = G.GOAL.slice(); [bad[13], bad[14]] = [bad[14], bad[13]]; assert.ok(!G.solvable(bad), 'Loyd\'s 14-15 cannot be solved');
+  G.setVariant('craze');
+  for (let k = 0; k < 3; k++) {
+    G.init(); assert.ok(G.solvable(G.t)); assert.equal(G.t.filter(Boolean).length, 15);
+    let n = 0; while (!G.ended() && n++ < 400) G.apply(G.aiPlan()[0]);
+    assert.ok(G.ended(), 'solved'); assert.equal(G.final().winner, 0); assert.equal(G.placed, 15);
+  }
+  G.setVariant('easy'); G.init(); const z = G.t.indexOf(0);
+  assert.ok(G.legal(0).filter(m => !m.kind).every(m => m.to === z && [1, 4].includes(Math.abs(m.from - z))));
 });

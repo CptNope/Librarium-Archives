@@ -55,7 +55,7 @@ The exhibits listed come from the hall's own data, so the credits stay right as 
 | `wing3-a.mp3`, `-b` | Wing III: Kings, Cards and Courts | 2:38, 2:32 | Medieval and Renaissance: hurdy-gurdy, lute, recorder; 80 bpm |
 | `wing4-a.mp3`, `-b` | Wing IV: Printed Boards and Parlour Tables | 2:15, 2:07 | Baroque and classical chamber music: harpsichord and string quartet; 84 bpm |
 | `wing5-a.mp3`, `-b` | Wing V: The Modern Board Game | 2:25, 2:29 | Early 1900s parlour music: upright piano, clarinet, brushes; 92 bpm |
-| `wing6-a.mp3`, `-b` | Wing VI: Games of the World | 2:46, 1:00 | World fusion: kora, koto, marimba; 85 bpm |
+| `wing6-a.mp3`, `-b` | Wing VI: Games of the World | 2:46, 1:00 | World fusion: kora, koto, marimba; 85 bpm. Wing VII plays it too until it has music of its own |
 | `credits-a.mp3` | Librarium (Main Theme) | 1:47 | Epic orchestral overture: deep male choir chanting in unison, war drums and taiko, low brass and horns, soaring strings; D minor, 90 bpm. Until 0.44.0 it was the opening theme, played at the first click |
 | `credits-b.mp3` | the same, second take | 1:38 | |
 

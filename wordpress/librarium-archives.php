@@ -117,6 +117,12 @@ function librarium_archives_exhibits() {
 		'tab'        => __( 'Tâb', 'librarium-archives' ),
 		'nard'       => __( 'Nard', 'librarium-archives' ),
 		'toguz'      => __( 'Toguz Korgool', 'librarium-archives' ),
+		'wing7'      => __( 'Wing VII: Games of Reason', 'librarium-archives' ),
+		'fifteen'    => __( 'The Fifteen Puzzle', 'librarium-archives' ),
+		'hanoi'      => __( 'The Tower of Hanoi', 'librarium-archives' ),
+		'nim'        => 'Nim',
+		'kayles'     => 'Kayles',
+		'sim'        => 'Sim',
 		'next'       => __( 'Librarium lectern', 'librarium-archives' ),
 	);
 }

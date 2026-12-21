@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.87.0: Wing VII, Games of Reason
+
+The proposed seventh wing opens beyond Wing VI's arch, with five of its eight tables: puzzles and games that mathematicians made, solved or named.
+
+- **The Fifteen Puzzle** (1880): fifteen boxwood blocks in a tray, after Matthias Rice's Gem Puzzle. The tray deals only scrambles that can be solved (a full scramble, or a light one of 24 slides); Hint follows a solution found by weighted A*.
+- **The Tower of Hanoi** (1883): three pegs and three to eight discs of maple and walnut, with a plaque for "N. Claus (de Siam)". The score line counts your moves against the fewest, 2ⁿ − 1; Hint gives the next move of the shortest way home from wherever the discs stand.
+- **Nim** (named 1901): counters in heaps on a tray, taken into a dish. Bouton's heaps of 3, 4 and 5, the Marienbad rows of 1, 3, 5 and 7, or four heaps of 5 to 11, and a switch for the misère game. At Sharp the Scribe plays Bouton's nim-sum.
+- **Kayles** (1907): Dudeney's row of thirteen skittles with the second down, a full row, or ten. Click a pin to knock it down, alone or with a neighbour. At Sharp the Scribe plays by Grundy values.
+- **Sim** (1969): six dots and fifteen lines on a sheet of paper, in red and blue pencil; a triangle of your own colour loses. The Scribe solves the whole game when the table opens, and at Sharp it cannot be beaten: the second player wins.
+- The wing has its own arch, sign and banner, an introduction, a VII tab on the bar, a page of its own for each game, print-and-play sheets for all five, and a fact-check entry. Nim, Kayles and Sim are online; all five save, undo and hint. It plays Wing VI's music for now.
+- The blueprints gain sheet A-107, Wing VII as built. Tangram, the Icosian Game and Sprouts stay in [proposed exhibits](docs/proposed-exhibits.md).
+
 ## 0.86.0: Hall L, the lobby
 
 From Librarium Games' Version 2 notes: the lobby becomes its own hall, labelled L, with four desks.

@@ -27,12 +27,12 @@ flowchart LR
 | **Zoom** | Pinch, in the hall and at the tables | Scroll wheel or trackpad pinch (Ctrl + scroll when embedded in a page) |
 | **At a zoomed-in table** | Drag with one or two fingers to pan | Drag to pan |
 | **Visit an exhibit** | Tap it, or use the bar at the bottom | Click it, or use the bar at the bottom |
-| **Jump to a wing** | Tap I to VI on the bar | Click I to VI on the bar |
+| **Jump to a wing** | Tap I to VII on the bar | Click I to VII on the bar |
 | **Step through exhibits** | ‹ and › on the bar | ‹ and ›, or **[** and **]** |
 | **Find any exhibit** | All exhibits (the grid button) | All exhibits: type to search, Enter goes to the first match, Esc closes |
 
 - **Hall L, the lobby,** is where you come in: four desks stand against its walls before the arch into Wing I. The **Augur's Desk** (on the left) opens rooms to play online and takes back a saved game; the **Auracle** (a gramophone, on the right) opens the soundtrack; the **Merchanary** (a merchant's stall, on the left) holds every table to print and play, each paid for by beating the Scribe; and the **Cardinal** (a desk of stamps with a red bird on its perch, on the right) shows your passport. Click a desk to read its placard, then its button.
-- **The bar along the bottom** shows the hall you are in: its tabs (L for the lobby, then I to VI) take you to the lobby and each wing's entrance, the strip lists that wing's exhibits in date order (a gold triangle marks a table you can play, a green dot one you have visited), and it follows you as you walk. **All exhibits** opens an index of every exhibit, grouped by wing, with a search box and filters for playable tables and exhibits you have not visited yet. On a phone the bar takes two rows.
+- **The bar along the bottom** shows the hall you are in: its tabs (L for the lobby, then I to VII) take you to the lobby and each wing's entrance, the strip lists that wing's exhibits in date order (a gold triangle marks a table you can play, a green dot one you have visited), and it follows you as you walk. **All exhibits** opens an index of every exhibit, grouped by wing, with a search box and filters for playable tables and exhibits you have not visited yet. On a phone the bar takes two rows.
 - The joystick appears on touch screens (and as soon as anyone touches the screen on a touch laptop). On a phone it hides while an exhibit card is open, so close the card to walk; walking up to an exhibit lights it on the timeline rather than covering the view, and a tap opens it.
 - Zoom eases back to normal when you travel to another exhibit or leave a table.
 
@@ -82,7 +82,9 @@ flowchart LR
 - **Tien Gow:** your tiles lie at the near edge, face up. Click a tile to lead it or to play it (a single that can win is played face up, any other face down); a set is led, or beats, by its button. To follow a lead of several tiles without beating it, click tiles one at a time: they go face down.
 - **Kriegspiel:** only your own army stands on your board. Pick a piece, then a ring, as at chess: the umpire makes the move or says "No", and you try again. His words come in the message line; a capture is marked on its square in red. With a friend at this screen, the device changes hands between turns.
 - **Durak:** your hand is at the near edge. Click a card to attack, throw in or beat; Pick up and Pass are buttons. When you have nothing of a rank on the table, the table still asks you, and you pass, so no one learns from the turn being skipped what you hold.
-- **Playing alone:** Patience and Peg Solitaire have no Scribe. At Patience, click a card to move it (a card with one place to go goes there at once) and click the stock to turn cards; at Peg Solitaire, click a peg, then the hole it jumps to. Use Undo, Hint or Give up as you like.
+- **Playing alone:** Patience, Peg Solitaire, the Fifteen Puzzle and the Tower of Hanoi have no Scribe. At Patience, click a card to move it (a card with one place to go goes there at once) and click the stock to turn cards; at Peg Solitaire, click a peg, then the hole it jumps to. Use Undo, Hint or Give up as you like.
+- **The Fifteen Puzzle and the Tower of Hanoi:** click a block beside the gap to slide it; at the Tower, click a top disc and then the ring on the peg it goes to (a disc with one place to go goes there at once). The score line counts your moves, and at the Tower the fewest possible. Hint gives the next move of a solution; **Give up** ends the puzzle.
+- **Nim, Kayles and Sim:** at Nim, click a counter to take it and every counter to its right in its heap. At Kayles, click a pin: an end pin with one move falls at once, otherwise rings show the single knock and the pairs it can make. At Sim, click a ring on an undrawn line to draw it in your colour (red); a triangle of your own colour loses.
 - **The table lamp:** sitting down brings up a warm light over the board while the hall's candles ease back; it fades when you leave.
 - **Esc** clears a selection, or leaves the table.
 - **Rules** reopens the *How to play* panel, which ends with a note on where the rules come from.
@@ -111,6 +113,10 @@ flowchart LR
 | | Tien Gow | four hands (default) · eight |
 | | Generala | ten boxes (default) · with a Double Generala |
 | Board | Peg Solitaire | English, 33 holes (default) · French, 37 holes |
+| Discs | The Tower of Hanoi | 3 to 8 (5 by default; 8 as in 1883) |
+| Deal | The Fifteen Puzzle | a full scramble (default) · a light scramble |
+| Heaps | Nim | 3, 4, 5 (Bouton's, default) · 1, 3, 5, 7 (Marienbad) · 5, 7, 9, 11; and the switch **Last counter loses** for the misère game |
+| Row | Kayles | 13 with the second down (Dudeney's, default) · a full row of 13 · a row of 10 |
 | Seeds | Kalah | 3 · 4 · 6 a pit |
 | Months | Hanafuda (koi-koi) | 3 · 6 (default) · 12 |
 | Played | Ganjifa | by day (the mir of red gold opens) · by night (white gold) |

@@ -39,18 +39,19 @@ timeline
     0.78 : Dara · Adugo · Toguz Korgool
     0.79 : Sixteen Soldiers · Sungka · Durak
     0.80 : Generala · Tien Gow · Kriegspiel
+    0.87 : Wing VII, Games of Reason · Fifteen Puzzle · Tower of Hanoi · Nim · Kayles · Sim
 ```
 
 ```mermaid
 pie showData
     title Exhibits
-    "Playable" : 105
+    "Playable" : 110
     "On display" : 4
 ```
 
 ## Open
 
-- [ ] Wing VII, Games of Reason: Tangram, the Icosian Game, the Fifteen Puzzle, the Tower of Hanoi, Nim, Kayles, Sprouts and Sim ([proposed](proposed-exhibits.md#wing-vii-games-of-reason-proposed))
+- [ ] The rest of Wing VII: Tangram, the Icosian Game and Sprouts ([proposed](proposed-exhibits.md#wing-vii-games-of-reason-three-still-to-build))
 - [ ] Swap the type-set wordmark for Librarium's logo files
 - [ ] Hare and Hounds (the French military game), once the lines of its eleven-point board can be checked against a primary source
 - [ ] A stronger Brandubh attacker (the defenders still win most Scribe-against-Scribe games)
@@ -58,6 +59,7 @@ pie showData
 
 ## Done
 
+- [x] 0.87: Wing VII, Games of Reason, opens beyond Wing VI's arch with five tables: the Fifteen Puzzle (1880) and the Tower of Hanoi (1883) to solve alone, and Nim (1901), Kayles (1907) and Sim (1969), which the Scribe plays by their theories, perfectly at Sharp
 - [x] 0.80: three new playable exhibits: Generala, the dice game of Latin America, for two to four, with its score card and the instant win of a Generala servida; Tien Gow, the trick-taking game of Chinese dominoes, for four, in ebony tiles with red and white pips; and Kriegspiel, Henry Michael Temple's chess in the dark of 1899, with an umpire, a Scribe that plays blind, and online play in which neither side's pieces nor moves ever reach the other.
 - [x] 0.79: three new playable exhibits: Sixteen Soldiers (sholo guti) of Sri Lanka, India and Bangladesh, on its board of a square and two triangles; Sungka, the Philippine mancala with relay sowing, one round or rounds with burnt holes; and Durak, the Russian card game for two to six where only the fool loses
 - [x] 0.78: three new playable exhibits in Wing VI: Dara, the West African game of threes, on a tray of sand with nuts and sticks; Adugo, the Bororo jaguar game, as either side; and Toguz Korgool, the Kyrgyz mancala of nine holes and the tuzdyk

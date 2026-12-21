@@ -16,7 +16,8 @@ import { GAMES as GRIDS } from './pnp/games-grids.mjs';
 import { GAMES as LINES } from './pnp/games-lines.mjs';
 import { GAMES as RACE } from './pnp/games-race.mjs';
 import { GAMES as CARDS } from './pnp/games-cards.mjs';
-const GAMES = { ...BASE, ...GRIDS, ...LINES, ...RACE, ...CARDS };
+import { GAMES as REASON } from './pnp/games-reason.mjs';
+const GAMES = { ...BASE, ...GRIDS, ...LINES, ...RACE, ...CARDS, ...REASON };
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = join(ROOT, 'dist', 'print');
@@ -25,7 +26,7 @@ const { chromium } = require('playwright'); // as the browser tests load it (npm
 const R = require(join(ROOT, 'js', 'rules.js'));
 const STOPS = new Function(readFileSync(join(ROOT, 'src/hall/09-exhibit-data.js'), 'utf8')
   .replace(/build: *([A-Za-z_$][\w$]*)/g, (m, name) => `build: ${JSON.stringify(name)}`) + ';return STOPS;')();
-const WING_NAME = ['', 'I', 'II', 'III', 'IV', 'V', 'VI'];
+const WING_NAME = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
 
 const only = process.argv.slice(2);
 const ids = Object.keys(GAMES).filter(id => !only.length || only.includes(id));

@@ -2,7 +2,7 @@
 
 # Game by game
 
-One page for each of the hall's **109 exhibits**, 105 of them playable, in the order you walk them. Each page has the placard's history, a diagram of a turn, the rules as the table plays them and where they come from, what the table offers (the Scribe, a friend, Undo, Hint, saved games), how the Scribe plays and how strong it is, and the files that make it.
+One page for each of the hall's **114 exhibits**, 110 of them playable, in the order you walk them. Each page has the placard's history, a diagram of a turn, the rules as the table plays them and where they come from, what the table offers (the Scribe, a friend, Undo, Hint, saved games), how the Scribe plays and how strong it is, and the files that make it.
 
 The pages are written from the code and the other guides by `tools/build-docs.mjs`, so they change when the games do. For the reasoning behind the rule choices see [the exhibits guide](../exhibits.md); for the AI, [the Scribe](../scribe.md).
 
@@ -134,6 +134,12 @@ mindmap
       mahjong["Mahjong"]
     f13["Puzzles for one"]
       pegs["Peg Solitaire"]
+      fifteen["Fifteen Puzzle"]
+      hanoi["Tower of Hanoi"]
+    f14["Games of pure reason"]
+      nim["Nim"]
+      kayles["Kayles"]
+      sim["Sim"]
 ```
 
 ### Race games
@@ -216,17 +222,23 @@ Dominoes, Chinese dominoes and mahjong.
 
 ### Puzzles for one
 
-A board to clear alone, by jumping.
+A board to clear alone, by jumping, or a tray or tower to put in order.
 
-[Peg Solitaire](pegs.md)
+[Peg Solitaire](pegs.md) · [The Fifteen Puzzle](fifteen.md) · [The Tower of Hanoi](hanoi.md)
+
+### Games of pure reason
+
+No dice and nothing hidden: take away, knock down or draw, with a theory that says who wins.
+
+[Nim](nim.md) · [Kayles](kayles.md) · [Sim](sim.md)
 
 ## How sure we are of the rules
 
 ```mermaid
 pie showData
-    title Rules status of the 109 exhibits
-    "Still played" : 37
-    "Rules survive in print" : 19
+    title Rules status of the 114 exhibits
+    "Still played" : 39
+    "Rules survive in print" : 20
     "Rules reconstructed" : 7
     "Rules survive in writing" : 7
     "Modern reconstruction" : 7
@@ -235,6 +247,7 @@ pie showData
     "Rules partly reconstructed" : 3
     "Partly reconstructed" : 2
     "Rules survive in the patent" : 2
+    "Still sold" : 2
     "Game unknown" : 1
     "Still rolled today" : 1
     "Rules mostly lost" : 1
@@ -260,8 +273,8 @@ pie showData
 xychart-beta
     title "Playable tables with each feature"
     x-axis ["Scribe", "Pass-and-play", "Online", "Undo", "Hint", "Saved", "Pack"]
-    y-axis "Tables" 0 --> 105
-    bar [102, 101, 103, 44, 68, 77, 20]
+    y-axis "Tables" 0 --> 110
+    bar [105, 104, 106, 49, 73, 82, 20]
 ```
 
 ## Wing I: The Dawn of Play
@@ -567,6 +580,31 @@ flowchart TB
 | [Tâb](tab.md) | recorded in the 1820s | Rules survive in writing | ✓ | ✓ | ✓ | · | ✓ | · |
 | [Nard](nard.md) | traditional | Still played | ✓ | ✓ | ✓ | · | ✓ | · |
 | [Toguz Korgool](toguz.md) | traditional | Still played | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+
+## Wing VII: Games of Reason
+
+Every game in the other wings was made for play, and some later fell into a mathematician's hands. These were made, solved or named by the mathematicians themselves: puzzles for one that hide a proof, and games for two where one side can always win, if only you knew how.
+
+```mermaid
+flowchart TB
+    subgraph r0[" "]
+        direction LR
+        in(["From Wing VI"]) --> fifteen["Fifteen Puzzle<br/>1880 CE"] --> hanoi["Tower of Hanoi<br/>1883 CE"] --> nim["Nim<br/>named 1901 CE"] --> kayles["Kayles<br/>1907 CE"]
+    end
+    subgraph r1[" "]
+        direction LR
+        sim["Sim<br/>1969 CE"] --> out(["On to Wing undefined"])
+    end
+    r0 --> r1
+```
+
+| Exhibit | Date | Rules | Scribe | Pass-and-play | Online | Undo | Hint | Saved |
+| --- | --- | --- | :---: | :---: | :---: | :---: | :---: | :---: |
+| [The Fifteen Puzzle](fifteen.md) | 1880 CE | Still sold | · | · | · | ✓ | ✓ | ✓ |
+| [The Tower of Hanoi](hanoi.md) | 1883 CE | Still sold | · | · | · | ✓ | ✓ | ✓ |
+| [Nim](nim.md) | named 1901 CE | Still played | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| [Kayles](kayles.md) | 1907 CE | Rules survive in print | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| [Sim](sim.md) | 1969 CE | Still played | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 
 ## The end of the hall
 

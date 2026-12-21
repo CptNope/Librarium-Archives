@@ -25,7 +25,7 @@ const STOPS = [
   { id: 'auracle', wing: 0, title: 'The Auracle', short: 'Auracle', date: 'The music', rail: 'Auracle', desk: 'music',
     eyebrow: 'Hall L · The hall\'s music', status: null,
     body: [
-      'An oracle for the ear: a gramophone on a cabinet of records, which plays the Archives\' own music. Each wing has two pieces of its own, and the lobby a quiet one with a hushed choir, so the music changes as you walk.',
+      'An oracle for the ear: a gramophone on a cabinet of records, which plays the Archives\' own music. The first six wings have two pieces each, and the lobby a quiet one with a hushed choir, so the music changes as you walk; Wing VII keeps Wing VI\'s for now.',
       'Open it to choose what plays: follow the hall as you walk, or keep one piece on, or roll the credits under the main theme. The music starts only when you ask for it.'
     ],
     facts: [['Pieces', 'Two for each wing, one for the lobby, the main theme'], ['Follow', 'The music changes from wing to wing'], ['Credits', 'Roll them from here']],
@@ -1094,7 +1094,60 @@ const STOPS = [
     ],
     facts: [['Holes', 'Nine a side, nine stones in each'], ['Stones', '162'], ['Take', 'An even number on the other side'], ['Win', 'More than 81 stones']],
     build: buildToguz },
-  { id: 'next', wing: 6, title: 'From These Tables to Yours', short: 'Librarium', date: 'Today', rail: 'Today',
+  { id: 'wing7', wing: 7, title: 'Games of Reason', short: 'Wing VII', date: 'c. 1813 – 1969 CE', rail: 'Wing VII',
+    eyebrow: 'Wing VII · Librarium Archives', status: null, begin: 'fifteen',
+    body: [
+      'Every game in the other wings was made for play, and some later fell into a mathematician\'s hands. These were made, solved or named by the mathematicians themselves: puzzles for one that hide a proof, and games for two where one side can always win, if only you knew how.',
+      'Five tables are open: the Fifteen Puzzle, the Tower of Hanoi, Nim, Kayles and Sim. The Scribe plays the games for two as their theories say they should be played, and at Sharp it cannot be beaten where the theory says it cannot. More puzzles are on their way: Tangram, the Icosian Game and Sprouts.'
+    ],
+    facts: [['Tables', 'The Fifteen Puzzle, the Tower of Hanoi, Nim, Kayles, Sim'], ['To come', 'Tangram, the Icosian Game, Sprouts']],
+  },
+  { id: 'fifteen', wing: 7, title: 'The Fifteen Puzzle', short: 'Fifteen Puzzle', date: '1880 CE', rail: 'Fifteen Puzzle',
+    eyebrow: 'New York State · Noyes Palmer Chapman', status: ['known', 'Still sold'], game: 'fifteen',
+    body: [
+      'Fifteen numbered blocks in a tray of sixteen squares, one left empty: slide them into order. It was made by Noyes Palmer Chapman, the postmaster of Canastota, New York, and went from friends to Syracuse and Hartford. In December 1879 Matthias Rice, a woodworker in Boston, began selling it as the Gem Puzzle, with one line on the lid: "Place the blocks in the box irregularly, then move until in regular order."',
+      'It was the craze of 1880: across America from January, in Europe by April, and over by July. A dentist in Worcester, Massachusetts, offered a prize for a solution. Chapman applied for a patent in February 1880 and was refused.',
+      'The trick is that half of all the ways to put the blocks in the box cannot be solved, a fact proved by William Woolsey Johnson and William Story in 1879. Sam Loyd later claimed the puzzle as his own; he had nothing to do with it (Slocum and Sonneveld, The 15 Puzzle, 2006). This tray only deals puzzles that can be solved.'
+    ],
+    facts: [['Players', 'One'], ['Blocks', '15 in a tray of 16'], ['Aim', '1 to 15 in order'], ['Craze', 'January to July 1880']],
+    build: buildFifteen },
+  { id: 'hanoi', wing: 7, title: 'The Tower of Hanoi', short: 'Tower of Hanoi', date: '1883 CE', rail: 'Tower of Hanoi',
+    eyebrow: 'Paris · Édouard Lucas', status: ['known', 'Still sold'], game: 'hanoi',
+    body: [
+      'Three pegs and a tower of eight wooden discs: move the tower to another peg, one disc at a time, never a larger disc on a smaller. It came out in Paris in 1883 as "an authentic brain-teaser of the Annamites, brought back from Tonkin by Professor N. Claus (of Siam), Mandarin of the College of Li-Sou-Stian". The professor was an anagram of Lucas d\'Amiens: Édouard Lucas, a mathematician teaching in Paris.',
+      'The box told of the tower of Brahma in the temple of Benares: sixty-four discs of pure gold, moved by priests day and night, and when the last was moved the world would end. The fewest moves for n discs is 2 to the power n, less one: 255 for the box of eight, and for sixty-four, at a move a second, more than five hundred billion years.',
+      'The puzzle became a favourite of teachers of recursion: to move a tower of n discs, move the n - 1 above the largest out of the way, move the largest, and move the n - 1 back on top.'
+    ],
+    facts: [['Players', 'One'], ['Discs', 'Eight in 1883; three to eight here'], ['Fewest moves', '2ⁿ − 1: 255 for eight']],
+    build: buildHanoi },
+  { id: 'nim', wing: 7, title: 'Nim', date: 'named 1901 CE', rail: 'Nim',
+    eyebrow: 'Harvard · Charles L. Bouton', status: ['known', 'Still played'], game: 'nim',
+    body: [
+      'Take-away games with heaps of counters are old, and were played, Charles Leonard Bouton wrote, "at a number of American colleges, and at some of the American fairs". In 1901 Bouton, a mathematician at Harvard, gave the game its name and its complete theory in the Annals of Mathematics: three heaps, a move takes any number of counters from one heap, and whoever takes the last counter wins.',
+      'His theory: write the heaps in binary and add the columns without carrying. If every column comes out even, the position is safe for the player who has just moved: whatever the other does, it can be made safe again, until the last counter. Bouton also solved the misère game, where the last counter loses, which he thought the better known.',
+      'It is counted as the start of combinatorial game theory: Sprague and Grundy showed in the 1930s that every game of this kind is a game of Nim in disguise. In Alain Resnais\'s film Last Year at Marienbad (1961) the same man wins it again and again, with rows of one, three, five and seven.'
+    ],
+    facts: [['Players', 'Two'], ['Heaps', 'Three or four'], ['Move', 'Any number from one heap'], ['Win', 'Take the last counter, or (misère) leave it']],
+    build: buildNim },
+  { id: 'kayles', wing: 7, title: 'Kayles', date: '1907 CE', rail: 'Kayles',
+    eyebrow: 'England · Henry Ernest Dudeney', status: ['known', 'Rules survive in print'], game: 'kayles',
+    body: [
+      'Kayles, from the French quilles, was a skittles game of the fourteenth century, the parent of ninepins. In The Canterbury Puzzles (1907) Henry Ernest Dudeney imagined its players grown so skilled that they could knock down any one pin, or any two side by side, at will, and so the game became one of skill alone: whoever knocks down the last pin wins.',
+      'Dudeney set it with thirteen pins in a row and the second already down, and showed that the first player can always win, by knocking down the sixth pin or the tenth (counting the fallen pin as the second). Sam Loyd had printed the same game round a daisy of thirteen petals in 1896, in his columns with Dudeney.',
+      'Richard Guy and Cedric Smith solved the game completely in 1956 with the theory of Sprague and Grundy: every run of pins has a value, and the Scribe adds them up as in Nim.'
+    ],
+    facts: [['Players', 'Two'], ['Pins', 'Thirteen, the second down'], ['Move', 'One pin, or two side by side'], ['Win', 'Knock down the last pin']],
+    build: buildKayles },
+  { id: 'sim', wing: 7, title: 'Sim', date: '1969 CE', rail: 'Sim',
+    eyebrow: 'United States · Gustavus J. Simmons', status: ['known', 'Still played'], game: 'sim',
+    body: [
+      'Six dots at the corners of a hexagon, two coloured pencils, and fifteen lines to draw. Each player draws lines in their own colour, and whoever completes a triangle of their own colour loses. Gustavus J. Simmons, a mathematician at the Sandia laboratories who later became a leading cryptographer, published it in the Journal of Recreational Mathematics in 1969, and Martin Gardner made it famous in 1973.',
+      'Sim can never end in a draw. That is Ramsey\'s theorem at its smallest: colour every line between six points in two colours and a one-coloured triangle cannot be avoided, while five points can escape it.',
+      'Simmons could not say which player had the advantage. A computer search in 1974 found that the second player can always win, but no one has a strategy simple enough to remember; a human-sized one was published only in 2020.'
+    ],
+    facts: [['Players', 'Two'], ['Board', 'Six dots, fifteen lines'], ['Lose', 'Close a triangle of your own colour'], ['Perfect play', 'The second player wins']],
+    build: buildSim },
+  { id: 'next', wing: 7, title: 'From These Tables to Yours', short: 'Librarium', date: 'Today', rail: 'Today',
     eyebrow: 'Librarium Games', status: null,
     body: [
       'From Senet to the Landlord\'s Game, every table in this hall began with someone deciding how a game should feel. Five thousand years on, people still gather to throw dice, shuffle tiles and corner each other\'s kings, and Librarium Games carries the tradition on with tables of its own.'

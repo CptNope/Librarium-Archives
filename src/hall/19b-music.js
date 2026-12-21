@@ -10,7 +10,7 @@
  * and pauses with the tab. The files stream from music/ beside the page (data-music on #lm-app points
  * elsewhere, as the WordPress plugin does), so nothing loads until it plays; if they are not there, the
  * button goes away. */
-const MUSIC_WINGS = ['The First Boards', 'Strategy Takes the Table', 'Kings, Cards and Courts', 'Printed Boards and Parlour Tables', 'The Modern Board Game', 'Games of the World'];
+const MUSIC_WINGS = ['The First Boards', 'Strategy Takes the Table', 'Kings, Cards and Courts', 'Printed Boards and Parlour Tables', 'The Modern Board Game', 'Games of the World', 'Games of Reason'];
 // Every piece in list order, with its length (seconds) so the list can show it before anything has loaded.
 // Each piece's set: 'lobby' (the entrance hall), 'w0' to 'w5' (the wings), or 'credits'.
 const MUSIC_TRACKS = [['lobby-a', 215], ['lobby-b', 208], ['wing1-a', 103], ['wing1-b', 139], ['wing2-a', 174], ['wing2-b', 188],
