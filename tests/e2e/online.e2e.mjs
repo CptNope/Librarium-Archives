@@ -440,8 +440,8 @@ test('the Games Desk: a suggestion accepted, a sealed save, and the game carried
   t.after(closeAll);
   const page = await newPage(`${base}/index.html?debug`);
   await page.evaluate(() => { const A = window.__archives; A.jump('lobby'); });
-  await waitOn(page, () => [...document.querySelectorAll('#lm-placardActions .btn')].some(b => b.textContent === 'Open the Games Desk'), null, { polling: 500, timeout: LONG });
-  await page.evaluate(() => [...document.querySelectorAll('#lm-placardActions .btn')].find(b => b.textContent === 'Open the Games Desk').click());
+  await waitOn(page, () => [...document.querySelectorAll('#lm-placardActions .btn')].some(b => b.textContent === 'Open the Augur\'s Desk'), null, { polling: 500, timeout: LONG });
+  await page.evaluate(() => [...document.querySelectorAll('#lm-placardActions .btn')].find(b => b.textContent === 'Open the Augur\'s Desk').click());
   assert.equal(await page.evaluate(() => !document.getElementById('lm-online').hidden && document.querySelectorAll('#lm-onSteps li').length), 4, 'the desk opens with its four steps');
   await page.evaluate(() => document.getElementById('lm-onOpen').click());
   await waitOn(page, () => /^[A-Z2-9]{6}$/.test(document.getElementById('lm-onCodeShow').textContent), null, { polling: 500, timeout: LONG });
@@ -499,8 +499,8 @@ test('chat: at the Games Desk and at the table, as text, counted while unread, t
   t.after(closeAll);
   const page = await newPage(`${base}/index.html?debug`);
   await page.evaluate(() => { window.__archives.jump('lobby'); });
-  await waitOn(page, () => [...document.querySelectorAll('#lm-placardActions .btn')].some(b => b.textContent === 'Open the Games Desk'), null, { polling: 500, timeout: LONG });
-  await page.evaluate(() => [...document.querySelectorAll('#lm-placardActions .btn')].find(b => b.textContent === 'Open the Games Desk').click());
+  await waitOn(page, () => [...document.querySelectorAll('#lm-placardActions .btn')].some(b => b.textContent === 'Open the Augur\'s Desk'), null, { polling: 500, timeout: LONG });
+  await page.evaluate(() => [...document.querySelectorAll('#lm-placardActions .btn')].find(b => b.textContent === 'Open the Augur\'s Desk').click());
   await page.evaluate(() => document.getElementById('lm-onOpen').click());
   await waitOn(page, () => /^[A-Z2-9]{6}$/.test(document.getElementById('lm-onCodeShow').textContent), null, { polling: 500, timeout: LONG });
   const code = await page.evaluate(() => document.getElementById('lm-onCodeShow').textContent);
