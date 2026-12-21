@@ -3,7 +3,7 @@ const passport = $('#lm-passport'), passBtn = $('#lm-passBtnRail');
 const SEAL = ['Gentle', 'Fair', 'Sharp'];
 function renderPassport() {
   const cols = $('#lm-passCols'); cols.innerHTML = '';
-  const exhibits = STOPS.filter(isExhibit); // the entrance, the Games Desk, wing entrances and the lectern carry no stamp
+  const exhibits = STOPS.filter(isExhibit); // the lobby and its desks, wing entrances and the lectern carry no stamp
   const tables = STOPS.filter(s => s.game), seen = exhibits.filter(s => store.visited[s.id]).length;
   const played = tables.filter(s => (store.record[s.game] || [0, 0, 0]).some(Boolean)).length;
   const won = tables.filter(s => (store.record[s.game] || [0])[0] > 0).length;
@@ -109,12 +109,14 @@ function renderPlacard(s) {
   if (s.game) { // the one thing below the scroll: the way to the table (print and play is in the lobby's vault)
     const b = document.createElement('button'); b.className = 'btn primary'; b.textContent = 'Take a seat and play';
     b.addEventListener('click', () => startGame(s)); act.appendChild(b);
-  } else if (s.desk) { // the Games Desk: rooms to play online, and saved games to carry on; and the print-and-play vault
-    const b = document.createElement('button'); b.className = 'btn primary'; b.type = 'button'; b.textContent = 'Open the Games Desk';
-    b.addEventListener('click', () => openDesk()); act.appendChild(b);
-    const v = document.createElement('button'); v.className = 'btn'; v.type = 'button'; v.textContent = 'Print and play';
-    v.title = 'Every table as a PDF to print at home, each unlocked by beating the Scribe at it';
-    v.addEventListener('click', () => openVault(true)); act.appendChild(v);
+  } else if (s.desk) { // a desk in the lobby: each opens its own panel
+    const DESK = { // [the button's words, what it opens]
+      online: ['Open the Augur\'s Desk', () => openDesk()], // rooms to play online, and saved games to carry on
+      music: ['Open the Auracle', () => openMusic(true)],
+      print: ['Browse the Merchanary', () => openVault(true)], // the print-and-play vault (17b-print-vault.js)
+      passport: ['Show your passport', () => openPassport(true)],
+    }[s.desk];
+    const b = document.createElement('button'); b.className = 'btn primary'; b.type = 'button'; b.textContent = DESK[0]; b.addEventListener('click', DESK[1]); act.appendChild(b);
   } else if (s.link) {
     const a = document.createElement('a'); a.className = 'btn primary'; a.href = s.link[1]; a.target = '_blank'; a.rel = 'noopener'; a.textContent = s.link[0]; act.appendChild(a);
     if (s.id === 'next' && creditsBox) { // the end of the hall: the credits

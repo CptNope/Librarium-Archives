@@ -279,18 +279,26 @@ function mergeExhibit(s) {
   if (ud.display) ud.display = display;
 }
 /* ------------------------------------------------------------------ hall
- * One long gallery split into wings by open arches: Wing I runs from the
- * entrance to z = -41, Wing II to z = -86, Wing III to the closed arch at
- * the far end. */
+ * One long gallery split by open arches: Hall L, the lobby, from the entrance
+ * wall to its arch, then Wing I to Wing VI, each to the next arch, the last to
+ * the closed arch at the far end. */
 // zFar and the dividers between wings are worked out from the exhibits by layoutHall().
 const HALL = { half: 5, zNear: 4, zFar: -221, h: 5, dividers: [] };
 const LAYOUT = { first: 12, step: 5.5, toArch: 10.5, afterArch: 7 };
+/* Hall L, the lobby: LOBBY.depth from the entrance wall to its arch into Wing I. Its four desks stand against the
+ * walls, alternating sides as you walk in, each at a fixed distance from the entrance wall (z) and facing the aisle. */
+const LOBBY = { depth: 18 };
+const LOBBY_DESKS = { lobby: { side: -1, z: -5.7 }, auracle: { side: 1, z: -8.4 }, merchanary: { side: -1, z: -11.1 }, cardinal: { side: 1, z: -13.8 } }; // z from the entrance wall
 /* Exhibits stand in STOPS order down the hall, alternating sides LAYOUT.step
- * apart. Each wing's arch comes LAYOUT.toArch after its last exhibit, and the
- * next wing starts LAYOUT.afterArch beyond it, so adding a game is one entry. */
+ * apart, Wing I's first LAYOUT.afterArch beyond the lobby's arch. Each wing's
+ * arch comes LAYOUT.toArch after its last exhibit, and the next wing starts
+ * LAYOUT.afterArch beyond it, so adding a game is one entry. HALL.dividers[0]
+ * is the lobby's arch, and HALL.dividers[n] the arch into Wing n + 1. */
 function layoutHall() {
-  let z = HALL.zNear - LAYOUT.first + LAYOUT.step, wing = 1, k = 0;
-  HALL.dividers = [];
+  const lobbyArch = HALL.zNear - LOBBY.depth;
+  let z = lobbyArch - LAYOUT.afterArch + LAYOUT.step, wing = 1, k = 0;
+  HALL.dividers = [lobbyArch];
+  for (const s of STOPS) if (LOBBY_DESKS[s.id]) Object.assign(s, { z: HALL.zNear + LOBBY_DESKS[s.id].z, side: LOBBY_DESKS[s.id].side });
   for (const s of STOPS) {
     if (!s.build) continue;
     if (s.wing !== wing) {
@@ -303,7 +311,7 @@ function layoutHall() {
   HALL.zFar = z - LAYOUT.toArch;
 }
 let floorMesh = null;
-const wingOf = z => HALL.dividers.filter(d => z < d).length; // 0-based wing index
+const wingOf = z => HALL.dividers.filter(d => z < d).length; // 0 in the lobby, then the wing's number
 function buildHall() {
   const len = HALL.zNear - HALL.zFar, midZ = (HALL.zNear + HALL.zFar) / 2;
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(HALL.half * 2, len), MAT.floor);
@@ -327,18 +335,20 @@ function buildHall() {
   const end = new THREE.Mesh(new THREE.PlaneGeometry(HALL.half * 2, HALL.h), MAT.wall);
   end.position.set(0, HALL.h / 2, HALL.zFar); scene.add(end);
   buildShelves(len, midZ);
-  buildDivider(HALL.dividers[0], 'Wing II', 'STRATEGY TAKES THE TABLE');
-  buildDivider(HALL.dividers[1], 'Wing III', 'KINGS, CARDS AND COURTS');
-  buildDivider(HALL.dividers[2], 'Wing IV', 'PRINTED BOARDS AND PARLOUR TABLES');
-  buildDivider(HALL.dividers[3], 'Wing V', 'THE MODERN BOARD GAME');
-  buildDivider(HALL.dividers[4], 'Wing VI', 'GAMES OF THE WORLD');
+  buildDivider(HALL.dividers[0], 'Wing I', 'THE DAWN OF PLAY');
+  buildDivider(HALL.dividers[1], 'Wing II', 'STRATEGY TAKES THE TABLE');
+  buildDivider(HALL.dividers[2], 'Wing III', 'KINGS, CARDS AND COURTS');
+  buildDivider(HALL.dividers[3], 'Wing IV', 'PRINTED BOARDS AND PARLOUR TABLES');
+  buildDivider(HALL.dividers[4], 'Wing V', 'THE MODERN BOARD GAME');
+  buildDivider(HALL.dividers[5], 'Wing VI', 'GAMES OF THE WORLD');
   buildEndArch();
-  buildBanner(-2.6, 'The Dawn of Play', 'Wing I  ·  c. 3100 – 2000 BCE');
-  buildBanner(HALL.dividers[0] - 3.6, 'Strategy Takes the Table', 'Wing II  ·  c. 500 BCE – 1000 CE');
-  buildBanner(HALL.dividers[1] - 3.6, 'Kings, Cards and Courts', 'Wing III  ·  c. 480 – 1450 CE');
-  buildBanner(HALL.dividers[2] - 3.6, 'Printed Boards and Parlour Tables', 'Wing IV  ·  c. 1300 – 1900 CE');
-  buildBanner(HALL.dividers[3] - 3.6, 'The Modern Board Game', 'Wing V  ·  c. 1840 CE – today');
-  buildBanner(HALL.dividers[4] - 3.6, 'Games of the World', 'Wing VI  ·  across the oceans');
+  buildBanner(HALL.zNear - 6.6, 'The Lobby', 'Hall L  ·  the four desks');
+  buildBanner(HALL.dividers[0] - 3.6, 'The Dawn of Play', 'Wing I  ·  c. 3100 – 2000 BCE');
+  buildBanner(HALL.dividers[1] - 3.6, 'Strategy Takes the Table', 'Wing II  ·  c. 500 BCE – 1000 CE');
+  buildBanner(HALL.dividers[2] - 3.6, 'Kings, Cards and Courts', 'Wing III  ·  c. 480 – 1450 CE');
+  buildBanner(HALL.dividers[3] - 3.6, 'Printed Boards and Parlour Tables', 'Wing IV  ·  c. 1300 – 1900 CE');
+  buildBanner(HALL.dividers[4] - 3.6, 'The Modern Board Game', 'Wing V  ·  c. 1840 CE – today');
+  buildBanner(HALL.dividers[5] - 3.6, 'Games of the World', 'Wing VI  ·  across the oceans');
 }
 
 function buildShelves(len, midZ) {
@@ -5618,7 +5628,7 @@ function buildLectern(z) {
   spotSources.push({ pos: new THREE.Vector3(0, 1.1, z), lightPos: new THREE.Vector3(0, 3.6, z + 0.9) });
 }
 
-/* --- The Games Desk, at the entrance
+/* --- The Augur's Desk (the Games Desk of old), in Hall L, the lobby
  * A librarian's counter on the left as you come in, where online rooms are opened and saved games brought
  * back. A notice board hangs behind it with the four steps of playing online; on the counter lie an open
  * register of rooms and a brass bell. It is the 'lobby' stop: clicking it opens its placard, whose button
@@ -5626,7 +5636,7 @@ function buildLectern(z) {
 let gamesDesk;
 function buildGamesDesk() {
   const g = new THREE.Group();
-  g.position.set(-3.05, 0, -1.7);
+  const at = LOBBY_DESKS.lobby; g.position.set(at.side * 3.05, 0, HALL.zNear + at.z);
   g.rotation.y = Math.PI / 2; // local +z faces the aisle
   // The counter: a dark case with a lighter top and a plinth's brass plaque on its front.
   const body = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.9, 0.62), MAT.woodDark); body.position.y = 0.45; g.add(body);
@@ -5635,7 +5645,7 @@ function buildGamesDesk() {
   for (const x of [-0.62, 0, 0.62]) { // panelled front
     const p = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.56, 0.02), MAT.wood); p.position.set(x, 0.42, 0.315); g.add(p);
   }
-  const plaque = new THREE.Mesh(new THREE.PlaneGeometry(0.46, 0.14), new THREE.MeshStandardMaterial({ map: plaqueTex('Games Desk', 'Play online'), metalness: 0.6, roughness: 0.4 }));
+  const plaque = new THREE.Mesh(new THREE.PlaneGeometry(0.46, 0.14), new THREE.MeshStandardMaterial({ map: plaqueTex('Augur\'s Desk', 'Play online'), metalness: 0.6, roughness: 0.4 }));
   plaque.position.set(0, 0.78, 0.327); g.add(plaque);
   // The register: two pages, the rooms of the day on the left, a game in progress sketched on the right.
   const regT = tex(512, 320, (c, w, h) => {
@@ -5680,28 +5690,192 @@ function buildGamesDesk() {
   spotSources.push({ pos: g.localToWorld(V3(0, 0.95, 0)), lightPos: g.localToWorld(V3(0, 3.6, 1.0)) });
   return g;
 }
+/* --- Hall L's other three desks (the Augur's Desk is build-games-desk.js)
+ * Each stands against a wall of the lobby at its place in LOBBY_DESKS (05-hall.js), local +z toward the aisle, with
+ * a brass plaque on its front like a plinth's, and opens its panel from its placard (17-passport.js):
+ *   The Auracle: a gramophone with a brass horn on a cabinet of records. The music (19b-music.js).
+ *   The Merchanary: a merchant's stall under a striped awning, stacked with papers and tied folders. Print and play.
+ *   The Cardinal: a desk of rubber stamps, an ink pad and an open passport, a red cardinal on a perch above it.
+ *   The passport (17-passport.js). */
+function lobbyDesk(st) {
+  const g = new THREE.Group(), side = st.side;
+  g.position.set(side * 3.05, 0, st.z);
+  g.rotation.y = side < 0 ? Math.PI / 2 : -Math.PI / 2; // local +z faces the aisle
+  return g;
+}
+function lobbyDone(g, st, hitSize, hitY) {
+  const hit = new THREE.Mesh(new THREE.BoxGeometry(...hitSize), MAT.hit); hit.position.y = hitY; g.add(hit); g.userData.hit = hit;
+  const sh = contactShadow(hitSize[0] + 0.7, hitSize[2] + 0.7); sh.position.y = 0.004; g.add(sh);
+  scene.add(g); g.updateMatrixWorld(true);
+  spotSources.push({ pos: g.localToWorld(V3(0, 0.95, 0)), lightPos: g.localToWorld(V3(0, 3.6, 1.0)) });
+  return g;
+}
+const lobbyPlaque = (g, title, sub, y, z) => {
+  const p = new THREE.Mesh(new THREE.PlaneGeometry(0.46, 0.14), new THREE.MeshStandardMaterial({ map: plaqueTex(title, sub), metalness: 0.6, roughness: 0.4 }));
+  p.position.set(0, y, z); g.add(p); return p;
+};
+
+// The Auracle: a cabinet of records, a turntable with a record on it, the tone arm, and a brass horn.
+function buildAuracle(st) {
+  const g = lobbyDesk(st);
+  const body = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.86, 0.6), MAT.woodDark); body.position.y = 0.43; g.add(body);
+  const top = new THREE.Mesh(new THREE.BoxGeometry(1.08, 0.05, 0.68), MAT.wood); top.position.set(0, 0.885, 0.02); g.add(top);
+  // Two doors on the front, and the records behind the open one: a row of sleeves in the cabinet's colours.
+  const door = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.56, 0.02), MAT.wood); door.position.set(-0.24, 0.4, 0.31); g.add(door);
+  const sleeves = ['#7a2a1c', '#2c3f5a', '#6b5a2a', '#3a2a1c', '#5a2a3a', '#2f4a32', '#8a6a2a'];
+  sleeves.forEach((c, i) => { const s = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.32, 0.32), new THREE.MeshLambertMaterial({ color: c })); s.position.set(0.06 + i * 0.045, 0.3, 0.12); g.add(s); });
+  lobbyPlaque(g, 'Auracle', 'The music', 0.78, 0.307);
+  // The turntable: a felt platter, a black record with a red label, the spindle.
+  const plat = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.19, 0.02, 40), new THREE.MeshLambertMaterial({ color: 0x3a1c12 })); plat.position.set(-0.12, 0.92, 0.02); g.add(plat);
+  const recT = tex(256, 256, (c, w) => {
+    c.fillStyle = '#121010'; c.beginPath(); c.arc(w / 2, w / 2, w / 2, 0, TAU); c.fill();
+    c.strokeStyle = 'rgba(255,255,255,.07)'; c.lineWidth = 1; for (let r = 50; r < w / 2 - 4; r += 5) { c.beginPath(); c.arc(w / 2, w / 2, r, 0, TAU); c.stroke(); }
+    c.fillStyle = '#a3261f'; c.beginPath(); c.arc(w / 2, w / 2, 40, 0, TAU); c.fill();
+    c.fillStyle = '#e8c27a'; c.textAlign = 'center'; c.font = '15px "Almendra SC", serif'; c.fillText('LIBRARIUM', w / 2, w / 2 - 6); c.font = '11px "Almendra SC", serif'; c.fillText('Archives', w / 2, w / 2 + 12);
+  });
+  const rec = new THREE.Mesh(new THREE.CylinderGeometry(0.175, 0.175, 0.006, 48), [new THREE.MeshLambertMaterial({ color: 0x121010 }), new THREE.MeshLambertMaterial({ map: recT }), new THREE.MeshLambertMaterial({ color: 0x121010 })]);
+  rec.position.set(-0.12, 0.933, 0.02); g.add(rec); g.userData.record = rec;
+  const spindle = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.03, 8), MAT.brass); spindle.position.set(-0.12, 0.945, 0.02); g.add(spindle);
+  // The tone arm: a pivot at the back right and an arm across to the record's edge.
+  const pivot = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.03, 0.05, 16), MAT.brass); pivot.position.set(0.2, 0.935, -0.18); g.add(pivot);
+  const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.007, 0.007, 0.3, 8), MAT.brass); arm.rotation.z = Math.PI / 2; arm.rotation.y = -0.5; arm.position.set(0.07, 0.965, -0.1); g.add(arm);
+  // The horn: a brass neck rising from the back, then a bell flaring toward the aisle.
+  const pts = []; for (let i = 0; i <= 16; i++) { const t = i / 16; pts.push(new THREE.Vector2(0.025 + 0.3 * Math.pow(t, 2.6), t * 0.62)); }
+  const hornMat = new THREE.MeshStandardMaterial({ color: 0xc99a3e, metalness: 0.75, roughness: 0.3, side: THREE.DoubleSide });
+  const horn = new THREE.Mesh(new THREE.LatheGeometry(pts, 36), hornMat);
+  horn.position.set(0.25, 1.12, -0.12); horn.rotation.x = 1.05; horn.rotation.z = 0.35; g.add(horn);
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.03, 0.24, 12), hornMat); neck.position.set(0.24, 1.02, -0.2); g.add(neck);
+  // The crank on the right side.
+  const crank = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.14, 8), MAT.brass); crank.rotation.x = Math.PI / 2; crank.position.set(0.56, 0.6, 0.02); g.add(crank);
+  const knob = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.05, 10), MAT.woodDark); knob.position.set(0.6, 0.6, 0.08); g.add(knob);
+  return lobbyDone(g, st, [1.2, 1.7, 0.85], 0.85);
+}
+
+// The Merchanary: a counter under a striped awning on four posts, with stacks of papers, tied folders and a sign.
+function buildMerchanary(st) {
+  const g = lobbyDesk(st);
+  const body = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.88, 0.6), MAT.woodDark); body.position.y = 0.44; g.add(body);
+  const top = new THREE.Mesh(new THREE.BoxGeometry(1.92, 0.05, 0.74), MAT.wood); top.position.set(0, 0.905, 0.03); g.add(top);
+  for (const x of [-0.58, 0, 0.58]) { const p = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.54, 0.02), MAT.wood); p.position.set(x, 0.42, 0.305); g.add(p); }
+  lobbyPlaque(g, 'Merchanary', 'Print and play', 0.78, 0.317);
+  // Four posts and a striped awning sloping toward the aisle, with a scalloped edge.
+  for (const [x, z] of [[-0.9, -0.3], [0.9, -0.3], [-0.9, 0.4], [0.9, 0.4]]) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, z < 0 ? 2.3 : 2.05, 8), MAT.woodDark); p.position.set(x, z < 0 ? 1.15 : 1.025, z); g.add(p); }
+  const stripes = tex(512, 256, (c, w, h) => { for (let i = 0; i < 12; i++) { c.fillStyle = i % 2 ? '#efe2c4' : '#8c2a1c'; c.fillRect(i * w / 12, 0, w / 12 + 1, h); } });
+  const awnMat = new THREE.MeshLambertMaterial({ map: stripes, side: THREE.DoubleSide });
+  const awn = new THREE.Mesh(new THREE.PlaneGeometry(1.96, 0.86), awnMat); awn.position.set(0, 2.17, 0.05); awn.rotation.x = -Math.PI / 2 + 0.32; g.add(awn);
+  for (let i = 0; i < 12; i++) { const sc = new THREE.Mesh(new THREE.CircleGeometry(0.082, 12, Math.PI, Math.PI), new THREE.MeshLambertMaterial({ color: i % 2 ? 0xefe2c4 : 0x8c2a1c, side: THREE.DoubleSide })); sc.position.set(-0.9 + (i + 0.5) * 1.96 / 12 - 0.08, 2.03, 0.46); g.add(sc); }
+  // On the counter: stacks of printed sheets, folders tied with red tape, and a pair of scissors' worth of brass.
+  const paperT = tex(256, 256, (c, w) => { c.fillStyle = '#f4ecd8'; c.fillRect(0, 0, w, w); c.strokeStyle = '#3b2a18'; c.lineWidth = 3; c.strokeRect(30, 30, w - 60, w - 60); for (let i = 0; i < 5; i++) { c.beginPath(); c.moveTo(30, 60 + i * 34); c.lineTo(w - 30, 60 + i * 34); c.stroke(); } c.fillStyle = '#7a4a10'; c.font = '28px "Almendra SC", serif'; c.textAlign = 'center'; c.fillText('Print & Play', w / 2, w - 44); });
+  const sheetSide = new THREE.MeshLambertMaterial({ color: 0xf4ecd8 });
+  [[-0.6, 0.05, 9], [-0.3, -0.08, 14], [0.0, 0.08, 6]].forEach(([x, z, n], k) => {
+    const stack = new THREE.Mesh(new THREE.BoxGeometry(0.21, n * 0.004, 0.3), [sheetSide, sheetSide, new THREE.MeshLambertMaterial({ map: paperT }), sheetSide, sheetSide, sheetSide]);
+    stack.position.set(x, 0.93 + n * 0.002, z); stack.rotation.y = (k - 1) * 0.12; g.add(stack);
+  });
+  const folderMat = new THREE.MeshLambertMaterial({ color: 0x6b4a2a }), tape = new THREE.MeshLambertMaterial({ color: 0xa3261f });
+  for (let i = 0; i < 4; i++) {
+    const f = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.035, 0.32), folderMat); f.position.set(0.48, 0.948 + i * 0.037, 0.0); f.rotation.y = (i % 2 ? 0.06 : -0.05); g.add(f);
+    const t = new THREE.Mesh(new THREE.BoxGeometry(0.245, 0.037, 0.02), tape); t.position.copy(f.position); t.rotation.y = f.rotation.y; g.add(t);
+  }
+  // A hanging sign under the awning's front edge.
+  const signT = tex(512, 160, (c, w, h) => { c.fillStyle = '#1a120c'; c.fillRect(0, 0, w, h); c.strokeStyle = '#a3782c'; c.lineWidth = 5; c.strokeRect(8, 8, w - 16, h - 16); c.fillStyle = '#e8c27a'; c.textAlign = 'center'; c.font = '56px "Almendra SC", serif'; c.fillText('The Merchanary', w / 2, 82); c.fillStyle = '#a8977a'; c.font = '24px "Montserrat", sans-serif'; c.fillText('EVERY TABLE TO PRINT · PAID IN WINS', w / 2, 128); });
+  const sign = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.28), new THREE.MeshBasicMaterial({ map: signT })); sign.position.set(0, 1.78, 0.42); g.add(sign);
+  for (const x of [-0.3, 0.3]) { const ch = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, 0.16, 4), MAT.brass); ch.position.set(x, 1.99, 0.43); g.add(ch); }
+  return lobbyDone(g, st, [2.0, 2.3, 0.95], 1.15);
+}
+
+// The Cardinal: a writing desk with a rack of rubber stamps, an ink pad and an open passport, and a cardinal (the
+// bird) on a brass perch at its back corner.
+function buildCardinal(st) {
+  const g = lobbyDesk(st);
+  const body = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.82, 0.62), MAT.woodDark); body.position.y = 0.41; g.add(body);
+  const top = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.05, 0.74), MAT.wood); top.position.set(0, 0.845, 0.03); g.add(top);
+  for (const x of [-0.45, 0.45]) { const p = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.5, 0.02), MAT.wood); p.position.set(x, 0.4, 0.315); g.add(p); }
+  lobbyPlaque(g, 'Cardinal', 'Your passport', 0.72, 0.327);
+  // The open passport: two pages of stamps and a seal.
+  const passT = tex(512, 320, (c, w, h) => {
+    c.fillStyle = '#efe2c4'; c.fillRect(0, 0, w, h); speckle(c, w, h, 600, ['#c9b68e', '#fff8e6'], 1.1); c.fillStyle = '#d8c59c'; c.fillRect(w / 2 - 4, 0, 8, h);
+    const stamp = (x, y, r, col, txt) => { c.strokeStyle = col; c.lineWidth = 4; c.beginPath(); c.arc(x, y, r, 0, TAU); c.stroke(); c.lineWidth = 1.5; c.beginPath(); c.arc(x, y, r - 7, 0, TAU); c.stroke(); c.fillStyle = col; c.font = `${r * 0.6}px "Almendra SC", serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(txt, x, y); };
+    stamp(70, 80, 42, '#7a2a1c', 'SE'); stamp(170, 92, 40, '#2c3f5a', 'UR'); stamp(90, 200, 44, '#2f4a32', 'GO'); stamp(190, 236, 38, '#7a2a1c', 'HJ');
+    stamp(330, 86, 42, '#5a2a3a', 'CH'); stamp(420, 180, 40, '#2c3f5a', 'MA');
+    c.fillStyle = '#b8862a'; c.beginPath(); c.arc(340, 240, 30, 0, TAU); c.fill(); c.fillStyle = '#7a5218'; c.font = '16px "Montserrat", sans-serif'; c.fillText('WON', 340, 241);
+  });
+  const book = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.012, 0.31), [MAT.woodDark, MAT.woodDark, new THREE.MeshLambertMaterial({ map: passT }), MAT.woodDark, MAT.woodDark, MAT.woodDark]);
+  book.position.set(-0.2, 0.877, 0.08); book.rotation.y = 0.08; g.add(book);
+  // The stamp rack: a little stand with five stamps, a knob on each, and the ink pad before it.
+  const rack = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.04, 0.1), MAT.wood); rack.position.set(0.38, 0.89, -0.16); g.add(rack);
+  for (let i = 0; i < 5; i++) {
+    const s = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.022, 0.08, 10), MAT.woodDark); s.position.set(0.22 + i * 0.08, 0.95, -0.16); g.add(s);
+    const k = new THREE.Mesh(new THREE.SphereGeometry(0.022, 10, 8), MAT.brass); k.position.set(0.22 + i * 0.08, 1.0, -0.16); g.add(k);
+  }
+  const pad = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.02, 0.1), new THREE.MeshLambertMaterial({ color: 0x5a1a14 })); pad.position.set(0.38, 0.88, 0.02); g.add(pad);
+  // The perch, and the cardinal: a red body, a crested head, a black mask and an orange beak, its tail down.
+  const post = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.016, 0.6, 10), MAT.brass); post.position.set(0.66, 1.17, -0.22); g.add(post);
+  const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.22, 8), MAT.brass); bar.rotation.z = Math.PI / 2; bar.position.set(0.66, 1.46, -0.22); g.add(bar);
+  const red = new THREE.MeshStandardMaterial({ color: 0xb3121c, roughness: 0.65 }), dark = new THREE.MeshLambertMaterial({ color: 0x1a0d0b });
+  const bird = new THREE.Group(); bird.position.set(0.66, 1.5, -0.22); bird.rotation.y = 0.5; bird.scale.setScalar(1.7); g.add(bird);
+  const torso = new THREE.Mesh(new THREE.SphereGeometry(0.05, 16, 12), red); torso.scale.set(0.85, 1.15, 1.25); torso.position.y = 0.035; bird.add(torso);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.032, 14, 10), red); head.position.set(0, 0.1, 0.03); bird.add(head);
+  const crest = new THREE.Mesh(new THREE.ConeGeometry(0.018, 0.05, 10), red); crest.position.set(0, 0.14, 0.012); crest.rotation.x = -0.5; bird.add(crest);
+  const mask = new THREE.Mesh(new THREE.SphereGeometry(0.02, 10, 8), dark); mask.scale.set(1.3, 0.8, 0.6); mask.position.set(0, 0.094, 0.055); bird.add(mask);
+  const beak = new THREE.Mesh(new THREE.ConeGeometry(0.012, 0.03, 10), new THREE.MeshLambertMaterial({ color: 0xe07a2a })); beak.rotation.x = Math.PI / 2; beak.position.set(0, 0.094, 0.075); bird.add(beak);
+  const tail = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.01, 0.11), red); tail.position.set(0, -0.01, -0.09); tail.rotation.x = 0.7; bird.add(tail);
+  return lobbyDone(g, st, [1.7, 1.75, 0.9], 0.85);
+}
 /* ---------------------------------------------------------- exhibit data */
-// Stops that are places in the hall rather than exhibits: the entrance, the Games Desk, each wing's arch and the
-// lectern at the end. They carry no passport stamp and are not listed among the exhibits.
-const isExhibit = s => s.id !== 'hall' && s.id !== 'lobby' && s.id !== 'next' && !/^wing\d$/.test(s.id);
+// Stops that are places in the hall rather than exhibits: Hall L, the lobby, with its four desks (wing 0), each
+// wing's arch and the lectern at the end. They carry no passport stamp and are not listed among the exhibits.
+// Each desk (desk: what it opens) stands at a fixed place in the lobby (LOBBY_DESKS, 05-hall.js).
+const isExhibit = s => s.wing > 0 && s.id !== 'next' && !/^wing\d$/.test(s.id);
 const STOPS = [
-  { id: 'hall', wing: 1, title: 'The Dawn of Play', short: 'Welcome', date: 'Wing I', rail: 'Entrance',
+  { id: 'hall', wing: 0, title: 'The Lobby', short: 'Lobby', date: 'Hall L', rail: 'Lobby',
+    eyebrow: 'Hall L · Librarium Archives', status: null, begin: 'wing1',
+    body: [
+      'Welcome to the Librarium Archives: a playable history of board and card games, from the first boards of Egypt and Mesopotamia to the games of today and of the world. Six wings of tables lie beyond the arch, and at almost every one you can take a seat and play.',
+      'Before you go in, the lobby keeps four desks. On the left, the Augur\'s Desk opens rooms to play online with friends, and takes back a saved game. On the right, the Auracle plays the hall\'s music. Further on the left, the Merchanary sells every table as a game to print at home, paid for by beating the Scribe. On the right before the arch, the Cardinal keeps your passport: a stamp for every exhibit you visit, and a seal for every table you win.'
+    ],
+    facts: [['Look', 'Drag the view'], ['Walk', 'WASD to walk, arrows to look'], ['Visit', 'Click a desk or an exhibit, or use the bar below']],
+  },
+  { id: 'lobby', wing: 0, title: 'The Augur\'s Desk', short: 'Augur\'s Desk', date: 'Play online', rail: 'Augur\'s Desk', desk: 'online',
+    eyebrow: 'Hall L · Online play and saved games', status: null,
+    body: [
+      'An augur read the signs of what was to come. This one reads your friend\'s moves before you see them, and passes them on: rooms for playing online, and saved games to carry on.',
+      'Play any table but Patience with friends on their own phones or computers. A room opened here is for two: one of you opens it and sends the other its six-letter code, or a link. For three or more people, open a room at the table itself, with Online in its Opponent row. Once you are both in a room here, either of you suggests a game, with its size and rules, and the other accepts or declines. Whoever suggests a game moves first, and when it ends, either of you suggests the next.',
+      'The game is kept on the Archives\' server, which throws the dice and deals the cards, so neither of you ever sees the other\'s hand. If a connection drops, the player comes back to the same seat.',
+      'Any game can be saved to a file with the table\'s Save button: an online game, a game against the Scribe, or a game played at one screen with a friend. Bring the file back here, or to the Augur\'s Desk button at the top of the screen, to carry on. An online game\'s file is sealed, so only the server can open it again.'
+    ],
+    facts: [['Open', 'A room, then send the code'], ['Suggest', 'Either player picks the game'], ['Save', 'To a file, from the table'], ['Carry on', 'Bring the file back here']],
+  },
+  { id: 'auracle', wing: 0, title: 'The Auracle', short: 'Auracle', date: 'The music', rail: 'Auracle', desk: 'music',
+    eyebrow: 'Hall L · The hall\'s music', status: null,
+    body: [
+      'An oracle for the ear: a gramophone on a cabinet of records, which plays the Archives\' own music. Each wing has two pieces of its own, and the lobby a quiet one with a hushed choir, so the music changes as you walk.',
+      'Open it to choose what plays: follow the hall as you walk, or keep one piece on, or roll the credits under the main theme. The music starts only when you ask for it.'
+    ],
+    facts: [['Pieces', 'Two for each wing, one for the lobby, the main theme'], ['Follow', 'The music changes from wing to wing'], ['Credits', 'Roll them from here']],
+  },
+  { id: 'merchanary', wing: 0, title: 'The Merchanary', short: 'Merchanary', date: 'Print and play', rail: 'Merchanary', desk: 'print',
+    eyebrow: 'Hall L · Every table to print at home', status: null,
+    body: [
+      'A merchant\'s stall under a striped awning, stacked with sheets and folders: every playable table in the Archives as a game to print at home, with its rules, its board, and the pieces or cards to cut out.',
+      'The merchant takes no coin. Each table\'s papers are yours once you have beaten the Scribe there, at any level; until then the folder stays tied. The sheets come in A4 or Letter.'
+    ],
+    facts: [['Stock', 'Every table you can play'], ['Price', 'One win against the Scribe'], ['Paper', 'A4 or Letter']],
+  },
+  { id: 'cardinal', wing: 0, title: 'The Cardinal', short: 'Cardinal', date: 'Your passport', rail: 'Cardinal', desk: 'passport',
+    eyebrow: 'Hall L · Stamps and seals', status: null,
+    body: [
+      'A red-robed keeper of records, a cardinal in name and in plumage, sits on a perch above a desk of rubber stamps and ink. Show your passport here.',
+      'Every exhibit you visit stamps a page, and every table where you beat the Scribe adds a wax seal: bronze at Gentle, silver at Fair, gold at Sharp. Your passport is kept in this browser, and you can open it from anywhere with the Passport button below.'
+    ],
+    facts: [['Stamps', 'One for every exhibit visited'], ['Seals', 'Bronze, silver, gold: Gentle, Fair, Sharp'], ['Kept', 'In this browser']],
+  },
+  { id: 'wing1', wing: 1, title: 'The Dawn of Play', short: 'Wing I', date: 'c. 3100 – 2000 BCE', rail: 'Wing I',
     eyebrow: 'Wing I · Librarium Archives', status: null, begin: 'senet',
     body: [
       'Long before anyone wrote rules down, people were already sitting across a board from each other, moving pieces and trusting their luck. This wing gathers the oldest board games we know of, from the Nile valley to the city of Ur.',
-      'Four tables are ready to play: Senet, the Royal Game of Ur, Hounds and Jackals, and Hazard at the first dice. Walk up to a plinth, read its story, and take a seat at the table. Where the old rules are lost, the placard says what we play instead, or shows the game as it was found. Beyond the arch, Wing II turns from luck to strategy.'
+      'Five tables are ready to play: Senet, Mehen, the Royal Game of Ur, Hounds and Jackals, and Hazard at the first dice. Walk up to a plinth, read its story, and take a seat at the table. Where the old rules are lost, the placard says what we play instead, or shows the game as it was found. Beyond the arch, Wing II turns from luck to strategy.'
     ],
-    facts: [['Look', 'Drag the view'], ['Walk', 'WASD or arrow keys'], ['Visit', 'Click an exhibit or use the timeline']],
-  },
-  { id: 'lobby', wing: 1, title: 'The Games Desk', short: 'Games Desk', date: 'Play online', rail: 'Games Desk', desk: true,
-    eyebrow: 'Entrance · Online play and saved games', status: null,
-    body: [
-      'Play any table but Patience with friends on their own phones or computers. A room opened here is for two: one of you opens it and sends the other its six-letter code, or a link. For three or more people, open a room at the table itself, with Online in its Opponent row. Once you are both in a room here, either of you suggests a game, with its size and rules, and the other accepts or declines. Whoever suggests a game moves first, and when it ends, either of you suggests the next.',
-      'The game is kept on the Archives\' server, which throws the dice and deals the cards, so neither of you ever sees the other\'s hand. If a connection drops, the player comes back to the same seat.',
-      'Any game can be saved to a file with the table\'s Save button: an online game, a game against the Scribe, or a game played at one screen with a friend. Bring the file back here, or to the Games Desk button at the top of the screen, to carry on. An online game\'s file is sealed, so only the server can read it and the hidden cards stay hidden. Your friend accepts it before the game goes on.',
-      'The desk keeps the print-and-play vault too: every table as a PDF to print at home, the rules, the board and the pieces or cards to cut out. Each one unlocks once you have beaten the Scribe at its table.',
-    ],
-    facts: [['Open', 'A room, then send the code'], ['Suggest', 'Either player picks the game'], ['Save', 'To a file, from the table'], ['Carry on', 'Bring the file back here'], ['Print and play', 'Each table\'s PDF, once you have won there']],
+    facts: [['Tables', 'Senet, Mehen, Ur, Hounds and Jackals, Hazard (the first dice)'], ['Display', 'The Başur Höyük pieces']],
   },
   { id: 'senet', wing: 1, title: 'Senet', date: 'c. 3100 BCE', rail: 'Senet',
     eyebrow: 'Egypt · Early Dynastic period', status: ['recon', 'Rules reconstructed'], game: 'senet',
@@ -13193,10 +13367,10 @@ function flyTo(pos, target, dur = 1.6) {
 function stopView(stop) {
   if (stop.id === 'hall') return { pos: V3(0, 1.62, 2.4), target: V3(0, 1.75, -12) };
   if (/^wing\d$/.test(stop.id)) {
-    const d = HALL.dividers[+stop.id.slice(4) - 2];
+    const d = HALL.dividers[+stop.id.slice(4) - 1]; // (the arch into that wing)
     return { pos: V3(0, 1.62, d - 1.2), target: V3(0, 1.85, d - 14) };
   }
-  if (stop.id === 'lobby') { const g = stop.group; return { pos: g.localToWorld(V3(0.15, 1.66, 2.35)), target: g.localToWorld(V3(0, 1.25, -0.35)) }; }
+  if (stop.desk) { const g = stop.group; return { pos: g.localToWorld(V3(0.15, 1.66, 2.35)), target: g.localToWorld(V3(0, 1.25, -0.35)) }; } // a desk in the lobby
   if (stop.id === 'next') return { pos: V3(0, 1.62, lectern.position.z + 3), target: V3(0, 1.15, lectern.position.z) };
   const g = stop.group;
   return { pos: g.localToWorld(V3(0, 1.66, 2.15)), target: g.localToWorld(V3(0, 1.08, 0)) };
@@ -13251,17 +13425,19 @@ let mode = 'gallery', current = 0;
  * The bar along the bottom: wing tabs, the exhibits of the wing you are in,
  * previous and next, and an index of every exhibit with search and filters. */
 const rail = $('#lm-rail');
-const ROMAN_WINGS = ['', 'I', 'II', 'III', 'IV', 'V', 'VI'];
-const WINGS = [1, 2, 3, 4, 5, 6].map(n => {
+// Hall L, the lobby with its four desks (wing 0), then Wings I to VI.
+const ROMAN_WINGS = ['L', 'I', 'II', 'III', 'IV', 'V', 'VI'];
+const WINGS = [0, 1, 2, 3, 4, 5, 6].map(n => {
   const intro = STOPS.findIndex(x => x.wing === n && (x.id === 'hall' || x.id === 'wing' + n));
-  return { n, roman: ROMAN_WINGS[n], intro, title: STOPS[intro].title, dates: n === 1 ? 'c. 3100 – 2000 BCE' : STOPS[intro].date };
+  return { n, roman: ROMAN_WINGS[n], intro, title: STOPS[intro].title, dates: n === 0 ? 'Four desks' : STOPS[intro].date, kind: n ? 'Wing' : 'Hall' };
 });
 const railButtons = []; // one per stop, in STOPS order
-let railWing = 0;
+let railWing = -1; // (none shown yet: the first goStop picks one)
 const wingTabs = WINGS.map(w => {
   const b = document.createElement('button');
   b.className = 'wingtab'; b.textContent = w.roman;
-  b.setAttribute('aria-label', `Wing ${w.roman}: ${w.title}`); b.title = `Wing ${w.roman} · ${w.title}`;
+  b.setAttribute('aria-label', `${w.kind} ${w.roman}: ${w.title}`); b.title = `${w.kind} ${w.roman} · ${w.title}`;
+  if (!w.n) b.classList.add('lobbytab');
   b.addEventListener('click', () => goStop(w.intro));
   $('#lm-wings').appendChild(b); return b;
 });
@@ -13270,8 +13446,8 @@ STOPS.forEach((s, i) => {
   const b = document.createElement('button');
   b.className = 'stop' + (isIntro ? ' intro' : '') + (s.game ? ' playable' : '');
   b.innerHTML = '<span class="t"></span><span class="d"></span><span class="sr"></span>';
-  b.querySelector('.t').textContent = isIntro ? (s.id === 'hall' ? 'Entrance' : s.title) : s.rail;
-  b.querySelector('.d').textContent = isIntro ? `Wing ${ROMAN_WINGS[s.wing]}` : s.date;
+  b.querySelector('.t').textContent = isIntro ? (s.id === 'hall' ? 'Lobby' : s.title) : s.rail;
+  b.querySelector('.d').textContent = isIntro ? `${s.wing ? 'Wing' : 'Hall'} ${ROMAN_WINGS[s.wing]}` : s.date;
   b.querySelector('.sr').textContent = (s.game ? ', a table you can play' : '') + ', visited';
   if (store.visited[s.id]) b.classList.add('seen');
   b.dataset.wing = s.wing;
@@ -13281,7 +13457,7 @@ STOPS.forEach((s, i) => {
 function showRailWing(n) {
   if (railWing === n) return;
   railWing = n;
-  wingTabs.forEach((b, k) => { const on = k + 1 === n; b.classList.toggle('on', on); b.setAttribute('aria-current', on ? 'true' : 'false'); });
+  wingTabs.forEach((b, k) => { const on = WINGS[k].n === n; b.classList.toggle('on', on); b.setAttribute('aria-current', on ? 'true' : 'false'); });
   railButtons.forEach(b => { b.hidden = +b.dataset.wing !== n; });
   $('#lm-stops').scrollLeft = 0;
 }
@@ -13316,8 +13492,8 @@ function renderIndex() {
       const li = document.createElement('li'), b = document.createElement('button');
       b.className = (store.visited[s.id] ? 'seen' : '') + (i === current ? ' on' : '');
       b.innerHTML = '<span class="t"></span><span class="d"></span>';
-      b.querySelector('.t').textContent = s.id === 'hall' ? 'Entrance' : s.title;
-      b.querySelector('.d').textContent = (s.id === 'hall' || s.id === 'wing' + s.wing) ? 'Wing introduction' : s.date;
+      b.querySelector('.t').textContent = s.title;
+      b.querySelector('.d').textContent = s.id === 'hall' ? 'Hall L' : s.id === 'wing' + s.wing ? 'Wing introduction' : s.date;
       if (s.game) { const tag = document.createElement('span'); tag.className = 'tag'; tag.textContent = 'Play'; b.appendChild(tag); }
       if (store.visited[s.id]) { const sr = document.createElement('span'); sr.className = 'sr'; sr.textContent = ', visited'; b.appendChild(sr); }
       b.addEventListener('click', () => { openIndex(false); goStop(i); });
@@ -13332,7 +13508,7 @@ const passport = $('#lm-passport'), passBtn = $('#lm-passBtnRail');
 const SEAL = ['Gentle', 'Fair', 'Sharp'];
 function renderPassport() {
   const cols = $('#lm-passCols'); cols.innerHTML = '';
-  const exhibits = STOPS.filter(isExhibit); // the entrance, the Games Desk, wing entrances and the lectern carry no stamp
+  const exhibits = STOPS.filter(isExhibit); // the lobby and its desks, wing entrances and the lectern carry no stamp
   const tables = STOPS.filter(s => s.game), seen = exhibits.filter(s => store.visited[s.id]).length;
   const played = tables.filter(s => (store.record[s.game] || [0, 0, 0]).some(Boolean)).length;
   const won = tables.filter(s => (store.record[s.game] || [0])[0] > 0).length;
@@ -13438,12 +13614,14 @@ function renderPlacard(s) {
   if (s.game) { // the one thing below the scroll: the way to the table (print and play is in the lobby's vault)
     const b = document.createElement('button'); b.className = 'btn primary'; b.textContent = 'Take a seat and play';
     b.addEventListener('click', () => startGame(s)); act.appendChild(b);
-  } else if (s.desk) { // the Games Desk: rooms to play online, and saved games to carry on; and the print-and-play vault
-    const b = document.createElement('button'); b.className = 'btn primary'; b.type = 'button'; b.textContent = 'Open the Games Desk';
-    b.addEventListener('click', () => openDesk()); act.appendChild(b);
-    const v = document.createElement('button'); v.className = 'btn'; v.type = 'button'; v.textContent = 'Print and play';
-    v.title = 'Every table as a PDF to print at home, each unlocked by beating the Scribe at it';
-    v.addEventListener('click', () => openVault(true)); act.appendChild(v);
+  } else if (s.desk) { // a desk in the lobby: each opens its own panel
+    const DESK = { // [the button's words, what it opens]
+      online: ['Open the Augur\'s Desk', () => openDesk()], // rooms to play online, and saved games to carry on
+      music: ['Open the Auracle', () => openMusic(true)],
+      print: ['Browse the Merchanary', () => openVault(true)], // the print-and-play vault (17b-print-vault.js)
+      passport: ['Show your passport', () => openPassport(true)],
+    }[s.desk];
+    const b = document.createElement('button'); b.className = 'btn primary'; b.type = 'button'; b.textContent = DESK[0]; b.addEventListener('click', DESK[1]); act.appendChild(b);
   } else if (s.link) {
     const a = document.createElement('a'); a.className = 'btn primary'; a.href = s.link[1]; a.target = '_blank'; a.rel = 'noopener'; a.textContent = s.link[0]; act.appendChild(a);
     if (s.id === 'next' && creditsBox) { // the end of the hall: the credits
@@ -13462,7 +13640,7 @@ let placardOpen = false;
 function showPlacard(on) { placardOpen = on; $('#lm-placard').classList.toggle('away', !on); updateJoy(); if (!on && !tour.on) narrator.stop(); }
 
 /* ------------------------------------------------------------- the print-and-play vault
- * Every playable table as a PDF to print at home, kept in one place in the lobby (opened from the Games Desk),
+ * Every playable table as a PDF to print at home, kept in one place in the lobby (the Merchanary, one of Hall L's desks),
  * searchable and set out wing by wing like All exhibits. A table's PDF unlocks once the visitor has beaten the
  * Scribe there, at any level: the passport's seal. A locked one offers the way to its table instead. The paper,
  * A4 or US Letter, starts from the browser's language and is remembered. The lock is a reward, not a guard: the
@@ -13776,7 +13954,7 @@ function renderVariants(g) {
   if (play.online) { // online: the room, and a way out of it; the host's variant and rules hold for the game
     const label = document.createElement('span'); label.textContent = 'Online'; box.appendChild(label);
     const room = document.createElement('span'); room.className = 'room'; room.textContent = `Room ${play.online.code} · ${net.friend ? 'your friend is here' : 'your friend is away'}`; box.appendChild(room);
-    if (net.lobby) { const d = document.createElement('button'); d.textContent = 'Games Desk'; d.title = 'Suggest another game, or answer your friend'; d.addEventListener('click', () => { hudMenu(false); openDesk(); }); box.appendChild(d); }
+    if (net.lobby) { const d = document.createElement('button'); d.textContent = 'Augur\'s Desk'; d.title = 'Suggest another game, or answer your friend'; d.addEventListener('click', () => { hudMenu(false); openDesk(); }); box.appendChild(d); }
     const b = document.createElement('button'); b.textContent = 'Leave the room'; b.addEventListener('click', () => { hudMenu(false); onlineLeaveRoom(); }); box.appendChild(b);
     box.hidden = false; return;
   }
@@ -13957,8 +14135,7 @@ const music = (() => {
     if (AC) { try { ctx = new AC(); } catch (e) { ctx = null; } }
     decks = [deck(), deck()];
   }
-  const entranceZ = () => HALL.zNear - LAYOUT.first / 2; // before the first exhibit
-  const zone = () => { const z = cam.pos.z; return z > entranceZ() ? 'lobby' : 'w' + Math.min(5, wingOf(z)); };
+  const zone = () => { const w = wingOf(cam.pos.z); return w === 0 ? 'lobby' : 'w' + Math.min(5, w - 1); }; // Hall L has the entrance hall's music
   // Start one piece, crossfading from the last.
   function play(name, { quick = false } = {}) {
     if (broken || !on || !unlocked) return;
@@ -16939,7 +17116,7 @@ async function onlineOpenRoom() {
     const d = await r.json().catch(() => ({}));
     // A server older than this page refuses the tables (or the Games Desk rooms) it was not yet taught: say so,
     // rather than seem to say this table can never be played online.
-    if (r.status === 400 && /cannot be played online/.test(d.error || '')) throw new Error(`The game server is older than this page and doesn't offer ${g ? gameName(g.id) : 'Games Desk rooms'} yet. Whoever runs it needs to deploy it again (see docs/online.md); until then, the older tables, such as Chess and Kalah, can be played online.`);
+    if (r.status === 400 && /cannot be played online/.test(d.error || '')) throw new Error(`The game server is older than this page and doesn't offer ${g ? gameName(g.id) : 'Augur\'s Desk rooms'} yet. Whoever runs it needs to deploy it again (see docs/online.md); until then, the older tables, such as Chess and Kalah, can be played online.`);
     if (!r.ok) throw new Error(d.error || (r.status === 429 || r.status >= 500 ? 'The game server is busy. Try again in a little while.' : 'Could not open a room.'));
     rememberRoom(d.code, { token: d.token, seat: 0, game: d.game });
     Object.assign(net, { lobby: !!d.lobby, game: d.game, proposal: null, playing: false, friend: false, players: d.players || 2, joined: 1, friendJoined: false });
@@ -17014,7 +17191,7 @@ async function onlineMessage(msg) {
       else renderDesk();
       if (msg.declined !== undefined && msg.declined !== net.seat && was) toast(`Your friend declined ${variantName(was.game, was.settings)}.`);
       if (msg.withdrawn !== undefined && msg.withdrawn !== net.seat) toast('Your friend took back their suggestion.');
-      if (theirs && play.online && mode === 'play') setMsg('Online', `Your friend suggests ${variantName(net.proposal.game, net.proposal.settings)}. Answer at the Games Desk.`, true);
+      if (theirs && play.online && mode === 'play') setMsg('Online', `Your friend suggests ${variantName(net.proposal.game, net.proposal.settings)}. Answer at the Augur\'s Desk.`, true);
       if (theirs) sfx.notify && sfx.notify();
       return;
     }
@@ -17234,7 +17411,7 @@ const fileStamp = iso => { const d = iso ? new Date(iso) : new Date(), p = n => 
 function downloadOnlineSave(m) {
   const name = `librarium-${m.game}-online-${fileStamp(m.at)}.json`;
   downloadFile(name, { librarium: 'online-save', v: 1, game: m.game, name: gameName(m.game), saved: m.at, seat: m.seat, turns: m.turns, settings: m.settings, sealed: m.sealed });
-  toast(`Saved as ${name}. Bring it to the Games Desk to carry on.`);
+  toast(`Saved as ${name}. Bring it to the Augur's Desk to carry on.`);
 }
 function saveToFile() {
   if (play.online) {
@@ -17245,7 +17422,7 @@ function saveToFile() {
   if (!file) { toast(`${g.name} can be saved at the start of ${play.hotseat ? 'a' : 'your'} turn. Press Save again then.`); return; }
   const name = `librarium-${g.id}-${fileStamp()}.json`;
   downloadFile(name, file);
-  toast(`Saved as ${name}. Bring it to the Games Desk to carry on.`);
+  toast(`Saved as ${name}. Bring it to the Augur's Desk to carry on.`);
 }
 $('#lm-saveBtn').addEventListener('click', () => { hudMenu(false); saveToFile(); });
 // A save file brought to the desk.
@@ -17880,7 +18057,9 @@ async function boot() {
   setTimeout(drip, 400);
   buildLectern(HALL.zFar + 4.5);
   STOPS.find(s => s.id === 'next').group = lectern;
+  // Hall L's four desks, each at its place in the lobby (LOBBY_DESKS).
   STOPS.find(s => s.id === 'lobby').group = buildGamesDesk();
+  for (const [id, build] of [['auracle', buildAuracle], ['merchanary', buildMerchanary], ['cardinal', buildCardinal]]) { const st = STOPS.find(s => s.id === id); st.group = build(st); }
   const sconces = [];
   for (let z = -5, k = 0; z > HALL.zFar + 2; z -= 6, k++) if (HALL.dividers.every(d => Math.abs(z - d) > 1.5)) sconces.push([k % 2 ? 4.7 : -4.7, z]);
   sconces.forEach(([x, z]) => addCandle(x, z));

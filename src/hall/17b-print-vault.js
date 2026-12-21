@@ -1,5 +1,5 @@
 /* ------------------------------------------------------------- the print-and-play vault
- * Every playable table as a PDF to print at home, kept in one place in the lobby (opened from the Games Desk),
+ * Every playable table as a PDF to print at home, kept in one place in the lobby (the Merchanary, one of Hall L's desks),
  * searchable and set out wing by wing like All exhibits. A table's PDF unlocks once the visitor has beaten the
  * Scribe there, at any level: the passport's seal. A locked one offers the way to its table instead. The paper,
  * A4 or US Letter, starts from the browser's language and is remembered. The lock is a reward, not a guard: the

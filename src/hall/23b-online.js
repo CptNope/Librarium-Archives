@@ -301,7 +301,7 @@ async function onlineOpenRoom() {
     const d = await r.json().catch(() => ({}));
     // A server older than this page refuses the tables (or the Games Desk rooms) it was not yet taught: say so,
     // rather than seem to say this table can never be played online.
-    if (r.status === 400 && /cannot be played online/.test(d.error || '')) throw new Error(`The game server is older than this page and doesn't offer ${g ? gameName(g.id) : 'Games Desk rooms'} yet. Whoever runs it needs to deploy it again (see docs/online.md); until then, the older tables, such as Chess and Kalah, can be played online.`);
+    if (r.status === 400 && /cannot be played online/.test(d.error || '')) throw new Error(`The game server is older than this page and doesn't offer ${g ? gameName(g.id) : 'Augur\'s Desk rooms'} yet. Whoever runs it needs to deploy it again (see docs/online.md); until then, the older tables, such as Chess and Kalah, can be played online.`);
     if (!r.ok) throw new Error(d.error || (r.status === 429 || r.status >= 500 ? 'The game server is busy. Try again in a little while.' : 'Could not open a room.'));
     rememberRoom(d.code, { token: d.token, seat: 0, game: d.game });
     Object.assign(net, { lobby: !!d.lobby, game: d.game, proposal: null, playing: false, friend: false, players: d.players || 2, joined: 1, friendJoined: false });
@@ -376,7 +376,7 @@ async function onlineMessage(msg) {
       else renderDesk();
       if (msg.declined !== undefined && msg.declined !== net.seat && was) toast(`Your friend declined ${variantName(was.game, was.settings)}.`);
       if (msg.withdrawn !== undefined && msg.withdrawn !== net.seat) toast('Your friend took back their suggestion.');
-      if (theirs && play.online && mode === 'play') setMsg('Online', `Your friend suggests ${variantName(net.proposal.game, net.proposal.settings)}. Answer at the Games Desk.`, true);
+      if (theirs && play.online && mode === 'play') setMsg('Online', `Your friend suggests ${variantName(net.proposal.game, net.proposal.settings)}. Answer at the Augur\'s Desk.`, true);
       if (theirs) sfx.notify && sfx.notify();
       return;
     }
@@ -596,7 +596,7 @@ const fileStamp = iso => { const d = iso ? new Date(iso) : new Date(), p = n => 
 function downloadOnlineSave(m) {
   const name = `librarium-${m.game}-online-${fileStamp(m.at)}.json`;
   downloadFile(name, { librarium: 'online-save', v: 1, game: m.game, name: gameName(m.game), saved: m.at, seat: m.seat, turns: m.turns, settings: m.settings, sealed: m.sealed });
-  toast(`Saved as ${name}. Bring it to the Games Desk to carry on.`);
+  toast(`Saved as ${name}. Bring it to the Augur's Desk to carry on.`);
 }
 function saveToFile() {
   if (play.online) {
@@ -607,7 +607,7 @@ function saveToFile() {
   if (!file) { toast(`${g.name} can be saved at the start of ${play.hotseat ? 'a' : 'your'} turn. Press Save again then.`); return; }
   const name = `librarium-${g.id}-${fileStamp()}.json`;
   downloadFile(name, file);
-  toast(`Saved as ${name}. Bring it to the Games Desk to carry on.`);
+  toast(`Saved as ${name}. Bring it to the Augur's Desk to carry on.`);
 }
 $('#lm-saveBtn').addEventListener('click', () => { hudMenu(false); saveToFile(); });
 // A save file brought to the desk.

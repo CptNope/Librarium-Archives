@@ -1,25 +1,58 @@
 /* ---------------------------------------------------------- exhibit data */
-// Stops that are places in the hall rather than exhibits: the entrance, the Games Desk, each wing's arch and the
-// lectern at the end. They carry no passport stamp and are not listed among the exhibits.
-const isExhibit = s => s.id !== 'hall' && s.id !== 'lobby' && s.id !== 'next' && !/^wing\d$/.test(s.id);
+// Stops that are places in the hall rather than exhibits: Hall L, the lobby, with its four desks (wing 0), each
+// wing's arch and the lectern at the end. They carry no passport stamp and are not listed among the exhibits.
+// Each desk (desk: what it opens) stands at a fixed place in the lobby (LOBBY_DESKS, 05-hall.js).
+const isExhibit = s => s.wing > 0 && s.id !== 'next' && !/^wing\d$/.test(s.id);
 const STOPS = [
-  { id: 'hall', wing: 1, title: 'The Dawn of Play', short: 'Welcome', date: 'Wing I', rail: 'Entrance',
+  { id: 'hall', wing: 0, title: 'The Lobby', short: 'Lobby', date: 'Hall L', rail: 'Lobby',
+    eyebrow: 'Hall L · Librarium Archives', status: null, begin: 'wing1',
+    body: [
+      'Welcome to the Librarium Archives: a playable history of board and card games, from the first boards of Egypt and Mesopotamia to the games of today and of the world. Six wings of tables lie beyond the arch, and at almost every one you can take a seat and play.',
+      'Before you go in, the lobby keeps four desks. On the left, the Augur\'s Desk opens rooms to play online with friends, and takes back a saved game. On the right, the Auracle plays the hall\'s music. Further on the left, the Merchanary sells every table as a game to print at home, paid for by beating the Scribe. On the right before the arch, the Cardinal keeps your passport: a stamp for every exhibit you visit, and a seal for every table you win.'
+    ],
+    facts: [['Look', 'Drag the view'], ['Walk', 'WASD to walk, arrows to look'], ['Visit', 'Click a desk or an exhibit, or use the bar below']],
+  },
+  { id: 'lobby', wing: 0, title: 'The Augur\'s Desk', short: 'Augur\'s Desk', date: 'Play online', rail: 'Augur\'s Desk', desk: 'online',
+    eyebrow: 'Hall L · Online play and saved games', status: null,
+    body: [
+      'An augur read the signs of what was to come. This one reads your friend\'s moves before you see them, and passes them on: rooms for playing online, and saved games to carry on.',
+      'Play any table but Patience with friends on their own phones or computers. A room opened here is for two: one of you opens it and sends the other its six-letter code, or a link. For three or more people, open a room at the table itself, with Online in its Opponent row. Once you are both in a room here, either of you suggests a game, with its size and rules, and the other accepts or declines. Whoever suggests a game moves first, and when it ends, either of you suggests the next.',
+      'The game is kept on the Archives\' server, which throws the dice and deals the cards, so neither of you ever sees the other\'s hand. If a connection drops, the player comes back to the same seat.',
+      'Any game can be saved to a file with the table\'s Save button: an online game, a game against the Scribe, or a game played at one screen with a friend. Bring the file back here, or to the Augur\'s Desk button at the top of the screen, to carry on. An online game\'s file is sealed, so only the server can open it again.'
+    ],
+    facts: [['Open', 'A room, then send the code'], ['Suggest', 'Either player picks the game'], ['Save', 'To a file, from the table'], ['Carry on', 'Bring the file back here']],
+  },
+  { id: 'auracle', wing: 0, title: 'The Auracle', short: 'Auracle', date: 'The music', rail: 'Auracle', desk: 'music',
+    eyebrow: 'Hall L · The hall\'s music', status: null,
+    body: [
+      'An oracle for the ear: a gramophone on a cabinet of records, which plays the Archives\' own music. Each wing has two pieces of its own, and the lobby a quiet one with a hushed choir, so the music changes as you walk.',
+      'Open it to choose what plays: follow the hall as you walk, or keep one piece on, or roll the credits under the main theme. The music starts only when you ask for it.'
+    ],
+    facts: [['Pieces', 'Two for each wing, one for the lobby, the main theme'], ['Follow', 'The music changes from wing to wing'], ['Credits', 'Roll them from here']],
+  },
+  { id: 'merchanary', wing: 0, title: 'The Merchanary', short: 'Merchanary', date: 'Print and play', rail: 'Merchanary', desk: 'print',
+    eyebrow: 'Hall L · Every table to print at home', status: null,
+    body: [
+      'A merchant\'s stall under a striped awning, stacked with sheets and folders: every playable table in the Archives as a game to print at home, with its rules, its board, and the pieces or cards to cut out.',
+      'The merchant takes no coin. Each table\'s papers are yours once you have beaten the Scribe there, at any level; until then the folder stays tied. The sheets come in A4 or Letter.'
+    ],
+    facts: [['Stock', 'Every table you can play'], ['Price', 'One win against the Scribe'], ['Paper', 'A4 or Letter']],
+  },
+  { id: 'cardinal', wing: 0, title: 'The Cardinal', short: 'Cardinal', date: 'Your passport', rail: 'Cardinal', desk: 'passport',
+    eyebrow: 'Hall L · Stamps and seals', status: null,
+    body: [
+      'A red-robed keeper of records, a cardinal in name and in plumage, sits on a perch above a desk of rubber stamps and ink. Show your passport here.',
+      'Every exhibit you visit stamps a page, and every table where you beat the Scribe adds a wax seal: bronze at Gentle, silver at Fair, gold at Sharp. Your passport is kept in this browser, and you can open it from anywhere with the Passport button below.'
+    ],
+    facts: [['Stamps', 'One for every exhibit visited'], ['Seals', 'Bronze, silver, gold: Gentle, Fair, Sharp'], ['Kept', 'In this browser']],
+  },
+  { id: 'wing1', wing: 1, title: 'The Dawn of Play', short: 'Wing I', date: 'c. 3100 – 2000 BCE', rail: 'Wing I',
     eyebrow: 'Wing I · Librarium Archives', status: null, begin: 'senet',
     body: [
       'Long before anyone wrote rules down, people were already sitting across a board from each other, moving pieces and trusting their luck. This wing gathers the oldest board games we know of, from the Nile valley to the city of Ur.',
-      'Four tables are ready to play: Senet, the Royal Game of Ur, Hounds and Jackals, and Hazard at the first dice. Walk up to a plinth, read its story, and take a seat at the table. Where the old rules are lost, the placard says what we play instead, or shows the game as it was found. Beyond the arch, Wing II turns from luck to strategy.'
+      'Five tables are ready to play: Senet, Mehen, the Royal Game of Ur, Hounds and Jackals, and Hazard at the first dice. Walk up to a plinth, read its story, and take a seat at the table. Where the old rules are lost, the placard says what we play instead, or shows the game as it was found. Beyond the arch, Wing II turns from luck to strategy.'
     ],
-    facts: [['Look', 'Drag the view'], ['Walk', 'WASD or arrow keys'], ['Visit', 'Click an exhibit or use the timeline']],
-  },
-  { id: 'lobby', wing: 1, title: 'The Games Desk', short: 'Games Desk', date: 'Play online', rail: 'Games Desk', desk: true,
-    eyebrow: 'Entrance · Online play and saved games', status: null,
-    body: [
-      'Play any table but Patience with friends on their own phones or computers. A room opened here is for two: one of you opens it and sends the other its six-letter code, or a link. For three or more people, open a room at the table itself, with Online in its Opponent row. Once you are both in a room here, either of you suggests a game, with its size and rules, and the other accepts or declines. Whoever suggests a game moves first, and when it ends, either of you suggests the next.',
-      'The game is kept on the Archives\' server, which throws the dice and deals the cards, so neither of you ever sees the other\'s hand. If a connection drops, the player comes back to the same seat.',
-      'Any game can be saved to a file with the table\'s Save button: an online game, a game against the Scribe, or a game played at one screen with a friend. Bring the file back here, or to the Games Desk button at the top of the screen, to carry on. An online game\'s file is sealed, so only the server can read it and the hidden cards stay hidden. Your friend accepts it before the game goes on.',
-      'The desk keeps the print-and-play vault too: every table as a PDF to print at home, the rules, the board and the pieces or cards to cut out. Each one unlocks once you have beaten the Scribe at its table.',
-    ],
-    facts: [['Open', 'A room, then send the code'], ['Suggest', 'Either player picks the game'], ['Save', 'To a file, from the table'], ['Carry on', 'Bring the file back here'], ['Print and play', 'Each table\'s PDF, once you have won there']],
+    facts: [['Tables', 'Senet, Mehen, Ur, Hounds and Jackals, Hazard (the first dice)'], ['Display', 'The Başur Höyük pieces']],
   },
   { id: 'senet', wing: 1, title: 'Senet', date: 'c. 3100 BCE', rail: 'Senet',
     eyebrow: 'Egypt · Early Dynastic period', status: ['recon', 'Rules reconstructed'], game: 'senet',

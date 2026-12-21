@@ -22,7 +22,12 @@ EX = [s for s in STOPS if s['build']]
 ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII']
 WING_NAME = ['The Dawn of Play', 'Strategy Takes the Table', 'Kings, Cards and Courts', 'Printed Boards and Parlour Tables', 'The Modern Board Game', 'Games of the World']
 WING_DATES = ['c. 3100 – 2000 BCE', 'c. 500 BCE – 1000 CE', 'c. 480 – 1450 CE', 'c. 1300 – 1900 CE', 'c. 1840 CE – today', 'across the oceans']
-EDGES = [Z0] + DIV + [ZF]  # z of each wing's start and end
+EDGES = DIV + [ZF]  # z of each wing's start and end: Wing I from the lobby's arch (DIV[0]), each to the next arch
+LOBBY_EDGES = (Z0, DIV[0])  # Hall L, the lobby: the entrance wall to its arch
+DESKS = [s for s in STOPS if s.get('desk')]  # its four desks, each with z and side
+DESK_NAME = {'lobby': "AUGUR'S DESK", 'auracle': 'AURACLE', 'merchanary': 'MERCHANARY', 'cardinal': 'CARDINAL'}
+DESK_SIZE = {'lobby': (2.02, 0.76), 'auracle': (1.08, 0.68), 'merchanary': (1.92, 0.74), 'cardinal': (1.6, 0.74)}  # along the wall, out from it
+DESK_OPENS = {'online': 'Online rooms and saved games', 'music': 'The music', 'print': 'Print and play, paid in wins', 'passport': 'The passport'}
 # Tag each exhibit with its wing number and index: 101, 102 ... 630.
 for w in range(1, 7):
     for i, s in enumerate([e for e in EX if e['wing'] == w]):
@@ -132,7 +137,7 @@ def frame(sh):
     b = band(60)
     t.append(text(x0 + 5, b + 6, 'GENERAL NOTES', 2.2, SOFT, ls=0.2))
     notes = ['1. Drawn from the hall as built in the 3D model,', '   release ' + REV + ' (layoutHall, 05-hall.js).', '2. 1 model unit = 1 metre. Dimensions in metres', '   unless noted; levels from finished floor 0.000.',
-             '3. Exhibit positions follow the stop order:', '   5.500 apart, sides alternating, first exhibit', '   12.000 from the entrance wall; each arch 10.500', '   after a wing\'s last exhibit, the next wing\'s', '   first exhibit 7.000 beyond the arch.',
+             '3. Exhibit positions follow the stop order:', '   5.500 apart, sides alternating, first exhibit', '   7.000 past the lobby\'s arch; each arch 10.500', '   after a wing\'s last exhibit, the next wing\'s', '   first exhibit 7.000 beyond the arch.',
              '4. Tables on the plinths vary by game and are', '   not shown; see sheet A-501 for the plinth.', '5. Overhead items (beams, banners, arches) dashed.']
     for i, n in enumerate(notes): t.append(text(x0 + 5, b + 11.5 + i * 3.9, n, 2.5, INK))
     b = band(34)
@@ -148,11 +153,11 @@ def frame(sh):
     t.append(text(x0 + 5, b + 6, 'KEY PLAN', 2.2, SOFT, ls=0.2))
     kx0, kx1, ky, kh = x0 + 5, xr - 5, b + 12, 5
     hl = getattr(sh, 'key', None)
-    for i in range(len(EDGES) - 1):
-        xa_ = kx0 + st(EDGES[i]) / LEN * (kx1 - kx0); xb_ = kx0 + st(EDGES[i + 1]) / LEN * (kx1 - kx0)
-        on = hl == i + 1 or hl == 'all'
+    for i, (za_, zb_, nm_) in enumerate([LOBBY_EDGES + ('L',)] + [(EDGES[j], EDGES[j + 1], ROMAN[j]) for j in range(len(EDGES) - 1)]):
+        xa_ = kx0 + st(za_) / LEN * (kx1 - kx0); xb_ = kx0 + st(zb_) / LEN * (kx1 - kx0)
+        on = hl == i or hl == 'all'
         t.append(rect(xa_, ky, xb_ - xa_, kh, 0.3, INK, 'url(#poche)' if on else 'none'))
-        t.append(text((xa_ + xb_) / 2, ky + kh + 4, ROMAN[i], 2.3, ACC if on else INK, 'middle', 'bold' if on else 'normal'))
+        t.append(text((xa_ + xb_) / 2, ky + kh + 4, nm_, 2.3, ACC if on else INK, 'middle', 'bold' if on else 'normal'))
     t.append(text(kx0, ky + kh + 10, 'ENTRANCE', 1.9, SOFT, ls=0.15)); t.append(text(kx1, ky + kh + 10, 'CLOSED ARCH', 1.9, SOFT, 'end', ls=0.15))
     b = band(20)
     t.append(text(x0 + 5, b + 6, 'STATUS', 2.2, SOFT, ls=0.2))
@@ -252,10 +257,10 @@ def plan(sh, za, zb, x0, y0, k, labels=True, detail=True, show_names=True):
     while z > ZF:
         if zb <= z <= za: ov.append(line(X(z), Y(-HALF + 0.34), X(z), Y(HALF - 0.34), 0.12, FAINT, '2 1.2 0.4 1.2'))
         z -= 3.2
-    for bz, wi in [(-2.6, 0)] + [(d - 3.6, i + 1) for i, d in enumerate(DIV)]:
+    for bz, wn in [(Z0 - 6.6, 'HALL L')] + [(d - 3.6, f'WING {ROMAN[i]}') for i, d in enumerate(DIV)]:
         if zb <= bz <= za:
             ov.append(rect(X(bz) - 0.03 * k, Y(-2.8), 0.06 * k + 0.4, 5.6 * k, 0.25, SOFT, 'none', '1.5 0.8'))
-            if labels: ov.append(text(X(bz) + 1.5, Y(2.8) + 3, f'BANNER OVHD · WING {ROMAN[wi]}', 1.9, SOFT, ls=0.08))
+            if labels: ov.append(text(X(bz) + 1.5, Y(2.8) + 3, f'BANNER OVHD · {wn}', 1.9, SOFT, ls=0.08))
     sh.add('Overhead', '\n'.join(ov))
     # End walls and arches.
     wl = []
@@ -279,16 +284,18 @@ def plan(sh, za, zb, x0, y0, k, labels=True, detail=True, show_names=True):
                 for f in (0.22, -0.22): wl.append(rect(X(d + f) - 0.1 * k, Y(s * 1.3) - 0.1 * k, 0.2 * k, 0.2 * k, 0.25, INK, INK))
             sh.add('Overhead', line(X(d), Y(-1.5), X(d), Y(1.5), 0.25, SOFT, '1.5 0.8'))
             if labels:
-                sh.add('Annotations', f'<g>{circle(X(d), Y(-HALF) - (WT * k) - 9, 4.2, 0.4)}{text(X(d), Y(-HALF) - WT * k - 8, ROMAN[i + 1], 3.4, INK, "middle", "bold", font=FONTW)}</g>')
+                sh.add('Annotations', f'<g>{circle(X(d), Y(-HALF) - (WT * k) - 9, 4.2, 0.4)}{text(X(d), Y(-HALF) - WT * k - 8, ROMAN[i], 3.4, INK, "middle", "bold", font=FONTW)}</g>')
                 sh.add('Annotations', line(X(d), Y(-HALF) - WT * k - 4.8, X(d), Y(-HALF) - WT * k, 0.2, INK))
     sh.add('Walls', '\n'.join(wl))
-    # Fixtures: the Games Desk and the lectern.
+    # Fixtures: the lobby's four desks, against the walls, and the lectern.
     fx = []
-    gz, gx = -1.7, -3.05
-    if zb <= gz <= za:
-        fx.append(rect(X(gz + 1.01), Y(gx - 0.38 + 0.03), 2.02 * k, 0.76 * k, 0.35, INK, BG))
-        fx.append(rect(X(gz + 0.95), Y(gx - 0.31), 1.9 * k, 0.62 * k, 0.18, SOFT))
-        if labels: sh.add('Annotations', text(X(gz), Y(gx) + 1, 'GAMES DESK', 2.2 if detail else 1.6, INK, 'middle', 'bold'))
+    for d_ in DESKS:
+        gz, gx = d_['z'], d_['side'] * 3.05
+        if not (zb <= gz <= za): continue
+        ln, dp = DESK_SIZE.get(d_['id'], (1.6, 0.74))
+        fx.append(rect(X(gz + ln / 2), Y(gx - dp / 2), ln * k, dp * k, 0.35, INK, BG))
+        fx.append(rect(X(gz + ln / 2 - 0.06), Y(gx - dp / 2 + 0.07), (ln - 0.12) * k, (dp - 0.14) * k, 0.18, SOFT))
+        if labels: sh.add('Annotations', text(X(gz), Y(gx) + 1, DESK_NAME.get(d_['id'], d_['id'].upper()), 2.2 if detail else 1.6, INK, 'middle', 'bold'))
     lz = ZF + 4.5
     if zb <= lz <= za:
         fx.append(rect(X(lz + 0.28), Y(-0.4), 0.56 * k, 0.8 * k, 0.35, INK, BG))
@@ -404,11 +411,54 @@ def section_bubble(sh, x, y, letter, ref, arrow=None):
     if arrow == 'right': o.append(f'<path d="M{x + 4:.2f},{y - 3:.2f} L{x + 9:.2f},{y:.2f} L{x + 4:.2f},{y + 3:.2f} z" fill="{ACC}"/>')
     sh.add('Annotations', ''.join(o))
 
+# ---------------------------------------------------------------- Hall L, the lobby
+def lobby_sheet():
+    za, zb = Z0, DIV[0] - 4.0  # the lobby, and a little of Wing I through its arch
+    x0 = DX0 + 24; avail = DX1 - x0 - 8
+    for sc in [25, 50, 75, 100]:
+        k = 1000 / sc
+        if (za - zb) * k <= avail: break
+    sh = Sheet('A-100', 'Hall L floor plan: The Lobby', f'1:{sc} on ARCH D')
+    sh.key = 0
+    frame(sh)
+    title_mark(sh, DX0, DY0 + 8, 'L', 'Hall L · The Lobby · floor plan',
+               f'SCALE 1:{sc}  ·  {Z0 - DIV[0]:.3f} ENTRANCE WALL TO ARCH  ·  FOUR DESKS', 'A-100')
+    y0 = DY0 + 44
+    X, Y = plan(sh, za, zb, x0, y0, k)
+    ybot = Y(HALF) + 0.3 * k
+    stationing(sh, za, zb, X, ybot + 22, 1, 5)
+    # Each desk's station from the entrance wall, and the arch's.
+    dz = sorted(d_['z'] for d_ in DESKS)[::-1]
+    prev = Z0
+    for z_ in dz + [DIV[0]]:
+        dim_h(sh, X(prev), X(z_), ybot + 12, f'{prev - z_:.3f}', True, None); prev = z_
+    dim_v(sh, X(za) - 10, Y(-HALF), Y(HALF), '10.000', ext=X(za))
+    # The desk schedule.
+    ty = ybot + 40
+    cols = [('DESK', 40), ('OPENS', 64), ('SIDE', 12), ('STATION', 20), ('SIZE', 28)]
+    o = [text(DX0, ty, 'DESK SCHEDULE', 3.6, INK, 'start', 'bold', font=FONTW, ls=0.12)]
+    tw = sum(c[1] for c in cols); rh = 5.4; cy = ty + 5
+    o.append(rect(DX0, cy, tw, rh, 0.3, INK, FAINT))
+    xx = DX0
+    for n, cw in cols: o.append(text(xx + 1.5, cy + 3.7, n, 2.2, INK, 'start', 'bold', ls=0.1)); xx += cw
+    for i, d_ in enumerate(DESKS):
+        ry = cy + rh * (i + 1); ln, dp = DESK_SIZE.get(d_['id'], (1.6, 0.74))
+        vals = [DESK_NAME.get(d_['id'], d_['id']), DESK_OPENS.get(d_['desk'], ''), 'L' if d_['side'] < 0 else 'R', f'{st(d_["z"]):.3f}', f'{ln:.3f} x {dp:.3f}']
+        xx = DX0
+        for (n, cw), v in zip(cols, vals): o.append(text(xx + 1.5, ry + 3.7, v, 2.5, ACC if n == 'DESK' else INK)); xx += cw
+        o.append(line(DX0, ry + rh, DX0 + tw, ry + rh, 0.1, FAINT))
+    o.append(rect(DX0, cy, tw, rh * (len(DESKS) + 1), 0.35))
+    sh.add('Tables', '\n'.join(o))
+    sh.add('Annotations', path(f'M{DX1 - 330:.2f},{DY0 + 21:.2f} L{DX1 - 290:.2f},{DY0 + 21:.2f}', 0.45, INK).replace('/>', ' marker-end="url(#arrow)"/>') + text(DX1 - 286, DY0 + 21.8, 'DIRECTION OF VISIT', 2.0, SOFT, ls=0.15))
+    scale_bar(sh, DX1 - 330, DY0 + 6, k, sc)
+    legend(sh, DX1 - 155, DY0 + 2)
+    return sh
+
 # ---------------------------------------------------------------- the wing plans
 def wing_sheet(w, status=None):
     za, zb = EDGES[w - 1], EDGES[w]
     last = w == len(EDGES) - 1
-    za2 = za + (0 if w == 1 else 2.0); zb2 = zb - (0 if last else 2.0)
+    za2 = za + 2.0; zb2 = zb - (0 if last else 2.0)
     exw = [s for s in EX if s['wing'] == w]
     x0 = DX0 + 24; avail = DX1 - x0 - 8
     top0 = DY0 + 22; budget = (DY1 + 4) - top0
@@ -425,7 +475,7 @@ def wing_sheet(w, status=None):
     frame(sh)
     nrow = len(br) - 1
     title_mark(sh, DX0, DY0 + 8, f'{w}', f'Wing {ROMAN[w - 1]} · {WING_NAME[w - 1]} · floor plan',
-               f'SCALE 1:{sc}  ·  {WING_DATES[w - 1].upper()}  ·  {za - zb:.3f} ' + ('ENTRANCE WALL TO ARCH' if w == 1 else 'ARCH TO CLOSED ARCH' if last else 'ARCH TO ARCH') + f'  ·  {len(exw)} EXHIBITS' + (f'  ·  IN {nrow} ROWS' if nrow > 1 else ''), f'A-10{w}')
+               f'SCALE 1:{sc}  ·  {WING_DATES[w - 1].upper()}  ·  {za - zb:.3f} ' + ('ARCH TO CLOSED ARCH' if last else 'ARCH TO ARCH') + f'  ·  {len(exw)} EXHIBITS' + (f'  ·  IN {nrow} ROWS' if nrow > 1 else ''), f'A-10{w}')
     every, lab = (5, 10) if sc <= 75 else (10, 20) if sc <= 150 else (20, 50)
     rows = []
     for r in range(nrow):
@@ -440,7 +490,7 @@ def wing_sheet(w, status=None):
         if r > 0: match_line(sh, X, Y, ra, False)
         inrow = [s for s in exw if rb <= s['z'] <= ra]
         if r == 0 and inrow:
-            dim_h(sh, X(za), X(inrow[0]['z']), ybot + 12, f'{za - inrow[0]["z"]:.3f}' + ('' if w == 1 else ' FROM ARCH'), True, None)
+            dim_h(sh, X(za), X(inrow[0]['z']), ybot + 12, f'{za - inrow[0]["z"]:.3f} FROM ARCH', True, None)
             if len(inrow) > 1: dim_h(sh, X(inrow[0]['z']), X(inrow[1]['z']), ybot + 12, '5.500 TYP.', True, None)
             dim_v(sh, X(ra) - 10, Y(-HALF), Y(HALF), '10.000', ext=X(ra))
             if len(inrow) > 1 and sc <= 150:
@@ -455,11 +505,11 @@ def wing_sheet(w, status=None):
         zc = exw[1]['z'] - 2.75; X, Y = at(zc)
         sh.add('Annotations', line(X(zc), Y(-HALF) - 10, X(zc), Y(HALF) + 10, 0.35, ACC, '4 1.2 0.8 1.2'))
         section_bubble(sh, X(zc), Y(HALF) + 16, 'A', 'A-201', 'right')
-        X, Y = at(DIV[0] + 8)
-        sh.add('Annotations', line(X(DIV[0] + 20), Y(0), X(EDGES[1] - 2), Y(0), 0.35, ACC, '4 1.2 0.8 1.2'))
-        section_bubble(sh, X(DIV[0] + 20) - 6, Y(0), 'D', 'A-201', 'up')
+        X, Y = at(DIV[1] + 8)
+        sh.add('Annotations', line(X(DIV[1] + 20), Y(0), X(EDGES[1] - 2), Y(0), 0.35, ACC, '4 1.2 0.8 1.2'))
+        section_bubble(sh, X(DIV[1] + 20) - 6, Y(0), 'D', 'A-201', 'up')
     if w == 2:
-        d = DIV[0]; X, Y = at(d)
+        d = DIV[1]; X, Y = at(d)
         section_bubble(sh, X(d) - 15, Y(1.2), 'B', 'A-201', 'right')
     if w == 6 and last:
         X, Y = at(ZF + 6)
@@ -503,7 +553,7 @@ def cover():
     frame(sh)
     sh.add('Annotations', text(DX0, DY0 + 18, 'LIBRARIUM ARCHIVES', 16, ACC, 'start', 'bold', font=FONTW, ls=0.08))
     sh.add('Annotations', text(DX0, DY0 + 29, 'A PLAYABLE MUSEUM OF BOARD AND CARD GAMES · THE HALL AS BUILT · RELEASE ' + REV.upper(), 4.2, INK, ls=0.1))
-    sh.add('Annotations', text(DX0, DY0 + 36, f'{len(EX)} exhibits in six wings · one gallery {LEN:.1f} m long, 10.0 m wide and 5.0 m high · five open arches and a closed arch at the far end', 3.2, SOFT))
+    sh.add('Annotations', text(DX0, DY0 + 36, f'{len(EX)} exhibits in six wings, past a lobby of four desks · one gallery {LEN:.1f} m long, 10.0 m wide and 5.0 m high · six open arches and a closed arch at the far end', 3.2, SOFT))
     sc = 500; k = 1000 / sc; x0 = DX0 + 14; avail = DX1 - x0 - 6
     br = breaks_for(Z0, ZF, EX, k, avail)
     title_mark(sh, DX0, DY0 + 52, '1', 'Key plan · the whole hall', f'SCALE 1:{sc} · IN {len(br) - 1} ROWS', 'A-000')
@@ -512,14 +562,15 @@ def cover():
         ra, rb = br[r], br[r + 1]
         y0 = DY0 + 84 + r * row_h
         X, Y = plan(sh, ra, rb, x0, y0, k, labels=False, detail=False, show_names=False)
-        for i in range(6):
-            a, b = min(EDGES[i], ra), max(EDGES[i + 1], rb)
+        for i in range(-1, 6): # -1: the lobby
+            ea, eb = LOBBY_EDGES if i < 0 else (EDGES[i], EDGES[i + 1])
+            a, b = min(ea, ra), max(eb, rb)
             if a - b < 1: continue
             xm = (X(a) + X(b)) / 2
             sh.add('Annotations', path(f'M{X(a) + 0.6:.2f},{y0 - 5:.2f} L{X(a) + 0.6:.2f},{y0 - 8:.2f} L{X(b) - 0.6:.2f},{y0 - 8:.2f} L{X(b) - 0.6:.2f},{y0 - 5:.2f}', 0.3, INK))
-            cont = '' if (a == EDGES[i] and b == EDGES[i + 1]) else ' (CONT.)'
-            sh.add('Annotations', text(xm, y0 - 14, f'WING {ROMAN[i]}{cont}', 3.2, INK, 'middle', 'bold', font=FONTW))
-            sh.add('Annotations', text(xm, y0 - 10, f'{WING_NAME[i].upper()} · SHEET A-10{i + 1}', 2.0, ACC, 'middle', ls=0.08))
+            cont = '' if (a == ea and b == eb) else ' (CONT.)'
+            sh.add('Annotations', text(xm, y0 - 14, ('HALL L' if i < 0 else f'WING {ROMAN[i]}') + cont, 3.2, INK, 'middle', 'bold', font=FONTW))
+            sh.add('Annotations', text(xm, y0 - 10, ('THE LOBBY · SHEET A-100' if i < 0 else f'{WING_NAME[i].upper()} · SHEET A-10{i + 1}'), 2.0, ACC, 'middle', ls=0.08))
         stationing(sh, ra, rb, X, Y(HALF) + 9, 10, 50)
         if r < len(br) - 2: match_line(sh, X, Y, rb, True)
         if r > 0: match_line(sh, X, Y, ra, False)
@@ -531,18 +582,19 @@ def cover():
     o.append(rect(DX0, cy, tw, rh, 0.3, INK, FAINT))
     xx = DX0
     for n, cw in cols: o.append(text(xx + 1.5, cy + 3.7, n, 2.2, INK, 'start', 'bold', ls=0.1)); xx += cw
-    for i in range(6):
+    for i in range(7): # the lobby, then the six wings
         ry = cy + rh * (i + 1)
-        vals = [ROMAN[i], WING_NAME[i], WING_DATES[i], f'A-10{i + 1}', f'{st(EDGES[i]):.3f}', f'{st(EDGES[i + 1]):.3f}', f'{EDGES[i] - EDGES[i + 1]:.3f}', str(len([e_ for e_ in EX if e_['wing'] == i + 1]))]
+        if i == 0: vals = ['L', 'The Lobby', 'Four desks', 'A-100', f'{st(Z0):.3f}', f'{st(DIV[0]):.3f}', f'{Z0 - DIV[0]:.3f}', '—']
+        else: j = i - 1; vals = [ROMAN[j], WING_NAME[j], WING_DATES[j], f'A-10{j + 1}', f'{st(EDGES[j]):.3f}', f'{st(EDGES[j + 1]):.3f}', f'{EDGES[j] - EDGES[j + 1]:.3f}', str(len([e_ for e_ in EX if e_['wing'] == j + 1]))]
         xx = DX0
         for (n, cw), v in zip(cols, vals): o.append(text(xx + 1.5, ry + 3.7, v, 2.5, ACC if n == 'SHEET' else INK)); xx += cw
         o.append(line(DX0, ry + rh, DX0 + tw, ry + rh, 0.1, FAINT))
-    ry = cy + rh * 7; xx = DX0
+    ry = cy + rh * 8; xx = DX0
     for (n, cw), v in zip(cols, ['', 'THE HALL', '', '', '0.000', f'{LEN:.3f}', f'{LEN:.3f}', str(len(EX))]): o.append(text(xx + 1.5, ry + 3.7, v, 2.5, INK, 'start', 'bold')); xx += cw
-    o.append(rect(DX0, cy, tw, rh * 8, 0.35))
+    o.append(rect(DX0, cy, tw, rh * 9, 0.35))
     sh.add('Tables', '\n'.join(o))
     sx = DX0 + tw + 20
-    idx = [('A-000', 'Cover sheet, key plan and sheet index')] + [(f'A-10{i + 1}', f'Wing {ROMAN[i]} floor plan: {WING_NAME[i]}') for i in range(6)] + [('A-201', 'Sections A-A and D-D, elevations B and C'), ('A-501', 'Details: plinth, Games Desk, lectern, banner')]
+    idx = [('A-000', 'Cover sheet, key plan and sheet index'), ('A-100', 'Hall L floor plan: The Lobby')] + [(f'A-10{i + 1}', f'Wing {ROMAN[i]} floor plan: {WING_NAME[i]}') for i in range(6)] + [('A-201', 'Sections A-A and D-D, elevations B and C'), ('A-501', "Details: plinth, Augur's Desk, lectern, banner")]
     o = [text(sx, ty, 'SHEET INDEX', 3.6, INK, 'start', 'bold', font=FONTW, ls=0.12)]
     for i, (n, t_) in enumerate(idx):
         yy = cy + 3.7 + i * 5.4
@@ -558,18 +610,18 @@ def cover():
         o.append(text(hx, yy, a, 2.5, INK)); o.append(text(hx + 120, yy, b, 2.5, ACC, 'end')); o.append(line(hx, yy + 1.7, hx + 120, yy + 1.7, 0.1, FAINT))
     sh.add('Tables', '\n'.join(o))
     # How the hall is laid out, as a typical bay at 1:200 with its rule spelled out.
-    by = cy + rh * 8 + 22
-    title_mark(sh, DX0, by, '2', 'Typical bay · how the stops are placed', 'SCALE 1:100 · WING I, FROM THE ENTRANCE THROUGH THE FIRST ARCH', 'A-101')
-    k2 = 10; zb_ = DIV[0] - 14
-    X, Y = plan(sh, Z0, zb_, DX0 + 24, by + 22, k2, labels=True, detail=True, show_names=True)
+    by = cy + rh * 9 + 22
+    title_mark(sh, DX0, by, '2', 'Typical bay · how the stops are placed', 'SCALE 1:100 · WING I, FROM THE LOBBY\'S ARCH THROUGH THE ARCH INTO WING II', 'A-101')
+    k2 = 10; za_ = DIV[0] + 1.5; zb_ = DIV[1] - 14
+    X, Y = plan(sh, za_, zb_, DX0 + 24, by + 22, k2, labels=True, detail=True, show_names=True)
     ybot = Y(HALF) + 0.3 * k2
-    e1 = [s for s in EX if s['z'] >= zb_]
-    dim_h(sh, X(Z0), X(e1[0]['z']), ybot + 14, '12.000 FIRST', True, ybot + 6)
+    e1 = [s for s in EX if zb_ <= s['z'] <= za_]
+    dim_h(sh, X(DIV[0]), X(e1[0]['z']), ybot + 14, '7.000 FROM ARCH', True, ybot + 6)
     for a_, b_ in zip(e1, e1[1:]):
         if a_['wing'] == b_['wing']: dim_h(sh, X(a_['z']), X(b_['z']), ybot + 14, '5.500', True, ybot + 6)
     w1 = [s for s in e1 if s['wing'] == 1]; w2 = [s for s in e1 if s['wing'] == 2]
-    dim_h(sh, X(w1[-1]['z']), X(DIV[0]), ybot + 14, '10.500 TO ARCH', True, ybot + 6)
-    if w2: dim_h(sh, X(DIV[0]), X(w2[0]['z']), ybot + 14, f"{DIV[0] - w2[0]['z']:.3f} FROM ARCH", True, ybot + 6)
+    dim_h(sh, X(w1[-1]['z']), X(DIV[1]), ybot + 14, '10.500 TO ARCH', True, ybot + 6)
+    if w2: dim_h(sh, X(DIV[1]), X(w2[0]['z']), ybot + 14, f"{DIV[1] - w2[0]['z']:.3f} FROM ARCH", True, ybot + 6)
     scale_bar(sh, DX0 + 24, ybot + 30, k2, 100)
     legend(sh, DX1 - 155, ybot + 26)
     return sh
@@ -699,7 +751,7 @@ def sections():
     arch_elev(cx_ + 22, DY0 + 160, 'C', 'Elevation C · closed arch, far end', True)
     scale_bar(sh, cx_ + 2, DY0 + 312, 20, 50)
     # Section D-D at 1:50, along the axis through the arch from Wing I into Wing II, looking toward the left wall.
-    k4 = 20; d = DIV[0]; zA, zB = d + 20, d - 16.5
+    k4 = 20; d = DIV[1]; zA, zB = d + 20, d - 16.5
     ox4 = DX0 + 24; fy4 = DY0 + 470
     Xd = lambda z: ox4 + (zA - z) * k4
     Yd = lambda h: fy4 - h * k4
@@ -766,7 +818,7 @@ def sections():
 
 # ----- A-501 details
 def details():
-    sh = Sheet('A-501', 'Details: plinth, Games Desk, lectern, banner', 'AS NOTED')
+    sh = Sheet('A-501', "Details: plinth, Augur's Desk, lectern, banner", 'AS NOTED')
     sh.key = 'all'
     frame(sh)
     k = 100
@@ -805,7 +857,7 @@ def details():
     scale_bar(sh, DX0 + 5, fy + 30, k, 10)
     # Row 2: Games Desk at 1:10 (elevation and plan side by side), lectern at 1:10.
     gy = DY0 + 382; gx = DX0 + 16
-    title_mark(sh, DX0, DY0 + 236, '2', 'Games Desk', 'SCALE 1:10 · AT THE ENTRANCE, ON THE LEFT', 'A-101')
+    title_mark(sh, DX0, DY0 + 236, '2', "Augur's Desk", 'SCALE 1:10 · IN HALL L, THE LOBBY, THE FIRST DESK ON THE LEFT', 'A-100')
     Xg = lambda x: gx + x * k; Yg = lambda h: gy - h * k
     o = [line(Xg(-0.1), gy, Xg(2.12), gy, 0.6), rect(Xg(0.03), Yg(0.08), 1.96 * k, 0.08 * k, 0.4), rect(Xg(0.06), Yg(0.9), 1.9 * k, 0.82 * k, 0.4, INK, BG), rect(Xg(0), Yg(0.95), 2.02 * k, 0.05 * k, 0.4)]
     for xx in (0.16, 0.76, 1.36): o.append(rect(Xg(xx), Yg(0.78), 0.5 * k, 0.6 * k, 0.25, SOFT))
@@ -820,7 +872,7 @@ def details():
     sh.add('Annotations', text(plx + 1.01 * k, ply + 0.76 * k + 14, 'PLAN', 2.8, INK, 'middle', 'bold', ls=0.1))
     dim_h(sh, plx, plx + 2.02 * k, ply - 5, '2.020', True, ply)
     dim_v(sh, plx + 2.02 * k + 7, ply, ply + 0.76 * k, '0.760', ext=plx + 2.02 * k)
-    for i, t_ in enumerate(['CENTRE 3.050 LEFT OF THE AXIS, 5.700 FROM THE ENTRANCE WALL;', 'THE LONG FACE TURNS TO THE AISLE. ONLINE PLAY AND SAVED', 'GAMES ARE OPENED HERE.']):
+    for i, t_ in enumerate(['CENTRE 3.050 LEFT OF THE AXIS, 5.700 FROM THE ENTRANCE WALL;', 'THE LONG FACE TURNS TO THE AISLE. ONLINE PLAY AND SAVED', 'GAMES ARE OPENED HERE (THE GAMES DESK OF EARLIER RELEASES).']):
         sh.add('Annotations', text(plx, ply + 0.76 * k + 22 + i * 4.5, t_, 2.4, SOFT))
     # Lectern, 1:10.
     lx = plx + 2.02 * k + 55; ly = gy
@@ -850,7 +902,7 @@ def details():
     dim_h(sh, bx, bx + 5.6 * k3, by + 7, '5.600', True, by)
     dim_v(sh, bx + 5.6 * k3 + 7, by, by - 1.2 * k3, '1.200', ext=bx + 5.6 * k3)
     nx = bx + 5.6 * k3 + 24
-    for i, t_ in enumerate(['CENTRE AT +3.750, ON TWO BRASS CHAINS 5.000 APART TO THE CEILING.', 'ONE PER WING: I AT 6.600 FROM THE ENTRANCE; II TO VI 3.600 BEFORE', 'EACH WING\'S ARCH, FACING THE VISITOR WHO HAS JUST COME THROUGH.']):
+    for i, t_ in enumerate(['CENTRE AT +3.750, ON TWO BRASS CHAINS 5.000 APART TO THE CEILING.', 'ONE PER HALL: THE LOBBY\'S AT 6.600 FROM THE ENTRANCE; I TO VI 3.600 PAST', 'EACH WING\'S ARCH, FACING THE VISITOR WHO HAS JUST COME THROUGH.']):
         sh.add('Annotations', text(nx, by - 40 + i * 5, t_, 2.4, SOFT))
     for i, (wn, tl, dt) in enumerate(zip(ROMAN, WING_NAME, WING_DATES)):
         yy = by - 18 + i * 0 if False else by - 22 + (i // 2) * 7
@@ -859,8 +911,8 @@ def details():
     scale_bar(sh, nx, by + 6, k3, 20)
     return sh
 
-sheets = [cover()] + [wing_sheet(w) for w in range(1, len(EDGES))] + [sections(), details()]
-names = {'A-000': 'cover-key-plan', 'A-201': 'sections-elevations', 'A-501': 'details'}
+sheets = [cover(), lobby_sheet()] + [wing_sheet(w) for w in range(1, len(EDGES))] + [sections(), details()]
+names = {'A-000': 'cover-key-plan', 'A-100': 'hall-l-lobby-plan', 'A-201': 'sections-elevations', 'A-501': 'details'}
 
 # A proposed wing (tools/layout/proposed-wing-*.json), laid out beyond the closed arch as layoutHall() would place it:
 # the closed arch opens, the first exhibit stands LAYOUT.afterArch past it, and the hall closes LAYOUT.toArch after the last.
@@ -873,7 +925,7 @@ for pf in sorted(glob.glob(os.path.join(ROOT, 'tools', 'layout', 'proposed-wing-
     for i, item in enumerate(P['exhibits']):
         z -= LAY['step']
         new.append(dict(item, id='proposed-%d' % i, wing=w, build=True, proposed=True, z=z, side=1 if i % 2 else -1, tag=w * 100 + i + 1, game=''))
-    DIV = DIV + [ZF]; ZF = z - LAY['toArch']; EX = EX + new; EDGES = [Z0] + DIV + [ZF]; LEN = Z0 - ZF
+    DIV = DIV + [ZF]; ZF = z - LAY['toArch']; EX = EX + new; EDGES = DIV + [ZF]; LEN = Z0 - ZF
     WING_NAME = WING_NAME + [P['name']]; WING_DATES = WING_DATES + [P['dates']]
     sh = wing_sheet(w, P['status'])
     sheets.append(sh); names[sh.num] = 'wing-%s-proposed' % ROMAN[w - 1].lower()

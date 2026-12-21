@@ -1,4 +1,4 @@
-/* --- The Games Desk, at the entrance
+/* --- The Augur's Desk (the Games Desk of old), in Hall L, the lobby
  * A librarian's counter on the left as you come in, where online rooms are opened and saved games brought
  * back. A notice board hangs behind it with the four steps of playing online; on the counter lie an open
  * register of rooms and a brass bell. It is the 'lobby' stop: clicking it opens its placard, whose button
@@ -6,7 +6,7 @@
 let gamesDesk;
 function buildGamesDesk() {
   const g = new THREE.Group();
-  g.position.set(-3.05, 0, -1.7);
+  const at = LOBBY_DESKS.lobby; g.position.set(at.side * 3.05, 0, HALL.zNear + at.z);
   g.rotation.y = Math.PI / 2; // local +z faces the aisle
   // The counter: a dark case with a lighter top and a plinth's brass plaque on its front.
   const body = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.9, 0.62), MAT.woodDark); body.position.y = 0.45; g.add(body);
@@ -15,7 +15,7 @@ function buildGamesDesk() {
   for (const x of [-0.62, 0, 0.62]) { // panelled front
     const p = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.56, 0.02), MAT.wood); p.position.set(x, 0.42, 0.315); g.add(p);
   }
-  const plaque = new THREE.Mesh(new THREE.PlaneGeometry(0.46, 0.14), new THREE.MeshStandardMaterial({ map: plaqueTex('Games Desk', 'Play online'), metalness: 0.6, roughness: 0.4 }));
+  const plaque = new THREE.Mesh(new THREE.PlaneGeometry(0.46, 0.14), new THREE.MeshStandardMaterial({ map: plaqueTex('Augur\'s Desk', 'Play online'), metalness: 0.6, roughness: 0.4 }));
   plaque.position.set(0, 0.78, 0.327); g.add(plaque);
   // The register: two pages, the rooms of the day on the left, a game in progress sketched on the right.
   const regT = tex(512, 320, (c, w, h) => {

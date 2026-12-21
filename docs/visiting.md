@@ -5,7 +5,7 @@
 ```mermaid
 flowchart LR
     hall(["The hall"]) -->|"walk, tap the floor,<br/>or ‹ › on the bar"| ex["An exhibit<br/>placard: history, dates,<br/>how sure we are"]
-    hall -->|"I–VI tabs"| wing["A wing's entrance"]
+    hall -->|"L, I–VI tabs"| wing["Hall L, the lobby,<br/>or a wing's entrance"]
     hall -->|"All exhibits<br/>search and filters"| ex
     hall -->|"Tour"| tour["The guided tour<br/>exhibit by exhibit,<br/>placards read aloud"]
     tour --> ex
@@ -31,7 +31,8 @@ flowchart LR
 | **Step through exhibits** | ‹ and › on the bar | ‹ and ›, or **[** and **]** |
 | **Find any exhibit** | All exhibits (the grid button) | All exhibits: type to search, Enter goes to the first match, Esc closes |
 
-- **The bar along the bottom** shows the wing you are in: its tabs (I to VI) take you to each wing's entrance, the strip lists that wing's exhibits in date order (a gold triangle marks a table you can play, a green dot one you have visited), and it follows you as you walk. **All exhibits** opens an index of every exhibit, grouped by wing, with a search box and filters for playable tables and exhibits you have not visited yet. On a phone the bar takes two rows.
+- **Hall L, the lobby,** is where you come in: four desks stand against its walls before the arch into Wing I. The **Augur's Desk** (on the left) opens rooms to play online and takes back a saved game; the **Auracle** (a gramophone, on the right) opens the soundtrack; the **Merchanary** (a merchant's stall, on the left) holds every table to print and play, each paid for by beating the Scribe; and the **Cardinal** (a desk of stamps with a red bird on its perch, on the right) shows your passport. Click a desk to read its placard, then its button.
+- **The bar along the bottom** shows the hall you are in: its tabs (L for the lobby, then I to VI) take you to the lobby and each wing's entrance, the strip lists that wing's exhibits in date order (a gold triangle marks a table you can play, a green dot one you have visited), and it follows you as you walk. **All exhibits** opens an index of every exhibit, grouped by wing, with a search box and filters for playable tables and exhibits you have not visited yet. On a phone the bar takes two rows.
 - The joystick appears on touch screens (and as soon as anyone touches the screen on a touch laptop). On a phone it hides while an exhibit card is open, so close the card to walk; walking up to an exhibit lights it on the timeline rather than covering the view, and a tap opens it.
 - Zoom eases back to normal when you travel to another exhibit or leave a table.
 
@@ -135,13 +136,13 @@ Where the site has an online server, 103 tables also offer **Online** in the Opp
 
 A dropped connection or a reload comes back to the same seat. Online games don't count toward your record, and there are no hints or take-backs. More in [Online play](online.md).
 
-Everyone in a room can **chat**: under the room at the Games Desk, and with the **Chat** button at the table. A message that comes while the chat is shut shows for a moment under the top bar, and the button counts what you haven't read. More in [Online play](online.md#chat).
+Everyone in a room can **chat**: under the room at the Augur's Desk, and with the **Chat** button at the table. A message that comes while the chat is shut shows for a moment under the top bar, and the button counts what you haven't read. More in [Online play](online.md#chat).
 
-On the left as you come in, the **Games Desk** is where you play online: open a room, send the code, and suggest games to each other. It is also where saved games come back: the **Save** button at a table writes the game to a file, and **Open a saved game…** at the desk carries it on. The people button at the top opens the desk from anywhere. More in [Online play](online.md).
+On the left as you come in, the **Augur's Desk** is where you play online: open a room, send the code, and suggest games to each other. It is also where saved games come back: the **Save** button at a table writes the game to a file, and **Open a saved game…** at the desk carries it on. The people button at the top opens the desk from anywhere. More in [Online play](online.md).
 
 ## Print and play
 
-Every playable table has a PDF to print at home and play at a real table, kept in the **Print and play** vault at the Games Desk in the lobby. The vault is set out wing by wing like All exhibits, with a search box; each table's PDF unlocks once you have beaten the Scribe there, at any level (the same win that puts a seal in your passport), and a locked one takes you to its table. Choose A4 or US Letter at the top; it starts from your browser's language and is remembered.
+Every playable table has a PDF to print at home and play at a real table, kept in the **Print and play** vault at the **Merchanary**, a desk in Hall L, the lobby. The vault is set out wing by wing like All exhibits, with a search box; each table's PDF unlocks once you have beaten the Scribe there, at any level (the same win that puts a seal in your passport), and a locked one takes you to its table. Choose A4 or US Letter at the top; it starts from your browser's language and is remembered.
 
 Each PDF holds:
 
@@ -156,7 +157,7 @@ Print at actual size, not "fit to page". A 50 mm bar on the rules page lets you 
 
 Games against the Scribe are kept as you play at every two-player table without dice (the chess family, Go, Shogi, both draughts, the tafl games, the mancala games, Morris and the rest), and at Whist, Piquet and Mahjong. The game is saved at the start of each of your turns (at the card tables, between tricks; at Mahjong, when it is your turn to discard). Leave the table, or close the page, and the game is back on the table as you left it when you sit down again; a **New game** button above the board starts afresh. A finished game clears its save. Pieces already taken are laid out beside the board again, and pieces in hand (in Shogi, and at the tables where pieces are placed first) go back to their places.
 
-**To a file.** The **Save** button at a table (in **Options** on a phone) saves the game to a file you keep: at the start of your turn against the Scribe, at the start of either player's turn at one screen (before the throw at a dice table), and at any time online, where the file is sealed by the server. Bring it back to the **Games Desk** at the entrance with **Open a saved game…**: a game against the Scribe or at one screen goes straight back to its table, and an online game is suggested to your friend, each of you in the seat you had. More in [Online play](online.md#saved-games).
+**To a file.** The **Save** button at a table (in **Options** on a phone) saves the game to a file you keep: at the start of your turn against the Scribe, at the start of either player's turn at one screen (before the throw at a dice table), and at any time online, where the file is sealed by the server. Bring it back to the **Augur's Desk** in the lobby with **Open a saved game…**: a game against the Scribe or at one screen goes straight back to its table, and an online game is suggested to your friend, each of you in the seat you had. More in [Online play](online.md#saved-games).
 
 ## Sound
 

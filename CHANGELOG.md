@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.86.0: Hall L, the lobby
+
+From Librarium Games' Version 2 notes: the lobby becomes its own hall, labelled L, with four desks.
+
+- **Hall L** runs from the entrance wall to a new arch into Wing I, 18 m, with its own banner, music (the entrance hall's) and tab, **L**, before I to VI on the bar. Wing I now begins at that arch, with an introduction of its own; the hall is 13 m longer.
+- **Four desks** stand against the walls, alternating sides as you walk in, each with a plaque, a placard and a button:
+  - **The Augur's Desk** (the Games Desk, renamed): rooms to play online, and saved games to carry on. Every label that said Games Desk now says Augur's Desk.
+  - **The Auracle**: a gramophone with a brass horn on a cabinet of records. It opens the soundtrack.
+  - **The Merchanary**: a merchant's stall under a striped awning, stacked with papers and tied folders. It opens the print-and-play vault (0.82.0), which used to open from the Games Desk's placard.
+  - **The Cardinal**: a desk of rubber stamps, an ink pad and an open passport, with a red cardinal on a brass perch. It opens the passport.
+- **Blueprints:** a new sheet, A-100, the lobby's floor plan with a desk schedule; the cover's key plan, wing schedule and sheet index include it; Wing I is drawn from its arch; the typical bay, the sections and the details follow the new arch numbering. The glTF models need exporting again (docs/drawings.md).
+- **Docs:** the visiting guide (Hall L and its desks), the drawings, the online guide. **Tests:** a browser test that the bar has the L tab, the four desks stand in order down the lobby, each placard has its button, and the Cardinal opens a passport that starts at Wing I.
 ## 0.85.0: Touring for three, four and six
 
 From Librarium Games' Version 2 notes: Touring with 3 players (1v1v1), 4 (2v2) and 6 (2v2v2), online included.

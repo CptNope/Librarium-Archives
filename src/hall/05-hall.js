@@ -1,16 +1,24 @@
 /* ------------------------------------------------------------------ hall
- * One long gallery split into wings by open arches: Wing I runs from the
- * entrance to z = -41, Wing II to z = -86, Wing III to the closed arch at
- * the far end. */
+ * One long gallery split by open arches: Hall L, the lobby, from the entrance
+ * wall to its arch, then Wing I to Wing VI, each to the next arch, the last to
+ * the closed arch at the far end. */
 // zFar and the dividers between wings are worked out from the exhibits by layoutHall().
 const HALL = { half: 5, zNear: 4, zFar: -221, h: 5, dividers: [] };
 const LAYOUT = { first: 12, step: 5.5, toArch: 10.5, afterArch: 7 };
+/* Hall L, the lobby: LOBBY.depth from the entrance wall to its arch into Wing I. Its four desks stand against the
+ * walls, alternating sides as you walk in, each at a fixed distance from the entrance wall (z) and facing the aisle. */
+const LOBBY = { depth: 18 };
+const LOBBY_DESKS = { lobby: { side: -1, z: -5.7 }, auracle: { side: 1, z: -8.4 }, merchanary: { side: -1, z: -11.1 }, cardinal: { side: 1, z: -13.8 } }; // z from the entrance wall
 /* Exhibits stand in STOPS order down the hall, alternating sides LAYOUT.step
- * apart. Each wing's arch comes LAYOUT.toArch after its last exhibit, and the
- * next wing starts LAYOUT.afterArch beyond it, so adding a game is one entry. */
+ * apart, Wing I's first LAYOUT.afterArch beyond the lobby's arch. Each wing's
+ * arch comes LAYOUT.toArch after its last exhibit, and the next wing starts
+ * LAYOUT.afterArch beyond it, so adding a game is one entry. HALL.dividers[0]
+ * is the lobby's arch, and HALL.dividers[n] the arch into Wing n + 1. */
 function layoutHall() {
-  let z = HALL.zNear - LAYOUT.first + LAYOUT.step, wing = 1, k = 0;
-  HALL.dividers = [];
+  const lobbyArch = HALL.zNear - LOBBY.depth;
+  let z = lobbyArch - LAYOUT.afterArch + LAYOUT.step, wing = 1, k = 0;
+  HALL.dividers = [lobbyArch];
+  for (const s of STOPS) if (LOBBY_DESKS[s.id]) Object.assign(s, { z: HALL.zNear + LOBBY_DESKS[s.id].z, side: LOBBY_DESKS[s.id].side });
   for (const s of STOPS) {
     if (!s.build) continue;
     if (s.wing !== wing) {
@@ -23,7 +31,7 @@ function layoutHall() {
   HALL.zFar = z - LAYOUT.toArch;
 }
 let floorMesh = null;
-const wingOf = z => HALL.dividers.filter(d => z < d).length; // 0-based wing index
+const wingOf = z => HALL.dividers.filter(d => z < d).length; // 0 in the lobby, then the wing's number
 function buildHall() {
   const len = HALL.zNear - HALL.zFar, midZ = (HALL.zNear + HALL.zFar) / 2;
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(HALL.half * 2, len), MAT.floor);
@@ -47,18 +55,20 @@ function buildHall() {
   const end = new THREE.Mesh(new THREE.PlaneGeometry(HALL.half * 2, HALL.h), MAT.wall);
   end.position.set(0, HALL.h / 2, HALL.zFar); scene.add(end);
   buildShelves(len, midZ);
-  buildDivider(HALL.dividers[0], 'Wing II', 'STRATEGY TAKES THE TABLE');
-  buildDivider(HALL.dividers[1], 'Wing III', 'KINGS, CARDS AND COURTS');
-  buildDivider(HALL.dividers[2], 'Wing IV', 'PRINTED BOARDS AND PARLOUR TABLES');
-  buildDivider(HALL.dividers[3], 'Wing V', 'THE MODERN BOARD GAME');
-  buildDivider(HALL.dividers[4], 'Wing VI', 'GAMES OF THE WORLD');
+  buildDivider(HALL.dividers[0], 'Wing I', 'THE DAWN OF PLAY');
+  buildDivider(HALL.dividers[1], 'Wing II', 'STRATEGY TAKES THE TABLE');
+  buildDivider(HALL.dividers[2], 'Wing III', 'KINGS, CARDS AND COURTS');
+  buildDivider(HALL.dividers[3], 'Wing IV', 'PRINTED BOARDS AND PARLOUR TABLES');
+  buildDivider(HALL.dividers[4], 'Wing V', 'THE MODERN BOARD GAME');
+  buildDivider(HALL.dividers[5], 'Wing VI', 'GAMES OF THE WORLD');
   buildEndArch();
-  buildBanner(-2.6, 'The Dawn of Play', 'Wing I  ·  c. 3100 – 2000 BCE');
-  buildBanner(HALL.dividers[0] - 3.6, 'Strategy Takes the Table', 'Wing II  ·  c. 500 BCE – 1000 CE');
-  buildBanner(HALL.dividers[1] - 3.6, 'Kings, Cards and Courts', 'Wing III  ·  c. 480 – 1450 CE');
-  buildBanner(HALL.dividers[2] - 3.6, 'Printed Boards and Parlour Tables', 'Wing IV  ·  c. 1300 – 1900 CE');
-  buildBanner(HALL.dividers[3] - 3.6, 'The Modern Board Game', 'Wing V  ·  c. 1840 CE – today');
-  buildBanner(HALL.dividers[4] - 3.6, 'Games of the World', 'Wing VI  ·  across the oceans');
+  buildBanner(HALL.zNear - 6.6, 'The Lobby', 'Hall L  ·  the four desks');
+  buildBanner(HALL.dividers[0] - 3.6, 'The Dawn of Play', 'Wing I  ·  c. 3100 – 2000 BCE');
+  buildBanner(HALL.dividers[1] - 3.6, 'Strategy Takes the Table', 'Wing II  ·  c. 500 BCE – 1000 CE');
+  buildBanner(HALL.dividers[2] - 3.6, 'Kings, Cards and Courts', 'Wing III  ·  c. 480 – 1450 CE');
+  buildBanner(HALL.dividers[3] - 3.6, 'Printed Boards and Parlour Tables', 'Wing IV  ·  c. 1300 – 1900 CE');
+  buildBanner(HALL.dividers[4] - 3.6, 'The Modern Board Game', 'Wing V  ·  c. 1840 CE – today');
+  buildBanner(HALL.dividers[5] - 3.6, 'Games of the World', 'Wing VI  ·  across the oceans');
 }
 
 function buildShelves(len, midZ) {

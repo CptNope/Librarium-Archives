@@ -60,6 +60,8 @@ Online play is off unless you set the shortcode's online attribute (or the widge
 
 == Changelog ==
 
+= 0.86.0 =
+* Hall L, the lobby: its own tab and arch, and four desks: the Augur's Desk (online play), the Auracle (music), the Merchanary (print and play) and the Cardinal (the passport).
 = 0.85.0 =
 * Touring for three, four (two pairs) and six (three pairs), with friends at one screen or online.
 = 0.84.0 =

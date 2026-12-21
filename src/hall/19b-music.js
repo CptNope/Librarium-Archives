@@ -55,8 +55,7 @@ const music = (() => {
     if (AC) { try { ctx = new AC(); } catch (e) { ctx = null; } }
     decks = [deck(), deck()];
   }
-  const entranceZ = () => HALL.zNear - LAYOUT.first / 2; // before the first exhibit
-  const zone = () => { const z = cam.pos.z; return z > entranceZ() ? 'lobby' : 'w' + Math.min(5, wingOf(z)); };
+  const zone = () => { const w = wingOf(cam.pos.z); return w === 0 ? 'lobby' : 'w' + Math.min(5, w - 1); }; // Hall L has the entrance hall's music
   // Start one piece, crossfading from the last.
   function play(name, { quick = false } = {}) {
     if (broken || !on || !unlocked) return;

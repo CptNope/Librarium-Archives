@@ -94,6 +94,27 @@ test('the hall loads, and the passport has a stamp for every exhibit', { timeout
   assert.equal(await page.evaluate(() => document.getElementById('lm-passport').hidden), true);
 });
 
+test('Hall L: the lobby has its own tab and four desks, each opening its panel; the arch leads into Wing I', { timeout: LONG }, async () => {
+  const r = await page.evaluate(() => {
+    const A = window.__archives, tabs = [...document.querySelectorAll('#lm-wings .wingtab')].map(b => b.textContent);
+    const desks = A.STOPS.filter(s => s.desk).map(s => ({ id: s.id, built: !!(s.group && s.group.userData.hit), z: s.group.position.z }));
+    const out = { tabs, desks };
+    const actions = {};
+    for (const s of A.STOPS.filter(x => x.desk)) { A.goStop(A.STOPS.indexOf(s), false); actions[s.id] = [...document.querySelectorAll('#lm-placardActions button')].map(b => b.textContent); }
+    out.actions = actions;
+    return out;
+  });
+  assert.deepEqual(r.tabs, ['L', 'I', 'II', 'III', 'IV', 'V', 'VI']);
+  assert.deepEqual(r.desks.map(d => d.id), ['lobby', 'auracle', 'merchanary', 'cardinal'], 'the four desks, in the order you meet them');
+  assert.ok(r.desks.every(d => d.built), 'every desk stands in the lobby');
+  assert.ok(r.desks.every((d, k) => !k || d.z < r.desks[k - 1].z), 'one after another down the lobby');
+  assert.match(r.actions.lobby[0], /Augur/); assert.match(r.actions.auracle[0], /Auracle/); assert.match(r.actions.merchanary[0], /Merchanary/); assert.match(r.actions.cardinal[0], /passport/);
+  // The Cardinal opens the passport, which has no column for the lobby: it holds no exhibits.
+  await page.evaluate(() => [...document.querySelectorAll('#lm-placardActions button')].find(b => /passport/.test(b.textContent)).click());
+  const pass = await page.evaluate(() => { const p = document.getElementById('lm-passport'), out = { open: !p.hidden, cols: [...p.querySelectorAll('.indexwing .r')].map(x => x.textContent) }; document.getElementById('lm-passClose') && document.getElementById('lm-passClose').click(); return out; });
+  assert.ok(pass.open, 'the Cardinal opens the passport'); assert.equal(pass.cols[0], 'I', 'the passport starts at Wing I');
+});
+
 test('a placard has only its Play button below; print and play is in the lobby vault, unlocked by beating the Scribe', { timeout: LONG }, async () => {
   const r = await page.evaluate(() => {
     const A = window.__archives, was = A.store.best ? Object.assign({}, A.store.best) : undefined, wasPaper = A.store.paper;
