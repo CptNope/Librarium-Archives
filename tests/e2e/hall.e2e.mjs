@@ -818,7 +818,8 @@ test('newer still: Sixteen Soldiers moves, Sungka opens at once and sows, Durak 
   await leave();
   // Durak: three players, six cards each; play until it is your turn and act, every card still accounted for.
   await sit('durak'); await sleep(1500);
-  assert.deepEqual(await page.evaluate(() => window.__archives.play.game.hands.map(h => h.length)), [6, 6, 6]);
+  // Six cards each, counting any the Scribe has already led to the table (on a slow machine it can move inside the wait).
+  assert.deepEqual(await page.evaluate(() => { const G = window.__archives.play.game; return G.hands.map((h, i) => h.length + G.table.filter(t => t.by === i).length + (i === G.defender ? G.table.filter(t => t.d !== null).length : 0)); }), [6, 6, 6]);
   await yourTurn(LONG * 2);
   await page.evaluate(() => { const M = window.__archives, G = M.play.game, plan = G.aiPlan()[0]; M.choose(M.play.moves.find(m => m.kind === plan.kind && m.card === plan.card)); });
   await sleep(1500);

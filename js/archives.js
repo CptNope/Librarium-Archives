@@ -7980,7 +7980,7 @@ function tgFigure(group, fig) { // the figure's dark inlay
 function buildTangram(group) {
   const lac = new THREE.MeshStandardMaterial({ color: 0x0e0605, roughness: 0.3, metalness: 0.05 });
   const board = new THREE.Mesh(new THREE.BoxGeometry(0.74, 0.02, 0.42), lac); board.position.y = TOP + 0.01; group.add(board);
-  const rim = new THREE.MeshStandardMaterial({ color: 0x8a1f14, roughness: 0.35 });
+  const rim = new THREE.MeshStandardMaterial({ color: 0x4a100b, roughness: 0.35 });
   const box = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.008, 0.16), rim); box.position.set(TG_BOX.x, TOP + 0.024, TG_BOX.z); group.add(box);
   const plate = new THREE.Mesh(new THREE.PlaneGeometry(0.2, 0.05), new THREE.MeshStandardMaterial({ map: plaqueTex('七巧圖 · Tangram', 'Seven boards of skill'), metalness: 0.5, roughness: 0.45 }));
   plate.position.set(-0.12, TOP + 0.01, 0.2105); group.add(plate);
