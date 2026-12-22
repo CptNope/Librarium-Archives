@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.88.0: Tangram and the Icosian Game
+
+Two more of Wing VII's proposed tables open at the head of the wing, ahead of the Fifteen Puzzle.
+
+- **Tangram** (by 1813): seven pale pieces in a red box beside a black lacquered board with a figure inlaid in it. Pick a piece up, turn it by eighths (and turn the parallelogram over), and lay it on a ring where it fits. There are eight figures: the square, the triangle, the rectangle, the parallelogram and the trapezoid (five of the thirteen convex figures), a house, a boat and a tower, each with a solution found by the hall's solver. Any way of filling the figure counts. Hint goes one step at a time and recovers from wrong starts.
+- **The Icosian Game** (1857): Hamilton's flattened dodecahedron in mahogany and brass, with twenty numbered ivory pegs in a rack and a red cord that follows the voyage. As in his game for two, the Scribe lays the first five pegs (at Sharp, five that leave only two ways to finish), or you can start anywhere. Take pegs back when you are stuck; Hint searches for the voyage.
+- Placards checked against Slocum, the British Library and the Hamilton sources (fact-check has the details), print and play for both, game pages, and the wing's introduction updated. Sprouts is the last of the eight still to come.
+
 ## 0.87.0: Wing VII, Games of Reason
 
 The proposed seventh wing opens beyond Wing VI's arch, with five of its eight tables: puzzles and games that mathematicians made, solved or named.

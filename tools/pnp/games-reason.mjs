@@ -10,7 +10,54 @@ const ring = k => { const w = 16 + k * 9, h = 12, x = (RING_W - w) / 2;
   return `<rect x="${x + 0.3}" y="0.3" width="${w - 0.6}" height="${h - 0.6}" rx="5" fill="none" stroke="#9a8a76" stroke-width="0.2" stroke-dasharray="1 0.8"/>
   <rect x="${x + 1}" y="1" width="${w - 2}" height="${h - 2}" rx="4.5" fill="${k % 2 ? '#7a5232' : '#e8cf9e'}" stroke="${INK}" stroke-width="0.4"/>${text(RING_W / 2, h / 2 + 0.3, String(k), 5, { fill: k % 2 ? '#f4ecdc' : INK, weight: 600 })}`; };
 
+// The seven tangram pieces as the square they are cut from, and the figures to fill, from the hall's own rules.
+import { createRequire } from 'node:module';
+const RULES = createRequire(import.meta.url)('../../js/rules.js');
+const tanFig = (fig, u, fill, stroke) => {
+  const a = (fig.tilt || 0) * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), rot = ([x, y]) => [x * c - y * s, x * s + y * c];
+  const pts = fig.sol.flatMap(([, q]) => q).map(rot), mx = Math.min(...pts.map(p => p[0])), Mx = Math.max(...pts.map(p => p[0])), my = Math.min(...pts.map(p => p[1])), My = Math.max(...pts.map(p => p[1]));
+  const w = (Mx - mx) * u + 4, h = (My - my) * u + 4;
+  const body = fig.sol.map(([, q]) => `<polygon points="${q.map(rot).map(([x, y]) => `${f(2 + (x - mx) * u)},${f(2 + (My - y) * u)}`).join(' ')}" fill="${fill}" stroke="${stroke}" stroke-width="${stroke === 'none' ? 0 : 0.4}" stroke-linejoin="round"/>`).join('');
+  return { w, h, body };
+};
+
 export const GAMES = {
+  tangram: {
+    players: 'For one player',
+    board: () => {
+      const figs = RULES.tangram.FIGS, u = 9, cells = figs.map(fg => ({ fg, ...tanFig(fg, u, '#2b1b12', 'none') })), colW = 92, rowH = 66, W = colW * 2 + 6, H = rowH * 4 + 6, o = [];
+      cells.forEach((c, n) => { const x = 3 + (n % 2) * colW, y = 3 + (n >> 1) * rowH, sc = Math.min(1, (colW - 8) / c.w, (rowH - 14) / c.h); o.push(`<g transform="translate(${f(x + (colW - c.w * sc) / 2)} ${f(y + 2)}) scale(${f(sc)})">${c.body}</g>`, text(x + colW / 2, y + c.h * sc + 8, c.fg.label.toUpperCase(), 3.2)); });
+      return { w: W, h: H, body: o.join('') };
+    },
+    boardNote: 'Eight figures to fill, drawn at the size of the pieces on the next page. Lay the pieces on a figure, or beside it if you would rather not cover the answer\'s shape.',
+    pieces: () => { const sq = RULES.tangram.FIGS[0], t = tanFig(sq, 9, '#f2e4c4', INK); return [{ label: 'The seven pieces, as the square they are cut from: cut along the lines', w: t.w, h: t.h, items: [t.body] }]; },
+    needs: ['Card, to glue the pieces to before cutting them out'],
+    rules: [
+      'A puzzle for one. Cut out the seven pieces: two large triangles, a medium one, two small ones, a square and a parallelogram.',
+      'Choose a figure and fill it with all seven pieces. Every piece must be used, none may lie over another, and none may stick out of the figure. The parallelogram may be turned over.',
+      'The square, the triangle, the rectangle, the parallelogram and the trapezoid are five of the thirteen convex figures the pieces can make: try to find the other eight.',
+    ],
+  },
+  icosian: {
+    players: 'For one player, or two',
+    board: () => {
+      const XY = RULES.icosian.XY, E = RULES.icosian.EDGES, R = 70, c = 82, W = 164, o = [`<circle cx="${c}" cy="${c}" r="${c - 2}" fill="#e9d6b4" stroke="${INK}" stroke-width="0.6"/>`];
+      const at = v => [c + XY[v][0] * R, c - XY[v][1] * R];
+      for (const [a, b] of E) { const [x1, y1] = at(a), [x2, y2] = at(b); o.push(`<line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}" stroke="#8a6a30" stroke-width="0.8"/>`); }
+      for (let v = 0; v < 20; v++) { const [x, y] = at(v); o.push(`<circle cx="${f(x)}" cy="${f(y)}" r="4.2" fill="${WASH}" stroke="${INK}" stroke-width="0.5"/>`); }
+      o.push(text(c, W - 5, 'THE ICOSIAN GAME · 1859', 3.2));
+      return { w: W, h: W, body: o.join('') };
+    },
+    boardNote: 'Hamilton\'s board: the twenty corners of a dodecahedron, pressed flat, with the thirty lines between them.',
+    pieces: () => [{ label: 'Counters numbered 1 to 20', d: 12, items: Array.from({ length: 20 }, (_, i) => disc(12, 'light', String(i + 1))) }],
+    needs: ['A length of thread, if you want to wind the voyage round the counters'],
+    rules: [
+      'Lay the counters in order, 1 to 20, one on each circle. Each counter after the first must go on a circle joined by a line to the one before it.',
+      'Finish with 20 on a circle joined to 1: you have made a voyage round the world, through every circle once and home again.',
+      'For two: one player lays counters 1 to 5 in a row, and the other must finish the voyage. If they cannot, the first player wins.',
+      'There are thirty different voyages on the board. Hamilton found them with his icosian calculus; most players find them by trying.',
+    ],
+  },
   fifteen: {
     players: 'For one player',
     board: () => {

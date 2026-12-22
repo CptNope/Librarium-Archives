@@ -2,7 +2,7 @@
 
 Friends can play a table together from their own phones or computers: two people at most tables, and up to eight at the biggest. One opens a room, at the **Augur's Desk** by the entrance or at a table, and the others join it with the room's six-letter code or a link. The game itself is kept on a small server on Cloudflare's free plan. The server throws the dice, deals the cards, checks every move against the rules, and sends each player the game as they may see it. The Scribe plays any seat no person takes, on the server.
 
-Online play is offered at 106 tables, every one but the four puzzles for one (Patience, Peg Solitaire, the Fifteen Puzzle and the Tower of Hanoi):
+Online play is offered at 106 tables, every one but the six puzzles for one (Patience, Peg Solitaire, Tangram, the Icosian Game, the Fifteen Puzzle and the Tower of Hanoi):
 
 | Who plays | Tables |
 | --- | --- |
@@ -10,7 +10,7 @@ Online play is offered at 106 tables, every one but the four puzzles for one (Pa
 | As many as at one screen (see [Choosing how many sit at the table](#choosing-how-many-sit-at-the-table)) | **Chinese checkers** (2, 3, 4 or 6), **Halma** (2 or 4), **Dots and Boxes** (2 to 4); the Game of the Goose, Snakes and Ladders, the Mansion of Happiness, the Checkered Game of Life, Ludo, Hazard, Patolli and the Landlord's Game (2 to 4); **Pachisi** and **Yut Nori** (2, or 4 in two teams); **Dominoes**, **Scopa**, **Cassino**, **Cribbage** and **Pinochle** (2 to 4, four in partnerships); **Primero** (2 to 6); **Faro** (up to six punters against the bank); **Hearts**, **Poker**, **Vingt-et-un** and **Liar's Dice** (3 to 6), **Durak** (2 to 6), **Pope Joan** and **Nain Jaune** (3 to 8); **Bell and Hammer** (2 to 6) |
 | Tables for three or four (see [Tables for three or four](#tables-for-three-or-four)) | **Contract Bridge**, **Spades**, **Whist**, **Euchre**, **Karnöffel** and **Ma Diao** for four; **Skat**, **Ombre** and **Ganjifa** for three; the boards for four, **Chaturaji** and **Four Seasons Chess**; and **Mahjong** |
 
-At every table with more seats than people, two or more people play, and the Scribe takes the rest. Patience, Peg Solitaire, the Fifteen Puzzle and the Tower of Hanoi are the tables that aren't online: they are played alone.
+At every table with more seats than people, two or more people play, and the Scribe takes the rest. Patience, Peg Solitaire, Tangram, the Icosian Game, the Fifteen Puzzle and the Tower of Hanoi are the tables that aren't online: they are played alone.
 
 ## For visitors
 

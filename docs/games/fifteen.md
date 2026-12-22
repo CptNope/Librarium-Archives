@@ -4,7 +4,7 @@
 
 **Wing VII · Games of Reason** · 1880 CE · New York State · Noyes Palmer Chapman
 
-[← Toguz Korgool](toguz.md) · [All games](README.md) · [The Tower of Hanoi →](hanoi.md)
+[← The Icosian Game](icosian.md) · [All games](README.md) · [The Tower of Hanoi →](hanoi.md)
 
 | | |
 | --- | --- |

@@ -1095,13 +1095,31 @@ const STOPS = [
     facts: [['Holes', 'Nine a side, nine stones in each'], ['Stones', '162'], ['Take', 'An even number on the other side'], ['Win', 'More than 81 stones']],
     build: buildToguz },
   { id: 'wing7', wing: 7, title: 'Games of Reason', short: 'Wing VII', date: 'c. 1813 – 1969 CE', rail: 'Wing VII',
-    eyebrow: 'Wing VII · Librarium Archives', status: null, begin: 'fifteen',
+    eyebrow: 'Wing VII · Librarium Archives', status: null, begin: 'tangram',
     body: [
       'Every game in the other wings was made for play, and some later fell into a mathematician\'s hands. These were made, solved or named by the mathematicians themselves: puzzles for one that hide a proof, and games for two where one side can always win, if only you knew how.',
-      'Five tables are open: the Fifteen Puzzle, the Tower of Hanoi, Nim, Kayles and Sim. The Scribe plays the games for two as their theories say they should be played, and at Sharp it cannot be beaten where the theory says it cannot. More puzzles are on their way: Tangram, the Icosian Game and Sprouts.'
+      'Seven tables are open: Tangram, the Icosian Game, the Fifteen Puzzle, the Tower of Hanoi, Nim, Kayles and Sim. The Scribe plays the games for two as their theories say they should be played, and at Sharp it cannot be beaten where the theory says it cannot. Sprouts, the youngest, is on its way.'
     ],
-    facts: [['Tables', 'The Fifteen Puzzle, the Tower of Hanoi, Nim, Kayles, Sim'], ['To come', 'Tangram, the Icosian Game, Sprouts']],
+    facts: [['Tables', 'Tangram, the Icosian Game, the Fifteen Puzzle, the Tower of Hanoi, Nim, Kayles, Sim'], ['To come', 'Sprouts']],
   },
+  { id: 'tangram', wing: 7, title: 'Tangram', date: 'by 1813 CE', rail: 'Tangram',
+    eyebrow: 'China · then the world', status: ['known', 'Still played'], game: 'tangram',
+    body: [
+      'Seven pieces cut from one square: two large triangles, a medium one, two small ones, a square and a parallelogram. In China it is qiqiao ban, the seven boards of skill. The oldest books of figures to survive were printed there in 1813, and sets carved in ivory were sold to Western merchants in Canton by about 1802.',
+      'Ships carried the puzzle west. In 1817 and 1818 books of tangram figures were printed in London, Paris, Copenhagen, Amsterdam, Milan and New York, and Europe had its first puzzle craze; a French cartoon showed a couple bent over the pieces while their baby screamed.',
+      'In 1903 Sam Loyd\'s The Eighth Book of Tan gave the puzzle a history four thousand years old, the work of a god named Tan. It was a hoax, and by 1910 scholars had found no trace of Tan in Chinese tradition. In 1942 two mathematicians, Wang Fu Traing and Hsiung Chuan-Chih, proved that the seven pieces make exactly thirteen convex figures; five of them are among the figures at this table.'
+    ],
+    facts: [['Players', 'One'], ['Pieces', 'Seven, cut from a square'], ['Aim', 'Fill the figure with all seven'], ['Craze', 'Europe and America, 1817–1818']],
+    build: buildTangram },
+  { id: 'icosian', wing: 7, title: 'The Icosian Game', date: '1857 CE', rail: 'Icosian Game',
+    eyebrow: 'Dublin · William Rowan Hamilton', status: ['known', 'Rules survive in print'], game: 'icosian',
+    body: [
+      'Twenty holes on a board, each joined by lines to three others: the corners of a dodecahedron, pressed flat. Lay twenty numbered pegs along the lines through every hole once and back to the start, a voyage round the world. Sir William Rowan Hamilton, Astronomer Royal of Ireland, invented it in 1856 and showed it to the British Association in Dublin in 1857.',
+      'For Hamilton the game was the playful face of his icosian calculus, an algebra of the symmetries of the dodecahedron. On his friend John Graves\'s advice he sold the rights to Jaques and Son of London for twenty-five pounds, and from 1859 they sold it as a flat board and as The Travellers\' Dodecahedron, a solid with a handle. It did not sell: players found it too easy.',
+      'In the game for two, one player lays the first five pegs and the other must finish the voyage. There are thirty different voyages on the board. Paths through every point of a network are still called Hamiltonian, and finding them on large networks is among the hardest problems in computing.'
+    ],
+    facts: [['Players', 'One, or two'], ['Holes', 'Twenty, on a flattened dodecahedron'], ['Aim', 'A voyage through every hole and back'], ['Sold', 'Jaques and Son, 1859']],
+    build: buildIcosian },
   { id: 'fifteen', wing: 7, title: 'The Fifteen Puzzle', short: 'Fifteen Puzzle', date: '1880 CE', rail: 'Fifteen Puzzle',
     eyebrow: 'New York State · Noyes Palmer Chapman', status: ['known', 'Still sold'], game: 'fifteen',
     body: [

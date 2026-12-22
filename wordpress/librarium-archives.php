@@ -118,6 +118,8 @@ function librarium_archives_exhibits() {
 		'nard'       => __( 'Nard', 'librarium-archives' ),
 		'toguz'      => __( 'Toguz Korgool', 'librarium-archives' ),
 		'wing7'      => __( 'Wing VII: Games of Reason', 'librarium-archives' ),
+		'tangram'    => 'Tangram',
+		'icosian'    => __( 'The Icosian Game', 'librarium-archives' ),
 		'fifteen'    => __( 'The Fifteen Puzzle', 'librarium-archives' ),
 		'hanoi'      => __( 'The Tower of Hanoi', 'librarium-archives' ),
 		'nim'        => 'Nim',

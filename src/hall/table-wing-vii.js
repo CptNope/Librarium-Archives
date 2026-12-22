@@ -132,3 +132,82 @@ const FIFTEEN_P = {
   },
   score: () => { const G = GAMES.fifteen; return [['In place', `${G.placed} of 15`], ['Slides', G.moves], G.variant === 'easy' ? 'a light scramble' : 'a full scramble']; },
 };
+
+const TANGRAM_P = {
+  camW: 0.8, camD: 0.46, camElev: 70, ringScale: 0.32,
+  intro() { return `${GAMES.tangram.fig.label}. ` + GAMES.tangram.prompt0(); },
+  prompt: () => GAMES.tangram.prompt0(),
+  choosePrompt: () => GAMES.tangram.prompt0(),
+  setup(ex) {
+    const G = GAMES.tangram;
+    ex.group.userData.display.forEach(m => { m.visible = false; });
+    this.clear(ex);
+    this.ex = ex; ex.pieces = []; this.f = tgFrame(G.fig); this.bf = tgBoxFrame(); this.home = tgHome();
+    this.inlay = tgFigure(ex.group, G.fig); ex.pieces.push(...this.inlay);
+    this.mesh = G.PIECES.map((t, i) => { const m = this.make(i); ex.group.add(m); ex.pieces.push(m); return m; });
+  },
+  clear(ex) { (ex.pieces || []).forEach(m => { ex.group.remove(m); m.geometry.dispose(); }); ex.pieces = []; },
+  leave(ex) { ex.group.userData.display.forEach(m => { m.visible = true; }); this.clear(ex); },
+  // A piece's slab where the engine has it: on the figure, held above the box turned as it is, or in the box.
+  make(i, mat) {
+    const G = GAMES.tangram, t = G.PIECES[i], p = G.placed[i];
+    let pts, y = TOP + 0.0215;
+    if (p) pts = G.poly(t, p.k, p.f, p.x, p.y).map(this.f);
+    else {
+      const home = this.home[i].map(this.bf), hx = home.reduce((a, q) => a + q[0], 0) / home.length, hz = home.reduce((a, q) => a + q[1], 0) / home.length;
+      y = TOP + 0.028;
+      if (G.hold === i) { const o = G.or[i], q = G.poly(t, o.k, o.f).map(this.f), cx = q.reduce((a, r) => a + r[0], 0) / q.length, cz = q.reduce((a, r) => a + r[1], 0) / q.length; pts = q.map(([x, z]) => [x - cx + TG_HAND.x, z - cz + TG_HAND.z]); y = TOP + 0.034; }
+      else pts = home;
+    }
+    const m = tgSlab(pts, TGM_H, mat || tgPieceMat()); m.position.y = y; m.userData.mats = [m.material]; m.userData.i = i; return m;
+  },
+  redo(i) { const old = this.mesh[i], m = this.make(i, old.material); this.ex.group.remove(old); old.geometry.dispose(); this.ex.group.add(m); this.ex.pieces[this.ex.pieces.indexOf(old)] = m; this.mesh[i] = m; return { old, m }; },
+  meshesFor(m) { return m.piece !== undefined && m.kind !== 'place' ? [this.mesh[m.piece]] : []; },
+  ringFor(m) {
+    if (m.kind !== 'place') return null;
+    const G = GAMES.tangram, o = G.or[m.piece], q = G.poly(G.PIECES[m.piece], o.k, o.f, m.x, m.y).map(this.f);
+    return V3(q.reduce((a, r) => a + r[0], 0) / q.length, TOP + 0.022, q.reduce((a, r) => a + r[1], 0) / q.length);
+  },
+  async play(m) {
+    const G = GAMES.tangram, prev = G.hold, from = m.piece !== undefined ? this.mesh[m.piece].position.clone() : null;
+    const res = G.apply(m);
+    if (m.kind === 'giveup') return res;
+    if (prev >= 0 && prev !== G.hold && m.kind !== 'place') this.redo(prev); // the piece held before goes back to the box
+    const i = m.piece !== undefined ? m.piece : G.hold;
+    const { m: mesh } = this.redo(i);
+    if (from && (m.kind === 'place' || m.kind === 'hold' || m.kind === 'lift')) { const to = mesh.position.clone(); mesh.position.copy(from); sfx.place && sfx.place(); await hop(mesh, to, 0.25, 0.04); }
+    return res;
+  },
+  score: () => { const G = GAMES.tangram; return [['Down', `${G.down} of 7`], ['Placings', G.moves], G.fig.label]; },
+};
+
+const ICOSIAN_P = {
+  camW: 0.62, camD: 0.46, camElev: 70, ringScale: 0.38,
+  intro() { const G = GAMES.icosian; return (G.fixed ? 'The Scribe has laid pegs 1 to 5. ' : '') + G.prompt0(); },
+  prompt: () => GAMES.icosian.prompt0(),
+  choosePrompt: () => GAMES.icosian.prompt0(),
+  top: v => { const p = icAt(v); p.y = TOP + 0.036; return p; },
+  setup(ex) {
+    const G = GAMES.icosian;
+    ex.group.userData.display.forEach(m => { m.visible = false; });
+    (ex.pieces || []).forEach(m => ex.group.remove(m));
+    this.ex = ex; ex.pieces = []; this.pegs = []; this.cords = [];
+    for (let n = 1; n <= 20; n++) { const p = icPeg(n); p.position.copy(icRack(n)); ex.group.add(p); ex.pieces.push(p); this.pegs.push(p); }
+    G.path.forEach((v, k) => { this.pegs[k].position.copy(icAt(v)); if (k) this.cord(G.path[k - 1], v); });
+    if (G.path.length === 20) this.cord(G.path[19], G.path[0]);
+  },
+  cord(a, b) { const c = icCord(this.top(a), this.top(b)); this.ex.group.add(c); this.ex.pieces.push(c); this.cords.push(c); return c; },
+  leave(ex) { ex.group.userData.display.forEach(m => { m.visible = true; }); (ex.pieces || []).forEach(m => ex.group.remove(m)); ex.pieces = []; },
+  meshesFor: () => [],
+  ringFor(m) { if (m.v === undefined) return null; const p = icAt(m.v); p.y = TOP + 0.023; return p; },
+  async play(m) {
+    const G = GAMES.icosian, n = G.path.length, res = G.apply(m);
+    if (m.kind === 'giveup') return res;
+    if (m.kind === 'lift') { const peg = this.pegs[n - 1]; const c = this.cords.pop(); if (c) this.ex.group.remove(c); await hop(peg, icRack(n), 0.25, 0.06); return res; }
+    const peg = this.pegs[n]; sfx.place && sfx.place(); await hop(peg, icAt(m.v), 0.3, 0.06);
+    if (n) this.cord(G.path[n - 1], m.v);
+    if (G.path.length === 20) this.cord(m.v, G.path[0]);
+    return res;
+  },
+  score: () => { const G = GAMES.icosian; return [['Pegs', `${G.path.length} of 20`], ['Taken back', G.lifts], G.fixed ? 'the Scribe laid 1 to 5' : 'started anywhere']; },
+};

@@ -6920,13 +6920,31 @@ const STOPS = [
     facts: [['Holes', 'Nine a side, nine stones in each'], ['Stones', '162'], ['Take', 'An even number on the other side'], ['Win', 'More than 81 stones']],
     build: buildToguz },
   { id: 'wing7', wing: 7, title: 'Games of Reason', short: 'Wing VII', date: 'c. 1813 – 1969 CE', rail: 'Wing VII',
-    eyebrow: 'Wing VII · Librarium Archives', status: null, begin: 'fifteen',
+    eyebrow: 'Wing VII · Librarium Archives', status: null, begin: 'tangram',
     body: [
       'Every game in the other wings was made for play, and some later fell into a mathematician\'s hands. These were made, solved or named by the mathematicians themselves: puzzles for one that hide a proof, and games for two where one side can always win, if only you knew how.',
-      'Five tables are open: the Fifteen Puzzle, the Tower of Hanoi, Nim, Kayles and Sim. The Scribe plays the games for two as their theories say they should be played, and at Sharp it cannot be beaten where the theory says it cannot. More puzzles are on their way: Tangram, the Icosian Game and Sprouts.'
+      'Seven tables are open: Tangram, the Icosian Game, the Fifteen Puzzle, the Tower of Hanoi, Nim, Kayles and Sim. The Scribe plays the games for two as their theories say they should be played, and at Sharp it cannot be beaten where the theory says it cannot. Sprouts, the youngest, is on its way.'
     ],
-    facts: [['Tables', 'The Fifteen Puzzle, the Tower of Hanoi, Nim, Kayles, Sim'], ['To come', 'Tangram, the Icosian Game, Sprouts']],
+    facts: [['Tables', 'Tangram, the Icosian Game, the Fifteen Puzzle, the Tower of Hanoi, Nim, Kayles, Sim'], ['To come', 'Sprouts']],
   },
+  { id: 'tangram', wing: 7, title: 'Tangram', date: 'by 1813 CE', rail: 'Tangram',
+    eyebrow: 'China · then the world', status: ['known', 'Still played'], game: 'tangram',
+    body: [
+      'Seven pieces cut from one square: two large triangles, a medium one, two small ones, a square and a parallelogram. In China it is qiqiao ban, the seven boards of skill. The oldest books of figures to survive were printed there in 1813, and sets carved in ivory were sold to Western merchants in Canton by about 1802.',
+      'Ships carried the puzzle west. In 1817 and 1818 books of tangram figures were printed in London, Paris, Copenhagen, Amsterdam, Milan and New York, and Europe had its first puzzle craze; a French cartoon showed a couple bent over the pieces while their baby screamed.',
+      'In 1903 Sam Loyd\'s The Eighth Book of Tan gave the puzzle a history four thousand years old, the work of a god named Tan. It was a hoax, and by 1910 scholars had found no trace of Tan in Chinese tradition. In 1942 two mathematicians, Wang Fu Traing and Hsiung Chuan-Chih, proved that the seven pieces make exactly thirteen convex figures; five of them are among the figures at this table.'
+    ],
+    facts: [['Players', 'One'], ['Pieces', 'Seven, cut from a square'], ['Aim', 'Fill the figure with all seven'], ['Craze', 'Europe and America, 1817–1818']],
+    build: buildTangram },
+  { id: 'icosian', wing: 7, title: 'The Icosian Game', date: '1857 CE', rail: 'Icosian Game',
+    eyebrow: 'Dublin · William Rowan Hamilton', status: ['known', 'Rules survive in print'], game: 'icosian',
+    body: [
+      'Twenty holes on a board, each joined by lines to three others: the corners of a dodecahedron, pressed flat. Lay twenty numbered pegs along the lines through every hole once and back to the start, a voyage round the world. Sir William Rowan Hamilton, Astronomer Royal of Ireland, invented it in 1856 and showed it to the British Association in Dublin in 1857.',
+      'For Hamilton the game was the playful face of his icosian calculus, an algebra of the symmetries of the dodecahedron. On his friend John Graves\'s advice he sold the rights to Jaques and Son of London for twenty-five pounds, and from 1859 they sold it as a flat board and as The Travellers\' Dodecahedron, a solid with a handle. It did not sell: players found it too easy.',
+      'In the game for two, one player lays the first five pegs and the other must finish the voyage. There are thirty different voyages on the board. Paths through every point of a network are still called Hamiltonian, and finding them on large networks is among the hardest problems in computing.'
+    ],
+    facts: [['Players', 'One, or two'], ['Holes', 'Twenty, on a flattened dodecahedron'], ['Aim', 'A voyage through every hole and back'], ['Sold', 'Jaques and Son, 1859']],
+    build: buildIcosian },
   { id: 'fifteen', wing: 7, title: 'The Fifteen Puzzle', short: 'Fifteen Puzzle', date: '1880 CE', rail: 'Fifteen Puzzle',
     eyebrow: 'New York State · Noyes Palmer Chapman', status: ['known', 'Still sold'], game: 'fifteen',
     body: [
@@ -7033,7 +7051,7 @@ const SENET = Object.assign(SENET_RULES, {
   pieceH: 0,
 });
 const R = window.LibrariumRules;
-const GAMES = { nim: R.nim, kayles: R.kayles, sim: R.sim, hanoi: R.hanoi, fifteen: R.fifteen, ur: UR, senet: SENET, morris: R.morris, oware: R.oware, brandubh: R.brandubh, tables: R.tables, shatranj: R.shatranj, foxgeese: R.foxgeese, draughts: R.draughts, goose: R.goose, reversi: R.reversi, dotsboxes: R.dotsboxes, halma: R.halma, go: R.go, alquerque: R.alquerque, xiangqi: R.xiangqi, snakes: R.snakes, tarocchi: R.tarocchi, mutorere: R.mutorere, konane: R.konane, fanorona: R.fanorona, chess: R.chess, shogi: R.shogi, yut: R.yut, pachisi: R.pachisi, mahjong: R.mahjong, bao: R.bao, landlord: R.landlord, chinese: R.chinese, hex: R.hex, gomoku: R.gomoku, dominoes: R.dominoes, tablut: R.tablut, makruk: R.makruk, kalah: R.kalah, cribbage: R.cribbage, morabaraba: R.morabaraba, ludo: R.ludo, janggi: R.janggi, chaturaji: R.chaturaji, seega: R.seega, tab: R.tab, baghchal: R.baghchal, fourseasons: R.fourseasons, hounds: R.hounds, latrunculi: R.latrunculi, patolli: R.patolli, mansion: R.mansion, lifegame: R.lifegame, jungle: R.jungle, chaturanga: R.chaturanga, whist: R.whist, rithmo: R.rithmo, lewischess: R.lewischess, courier: R.courier, hazard: R.hazard, piquet: R.piquet, bezique: R.bezique, scopa: R.scopa, euchre: R.euchre, patience: R.patience, karnoffel: R.karnoffel, ombre: R.ombre, conquian: R.conquian, cassino: R.cassino, hearts: R.hearts, pinochle: R.pinochle, skat: R.skat, nard: R.nard, xii: R.xii, koikoi: R.koikoi, idraughts: R.idraughts, hnefatafl: R.hnefatafl, primero: R.primero, madiao: R.madiao, popejoan: R.popejoan, nainjaune: R.nainjaune, bellhammer: R.bellhammer, lattaque: R.lattaque, ganjifa: R.ganjifa, zohnahl: R.zohnahl, faro: R.faro, ecarte: R.ecarte, gin: R.gin, spades: R.spades, bridge: R.bridge, touring: R.touring, puluc: R.puluc, salvo: R.salvo, poker: R.poker, mehen: R.mehen, surakarta: R.surakarta, vingtun: R.vingtun, liubo: R.liubo, pegs: R.pegs, dudo: R.dudo, dara: R.dara, adugo: R.adugo, toguz: R.toguz, sholo: R.sholo, sungka: R.sungka, durak: R.durak, generala: R.generala, tiengow: R.tiengow, kriegspiel: R.kriegspiel };
+const GAMES = { tangram: R.tangram, icosian: R.icosian, nim: R.nim, kayles: R.kayles, sim: R.sim, hanoi: R.hanoi, fifteen: R.fifteen, ur: UR, senet: SENET, morris: R.morris, oware: R.oware, brandubh: R.brandubh, tables: R.tables, shatranj: R.shatranj, foxgeese: R.foxgeese, draughts: R.draughts, goose: R.goose, reversi: R.reversi, dotsboxes: R.dotsboxes, halma: R.halma, go: R.go, alquerque: R.alquerque, xiangqi: R.xiangqi, snakes: R.snakes, tarocchi: R.tarocchi, mutorere: R.mutorere, konane: R.konane, fanorona: R.fanorona, chess: R.chess, shogi: R.shogi, yut: R.yut, pachisi: R.pachisi, mahjong: R.mahjong, bao: R.bao, landlord: R.landlord, chinese: R.chinese, hex: R.hex, gomoku: R.gomoku, dominoes: R.dominoes, tablut: R.tablut, makruk: R.makruk, kalah: R.kalah, cribbage: R.cribbage, morabaraba: R.morabaraba, ludo: R.ludo, janggi: R.janggi, chaturaji: R.chaturaji, seega: R.seega, tab: R.tab, baghchal: R.baghchal, fourseasons: R.fourseasons, hounds: R.hounds, latrunculi: R.latrunculi, patolli: R.patolli, mansion: R.mansion, lifegame: R.lifegame, jungle: R.jungle, chaturanga: R.chaturanga, whist: R.whist, rithmo: R.rithmo, lewischess: R.lewischess, courier: R.courier, hazard: R.hazard, piquet: R.piquet, bezique: R.bezique, scopa: R.scopa, euchre: R.euchre, patience: R.patience, karnoffel: R.karnoffel, ombre: R.ombre, conquian: R.conquian, cassino: R.cassino, hearts: R.hearts, pinochle: R.pinochle, skat: R.skat, nard: R.nard, xii: R.xii, koikoi: R.koikoi, idraughts: R.idraughts, hnefatafl: R.hnefatafl, primero: R.primero, madiao: R.madiao, popejoan: R.popejoan, nainjaune: R.nainjaune, bellhammer: R.bellhammer, lattaque: R.lattaque, ganjifa: R.ganjifa, zohnahl: R.zohnahl, faro: R.faro, ecarte: R.ecarte, gin: R.gin, spades: R.spades, bridge: R.bridge, touring: R.touring, puluc: R.puluc, salvo: R.salvo, poker: R.poker, mehen: R.mehen, surakarta: R.surakarta, vingtun: R.vingtun, liubo: R.liubo, pegs: R.pegs, dudo: R.dudo, dara: R.dara, adugo: R.adugo, toguz: R.toguz, sholo: R.sholo, sungka: R.sungka, durak: R.durak, generala: R.generala, tiengow: R.tiengow, kriegspiel: R.kriegspiel };
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
 
 /* --------------------------------------------------------- tweens */
@@ -7930,6 +7948,76 @@ function buildFifteen(group) {
   const shown = []; for (let i = 0; i < 15; i++) { const m = ffBlock(i + 1); m.position.copy(ffAt(i)); group.add(m); shown.push(m); }
   group.userData.display = shown;
   return TOP + 0.012;
+}
+
+/* --- Tangram: a black lacquered board with the figure inlaid in dark wood, and at your right a box holding the
+ * seven pale pieces as the square they were cut from. TG_U metres to a small triangle's leg. A figure is drawn in
+ * its own frame, turned by its tilt, and centred on the left of the board. */
+const TG_U = 0.05, TG_FIG = V3(-0.12, 0, 0.0), TG_BOX = V3(0.24, 0, -0.07), TGM_H = 0.007;
+const tgFrame = fig => { // engine (x, y) to the board's (x, z), for this figure
+  const a = (fig.tilt || 0) * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), pts = fig.sol.flatMap(([, q]) => q).map(([x, y]) => [x * c - y * s, x * s + y * c]);
+  const mx = (Math.min(...pts.map(p => p[0])) + Math.max(...pts.map(p => p[0]))) / 2, my = (Math.min(...pts.map(p => p[1])) + Math.max(...pts.map(p => p[1]))) / 2;
+  return ([x, y]) => [TG_FIG.x + (x * c - y * s - mx) * TG_U, TG_FIG.z - (x * s + y * c - my) * TG_U];
+};
+// The box: the pieces in the square, as the figure 'square' lays them out, a little smaller.
+const tgBoxFrame = () => { const a = Math.PI / 4, c = Math.cos(a), s = Math.sin(a); return ([x, y]) => [TG_BOX.x + ((x - 2) * c - (y - 2) * s) * TG_U * 0.92, TG_BOX.z - ((x - 2) * s + (y - 2) * c) * TG_U * 0.92]; };
+const tgHome = () => { const sq = R.tangram.FIGS[0], used = new Set(); return R.tangram.PIECES.map(t => { const n = sq.sol.findIndex(([u], j) => u === t && !used.has(j)); used.add(n); return sq.sol[n][1]; }); };
+// A flat prism over a polygon given in board (x, z): the mesh sits at its centroid.
+function tgSlab(pts, h, mat) {
+  const cx = pts.reduce((a, p) => a + p[0], 0) / pts.length, cz = pts.reduce((a, p) => a + p[1], 0) / pts.length;
+  const sh = new THREE.Shape(pts.map(([x, z]) => new THREE.Vector2(x - cx, -(z - cz))));
+  const g = h ? new THREE.ExtrudeGeometry(sh, { depth: h, bevelEnabled: true, bevelThickness: 0.0008, bevelSize: 0.0008, bevelSegments: 1 }) : new THREE.ShapeGeometry(sh);
+  const m = new THREE.Mesh(g, mat); m.rotation.x = -Math.PI / 2; m.position.set(cx, 0, cz); m.userData.c = V3(cx, 0, cz); return m;
+}
+const tgPieceMat = () => new THREE.MeshStandardMaterial({ color: 0xead6a8, roughness: 0.45 });
+const tgInlay = new THREE.MeshStandardMaterial({ color: 0x3b2414, roughness: 0.75 }), TG_HAND = V3(0.24, 0, 0.12); // the held piece, between the figure and the box
+function tgFigure(group, fig) { // the figure's dark inlay
+  const f = tgFrame(fig), out = [];
+  for (const [, q] of fig.sol) { const m = tgSlab(q.map(f), 0, tgInlay); m.position.y = TOP + 0.0204; group.add(m); out.push(m); }
+  // a pale line round the figure's edge would give the answer away; the pieces of the inlay meet without seams
+  return out;
+}
+function buildTangram(group) {
+  const lac = new THREE.MeshStandardMaterial({ color: 0x0e0605, roughness: 0.3, metalness: 0.05 });
+  const board = new THREE.Mesh(new THREE.BoxGeometry(0.74, 0.02, 0.42), lac); board.position.y = TOP + 0.01; group.add(board);
+  const rim = new THREE.MeshStandardMaterial({ color: 0x4a100b, roughness: 0.35 });
+  const box = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.008, 0.16), rim); box.position.set(TG_BOX.x, TOP + 0.024, TG_BOX.z); group.add(box);
+  const plate = new THREE.Mesh(new THREE.PlaneGeometry(0.2, 0.05), new THREE.MeshStandardMaterial({ map: plaqueTex('七巧圖 · Tangram', 'Seven boards of skill'), metalness: 0.5, roughness: 0.45 }));
+  plate.position.set(-0.12, TOP + 0.01, 0.2105); group.add(plate);
+  const shown = tgFigure(group, R.tangram.FIGS[0]);
+  const bf = tgBoxFrame(); tgHome().forEach(q => { const m = tgSlab(q.map(bf), TGM_H, tgPieceMat()); m.position.y = TOP + 0.028; group.add(m); shown.push(m); });
+  group.userData.display = shown;
+  return TOP + 0.028;
+}
+
+/* --- The Icosian Game: Jaques's flat board of 1859, a round of mahogany with the dodecahedron's thirty lines
+ * inlaid in brass, twenty holes, and twenty ivory pegs numbered 1 to 20 in a rack. A red cord runs from peg to peg. */
+const IC_R = 0.17;
+const icAt = v => { const [x, y] = R.icosian.XY[v]; return V3(x * IC_R, TOP + 0.03, -y * IC_R); };
+const icRack = n => V3(0.26 + ((n - 1) % 2) * 0.03, TOP + 0.03, -0.14 + ((n - 1) >> 1) * 0.03);
+const icPegFaces = {};
+function icPeg(n) {
+  if (!icPegFaces[n]) icPegFaces[n] = tex(64, 64, (g, w) => { g.fillStyle = '#f2e8d0'; g.fillRect(0, 0, w, w); g.fillStyle = '#2a1a10'; g.font = 'bold 34px "Amethysta", Georgia, serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(n), w / 2, w / 2 + 2); });
+  const side = new THREE.MeshStandardMaterial({ color: 0xece0c4, roughness: 0.35 }), top = new THREE.MeshStandardMaterial({ map: icPegFaces[n], roughness: 0.35 });
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(0.0105, 0.009, 0.026, 18), [side, top, side]); m.userData.mats = [side, top]; m.userData.n = n; return m;
+}
+function icCord(a, b) { // a length of red cord from peg top to peg top
+  const len = a.distanceTo(b), m = new THREE.Mesh(new THREE.CylinderGeometry(0.0022, 0.0022, len, 6), new THREE.MeshStandardMaterial({ color: 0xa3201a, roughness: 0.6 }));
+  m.position.copy(a).add(b).multiplyScalar(0.5); m.quaternion.setFromUnitVectors(V3(0, 1, 0), b.clone().sub(a).normalize()); return m;
+}
+function buildIcosian(group) {
+  const mah = new THREE.MeshStandardMaterial({ color: 0x5a2516, roughness: 0.4 });
+  const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.205, 0.21, 0.022, 64), mah); disc.position.y = TOP + 0.011; group.add(disc);
+  const brass = new THREE.MeshStandardMaterial({ color: 0xc9a24a, metalness: 0.8, roughness: 0.3 });
+  for (const [a, b] of R.icosian.EDGES) { const A = icAt(a), B = icAt(b); A.y = B.y = TOP + 0.0225; const l = A.distanceTo(B); const m = new THREE.Mesh(new THREE.BoxGeometry(l, 0.001, 0.003), brass); m.position.copy(A).add(B).multiplyScalar(0.5); m.rotation.y = -Math.atan2(B.z - A.z, B.x - A.x); group.add(m); }
+  const hole = new THREE.MeshStandardMaterial({ color: 0x120804, roughness: 0.9 });
+  for (let v = 0; v < 20; v++) { const h = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.009, 0.002, 16), hole); h.position.copy(icAt(v)); h.position.y = TOP + 0.0225; group.add(h); }
+  const rack = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.016, 0.32), mah); rack.position.set(0.275, TOP + 0.008, 0.005); group.add(rack);
+  const plate = new THREE.Mesh(new THREE.PlaneGeometry(0.2, 0.05), new THREE.MeshStandardMaterial({ map: plaqueTex('The Icosian Game', 'Jaques & Son, 1859'), metalness: 0.5, roughness: 0.45 }));
+  plate.position.set(-0.13, TOP + 0.001, 0.2); plate.rotation.x = -Math.PI / 2; group.add(plate);
+  const shown = []; for (let n = 1; n <= 20; n++) { const p = icPeg(n); p.position.copy(icRack(n)); group.add(p); shown.push(p); }
+  group.userData.display = shown;
+  return TOP + 0.022;
 }
 const FOXGEESE_P = {
   camW: 1.0,
@@ -13633,7 +13721,86 @@ const FIFTEEN_P = {
   },
   score: () => { const G = GAMES.fifteen; return [['In place', `${G.placed} of 15`], ['Slides', G.moves], G.variant === 'easy' ? 'a light scramble' : 'a full scramble']; },
 };
-const PRES = { nim: NIM_P, kayles: KAYLES_P, sim: SIM_P, hanoi: HANOI_P, fifteen: FIFTEEN_P, ur: racePresenter(UR), senet: racePresenter(SENET), morris: MORRIS_P, oware: OWARE_P, brandubh: BRANDUBH_P, tables: TABLES_P, shatranj: SHATRANJ_P, foxgeese: FOXGEESE_P, draughts: DRAUGHTS_P, goose: racePresenter(GOOSE), reversi: REVERSI_P, dotsboxes: DOTS_P, halma: HALMA_P, go: GO_P, alquerque: ALQUERQUE_P, xiangqi: XIANGQI_P, snakes: racePresenter(SNAKES), tarocchi: TAROCCHI_P, mutorere: MUTORERE_P, konane: KONANE_P, fanorona: FANORONA_P, chess: CHESS_P, shogi: SHOGI_P, yut: YUT_P, pachisi: PACHISI_P, mahjong: MAHJONG_P, bao: BAO_P, landlord: LANDLORD_P, chinese: CHINESE_P, hex: HEX_P, gomoku: GOMOKU_P, dominoes: DOMINOES_P, tablut: TABLUT_P, makruk: MAKRUK_P, kalah: KALAH_P, cribbage: CRIBBAGE_P, morabaraba: MORABARABA_P, ludo: LUDO_P, janggi: JANGGI_P, chaturaji: CHATURAJI_P, seega: SEEGA_P, tab: TAB_P, baghchal: BAGHCHAL_P, fourseasons: FOURSEASONS_P, hounds: HOUNDS_P, latrunculi: LATRUNCULI_P, patolli: PATOLLI_P, mansion: MANSION_P, lifegame: LIFEGAME_P, jungle: JUNGLE_P, chaturanga: CHATURANGA_P, whist: WHIST_P, rithmo: RITHMO_P, lewischess: LEWIS_P, courier: COURIER_P, hazard: HAZARD_P, piquet: PIQUET_P, bezique: BEZIQUE_P, scopa: SCOPA_P, euchre: EUCHRE_P, patience: PATIENCE_P, karnoffel: KARNOFFEL_P, ombre: OMBRE_P, conquian: CONQUIAN_P, cassino: CASSINO_P, hearts: HEARTS_P, pinochle: PINOCHLE_P, skat: SKAT_P, nard: NARD_P, xii: XII_P, koikoi: KOIKOI_P, idraughts: IDRAUGHTS_P, hnefatafl: HNEFATAFL_P, primero: PRIMERO_P, madiao: MADIAO_P, popejoan: POPEJOAN_P, nainjaune: NAINJAUNE_P, bellhammer: BELLHAMMER_P, lattaque: LATTAQUE_P, ganjifa: GANJIFA_P, zohnahl: ZOHNAHL_P, faro: FARO_P, ecarte: ECARTE_P, gin: GIN_P, spades: SPADES_P, bridge: BRIDGE_P, touring: TOURING_P, puluc: PULUC_P, salvo: SALVO_P, poker: POKER_P, mehen: MEHEN_P, surakarta: SURAKARTA_P, vingtun: VINGTUN_P, liubo: LIUBO_P, pegs: PEGS_P, dudo: DUDO_P, dara: DARA_P, adugo: ADUGO_P, toguz: TOGUZ_P, sholo: SHOLO_P, sungka: SUNGKA_P, durak: DURAK_P, generala: GENERALA_P, tiengow: TIENGOW_P, kriegspiel: KRIEGSPIEL_P };
+
+const TANGRAM_P = {
+  camW: 0.8, camD: 0.46, camElev: 70, ringScale: 0.32,
+  intro() { return `${GAMES.tangram.fig.label}. ` + GAMES.tangram.prompt0(); },
+  prompt: () => GAMES.tangram.prompt0(),
+  choosePrompt: () => GAMES.tangram.prompt0(),
+  setup(ex) {
+    const G = GAMES.tangram;
+    ex.group.userData.display.forEach(m => { m.visible = false; });
+    this.clear(ex);
+    this.ex = ex; ex.pieces = []; this.f = tgFrame(G.fig); this.bf = tgBoxFrame(); this.home = tgHome();
+    this.inlay = tgFigure(ex.group, G.fig); ex.pieces.push(...this.inlay);
+    this.mesh = G.PIECES.map((t, i) => { const m = this.make(i); ex.group.add(m); ex.pieces.push(m); return m; });
+  },
+  clear(ex) { (ex.pieces || []).forEach(m => { ex.group.remove(m); m.geometry.dispose(); }); ex.pieces = []; },
+  leave(ex) { ex.group.userData.display.forEach(m => { m.visible = true; }); this.clear(ex); },
+  // A piece's slab where the engine has it: on the figure, held above the box turned as it is, or in the box.
+  make(i, mat) {
+    const G = GAMES.tangram, t = G.PIECES[i], p = G.placed[i];
+    let pts, y = TOP + 0.0215;
+    if (p) pts = G.poly(t, p.k, p.f, p.x, p.y).map(this.f);
+    else {
+      const home = this.home[i].map(this.bf), hx = home.reduce((a, q) => a + q[0], 0) / home.length, hz = home.reduce((a, q) => a + q[1], 0) / home.length;
+      y = TOP + 0.028;
+      if (G.hold === i) { const o = G.or[i], q = G.poly(t, o.k, o.f).map(this.f), cx = q.reduce((a, r) => a + r[0], 0) / q.length, cz = q.reduce((a, r) => a + r[1], 0) / q.length; pts = q.map(([x, z]) => [x - cx + TG_HAND.x, z - cz + TG_HAND.z]); y = TOP + 0.034; }
+      else pts = home;
+    }
+    const m = tgSlab(pts, TGM_H, mat || tgPieceMat()); m.position.y = y; m.userData.mats = [m.material]; m.userData.i = i; return m;
+  },
+  redo(i) { const old = this.mesh[i], m = this.make(i, old.material); this.ex.group.remove(old); old.geometry.dispose(); this.ex.group.add(m); this.ex.pieces[this.ex.pieces.indexOf(old)] = m; this.mesh[i] = m; return { old, m }; },
+  meshesFor(m) { return m.piece !== undefined && m.kind !== 'place' ? [this.mesh[m.piece]] : []; },
+  ringFor(m) {
+    if (m.kind !== 'place') return null;
+    const G = GAMES.tangram, o = G.or[m.piece], q = G.poly(G.PIECES[m.piece], o.k, o.f, m.x, m.y).map(this.f);
+    return V3(q.reduce((a, r) => a + r[0], 0) / q.length, TOP + 0.022, q.reduce((a, r) => a + r[1], 0) / q.length);
+  },
+  async play(m) {
+    const G = GAMES.tangram, prev = G.hold, from = m.piece !== undefined ? this.mesh[m.piece].position.clone() : null;
+    const res = G.apply(m);
+    if (m.kind === 'giveup') return res;
+    if (prev >= 0 && prev !== G.hold && m.kind !== 'place') this.redo(prev); // the piece held before goes back to the box
+    const i = m.piece !== undefined ? m.piece : G.hold;
+    const { m: mesh } = this.redo(i);
+    if (from && (m.kind === 'place' || m.kind === 'hold' || m.kind === 'lift')) { const to = mesh.position.clone(); mesh.position.copy(from); sfx.place && sfx.place(); await hop(mesh, to, 0.25, 0.04); }
+    return res;
+  },
+  score: () => { const G = GAMES.tangram; return [['Down', `${G.down} of 7`], ['Placings', G.moves], G.fig.label]; },
+};
+
+const ICOSIAN_P = {
+  camW: 0.62, camD: 0.46, camElev: 70, ringScale: 0.38,
+  intro() { const G = GAMES.icosian; return (G.fixed ? 'The Scribe has laid pegs 1 to 5. ' : '') + G.prompt0(); },
+  prompt: () => GAMES.icosian.prompt0(),
+  choosePrompt: () => GAMES.icosian.prompt0(),
+  top: v => { const p = icAt(v); p.y = TOP + 0.036; return p; },
+  setup(ex) {
+    const G = GAMES.icosian;
+    ex.group.userData.display.forEach(m => { m.visible = false; });
+    (ex.pieces || []).forEach(m => ex.group.remove(m));
+    this.ex = ex; ex.pieces = []; this.pegs = []; this.cords = [];
+    for (let n = 1; n <= 20; n++) { const p = icPeg(n); p.position.copy(icRack(n)); ex.group.add(p); ex.pieces.push(p); this.pegs.push(p); }
+    G.path.forEach((v, k) => { this.pegs[k].position.copy(icAt(v)); if (k) this.cord(G.path[k - 1], v); });
+    if (G.path.length === 20) this.cord(G.path[19], G.path[0]);
+  },
+  cord(a, b) { const c = icCord(this.top(a), this.top(b)); this.ex.group.add(c); this.ex.pieces.push(c); this.cords.push(c); return c; },
+  leave(ex) { ex.group.userData.display.forEach(m => { m.visible = true; }); (ex.pieces || []).forEach(m => ex.group.remove(m)); ex.pieces = []; },
+  meshesFor: () => [],
+  ringFor(m) { if (m.v === undefined) return null; const p = icAt(m.v); p.y = TOP + 0.023; return p; },
+  async play(m) {
+    const G = GAMES.icosian, n = G.path.length, res = G.apply(m);
+    if (m.kind === 'giveup') return res;
+    if (m.kind === 'lift') { const peg = this.pegs[n - 1]; const c = this.cords.pop(); if (c) this.ex.group.remove(c); await hop(peg, icRack(n), 0.25, 0.06); return res; }
+    const peg = this.pegs[n]; sfx.place && sfx.place(); await hop(peg, icAt(m.v), 0.3, 0.06);
+    if (n) this.cord(G.path[n - 1], m.v);
+    if (G.path.length === 20) this.cord(m.v, G.path[0]);
+    return res;
+  },
+  score: () => { const G = GAMES.icosian; return [['Pegs', `${G.path.length} of 20`], ['Taken back', G.lifts], G.fixed ? 'the Scribe laid 1 to 5' : 'started anywhere']; },
+};
+const PRES = { tangram: TANGRAM_P, icosian: ICOSIAN_P, nim: NIM_P, kayles: KAYLES_P, sim: SIM_P, hanoi: HANOI_P, fifteen: FIFTEEN_P, ur: racePresenter(UR), senet: racePresenter(SENET), morris: MORRIS_P, oware: OWARE_P, brandubh: BRANDUBH_P, tables: TABLES_P, shatranj: SHATRANJ_P, foxgeese: FOXGEESE_P, draughts: DRAUGHTS_P, goose: racePresenter(GOOSE), reversi: REVERSI_P, dotsboxes: DOTS_P, halma: HALMA_P, go: GO_P, alquerque: ALQUERQUE_P, xiangqi: XIANGQI_P, snakes: racePresenter(SNAKES), tarocchi: TAROCCHI_P, mutorere: MUTORERE_P, konane: KONANE_P, fanorona: FANORONA_P, chess: CHESS_P, shogi: SHOGI_P, yut: YUT_P, pachisi: PACHISI_P, mahjong: MAHJONG_P, bao: BAO_P, landlord: LANDLORD_P, chinese: CHINESE_P, hex: HEX_P, gomoku: GOMOKU_P, dominoes: DOMINOES_P, tablut: TABLUT_P, makruk: MAKRUK_P, kalah: KALAH_P, cribbage: CRIBBAGE_P, morabaraba: MORABARABA_P, ludo: LUDO_P, janggi: JANGGI_P, chaturaji: CHATURAJI_P, seega: SEEGA_P, tab: TAB_P, baghchal: BAGHCHAL_P, fourseasons: FOURSEASONS_P, hounds: HOUNDS_P, latrunculi: LATRUNCULI_P, patolli: PATOLLI_P, mansion: MANSION_P, lifegame: LIFEGAME_P, jungle: JUNGLE_P, chaturanga: CHATURANGA_P, whist: WHIST_P, rithmo: RITHMO_P, lewischess: LEWIS_P, courier: COURIER_P, hazard: HAZARD_P, piquet: PIQUET_P, bezique: BEZIQUE_P, scopa: SCOPA_P, euchre: EUCHRE_P, patience: PATIENCE_P, karnoffel: KARNOFFEL_P, ombre: OMBRE_P, conquian: CONQUIAN_P, cassino: CASSINO_P, hearts: HEARTS_P, pinochle: PINOCHLE_P, skat: SKAT_P, nard: NARD_P, xii: XII_P, koikoi: KOIKOI_P, idraughts: IDRAUGHTS_P, hnefatafl: HNEFATAFL_P, primero: PRIMERO_P, madiao: MADIAO_P, popejoan: POPEJOAN_P, nainjaune: NAINJAUNE_P, bellhammer: BELLHAMMER_P, lattaque: LATTAQUE_P, ganjifa: GANJIFA_P, zohnahl: ZOHNAHL_P, faro: FARO_P, ecarte: ECARTE_P, gin: GIN_P, spades: SPADES_P, bridge: BRIDGE_P, touring: TOURING_P, puluc: PULUC_P, salvo: SALVO_P, poker: POKER_P, mehen: MEHEN_P, surakarta: SURAKARTA_P, vingtun: VINGTUN_P, liubo: LIUBO_P, pegs: PEGS_P, dudo: DUDO_P, dara: DARA_P, adugo: ADUGO_P, toguz: TOGUZ_P, sholo: SHOLO_P, sungka: SUNGKA_P, durak: DURAK_P, generala: GENERALA_P, tiengow: TIENGOW_P, kriegspiel: KRIEGSPIEL_P };
 
 /* --------------------------------------------------------- camera */
 const cam = { pos: new THREE.Vector3(0, 1.62, 2.4), yaw: 0, pitch: -0.02 };
@@ -14902,7 +15069,7 @@ async function startGame(ex) {
  * move. Undo takes the table back to the start of your previous turn. Both copy
  * the engine's data fields first, so nothing the Scribe tries can leak out. */
 // Only tables whose pieces are rebuilt entirely from the engine's state can be taken back.
-const UNDO_OK = new Set(['patience', 'pegs', 'hanoi', 'fifteen', 'nim', 'kayles', 'sim', 'dara', 'adugo', 'toguz', 'sholo', 'sungka', 'chess', 'xiangqi', 'janggi', 'makruk', 'shatranj', 'chaturanga', 'lewischess', 'courier', 'rithmo', 'draughts', 'tablut', 'halma', 'reversi', 'jungle', 'mutorere', 'oware', 'kalah', 'idraughts', 'hnefatafl', 'go', 'morris', 'morabaraba', 'brandubh', 'foxgeese', 'dotsboxes', 'alquerque', 'konane', 'fanorona', 'shogi', 'bao', 'chinese', 'hex', 'gomoku', 'seega', 'baghchal', 'latrunculi', 'surakarta']);
+const UNDO_OK = new Set(['patience', 'pegs', 'tangram', 'icosian', 'hanoi', 'fifteen', 'nim', 'kayles', 'sim', 'dara', 'adugo', 'toguz', 'sholo', 'sungka', 'chess', 'xiangqi', 'janggi', 'makruk', 'shatranj', 'chaturanga', 'lewischess', 'courier', 'rithmo', 'draughts', 'tablut', 'halma', 'reversi', 'jungle', 'mutorere', 'oware', 'kalah', 'idraughts', 'hnefatafl', 'go', 'morris', 'morabaraba', 'brandubh', 'foxgeese', 'dotsboxes', 'alquerque', 'konane', 'fanorona', 'shogi', 'bao', 'chinese', 'hex', 'gomoku', 'seega', 'baghchal', 'latrunculi', 'surakarta']);
 // At dice tables the Hint weighs the moves this throw allows; where the moves are fixed (the Goose, Snakes and
 // Ladders, the Mansion, Hazard's bets) there is nothing to weigh.
 const DICE_HINT = new Set(['ur', 'senet', 'tables', 'nard', 'xii', 'yut', 'pachisi', 'ludo', 'patolli', 'tab', 'hounds', 'lifegame', 'puluc', 'mehen', 'liubo']);
@@ -16220,7 +16387,7 @@ $('#lm-piecesBtn').addEventListener('click', () => { hudMenu(false); showPieces(
  * A long game against the Scribe is kept in this browser at the start of each of
  * your turns (between tricks, at card tables), and comes back when you sit down
  * again. Only the engine's own state is kept; the table is rebuilt from it. */
-const SAVE_OK = new Set(['hanoi', 'fifteen', 'nim', 'kayles', 'sim', 'ecarte', 'gin', 'touring', 'spades', 'bridge', 'primero', 'madiao', 'popejoan', 'poker', 'vingtun', 'dudo', 'durak', 'generala', 'tiengow', 'kriegspiel', 'nainjaune', 'bellhammer', 'lattaque', 'salvo', 'faro', 'hearts', 'pinochle', 'skat', 'karnoffel', 'ombre', 'ganjifa', 'conquian', 'cassino', 'chess', 'xiangqi', 'janggi', 'makruk', 'shatranj', 'chaturanga', 'lewischess', 'courier', 'rithmo', 'whist', 'piquet', 'bezique', 'scopa', 'euchre', 'patience', 'draughts', 'tablut', 'halma', 'reversi', 'idraughts', 'hnefatafl', 'jungle', 'mutorere', 'oware', 'kalah', 'go', 'morris', 'morabaraba', 'brandubh', 'foxgeese', 'dotsboxes', 'alquerque', 'konane', 'fanorona', 'shogi', 'bao', 'chinese', 'hex', 'gomoku', 'seega', 'baghchal', 'latrunculi', 'mahjong', 'surakarta', 'dara', 'adugo', 'toguz', 'sholo', 'sungka']);
+const SAVE_OK = new Set(['tangram', 'icosian', 'hanoi', 'fifteen', 'nim', 'kayles', 'sim', 'ecarte', 'gin', 'touring', 'spades', 'bridge', 'primero', 'madiao', 'popejoan', 'poker', 'vingtun', 'dudo', 'durak', 'generala', 'tiengow', 'kriegspiel', 'nainjaune', 'bellhammer', 'lattaque', 'salvo', 'faro', 'hearts', 'pinochle', 'skat', 'karnoffel', 'ombre', 'ganjifa', 'conquian', 'cassino', 'chess', 'xiangqi', 'janggi', 'makruk', 'shatranj', 'chaturanga', 'lewischess', 'courier', 'rithmo', 'whist', 'piquet', 'bezique', 'scopa', 'euchre', 'patience', 'draughts', 'tablut', 'halma', 'reversi', 'idraughts', 'hnefatafl', 'jungle', 'mutorere', 'oware', 'kalah', 'go', 'morris', 'morabaraba', 'brandubh', 'foxgeese', 'dotsboxes', 'alquerque', 'konane', 'fanorona', 'shogi', 'bao', 'chinese', 'hex', 'gomoku', 'seega', 'baghchal', 'latrunculi', 'mahjong', 'surakarta', 'dara', 'adugo', 'toguz', 'sholo', 'sungka']);
 const SAVE_VERSION = 1;
 // Mahjong is kept only when it is your turn to discard: the table is laid out again from the hands, melds and discards.
 GAMES.mahjong.saveable = function () { return this.need.type === 'discard' && this.need.seat === 0 && this.winner === null; };

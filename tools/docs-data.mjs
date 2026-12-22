@@ -17,7 +17,7 @@ export const FAMILIES = [
   ['Mancala', 'Sow seeds round a row of pits and capture by count.', ['oware', 'kalah', 'bao', 'toguz', 'sungka']],
   ['Cards', 'Tricks, bidding, melds, rummy, fishing, combinations and patience, and cards made for other uses.', ['cards', 'karnoffel', 'tarot', 'primero', 'courtcards', 'vingtun', 'ombre', 'cribbage', 'notforplay', 'faro', 'scopa', 'popejoan', 'whist', 'nainjaune', 'patience', 'cassino', 'durak', 'skat', 'ecarte', 'bezique', 'poker', 'euchre', 'conquian', 'pinochle', 'hearts', 'touring', 'gin', 'bridge', 'spades', 'koikoi', 'ganjifa', 'madiao']],
   ['Tiles', 'Dominoes, Chinese dominoes and mahjong.', ['dominoes', 'tiengow', 'mahjong']],
-  ['Puzzles for one', 'A board to clear alone, by jumping, or a tray or tower to put in order.', ['pegs', 'fifteen', 'hanoi']],
+  ['Puzzles for one', 'A board to clear alone, by jumping, or a tray or tower to put in order.', ['pegs', 'tangram', 'icosian', 'fifteen', 'hanoi']],
   ['Games of pure reason', 'No dice and nothing hidden: take away, knock down or draw, with a theory that says who wins.', ['nim', 'kayles', 'sim']],
 ];
 
@@ -187,6 +187,19 @@ export const FLOWS = {
     J -->|no| N{"One peg left?"}
     N -->|yes| W(["Solved: in the centre is the classic finish"])
     N -->|no| L(["The pegs left are your score: fewer is better"])`,
+  tangram: `flowchart TD
+    S(["A dark figure on the board; seven pieces in the box"]) --> H["Pick up a piece"]
+    H --> T["Turn it (or turn the parallelogram over)"] --> L["Lay it where it fits inside the figure"]
+    L --> D{"All seven down?"}
+    D -->|yes| W(["Filled"])
+    D -->|no| H`,
+  icosian: `flowchart TD
+    S(["Pegs 1 to 5 laid in a row, or none"]) --> P["Lay the next peg in a hole joined to the last"]
+    P --> D{"Twenty pegs, and 20 joined to 1?"}
+    D -->|yes| W(["A voyage round the world"])
+    D -->|no| C{"Any way on?"}
+    C -->|yes| P
+    C -->|no| B["Take back the last peg"] --> P`,
   fifteen: `flowchart TD
     S(["Fifteen blocks in a tray of sixteen, scrambled; one square empty"]) --> M["Slide a block beside the gap into it"]
     M --> D{"1 to 15 in order, the gap in the corner?"}
@@ -861,12 +874,14 @@ export const WIN = {
   makruk: 'Checkmate', yut: 'All four pieces home (at four, your team\'s)', janggi: 'Checkmate', fanorona: 'Every enemy stone taken', nard: 'All fifteen borne off',
   tab: 'Every Scribe piece taken', chaturanga: 'Checkmate, stalemate, or a bare raja',
   nim: 'The last counter (in the misère game, the Scribe takes it)', kayles: 'The last pin knocked down', sim: 'The Scribe closes a triangle of its own colour',
-  hanoi: 'The tower on the right-hand peg', fifteen: 'The blocks in order',
+  hanoi: 'The tower on the right-hand peg', fifteen: 'The blocks in order', tangram: 'The figure filled', icosian: 'All twenty pegs laid, 20 joined to 1',
 };
 
 // Notes for a game that the other guides do not cover, printed under "How the Scribe plays".
 export const NOTES = {
   faro: 'There is no Scribe at this table: the bank only deals, and the cards decide. The odds are the game\'s own: a split costs half the bet, and calling the turn pays four for one against odds of five to one.',
+  tangram: 'A puzzle for one, with no Scribe to play against. Hint takes you one step at a time towards a filling: the figure\'s own solution if the pieces down agree with it, or one found by a short search from them; if no filling keeps them, it tells you which piece to pick up.',
+  icosian: 'The Scribe lays the first five pegs, as the first player does in Hamilton\'s game for two: any row of five that can be finished, and at Sharp a row that leaves the fewest ways to finish (two, of the thirty voyages on the board). Hint finds a voyage from where you are by search, or tells you to take a peg back.',
   hanoi: 'A puzzle for one, with no Scribe to play against. Hint gives the next move of the shortest solution from wherever the discs stand, worked out afresh each time.',
   fifteen: 'A puzzle for one, with no Scribe to play against. Every deal can be solved: the tray never deals the half of all arrangements that cannot. Hint follows a solution the hall finds by search (weighted A*), short though not always the shortest.',
   nim: 'At Sharp the Scribe plays Bouton\'s rule exactly: it leaves the heaps with an even count in every binary column (the nim-sum zero), and near the misère end it leaves an odd number of single counters. Gentle and Fair play the rule some of the time.',

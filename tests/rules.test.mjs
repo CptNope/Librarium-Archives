@@ -2882,7 +2882,7 @@ test('Patience: the Hint player keeps all 52 cards in play and sometimes wins', 
  * The hall saves an engine's plain data fields as JSON and restores them over a
  * fresh init(). Every game that offers saving must come back exactly. */
 
-const SAVED = ['nim', 'kayles', 'sim', 'hanoi', 'fifteen', 'hearts', 'pinochle', 'skat', 'karnoffel', 'ombre', 'conquian', 'cassino', 'chess', 'xiangqi', 'janggi', 'makruk', 'shatranj', 'chaturanga', 'lewischess', 'courier', 'rithmo', 'whist', 'piquet', 'bezique', 'scopa', 'euchre', 'patience', 'draughts', 'tablut', 'halma', 'reversi', 'idraughts', 'hnefatafl',
+const SAVED = ['tangram', 'icosian', 'nim', 'kayles', 'sim', 'hanoi', 'fifteen', 'hearts', 'pinochle', 'skat', 'karnoffel', 'ombre', 'conquian', 'cassino', 'chess', 'xiangqi', 'janggi', 'makruk', 'shatranj', 'chaturanga', 'lewischess', 'courier', 'rithmo', 'whist', 'piquet', 'bezique', 'scopa', 'euchre', 'patience', 'draughts', 'tablut', 'halma', 'reversi', 'idraughts', 'hnefatafl',
   'jungle', 'mutorere', 'oware', 'kalah', 'go', 'morris', 'morabaraba', 'brandubh', 'foxgeese', 'dotsboxes', 'alquerque', 'konane', 'fanorona', 'shogi', 'bao', 'chinese', 'hex', 'gomoku', 'seega', 'baghchal', 'latrunculi', 'mahjong', 'surakarta', 'dara', 'adugo', 'toguz', 'sholo', 'sungka'];
 const dataFields = g => {
   const out = {}, d = Object.getOwnPropertyDescriptors(g);
@@ -4864,4 +4864,45 @@ test('The Fifteen Puzzle: only solvable scrambles are dealt, and Hint brings the
   }
   G.setVariant('easy'); G.init(); const z = G.t.indexOf(0);
   assert.ok(G.legal(0).filter(m => !m.kind).every(m => m.to === z && [1, 4].includes(Math.abs(m.from - z))));
+});
+test('Tangram: every figure has a true solution, pieces may not overlap or stick out, and Hint fills each figure from a wrong start', () => {
+  const G = rules.tangram, area = { B: 2, M: 1, S: 0.5, Q: 1, P: 1 };
+  assert.equal(G.FIGS.length, 8);
+  for (const f of G.FIGS) {
+    assert.deepEqual(f.sol.map(([t]) => t).sort(), ['B', 'B', 'M', 'P', 'Q', 'S', 'S'], f.id);
+    G.setVariant(f.id); G.init();
+    for (let n = 0; n < 7; n++) { // the solution's pieces are the real shapes, and each fits where the solution puts it
+      const [t, q] = f.sol[n], i = G.PIECES.findIndex((u, j) => u === t && !G.placed[j]);
+      let ok = false;
+      for (let fl = 0; fl < 2 && !ok; fl++) for (let k = 0; k < 8 && !ok; k++) { const p = G.poly(t, k, fl); const d = [q[0][0] - p[0][0], q[0][1] - p[0][1]];
+        for (const [qx, qy] of q) { const dx = qx - p[0][0], dy = qy - p[0][1], moved = p.map(([x, y]) => [x + dx, y + dy]); if (moved.every(([x, y]) => q.some(([u, v]) => Math.abs(u - x) < 1e-6 && Math.abs(v - y) < 1e-6))) { G.or[i] = { k, f: fl }; G.hold = i; assert.ok(G.fits(moved), `${f.id}: piece ${n} fits`); G.placed[i] = { k, f: fl, x: dx, y: dy }; ok = true; break; } } void d; }
+      assert.ok(ok, `${f.id}: piece ${n} is a ${t}`);
+    }
+    G.hold = -1;
+  }
+  G.setVariant('square'); G.init(); G.apply({ pl: 0, kind: 'hold', piece: 0 });
+  const ps = G.legal(0).filter(m => m.kind === 'place'); assert.ok(ps.length > 0);
+  G.apply(ps[0]); G.apply({ pl: 0, kind: 'hold', piece: 1 });
+  assert.ok(!G.legal(0).filter(m => m.kind === 'place').some(m => G.fits(G.poly('B', G.or[1].k, G.or[1].f, m.x, m.y), 1) === false), 'every ring offered is a place that fits');
+  assert.ok(!G.fits(G.poly('B', 0, 0, ps[0].x, ps[0].y)), 'not on top of the first');
+  for (const f of G.FIGS) {
+    G.setVariant(f.id); G.init();
+    for (let k = 0; k < 6; k++) { const ms = G.legal(0).filter(m => m.kind !== 'giveup'), pl = ms.filter(m => m.kind === 'place'); G.apply(pl.length ? pl[pl.length - 1] : ms[k % ms.length]); }
+    let n = 0; while (!G.ended() && n++ < 200) G.apply(G.aiPlan()[0]);
+    assert.ok(G.ended() && G.final().winner === 0 && G.down === 7, `${f.id} filled`);
+  }
+});
+test('The Icosian Game: thirty voyages; every row of five can be finished; the Scribe\'s Sharp five leave the fewest ways', () => {
+  const G = rules.icosian;
+  assert.equal(G.EDGES.length, 30); assert.ok(G.N.every(n => n.length === 3));
+  G.setVariant('free'); G.init(); G.path = [0]; assert.equal(G.count(), 60, 'thirty voyages, each two ways round');
+  rules.setLevel('sharp'); G.setVariant('five'); G.init();
+  assert.equal(G.path.length, 5); assert.equal(G.fixed, 5); assert.equal(G.count(), 2);
+  assert.ok(G.path.every((v, k) => !k || G.N[G.path[k - 1]].includes(v)), 'five in a row along the lines');
+  assert.ok(!G.legal(0).some(m => m.kind === 'lift'), 'the Scribe\'s pegs cannot be taken back');
+  const first = G.legal(0).find(m => m.v !== undefined); G.apply(first); assert.ok(G.legal(0).some(m => m.kind === 'lift'));
+  G.apply({ pl: 0, kind: 'lift' }); assert.equal(G.path.length, 5);
+  let n = 0; while (!G.ended() && n++ < 100) G.apply(G.aiPlan()[0]);
+  assert.equal(G.path.length, 20); assert.ok(G.N[G.path[19]].includes(G.path[0])); assert.equal(new Set(G.path).size, 20); assert.equal(G.final().winner, 0);
+  G.setVariant('free'); G.init(); assert.equal(G.legal(0).filter(m => m.v !== undefined).length, 20);
 });

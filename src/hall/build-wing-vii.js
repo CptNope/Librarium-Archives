@@ -102,3 +102,73 @@ function buildFifteen(group) {
   group.userData.display = shown;
   return TOP + 0.012;
 }
+
+/* --- Tangram: a black lacquered board with the figure inlaid in dark wood, and at your right a box holding the
+ * seven pale pieces as the square they were cut from. TG_U metres to a small triangle's leg. A figure is drawn in
+ * its own frame, turned by its tilt, and centred on the left of the board. */
+const TG_U = 0.05, TG_FIG = V3(-0.12, 0, 0.0), TG_BOX = V3(0.24, 0, -0.07), TGM_H = 0.007;
+const tgFrame = fig => { // engine (x, y) to the board's (x, z), for this figure
+  const a = (fig.tilt || 0) * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), pts = fig.sol.flatMap(([, q]) => q).map(([x, y]) => [x * c - y * s, x * s + y * c]);
+  const mx = (Math.min(...pts.map(p => p[0])) + Math.max(...pts.map(p => p[0]))) / 2, my = (Math.min(...pts.map(p => p[1])) + Math.max(...pts.map(p => p[1]))) / 2;
+  return ([x, y]) => [TG_FIG.x + (x * c - y * s - mx) * TG_U, TG_FIG.z - (x * s + y * c - my) * TG_U];
+};
+// The box: the pieces in the square, as the figure 'square' lays them out, a little smaller.
+const tgBoxFrame = () => { const a = Math.PI / 4, c = Math.cos(a), s = Math.sin(a); return ([x, y]) => [TG_BOX.x + ((x - 2) * c - (y - 2) * s) * TG_U * 0.92, TG_BOX.z - ((x - 2) * s + (y - 2) * c) * TG_U * 0.92]; };
+const tgHome = () => { const sq = R.tangram.FIGS[0], used = new Set(); return R.tangram.PIECES.map(t => { const n = sq.sol.findIndex(([u], j) => u === t && !used.has(j)); used.add(n); return sq.sol[n][1]; }); };
+// A flat prism over a polygon given in board (x, z): the mesh sits at its centroid.
+function tgSlab(pts, h, mat) {
+  const cx = pts.reduce((a, p) => a + p[0], 0) / pts.length, cz = pts.reduce((a, p) => a + p[1], 0) / pts.length;
+  const sh = new THREE.Shape(pts.map(([x, z]) => new THREE.Vector2(x - cx, -(z - cz))));
+  const g = h ? new THREE.ExtrudeGeometry(sh, { depth: h, bevelEnabled: true, bevelThickness: 0.0008, bevelSize: 0.0008, bevelSegments: 1 }) : new THREE.ShapeGeometry(sh);
+  const m = new THREE.Mesh(g, mat); m.rotation.x = -Math.PI / 2; m.position.set(cx, 0, cz); m.userData.c = V3(cx, 0, cz); return m;
+}
+const tgPieceMat = () => new THREE.MeshStandardMaterial({ color: 0xead6a8, roughness: 0.45 });
+const tgInlay = new THREE.MeshStandardMaterial({ color: 0x3b2414, roughness: 0.75 }), TG_HAND = V3(0.24, 0, 0.12); // the held piece, between the figure and the box
+function tgFigure(group, fig) { // the figure's dark inlay
+  const f = tgFrame(fig), out = [];
+  for (const [, q] of fig.sol) { const m = tgSlab(q.map(f), 0, tgInlay); m.position.y = TOP + 0.0204; group.add(m); out.push(m); }
+  // a pale line round the figure's edge would give the answer away; the pieces of the inlay meet without seams
+  return out;
+}
+function buildTangram(group) {
+  const lac = new THREE.MeshStandardMaterial({ color: 0x0e0605, roughness: 0.3, metalness: 0.05 });
+  const board = new THREE.Mesh(new THREE.BoxGeometry(0.74, 0.02, 0.42), lac); board.position.y = TOP + 0.01; group.add(board);
+  const rim = new THREE.MeshStandardMaterial({ color: 0x4a100b, roughness: 0.35 });
+  const box = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.008, 0.16), rim); box.position.set(TG_BOX.x, TOP + 0.024, TG_BOX.z); group.add(box);
+  const plate = new THREE.Mesh(new THREE.PlaneGeometry(0.2, 0.05), new THREE.MeshStandardMaterial({ map: plaqueTex('七巧圖 · Tangram', 'Seven boards of skill'), metalness: 0.5, roughness: 0.45 }));
+  plate.position.set(-0.12, TOP + 0.01, 0.2105); group.add(plate);
+  const shown = tgFigure(group, R.tangram.FIGS[0]);
+  const bf = tgBoxFrame(); tgHome().forEach(q => { const m = tgSlab(q.map(bf), TGM_H, tgPieceMat()); m.position.y = TOP + 0.028; group.add(m); shown.push(m); });
+  group.userData.display = shown;
+  return TOP + 0.028;
+}
+
+/* --- The Icosian Game: Jaques's flat board of 1859, a round of mahogany with the dodecahedron's thirty lines
+ * inlaid in brass, twenty holes, and twenty ivory pegs numbered 1 to 20 in a rack. A red cord runs from peg to peg. */
+const IC_R = 0.17;
+const icAt = v => { const [x, y] = R.icosian.XY[v]; return V3(x * IC_R, TOP + 0.03, -y * IC_R); };
+const icRack = n => V3(0.26 + ((n - 1) % 2) * 0.03, TOP + 0.03, -0.14 + ((n - 1) >> 1) * 0.03);
+const icPegFaces = {};
+function icPeg(n) {
+  if (!icPegFaces[n]) icPegFaces[n] = tex(64, 64, (g, w) => { g.fillStyle = '#f2e8d0'; g.fillRect(0, 0, w, w); g.fillStyle = '#2a1a10'; g.font = 'bold 34px "Amethysta", Georgia, serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(n), w / 2, w / 2 + 2); });
+  const side = new THREE.MeshStandardMaterial({ color: 0xece0c4, roughness: 0.35 }), top = new THREE.MeshStandardMaterial({ map: icPegFaces[n], roughness: 0.35 });
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(0.0105, 0.009, 0.026, 18), [side, top, side]); m.userData.mats = [side, top]; m.userData.n = n; return m;
+}
+function icCord(a, b) { // a length of red cord from peg top to peg top
+  const len = a.distanceTo(b), m = new THREE.Mesh(new THREE.CylinderGeometry(0.0022, 0.0022, len, 6), new THREE.MeshStandardMaterial({ color: 0xa3201a, roughness: 0.6 }));
+  m.position.copy(a).add(b).multiplyScalar(0.5); m.quaternion.setFromUnitVectors(V3(0, 1, 0), b.clone().sub(a).normalize()); return m;
+}
+function buildIcosian(group) {
+  const mah = new THREE.MeshStandardMaterial({ color: 0x5a2516, roughness: 0.4 });
+  const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.205, 0.21, 0.022, 64), mah); disc.position.y = TOP + 0.011; group.add(disc);
+  const brass = new THREE.MeshStandardMaterial({ color: 0xc9a24a, metalness: 0.8, roughness: 0.3 });
+  for (const [a, b] of R.icosian.EDGES) { const A = icAt(a), B = icAt(b); A.y = B.y = TOP + 0.0225; const l = A.distanceTo(B); const m = new THREE.Mesh(new THREE.BoxGeometry(l, 0.001, 0.003), brass); m.position.copy(A).add(B).multiplyScalar(0.5); m.rotation.y = -Math.atan2(B.z - A.z, B.x - A.x); group.add(m); }
+  const hole = new THREE.MeshStandardMaterial({ color: 0x120804, roughness: 0.9 });
+  for (let v = 0; v < 20; v++) { const h = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.009, 0.002, 16), hole); h.position.copy(icAt(v)); h.position.y = TOP + 0.0225; group.add(h); }
+  const rack = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.016, 0.32), mah); rack.position.set(0.275, TOP + 0.008, 0.005); group.add(rack);
+  const plate = new THREE.Mesh(new THREE.PlaneGeometry(0.2, 0.05), new THREE.MeshStandardMaterial({ map: plaqueTex('The Icosian Game', 'Jaques & Son, 1859'), metalness: 0.5, roughness: 0.45 }));
+  plate.position.set(-0.13, TOP + 0.001, 0.2); plate.rotation.x = -Math.PI / 2; group.add(plate);
+  const shown = []; for (let n = 1; n <= 20; n++) { const p = icPeg(n); p.position.copy(icRack(n)); group.add(p); shown.push(p); }
+  group.userData.display = shown;
+  return TOP + 0.022;
+}
