@@ -188,6 +188,19 @@ The patent and Wikipedia's card counts agree on the 1906 pack, and Wikipedia giv
 - [Touring](https://healthy.uwaterloo.ca/museum/VirtualExhibits/CardGames/Touring/index.html), University of Waterloo, Elliott Avedon Museum and Archive of Games
 - [Touring, 1947 rules](https://www.houseofgames.ca/Rules/Touring_1958_Rules.html), Parker Brothers, at House of Games
 
+## Sprouts (0.89.0)
+
+| Placard | Claims | Source |
+| --- | --- | --- |
+| Sprouts | John Conway and Michael Paterson, Cambridge, 1967; Gardner's column of July 1967; at most 3n - 1 moves; solved by hand up to seven spots; the conjecture that the first player wins when n leaves 3, 4 or 5 on division by six, borne out by every computed value and not proved | Julien Lemoine and Simon Viennot, "Computer analysis of Sprouts with nimbers" (2010); *Scientific American* 217(1), July 1967, p. 112; Gardner's own column of October 1970, which looks back to it; the hall's own search, which agrees for one to five spots |
+
+Wikipedia's article says the game was invented "in the early 1960s". Lemoine and Viennot give 1967, and Joseph Malkevitch of York College gives the day, 21 February 1967; the placard says 1967.
+
+- [Computer analysis of Sprouts with nimbers](https://arxiv.org/abs/1008.2320), Lemoine and Viennot
+- [Mathematical Games, July 1967](https://www.scientificamerican.com/article/mathematical-games-1967-07/), *Scientific American*
+- [Sprouts!](https://www.york.cuny.edu/~malk/tidbits/tidbit-sprouts.html), Joseph Malkevitch, York College (CUNY)
+- [Sprouts (game)](https://en.wikipedia.org/wiki/Sprouts_(game)), Wikipedia
+
 ## Tangram and the Icosian Game (0.88.0)
 
 | Placard | Claims | Source |

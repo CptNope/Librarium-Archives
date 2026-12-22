@@ -132,7 +132,7 @@ const HOTSEAT = new Set(['gin', 'ecarte', 'scopa', 'cassino', 'conquian', 'pique
   // dice games too: each player throws for themselves
   'ur', 'senet', 'tables', 'goose', 'snakes', 'yut', 'pachisi', 'ludo', 'tab', 'hounds', 'patolli', 'mansion', 'lifegame', 'nard', 'xii', 'hazard', 'landlord', 'zohnahl', 'puluc', 'mehen', 'liubo',
   // Wing VII's games for two
-  'nim', 'kayles', 'sim']);
+  'nim', 'kayles', 'sprouts', 'sim']);
 // (At Faro a second punter may be a friend; alone at the table there is nobody to choose.)
 const friendOn = g => HOTSEAT.has(g.id) && ((store.opponent || {})[g.id] === 'friend') && !(g.playersDefault && playersChosen(g).n < 2);
 /* Tables where the number of players is chosen (an engine with maxPlayers): how many play, and for each seat

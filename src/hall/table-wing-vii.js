@@ -211,3 +211,45 @@ const ICOSIAN_P = {
   },
   score: () => { const G = GAMES.icosian; return [['Pegs', `${G.path.length} of 20`], ['Taken back', G.lifts], G.fixed ? 'the Scribe laid 1 to 5' : 'started anywhere']; },
 };
+
+const SPROUTS_P = {
+  camW: 0.6, camD: 0.5, camElev: 74, ringScale: 0.3, markScale: 0.34,
+  lastSpot() { const G = GAMES.sprouts, s = G.spots[G.newest]; return s ? sprtAt(s.x, s.y) : null; },
+  intro() { return 'You move first. ' + this.prompt(); },
+  prompt: () => 'Click a spot to see the lines you could draw from it. Whoever draws the last line wins.',
+  choosePrompt: () => 'Click a ring to draw that line, with a new spot there; or click another spot.',
+  setup(ex) {
+    const G = GAMES.sprouts;
+    ex.group.userData.display.forEach(m => { m.visible = false; });
+    this.clear(ex); this.ex = ex; this.spot = []; this.line = [];
+    G.lines.forEach(l => this.addLine(sprtEven(l.pts)));
+    G.spots.forEach(s => this.addSpot(s)); this.tint();
+  },
+  clear(ex) { (ex.pieces || []).forEach(m => { ex.group.remove(m); m.geometry.dispose(); }); ex.pieces = []; },
+  leave(ex) { ex.group.userData.display.forEach(m => { m.visible = true; }); this.clear(ex); },
+  addLine(even) { const m = sprtLay(sprtRibbon(SPRT_INK), even); m.userData.even = even; this.ex.group.add(m); this.ex.pieces.push(m); this.line.push(m); return m; },
+  addSpot(s) { const m = sprtSpot(); m.position.copy(sprtAt(s.x, s.y)); this.ex.group.add(m); this.ex.pieces.push(m); this.spot.push(m); return m; },
+  tint() { const G = GAMES.sprouts; this.spot.forEach((m, v) => m.material.color.setHex(G.ends(v) > 2 ? 0x3f372e : 0x0c0a08)); }, // a spot with three lines is spent
+  meshesFor(m) { return m.a === m.b ? [this.spot[m.a]] : [this.spot[m.a], this.spot[m.b]]; },
+  ringFor(m) { const r = GAMES.sprouts.route(m.id); return sprtAt(r.x, r.y); },
+  // The way each line would go, faint, for as long as its ring is up.
+  ringExtra(m) { const r = GAMES.sprouts.route(m.id); return sprtLay(sprtRibbon(new THREE.MeshBasicMaterial({ color: 0x9a4a00, transparent: true, opacity: 0.75, depthWrite: false, side: THREE.DoubleSide }), 0.0026), sprtEven(r.pts), 0.0008); },
+  async play(m) {
+    const G = GAMES.sprouts, r = G.route(m.id), d = G.drawn(m.id), whole = sprtEven(r.pts), pen = sprtLay(sprtRibbon(SPRT_INK), whole), n = pen.geometry.index.count;
+    const res = G.apply(m);
+    pen.geometry.setDrawRange(0, 0); this.ex.group.add(pen); this.ex.pieces.push(pen);
+    await tween(0.55, k => pen.geometry.setDrawRange(0, Math.ceil(k * n / 6) * 6));
+    this.ex.group.remove(pen); this.ex.pieces.splice(this.ex.pieces.indexOf(pen), 1); pen.geometry.dispose();
+    d.lines.slice(-2).forEach(l => this.addLine(sprtEven(l.pts))); this.addSpot(d.spots[d.spots.length - 1]); this.tint();
+    sfx.place && sfx.place();
+    // The drawing moves over to leave room for the next line.
+    const from = this.line.map(x => x.userData.even), to = G.lines.map(l => sprtEven(l.pts)), s0 = this.spot.map(x => x.position.clone()), s1 = G.spots.map(s => sprtAt(s.x, s.y));
+    await tween(0.5, k => {
+      this.line.forEach((x, i) => sprtLay(x, from[i].map((p, q) => [p[0] + (to[i][q][0] - p[0]) * k, p[1] + (to[i][q][1] - p[1]) * k])));
+      this.spot.forEach((x, i) => x.position.lerpVectors(s0[i], s1[i], k));
+    });
+    this.line.forEach((x, i) => { x.userData.even = to[i]; sprtLay(x, to[i]); }); this.spot.forEach((x, i) => x.position.copy(s1[i]));
+    return res;
+  },
+  score: () => { const G = GAMES.sprouts; return [['Lines drawn', G.turns], ['Live spots', G.spots.filter((_, v) => G.ends(v) < 3).length], `at most ${3 * +G.variant - 1} moves`]; },
+};

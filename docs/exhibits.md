@@ -2,7 +2,7 @@
 
 The Archives are one long hall in seven wings, walked in date order from the first board games to games still played around the world today. Each exhibit has a placard (history, dates and how sure we are of the rules) and, where the rules are known well enough, a table where the visitor plays the Scribe.
 
-**116 exhibits, 112 of them playable.** Each one also has [a page of its own](games/README.md), with a turn diagram, the rules as played and the Scribe's notes. The hall ends at a lectern featuring Librarium's own games (Phoenix Farm, Calendra, The Great Chase and Royal Threadcount) under an arch signed *Different fables for different tables*.
+**117 exhibits, 113 of them playable.** Each one also has [a page of its own](games/README.md), with a turn diagram, the rules as played and the Scribe's notes. The hall ends at a lectern featuring Librarium's own games (Phoenix Farm, Calendra, The Great Chase and Royal Threadcount) under an arch signed *Different fables for different tables*.
 
 ```mermaid
 pie showData
@@ -13,7 +13,7 @@ pie showData
     "Wing IV · 28 of 30" : 30
     "Wing V · 21 of 21" : 21
     "Wing VI · 29 of 29" : 29
-    "Wing VII · 7 of 7" : 7
+    "Wing VII · 8 of 8" : 8
 ```
 
 ```mermaid
@@ -436,7 +436,7 @@ Rule choices:
 
 ## Wing VII: Games of Reason (c. 1813–1969 CE)
 
-Puzzles and games that mathematicians made, solved or named. They have no dice and nothing hidden; the games for two have a theory that says who wins, and the Scribe plays it. One more is planned: Sprouts (see [proposed exhibits](proposed-exhibits.md)).
+Puzzles and games that mathematicians made, solved or named. They have no dice and nothing hidden; the games for two have a theory that says who wins, and the Scribe plays it.
 
 ```mermaid
 mindmap
@@ -449,6 +449,7 @@ mindmap
     Games for two
       Nim
       Kayles
+      Sprouts
       Sim
 ```
 
@@ -460,6 +461,7 @@ mindmap
 | The Tower of Hanoi | 1883 CE | Still sold | Playable with three to eight discs, against the fewest moves |
 | Nim | named 1901 CE (Bouton) | Still played | Playable: Bouton's heaps, Marienbad's rows or four larger heaps, normal or misère |
 | Kayles | 1907 CE (Dudeney) | Rules survive in print | Playable: Dudeney's row of thirteen with the second down, a full row, or ten |
+| Sprouts | 1967 CE (Conway and Paterson) | Still played | Playable from two to five spots |
 | Sim | 1969 CE (Simmons) | Still played | Playable: six dots and fifteen lines in red and blue |
 
 Rule choices:
@@ -470,6 +472,7 @@ Rule choices:
 - **The Tower of Hanoi:** the tower starts on the left-hand peg and is finished on the right-hand one, as Lucas's box asks. Five discs by default; eight, as sold in 1883, is a choice.
 - **Nim:** Bouton's three heaps of 3, 4 and 5 are the hall's choice (Bouton gives no fixed start), as are the four heaps of 5, 7, 9 and 11; the rows of 1, 3, 5 and 7 are the film's. The misère switch is Bouton's own variant.
 - **Kayles:** Dudeney's own set-up, the second pin down, is the default; the full row and the row of ten are the hall's.
+- **Sprouts:** lines are chosen, not drawn freehand. The hall works out every line that makes a difference to the game (which spots it joins, and which it shuts away from which) and offers one drawing of each; now and then, on a crowded sheet, it cannot find room to draw one of them, and leaves it out, but it never ends a game while a line could still be drawn. After each move the drawing shifts a little to leave room.
 - **Sim:** red, the visitor, draws first, so against the Scribe at Sharp the visitor cannot win; at a friend's table the second player has the edge.
 
 ## Not yet playable

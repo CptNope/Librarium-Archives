@@ -172,3 +172,45 @@ function buildIcosian(group) {
   group.userData.display = shown;
   return TOP + 0.022;
 }
+
+/* --- Sprouts: a sheet of paper on a slope, with a pencil. The drawing is the engine's (spots and lines on a sheet from
+ * -1 to 1), each line laid as a flat ribbon of SPRT_K points so that it can glide when the drawing makes room. */
+const SPRT_U = 0.27, SPRT_K = 40, SPRT_INK = new THREE.MeshBasicMaterial({ color: 0x0c0a08, side: THREE.DoubleSide });
+const sprtAt = (x, y, h = 0) => V3(x * SPRT_U, TOP + 0.0212 + h, -y * SPRT_U);
+function sprtEven(pts) { // the line rounded off, as SPRT_K points evenly spaced along it
+  let p = pts; for (let t = 0; t < 2; t++) { const q = [p[0]]; for (let k = 0; k + 1 < p.length; k++) { const [a, b] = [p[k], p[k + 1]]; if (k) q.push([a[0] * 0.75 + b[0] * 0.25, a[1] * 0.75 + b[1] * 0.25]); if (k + 2 < p.length) q.push([a[0] * 0.25 + b[0] * 0.75, a[1] * 0.25 + b[1] * 0.75]); } q.push(p[p.length - 1]); p = q; }
+  const at = [0]; for (let k = 1; k < p.length; k++) at.push(at[k - 1] + Math.hypot(p[k][0] - p[k - 1][0], p[k][1] - p[k - 1][1]));
+  const out = [], len = at[at.length - 1] || 1; let k = 0;
+  for (let n = 0; n < SPRT_K; n++) { const d = len * n / (SPRT_K - 1); while (k + 2 < p.length && at[k + 1] < d) k++; const u = Math.min(1, (d - at[k]) / (at[k + 1] - at[k] || 1)); out.push([p[k][0] + (p[k + 1][0] - p[k][0]) * u, p[k][1] + (p[k + 1][1] - p[k][1]) * u]); }
+  return out;
+}
+function sprtRibbon(mat, w = 0.0046) {
+  const g = new THREE.BufferGeometry(), idx = []; g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(SPRT_K * 6), 3));
+  for (let k = 0; k + 1 < SPRT_K; k++) idx.push(2 * k, 2 * k + 1, 2 * k + 2, 2 * k + 1, 2 * k + 3, 2 * k + 2);
+  g.setIndex(idx); const m = new THREE.Mesh(g, mat); m.userData.w = w; m.frustumCulled = false; return m;
+}
+function sprtLay(m, pts, h = 0) { // lay a ribbon along its points
+  const a = m.geometry.attributes.position, w = m.userData.w / 2;
+  for (let k = 0; k < SPRT_K; k++) {
+    const A = pts[Math.max(0, k - 1)], B = pts[Math.min(SPRT_K - 1, k + 1)], dx = B[0] - A[0], dy = B[1] - A[1], l = Math.hypot(dx, dy) || 1, p = sprtAt(pts[k][0], pts[k][1], h), nx = -dy / l * w, nz = -dx / l * w;
+    a.setXYZ(2 * k, p.x + nx, p.y, p.z + nz); a.setXYZ(2 * k + 1, p.x - nx, p.y, p.z - nz);
+  }
+  a.needsUpdate = true; return m;
+}
+function sprtSpot() { const mat = new THREE.MeshStandardMaterial({ color: 0x0c0a08, roughness: 0.9 }), m = new THREE.Mesh(new THREE.CylinderGeometry(0.0085, 0.0085, 0.003, 24), mat); m.userData.mats = [mat]; return m; }
+function buildSprouts(group) {
+  const slope = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.02, 0.68), MAT.woodDark); slope.position.y = TOP + 0.01; group.add(slope);
+  topPlane(group, 0.6, 0.6, TOP + 0.0205, tex(512, 512, (g, w) => {
+    g.fillStyle = '#f4eedd'; g.fillRect(0, 0, w, w); g.strokeStyle = 'rgba(90,110,140,.16)'; g.lineWidth = 1;
+    for (let k = 1; k < 20; k++) { const q = k * w / 20; g.beginPath(); g.moveTo(q, 0); g.lineTo(q, w); g.moveTo(0, q); g.lineTo(w, q); g.stroke(); }
+    g.font = 'italic 20px "Amethysta", serif'; g.fillStyle = '#5a4a3a'; g.textAlign = 'center'; g.fillText('SPROUTS', w / 2, w - 8);
+  }), { roughness: 0.92 });
+  const pencil = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, 0.17, 6), new THREE.MeshStandardMaterial({ color: 0xc8922a, roughness: 0.5 })); pencil.rotation.z = Math.PI / 2; pencil.position.set(0.1, TOP + 0.0245, 0.32); group.add(pencil);
+  // On show: a finished game from three spots, 7 lines long.
+  const shown = [], lines = [[[-0.264,0.143],[-0.366,0.25],[-0.461,0.249],[-0.549,0.166],[-0.556,0.053],[-0.504,-0.035]],[[-0.504,-0.035],[-0.403,-0.035],[-0.358,-0.016],[-0.327,0.009],[-0.297,0.047],[-0.264,0.143]],[[-0.264,0.143],[-0.352,0.131],[-0.377,0.128],[-0.45,0.147]],[[-0.45,0.147],[-0.449,0.072],[-0.462,0.045],[-0.504,-0.035]],[[-0.047,-0.553],[-0.148,-0.552],[-0.194,-0.555],[-0.291,-0.583]],[[-0.291,-0.583],[-0.219,-0.654],[-0.175,-0.668],[-0.136,-0.664],[-0.096,-0.64],[-0.047,-0.553]],[[-0.201,-0.107],[-0.349,-0.174],[-0.453,-0.19],[-0.557,-0.174],[-0.638,-0.107],[-0.682,-0.018],[-0.698,0.082],[-0.683,0.183],[-0.634,0.278],[-0.552,0.352],[-0.449,0.397],[-0.285,0.422]],[[-0.285,0.422],[-0.201,0.299],[-0.15,0.238],[-0.12,0.158],[-0.133,0.073],[-0.172,-0.01],[-0.201,-0.107]],[[-0.201,-0.107],[-0.102,-0.093],[-0.062,-0.067],[-0.038,-0.038],[-0.011,0],[0.058,0.073]],[[0.058,0.073],[0.027,0.224],[-0.01,0.303],[-0.064,0.37],[-0.134,0.417],[-0.285,0.422]],[[-0.291,-0.583],[-0.276,-0.475],[-0.229,-0.377]],[[-0.229,-0.377],[-0.143,-0.431],[-0.095,-0.463],[-0.047,-0.553]],[[-0.229,-0.377],[-0.153,-0.31],[-0.11,-0.288],[-0.074,-0.274],[-0.031,-0.259],[0.052,-0.226]],[[0.052,-0.226],[0.086,-0.144],[0.1,-0.102],[0.106,-0.064],[0.102,-0.017],[0.058,0.073]]];
+  const spots = [[-0.264,0.143],[-0.201,-0.107],[-0.047,-0.553],[-0.504,-0.035],[-0.45,0.147],[-0.291,-0.583],[-0.285,0.422],[0.058,0.073],[-0.229,-0.377],[0.052,-0.226]];
+  lines.forEach(l => { const m = sprtLay(sprtRibbon(SPRT_INK), sprtEven(l)); group.add(m); shown.push(m); });
+  spots.forEach(([x, y]) => { const m = sprtSpot(); m.position.copy(sprtAt(x, y)); group.add(m); shown.push(m); });
+  group.userData.display = shown;
+  return TOP + 0.021;
+}

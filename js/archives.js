@@ -6923,9 +6923,9 @@ const STOPS = [
     eyebrow: 'Wing VII · Librarium Archives', status: null, begin: 'tangram',
     body: [
       'Every game in the other wings was made for play, and some later fell into a mathematician\'s hands. These were made, solved or named by the mathematicians themselves: puzzles for one that hide a proof, and games for two where one side can always win, if only you knew how.',
-      'Seven tables are open: Tangram, the Icosian Game, the Fifteen Puzzle, the Tower of Hanoi, Nim, Kayles and Sim. The Scribe plays the games for two as their theories say they should be played, and at Sharp it cannot be beaten where the theory says it cannot. Sprouts, the youngest, is on its way.'
+      'Eight tables: Tangram, the Icosian Game, the Fifteen Puzzle, the Tower of Hanoi, Nim, Kayles, Sprouts and Sim. The Scribe plays the games for two as their theories say they should be played, and at Sharp it cannot be beaten where the theory says it cannot.'
     ],
-    facts: [['Tables', 'Tangram, the Icosian Game, the Fifteen Puzzle, the Tower of Hanoi, Nim, Kayles, Sim'], ['To come', 'Sprouts']],
+    facts: [['Tables', 'Tangram, the Icosian Game, the Fifteen Puzzle, the Tower of Hanoi, Nim, Kayles, Sprouts, Sim']],
   },
   { id: 'tangram', wing: 7, title: 'Tangram', date: 'by 1813 CE', rail: 'Tangram',
     eyebrow: 'China · then the world', status: ['known', 'Still played'], game: 'tangram',
@@ -6981,6 +6981,15 @@ const STOPS = [
     ],
     facts: [['Players', 'Two'], ['Pins', 'Thirteen, the second down'], ['Move', 'One pin, or two side by side'], ['Win', 'Knock down the last pin']],
     build: buildKayles },
+  { id: 'sprouts', wing: 7, title: 'Sprouts', date: '1967 CE', rail: 'Sprouts',
+    eyebrow: 'Cambridge · John Conway and Michael Paterson', status: ['known', 'Still played'], game: 'sprouts',
+    body: [
+      'A few spots on a sheet of paper. Draw a line from one spot to another, or back to itself, without crossing any line, and put a new spot on it; no spot may have more than three lines. Whoever cannot move loses. John Horton Conway and Michael Paterson invented it at Cambridge in 1967, and Martin Gardner took it to the world in Scientific American that July.',
+      'It looks as if it could go on for ever, since every move adds a spot. It cannot: each spot has three lives, a move spends two and gives back one, so a game from n spots is over within 3n - 1 moves.',
+      'What matters is not the shape of a line but which spots it shuts away from which, and that makes Sprouts a game of topology. It is hard to work out: by hand only up to seven spots have been solved. Computers have reached far beyond, and every answer fits one conjecture: the first player wins when the number of spots leaves 3, 4 or 5 on division by six. No one has proved it.'
+    ],
+    facts: [['Players', 'Two'], ['Start', 'Two to five spots here'], ['Win', 'Draw the last line'], ['Perfect play', 'First player wins from 3, 4 or 5 spots; second from 2']],
+    build: buildSprouts },
   { id: 'sim', wing: 7, title: 'Sim', date: '1969 CE', rail: 'Sim',
     eyebrow: 'United States · Gustavus J. Simmons', status: ['known', 'Still played'], game: 'sim',
     body: [
@@ -7051,7 +7060,7 @@ const SENET = Object.assign(SENET_RULES, {
   pieceH: 0,
 });
 const R = window.LibrariumRules;
-const GAMES = { tangram: R.tangram, icosian: R.icosian, nim: R.nim, kayles: R.kayles, sim: R.sim, hanoi: R.hanoi, fifteen: R.fifteen, ur: UR, senet: SENET, morris: R.morris, oware: R.oware, brandubh: R.brandubh, tables: R.tables, shatranj: R.shatranj, foxgeese: R.foxgeese, draughts: R.draughts, goose: R.goose, reversi: R.reversi, dotsboxes: R.dotsboxes, halma: R.halma, go: R.go, alquerque: R.alquerque, xiangqi: R.xiangqi, snakes: R.snakes, tarocchi: R.tarocchi, mutorere: R.mutorere, konane: R.konane, fanorona: R.fanorona, chess: R.chess, shogi: R.shogi, yut: R.yut, pachisi: R.pachisi, mahjong: R.mahjong, bao: R.bao, landlord: R.landlord, chinese: R.chinese, hex: R.hex, gomoku: R.gomoku, dominoes: R.dominoes, tablut: R.tablut, makruk: R.makruk, kalah: R.kalah, cribbage: R.cribbage, morabaraba: R.morabaraba, ludo: R.ludo, janggi: R.janggi, chaturaji: R.chaturaji, seega: R.seega, tab: R.tab, baghchal: R.baghchal, fourseasons: R.fourseasons, hounds: R.hounds, latrunculi: R.latrunculi, patolli: R.patolli, mansion: R.mansion, lifegame: R.lifegame, jungle: R.jungle, chaturanga: R.chaturanga, whist: R.whist, rithmo: R.rithmo, lewischess: R.lewischess, courier: R.courier, hazard: R.hazard, piquet: R.piquet, bezique: R.bezique, scopa: R.scopa, euchre: R.euchre, patience: R.patience, karnoffel: R.karnoffel, ombre: R.ombre, conquian: R.conquian, cassino: R.cassino, hearts: R.hearts, pinochle: R.pinochle, skat: R.skat, nard: R.nard, xii: R.xii, koikoi: R.koikoi, idraughts: R.idraughts, hnefatafl: R.hnefatafl, primero: R.primero, madiao: R.madiao, popejoan: R.popejoan, nainjaune: R.nainjaune, bellhammer: R.bellhammer, lattaque: R.lattaque, ganjifa: R.ganjifa, zohnahl: R.zohnahl, faro: R.faro, ecarte: R.ecarte, gin: R.gin, spades: R.spades, bridge: R.bridge, touring: R.touring, puluc: R.puluc, salvo: R.salvo, poker: R.poker, mehen: R.mehen, surakarta: R.surakarta, vingtun: R.vingtun, liubo: R.liubo, pegs: R.pegs, dudo: R.dudo, dara: R.dara, adugo: R.adugo, toguz: R.toguz, sholo: R.sholo, sungka: R.sungka, durak: R.durak, generala: R.generala, tiengow: R.tiengow, kriegspiel: R.kriegspiel };
+const GAMES = { sprouts: R.sprouts, tangram: R.tangram, icosian: R.icosian, nim: R.nim, kayles: R.kayles, sim: R.sim, hanoi: R.hanoi, fifteen: R.fifteen, ur: UR, senet: SENET, morris: R.morris, oware: R.oware, brandubh: R.brandubh, tables: R.tables, shatranj: R.shatranj, foxgeese: R.foxgeese, draughts: R.draughts, goose: R.goose, reversi: R.reversi, dotsboxes: R.dotsboxes, halma: R.halma, go: R.go, alquerque: R.alquerque, xiangqi: R.xiangqi, snakes: R.snakes, tarocchi: R.tarocchi, mutorere: R.mutorere, konane: R.konane, fanorona: R.fanorona, chess: R.chess, shogi: R.shogi, yut: R.yut, pachisi: R.pachisi, mahjong: R.mahjong, bao: R.bao, landlord: R.landlord, chinese: R.chinese, hex: R.hex, gomoku: R.gomoku, dominoes: R.dominoes, tablut: R.tablut, makruk: R.makruk, kalah: R.kalah, cribbage: R.cribbage, morabaraba: R.morabaraba, ludo: R.ludo, janggi: R.janggi, chaturaji: R.chaturaji, seega: R.seega, tab: R.tab, baghchal: R.baghchal, fourseasons: R.fourseasons, hounds: R.hounds, latrunculi: R.latrunculi, patolli: R.patolli, mansion: R.mansion, lifegame: R.lifegame, jungle: R.jungle, chaturanga: R.chaturanga, whist: R.whist, rithmo: R.rithmo, lewischess: R.lewischess, courier: R.courier, hazard: R.hazard, piquet: R.piquet, bezique: R.bezique, scopa: R.scopa, euchre: R.euchre, patience: R.patience, karnoffel: R.karnoffel, ombre: R.ombre, conquian: R.conquian, cassino: R.cassino, hearts: R.hearts, pinochle: R.pinochle, skat: R.skat, nard: R.nard, xii: R.xii, koikoi: R.koikoi, idraughts: R.idraughts, hnefatafl: R.hnefatafl, primero: R.primero, madiao: R.madiao, popejoan: R.popejoan, nainjaune: R.nainjaune, bellhammer: R.bellhammer, lattaque: R.lattaque, ganjifa: R.ganjifa, zohnahl: R.zohnahl, faro: R.faro, ecarte: R.ecarte, gin: R.gin, spades: R.spades, bridge: R.bridge, touring: R.touring, puluc: R.puluc, salvo: R.salvo, poker: R.poker, mehen: R.mehen, surakarta: R.surakarta, vingtun: R.vingtun, liubo: R.liubo, pegs: R.pegs, dudo: R.dudo, dara: R.dara, adugo: R.adugo, toguz: R.toguz, sholo: R.sholo, sungka: R.sungka, durak: R.durak, generala: R.generala, tiengow: R.tiengow, kriegspiel: R.kriegspiel };
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
 
 /* --------------------------------------------------------- tweens */
@@ -8018,6 +8027,48 @@ function buildIcosian(group) {
   const shown = []; for (let n = 1; n <= 20; n++) { const p = icPeg(n); p.position.copy(icRack(n)); group.add(p); shown.push(p); }
   group.userData.display = shown;
   return TOP + 0.022;
+}
+
+/* --- Sprouts: a sheet of paper on a slope, with a pencil. The drawing is the engine's (spots and lines on a sheet from
+ * -1 to 1), each line laid as a flat ribbon of SPRT_K points so that it can glide when the drawing makes room. */
+const SPRT_U = 0.27, SPRT_K = 40, SPRT_INK = new THREE.MeshBasicMaterial({ color: 0x0c0a08, side: THREE.DoubleSide });
+const sprtAt = (x, y, h = 0) => V3(x * SPRT_U, TOP + 0.0212 + h, -y * SPRT_U);
+function sprtEven(pts) { // the line rounded off, as SPRT_K points evenly spaced along it
+  let p = pts; for (let t = 0; t < 2; t++) { const q = [p[0]]; for (let k = 0; k + 1 < p.length; k++) { const [a, b] = [p[k], p[k + 1]]; if (k) q.push([a[0] * 0.75 + b[0] * 0.25, a[1] * 0.75 + b[1] * 0.25]); if (k + 2 < p.length) q.push([a[0] * 0.25 + b[0] * 0.75, a[1] * 0.25 + b[1] * 0.75]); } q.push(p[p.length - 1]); p = q; }
+  const at = [0]; for (let k = 1; k < p.length; k++) at.push(at[k - 1] + Math.hypot(p[k][0] - p[k - 1][0], p[k][1] - p[k - 1][1]));
+  const out = [], len = at[at.length - 1] || 1; let k = 0;
+  for (let n = 0; n < SPRT_K; n++) { const d = len * n / (SPRT_K - 1); while (k + 2 < p.length && at[k + 1] < d) k++; const u = Math.min(1, (d - at[k]) / (at[k + 1] - at[k] || 1)); out.push([p[k][0] + (p[k + 1][0] - p[k][0]) * u, p[k][1] + (p[k + 1][1] - p[k][1]) * u]); }
+  return out;
+}
+function sprtRibbon(mat, w = 0.0046) {
+  const g = new THREE.BufferGeometry(), idx = []; g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(SPRT_K * 6), 3));
+  for (let k = 0; k + 1 < SPRT_K; k++) idx.push(2 * k, 2 * k + 1, 2 * k + 2, 2 * k + 1, 2 * k + 3, 2 * k + 2);
+  g.setIndex(idx); const m = new THREE.Mesh(g, mat); m.userData.w = w; m.frustumCulled = false; return m;
+}
+function sprtLay(m, pts, h = 0) { // lay a ribbon along its points
+  const a = m.geometry.attributes.position, w = m.userData.w / 2;
+  for (let k = 0; k < SPRT_K; k++) {
+    const A = pts[Math.max(0, k - 1)], B = pts[Math.min(SPRT_K - 1, k + 1)], dx = B[0] - A[0], dy = B[1] - A[1], l = Math.hypot(dx, dy) || 1, p = sprtAt(pts[k][0], pts[k][1], h), nx = -dy / l * w, nz = -dx / l * w;
+    a.setXYZ(2 * k, p.x + nx, p.y, p.z + nz); a.setXYZ(2 * k + 1, p.x - nx, p.y, p.z - nz);
+  }
+  a.needsUpdate = true; return m;
+}
+function sprtSpot() { const mat = new THREE.MeshStandardMaterial({ color: 0x0c0a08, roughness: 0.9 }), m = new THREE.Mesh(new THREE.CylinderGeometry(0.0085, 0.0085, 0.003, 24), mat); m.userData.mats = [mat]; return m; }
+function buildSprouts(group) {
+  const slope = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.02, 0.68), MAT.woodDark); slope.position.y = TOP + 0.01; group.add(slope);
+  topPlane(group, 0.6, 0.6, TOP + 0.0205, tex(512, 512, (g, w) => {
+    g.fillStyle = '#f4eedd'; g.fillRect(0, 0, w, w); g.strokeStyle = 'rgba(90,110,140,.16)'; g.lineWidth = 1;
+    for (let k = 1; k < 20; k++) { const q = k * w / 20; g.beginPath(); g.moveTo(q, 0); g.lineTo(q, w); g.moveTo(0, q); g.lineTo(w, q); g.stroke(); }
+    g.font = 'italic 20px "Amethysta", serif'; g.fillStyle = '#5a4a3a'; g.textAlign = 'center'; g.fillText('SPROUTS', w / 2, w - 8);
+  }), { roughness: 0.92 });
+  const pencil = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, 0.17, 6), new THREE.MeshStandardMaterial({ color: 0xc8922a, roughness: 0.5 })); pencil.rotation.z = Math.PI / 2; pencil.position.set(0.1, TOP + 0.0245, 0.32); group.add(pencil);
+  // On show: a finished game from three spots, 7 lines long.
+  const shown = [], lines = [[[-0.264,0.143],[-0.366,0.25],[-0.461,0.249],[-0.549,0.166],[-0.556,0.053],[-0.504,-0.035]],[[-0.504,-0.035],[-0.403,-0.035],[-0.358,-0.016],[-0.327,0.009],[-0.297,0.047],[-0.264,0.143]],[[-0.264,0.143],[-0.352,0.131],[-0.377,0.128],[-0.45,0.147]],[[-0.45,0.147],[-0.449,0.072],[-0.462,0.045],[-0.504,-0.035]],[[-0.047,-0.553],[-0.148,-0.552],[-0.194,-0.555],[-0.291,-0.583]],[[-0.291,-0.583],[-0.219,-0.654],[-0.175,-0.668],[-0.136,-0.664],[-0.096,-0.64],[-0.047,-0.553]],[[-0.201,-0.107],[-0.349,-0.174],[-0.453,-0.19],[-0.557,-0.174],[-0.638,-0.107],[-0.682,-0.018],[-0.698,0.082],[-0.683,0.183],[-0.634,0.278],[-0.552,0.352],[-0.449,0.397],[-0.285,0.422]],[[-0.285,0.422],[-0.201,0.299],[-0.15,0.238],[-0.12,0.158],[-0.133,0.073],[-0.172,-0.01],[-0.201,-0.107]],[[-0.201,-0.107],[-0.102,-0.093],[-0.062,-0.067],[-0.038,-0.038],[-0.011,0],[0.058,0.073]],[[0.058,0.073],[0.027,0.224],[-0.01,0.303],[-0.064,0.37],[-0.134,0.417],[-0.285,0.422]],[[-0.291,-0.583],[-0.276,-0.475],[-0.229,-0.377]],[[-0.229,-0.377],[-0.143,-0.431],[-0.095,-0.463],[-0.047,-0.553]],[[-0.229,-0.377],[-0.153,-0.31],[-0.11,-0.288],[-0.074,-0.274],[-0.031,-0.259],[0.052,-0.226]],[[0.052,-0.226],[0.086,-0.144],[0.1,-0.102],[0.106,-0.064],[0.102,-0.017],[0.058,0.073]]];
+  const spots = [[-0.264,0.143],[-0.201,-0.107],[-0.047,-0.553],[-0.504,-0.035],[-0.45,0.147],[-0.291,-0.583],[-0.285,0.422],[0.058,0.073],[-0.229,-0.377],[0.052,-0.226]];
+  lines.forEach(l => { const m = sprtLay(sprtRibbon(SPRT_INK), sprtEven(l)); group.add(m); shown.push(m); });
+  spots.forEach(([x, y]) => { const m = sprtSpot(); m.position.copy(sprtAt(x, y)); group.add(m); shown.push(m); });
+  group.userData.display = shown;
+  return TOP + 0.021;
 }
 const FOXGEESE_P = {
   camW: 1.0,
@@ -13800,7 +13851,49 @@ const ICOSIAN_P = {
   },
   score: () => { const G = GAMES.icosian; return [['Pegs', `${G.path.length} of 20`], ['Taken back', G.lifts], G.fixed ? 'the Scribe laid 1 to 5' : 'started anywhere']; },
 };
-const PRES = { tangram: TANGRAM_P, icosian: ICOSIAN_P, nim: NIM_P, kayles: KAYLES_P, sim: SIM_P, hanoi: HANOI_P, fifteen: FIFTEEN_P, ur: racePresenter(UR), senet: racePresenter(SENET), morris: MORRIS_P, oware: OWARE_P, brandubh: BRANDUBH_P, tables: TABLES_P, shatranj: SHATRANJ_P, foxgeese: FOXGEESE_P, draughts: DRAUGHTS_P, goose: racePresenter(GOOSE), reversi: REVERSI_P, dotsboxes: DOTS_P, halma: HALMA_P, go: GO_P, alquerque: ALQUERQUE_P, xiangqi: XIANGQI_P, snakes: racePresenter(SNAKES), tarocchi: TAROCCHI_P, mutorere: MUTORERE_P, konane: KONANE_P, fanorona: FANORONA_P, chess: CHESS_P, shogi: SHOGI_P, yut: YUT_P, pachisi: PACHISI_P, mahjong: MAHJONG_P, bao: BAO_P, landlord: LANDLORD_P, chinese: CHINESE_P, hex: HEX_P, gomoku: GOMOKU_P, dominoes: DOMINOES_P, tablut: TABLUT_P, makruk: MAKRUK_P, kalah: KALAH_P, cribbage: CRIBBAGE_P, morabaraba: MORABARABA_P, ludo: LUDO_P, janggi: JANGGI_P, chaturaji: CHATURAJI_P, seega: SEEGA_P, tab: TAB_P, baghchal: BAGHCHAL_P, fourseasons: FOURSEASONS_P, hounds: HOUNDS_P, latrunculi: LATRUNCULI_P, patolli: PATOLLI_P, mansion: MANSION_P, lifegame: LIFEGAME_P, jungle: JUNGLE_P, chaturanga: CHATURANGA_P, whist: WHIST_P, rithmo: RITHMO_P, lewischess: LEWIS_P, courier: COURIER_P, hazard: HAZARD_P, piquet: PIQUET_P, bezique: BEZIQUE_P, scopa: SCOPA_P, euchre: EUCHRE_P, patience: PATIENCE_P, karnoffel: KARNOFFEL_P, ombre: OMBRE_P, conquian: CONQUIAN_P, cassino: CASSINO_P, hearts: HEARTS_P, pinochle: PINOCHLE_P, skat: SKAT_P, nard: NARD_P, xii: XII_P, koikoi: KOIKOI_P, idraughts: IDRAUGHTS_P, hnefatafl: HNEFATAFL_P, primero: PRIMERO_P, madiao: MADIAO_P, popejoan: POPEJOAN_P, nainjaune: NAINJAUNE_P, bellhammer: BELLHAMMER_P, lattaque: LATTAQUE_P, ganjifa: GANJIFA_P, zohnahl: ZOHNAHL_P, faro: FARO_P, ecarte: ECARTE_P, gin: GIN_P, spades: SPADES_P, bridge: BRIDGE_P, touring: TOURING_P, puluc: PULUC_P, salvo: SALVO_P, poker: POKER_P, mehen: MEHEN_P, surakarta: SURAKARTA_P, vingtun: VINGTUN_P, liubo: LIUBO_P, pegs: PEGS_P, dudo: DUDO_P, dara: DARA_P, adugo: ADUGO_P, toguz: TOGUZ_P, sholo: SHOLO_P, sungka: SUNGKA_P, durak: DURAK_P, generala: GENERALA_P, tiengow: TIENGOW_P, kriegspiel: KRIEGSPIEL_P };
+
+const SPROUTS_P = {
+  camW: 0.6, camD: 0.5, camElev: 74, ringScale: 0.3, markScale: 0.34,
+  lastSpot() { const G = GAMES.sprouts, s = G.spots[G.newest]; return s ? sprtAt(s.x, s.y) : null; },
+  intro() { return 'You move first. ' + this.prompt(); },
+  prompt: () => 'Click a spot to see the lines you could draw from it. Whoever draws the last line wins.',
+  choosePrompt: () => 'Click a ring to draw that line, with a new spot there; or click another spot.',
+  setup(ex) {
+    const G = GAMES.sprouts;
+    ex.group.userData.display.forEach(m => { m.visible = false; });
+    this.clear(ex); this.ex = ex; this.spot = []; this.line = [];
+    G.lines.forEach(l => this.addLine(sprtEven(l.pts)));
+    G.spots.forEach(s => this.addSpot(s)); this.tint();
+  },
+  clear(ex) { (ex.pieces || []).forEach(m => { ex.group.remove(m); m.geometry.dispose(); }); ex.pieces = []; },
+  leave(ex) { ex.group.userData.display.forEach(m => { m.visible = true; }); this.clear(ex); },
+  addLine(even) { const m = sprtLay(sprtRibbon(SPRT_INK), even); m.userData.even = even; this.ex.group.add(m); this.ex.pieces.push(m); this.line.push(m); return m; },
+  addSpot(s) { const m = sprtSpot(); m.position.copy(sprtAt(s.x, s.y)); this.ex.group.add(m); this.ex.pieces.push(m); this.spot.push(m); return m; },
+  tint() { const G = GAMES.sprouts; this.spot.forEach((m, v) => m.material.color.setHex(G.ends(v) > 2 ? 0x3f372e : 0x0c0a08)); }, // a spot with three lines is spent
+  meshesFor(m) { return m.a === m.b ? [this.spot[m.a]] : [this.spot[m.a], this.spot[m.b]]; },
+  ringFor(m) { const r = GAMES.sprouts.route(m.id); return sprtAt(r.x, r.y); },
+  // The way each line would go, faint, for as long as its ring is up.
+  ringExtra(m) { const r = GAMES.sprouts.route(m.id); return sprtLay(sprtRibbon(new THREE.MeshBasicMaterial({ color: 0x9a4a00, transparent: true, opacity: 0.75, depthWrite: false, side: THREE.DoubleSide }), 0.0026), sprtEven(r.pts), 0.0008); },
+  async play(m) {
+    const G = GAMES.sprouts, r = G.route(m.id), d = G.drawn(m.id), whole = sprtEven(r.pts), pen = sprtLay(sprtRibbon(SPRT_INK), whole), n = pen.geometry.index.count;
+    const res = G.apply(m);
+    pen.geometry.setDrawRange(0, 0); this.ex.group.add(pen); this.ex.pieces.push(pen);
+    await tween(0.55, k => pen.geometry.setDrawRange(0, Math.ceil(k * n / 6) * 6));
+    this.ex.group.remove(pen); this.ex.pieces.splice(this.ex.pieces.indexOf(pen), 1); pen.geometry.dispose();
+    d.lines.slice(-2).forEach(l => this.addLine(sprtEven(l.pts))); this.addSpot(d.spots[d.spots.length - 1]); this.tint();
+    sfx.place && sfx.place();
+    // The drawing moves over to leave room for the next line.
+    const from = this.line.map(x => x.userData.even), to = G.lines.map(l => sprtEven(l.pts)), s0 = this.spot.map(x => x.position.clone()), s1 = G.spots.map(s => sprtAt(s.x, s.y));
+    await tween(0.5, k => {
+      this.line.forEach((x, i) => sprtLay(x, from[i].map((p, q) => [p[0] + (to[i][q][0] - p[0]) * k, p[1] + (to[i][q][1] - p[1]) * k])));
+      this.spot.forEach((x, i) => x.position.lerpVectors(s0[i], s1[i], k));
+    });
+    this.line.forEach((x, i) => { x.userData.even = to[i]; sprtLay(x, to[i]); }); this.spot.forEach((x, i) => x.position.copy(s1[i]));
+    return res;
+  },
+  score: () => { const G = GAMES.sprouts; return [['Lines drawn', G.turns], ['Live spots', G.spots.filter((_, v) => G.ends(v) < 3).length], `at most ${3 * +G.variant - 1} moves`]; },
+};
+const PRES = { sprouts: SPROUTS_P, tangram: TANGRAM_P, icosian: ICOSIAN_P, nim: NIM_P, kayles: KAYLES_P, sim: SIM_P, hanoi: HANOI_P, fifteen: FIFTEEN_P, ur: racePresenter(UR), senet: racePresenter(SENET), morris: MORRIS_P, oware: OWARE_P, brandubh: BRANDUBH_P, tables: TABLES_P, shatranj: SHATRANJ_P, foxgeese: FOXGEESE_P, draughts: DRAUGHTS_P, goose: racePresenter(GOOSE), reversi: REVERSI_P, dotsboxes: DOTS_P, halma: HALMA_P, go: GO_P, alquerque: ALQUERQUE_P, xiangqi: XIANGQI_P, snakes: racePresenter(SNAKES), tarocchi: TAROCCHI_P, mutorere: MUTORERE_P, konane: KONANE_P, fanorona: FANORONA_P, chess: CHESS_P, shogi: SHOGI_P, yut: YUT_P, pachisi: PACHISI_P, mahjong: MAHJONG_P, bao: BAO_P, landlord: LANDLORD_P, chinese: CHINESE_P, hex: HEX_P, gomoku: GOMOKU_P, dominoes: DOMINOES_P, tablut: TABLUT_P, makruk: MAKRUK_P, kalah: KALAH_P, cribbage: CRIBBAGE_P, morabaraba: MORABARABA_P, ludo: LUDO_P, janggi: JANGGI_P, chaturaji: CHATURAJI_P, seega: SEEGA_P, tab: TAB_P, baghchal: BAGHCHAL_P, fourseasons: FOURSEASONS_P, hounds: HOUNDS_P, latrunculi: LATRUNCULI_P, patolli: PATOLLI_P, mansion: MANSION_P, lifegame: LIFEGAME_P, jungle: JUNGLE_P, chaturanga: CHATURANGA_P, whist: WHIST_P, rithmo: RITHMO_P, lewischess: LEWIS_P, courier: COURIER_P, hazard: HAZARD_P, piquet: PIQUET_P, bezique: BEZIQUE_P, scopa: SCOPA_P, euchre: EUCHRE_P, patience: PATIENCE_P, karnoffel: KARNOFFEL_P, ombre: OMBRE_P, conquian: CONQUIAN_P, cassino: CASSINO_P, hearts: HEARTS_P, pinochle: PINOCHLE_P, skat: SKAT_P, nard: NARD_P, xii: XII_P, koikoi: KOIKOI_P, idraughts: IDRAUGHTS_P, hnefatafl: HNEFATAFL_P, primero: PRIMERO_P, madiao: MADIAO_P, popejoan: POPEJOAN_P, nainjaune: NAINJAUNE_P, bellhammer: BELLHAMMER_P, lattaque: LATTAQUE_P, ganjifa: GANJIFA_P, zohnahl: ZOHNAHL_P, faro: FARO_P, ecarte: ECARTE_P, gin: GIN_P, spades: SPADES_P, bridge: BRIDGE_P, touring: TOURING_P, puluc: PULUC_P, salvo: SALVO_P, poker: POKER_P, mehen: MEHEN_P, surakarta: SURAKARTA_P, vingtun: VINGTUN_P, liubo: LIUBO_P, pegs: PEGS_P, dudo: DUDO_P, dara: DARA_P, adugo: ADUGO_P, toguz: TOGUZ_P, sholo: SHOLO_P, sungka: SUNGKA_P, durak: DURAK_P, generala: GENERALA_P, tiengow: TIENGOW_P, kriegspiel: KRIEGSPIEL_P };
 
 /* --------------------------------------------------------- camera */
 const cam = { pos: new THREE.Vector3(0, 1.62, 2.4), yaw: 0, pitch: -0.02 };
@@ -14382,7 +14475,7 @@ const HOTSEAT = new Set(['gin', 'ecarte', 'scopa', 'cassino', 'conquian', 'pique
   // dice games too: each player throws for themselves
   'ur', 'senet', 'tables', 'goose', 'snakes', 'yut', 'pachisi', 'ludo', 'tab', 'hounds', 'patolli', 'mansion', 'lifegame', 'nard', 'xii', 'hazard', 'landlord', 'zohnahl', 'puluc', 'mehen', 'liubo',
   // Wing VII's games for two
-  'nim', 'kayles', 'sim']);
+  'nim', 'kayles', 'sprouts', 'sim']);
 // (At Faro a second punter may be a friend; alone at the table there is nobody to choose.)
 const friendOn = g => HOTSEAT.has(g.id) && ((store.opponent || {})[g.id] === 'friend') && !(g.playersDefault && playersChosen(g).n < 2);
 /* Tables where the number of players is chosen (an engine with maxPlayers): how many play, and for each seat
@@ -15069,7 +15162,7 @@ async function startGame(ex) {
  * move. Undo takes the table back to the start of your previous turn. Both copy
  * the engine's data fields first, so nothing the Scribe tries can leak out. */
 // Only tables whose pieces are rebuilt entirely from the engine's state can be taken back.
-const UNDO_OK = new Set(['patience', 'pegs', 'tangram', 'icosian', 'hanoi', 'fifteen', 'nim', 'kayles', 'sim', 'dara', 'adugo', 'toguz', 'sholo', 'sungka', 'chess', 'xiangqi', 'janggi', 'makruk', 'shatranj', 'chaturanga', 'lewischess', 'courier', 'rithmo', 'draughts', 'tablut', 'halma', 'reversi', 'jungle', 'mutorere', 'oware', 'kalah', 'idraughts', 'hnefatafl', 'go', 'morris', 'morabaraba', 'brandubh', 'foxgeese', 'dotsboxes', 'alquerque', 'konane', 'fanorona', 'shogi', 'bao', 'chinese', 'hex', 'gomoku', 'seega', 'baghchal', 'latrunculi', 'surakarta']);
+const UNDO_OK = new Set(['patience', 'pegs', 'tangram', 'icosian', 'hanoi', 'fifteen', 'nim', 'kayles', 'sprouts', 'sim', 'dara', 'adugo', 'toguz', 'sholo', 'sungka', 'chess', 'xiangqi', 'janggi', 'makruk', 'shatranj', 'chaturanga', 'lewischess', 'courier', 'rithmo', 'draughts', 'tablut', 'halma', 'reversi', 'jungle', 'mutorere', 'oware', 'kalah', 'idraughts', 'hnefatafl', 'go', 'morris', 'morabaraba', 'brandubh', 'foxgeese', 'dotsboxes', 'alquerque', 'konane', 'fanorona', 'shogi', 'bao', 'chinese', 'hex', 'gomoku', 'seega', 'baghchal', 'latrunculi', 'surakarta']);
 // At dice tables the Hint weighs the moves this throw allows; where the moves are fixed (the Goose, Snakes and
 // Ladders, the Mansion, Hazard's bets) there is nothing to weigh.
 const DICE_HINT = new Set(['ur', 'senet', 'tables', 'nard', 'xii', 'yut', 'pachisi', 'ludo', 'patolli', 'tab', 'hounds', 'lifegame', 'puluc', 'mehen', 'liubo']);
@@ -16387,7 +16480,7 @@ $('#lm-piecesBtn').addEventListener('click', () => { hudMenu(false); showPieces(
  * A long game against the Scribe is kept in this browser at the start of each of
  * your turns (between tricks, at card tables), and comes back when you sit down
  * again. Only the engine's own state is kept; the table is rebuilt from it. */
-const SAVE_OK = new Set(['tangram', 'icosian', 'hanoi', 'fifteen', 'nim', 'kayles', 'sim', 'ecarte', 'gin', 'touring', 'spades', 'bridge', 'primero', 'madiao', 'popejoan', 'poker', 'vingtun', 'dudo', 'durak', 'generala', 'tiengow', 'kriegspiel', 'nainjaune', 'bellhammer', 'lattaque', 'salvo', 'faro', 'hearts', 'pinochle', 'skat', 'karnoffel', 'ombre', 'ganjifa', 'conquian', 'cassino', 'chess', 'xiangqi', 'janggi', 'makruk', 'shatranj', 'chaturanga', 'lewischess', 'courier', 'rithmo', 'whist', 'piquet', 'bezique', 'scopa', 'euchre', 'patience', 'draughts', 'tablut', 'halma', 'reversi', 'idraughts', 'hnefatafl', 'jungle', 'mutorere', 'oware', 'kalah', 'go', 'morris', 'morabaraba', 'brandubh', 'foxgeese', 'dotsboxes', 'alquerque', 'konane', 'fanorona', 'shogi', 'bao', 'chinese', 'hex', 'gomoku', 'seega', 'baghchal', 'latrunculi', 'mahjong', 'surakarta', 'dara', 'adugo', 'toguz', 'sholo', 'sungka']);
+const SAVE_OK = new Set(['tangram', 'icosian', 'hanoi', 'fifteen', 'nim', 'kayles', 'sprouts', 'sim', 'ecarte', 'gin', 'touring', 'spades', 'bridge', 'primero', 'madiao', 'popejoan', 'poker', 'vingtun', 'dudo', 'durak', 'generala', 'tiengow', 'kriegspiel', 'nainjaune', 'bellhammer', 'lattaque', 'salvo', 'faro', 'hearts', 'pinochle', 'skat', 'karnoffel', 'ombre', 'ganjifa', 'conquian', 'cassino', 'chess', 'xiangqi', 'janggi', 'makruk', 'shatranj', 'chaturanga', 'lewischess', 'courier', 'rithmo', 'whist', 'piquet', 'bezique', 'scopa', 'euchre', 'patience', 'draughts', 'tablut', 'halma', 'reversi', 'idraughts', 'hnefatafl', 'jungle', 'mutorere', 'oware', 'kalah', 'go', 'morris', 'morabaraba', 'brandubh', 'foxgeese', 'dotsboxes', 'alquerque', 'konane', 'fanorona', 'shogi', 'bao', 'chinese', 'hex', 'gomoku', 'seega', 'baghchal', 'latrunculi', 'mahjong', 'surakarta', 'dara', 'adugo', 'toguz', 'sholo', 'sungka']);
 const SAVE_VERSION = 1;
 // Mahjong is kept only when it is your turn to discard: the table is laid out again from the hands, melds and discards.
 GAMES.mahjong.saveable = function () { return this.need.type === 'discard' && this.need.seat === 0 && this.winner === null; };
@@ -16613,6 +16706,7 @@ function explainHint(g, pl, m) {
     }
   } catch (e) { /* the reason is a courtesy: the hint stands without it */ }
   Object.assign(g, structuredClone(before));
+  if (!why.length && g.hintWhy) return g.hintWhy(m);
   if (!why.length) return g.id === 'go' || g.id === 'hex' ? 'It is the move that wins most often when the Scribe plays the game out from here many times.'
     : g.dice ? 'Of the moves this throw allows, it leaves your pieces best placed: furthest on, and least exposed.' : 'It is the move the Scribe rates best after looking several moves ahead.';
   const text = why.slice(0, 2).join(', and ');
@@ -17174,11 +17268,12 @@ const lastMarks = [];
 const markFromGeo = new THREE.CircleGeometry(0.026, 20);
 function clearLastMove() { lastMarks.splice(0).forEach(o => { o.parent && o.parent.remove(o); o.material.dispose(); }); }
 function markLastMove(from, to) {
+  const P = play.P; if (P.lastSpot) to = P.lastSpot(); // a table whose pieces shift after a move marks where it ended up
   const add = (geo, v, opacity) => {
     if (!v) return;
     const mat = new THREE.MeshBasicMaterial({ color: RING_COLOR.ember, transparent: true, opacity, depthWrite: false });
     const o = geo === ringGeo ? markMesh(geo, mat) : new THREE.Mesh(geo, mat);
-    o.rotation.x = -Math.PI / 2; o.position.copy(v); o.position.y += 0.003; o.scale.setScalar(0.9);
+    o.rotation.x = -Math.PI / 2; o.position.copy(v); o.position.y += 0.003; o.scale.setScalar(P.markScale || 0.9);
     play.ex.group.add(o); lastMarks.push(o);
   };
   add(markFromGeo, from, 0.45); add(ringGeo, to, 0.85);
@@ -17196,6 +17291,7 @@ function addRing(m) {
   ring.userData.move = m; ring.userData.base = P.ringScale || 1;
   ring.add(new THREE.Mesh(ringHitGeo, MAT.hit));
   play.ex.group.add(ring); play.rings.push(ring);
+  if (P.ringExtra) { ring.userData.extra = P.ringExtra(m); play.ex.group.add(ring.userData.extra); } // something shown with the ring: the line a Sprouts move would draw
 }
 function highlight(moves) {
   clearHighlights();
@@ -17212,7 +17308,7 @@ function highlight(moves) {
   if (play.twoStep && play.byMesh.size === 1) select([...play.byMesh.keys()][0]);
 }
 function dropRings(keep) {
-  play.rings = play.rings.filter(r => { if (keep(r)) return true; r.parent && r.parent.remove(r); r.material.dispose(); return false; });
+  play.rings = play.rings.filter(r => { if (keep(r)) return true; r.parent && r.parent.remove(r); r.material.dispose(); const x = r.userData.extra; if (x) { x.parent && x.parent.remove(x); x.geometry.dispose(); x.material.dispose(); } return false; });
 }
 function select(mesh) {
   const P = play.P;
@@ -17288,7 +17384,7 @@ function clearHighlights() {
  * (?join=CODE). Each seat has a token, kept in this browser, so a dropped connection or a reload comes back to
  * the same seat. */
 // The tables the server will play: the same list as server/referee.mjs (a test keeps the two in step).
-const ONLINE_GAMES = new Set(['nim', 'kayles', 'sim', 'go', 'morris', 'dara', 'adugo', 'toguz', 'sholo', 'sungka', 'oware', 'brandubh', 'shatranj', 'draughts', 'reversi', 'dotsboxes', 'halma', 'alquerque', 'xiangqi', 'mutorere', 'konane', 'surakarta', 'fanorona', 'chess', 'shogi', 'bao', 'hex', 'gomoku', 'tablut', 'makruk', 'kalah', 'morabaraba', 'janggi', 'chaturanga', 'seega', 'baghchal', 'latrunculi', 'rithmo', 'jungle', 'lewischess', 'courier', 'idraughts', 'hnefatafl', 'foxgeese', 'lattaque', 'salvo', 'kriegspiel',
+const ONLINE_GAMES = new Set(['nim', 'kayles', 'sprouts', 'sim', 'go', 'morris', 'dara', 'adugo', 'toguz', 'sholo', 'sungka', 'oware', 'brandubh', 'shatranj', 'draughts', 'reversi', 'dotsboxes', 'halma', 'alquerque', 'xiangqi', 'mutorere', 'konane', 'surakarta', 'fanorona', 'chess', 'shogi', 'bao', 'hex', 'gomoku', 'tablut', 'makruk', 'kalah', 'morabaraba', 'janggi', 'chaturanga', 'seega', 'baghchal', 'latrunculi', 'rithmo', 'jungle', 'lewischess', 'courier', 'idraughts', 'hnefatafl', 'foxgeese', 'lattaque', 'salvo', 'kriegspiel',
   'ur', 'senet', 'tables', 'goose', 'snakes', 'yut', 'pachisi', 'ludo', 'tab', 'hounds', 'patolli', 'mansion', 'lifegame', 'nard', 'xii', 'hazard', 'landlord', 'chinese', 'bellhammer', 'zohnahl', 'puluc', 'mehen', 'liubo',
   'gin', 'touring', 'ecarte', 'scopa', 'cassino', 'conquian', 'piquet', 'dominoes', 'koikoi', 'tarocchi', 'cribbage', 'primero', 'bezique', 'pinochle', 'faro',
   'hearts', 'spades', 'whist', 'euchre', 'bridge', 'karnoffel', 'madiao', 'popejoan', 'poker', 'vingtun', 'dudo', 'durak', 'nainjaune', 'skat', 'ombre', 'ganjifa', 'chaturaji', 'fourseasons', 'mahjong', 'generala', 'tiengow']);

@@ -4,7 +4,7 @@
 
 **Wing VII · Games of Reason** · 1969 CE · United States · Gustavus J. Simmons
 
-[← Kayles](kayles.md) · [All games](README.md) · [The lectern →](README.md#the-end-of-the-hall)
+[← Sprouts](sprouts.md) · [All games](README.md) · [The lectern →](README.md#the-end-of-the-hall)
 
 | | |
 | --- | --- |

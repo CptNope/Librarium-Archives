@@ -2882,7 +2882,7 @@ test('Patience: the Hint player keeps all 52 cards in play and sometimes wins', 
  * The hall saves an engine's plain data fields as JSON and restores them over a
  * fresh init(). Every game that offers saving must come back exactly. */
 
-const SAVED = ['tangram', 'icosian', 'nim', 'kayles', 'sim', 'hanoi', 'fifteen', 'hearts', 'pinochle', 'skat', 'karnoffel', 'ombre', 'conquian', 'cassino', 'chess', 'xiangqi', 'janggi', 'makruk', 'shatranj', 'chaturanga', 'lewischess', 'courier', 'rithmo', 'whist', 'piquet', 'bezique', 'scopa', 'euchre', 'patience', 'draughts', 'tablut', 'halma', 'reversi', 'idraughts', 'hnefatafl',
+const SAVED = ['sprouts', 'tangram', 'icosian', 'nim', 'kayles', 'sim', 'hanoi', 'fifteen', 'hearts', 'pinochle', 'skat', 'karnoffel', 'ombre', 'conquian', 'cassino', 'chess', 'xiangqi', 'janggi', 'makruk', 'shatranj', 'chaturanga', 'lewischess', 'courier', 'rithmo', 'whist', 'piquet', 'bezique', 'scopa', 'euchre', 'patience', 'draughts', 'tablut', 'halma', 'reversi', 'idraughts', 'hnefatafl',
   'jungle', 'mutorere', 'oware', 'kalah', 'go', 'morris', 'morabaraba', 'brandubh', 'foxgeese', 'dotsboxes', 'alquerque', 'konane', 'fanorona', 'shogi', 'bao', 'chinese', 'hex', 'gomoku', 'seega', 'baghchal', 'latrunculi', 'mahjong', 'surakarta', 'dara', 'adugo', 'toguz', 'sholo', 'sungka'];
 const dataFields = g => {
   const out = {}, d = Object.getOwnPropertyDescriptors(g);
@@ -4905,4 +4905,28 @@ test('The Icosian Game: thirty voyages; every row of five can be finished; the S
   let n = 0; while (!G.ended() && n++ < 100) G.apply(G.aiPlan()[0]);
   assert.equal(G.path.length, 20); assert.ok(G.N[G.path[19]].includes(G.path[0])); assert.equal(new Set(G.path).size, 20); assert.equal(G.final().winner, 0);
   G.setVariant('free'); G.init(); assert.equal(G.legal(0).filter(m => m.v !== undefined).length, 20);
+});
+test('Sprouts: the published winners; every move does to the topology what it says; no line crosses another', () => {
+  const G = rules.sprouts;
+  assert.deepEqual([1, 2, 3, 4, 5].map(n => G.loses(n)), [true, true, false, false, false], 'the first player wins from 3, 4 and 5 spots');
+  assert.deepEqual([1, 2, 3].map(n => G.grundyOf(n)), [0, 0, 1]);
+  const o = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+  const crosses = (a, b, c, d) => o(a, b, c) * o(a, b, d) < 0 && o(c, d, a) * o(c, d, b) < 0;
+  for (const v of ['2', '3', '4']) for (let k = 0; k < 8; k++) {
+    G.setVariant(v); G.init();
+    while (!G.result()) {
+      const pl = G.turns % 2, ms = G.legal(pl), m = ms[(Math.random() * ms.length) | 0], says = G.valueOf(G.route(m.id).name);
+      G.apply(m); assert.equal(G.value(), says, 'the drawing has the topology the move promised');
+      assert.ok(G.spots.every((_, i) => G.ends(i) <= 3), 'three lines at most');
+      const S = G.lines.flatMap(l => l.pts.slice(1).map((p, i) => [l.pts[i], p]));
+      for (let a = 0; a < S.length; a++) for (let b = a + 1; b < S.length; b++) assert.ok(!crosses(...S[a], ...S[b]), 'no crossing');
+    }
+    assert.equal(G.study().all.length, 0, 'the game ends only when no line could be drawn');
+    assert.ok(G.turns >= 2 * +v && G.turns <= 3 * +v - 1, `${G.turns} moves from ${v} spots`);
+    assert.equal(G.result().winner, (G.turns - 1) % 2);
+  }
+});
+test('Sprouts: at Sharp the Scribe never loses a won game', () => {
+  const G = rules.sprouts;
+  for (const [v, seat] of [['2', 1], ['3', 0], ['4', 0]]) { G.setVariant(v); for (let k = 0; k < 6; k++) assert.equal(outPlay(G, seat, 'sharp').winner, seat, `${v} spots`); }
 });

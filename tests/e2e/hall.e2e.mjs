@@ -26,7 +26,7 @@ const errors = [];
 
 // Held keys are tested by how far they move, with slack: headless frames are slow, and the loop caps each one at 0.05 s.
 // Every table a test touches is marked as seen, so its rules panel stays shut; the Scribe plays Gentle to keep it quick.
-const SEEN = ['tangram', 'icosian', 'nim', 'kayles', 'sim', 'hanoi', 'fifteen', 'xiangqi', 'janggi', 'jungle', 'hnefatafl', 'generala', 'tiengow', 'kriegspiel', 'newqueen', 'chess', 'dotsboxes', 'ur', 'snakes', 'tables', 'zohnahl', 'chinese', 'chaturaji', 'gin', 'touring', 'bao', 'scopa', 'patience', 'cassino', 'faro', 'bridge', 'euchre', 'puluc', 'salvo', 'poker', 'mehen', 'surakarta', 'vingtun', 'liubo', 'pegs', 'dudo', 'dara', 'adugo', 'toguz', 'sholo', 'sungka', 'durak'];
+const SEEN = ['sprouts', 'tangram', 'icosian', 'nim', 'kayles', 'sim', 'hanoi', 'fifteen', 'xiangqi', 'janggi', 'jungle', 'hnefatafl', 'generala', 'tiengow', 'kriegspiel', 'newqueen', 'chess', 'dotsboxes', 'ur', 'snakes', 'tables', 'zohnahl', 'chinese', 'chaturaji', 'gin', 'touring', 'bao', 'scopa', 'patience', 'cassino', 'faro', 'bridge', 'euchre', 'puluc', 'salvo', 'poker', 'mehen', 'surakarta', 'vingtun', 'liubo', 'pegs', 'dudo', 'dara', 'adugo', 'toguz', 'sholo', 'sungka', 'durak'];
 async function open(path = 'index.html') {
   page = await browser.newPage({ viewport: { width: 900, height: 560 } });
   page.on('pageerror', e => errors.push(String(e).slice(0, 300)));
@@ -738,6 +738,12 @@ test('newest tables: Liubo throws six sticks, Peg Solitaire jumps and undoes, Li
   assert.equal(await page.evaluate(() => window.__archives.play.game.path.length), 5, 'the Scribe laid five pegs');
   await page.evaluate(() => { const M = window.__archives, P = M.play; M.choose(P.moves.find(m => m.v !== undefined)); });
   await page.waitForFunction(() => window.__archives.play.game.path.length === 6 && window.__archives.play.phase === 'choose', null, { timeout: LONG });
+  await leave();
+  await sit('sprouts'); await sleep(1500); await yourTurn();
+  assert.equal(await page.evaluate(() => window.__archives.play.game.spots.length), 3);
+  await page.evaluate(() => { const M = window.__archives, P = M.play; M.choose(P.moves.find(m => m.a !== m.b)); });
+  await page.waitForFunction(() => window.__archives.play.game.turns === 2 && window.__archives.play.cur === 0 && window.__archives.play.phase === 'choose', null, { timeout: LONG });
+  assert.equal(await page.evaluate(() => window.__archives.play.P.spot.length), 5, 'each line put a new spot on the sheet');
   await leave();
   await sit('hanoi'); await sleep(1500); await yourTurn();
   await page.evaluate(() => { const M = window.__archives, P = M.play; M.choose(P.moves.find(m => m.disc === 1)); });

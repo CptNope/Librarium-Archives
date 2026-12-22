@@ -87,6 +87,7 @@ flowchart LR
 - **The Icosian Game:** click a ring to lay the next numbered peg; a red cord follows the voyage. **Take back the last peg** when you are stuck (the Scribe's five stay put).
 - **The Fifteen Puzzle and the Tower of Hanoi:** click a block beside the gap to slide it; at the Tower, click a top disc and then the ring on the peg it goes to (a disc with one place to go goes there at once). The score line counts your moves, and at the Tower the fewest possible. Hint gives the next move of a solution; **Give up** ends the puzzle.
 - **Nim, Kayles and Sim:** at Nim, click a counter to take it and every counter to its right in its heap. At Kayles, click a pin: an end pin with one move falls at once, otherwise rings show the single knock and the pairs it can make. At Sim, click a ring on an undrawn line to draw it in your colour (red); a triangle of your own colour loses.
+- **Sprouts:** click a spot, and each line you could draw from it shows faintly, with a ring where its new spot would go; click the ring to draw it, or another spot to look at that one's lines. A spot with three lines turns grey. The drawing shifts a little after each move to leave room.
 - **The table lamp:** sitting down brings up a warm light over the board while the hall's candles ease back; it fades when you leave.
 - **Esc** clears a selection, or leaves the table.
 - **Rules** reopens the *How to play* panel, which ends with a note on where the rules come from.
@@ -121,6 +122,7 @@ flowchart LR
 | Deal | The Fifteen Puzzle | a full scramble (default) · a light scramble |
 | Heaps | Nim | 3, 4, 5 (Bouton's, default) · 1, 3, 5, 7 (Marienbad) · 5, 7, 9, 11; and the switch **Last counter loses** for the misère game |
 | Row | Kayles | 13 with the second down (Dudeney's, default) · a full row of 13 · a row of 10 |
+| Start with | Sprouts | 2 spots · 3 (default) · 4 · 5 |
 | Seeds | Kalah | 3 · 4 · 6 a pit |
 | Months | Hanafuda (koi-koi) | 3 · 6 (default) · 12 |
 | Played | Ganjifa | by day (the mir of red gold opens) · by night (white gold) |

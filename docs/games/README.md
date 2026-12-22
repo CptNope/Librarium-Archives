@@ -2,7 +2,7 @@
 
 # Game by game
 
-One page for each of the hall's **116 exhibits**, 112 of them playable, in the order you walk them. Each page has the placard's history, a diagram of a turn, the rules as the table plays them and where they come from, what the table offers (the Scribe, a friend, Undo, Hint, saved games), how the Scribe plays and how strong it is, and the files that make it.
+One page for each of the hall's **117 exhibits**, 113 of them playable, in the order you walk them. Each page has the placard's history, a diagram of a turn, the rules as the table plays them and where they come from, what the table offers (the Scribe, a friend, Undo, Hint, saved games), how the Scribe plays and how strong it is, and the files that make it.
 
 The pages are written from the code and the other guides by `tools/build-docs.mjs`, so they change when the games do. For the reasoning behind the rule choices see [the exhibits guide](../exhibits.md); for the AI, [the Scribe](../scribe.md).
 
@@ -141,6 +141,7 @@ mindmap
     f14["Games of pure reason"]
       nim["Nim"]
       kayles["Kayles"]
+      sprouts["Sprouts"]
       sim["Sim"]
 ```
 
@@ -232,14 +233,14 @@ A board to clear alone, by jumping, or a tray or tower to put in order.
 
 No dice and nothing hidden: take away, knock down or draw, with a theory that says who wins.
 
-[Nim](nim.md) · [Kayles](kayles.md) · [Sim](sim.md)
+[Nim](nim.md) · [Kayles](kayles.md) · [Sprouts](sprouts.md) · [Sim](sim.md)
 
 ## How sure we are of the rules
 
 ```mermaid
 pie showData
-    title Rules status of the 116 exhibits
-    "Still played" : 40
+    title Rules status of the 117 exhibits
+    "Still played" : 41
     "Rules survive in print" : 21
     "Rules reconstructed" : 7
     "Rules survive in writing" : 7
@@ -275,8 +276,8 @@ pie showData
 xychart-beta
     title "Playable tables with each feature"
     x-axis ["Scribe", "Pass-and-play", "Online", "Undo", "Hint", "Saved", "Pack"]
-    y-axis "Tables" 0 --> 112
-    bar [105, 104, 106, 51, 75, 84, 20]
+    y-axis "Tables" 0 --> 113
+    bar [106, 105, 107, 52, 76, 85, 20]
 ```
 
 ## Wing I: The Dawn of Play
@@ -595,7 +596,7 @@ flowchart TB
     end
     subgraph r1[" "]
         direction LR
-        nim["Nim<br/>named 1901 CE"] --> kayles["Kayles<br/>1907 CE"] --> sim["Sim<br/>1969 CE"] --> out(["On to Wing undefined"])
+        nim["Nim<br/>named 1901 CE"] --> kayles["Kayles<br/>1907 CE"] --> sprouts["Sprouts<br/>1967 CE"] --> sim["Sim<br/>1969 CE"] --> out(["On to Wing undefined"])
     end
     r0 --> r1
 ```
@@ -608,6 +609,7 @@ flowchart TB
 | [The Tower of Hanoi](hanoi.md) | 1883 CE | Still sold | · | · | · | ✓ | ✓ | ✓ |
 | [Nim](nim.md) | named 1901 CE | Still played | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | [Kayles](kayles.md) | 1907 CE | Rules survive in print | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| [Sprouts](sprouts.md) | 1967 CE | Still played | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | [Sim](sim.md) | 1969 CE | Still played | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 
 ## The end of the hall
