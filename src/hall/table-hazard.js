@@ -47,13 +47,22 @@ const HAZARD_P = {
   meshesFor: () => [],
   ringFor: () => null,
   fromFor: () => null,
-  // Its two bone dice stay where they lie and turn to show the throw: the face turn first, then a little yaw, so
-  // each lies flat whatever the face.
-  showThrow(r) {
-    this.ex.pieces.dice.forEach((d, k) => {
+  // The caster throws both bones from their own side of the table: they bounce, tumble and come to rest showing the throw.
+  throwDice(r) {
+    const G = GAMES.hazard, y = G.surface + 0.0225, side = (G.caster || 0) % 2 ? -1 : 1, spun = new THREE.Quaternion();
+    return Promise.all(this.ex.pieces.dice.map((d, k) => {
       const up = new THREE.Quaternion().setFromEuler(new THREE.Euler(...HZ_UP[r.faces[k]]));
-      d.quaternion.setFromAxisAngle(new THREE.Vector3(0, 1, 0), 0.3 * k + (Math.random() - 0.5) * 0.4).multiply(up);
-    });
+      const rest = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), rand(-0.7, 0.7)).multiply(up);
+      const to = V3(-0.03 + k * 0.1 + rand(-0.015, 0.015), y, -side * rand(0.01, 0.06)), from = V3(0.06 + k * 0.08, y, side * 0.17);
+      const axis = new THREE.Vector3(-side, rand(-0.3, 0.3), rand(-0.6, 0.6)).normalize(), turns = TAU * (1.6 + k * 0.4);
+      d.position.copy(from);
+      return tween(0.95 + k * 0.12, u => {
+        const go = 1 - (1 - u) * (1 - u), left = 1 - go; // fast at first, then slowing to rest
+        d.position.lerpVectors(from, to, go);
+        d.position.y = y + 0.13 * left * Math.abs(Math.cos(u * Math.PI * 2.5)) + 0.0165 * Math.min(1, left * 6); // a tilted die stands on its edge, not through the cloth
+        d.quaternion.copy(spun.setFromAxisAngle(axis, turns * left)).multiply(rest);
+      }, u => u);
+    }));
   },
   async play(m) {
     const G = GAMES.hazard, tok = play.token;

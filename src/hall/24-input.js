@@ -50,7 +50,7 @@ function kbPlay(code) {
   play.hover = list[play.kb];
   const isRing = play.rings.includes(play.hover), card = play.hover.userData.c;
   const what = card !== undefined && play.game.cardName ? asPack(play.game.cardName(card)) : isRing ? 'Move' : 'Piece';
-  srBox.textContent = `${what} ${play.kb + 1} of ${list.length}. Enter to ${isRing || !play.twoStep ? 'play it' : 'pick it'}.`;
+  srBox.textContent = `${what} ${play.kb + 1} of ${list.length}.${pitTip.focus(play.hover)} Enter to ${isRing || !play.twoStep ? 'play it' : 'pick it'}.`;
   return true;
 }
 function galleryTargets() { return STOPS.filter(s => s.group).map(s => s.group.userData.hit); }

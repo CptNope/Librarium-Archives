@@ -213,6 +213,7 @@ table-registry.js
 23b-online.js
 23c-chat.js
 24-input.js
+24b-pit-counts.js
 25-touch-zoom.js
 25b-controls.js
 26-loop.js

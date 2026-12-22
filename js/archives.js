@@ -890,7 +890,7 @@ function buildHounds(group) {
   const hz = z => (H + W / 2) / 2 - z; // board-local y → group z
   const holeGeo = new THREE.CylinderGeometry(0.008, 0.008, 0.004, 10);
   const holeMat = new THREE.MeshBasicMaterial({ color: 0x1a120c });
-  const holes = { '-1': [], '1': [] };
+  const holes = { '-1': [], '1': [] }, home = {};
   for (const s of [-1, 1]) {
     const track = [];
     for (let i = 0; i < 18; i++) track.push([s * (W / 2 - 0.035), 0.04 + i * (H - 0.04) / 17]);
@@ -906,9 +906,17 @@ function buildHounds(group) {
       const curve = new THREE.QuadraticBezierCurve3(p.clone().setY(topY + 0.001), mid.clone().add(bow).setY(topY + 0.001), q.clone().setY(topY + 0.001));
       const line = new THREE.Mesh(new THREE.TubeGeometry(curve, 24, 0.0025, 6, false), holeMat); group.add(line); void len;
     }
-    for (const k of [14, 24]) { const ring = new THREE.Mesh(new THREE.TorusGeometry(0.014, 0.0025, 6, 18), new THREE.MeshStandardMaterial({ color: 0xc9962e, metalness: 0.4, roughness: 0.4 })); ring.rotation.x = -Math.PI / 2; ring.position.copy(holes[s][k]).add(V3(-s * 0.024, 0.001, 0)); group.add(ring); }
+// The two "good" holes: a gold ring and a gold plate round the hole itself, so there is no doubt which one it is.
+    for (const k of [14, 24]) {
+      const gold = new THREE.MeshStandardMaterial({ color: 0xd9a020, metalness: 0.4, roughness: 0.4 });
+      const plate = new THREE.Mesh(new THREE.CylinderGeometry(0.0135, 0.0135, 0.0024, 24), gold); plate.position.copy(holes[s][k]); group.add(plate);
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.0125, 0.0022, 8, 24), gold); ring.rotation.x = -Math.PI / 2; ring.position.copy(holes[s][k]).add(V3(0, 0.0015, 0)); group.add(ring);
+    }
+    // Five holes at the foot of the board, in a strip of the side's own colour, for the pins that have finished.
+    const strip = new THREE.Mesh(new THREE.BoxGeometry(0.142, 0.002, 0.03), new THREE.MeshStandardMaterial({ color: s < 0 ? 0xcaa24e : 0x5a4636, roughness: 0.5 })); strip.position.set(s * 0.09, topY, hz(0.04)); group.add(strip);
+    home[s] = [0, 1, 2, 3, 4].map(k => { const p = V3(s * (0.036 + k * 0.027), topY, hz(0.04)), h = new THREE.Mesh(holeGeo, holeMat); h.position.copy(p); group.add(h); return p; });
   }
-  group.userData.holes = holes;
+  group.userData.holes = holes; group.userData.home = home;
   const palmM = new THREE.MeshStandardMaterial({ color: 0x5a3a1c, roughness: 0.6 });
   const trunk = new THREE.Mesh(new THREE.BoxGeometry(0.016, 0.004, 0.36), palmM); trunk.position.set(0, topY, hz(0.26)); group.add(trunk);
   for (let k = 0; k < 7; k++) {
@@ -7189,6 +7197,8 @@ const OWARE_P = {
     const a = j * 2.39996 + layer * 1.3, rr = Math.min(kind === 'pit' ? 0.04 : 0.055, 0.0115 * Math.sqrt(j + 0.6));
     return V3(base.x + Math.cos(a) * rr * (kind === 'store' ? 0.85 : 1), y + 0.008 + layer * 0.013, base.z + Math.sin(a) * rr * (kind === 'store' ? 1.7 : 1));
   },
+  seedWord: ['seed', 'seeds'],
+  pits: () => { const G = GAMES.oware; return [...G.pits.map((n, i) => ({ ...owPit(i), n, r: 0.07 })), ...G.store.map((n, pl) => ({ ...owStore(pl), n, rx: 0.075, rz: 0.13 }))]; },
   sync(instant) {
     const G = GAMES.oware, all = this.ex.seeds.slice();
     this.pit = Array.from({ length: 12 }, () => []); this.store = [[], []];
@@ -8715,6 +8725,8 @@ const BAO_P = {
     const a = j * 2.39996 + layer * 1.3, rr = Math.min(0.024, 0.0085 * Math.sqrt(j + 0.6));
     return V3(b.x + Math.cos(a) * rr, GAMES.bao.surface + 0.007 + layer * 0.011, b.z + Math.sin(a) * rr);
   },
+  seedWord: ['seed', 'seeds'],
+  pits: () => Array.from(GAMES.bao.p).slice(0, 32).map((n, i) => ({ ...baoPos(i), n, r: 0.048 })),
   meshesFor(m) { return [this.pitMeshes[m.pit]]; },
   ringFor(m) { const p = baoPos(GAMES.bao.next(m.pit, m.dir)); return V3(p.x, GAMES.bao.surface, p.z); },
   async play(m) {
@@ -9509,14 +9521,17 @@ const FOURSEASONS_P = {
   score() { const L = this.scores(); return [L[0], L[1], L.slice(2).map(x => Array.isArray(x) ? x.join(' ') : x).join(' · ')]; },
 };
 const HOUNDS_P = {
-  camW: 0.9,
-  intro() { return 'This table plays Howard Carter\'s 1912 reconstruction. Your hounds race up the left track; throw the sticks to begin.'; },
+  camW: 0.9, ringScale: 0.3, markScale: 0.3, // the holes are small and close together: marks to fit one hole
+  intro() { return 'This table plays Howard Carter\'s 1912 reconstruction. Your hounds race up the left track to the big hole at the top, and then stand in the row at the foot of the board. Throw the sticks to begin.'; },
   prompt() { return 'Throw the sticks.'; },
   choosePrompt: moves => (moves.length > 1 ? 'Pick a glowing pin, then its ring.' : 'Pick the glowing pin to move it.'),
   setup(ex) {
     ex.group.userData.display.forEach(m => { m.visible = false; });
     if (!ex.pieces) ex.pieces = [-1, 1].map(s => Array.from({ length: 5 }, () => { const p = hjPin(s); ex.group.add(p); return p; }));
-    ex.pieces.forEach((list, pl) => list.forEach((p, k) => { p.visible = true; p.position.copy(this.waitSpot(pl, k)); }));
+    ex.pieces.forEach((list, pl) => list.forEach((p, k) => { p.visible = true; }));
+    // The pins that have finished, in the order they stand at the foot of the board.
+    this.done = GAMES.hounds.pos.map(list => list.map((h, k) => (h === 29 ? k : -1)).filter(k => k >= 0));
+    ex.pieces.forEach((list, pl) => list.forEach((p, k) => { const h = GAMES.hounds.pos[pl][k]; p.position.copy(h === 29 ? this.homeSpot(pl, k) : this.pos(pl, h, k)); }));
   },
   leave(ex) { ex.group.userData.display.forEach(m => { m.visible = true; }); (ex.pieces || []).flat().forEach(p => { p.visible = false; }); },
   side: pl => (pl ? 1 : -1),
@@ -9524,10 +9539,9 @@ const HOUNDS_P = {
   waitSpot(pl, k) { return V3((pl ? 1 : -1) * (0.3 + (k % 2) * 0.05), TOP, 0.28 - k * 0.06); }, // beside the foot of the board
   pos(pl, h, k) {
     if (h === 0) return this.waitSpot(pl, k);
-    const p = this.hole(pl, h);
-    if (h === 29) { const n = GAMES.hounds.pos[pl].slice(0, k).filter(x => x === 29).length; p.x += (n - 2) * 0.012 * (pl ? -1 : 1); } // pins in the goal stand side by side
-    return p;
+    return this.hole(pl, h);
   },
+  homeSpot(pl, k) { return play.ex.group.userData.home[this.side(pl)][this.done[pl].indexOf(k)].clone(); },
   meshesFor(m) { return [play.ex.pieces[m.pl][m.k]]; },
   ringFor(m) { return this.pos(m.pl, m.end, m.k); },
   fromFor(m) { return m.from ? this.hole(m.pl, m.from) : null; },
@@ -9535,6 +9549,10 @@ const HOUNDS_P = {
     const G = GAMES.hounds, tok = play.token, pin = play.ex.pieces[m.pl][m.k];
     const res = G.apply(m);
     for (const h of G.steps(m)) { if (tok !== play.token) return res; await hop(pin, this.pos(m.pl, h, m.k), 0.13, 0.03); }
+    if (m.end === 29) { // home: from the goal down to its place at the foot of the board
+      this.done[m.pl].push(m.k); await wait(220); if (tok !== play.token) return res;
+      await hop(pin, this.homeSpot(m.pl, m.k), 0.5, 0.12);
+    }
     return res;
   },
   score: () => { const G = GAMES.hounds; return [['You', G.home(0)], ['Scribe', G.home(1)], 'home of 5']; },
@@ -10213,6 +10231,8 @@ const TOGUZ_P = {
     const p = tgHole(i), per = 9, layer = Math.floor(k / per), j = k % per, a = j * 2.39996 + layer * 1.1, rr = Math.min(0.03, 0.0105 * Math.sqrt(j + 0.4));
     return V3(p.x + Math.cos(a) * rr, y0 + layer * 0.01, p.z + Math.sin(a) * rr * 1.2);
   },
+  seedWord: ['stone', 'stones'],
+  pits: () => { const G = GAMES.toguz; return [...G.p.map((n, i) => ({ ...tgHole(i), n, rx: TG_DX / 2, rz: 0.06 })), ...G.kazan.map((n, pl) => ({ ...tgKazan(pl), n, rx: 0.4, rz: 0.03 }))]; },
   meshesFor(m) { return [this.pitMeshes[m.hole]]; },
   ringFor(m) { const p = tgHole(m.hole); return V3(p.x, GAMES.toguz.surface, p.z); },
   async play(m) {
@@ -10299,6 +10319,8 @@ const SUNGKA_P = {
     const per = 8, layer = Math.floor(k / per), j = k % per, a = j * 2.39996 + layer * 1.1, r = Math.min(0.025, 0.009 * Math.sqrt(j + 0.4));
     return V3(p.x + Math.cos(a) * r, y0 + layer * 0.009, p.z + Math.sin(a) * r);
   },
+  seedWord: ['shell', 'shells'],
+  pits: () => GAMES.sungka.p.map((n, i) => { const h = suHole(i); return { x: h.x, z: h.z, n, r: h.store ? 0.07 : SU_DX / 2 }; }),
   meshesFor(m) { return m.pit >= 0 ? [this.pitMeshes[m.pit]] : []; },
   // (No ring or last-move mark for a hole chosen in the opening: it is chosen unseen.)
   ringFor(m) { if (m.open || !(m.pit >= 0)) return null; const p = suHole(m.pit); return V3(p.x, GAMES.sungka.surface, p.z); },
@@ -10982,13 +11004,22 @@ const HAZARD_P = {
   meshesFor: () => [],
   ringFor: () => null,
   fromFor: () => null,
-  // Its two bone dice stay where they lie and turn to show the throw: the face turn first, then a little yaw, so
-  // each lies flat whatever the face.
-  showThrow(r) {
-    this.ex.pieces.dice.forEach((d, k) => {
+  // The caster throws both bones from their own side of the table: they bounce, tumble and come to rest showing the throw.
+  throwDice(r) {
+    const G = GAMES.hazard, y = G.surface + 0.0225, side = (G.caster || 0) % 2 ? -1 : 1, spun = new THREE.Quaternion();
+    return Promise.all(this.ex.pieces.dice.map((d, k) => {
       const up = new THREE.Quaternion().setFromEuler(new THREE.Euler(...HZ_UP[r.faces[k]]));
-      d.quaternion.setFromAxisAngle(new THREE.Vector3(0, 1, 0), 0.3 * k + (Math.random() - 0.5) * 0.4).multiply(up);
-    });
+      const rest = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), rand(-0.7, 0.7)).multiply(up);
+      const to = V3(-0.03 + k * 0.1 + rand(-0.015, 0.015), y, -side * rand(0.01, 0.06)), from = V3(0.06 + k * 0.08, y, side * 0.17);
+      const axis = new THREE.Vector3(-side, rand(-0.3, 0.3), rand(-0.6, 0.6)).normalize(), turns = TAU * (1.6 + k * 0.4);
+      d.position.copy(from);
+      return tween(0.95 + k * 0.12, u => {
+        const go = 1 - (1 - u) * (1 - u), left = 1 - go; // fast at first, then slowing to rest
+        d.position.lerpVectors(from, to, go);
+        d.position.y = y + 0.13 * left * Math.abs(Math.cos(u * Math.PI * 2.5)) + 0.0165 * Math.min(1, left * 6); // a tilted die stands on its edge, not through the cloth
+        d.quaternion.copy(spun.setFromAxisAngle(axis, turns * left)).multiply(rest);
+      }, u => u);
+    }));
   },
   async play(m) {
     const G = GAMES.hazard, tok = play.token;
@@ -11101,6 +11132,8 @@ const KALAH_P = {
     const layer = Math.floor(k / per), j = k % per, a = j * 2.39996 + layer * 1.3, rr = Math.min(store ? 0.05 : 0.036, 0.0105 * Math.sqrt(j + 0.6));
     return V3(b.x + Math.cos(a) * rr * (store ? 0.8 : 1), GAMES.kalah.surface + 0.008 + layer * 0.012, b.z + Math.sin(a) * rr * (store ? 2.2 : 1));
   },
+  seedWord: ['seed', 'seeds'],
+  pits: () => GAMES.kalah.p.map((n, i) => (i === 6 || i === 13 ? { ...klStore(i === 6 ? 0 : 1), n, rx: 0.065, rz: 0.13 } : { ...klPit(i), n, r: 0.065 })),
   meshesFor(m) { return [this.pitMeshes[m.pit]]; },
   ringFor(m) { const p = klPit(m.pit); return V3(p.x, GAMES.kalah.surface, p.z); },
   async play(m) {
@@ -16989,8 +17022,8 @@ $('#lm-pacingBtn').addEventListener('click', () => {
 showPacing();
 function rollText(g, r) { return g.rollName ? g.rollName(r) : g.pipDice && r.faces.length === 1 ? String(r.faces[0]) : g.pipDice ? (r.faces[0] === r.faces[1] ? `double ${r.faces[0]}s` : `${r.faces[0]} and ${r.faces[1]}`) : String(r.value); }
 // A throw is shown in the bar beside the message: the dice shaken there, then the throw. A table whose own pieces
-// lie in view (Hazard's dice, Zohn Ahl's staves) turns them in place to show it too (P.showThrow): nothing is
-// thrown across the table.
+// lie in view (Zohn Ahl's staves) turns them in place to show it too (P.showThrow). Hazard is all dice, so there the
+// two bones are thrown across the cloth (P.throwDice), and the bar shows the throw once they have come to rest.
 async function shakeDice(g, random) {
   const tok = play.token;
   sfx.roll(g);
@@ -16999,7 +17032,9 @@ async function shakeDice(g, random) {
 }
 async function showRoll(r) {
   const g = play.game;
+  const tok = play.token, landed = play.P.throwDice ? play.P.throwDice(r) : null;
   if (!(await shakeDice(g, () => g.roll()))) return false;
+  if (landed) { await landed; if (tok !== play.token) return false; }
   renderDice(g, r, false);
   if (play.P.showThrow) play.P.showThrow(r);
   return true;
@@ -18191,11 +18226,59 @@ function kbPlay(code) {
   play.hover = list[play.kb];
   const isRing = play.rings.includes(play.hover), card = play.hover.userData.c;
   const what = card !== undefined && play.game.cardName ? asPack(play.game.cardName(card)) : isRing ? 'Move' : 'Piece';
-  srBox.textContent = `${what} ${play.kb + 1} of ${list.length}. Enter to ${isRing || !play.twoStep ? 'play it' : 'pick it'}.`;
+  srBox.textContent = `${what} ${play.kb + 1} of ${list.length}.${pitTip.focus(play.hover)} Enter to ${isRing || !play.twoStep ? 'play it' : 'pick it'}.`;
   return true;
 }
 function galleryTargets() { return STOPS.filter(s => s.group).map(s => s.group.userData.hit); }
 function stopFromHit(o) { return STOPS.findIndex(s => s.group && s.group.userData.hit === o); }
+/* ------------------------------------------------------------- how many in a pit
+ * At the sowing games the number in a pit decides everything, and a heap of seeds is hard to count by eye. Point at any
+ * pit or store, on either side, and a small label says how many it holds; on a touch screen the first tap on a pit shows
+ * the number and a second tap sows it. A table takes part by listing its pits: P.pits() gives { x, z, n, r } (or rx and
+ * rz), and P.seedWord what is in them. */
+const pitTip = (() => {
+  const el = document.createElement('div'); el.className = 'pittip'; el.hidden = true; el.setAttribute('aria-hidden', 'true'); root.appendChild(el);
+  const plane = new THREE.Plane(), up = new THREE.Vector3(0, 1, 0), at = new THREE.Vector3(), v = new THREE.Vector3();
+  let now = -1, said = '';
+  const has = () => mode === 'play' && play.P && play.P.pits && play.ex;
+  const near = p => { // the pit a point of the table lies in
+    let best = -1, bd = 1;
+    play.P.pits().forEach((q, i) => { const d = Math.hypot((p.x - q.x) / (q.rx || q.r), (p.z - q.z) / (q.rz || q.r)); if (d < bd) { bd = d; best = i; } });
+    return best;
+  };
+  const find = (x, y) => {
+    if (!has()) return -1;
+    pickAt(x, y, []); // aims the ray
+    play.ex.group.updateWorldMatrix(true, false);
+    plane.setFromNormalAndCoplanarPoint(up, at.set(0, play.ex.surface, 0).applyMatrix4(play.ex.group.matrixWorld));
+    return ray.ray.intersectPlane(plane, at) ? near(play.ex.group.worldToLocal(at)) : -1;
+  };
+  const words = n => `${n} ${play.P.seedWord[n === 1 ? 0 : 1]}`;
+  function draw() { // every frame while it shows: the count and the camera may both have moved
+    if (now < 0) return;
+    const q = has() && play.phase !== 'anim' ? play.P.pits()[now] : null;
+    if (!q || q.n < 0) { hide(); return; }
+    v.set(q.x, play.ex.surface + 0.03, q.z - (q.rz || q.r)); play.ex.group.localToWorld(v); v.project(camera);
+    const r = canvas.getBoundingClientRect(), o = root.getBoundingClientRect();
+    el.style.left = `${r.left - o.left + (v.x + 1) / 2 * r.width}px`; el.style.top = `${r.top - o.top + (1 - v.y) / 2 * r.height}px`;
+    if (said !== words(q.n)) { said = words(q.n); el.innerHTML = ''; const b = document.createElement('b'); b.textContent = q.n; el.append(b, ' ' + play.P.seedWord[q.n === 1 ? 0 : 1]); }
+    el.hidden = false;
+  }
+  function show(i) { if (i < 0) return hide(); now = i; draw(); }
+  function hide() { now = -1; said = ''; el.hidden = true; }
+  return {
+    draw, hide,
+    point(x, y) { if (has()) show(find(x, y)); else if (now >= 0) hide(); },
+    // A tap: true when it only showed a number, so nothing should be played yet.
+    tap(x, y) {
+      if (!has()) return false;
+      const i = find(x, y), again = i === now; show(i);
+      return i >= 0 && !again && !play.twoStep; // (where a tap only picks the pit up, as at Bao, it picks and shows at once)
+    },
+    // For the keyboard and a screen reader: the count at a pit or ring being stepped to.
+    focus(o) { if (!has()) return ''; const i = near(o.position); show(i); return i < 0 ? '' : ` ${words(play.P.pits()[i].n)}.`; },
+  };
+})();
 /* ------------------------------------------------------------- touch & zoom
  * One finger drags to look in the hall, or pans a zoomed-in table. Two
  * fingers pinch to zoom (and pan at a table). The joystick walks: push up or
@@ -18262,6 +18345,7 @@ canvas.addEventListener('pointermove', e => {
   if (mode === 'play') {
     play.hover = play.phase === 'choose' ? resolveTarget(pickAt(e.clientX, e.clientY, playTargets())) : null;
     canvas.style.cursor = play.hover ? 'pointer' : 'default';
+    pitTip.point(e.clientX, e.clientY);
   } else {
     canvas.style.cursor = pickAt(e.clientX, e.clientY, galleryTargets()) ? 'pointer' : 'grab';
   }
@@ -18283,6 +18367,7 @@ canvas.addEventListener('pointerup', e => {
   const d = down; down = null;
   if (!d || d.moved || pointers.size) return;
   if (mode === 'play') {
+    if (e.pointerType === 'touch' && pitTip.tap(e.clientX, e.clientY)) return; // the first tap on a pit says how many it holds
     if (play.phase !== 'choose') return;
     const t = resolveTarget(pickAt(e.clientX, e.clientY, playTargets()));
     if (!t) { if (play.selected) select(play.selected); return; }
@@ -18376,7 +18461,7 @@ const walkWords = () => ({ both: 'WASD or arrows to walk', arrows: 'Arrows to wa
 // while the pointer is over it or focus is inside it, so the host page still scrolls.
 let pointerInside = false;
 root.addEventListener('pointerenter', () => { pointerInside = true; });
-root.addEventListener('pointerleave', () => { pointerInside = false; keys.clear(); });
+root.addEventListener('pointerleave', () => { pitTip.hide(); pointerInside = false; keys.clear(); });
 const keyboardOwned = () => !embedded || pointerInside || root.contains(document.activeElement) || document.fullscreenElement === root;
 window.addEventListener('keydown', e => {
   if (!keyboardOwned()) return;
@@ -18540,6 +18625,7 @@ function step() {
       r.scale.setScalar(r.userData.base * (hot ? 1.25 : 1));
     });
   }
+  pitTip.draw();
   cullFar(raw);
   renderer.render(scene, camera);
 }

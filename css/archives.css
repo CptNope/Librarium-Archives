@@ -261,15 +261,16 @@
 #lm-app .score{font-family:var(--f-ui);font-size:12px;letter-spacing:.04em;background:var(--panel);border:1px solid var(--line);padding:7px 12px;border-radius:2px;font-variant-numeric:tabular-nums}
 #lm-app .score b{color:var(--gold);font-weight:600}
 #lm-app .hudbtn{min-height:36px;padding:0 14px;border:1px solid var(--line);background:var(--panel);border-radius:2px;font-family:var(--f-ui);font-size:12px;letter-spacing:.06em}
-#lm-app .hudbottom{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));width:min(560px,calc(100vw - 32px));display:flex;align-items:center;gap:14px;background:var(--panel);border:1px solid var(--line);padding:12px 14px;border-radius:3px;box-shadow:0 14px 40px rgba(0,0,0,.5)}
+/* When the buttons leave the message no room, they go on a row of their own under it. */
+#lm-app .hudbottom{flex-wrap:wrap;justify-content:flex-end;row-gap:8px;position:absolute;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));width:min(560px,calc(100vw - 32px));display:flex;align-items:center;gap:14px;background:var(--panel);border:1px solid var(--line);padding:12px 14px;border-radius:3px;box-shadow:0 14px 40px rgba(0,0,0,.5)}
 #lm-app .dice{display:flex;gap:6px;flex:0 0 auto}
 #lm-app .dice svg{width:30px;height:30px}
 #lm-app .dice.rows2{display:grid;grid-template-columns:repeat(4,auto);gap:2px 4px}
 #lm-app .dice.rows2 svg{width:24px;height:24px}
 #lm-app .dice.shake svg{animation:shake .12s linear infinite alternate}
 @keyframes shake{from{transform:rotate(-12deg) translateY(-2px)}to{transform:rotate(12deg) translateY(2px)}}
-#lm-app .msg{flex:1;min-width:0;font-size:14px;line-height:1.35}
-#lm-app .choices{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;max-width:55%}
+#lm-app .msg{flex:1 1 158px;min-width:0;font-size:14px;line-height:1.35}
+#lm-app .choices{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;max-width:78%}
 #lm-app .choices[hidden]{display:none}
 #lm-app .choices .btn{padding:0 12px;min-height:40px;font-size:12px}
 #lm-app .msg .who{font-family:var(--f-ui);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--dust);display:block;margin-bottom:2px}
@@ -278,6 +279,10 @@
 #lm-app .rules ul{margin:8px 0 0;padding-left:18px}
 #lm-app .rules li{margin:6px 0}
 #lm-app .rules .src{font-size:12.5px;color:var(--dust);margin-top:12px}
+/* How many a pit holds, at the sowing games. */
+#lm-app .pittip{position:absolute;z-index:3;transform:translate(-50%,-100%);pointer-events:none;background:var(--panel);border:1px solid var(--gold);border-radius:3px;padding:4px 10px;font-family:var(--f-ui);font-size:13px;color:var(--parchment);white-space:nowrap;font-variant-numeric:tabular-nums}
+#lm-app .pittip[hidden]{display:none}
+#lm-app .pittip b{font-size:18px;font-weight:600;color:var(--gold);margin-right:2px}
 /* The scoring chart: each way to score, its points, and the cards themselves, drawn from the table's own faces. */
 #lm-app .rules.scoring{width:min(430px,calc(100vw - 32px))}
 #lm-app .scoring h3{padding-right:40px}

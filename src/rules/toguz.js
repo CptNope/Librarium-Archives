@@ -74,5 +74,12 @@
       const left = this.side(0) + this.side(1), tz = q => (this.tuz[q] >= 0 ? 4 + left / 18 : 0);
       return this.kazan[pl] - this.kazan[1 - pl] + tz(pl) - tz(1 - pl) + 0.05 * (this.side(pl) - this.side(1 - pl));
     },
-    aiPlan(pl, depth) { return bestPlan(this, pl, depth, 8); },
+    // The Scribe never miscounts a hole, so a full search beats a person at any level. Gentle plays half its moves at
+    // random and otherwise looks one move ahead; Fair one in five at random, and two moves ahead; Sharp searches in full.
+    aiPlan(pl, depth) {
+      if (depth || LEVEL.name === 'sharp') return bestPlan(this, pl, depth, 8);
+      const gentle = LEVEL.name === 'gentle', ms = this.legal(pl); if (!ms.length) return [];
+      if (Math.random() < (gentle ? 0.5 : 0.2)) return [ms[(Math.random() * ms.length) | 0]];
+      return searchAt(this, pl, gentle ? 1 : 2);
+    },
   };

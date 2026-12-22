@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.90.0: notes from Librarium Games, December
+
+- **How many in a pit.** At Oware, Kalah, Sungka, Bao and Toguz Korgool, point at any pit or store, on either side, and a label says how many it holds. On a touch screen the first tap shows the number and the second sows; the arrow keys show it and read it out.
+- **Toguz Korgool** is easier at Gentle and Fair. The Scribe never miscounts, and even at Gentle it had been beating a player who always takes the most on offer nine times in ten; now that player wins most games at Gentle and about one in four at Fair. Sharp plays as before.
+- **Hazard:** the caster throws the two dice across the cloth again, and they come to rest on the throw.
+- **The message bar:** when a table offers several buttons (Hazard's stakes, say) they go on a row of their own, and the message keeps its room.
+- **Hounds and Jackals:** the two "good" holes on each side are ringed in gold, round the hole itself; the marks for a move are the size of a hole; and a pin that reaches the goal goes to one of five new holes at the foot of the board. A saved game now sets its pins out where they stood.
+
 ## 0.89.0: Sprouts, and Wing VII complete
 
 The last of Wing VII's eight tables: John Conway and Michael Paterson's game of 1967, on a sheet of paper with a pencil.

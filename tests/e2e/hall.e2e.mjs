@@ -790,9 +790,34 @@ test('Wing VI\'s newest: Dara places then moves, Adugo\'s jaguar moves first, To
   await page.evaluate(() => { const M = window.__archives; M.choose(M.play.moves[0]); });
   await page.waitForFunction(() => window.__archives.play.game.plies >= 2, null, { timeout: LONG });
   await leave();
-  // Toguz Korgool: sow from a hole; every stone stays on the board or in a kazan.
+  // Hounds and Jackals: a pin that reaches the goal goes on to the first hole at the foot of the board.
+  await sit('hounds'); await sleep(1500);
+  assert.ok(await page.evaluate(async () => {
+    const P = window.__archives.play, G = P.game; G.pos[0][2] = 28; P.P.setup(P.ex);
+    await P.P.play({ pl: 0, k: 2, from: 28, to: 29, end: 29 });
+    return P.ex.pieces[0][2].position.distanceTo(P.ex.group.userData.home[-1][0]) < 1e-6;
+  }), 'the finished pin stands in the first home hole');
+  await leave();
+  // Hazard: the dice are thrown and come to rest on the throw's own faces, flat on the cloth.
+  await page.evaluate(() => { const M = window.__archives; M.startGame(M.STOPS.find(s => s.game === 'hazard')); }); await sleep(3000);
+  assert.ok(await page.evaluate(async () => {
+    const P = window.__archives.play; await P.P.throwDice({ faces: [5, 3] });
+    return P.ex.pieces.dice.every(d => Math.abs(d.position.y - P.game.surface - 0.0225) < 1e-3 && Math.abs(d.position.x) < 0.2 && Math.abs(d.position.z) < 0.2);
+  }), 'the dice lie flat on the cloth');
+  assert.ok(await page.evaluate(() => document.getElementById('lm-msg').offsetWidth >= 150), 'the message keeps its room beside the stakes');
+  await leave();
+  // Toguz Korgool: sow from a hole; every stone stays on the board or in a kazan. The first tap on a hole shows how many it holds.
   await sit('toguz'); await sleep(1500);
   await yourTurn();
+  const taps = await page.evaluate(() => {
+    const P = window.__archives.play, c = document.querySelector('#lm-app canvas'), tip = document.querySelector('#lm-app .pittip'), r = c.getBoundingClientRect(), out = [];
+    for (let y = r.top + r.height * 0.4; y < r.top + r.height * 0.75 && out.length < 1; y += 8) {
+      for (const t of ['pointerdown', 'pointerup']) c.dispatchEvent(new PointerEvent(t, { pointerType: 'touch', pointerId: 7, clientX: r.left + r.width / 2, clientY: y, bubbles: true }));
+      if (!tip.hidden && /9/.test(tip.textContent)) out.push([tip.textContent, P.game.ply]);
+    }
+    return out;
+  });
+  assert.deepEqual(taps, [['9 stones', 0]], 'one tap shows the number and sows nothing');
   await page.evaluate(() => { const M = window.__archives; M.choose(M.play.moves.find(m => m.hole === 8)); });
   await page.waitForFunction(() => window.__archives.play.game.ply >= 1, null, { timeout: LONG });
   await sleep(2500);

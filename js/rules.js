@@ -6718,8 +6718,8 @@
       'You have five hounds on the left track, the Scribe five jackals on the right. Each side races up its own 29 holes to the goal at the top.',
       'Throw four sticks and count the white sides; no white side counts 5. Move one pin that many holes, entering at the bottom. Only one pin fits a hole, except the goal, and you must reach the goal exactly.',
       'Lines join hole 6 with 20 and 8 with 10. Land on 20 and you slide back to 6; land on 10 and you slide back to 8.',
-      'Holes 15 and 25 are marked "good": landing there earns another throw.',
-      'Bring all five pins to the goal first to win.'
+      'Holes 15 and 25, ringed in gold, are "good": landing there earns another throw.',
+      'A pin that reaches the goal is done: it moves to one of the five holes at the foot of the board. Bring all five pins home first to win.'
     ],
     source: 'A modern reconstruction after Howard Carter (Carnarvon and Carter, Five Years\' Explorations at Thebes, 1912), as described in "Hounds and Jackals in Modern Times" (ISAW Papers 22.4). The stick dice are our choice; Carter thought of dice or knucklebones.',
     init() { this.pos = [[0, 0, 0, 0, 0], [0, 0, 0, 0, 0]]; this.over = null; },
@@ -7741,7 +7741,14 @@
       const left = this.side(0) + this.side(1), tz = q => (this.tuz[q] >= 0 ? 4 + left / 18 : 0);
       return this.kazan[pl] - this.kazan[1 - pl] + tz(pl) - tz(1 - pl) + 0.05 * (this.side(pl) - this.side(1 - pl));
     },
-    aiPlan(pl, depth) { return bestPlan(this, pl, depth, 8); },
+    // The Scribe never miscounts a hole, so a full search beats a person at any level. Gentle plays half its moves at
+    // random and otherwise looks one move ahead; Fair one in five at random, and two moves ahead; Sharp searches in full.
+    aiPlan(pl, depth) {
+      if (depth || LEVEL.name === 'sharp') return bestPlan(this, pl, depth, 8);
+      const gentle = LEVEL.name === 'gentle', ms = this.legal(pl); if (!ms.length) return [];
+      if (Math.random() < (gentle ? 0.5 : 0.2)) return [ms[(Math.random() * ms.length) | 0]];
+      return searchAt(this, pl, gentle ? 1 : 2);
+    },
   };
   /* ------------------------------------------------------- Sixteen Soldiers
    * Sholo guti ("sixteen pieces") of Bangladesh, the war game (hēwākam keliya) Henry Parker found in Ceylon, and

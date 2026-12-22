@@ -42,6 +42,7 @@ timeline
     0.87 : Wing VII, Games of Reason · Fifteen Puzzle · Tower of Hanoi · Nim · Kayles · Sim
     0.88 : Tangram · the Icosian Game
     0.89 : Sprouts
+    0.90 : Pit counts at the sowing games
 ```
 
 ```mermaid
@@ -60,6 +61,7 @@ pie showData
 
 ## Done
 
+- [x] 0.90: Librarium Games' December notes: how many in a pit at the sowing games, an easier Toguz Korgool, Hazard's dice thrown again, room for messages beside many buttons, and Hounds and Jackals made easier to read
 - [x] 0.89: Sprouts (1967) completes Wing VII: lines that never cross, on a drawing that makes room for itself, against a Scribe that has searched the game to the end
 - [x] 0.88: Tangram (by 1813) and Hamilton's Icosian Game (1857) join Wing VII: eight figures to fill with the seven pieces, and a voyage round the dodecahedron from five pegs the Scribe lays
 - [x] 0.87: Wing VII, Games of Reason, opens beyond Wing VI's arch with five tables: the Fifteen Puzzle (1880) and the Tower of Hanoi (1883) to solve alone, and Nim (1901), Kayles (1907) and Sim (1969), which the Scribe plays by their theories, perfectly at Sharp

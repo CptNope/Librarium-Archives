@@ -10,8 +10,8 @@
       'You have five hounds on the left track, the Scribe five jackals on the right. Each side races up its own 29 holes to the goal at the top.',
       'Throw four sticks and count the white sides; no white side counts 5. Move one pin that many holes, entering at the bottom. Only one pin fits a hole, except the goal, and you must reach the goal exactly.',
       'Lines join hole 6 with 20 and 8 with 10. Land on 20 and you slide back to 6; land on 10 and you slide back to 8.',
-      'Holes 15 and 25 are marked "good": landing there earns another throw.',
-      'Bring all five pins to the goal first to win.'
+      'Holes 15 and 25, ringed in gold, are "good": landing there earns another throw.',
+      'A pin that reaches the goal is done: it moves to one of the five holes at the foot of the board. Bring all five pins home first to win.'
     ],
     source: 'A modern reconstruction after Howard Carter (Carnarvon and Carter, Five Years\' Explorations at Thebes, 1912), as described in "Hounds and Jackals in Modern Times" (ISAW Papers 22.4). The stick dice are our choice; Carter thought of dice or knucklebones.',
     init() { this.pos = [[0, 0, 0, 0, 0], [0, 0, 0, 0, 0]]; this.over = null; },

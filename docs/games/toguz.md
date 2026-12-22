@@ -98,9 +98,9 @@ Keys, the move list, replays and the guide are the same at every table: see [Vis
 
 | Fair vs Gentle | Sharp vs Fair | Games |
 | --- | --- | --- |
-| 16–0 | 13–3 | 16 each, seats swapped |
+| 98–2 | 10–0 | 100 and 10 games, seats swapped |
 
-**Game by game:** Stones in each kazan; a tuzdyk, worth more early, when more stones will pass through it; and a little for stones on one's own side
+**Game by game:** Stones in each kazan; a tuzdyk, worth more early, when more stones will pass through it; and a little for stones on one's own side. It never miscounts a hole, so below Sharp it is held back: Gentle plays half its moves at random and otherwise looks one move ahead, Fair one in five and two ahead. A player who always takes the most on offer beat Gentle in 52 games of 60 and Fair in 14
 
 ## Sources
 
