@@ -21,6 +21,8 @@ const KALAH_P = {
     const layer = Math.floor(k / per), j = k % per, a = j * 2.39996 + layer * 1.3, rr = Math.min(store ? 0.05 : 0.036, 0.0105 * Math.sqrt(j + 0.6));
     return V3(b.x + Math.cos(a) * rr * (store ? 0.8 : 1), GAMES.kalah.surface + 0.008 + layer * 0.012, b.z + Math.sin(a) * rr * (store ? 2.2 : 1));
   },
+  seedWord: ['seed', 'seeds'],
+  pits: () => GAMES.kalah.p.map((n, i) => (i === 6 || i === 13 ? { ...klStore(i === 6 ? 0 : 1), n, rx: 0.065, rz: 0.13 } : { ...klPit(i), n, r: 0.065 })),
   meshesFor(m) { return [this.pitMeshes[m.pit]]; },
   ringFor(m) { const p = klPit(m.pit); return V3(p.x, GAMES.kalah.surface, p.z); },
   async play(m) {

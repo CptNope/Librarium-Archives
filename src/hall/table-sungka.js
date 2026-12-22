@@ -31,6 +31,8 @@ const SUNGKA_P = {
     const per = 8, layer = Math.floor(k / per), j = k % per, a = j * 2.39996 + layer * 1.1, r = Math.min(0.025, 0.009 * Math.sqrt(j + 0.4));
     return V3(p.x + Math.cos(a) * r, y0 + layer * 0.009, p.z + Math.sin(a) * r);
   },
+  seedWord: ['shell', 'shells'],
+  pits: () => GAMES.sungka.p.map((n, i) => { const h = suHole(i); return { x: h.x, z: h.z, n, r: h.store ? 0.07 : SU_DX / 2 }; }),
   meshesFor(m) { return m.pit >= 0 ? [this.pitMeshes[m.pit]] : []; },
   // (No ring or last-move mark for a hole chosen in the opening: it is chosen unseen.)
   ringFor(m) { if (m.open || !(m.pit >= 0)) return null; const p = suHole(m.pit); return V3(p.x, GAMES.sungka.surface, p.z); },

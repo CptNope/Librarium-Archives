@@ -441,8 +441,8 @@ $('#lm-pacingBtn').addEventListener('click', () => {
 showPacing();
 function rollText(g, r) { return g.rollName ? g.rollName(r) : g.pipDice && r.faces.length === 1 ? String(r.faces[0]) : g.pipDice ? (r.faces[0] === r.faces[1] ? `double ${r.faces[0]}s` : `${r.faces[0]} and ${r.faces[1]}`) : String(r.value); }
 // A throw is shown in the bar beside the message: the dice shaken there, then the throw. A table whose own pieces
-// lie in view (Hazard's dice, Zohn Ahl's staves) turns them in place to show it too (P.showThrow): nothing is
-// thrown across the table.
+// lie in view (Zohn Ahl's staves) turns them in place to show it too (P.showThrow). Hazard is all dice, so there the
+// two bones are thrown across the cloth (P.throwDice), and the bar shows the throw once they have come to rest.
 async function shakeDice(g, random) {
   const tok = play.token;
   sfx.roll(g);
@@ -451,7 +451,9 @@ async function shakeDice(g, random) {
 }
 async function showRoll(r) {
   const g = play.game;
+  const tok = play.token, landed = play.P.throwDice ? play.P.throwDice(r) : null;
   if (!(await shakeDice(g, () => g.roll()))) return false;
+  if (landed) { await landed; if (tok !== play.token) return false; }
   renderDice(g, r, false);
   if (play.P.showThrow) play.P.showThrow(r);
   return true;

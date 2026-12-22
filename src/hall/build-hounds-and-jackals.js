@@ -24,7 +24,7 @@ function buildHounds(group) {
   const hz = z => (H + W / 2) / 2 - z; // board-local y → group z
   const holeGeo = new THREE.CylinderGeometry(0.008, 0.008, 0.004, 10);
   const holeMat = new THREE.MeshBasicMaterial({ color: 0x1a120c });
-  const holes = { '-1': [], '1': [] };
+  const holes = { '-1': [], '1': [] }, home = {};
   for (const s of [-1, 1]) {
     const track = [];
     for (let i = 0; i < 18; i++) track.push([s * (W / 2 - 0.035), 0.04 + i * (H - 0.04) / 17]);
@@ -40,9 +40,17 @@ function buildHounds(group) {
       const curve = new THREE.QuadraticBezierCurve3(p.clone().setY(topY + 0.001), mid.clone().add(bow).setY(topY + 0.001), q.clone().setY(topY + 0.001));
       const line = new THREE.Mesh(new THREE.TubeGeometry(curve, 24, 0.0025, 6, false), holeMat); group.add(line); void len;
     }
-    for (const k of [14, 24]) { const ring = new THREE.Mesh(new THREE.TorusGeometry(0.014, 0.0025, 6, 18), new THREE.MeshStandardMaterial({ color: 0xc9962e, metalness: 0.4, roughness: 0.4 })); ring.rotation.x = -Math.PI / 2; ring.position.copy(holes[s][k]).add(V3(-s * 0.024, 0.001, 0)); group.add(ring); }
+// The two "good" holes: a gold ring and a gold plate round the hole itself, so there is no doubt which one it is.
+    for (const k of [14, 24]) {
+      const gold = new THREE.MeshStandardMaterial({ color: 0xd9a020, metalness: 0.4, roughness: 0.4 });
+      const plate = new THREE.Mesh(new THREE.CylinderGeometry(0.0135, 0.0135, 0.0024, 24), gold); plate.position.copy(holes[s][k]); group.add(plate);
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.0125, 0.0022, 8, 24), gold); ring.rotation.x = -Math.PI / 2; ring.position.copy(holes[s][k]).add(V3(0, 0.0015, 0)); group.add(ring);
+    }
+    // Five holes at the foot of the board, in a strip of the side's own colour, for the pins that have finished.
+    const strip = new THREE.Mesh(new THREE.BoxGeometry(0.142, 0.002, 0.03), new THREE.MeshStandardMaterial({ color: s < 0 ? 0xcaa24e : 0x5a4636, roughness: 0.5 })); strip.position.set(s * 0.09, topY, hz(0.04)); group.add(strip);
+    home[s] = [0, 1, 2, 3, 4].map(k => { const p = V3(s * (0.036 + k * 0.027), topY, hz(0.04)), h = new THREE.Mesh(holeGeo, holeMat); h.position.copy(p); group.add(h); return p; });
   }
-  group.userData.holes = holes;
+  group.userData.holes = holes; group.userData.home = home;
   const palmM = new THREE.MeshStandardMaterial({ color: 0x5a3a1c, roughness: 0.6 });
   const trunk = new THREE.Mesh(new THREE.BoxGeometry(0.016, 0.004, 0.36), palmM); trunk.position.set(0, topY, hz(0.26)); group.add(trunk);
   for (let k = 0; k < 7; k++) {

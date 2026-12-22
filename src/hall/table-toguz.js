@@ -31,6 +31,8 @@ const TOGUZ_P = {
     const p = tgHole(i), per = 9, layer = Math.floor(k / per), j = k % per, a = j * 2.39996 + layer * 1.1, rr = Math.min(0.03, 0.0105 * Math.sqrt(j + 0.4));
     return V3(p.x + Math.cos(a) * rr, y0 + layer * 0.01, p.z + Math.sin(a) * rr * 1.2);
   },
+  seedWord: ['stone', 'stones'],
+  pits: () => { const G = GAMES.toguz; return [...G.p.map((n, i) => ({ ...tgHole(i), n, rx: TG_DX / 2, rz: 0.06 })), ...G.kazan.map((n, pl) => ({ ...tgKazan(pl), n, rx: 0.4, rz: 0.03 }))]; },
   meshesFor(m) { return [this.pitMeshes[m.hole]]; },
   ringFor(m) { const p = tgHole(m.hole); return V3(p.x, GAMES.toguz.surface, p.z); },
   async play(m) {

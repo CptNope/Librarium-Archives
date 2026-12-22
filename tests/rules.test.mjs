@@ -4930,3 +4930,16 @@ test('Sprouts: at Sharp the Scribe never loses a won game', () => {
   const G = rules.sprouts;
   for (const [v, seat] of [['2', 1], ['3', 0], ['4', 0]]) { G.setVariant(v); for (let k = 0; k < 6; k++) assert.equal(outPlay(G, seat, 'sharp').winner, seat, `${v} spots`); }
 });
+test('Toguz Korgool: at Gentle a player who always takes the most on offer usually wins', () => {
+  const G = rules.toguz; let won = 0; rules.setLevel('gentle');
+  for (let k = 0; k < 20; k++) {
+    G.init(); let pl = 0;
+    while (!G.over && G.ply < 400) {
+      if (pl) G.apply(G.aiPlan(1)[0]);
+      else { let best = null, bv = -1e9; for (const m of G.legal(0)) { const s = G.snapshot(); G.apply(m); const v = G.kazan[0] - G.kazan[1]; G.restore(s); if (v > bv) { bv = v; best = m; } } G.apply(best); }
+      pl = 1 - pl;
+    }
+    if (G.over && G.over.winner === 0) won++;
+  }
+  assert.ok(won >= 10, `won ${won} of 20`);
+});

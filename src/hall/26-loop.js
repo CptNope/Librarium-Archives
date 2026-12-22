@@ -93,6 +93,7 @@ function step() {
       r.scale.setScalar(r.userData.base * (hot ? 1.25 : 1));
     });
   }
+  pitTip.draw();
   cullFar(raw);
   renderer.render(scene, camera);
 }

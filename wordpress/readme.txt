@@ -61,6 +61,8 @@ Online play is off unless you set the shortcode's online attribute (or the widge
 
 == Changelog ==
 
+= 0.90.0 =
+* The sowing games show how many a pit holds; Toguz Korgool is easier at Gentle and Fair; Hazard's dice roll; Hounds and Jackals is easier to read.
 = 0.89.0 =
 * Sprouts completes Wing VII, with print and play, and online.
 = 0.88.0 =

@@ -30,6 +30,8 @@ const BAO_P = {
     const a = j * 2.39996 + layer * 1.3, rr = Math.min(0.024, 0.0085 * Math.sqrt(j + 0.6));
     return V3(b.x + Math.cos(a) * rr, GAMES.bao.surface + 0.007 + layer * 0.011, b.z + Math.sin(a) * rr);
   },
+  seedWord: ['seed', 'seeds'],
+  pits: () => Array.from(GAMES.bao.p).slice(0, 32).map((n, i) => ({ ...baoPos(i), n, r: 0.048 })),
   meshesFor(m) { return [this.pitMeshes[m.pit]]; },
   ringFor(m) { const p = baoPos(GAMES.bao.next(m.pit, m.dir)); return V3(p.x, GAMES.bao.surface, p.z); },
   async play(m) {

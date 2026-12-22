@@ -64,6 +64,7 @@ canvas.addEventListener('pointermove', e => {
   if (mode === 'play') {
     play.hover = play.phase === 'choose' ? resolveTarget(pickAt(e.clientX, e.clientY, playTargets())) : null;
     canvas.style.cursor = play.hover ? 'pointer' : 'default';
+    pitTip.point(e.clientX, e.clientY);
   } else {
     canvas.style.cursor = pickAt(e.clientX, e.clientY, galleryTargets()) ? 'pointer' : 'grab';
   }
@@ -85,6 +86,7 @@ canvas.addEventListener('pointerup', e => {
   const d = down; down = null;
   if (!d || d.moved || pointers.size) return;
   if (mode === 'play') {
+    if (e.pointerType === 'touch' && pitTip.tap(e.clientX, e.clientY)) return; // the first tap on a pit says how many it holds
     if (play.phase !== 'choose') return;
     const t = resolveTarget(pickAt(e.clientX, e.clientY, playTargets()));
     if (!t) { if (play.selected) select(play.selected); return; }
@@ -178,7 +180,7 @@ const walkWords = () => ({ both: 'WASD or arrows to walk', arrows: 'Arrows to wa
 // while the pointer is over it or focus is inside it, so the host page still scrolls.
 let pointerInside = false;
 root.addEventListener('pointerenter', () => { pointerInside = true; });
-root.addEventListener('pointerleave', () => { pointerInside = false; keys.clear(); });
+root.addEventListener('pointerleave', () => { pitTip.hide(); pointerInside = false; keys.clear(); });
 const keyboardOwned = () => !embedded || pointerInside || root.contains(document.activeElement) || document.fullscreenElement === root;
 window.addEventListener('keydown', e => {
   if (!keyboardOwned()) return;

@@ -19,6 +19,8 @@ const OWARE_P = {
     const a = j * 2.39996 + layer * 1.3, rr = Math.min(kind === 'pit' ? 0.04 : 0.055, 0.0115 * Math.sqrt(j + 0.6));
     return V3(base.x + Math.cos(a) * rr * (kind === 'store' ? 0.85 : 1), y + 0.008 + layer * 0.013, base.z + Math.sin(a) * rr * (kind === 'store' ? 1.7 : 1));
   },
+  seedWord: ['seed', 'seeds'],
+  pits: () => { const G = GAMES.oware; return [...G.pits.map((n, i) => ({ ...owPit(i), n, r: 0.07 })), ...G.store.map((n, pl) => ({ ...owStore(pl), n, rx: 0.075, rz: 0.13 }))]; },
   sync(instant) {
     const G = GAMES.oware, all = this.ex.seeds.slice();
     this.pit = Array.from({ length: 12 }, () => []); this.store = [[], []];
