@@ -158,6 +158,7 @@ function explainHint(g, pl, m) {
     }
   } catch (e) { /* the reason is a courtesy: the hint stands without it */ }
   Object.assign(g, structuredClone(before));
+  if (!why.length && g.hintWhy) return g.hintWhy(m);
   if (!why.length) return g.id === 'go' || g.id === 'hex' ? 'It is the move that wins most often when the Scribe plays the game out from here many times.'
     : g.dice ? 'Of the moves this throw allows, it leaves your pieces best placed: furthest on, and least exposed.' : 'It is the move the Scribe rates best after looking several moves ahead.';
   const text = why.slice(0, 2).join(', and ');
@@ -719,11 +720,12 @@ const lastMarks = [];
 const markFromGeo = new THREE.CircleGeometry(0.026, 20);
 function clearLastMove() { lastMarks.splice(0).forEach(o => { o.parent && o.parent.remove(o); o.material.dispose(); }); }
 function markLastMove(from, to) {
+  const P = play.P; if (P.lastSpot) to = P.lastSpot(); // a table whose pieces shift after a move marks where it ended up
   const add = (geo, v, opacity) => {
     if (!v) return;
     const mat = new THREE.MeshBasicMaterial({ color: RING_COLOR.ember, transparent: true, opacity, depthWrite: false });
     const o = geo === ringGeo ? markMesh(geo, mat) : new THREE.Mesh(geo, mat);
-    o.rotation.x = -Math.PI / 2; o.position.copy(v); o.position.y += 0.003; o.scale.setScalar(0.9);
+    o.rotation.x = -Math.PI / 2; o.position.copy(v); o.position.y += 0.003; o.scale.setScalar(P.markScale || 0.9);
     play.ex.group.add(o); lastMarks.push(o);
   };
   add(markFromGeo, from, 0.45); add(ringGeo, to, 0.85);
@@ -741,6 +743,7 @@ function addRing(m) {
   ring.userData.move = m; ring.userData.base = P.ringScale || 1;
   ring.add(new THREE.Mesh(ringHitGeo, MAT.hit));
   play.ex.group.add(ring); play.rings.push(ring);
+  if (P.ringExtra) { ring.userData.extra = P.ringExtra(m); play.ex.group.add(ring.userData.extra); } // something shown with the ring: the line a Sprouts move would draw
 }
 function highlight(moves) {
   clearHighlights();
@@ -757,7 +760,7 @@ function highlight(moves) {
   if (play.twoStep && play.byMesh.size === 1) select([...play.byMesh.keys()][0]);
 }
 function dropRings(keep) {
-  play.rings = play.rings.filter(r => { if (keep(r)) return true; r.parent && r.parent.remove(r); r.material.dispose(); return false; });
+  play.rings = play.rings.filter(r => { if (keep(r)) return true; r.parent && r.parent.remove(r); r.material.dispose(); const x = r.userData.extra; if (x) { x.parent && x.parent.remove(x); x.geometry.dispose(); x.material.dispose(); } return false; });
 }
 function select(mesh) {
   const P = play.P;

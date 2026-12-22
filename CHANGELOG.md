@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.89.0: Sprouts, and Wing VII complete
+
+The last of Wing VII's eight tables: John Conway and Michael Paterson's game of 1967, on a sheet of paper with a pencil.
+
+- **Playing:** start with two, three, four or five spots. Click a spot and every line you could draw from it shows faintly, with a ring where its new spot would go; click a ring to draw it. Whoever draws the last line wins.
+- **The drawing** is a real one: the hall works out every line that makes a difference to the game, finds a way for each that crosses nothing, and shifts the drawing a little after each move so there is room for the next.
+- **The Scribe** has searched the game to the end, from up to five spots, and agrees with the published results: the second player wins from two spots, the first from three, four or five.
+- Online, with a friend here, Undo, Hint and Save; a placard, a fact-check entry, a game page and print and play.
+
 ## 0.88.0: Tangram and the Icosian Game
 
 Two more of Wing VII's proposed tables open at the head of the wing, ahead of the Fifteen Puzzle.

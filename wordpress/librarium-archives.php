@@ -124,6 +124,7 @@ function librarium_archives_exhibits() {
 		'hanoi'      => __( 'The Tower of Hanoi', 'librarium-archives' ),
 		'nim'        => 'Nim',
 		'kayles'     => 'Kayles',
+		'sprouts'    => 'Sprouts',
 		'sim'        => 'Sim',
 		'next'       => __( 'Librarium lectern', 'librarium-archives' ),
 	);

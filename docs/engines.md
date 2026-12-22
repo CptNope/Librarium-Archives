@@ -265,6 +265,7 @@ Saved games store the engine's plain data fields as JSON. Typed-array boards, Se
 | The Tower of Hanoi | `hanoi` | Solo: three pegs, three to eight discs | Hint only: the next move of the shortest solution from wherever the discs stand | `solo`, `variants`, a giveup move; `least`, `next()` |
 | Nim | `nim` | Take-away: any number from one heap; normal or misère | Bouton's nim-sum at Sharp, some of the time below | `variants`, `toggles` (misère), `best(pl)` |
 | Kayles | `kayles` | Take-away: one pin or two adjoining from a row | Grundy values of the runs (Guy and Smith) at Sharp | `variants`, `grundy(n)`, `value()`, `best(pl)` |
+| Sprouts | `sprouts` | A planar map of spots and polylines; every topologically different move, each routed on a grid (`sptRoutes`), then the drawing relaxed without crossings (`sptRelax`) | Win or loss by search on the topology alone, Grundy values where the game falls into parts | `variants` (2 to 5 spots), `study()`, `route(id)`, `drawn(id)`, `loses(n)`, `grundyOf(n)` |
 | Sim | `sim` | Six dots, fifteen lines, two colours; a triangle of your own loses | The whole game solved when the table opens (112,096 positions, memoised); a heuristic below Sharp | `EDGES`, `TRI`, `wins(me, them)`, `closes(pl, e)` |
 | Scopa | `scopa` | Cards: fishing (captures by value or sum) | Sweep-risk estimate; Sharp counts the cards taken | `passTurn`, `variants`, rings for the set a card takes |
 | Xiangqi | `xiangqi` | Chess family | Search | |

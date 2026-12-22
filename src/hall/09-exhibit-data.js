@@ -1098,9 +1098,9 @@ const STOPS = [
     eyebrow: 'Wing VII · Librarium Archives', status: null, begin: 'tangram',
     body: [
       'Every game in the other wings was made for play, and some later fell into a mathematician\'s hands. These were made, solved or named by the mathematicians themselves: puzzles for one that hide a proof, and games for two where one side can always win, if only you knew how.',
-      'Seven tables are open: Tangram, the Icosian Game, the Fifteen Puzzle, the Tower of Hanoi, Nim, Kayles and Sim. The Scribe plays the games for two as their theories say they should be played, and at Sharp it cannot be beaten where the theory says it cannot. Sprouts, the youngest, is on its way.'
+      'Eight tables: Tangram, the Icosian Game, the Fifteen Puzzle, the Tower of Hanoi, Nim, Kayles, Sprouts and Sim. The Scribe plays the games for two as their theories say they should be played, and at Sharp it cannot be beaten where the theory says it cannot.'
     ],
-    facts: [['Tables', 'Tangram, the Icosian Game, the Fifteen Puzzle, the Tower of Hanoi, Nim, Kayles, Sim'], ['To come', 'Sprouts']],
+    facts: [['Tables', 'Tangram, the Icosian Game, the Fifteen Puzzle, the Tower of Hanoi, Nim, Kayles, Sprouts, Sim']],
   },
   { id: 'tangram', wing: 7, title: 'Tangram', date: 'by 1813 CE', rail: 'Tangram',
     eyebrow: 'China · then the world', status: ['known', 'Still played'], game: 'tangram',
@@ -1156,6 +1156,15 @@ const STOPS = [
     ],
     facts: [['Players', 'Two'], ['Pins', 'Thirteen, the second down'], ['Move', 'One pin, or two side by side'], ['Win', 'Knock down the last pin']],
     build: buildKayles },
+  { id: 'sprouts', wing: 7, title: 'Sprouts', date: '1967 CE', rail: 'Sprouts',
+    eyebrow: 'Cambridge · John Conway and Michael Paterson', status: ['known', 'Still played'], game: 'sprouts',
+    body: [
+      'A few spots on a sheet of paper. Draw a line from one spot to another, or back to itself, without crossing any line, and put a new spot on it; no spot may have more than three lines. Whoever cannot move loses. John Horton Conway and Michael Paterson invented it at Cambridge in 1967, and Martin Gardner took it to the world in Scientific American that July.',
+      'It looks as if it could go on for ever, since every move adds a spot. It cannot: each spot has three lives, a move spends two and gives back one, so a game from n spots is over within 3n - 1 moves.',
+      'What matters is not the shape of a line but which spots it shuts away from which, and that makes Sprouts a game of topology. It is hard to work out: by hand only up to seven spots have been solved. Computers have reached far beyond, and every answer fits one conjecture: the first player wins when the number of spots leaves 3, 4 or 5 on division by six. No one has proved it.'
+    ],
+    facts: [['Players', 'Two'], ['Start', 'Two to five spots here'], ['Win', 'Draw the last line'], ['Perfect play', 'First player wins from 3, 4 or 5 spots; second from 2']],
+    build: buildSprouts },
   { id: 'sim', wing: 7, title: 'Sim', date: '1969 CE', rail: 'Sim',
     eyebrow: 'United States · Gustavus J. Simmons', status: ['known', 'Still played'], game: 'sim',
     body: [

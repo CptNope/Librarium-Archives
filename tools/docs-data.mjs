@@ -18,7 +18,7 @@ export const FAMILIES = [
   ['Cards', 'Tricks, bidding, melds, rummy, fishing, combinations and patience, and cards made for other uses.', ['cards', 'karnoffel', 'tarot', 'primero', 'courtcards', 'vingtun', 'ombre', 'cribbage', 'notforplay', 'faro', 'scopa', 'popejoan', 'whist', 'nainjaune', 'patience', 'cassino', 'durak', 'skat', 'ecarte', 'bezique', 'poker', 'euchre', 'conquian', 'pinochle', 'hearts', 'touring', 'gin', 'bridge', 'spades', 'koikoi', 'ganjifa', 'madiao']],
   ['Tiles', 'Dominoes, Chinese dominoes and mahjong.', ['dominoes', 'tiengow', 'mahjong']],
   ['Puzzles for one', 'A board to clear alone, by jumping, or a tray or tower to put in order.', ['pegs', 'tangram', 'icosian', 'fifteen', 'hanoi']],
-  ['Games of pure reason', 'No dice and nothing hidden: take away, knock down or draw, with a theory that says who wins.', ['nim', 'kayles', 'sim']],
+  ['Games of pure reason', 'No dice and nothing hidden: take away, knock down or draw, with a theory that says who wins.', ['nim', 'kayles', 'sprouts', 'sim']],
 ];
 
 // Other names an exhibit goes by in docs/exhibits.md and docs/scribe.md, beyond its title and its engine's name.
@@ -222,6 +222,10 @@ export const FLOWS = {
     T --> E{"Any pins standing?"}
     E -->|yes| O["The other player's turn"] --> T
     E -->|no| W(["Whoever knocked down the last pin wins"])`,
+  sprouts: `flowchart TD
+    S(["Two to five spots on a sheet"]) --> M{"Can you draw a line that crosses nothing, between spots with a life left?"}
+    M -->|yes| L["Draw it, and put a new spot on it"] --> O["The other player's turn"] --> M
+    M -->|no| X(["You lose: whoever drew the last line wins"])`,
   sim: `flowchart TD
     S(["Six dots; fifteen lines between them, none drawn"]) --> T["Draw one undrawn line in your own colour"]
     T --> C{"Does it close a triangle of your own colour?"}
@@ -873,7 +877,7 @@ export const WIN = {
   ludo: 'All four tokens home', halma: 'All your men in the far camp', chinese: 'All your marbles in the far point', shogi: 'Checkmate',
   makruk: 'Checkmate', yut: 'All four pieces home (at four, your team\'s)', janggi: 'Checkmate', fanorona: 'Every enemy stone taken', nard: 'All fifteen borne off',
   tab: 'Every Scribe piece taken', chaturanga: 'Checkmate, stalemate, or a bare raja',
-  nim: 'The last counter (in the misère game, the Scribe takes it)', kayles: 'The last pin knocked down', sim: 'The Scribe closes a triangle of its own colour',
+  nim: 'The last counter (in the misère game, the Scribe takes it)', kayles: 'The last pin knocked down', sprouts: 'The last line drawn', sim: 'The Scribe closes a triangle of its own colour',
   hanoi: 'The tower on the right-hand peg', fifteen: 'The blocks in order', tangram: 'The figure filled', icosian: 'All twenty pegs laid, 20 joined to 1',
 };
 
@@ -886,6 +890,7 @@ export const NOTES = {
   fifteen: 'A puzzle for one, with no Scribe to play against. Every deal can be solved: the tray never deals the half of all arrangements that cannot. Hint follows a solution the hall finds by search (weighted A*), short though not always the shortest.',
   nim: 'At Sharp the Scribe plays Bouton\'s rule exactly: it leaves the heaps with an even count in every binary column (the nim-sum zero), and near the misère end it leaves an odd number of single counters. Gentle and Fair play the rule some of the time.',
   kayles: 'At Sharp the Scribe adds up the Grundy values of the runs of pins (the theory Guy and Smith worked out in 1956) and knocks down the pin or pair that leaves zero, whenever it can. Gentle and Fair do so some of the time.',
+  sprouts: 'The Scribe looks only at which spots can still reach which. That makes the whole game small enough to search to the end, even from five spots, so at Sharp it always draws a winning line when there is one. Fair does so seven times in ten and Gentle three, and otherwise they draw any line.',
   sim: 'The Scribe has the whole game solved, worked out when the table opens: at Sharp, and at Fair near the end, it plays a winning line whenever one exists. Otherwise it avoids closing its own triangles and keeps its own open pairs few.',
   patience: 'There is no Scribe at this table. Hint suggests a move by rule of thumb (a card up to a foundation, then a move that turns over a hidden card, then the waste, then the stock). Played on its own, that rule wins about 36% of draw-one deals and 10% of draw-three deals, over 300 deals each.',
 };

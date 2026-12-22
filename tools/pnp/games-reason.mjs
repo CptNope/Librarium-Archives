@@ -130,6 +130,24 @@ export const GAMES = {
       'The first player can always win Dudeney\'s game. To find out how, try knocking down the sixth pin first.',
     ],
   },
+  sprouts: {
+    players: 'For two players',
+    board: () => {
+      const W = 180, H = 236, o = [], sets = [[2, [[-20, 0], [20, 0]]], [3, [[0, -20], [-20, 16], [20, 16]]], [4, [[-20, -20], [20, -20], [-20, 20], [20, 20]]], [5, [[0, -26], [-27, -6], [27, -6], [-17, 24], [17, 24]]]];
+      sets.forEach(([n, pts], k) => { const x = 2 + (k % 2) * 90, y = 2 + (k >> 1) * 118, cx = x + 43, cy = y + 60; o.push(`<rect x="${x}" y="${y}" width="86" height="114" rx="3" fill="${WASH}" stroke="${INK}" stroke-width="0.4"/>`, text(cx, y + 7, `${n} SPOTS`, 3.4)); pts.forEach(([a, b]) => o.push(`<circle cx="${cx + a}" cy="${cy + b}" r="1.5" fill="${INK}"/>`)); });
+      return { w: W, h: H, body: o.join('') };
+    },
+    boardNote: 'Four games to draw on, from two spots to five. Any scrap of paper will do as well.',
+    pieces: () => [],
+    needs: ['A pencil'],
+    rules: [
+      'Choose a sheet: two spots make a game of four or five moves, five spots one of up to fourteen.',
+      'Take turns. Draw a line from one spot to another, or from a spot round and back to itself, and put a new spot somewhere on it. The line may bend as you like, but it may not cross itself or any other line, or pass through a spot.',
+      'No spot may have more than three lines at it. A line that starts and ends at the same spot counts as two, and a new spot already has two, so one more line can reach it.',
+      'Whoever draws the last line wins: if you cannot move, you lose.',
+      'With perfect play the second player wins from two spots, and the first from three, four or five.',
+    ],
+  },
   sim: {
     players: 'For two players',
     board: () => {

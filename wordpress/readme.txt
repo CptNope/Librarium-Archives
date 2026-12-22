@@ -14,7 +14,7 @@ A walkable 3D archive of the oldest board and card games, with tables visitors c
 
 Visitors walk a candlelit library hall in seven wings, read the history of each game on its placard, and sit down to play:
 
-116 exhibits, 112 of them playable:
+117 exhibits, 113 of them playable:
 
 * Wing I, The Dawn of Play: Senet, Mehen, the Royal Game of Ur, Hazard at the first dice, and Hounds and Jackals (playable, Senet and Hounds and Jackals as modern reconstructions, Mehen as a reconstruction of our own); the Başur Höyük pieces.
 * Wing II, Strategy Takes the Table: Go, Ludus latrunculorum, Duodecim scripta, Patolli, Liubo, Nine Men's Morris, Oware, Alquerque, Brandubh and Hnefatafl (playable; latrunculi, duodecim scripta, patolli and hnefatafl as modern reconstructions, Liubo as a reconstruction of our own); Petteia.
@@ -22,7 +22,7 @@ Visitors walk a candlelit library hall in seven wings, read the history of each 
 * Wing IV, Printed Boards and Parlour Tables: Fox and Geese, chess, Draughts, Primero, International draughts, Pachisi, the Game of the Goose, Vingt-et-un, Ombre, Cribbage, Faro, Peg Solitaire, Dominoes, Scopa, Tablut, Pope Joan, Whist, Nain Jaune, Patience, Cassino, Durak, Skat, Bell and Hammer, Écarté, Snakes and Ladders, Bézique, Ludo and Mahjong (playable); Court Cards and Cards Not for Playing (on display).
 * Wing V, The Modern Board Game: the Mansion of Happiness, Poker, Euchre, Conquian, the Checkered Game of Life, Pinochle, Reversi, Halma, Hearts, Dots and Boxes, Chinese checkers, the Landlord's Game, Touring, L'Attaque, Gin Rummy, Contract Bridge, Salvo, Spades, Kalah and Hex (all playable).
 * Wing VI, Games of the World: Mū tōrere, Shogi, Gomoku, Hanafuda (koi-koi), Ganjifa, Ma Diao, Jungle, Zohn Ahl, Puluc, Liar's Dice, Adugo, Nard, Toguz Korgool, Makruk, Bagh-chal, Sixteen Soldiers, Sungka, Kōnane, Surakarta, Yut Nori, Janggi, Fanorona, Bao, Morabaraba, Dara, Seega and Tâb (all playable; Ganjifa as a modern reconstruction).
-* Wing VII, Games of Reason: Tangram, the Icosian Game, the Fifteen Puzzle and the Tower of Hanoi to solve alone, and Nim, Kayles and Sim, which the Scribe plays by their theories (all playable).
+* Wing VII, Games of Reason: Tangram, the Icosian Game, the Fifteen Puzzle and the Tower of Hanoi to solve alone, and Nim, Kayles, Sprouts and Sim, which the Scribe plays by their theories (all playable).
 
 The hall ends at a lectern of Librarium's own games.
 
@@ -61,6 +61,8 @@ Online play is off unless you set the shortcode's online attribute (or the widge
 
 == Changelog ==
 
+= 0.89.0 =
+* Sprouts completes Wing VII, with print and play, and online.
 = 0.88.0 =
 * Tangram and the Icosian Game join Wing VII, with print and play.
 = 0.87.0 =
