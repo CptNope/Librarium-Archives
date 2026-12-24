@@ -33,7 +33,7 @@ function moveText(g, m) {
     if (m.e !== undefined) return `line ${m.e + 1}`;
     if (g.id === 'noughts') return (m.from !== undefined ? `${NX_NAMES[m.from]} to ` : '') + NX_NAMES[m.to];
     if (g.id === 'shutbox') return `shut the ${m.t}`;
-    if (g.id === 'roulette' && m.spot) return `${m.n} on ${g.spotName(m.spot)}`;
+    if (m.spot) return `${m.n} on ${g.spotName(m.spot)}`;
     if (g.id === 'lotto') return `cover ${m.n}`;
     return '';
   }

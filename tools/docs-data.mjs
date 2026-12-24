@@ -6,7 +6,7 @@
 export const FAMILIES = [
   ['Race games', 'Dice or sticks decide how far; the first home wins, or the first round the circle often enough.', ['senet', 'mehen', 'ur', 'hounds', 'liubo', 'xii', 'patolli', 'tables', 'nard', 'pachisi', 'ludo', 'yut', 'tab', 'zohnahl', 'puluc']],
   ['Roll and move on a printed track', 'One counter each on a printed course, with squares that help or hinder.', ['goose', 'snakes', 'mansion', 'lifegame', 'landlord']],
-  ['Dice games', 'The dice themselves, betting and bluffing on them, and filling a card with them.', ['basur', 'dice', 'bellhammer', 'dudo', 'generala', 'shutbox']],
+  ['Dice games', 'The dice themselves, betting and bluffing on them, and filling a card with them.', ['basur', 'dice', 'bellhammer', 'dudo', 'generala', 'shutbox', 'pig']],
   ['The chess family', 'Armies with a king (or general) to trap, and their cousins: a den to reach, a flag to take.', ['chaturanga', 'shatranj', 'xiangqi', 'chaturaji', 'lewis', 'courier', 'fourseasons', 'newqueen', 'shogi', 'makruk', 'janggi', 'jungle', 'lattaque', 'rithmo']],
   ['Hunt and tafl games', 'Unequal sides: a king escaping a larger army, or hunters against a flock.', ['brandubh', 'hnefatafl', 'tablut', 'foxgeese', 'baghchal', 'adugo']],
   ['Capture games', 'Equal armies that take by jumping or by trapping between two.', ['petteia', 'latrunculi', 'seega', 'sholo', 'alquerque', 'draughts', 'idraughts', 'fanorona', 'konane', 'surakarta']],
@@ -15,8 +15,8 @@ export const FAMILIES = [
   ['Hidden positions', 'Each side keeps something secret and finds out the other\'s by firing at it, or by trying moves against an umpire.', ['salvo', 'kriegspiel']],
   ['Running and jumping races', 'Move a whole army across the board by steps and chains of hops.', ['halma', 'chinese']],
   ['Mancala', 'Sow seeds round a row of pits and capture by count.', ['oware', 'kalah', 'bao', 'toguz', 'sungka']],
-  ['Games against the luck of the draw', 'A wheel, or a bag of numbers, decides; the players only stake or listen.', ['roulette', 'lotto']],
-  ['Cards', 'Tricks, bidding, melds, rummy, fishing, combinations and patience, and cards made for other uses.', ['cards', 'karnoffel', 'tarot', 'primero', 'courtcards', 'vingtun', 'ombre', 'cribbage', 'notforplay', 'faro', 'scopa', 'popejoan', 'whist', 'nainjaune', 'patience', 'cassino', 'durak', 'skat', 'ecarte', 'bezique', 'poker', 'euchre', 'conquian', 'pinochle', 'hearts', 'touring', 'gin', 'bridge', 'spades', 'koikoi', 'ganjifa', 'madiao']],
+  ['Games against the luck of the draw', 'A wheel, three dice or a bag of numbers decides; the players only stake or listen.', ['roulette', 'craps', 'crown', 'sicbo', 'lotto']],
+  ['Cards', 'Tricks, bidding, melds, rummy, fishing, combinations and patience, and cards made for other uses.', ['cards', 'karnoffel', 'tarot', 'primero', 'courtcards', 'vingtun', 'ombre', 'cribbage', 'notforplay', 'faro', 'scopa', 'popejoan', 'whist', 'nainjaune', 'patience', 'cassino', 'durak', 'skat', 'ecarte', 'bezique', 'baccarat', 'poker', 'euchre', 'conquian', 'pinochle', 'hearts', 'touring', 'gin', 'bridge', 'spades', 'koikoi', 'ganjifa', 'madiao']],
   ['Tiles', 'Dominoes, Chinese dominoes and mahjong.', ['dominoes', 'tiengow', 'mahjong']],
   ['Puzzles for one', 'A board to clear alone, by jumping, or a tray or tower to put in order.', ['pegs', 'tangram', 'icosian', 'fifteen', 'hanoi']],
   ['Games of pure reason', 'No dice and nothing hidden: take away, knock down or draw, with a theory that says who wins.', ['nim', 'kayles', 'sprouts', 'sim']],
@@ -24,6 +24,7 @@ export const FAMILIES = [
 
 // Other names an exhibit goes by in docs/exhibits.md and docs/scribe.md, beyond its title and its engine's name.
 export const ALIASES = {
+  craps: ['Craps'], crown: ['Crown and Anchor'], sicbo: ['Sic Bo', 'Dai siu', 'Tai sai'], pig: ['Pig'], baccarat: ['Baccarat', 'Chemin de fer', 'Punto banco'],
   noughts: ['Noughts and Crosses', 'Tic-tac-toe', 'Three men\'s morris'], lotto: ['Lotto', 'Bingo', 'Tombola'], shutbox: ['Shut the Box'], roulette: ['Roulette'],
   ur: ['Ur', 'Royal Game of Ur'], scopa: ['Scopa'], euchre: ['Euchre'], bezique: ['Bézique'], karnoffel: ['Karnöffel'], ombre: ['Ombre'], conquian: ['Conquian'], cassino: ['Cassino'], skat: ['Skat'], pinochle: ['Pinochle'], hearts: ['Hearts'], primero: ['Primero', 'Primiera'], faro: ['Faro', 'Pharaon'], popejoan: ['Pope Joan'], nainjaune: ['Nain Jaune', 'Yellow Dwarf'], bellhammer: ['Bell and Hammer', 'Glocke und Hammer', 'Schimmel'], lattaque: ['L\'Attaque', 'The Attack'], ganjifa: ['Ganjifa'], zohnahl: ['Zohn Ahl'], madiao: ['Ma Diao', 'Madiao'], ecarte: ['Écarté', 'Ecarte'], touring: ['Touring'], gin: ['Gin Rummy', 'Gin'], bridge: ['Contract Bridge', 'Bridge'], spades: ['Spades'],
   dice: ['Hazard', 'The first dice'], dudo: ['Liar\'s Dice', 'Dudo', 'Perudo'], dara: ['Dara', 'Doki', 'Derrah'], adugo: ['Adugo', 'Jaguar and Dogs', 'Jogo da onça'], toguz: ['Toguz Korgool', 'Togyz kumalak'], sholo: ['Sixteen Soldiers', 'Sholo Guti', 'Cows and leopards'], sungka: ['Sungka', 'Congkak', 'Dakon'], durak: ['Durak', 'Podkidnoy durak', 'The fool'], generala: ['Generala', 'Generala servida'], tiengow: ['Tien Gow', 'Tin Kau', 'Tian jiu', 'Heaven and Nine'], kriegspiel: ['Kriegspiel', 'Chess in the dark', 'Wild 16'], hounds: ['Hounds and Jackals'], go: ['Go', 'Weiqi'], latrunculi: ['Latrunculi', 'Ludus latrunculorum'],
@@ -228,6 +229,46 @@ export const FLOWS = {
     S(["Two to five spots on a sheet"]) --> M{"Can you draw a line that crosses nothing, between spots with a life left?"}
     M -->|yes| L["Draw it, and put a new spot on it"] --> O["The other player's turn"] --> M
     M -->|no| X(["You lose: whoever drew the last line wins"])`,
+  crown: `flowchart TD
+    S(["Twenty counters each"]) --> B["Put counters on the signs, then: no more bets"] --> O["The other player bets"]
+    O --> T["Throw the three dice, turn about"] --> P["The bank pays 1, 2 or 3 to 1 for one, two or three matches, and takes the rest"]
+    P --> E{"Twelve throws, or an empty purse?"}
+    E -->|no| B
+    E -->|yes| X(["The fuller purse wins"])`,
+  sicbo: `flowchart TD
+    S(["Twenty counters each"]) --> B["Bet on Big or Small, a number, a pair, a triple or a total"] --> O["The other player bets"]
+    O --> T["Throw the three dice, turn about"] --> P["The bank pays the winners at the odds on the cloth, and takes the rest"]
+    P --> E{"Twelve throws, or an empty purse?"}
+    E -->|no| B
+    E -->|yes| X(["The fuller purse wins"])`,
+  craps: `flowchart TD
+    S(["Both players bet"]) --> T["The first throw"]
+    T -->|"7 or 11"| W["Pass wins"] --> N
+    T -->|"2, 3 or 12"| L["Pass loses"] --> N
+    T -->|"any other total"| P["That is the point: throw again"]
+    P -->|"the point"| W
+    P -->|"a seven"| O["Pass loses, and the dice change hands"] --> N
+    P -->|"anything else"| P
+    N{"Ten games, or an empty purse?"} -->|no| S
+    N -->|yes| X(["The fuller purse wins"])`,
+  pig: `flowchart TD
+    S(["Your turn"]) --> T["Throw the die"]
+    T --> O{"A one?"}
+    O -->|yes| L["The turn's points are lost"] --> N["The other player's turn"]
+    O -->|no| A["Add it to the turn"] --> H{"Throw again, or hold?"}
+    H -->|again| T
+    H -->|hold| B["Bank the turn's points"] --> G{"100 or more?"}
+    G -->|yes| W(["You win"])
+    G -->|no| N`,
+  baccarat: `flowchart TD
+    S(["The banker stakes; the other player puts up as much"]) --> D["Two cards each, face down"]
+    D --> N{"Is either hand 8 or 9?"}
+    N -->|yes| C
+    N -->|no| P["The player against the bank takes a card on 0 to 4, stands on 6 or 7, and chooses on 5"]
+    P --> B["The banker takes a card or stands"] --> C["Lay the hands down: nearer to nine takes the stakes"]
+    C --> Q["If the banker lost, the bank passes"] --> E{"Sixteen deals, or an empty purse?"}
+    E -->|no| S
+    E -->|yes| X(["The fuller purse wins"])`,
   noughts: `flowchart TD
     S(["Nine empty squares"]) --> T["Mark an empty square (or, with three marks each down, slide one to the next point)"]
     T --> W{"Three of yours in a row?"}
@@ -909,6 +950,7 @@ export const WIN = {
   makruk: 'Checkmate', yut: 'All four pieces home (at four, your team\'s)', janggi: 'Checkmate', fanorona: 'Every enemy stone taken', nard: 'All fifteen borne off',
   tab: 'Every Scribe piece taken', chaturanga: 'Checkmate, stalemate, or a bare raja',
   nim: 'The last counter (in the misère game, the Scribe takes it)', kayles: 'The last pin knocked down', sprouts: 'The last line drawn', sim: 'The Scribe closes a triangle of its own colour',
+  crown: 'The fuller purse after twelve throws', sicbo: 'The fuller purse after twelve throws', craps: 'The fuller purse after ten games', pig: 'First to 100', baccarat: 'The fuller purse after sixteen deals',
   noughts: 'Three crosses in a row', shutbox: 'The lowest total after three rounds', roulette: 'The fuller purse after twelve spins', lotto: 'A row, or the whole ticket, covered first',
   hanoi: 'The tower on the right-hand peg', fifteen: 'The blocks in order', tangram: 'The figure filled', icosian: 'All twenty pegs laid, 20 joined to 1',
 };
@@ -923,6 +965,11 @@ export const NOTES = {
   nim: 'At Sharp the Scribe plays Bouton\'s rule exactly: it leaves the heaps with an even count in every binary column (the nim-sum zero), and near the misère end it leaves an odd number of single counters. Gentle and Fair play the rule some of the time.',
   kayles: 'At Sharp the Scribe adds up the Grundy values of the runs of pins (the theory Guy and Smith worked out in 1956) and knocks down the pin or pair that leaves zero, whenever it can. Gentle and Fair do so some of the time.',
   sprouts: 'The Scribe looks only at which spots can still reach which. That makes the whole game small enough to search to the end, even from five spots, so at Sharp it always draws a winning line when there is one. Fair does so seven times in ten and Gentle three, and otherwise they draw any line.',
+  crown: 'Every sign is as good as any other, so the Scribe\'s level is only in how much it risks. Sharp stakes little while it is ahead and, if it is behind near the end, bets just enough to pass you. Fair bets one or two counters a throw, and Gentle up to four.',
+  sicbo: 'Sharp bets only on Big and Small, where the bank keeps least, and stakes little while it is ahead. Fair does the same with a long shot now and then. Gentle bets anywhere on the cloth, and the bank takes its counters for it.',
+  craps: 'Sharp keeps to Pass and Don\'t Pass, where the bank keeps least, and stakes little while it is ahead. Fair adds one of the first-throw bets now and then. Gentle bets anywhere.',
+  pig: 'At Sharp the Scribe plays the best game there is: the chance of winning is worked out exactly for every pair of scores and every turn total, by the method Neller and Presser published in 2004, and it throws or holds by that. The hall\'s figure for the first player, 53.06%, is theirs too. Fair holds at twenty, which is only a little worse, and Gentle holds too soon.',
+  baccarat: 'The Scribe looks only at its own hand, at what lies face up and at the cards already played from the pack. With the bank at Sharp it weighs every hand you could still hold after what you did, and takes a card when that wins more; against the bank, on 5, it takes a card nine times in eleven, the best mixture in theory. Fair with the bank takes a card on 5 or less, and Gentle makes mistakes.',
   noughts: 'The Scribe sees both games to the end. In the full grid it searches every line of play, and at Sharp it never loses. Three men\'s morris it solves backwards from every finished position; there the first player can force a win from the centre, so at Sharp it can be beaten, but only without a slip. Fair picks a move at random about one time in seven, Gentle nearly half the time.',
   shutbox: 'At Sharp the Scribe knows the exact score to expect from every set of open tiles (11.0 on average from a full box of nine, played perfectly) and shuts whatever leaves the least; it chooses between one die and two the same way. Fair shuts the set with the highest tile, which is nearly as good. Gentle shuts any set that fits.',
   roulette: 'No bet on the cloth is better than another, so the Scribe\'s level is only in how much it risks. Sharp keeps its stakes small while it is ahead and, if it is behind near the end, bets just enough to pass you. Fair bets two or three counters a spin, and Gentle throws them about.',

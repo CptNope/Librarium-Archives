@@ -67,7 +67,7 @@ const SHUTBOX_P = {
 };
 
 const ROULETTE_P = {
-  camW: 1.55, camD: 0.6, camElev: 66, ringScale: 0.34, ringOpacity: 0.12,
+  camW: 1.55, camD: 0.6, camElev: 66, markScale: 0.32, ringScale: 0.34, ringOpacity: 0.12,
   intro() { return 'You and the Scribe have twenty counters each. ' + this.prompt(); },
   prompt() { return GAMES.roulette.prompt0(); },
   choosePrompt() { return GAMES.roulette.prompt0(); },

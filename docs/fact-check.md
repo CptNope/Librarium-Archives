@@ -188,6 +188,25 @@ The patent and Wikipedia's card counts agree on the 1906 pack, and Wikipedia giv
 - [Touring](https://healthy.uwaterloo.ca/museum/VirtualExhibits/CardGames/Touring/index.html), University of Waterloo, Elliott Avedon Museum and Archive of Games
 - [Touring, 1947 rules](https://www.houseofgames.ca/Rules/Touring_1958_Rules.html), Parker Brothers, at House of Games
 
+## Craps, Crown and Anchor, Baccarat, Pig, Sic Bo (0.92.0)
+
+| Placard | Claims | Source |
+| --- | --- | --- |
+| Craps | Hazard brought from London to New Orleans by Bernard de Marigny, about 1805, with the main fixed at 7; Rue de Craps; taken up by field hands and deckhands; John H. Winn's Don't Pass, about 1907 | Wikipedia, Craps |
+| Craps, odds | Pass loses 7 in 495, Don't Pass 3 in 220 | worked out by the hall's engine; agrees with randomservices.org, Craps |
+| Crown and Anchor | anchors, stars, clubs, spades, hearts and diamonds at the coronation fair in Hyde Park, 1821; the crown-and-anchor form probably late 19th century; the callers' names; the First World War, and gambling forbidden | games.porg.es, Crown and Anchor, which quotes the newspapers and memoirs |
+| Baccarat | first mentioned by Van-Tenac, 1847; no evidence for 15th-century Italy; the name chemin de fer by 1880; punto banco in Havana, and at the Sands from November 1959; the player's 9 in 11 on five | Ethier and Lee, The evolution of the game of baccarat |
+| Pig | first printed by Scarne in *Scarne on Dice*, 1945; optimal play, Neller and Presser, 2004; the first player's 53.06%; Knizia's "jeopardy" | Wikipedia, Pig (dice game); cs.gettysburg.edu/projects/pig. The figure also comes out of the hall's own solution |
+| Sic Bo | the names and their meaning; Macau; to the United States with Chinese immigrants early in the 20th century; the odds paid in the United Kingdom | Wikipedia, Sic bo |
+
+Many books call Crown and Anchor an 18th-century game of the Royal Navy, and Wikipedia marks that claim as needing a source; the placard says that no one has found it there. Sic Bo is called ancient everywhere and dated nowhere, so the plaque says "traditional". We have not seen Van-Tenac's or Scarne's books themselves. That crabs became craps is the usual explanation, and the placard gives it as one.
+
+- [Craps](https://en.wikipedia.org/wiki/Craps), Wikipedia, and [Craps](https://randomservices.org/random/games/Craps.html), Random Services
+- [Crown and Anchor](https://games.porg.es/games/crown-and-anchor/), games.porg.es
+- [The evolution of the game of baccarat](https://arxiv.org/abs/1308.1481), Stewart Ethier and Jiyeon Lee
+- [Pig (dice game)](https://en.wikipedia.org/wiki/Pig_(dice_game)), Wikipedia, and [The Game of Pig](https://cs.gettysburg.edu/projects/pig/index.html), Todd Neller and Clifton Presser
+- [Sic bo](https://en.wikipedia.org/wiki/Sic_bo), Wikipedia
+
 ## Lotto, Roulette, Shut the Box, Noughts and Crosses (0.91.0)
 
 | Placard | Claims | Source |

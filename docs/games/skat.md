@@ -4,7 +4,7 @@
 
 **Wing IV · Printed Boards and Parlour Tables** · c. 1810 CE · Altenburg, Saxony
 
-[← Durak](durak.md) · [All games](README.md) · [Bell and Hammer →](bellhammer.md)
+[← Craps](craps.md) · [All games](README.md) · [Bell and Hammer →](bellhammer.md)
 
 | | |
 | --- | --- |

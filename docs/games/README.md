@@ -2,7 +2,7 @@
 
 # Game by game
 
-One page for each of the hall's **121 exhibits**, 117 of them playable, in the order you walk them. Each page has the placard's history, a diagram of a turn, the rules as the table plays them and where they come from, what the table offers (the Scribe, a friend, Undo, Hint, saved games), how the Scribe plays and how strong it is, and the files that make it.
+One page for each of the hall's **126 exhibits**, 122 of them playable, in the order you walk them. Each page has the placard's history, a diagram of a turn, the rules as the table plays them and where they come from, what the table offers (the Scribe, a friend, Undo, Hint, saved games), how the Scribe plays and how strong it is, and the files that make it.
 
 The pages are written from the code and the other guides by `tools/build-docs.mjs`, so they change when the games do. For the reasoning behind the rule choices see [the exhibits guide](../exhibits.md); for the AI, [the Scribe](../scribe.md).
 
@@ -40,6 +40,7 @@ mindmap
       dudo["Liar's Dice (Dudo)"]
       generala["Generala"]
       shutbox["Shut the Box"]
+      pig["Pig"]
     f3["The chess family"]
       chaturanga["Chaturanga"]
       shatranj["Shatranj"]
@@ -99,6 +100,9 @@ mindmap
       sungka["Sungka"]
     f11["Games against the luck of the draw"]
       roulette["Roulette"]
+      craps["Craps"]
+      crown["Crown and Anchor"]
+      sicbo["Sic Bo"]
       lotto["Lotto"]
     f12["Cards"]
       cards["Playing Cards"]
@@ -121,6 +125,7 @@ mindmap
       skat["Skat"]
       ecarte["Écarté"]
       bezique["Bézique"]
+      baccarat["Baccarat"]
       poker["Poker (Draw Poker)"]
       euchre["Euchre"]
       conquian["Conquian"]
@@ -166,7 +171,7 @@ One counter each on a printed course, with squares that help or hinder.
 
 The dice themselves, betting and bluffing on them, and filling a card with them.
 
-[The Başur Höyük Pieces](basur.md) (display) · [The First Dice](dice.md) · [Bell and Hammer](bellhammer.md) · [Liar's Dice](dudo.md) · [Generala](generala.md) · [Shut the Box](shutbox.md)
+[The Başur Höyük Pieces](basur.md) (display) · [The First Dice](dice.md) · [Bell and Hammer](bellhammer.md) · [Liar's Dice](dudo.md) · [Generala](generala.md) · [Shut the Box](shutbox.md) · [Pig](pig.md)
 
 ### The chess family
 
@@ -218,15 +223,15 @@ Sow seeds round a row of pits and capture by count.
 
 ### Games against the luck of the draw
 
-A wheel, or a bag of numbers, decides; the players only stake or listen.
+A wheel, three dice or a bag of numbers decides; the players only stake or listen.
 
-[Roulette](roulette.md) · [Lotto](lotto.md)
+[Roulette](roulette.md) · [Craps](craps.md) · [Crown and Anchor](crown.md) · [Sic Bo](sicbo.md) · [Lotto](lotto.md)
 
 ### Cards
 
 Tricks, bidding, melds, rummy, fishing, combinations and patience, and cards made for other uses.
 
-[Playing Cards](cards.md) · [Karnöffel](karnoffel.md) · [Tarot (Tarocchi)](tarot.md) · [Primero](primero.md) · [Court Cards](courtcards.md) (display) · [Vingt-et-un](vingtun.md) · [Ombre](ombre.md) · [Cribbage](cribbage.md) · [Cards Not for Playing](notforplay.md) (display) · [Faro](faro.md) · [Scopa](scopa.md) · [Pope Joan](popejoan.md) · [Whist](whist.md) · [Nain Jaune](nainjaune.md) · [Patience](patience.md) · [Cassino](cassino.md) · [Durak](durak.md) · [Skat](skat.md) · [Écarté](ecarte.md) · [Bézique](bezique.md) · [Poker](poker.md) · [Euchre](euchre.md) · [Conquian](conquian.md) · [Pinochle](pinochle.md) · [Hearts](hearts.md) · [Touring](touring.md) · [Gin Rummy](gin.md) · [Contract Bridge](bridge.md) · [Spades](spades.md) · [Hanafuda](koikoi.md) · [Ganjifa](ganjifa.md) · [Ma Diao](madiao.md)
+[Playing Cards](cards.md) · [Karnöffel](karnoffel.md) · [Tarot (Tarocchi)](tarot.md) · [Primero](primero.md) · [Court Cards](courtcards.md) (display) · [Vingt-et-un](vingtun.md) · [Ombre](ombre.md) · [Cribbage](cribbage.md) · [Cards Not for Playing](notforplay.md) (display) · [Faro](faro.md) · [Scopa](scopa.md) · [Pope Joan](popejoan.md) · [Whist](whist.md) · [Nain Jaune](nainjaune.md) · [Patience](patience.md) · [Cassino](cassino.md) · [Durak](durak.md) · [Skat](skat.md) · [Écarté](ecarte.md) · [Bézique](bezique.md) · [Baccarat](baccarat.md) · [Poker](poker.md) · [Euchre](euchre.md) · [Conquian](conquian.md) · [Pinochle](pinochle.md) · [Hearts](hearts.md) · [Touring](touring.md) · [Gin Rummy](gin.md) · [Contract Bridge](bridge.md) · [Spades](spades.md) · [Hanafuda](koikoi.md) · [Ganjifa](ganjifa.md) · [Ma Diao](madiao.md)
 
 ### Tiles
 
@@ -250,8 +255,8 @@ No dice and nothing hidden: take away, knock down or draw, with a theory that sa
 
 ```mermaid
 pie showData
-    title Rules status of the 121 exhibits
-    "Still played" : 45
+    title Rules status of the 126 exhibits
+    "Still played" : 50
     "Rules survive in print" : 21
     "Rules reconstructed" : 7
     "Rules survive in writing" : 7
@@ -287,8 +292,8 @@ pie showData
 xychart-beta
     title "Playable tables with each feature"
     x-axis ["Scribe", "Pass-and-play", "Online", "Undo", "Hint", "Saved", "Pack"]
-    y-axis "Tables" 0 --> 117
-    bar [110, 109, 111, 53, 80, 89, 20]
+    y-axis "Tables" 0 --> 122
+    bar [115, 114, 116, 53, 85, 94, 20]
 ```
 
 ## Wing I: The Dawn of Play
@@ -418,11 +423,15 @@ flowchart TB
     end
     subgraph r5[" "]
         direction LR
-        durak["Durak<br/>traditional"] --> skat["Skat<br/>c. 1810 CE"] --> bellhammer["Bell and Hammer<br/>early 1800s CE"] --> ecarte["Écarté<br/>19th century CE"] --> snakes["Snakes and Ladders<br/>18th–19th century CE"]
+        durak["Durak<br/>traditional"] --> craps["Craps<br/>c. 1805 CE"] --> skat["Skat<br/>c. 1810 CE"] --> bellhammer["Bell and Hammer<br/>early 1800s CE"] --> crown["Crown and Anchor<br/>by 1821 CE"]
     end
     subgraph r6[" "]
         direction LR
-        bezique["Bézique<br/>1847 CE"] --> ludo["Ludo<br/>1896 CE"] --> mahjong["Mahjong<br/>mid-1800s CE"] --> out(["On to Wing V"])
+        ecarte["Écarté<br/>19th century CE"] --> snakes["Snakes and Ladders<br/>18th–19th century CE"] --> bezique["Bézique<br/>1847 CE"] --> baccarat["Baccarat<br/>1847 CE"] --> ludo["Ludo<br/>1896 CE"]
+    end
+    subgraph r7[" "]
+        direction LR
+        mahjong["Mahjong<br/>mid-1800s CE"] --> out(["On to Wing V"])
     end
     r0 --> r1
     r1 --> r2
@@ -430,6 +439,7 @@ flowchart TB
     r3 --> r4
     r4 --> r5
     r5 --> r6
+    r6 --> r7
 ```
 
 | Exhibit | Date | Rules | Scribe | Pass-and-play | Online | Undo | Hint | Saved |
@@ -459,11 +469,14 @@ flowchart TB
 | [Cassino](cassino.md) | 1792 CE | Rules survive in print | ✓ | ✓ | ✓ | · | · | ✓ |
 | [Roulette](roulette.md) | 1796 CE | Still played | ✓ | ✓ | ✓ | · | ✓ | ✓ |
 | [Durak](durak.md) | traditional | Still played | ✓ | ✓ | ✓ | · | ✓ | ✓ |
+| [Craps](craps.md) | c. 1805 CE | Still played | ✓ | ✓ | ✓ | · | ✓ | ✓ |
 | [Skat](skat.md) | c. 1810 CE | Still played | ✓ | ✓ | ✓ | · | · | ✓ |
 | [Bell and Hammer](bellhammer.md) | early 1800s CE | Rules survive in print | ✓ | · | ✓ | · | · | ✓ |
+| [Crown and Anchor](crown.md) | by 1821 CE | Still played | ✓ | ✓ | ✓ | · | ✓ | ✓ |
 | [Écarté](ecarte.md) | 19th century CE | Rules survive in print | ✓ | ✓ | ✓ | · | · | ✓ |
 | [Snakes and Ladders](snakes.md) | 18th–19th century CE | Still played today | ✓ | ✓ | ✓ | · | · | · |
 | [Bézique](bezique.md) | 1847 CE | Still played | ✓ | ✓ | ✓ | · | · | ✓ |
+| [Baccarat](baccarat.md) | 1847 CE | Still played | ✓ | ✓ | ✓ | · | ✓ | ✓ |
 | [Ludo](ludo.md) | 1896 CE | Still played | ✓ | ✓ | ✓ | · | ✓ | · |
 | [Mahjong](mahjong.md) | mid-1800s CE | Still played today | ✓ | ✓ | ✓ | · | · | ✓ |
 
@@ -491,7 +504,7 @@ flowchart TB
     end
     subgraph r4[" "]
         direction LR
-        kalah["Kalah<br/>1940 CE"] --> hex["Hex<br/>1942 CE"] --> shutbox["Shut the Box<br/>by 1958 CE"] --> out(["On to Wing VI"])
+        kalah["Kalah<br/>1940 CE"] --> hex["Hex<br/>1942 CE"] --> pig["Pig<br/>1945 CE"] --> shutbox["Shut the Box<br/>by 1958 CE"] --> out(["On to Wing VI"])
     end
     r0 --> r1
     r1 --> r2
@@ -522,6 +535,7 @@ flowchart TB
 | [Spades](spades.md) | late 1930s CE | Still played | ✓ | ✓ | ✓ | · | · | ✓ |
 | [Kalah](kalah.md) | 1940 CE | Rules survive in print | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | [Hex](hex.md) | 1942 CE | Rules survive in print | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| [Pig](pig.md) | 1945 CE | Still played | ✓ | ✓ | ✓ | · | ✓ | ✓ |
 | [Shut the Box](shutbox.md) | by 1958 CE | Still played | ✓ | ✓ | ✓ | · | ✓ | ✓ |
 
 ## Wing VI: Games of the World
@@ -536,27 +550,27 @@ flowchart TB
     end
     subgraph r1[" "]
         direction LR
-        ganjifa["Ganjifa<br/>16th century CE"] --> madiao["Ma Diao<br/>by c. 1600 CE"] --> tiengow["Tien Gow (Chinese dominoes)<br/>rules written c. 1610 CE"] --> makruk["Makruk<br/>traditional"] --> sholo["Sixteen Soldiers (Sholo Guti)<br/>recorded in 1909"]
+        ganjifa["Ganjifa<br/>16th century CE"] --> madiao["Ma Diao<br/>by c. 1600 CE"] --> tiengow["Tien Gow (Chinese dominoes)<br/>rules written c. 1610 CE"] --> sicbo["Sic Bo<br/>traditional"] --> makruk["Makruk<br/>traditional"]
     end
     subgraph r2[" "]
         direction LR
-        baghchal["Bagh-chal (Tigers and Goats)<br/>traditional"] --> jungle["Jungle (Dou Shou Qi)<br/>20th century"] --> zohnahl["Zohn Ahl<br/>recorded in the 1890s"] --> puluc["Puluc (Bul)<br/>recorded in 1906"] --> dudo["Liar's Dice (Dudo)<br/>traditional"]
+        sholo["Sixteen Soldiers (Sholo Guti)<br/>recorded in 1909"] --> baghchal["Bagh-chal (Tigers and Goats)<br/>traditional"] --> jungle["Jungle (Dou Shou Qi)<br/>20th century"] --> zohnahl["Zohn Ahl<br/>recorded in the 1890s"] --> puluc["Puluc (Bul)<br/>recorded in 1906"]
     end
     subgraph r3[" "]
         direction LR
-        generala["Generala<br/>traditional"] --> adugo["Adugo (Jaguar and Dogs)<br/>traditional"] --> sungka["Sungka<br/>traditional"] --> konane["Kōnane<br/>by 1778–79"] --> surakarta["Surakarta<br/>first published in 1970"]
+        dudo["Liar's Dice (Dudo)<br/>traditional"] --> generala["Generala<br/>traditional"] --> adugo["Adugo (Jaguar and Dogs)<br/>traditional"] --> sungka["Sungka<br/>traditional"] --> konane["Kōnane<br/>by 1778–79"]
     end
     subgraph r4[" "]
         direction LR
-        yut["Yut Nori<br/>traditional"] --> janggi["Janggi<br/>traditional"] --> fanorona["Fanorona<br/>traditional"] --> bao["Bao<br/>in verse by the 1820s"] --> morabaraba["Morabaraba<br/>traditional"]
+        surakarta["Surakarta<br/>first published in 1970"] --> yut["Yut Nori<br/>traditional"] --> janggi["Janggi<br/>traditional"] --> fanorona["Fanorona<br/>traditional"] --> bao["Bao<br/>in verse by the 1820s"]
     end
     subgraph r5[" "]
         direction LR
-        dara["Dara<br/>traditional"] --> seega["Seega<br/>recorded in the 1820s"] --> tab["Tâb<br/>recorded in the 1820s"] --> nard["Nard (Long Nardy)<br/>traditional"] --> toguz["Toguz Korgool<br/>traditional"]
+        morabaraba["Morabaraba<br/>traditional"] --> dara["Dara<br/>traditional"] --> seega["Seega<br/>recorded in the 1820s"] --> tab["Tâb<br/>recorded in the 1820s"] --> nard["Nard (Long Nardy)<br/>traditional"]
     end
     subgraph r6[" "]
         direction LR
-        out(["The lectern"])
+        toguz["Toguz Korgool<br/>traditional"] --> out(["The lectern"])
     end
     r0 --> r1
     r1 --> r2
@@ -575,6 +589,7 @@ flowchart TB
 | [Ganjifa](ganjifa.md) | 16th century CE | Rules partly reconstructed | ✓ | ✓ | ✓ | · | · | ✓ |
 | [Ma Diao](madiao.md) | by c. 1600 CE | Rules partly reconstructed | ✓ | ✓ | ✓ | · | · | ✓ |
 | [Tien Gow](tiengow.md) | rules written c. 1610 CE | Still played | ✓ | ✓ | ✓ | · | ✓ | ✓ |
+| [Sic Bo](sicbo.md) | traditional | Still played | ✓ | ✓ | ✓ | · | ✓ | ✓ |
 | [Makruk](makruk.md) | traditional | Still played | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | [Sixteen Soldiers](sholo.md) | recorded in 1909 | Still played | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | [Bagh-chal](baghchal.md) | traditional | Still played | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |

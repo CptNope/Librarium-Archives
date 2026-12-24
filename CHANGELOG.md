@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.92.0: dice and stakes
+
+The second batch of the games visitors would expect to find.
+
+- **Craps** (c. 1805, Wing IV): Hazard made simple. Pass, Don't Pass and three quick bets, with a marker for the point.
+- **Crown and Anchor** (by 1821, Wing IV): six signs, three dice, and the callers' names for them.
+- **Baccarat** (1847, Wing IV): chemin de fer, the kind for two in which the players still choose.
+- **Pig** (1945, Wing V): throw again, or hold? Two wooden pigs race over a hundred pens, and a pale one shows what you would bank. At Sharp the Scribe plays the solved game.
+- **Sic Bo** (Wing VI): three dice and a red cloth with the odds printed on it.
+- All five can be played online, with a friend here and saved, and have placards checked against sources, game pages, and print and play.
+- The link preview for the hall gives the right number of exhibits, and a test keeps it right.
+
 ## 0.91.0: four games everybody knows
 
 The first batch of the games visitors would expect to find and couldn't. The rest are planned in docs/proposed-exhibits.md.

@@ -26,7 +26,7 @@ const errors = [];
 
 // Held keys are tested by how far they move, with slack: headless frames are slow, and the loop caps each one at 0.05 s.
 // Every table a test touches is marked as seen, so its rules panel stays shut; the Scribe plays Gentle to keep it quick.
-const SEEN = ['noughts', 'shutbox', 'roulette', 'lotto', 'sprouts', 'tangram', 'icosian', 'nim', 'kayles', 'sim', 'hanoi', 'fifteen', 'xiangqi', 'janggi', 'jungle', 'hnefatafl', 'generala', 'tiengow', 'kriegspiel', 'newqueen', 'chess', 'dotsboxes', 'ur', 'snakes', 'tables', 'zohnahl', 'chinese', 'chaturaji', 'gin', 'touring', 'bao', 'scopa', 'patience', 'cassino', 'faro', 'bridge', 'euchre', 'puluc', 'salvo', 'poker', 'mehen', 'surakarta', 'vingtun', 'liubo', 'pegs', 'dudo', 'dara', 'adugo', 'toguz', 'sholo', 'sungka', 'durak'];
+const SEEN = ['craps', 'crown', 'sicbo', 'pig', 'baccarat', 'noughts', 'shutbox', 'roulette', 'lotto', 'sprouts', 'tangram', 'icosian', 'nim', 'kayles', 'sim', 'hanoi', 'fifteen', 'xiangqi', 'janggi', 'jungle', 'hnefatafl', 'generala', 'tiengow', 'kriegspiel', 'newqueen', 'chess', 'dotsboxes', 'ur', 'snakes', 'tables', 'zohnahl', 'chinese', 'chaturaji', 'gin', 'touring', 'bao', 'scopa', 'patience', 'cassino', 'faro', 'bridge', 'euchre', 'puluc', 'salvo', 'poker', 'mehen', 'surakarta', 'vingtun', 'liubo', 'pegs', 'dudo', 'dara', 'adugo', 'toguz', 'sholo', 'sungka', 'durak'];
 async function open(path = 'index.html') {
   page = await browser.newPage({ viewport: { width: 900, height: 560 } });
   page.on('pageerror', e => errors.push(String(e).slice(0, 300)));
@@ -743,6 +743,25 @@ test('newest tables: Liubo throws six sticks, Peg Solitaire jumps and undoes, Li
   await page.evaluate(() => { const M = window.__archives, P = M.play; M.choose(P.moves.find(m => m.kind === 'done')); });
   await page.waitForFunction(() => window.__archives.play.game.spin === 1 && window.__archives.play.phase === 'choose' && window.__archives.play.cur === 0, null, { timeout: LONG });
   assert.ok(await page.evaluate(() => [19, 21].includes(window.__archives.play.game.purse[0])), 'one counter won or lost');
+  await leave();
+  // Dice and stakes: a bet and a throw at the three cloths; a turn banked at Pig; a deal played out at Baccarat.
+  for (const [id, spot] of [['crown', 'anchor'], ['sicbo', 'big'], ['craps', 'pass']]) {
+    await sit(id); await sleep(1500); await yourTurn();
+    await page.evaluate(spot => { const M = window.__archives, P = M.play; M.choose(P.moves.find(m => m.spot === spot)); }, spot);
+    await page.waitForFunction(() => window.__archives.play.game.staked(0) === 1 && window.__archives.play.phase === 'choose', null, { timeout: LONG });
+    await page.evaluate(() => { const M = window.__archives, P = M.play; M.choose(P.moves.find(m => m.kind === 'done')); });
+    for (let k = 0; k < 40 && !(await page.evaluate(() => window.__archives.play.game.round)); k++) { await yourTurn(); await page.evaluate(() => { const M = window.__archives, m = M.play.moves[0]; if (m && m.kind === 'throw') M.choose(m); }); await sleep(400); }
+    assert.equal(await page.evaluate(() => window.__archives.play.game.round), 1, id + ': the first round is settled');
+    await leave();
+  }
+  await sit('pig'); await sleep(1500); await yourTurn();
+  for (let k = 0; k < 30 && !(await page.evaluate(() => window.__archives.play.game.score[0])); k++) { await page.evaluate(() => { const M = window.__archives, ms = M.play.moves; M.choose(ms[ms.length - 1]); }); await sleep(400); await yourTurn(); }
+  assert.ok(await page.evaluate(() => window.__archives.play.game.score[0] > 1), 'points banked');
+  await leave();
+  await sit('baccarat'); await sleep(1500); await yourTurn();
+  await page.evaluate(() => { const M = window.__archives; M.choose(M.play.moves[0]); }); await sleep(600); await yourTurn();
+  for (let k = 0; k < 4 && !(await page.evaluate(() => window.__archives.play.game.shown)); k++) { await page.evaluate(() => { const M = window.__archives; M.choose(M.play.moves[0]); }); await sleep(600); await yourTurn(); }
+  assert.ok(await page.evaluate(() => window.__archives.play.game.coup >= 1 && window.__archives.play.game.purse[0] + window.__archives.play.game.purse[1] === 40), 'a deal played, and the counters all there');
   await leave();
   await sit('lotto'); await sleep(1500); await yourTurn();
   for (let k = 0; k < 12 && !(await page.evaluate(() => window.__archives.play.game.covered[0].length)); k++) { await page.evaluate(() => { const M = window.__archives; M.choose(M.play.moves[0]); }); await sleep(500); await yourTurn(); }

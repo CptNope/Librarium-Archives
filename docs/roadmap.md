@@ -44,12 +44,13 @@ timeline
     0.89 : Sprouts
     0.90 : Pit counts at the sowing games
     0.91 : Lotto · Roulette · Shut the Box · Noughts and Crosses
+    0.92 : Craps · Crown and Anchor · Baccarat · Pig · Sic Bo
 ```
 
 ```mermaid
 pie showData
     title Exhibits
-    "Playable" : 117
+    "Playable" : 122
     "On display" : 4
 ```
 
@@ -63,6 +64,7 @@ pie showData
 
 ## Done
 
+- [x] 0.92: five dice and betting games: Craps (c. 1805), Crown and Anchor (by 1821), Baccarat (1847) as chemin de fer, Pig (1945), whose Scribe plays the solved game, and Sic Bo
 - [x] 0.91: four games everybody knows: Lotto (1778), Roulette (1796) with a wheel that spins, Shut the Box (by 1958) and Noughts and Crosses (1858), with three men's morris beside it
 - [x] 0.90: Librarium Games' December notes: how many in a pit at the sowing games, an easier Toguz Korgool, Hazard's dice thrown again, room for messages beside many buttons, and Hounds and Jackals made easier to read
 - [x] 0.89: Sprouts (1967) completes Wing VII: lines that never cross, on a drawing that makes room for itself, against a Scribe that has searched the game to the end
