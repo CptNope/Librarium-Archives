@@ -43,24 +43,27 @@ timeline
     0.88 : Tangram · the Icosian Game
     0.89 : Sprouts
     0.90 : Pit counts at the sowing games
+    0.91 : Lotto · Roulette · Shut the Box · Noughts and Crosses
 ```
 
 ```mermaid
 pie showData
     title Exhibits
-    "Playable" : 113
+    "Playable" : 117
     "On display" : 4
 ```
 
 ## Open
 
 - [ ] Swap the type-set wordmark for Librarium's logo files
+- [ ] The rest of the games visitors would miss, in batches: see [proposed exhibits](proposed-exhibits.md)
 - [ ] Hare and Hounds (the French military game), once the lines of its eleven-point board can be checked against a primary source
 - [ ] A stronger Brandubh attacker (the defenders still win most Scribe-against-Scribe games)
 - [ ] A stronger Sharp level for Janggi and Rithmomachia
 
 ## Done
 
+- [x] 0.91: four games everybody knows: Lotto (1778), Roulette (1796) with a wheel that spins, Shut the Box (by 1958) and Noughts and Crosses (1858), with three men's morris beside it
 - [x] 0.90: Librarium Games' December notes: how many in a pit at the sowing games, an easier Toguz Korgool, Hazard's dice thrown again, room for messages beside many buttons, and Hounds and Jackals made easier to read
 - [x] 0.89: Sprouts (1967) completes Wing VII: lines that never cross, on a drawing that makes room for itself, against a Scribe that has searched the game to the end
 - [x] 0.88: Tangram (by 1813) and Hamilton's Icosian Game (1857) join Wing VII: eight figures to fill with the seven pieces, and a voyage round the dodecahedron from five pegs the Scribe lays

@@ -48,9 +48,11 @@ mindmap
       Faro, as a punter beside you
       Bell and Hammer, bidding up to each card's sampled worth
       Generala, keeping the dice worked out exactly over every throw
+      Shut the Box, the exact score to expect from every set of tiles
+      Roulette, how much to risk
     Nothing to choose
       the throw moves your one counter
-      Game of the Goose · Snakes and Ladders · Mansion of Happiness · Zohn Ahl
+      Game of the Goose · Snakes and Ladders · Mansion of Happiness · Zohn Ahl · Lotto
     Every way to use the throw
       both dice tried in both orders, scored by danger and threats
       Chaturaji, three Scribes at once
@@ -221,6 +223,8 @@ Every Scribe is checked by simulation, playing level against level with seats sw
 | Toguz Korgool | 98–2 | 10–0 | 100 and 10 games, seats swapped |
 | Sixteen Soldiers | 12–0 | 1–0, 11 drawn | 12 each, seats swapped; two careful sides stand off until the sixty-move count |
 | Sungka | 17–3 | 12–8 | 20 each, seats swapped; Fair against Fair 9–11, the first seat winning 9, now that both open at once (taking turns from the start, the first seat won all 40) |
+| Shut the Box, 1 to 9 | 365–33, 2 tied | 209–183, 8 tied | 400 games each; Sharp averages 11.0 a round, Fair 11.1 and Gentle 20.6: shutting the highest tile is nearly perfect play |
+| Roulette | 456–140, 4 even (two zeros) | 395–186, 19 even | 600 games each |
 | Generala | 28–12 | 55–43, 2 tied | 40 and 100 games of two, seats swapped; Fair scores 134 a game to Gentle's 98, Sharp 146 to Fair's 143: the dice decide much |
 | Tien Gow (two seats at the level, two at the level below) | top score in 38 games to 23 | top score in 29 games to 12 | 60 and 40 games of four hands, seats swapped (a shared top counts for both) |
 | Kriegspiel | 13–5, 42 drawn | 7–4, 49 drawn | 60 games each, colours swapped; blind, both sides take pieces far more readily than they mate, and most games end by the fifty-move rule |
@@ -288,6 +292,10 @@ Known weak spots: in Brandubh the visitor's side still wins most games against S
 | Nim | Bouton's rule: the nim-sum (the heaps added in binary without carrying) left at zero. In the misère game the same, until at most one heap has more than one counter; then it leaves an odd number of single counters. Sharp always plays the rule; Fair three moves in four; Gentle one in three, otherwise a random take |
 | Kayles | Each run of standing pins has a Grundy value (0, 1, 2, 3, 1, 4, 3, 2, 1, 4, 2, 6, 4 for runs of 0 to 12), and the position's value is the runs' values added as in Nim. Sharp knocks down whatever leaves zero; Fair three moves in four, Gentle one in three |
 | Sprouts | The Scribe sees only the topology: the regions of the sheet, the spots round each and the lives they have left. A position is lost if no move leaves the other player lost; when the drawing falls into parts that share no live spot, their Grundy values are added as in Nim. From five spots the search takes about a second. Sharp always takes a winning line; Fair seven times in ten and Gentle three, otherwise any line |
+| Noughts and Crosses | The full grid is searched to the end, and a win counts for more the sooner it comes, so Sharp never loses. Three men's morris is solved once, backwards from every finished position; there the first player can force a win from the centre. Fair moves at random 15% of the time, Gentle 45% |
+| Shut the Box | The expected score of every set of open tiles is worked out exactly (11.009 for nine tiles, 35.075 for twelve). Sharp shuts the set that leaves the least, and throws one die or two by the same sums. Fair shuts the set with the highest tile; Gentle any set |
+| Roulette | Every bet loses to the bank at the same rate, so only the size of the stake matters. Sharp risks one counter while ahead and, in the last four spins, bets just enough to pass you |
+| Lotto | Nothing to decide, at any level |
 | Sim | The whole game is solved by memoised search when the table opens (112,096 positions, a few dozen milliseconds), and it agrees with the 1974 result: the second player wins. Sharp, and Fair with eight lines or fewer left, play a winning line whenever there is one. Otherwise the Scribe never closes its own triangle if it can help it, and keeps down the pairs of its own lines that a third would close; Gentle plays half its moves at random among the safe ones |
 | Dara | Pieces most of all; then threats, the empty hollows where one step would make exactly three (while placing, pairs that could become threes). Moves that make three, with each piece they could take, are tried first |
 | Adugo | Scored for the jaguar: dogs taken; dogs it can jump now; forks, the points one step away from which it could jump two dogs at once; loose dogs, those with an empty point behind them on a line the jaguar can reach, counting more the nearer it is to them; and the field, the empty points it can reach by steps alone (a jaguar with room to roam cannot be hemmed in). Against that, few ways out and being driven into the den. Its jumps are played out at the end of the search. The dogs use the same score turned round, so they learn to close the field and keep a dog behind each dog

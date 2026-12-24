@@ -90,7 +90,7 @@ Keys, the move list, replays and the guide are the same at every table: see [Vis
 
 ## How the Scribe plays
 
-**Method:** Rules of thumb: scored moves for dice games; Mehen, two throws ahead at Sharp; Liubo, two throws ahead at Sharp; Faro, as a punter beside you; Bell and Hammer, bidding up to each card's sampled worth; Generala, keeping the dice worked out exactly over every throw. See [the Scribe](../scribe.md).
+**Method:** Rules of thumb: scored moves for dice games; Mehen, two throws ahead at Sharp; Liubo, two throws ahead at Sharp; Faro, as a punter beside you; Bell and Hammer, bidding up to each card's sampled worth; Generala, keeping the dice worked out exactly over every throw; Shut the Box, the exact score to expect from every set of tiles; Roulette, how much to risk. See [the Scribe](../scribe.md).
 
 **Game by game:** Every legal full turn scored for pip count, safe points and exposed checkers
 

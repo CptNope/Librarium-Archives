@@ -4,7 +4,7 @@
 
 **Wing VII · Games of Reason** · 1857 CE · Dublin · William Rowan Hamilton
 
-[← Tangram](tangram.md) · [All games](README.md) · [The Fifteen Puzzle →](fifteen.md)
+[← Tangram](tangram.md) · [All games](README.md) · [Noughts and Crosses →](noughts.md)
 
 | | |
 | --- | --- |

@@ -266,6 +266,10 @@ Saved games store the engine's plain data fields as JSON. Typed-array boards, Se
 | Nim | `nim` | Take-away: any number from one heap; normal or misère | Bouton's nim-sum at Sharp, some of the time below | `variants`, `toggles` (misère), `best(pl)` |
 | Kayles | `kayles` | Take-away: one pin or two adjoining from a row | Grundy values of the runs (Guy and Smith) at Sharp | `variants`, `grundy(n)`, `value()`, `best(pl)` |
 | Sprouts | `sprouts` | A planar map of spots and polylines; every topologically different move, each routed on a grid (`sptRoutes`), then the drawing relaxed without crossings (`sptRelax`) | Win or loss by search on the topology alone, Grundy values where the game falls into parts | `variants` (2 to 5 spots), `study()`, `route(id)`, `drawn(id)`, `loses(n)`, `grundyOf(n)` |
+| Noughts and Crosses | `noughts` | Three in a row on nine squares; or three men's morris, three marks each and then sliding | Full search; three men's morris solved backwards from every finished position | `variants`, `solved(b, pl)` |
+| Shut the Box | `shutbox` | A mask of open tiles and what is left of the throw; tiles shut one at a time | The exact expected score of every set of open tiles | `passTurn`, `variants`, `value(mask)`, `sets(mask, n)`; throws carry their faces (`moveFacts`) |
+| Roulette | `roulette` | Two purses against the bank, twelve spins | How much to risk, by the gap and the spins left | `passTurn`, `variants`, `wins(spot, n)`, `pays(spot)`; the pocket comes with the move (`moveFacts`) |
+| Lotto | `lotto` | Tickets of three rows by nine, 1 to 90 | Nothing to decide | `passTurn`, `variants`; the numbers drawn come with the move (`moveFacts`) |
 | Sim | `sim` | Six dots, fifteen lines, two colours; a triangle of your own loses | The whole game solved when the table opens (112,096 positions, memoised); a heuristic below Sharp | `EDGES`, `TRI`, `wins(me, them)`, `closes(pl, e)` |
 | Scopa | `scopa` | Cards: fishing (captures by value or sum) | Sweep-risk estimate; Sharp counts the cards taken | `passTurn`, `variants`, rings for the set a card takes |
 | Xiangqi | `xiangqi` | Chess family | Search | |

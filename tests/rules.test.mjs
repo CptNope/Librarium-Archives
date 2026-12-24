@@ -2882,7 +2882,7 @@ test('Patience: the Hint player keeps all 52 cards in play and sometimes wins', 
  * The hall saves an engine's plain data fields as JSON and restores them over a
  * fresh init(). Every game that offers saving must come back exactly. */
 
-const SAVED = ['sprouts', 'tangram', 'icosian', 'nim', 'kayles', 'sim', 'hanoi', 'fifteen', 'hearts', 'pinochle', 'skat', 'karnoffel', 'ombre', 'conquian', 'cassino', 'chess', 'xiangqi', 'janggi', 'makruk', 'shatranj', 'chaturanga', 'lewischess', 'courier', 'rithmo', 'whist', 'piquet', 'bezique', 'scopa', 'euchre', 'patience', 'draughts', 'tablut', 'halma', 'reversi', 'idraughts', 'hnefatafl',
+const SAVED = ['noughts', 'shutbox', 'roulette', 'lotto', 'sprouts', 'tangram', 'icosian', 'nim', 'kayles', 'sim', 'hanoi', 'fifteen', 'hearts', 'pinochle', 'skat', 'karnoffel', 'ombre', 'conquian', 'cassino', 'chess', 'xiangqi', 'janggi', 'makruk', 'shatranj', 'chaturanga', 'lewischess', 'courier', 'rithmo', 'whist', 'piquet', 'bezique', 'scopa', 'euchre', 'patience', 'draughts', 'tablut', 'halma', 'reversi', 'idraughts', 'hnefatafl',
   'jungle', 'mutorere', 'oware', 'kalah', 'go', 'morris', 'morabaraba', 'brandubh', 'foxgeese', 'dotsboxes', 'alquerque', 'konane', 'fanorona', 'shogi', 'bao', 'chinese', 'hex', 'gomoku', 'seega', 'baghchal', 'latrunculi', 'mahjong', 'surakarta', 'dara', 'adugo', 'toguz', 'sholo', 'sungka'];
 const dataFields = g => {
   const out = {}, d = Object.getOwnPropertyDescriptors(g);
@@ -4942,4 +4942,71 @@ test('Toguz Korgool: at Gentle a player who always takes the most on offer usual
     if (G.over && G.over.winner === 0) won++;
   }
   assert.ok(won >= 10, `won ${won} of 20`);
+});
+
+/* ---------------------------------------------------------- Games everybody knows (0.91.0) */
+const playAll = (G, l0, l1) => { // both seats by the Scribe at a level (or any move, for 'any')
+  G.init(); let pl = 0, n = 0;
+  const key = m => JSON.stringify([m.kind, m.t, m.spot, m.to, m.from]);
+  for (;;) {
+    const r = G.result(pl); if (r) return r;
+    const lv = pl ? l1 : l0; let ms = G.legal(pl);
+    if (lv !== 'any') { rules.setLevel(lv); ms = G.aiPlan(pl); } else ms = [ms[(Math.random() * ms.length) | 0]];
+    for (const m of ms) { assert.ok(G.legal(pl).some(x => key(x) === key(m)), 'a legal move: ' + key(m)); G.apply(m); assert.ok(++n < 3000); }
+    pl = G.passTurn ? G.passTurn() : 1 - pl;
+  }
+};
+test('Noughts and Crosses: Sharp never loses and draws with itself; three men\'s morris is won from the centre', () => {
+  const G = rules.noughts; G.setVariant('classic');
+  for (let k = 0; k < 60; k++) assert.notEqual(playAll(G, 'any', 'sharp').winner, 0);
+  for (let k = 0; k < 10; k++) assert.equal(playAll(G, 'sharp', 'sharp').winner, -1);
+  G.setVariant('three'); const e = Array(9).fill(-1), at = i => { const b = e.slice(); b[i] = 0; return b; };
+  assert.ok(G.solved(e, 0) > 0); assert.ok(G.solved(at(4), 1) < 0, 'the centre wins');
+  for (const i of [0, 1, 2, 3, 5, 6, 7, 8]) assert.ok(G.solved(at(i), 1) >= 0, 'nowhere else does');
+  for (let k = 0; k < 10; k++) assert.equal(playAll(G, 'sharp', 'sharp').winner, 0);
+  G.init(); [4, 0, 1, 7, 2, 6].forEach((to, k) => G.apply({ pl: k % 2, to }));
+  assert.ok(G.legal(0).every(m => m.from !== undefined && G.NEXT[m.from].includes(m.to)), 'a mark slides only to the next empty point');
+  G.setVariant('classic');
+});
+test('Shut the Box: tiles add up to the throw; one die once 7 and up are shut; the expected score is exact', () => {
+  const G = rules.shutbox; G.setVariant('nine'); G.init();
+  G.apply({ pl: 0, kind: 'roll', dice: 2, faces: [4, 5] }); assert.equal(G.left, 9); assert.deepEqual(G.legal(0).map(m => m.t), [1, 2, 3, 4, 5, 6, 7, 8, 9]);
+  G.apply({ pl: 0, kind: 'shut', t: 6 }); assert.deepEqual(G.legal(0).map(m => m.t), [1, 2, 3], 'the 3, or 1 and 2');
+  G.apply({ pl: 0, kind: 'shut', t: 1 }); assert.deepEqual(G.legal(0).map(m => m.t), [2]); G.apply({ pl: 0, kind: 'shut', t: 2 });
+  assert.equal(G.left, 0); assert.equal(G.legal(0).length, 1, 'two dice only');
+  G.open = 0b11; assert.equal(G.legal(0).length, 2, 'one die or two');
+  G.apply({ pl: 0, kind: 'roll', dice: 1, faces: [6] }); assert.deepEqual(G.score, [3, 0]); assert.equal(G.passTurn(), 1); assert.equal(G.open, 511);
+  assert.ok(Math.abs(G.value(1) - 5 / 6) < 1e-9, 'one tile left: only a one shuts it'); assert.ok(Math.abs(G.value(511) - 11.009) < 0.001);
+  for (let k = 0; k < 40; k++) assert.ok(playAll(G, 'sharp', 'gentle'));
+  assert.equal(G.rounds[0].length, 3); assert.equal(G.rounds[1].length, 3);
+});
+test('Roulette: every pocket once; every bet returns the same share; no counter is lost on the way', () => {
+  const G = rules.roulette;
+  for (const [v, n] of [['one', 37], ['two', 38]]) {
+    G.setVariant(v); G.init(); assert.equal(new Set(G.wheel).size, n); assert.equal(G.wheel.length, n);
+    for (const s of G.spots()) assert.equal(G.wheel.filter(p => G.wins(s, p)).length * (G.pays(s) + 1), 36, s);
+    for (let i = 0; i < n; i++) assert.notEqual(G.colour(G.wheel[i]), G.colour(G.wheel[(i + 1) % n]), 'colours alternate');
+  }
+  G.setVariant('one'); G.init();
+  G.apply({ pl: 0, kind: 'bet', spot: 'n17', n: 1 }); G.apply({ pl: 0, kind: 'bet', spot: 'black', n: 1 }); G.apply({ pl: 0, kind: 'done' }); assert.equal(G.passTurn(), 1);
+  G.apply({ pl: 1, kind: 'bet', spot: 'red', n: 2 }); G.apply({ pl: 1, kind: 'done', pocket: 17 }); assert.deepEqual(G.purse, [18 + 36 + 2, 18]);
+  G.apply({ pl: 0, kind: 'bet', spot: 'even', n: 1 }); G.apply({ pl: 0, kind: 'clear' }); assert.equal(G.purse[0], 56);
+  for (let k = 0; k < 40; k++) { assert.ok(playAll(G, 'gentle', 'sharp')); assert.ok(G.spin <= 12 && G.purse.every(p => p >= 0)); }
+});
+test('Lotto: proper tickets, ninety numbers, a row of five wins, and a shared last number shares the game', () => {
+  const G = rules.lotto; G.setVariant('row');
+  for (let k = 0; k < 200; k++) {
+    G.init();
+    for (const t of G.ticket) { assert.ok(t.every(r => r.filter(Boolean).length === 5)); for (let c = 0; c < 9; c++) { const col = t.map(r => r[c]).filter(Boolean); assert.ok(col.length); assert.deepEqual(col, col.slice().sort((a, b) => a - b)); assert.ok(col.every(n => Math.min(8, (n / 10) | 0) === c)); } }
+  }
+  G.ticket[1] = G.ticket[0].map(r => r.slice());
+  for (const n of G.ticket[0][0].filter(Boolean)) { G.apply({ pl: G.toMove, kind: 'draw', balls: [n] }); G.apply({ pl: 0, kind: 'cover', n }); G.apply({ pl: 1, kind: 'cover', n }); }
+  assert.equal(G.result().winner, -1);
+  for (const v of ['full', 'row']) { G.setVariant(v); for (let k = 0; k < 40; k++) { const r = playAll(G, 'fair', 'fair'); assert.equal(new Set(G.drawn).size, G.drawn.length); if (r.winner >= 0) assert.equal(G.toGo(r.winner), 0); } }
+});
+test('Every move the Scribe makes at these tables has words for the move list', () => { // (one without them once stopped it at Roulette)
+  for (const id of ['shutbox', 'roulette', 'lotto', 'noughts']) {
+    const G = rules[id]; G.init(); rules.setLevel('fair');
+    for (let k = 0, pl = 0; k < 60 && !G.result(pl); k++) { for (const m of G.aiPlan(pl)) { assert.ok(m.label || m.t || m.spot || m.kind === 'cover' || m.to !== undefined, id + JSON.stringify(m)); G.apply(m); } pl = G.passTurn ? G.passTurn() : 1 - pl; }
+  }
 });

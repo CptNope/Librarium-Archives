@@ -4,7 +4,7 @@
 
 **Wing V · The Modern Board Game** · 1942 CE · Copenhagen and Princeton
 
-[← Kalah](kalah.md) · [All games](README.md) · [Mū tōrere →](mutorere.md)
+[← Kalah](kalah.md) · [All games](README.md) · [Shut the Box →](shutbox.md)
 
 | | |
 | --- | --- |

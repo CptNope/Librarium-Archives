@@ -7,7 +7,7 @@ const STOPS = [
   { id: 'hall', wing: 0, title: 'The Lobby', short: 'Lobby', date: 'Hall L', rail: 'Lobby',
     eyebrow: 'Hall L · Librarium Archives', status: null, begin: 'wing1',
     body: [
-      'Welcome to the Librarium Archives: a playable history of board and card games, from the first boards of Egypt and Mesopotamia to the games of today and of the world. Six wings of tables lie beyond the arch, and at almost every one you can take a seat and play.',
+      'Welcome to the Librarium Archives: a playable history of board and card games, from the first boards of Egypt and Mesopotamia to the games of today and of the world. Seven wings of tables lie beyond the arch, and at almost every one you can take a seat and play.',
       'Before you go in, the lobby keeps four desks. On the left, the Augur\'s Desk opens rooms to play online with friends, and takes back a saved game. On the right, the Auracle plays the hall\'s music. Further on the left, the Merchanary sells every table as a game to print at home, paid for by beating the Scribe. On the right before the arch, the Cardinal keeps your passport: a stamp for every exhibit you visit, and a seal for every table you win.'
     ],
     facts: [['Look', 'Drag the view'], ['Walk', 'WASD to walk, arrows to look'], ['Visit', 'Click a desk or an exhibit, or use the bar below']],
@@ -341,9 +341,9 @@ const STOPS = [
     eyebrow: 'Wing IV · Librarium Archives', status: null, begin: 'foxgeese',
     body: [
       'Printing changed how people played. Rules were set down in books, boards were sold as printed sheets, and court games became family games at the kitchen table. This wing follows chess\'s new queen and the rise of draughts, and games that travelled from India and China into parlours around the world.',
-      'Twenty-eight tables are open: Fox and Geese, where you play the fox; modern chess, at the New Queen; Draughts; Primero, the ancestor of poker; International draughts on its board of a hundred squares; Pachisi; the Game of the Goose; Vingt-et-un; Ombre, at its three-cornered table; Cribbage; Faro, against the bank; Peg Solitaire, a puzzle for one; Dominoes; Scopa; Tablut; Pope Joan, on its board of eight compartments; Whist, with a Scribe as your partner; Nain Jaune, the yellow dwarf; Patience, played alone; Cassino; Durak, where only the fool loses; Skat; Bell and Hammer, with its auction of five cards; Écarté; Snakes and Ladders; Bézique; Ludo; and Mahjong, with three Scribes.'
+      'Thirty tables are open: Fox and Geese, where you play the fox; modern chess, at the New Queen; Draughts; Primero, the ancestor of poker; International draughts on its board of a hundred squares; Pachisi; the Game of the Goose; Vingt-et-un; Ombre, at its three-cornered table; Cribbage; Faro, against the bank; Peg Solitaire, a puzzle for one; Dominoes; Scopa; Tablut; Pope Joan, on its board of eight compartments; Whist, with a Scribe as your partner; Nain Jaune, the yellow dwarf; Lotto, the ancestor of bingo; Patience, played alone; Cassino; Roulette, on the wheel of Homburg or of Paris; Durak, where only the fool loses; Skat; Bell and Hammer, with its auction of five cards; Écarté; Snakes and Ladders; Bézique; Ludo; and Mahjong, with three Scribes.'
     ],
-    facts: [['Tables', 'Fox and Geese, Chess, Draughts, Primero, International draughts, Pachisi, the Goose, Vingt-et-un, Ombre, Cribbage, Faro, Peg Solitaire, Dominoes, Scopa, Tablut, Pope Joan, Whist, Nain Jaune, Patience, Cassino, Durak, Skat, Bell and Hammer, Écarté, Snakes and Ladders, Bézique, Ludo, Mahjong']],
+    facts: [['Tables', 'Fox and Geese, Chess, Draughts, Primero, International draughts, Pachisi, the Goose, Vingt-et-un, Ombre, Cribbage, Faro, Peg Solitaire, Dominoes, Scopa, Tablut, Pope Joan, Whist, Nain Jaune, Lotto, Patience, Cassino, Roulette, Durak, Skat, Bell and Hammer, Écarté, Snakes and Ladders, Bézique, Ludo, Mahjong']],
   },
   { id: 'foxgeese', wing: 4, title: 'Fox and Geese', date: 'by c. 1300 CE', rail: 'Fox and Geese',
     eyebrow: 'Northern Europe · Middle Ages', status: ['known', 'Rules survive in tradition'], game: 'foxgeese',
@@ -529,6 +529,15 @@ const STOPS = [
     ],
     facts: [['Pack', '52 cards, aces low'], ['Players', 'Three to eight, four here'], ['Board', 'Ten ♦, Jack ♣, Queen ♠, King ♥, and the Dwarf, 7 ♦'], ['Win', 'Most counters after a deal each']],
     build: buildNainjaune },
+  { id: 'lotto', wing: 4, title: 'Lotto', date: '1778 CE', rail: 'Lotto',
+    eyebrow: 'France, from Italy · the ancestor of bingo', status: ['known', 'Still played'], game: 'lotto',
+    body: [
+      'Bingo began as a lottery. Numbers were being drawn for prizes in Italy by about 1530, and by 1778 the French were playing Le Lotto at home, with a bag of numbers and a printed ticket: three rows of nine squares, with five numbers from 1 to 90 in every row.',
+      'That ticket has hardly changed. British bingo halls still use it, and families in Italy still play a cousin of it, tombola. In the United States the game went round the carnivals as Beano, played with dried beans; Edwin Lowe, a toy salesman, saw it near Atlanta in December 1929 and sold it to the nation as Bingo, on a card of five by five.',
+      'It is the plainest game in the hall. There is nothing to decide, only a number to listen for, and the Scribe has exactly the chance that you have.'
+    ],
+    facts: [['Players', 'Any number (two here)'], ['Ticket', 'Three rows of nine, fifteen numbers'], ['Numbers', '1 to 90'], ['Win', 'Cover a row, or the whole ticket']],
+    build: buildLotto },
   { id: 'patience', wing: 4, title: 'Patience', date: '1788 CE', rail: 'Patience',
     eyebrow: 'Germany, France, England', status: ['known', 'Still played'], game: 'patience',
     note: 'The one table with no Scribe: you play alone. Undo and Hint are there if you want them.',
@@ -549,6 +558,15 @@ const STOPS = [
     ],
     facts: [['First in print', 'London, 1792'], ['Pack', '52 cards'], ['Each deal', '11 points'], ['Game', '21']],
     build: buildCassino },
+  { id: 'roulette', wing: 4, title: 'Roulette', date: '1796 CE', rail: 'Roulette',
+    eyebrow: 'France · the little wheel', status: ['known', 'Still played'], game: 'roulette',
+    body: [
+      'A wheel with numbered pockets, a ball run round its rim, and a cloth to bet on. A novel by Jacques Lablée describes the game much as it is now, at the Palais-Royal in Paris in 1796, on a wheel with two pockets for the house: a zero and a double zero.',
+      'Earlier wheels had shown the way. England played roly-poly and E.O. (even and odd) in the 18th century, and Parliament legislated against "roulet or roly-poly" in 1745. In 1843 François and Louis Blanc opened a wheel at Homburg with only one zero, so the bank took less and the players came; the family later took it to Monte Carlo.',
+      'No bet beats another. Every place on the cloth loses to the bank at the same rate, one part in 37 on the Blancs\' wheel and one in 19 on the Paris wheel, because the zeros are left out of the odds. All a player chooses is how much to risk.'
+    ],
+    facts: [['Players', 'Any number, against the bank'], ['Wheel', '37 pockets, or 38 with a double zero'], ['Pays', '35 to 1 on a number'], ['The bank keeps', '1 in 37, or 1 in 19']],
+    build: buildRoulette },
   { id: 'durak', wing: 4, title: 'Durak', date: 'traditional', rail: 'Durak',
     eyebrow: 'Russia · the fool', status: ['known', 'Still played'], game: 'durak',
     note: 'The table, cloth and cards are made for the hall. Only the attacker and the player on the defender\'s other side may throw in, as is usual with five or six; and a game whose cards only go round, none beaten off, stops after thirty attacks, the player holding most cards the fool.',
@@ -628,9 +646,9 @@ const STOPS = [
     eyebrow: 'Wing V · Librarium Archives', status: null, begin: 'mansion',
     body: [
       'With cheap colour printing, board games became products. Publishers in Salem, Springfield, London and Ravensburg sold games about virtue, money and getting ahead, and inventors patented their ideas. This wing runs from the first American board games to the ancestors of games still on the shelf, and ends with Librarium\'s own.',
-      'All twenty-one tables are open: the Mansion of Happiness, Poker, Euchre, Conquian, the Checkered Game of Life, Pinochle, Reversi, Halma, Hearts, Dots and Boxes, Chinese checkers, Kriegspiel, the Landlord\'s Game, Touring, L\'Attaque, Gin Rummy, Contract Bridge, Salvo, Spades, Kalah and Hex.'
+      'All twenty-two tables are open: the Mansion of Happiness, Poker, Euchre, Conquian, the Checkered Game of Life, Pinochle, Reversi, Halma, Hearts, Dots and Boxes, Chinese checkers, Kriegspiel, the Landlord\'s Game, Touring, L\'Attaque, Gin Rummy, Contract Bridge, Salvo, Spades, Kalah, Hex and Shut the Box.'
     ],
-    facts: [['Tables', 'Mansion of Happiness, Poker, Euchre, Conquian, Checkered Game of Life, Pinochle, Reversi, Halma, Hearts, Dots and Boxes, Chinese checkers, Kriegspiel, the Landlord\'s Game, Touring, L\'Attaque, Gin Rummy, Contract Bridge, Salvo, Spades, Kalah, Hex']],
+    facts: [['Tables', 'Mansion of Happiness, Poker, Euchre, Conquian, Checkered Game of Life, Pinochle, Reversi, Halma, Hearts, Dots and Boxes, Chinese checkers, Kriegspiel, the Landlord\'s Game, Touring, L\'Attaque, Gin Rummy, Contract Bridge, Salvo, Spades, Kalah, Hex, Shut the Box']],
   },
   { id: 'mansion', wing: 5, title: 'The Mansion of Happiness', date: '1843 CE', rail: 'Mansion of Happiness',
     eyebrow: 'Salem, Massachusetts', status: ['known', 'Rules survive in print'], game: 'mansion',
@@ -825,6 +843,15 @@ const STOPS = [
     ],
     facts: [['Invented', 'Piet Hein, 1942; John Nash, 1948–49'], ['Board', 'A rhombus of hexagons, 11 × 11 by tradition'], ['Draws', 'Impossible']],
     build: buildHex },
+  { id: 'shutbox', wing: 5, title: 'Shut the Box', date: 'by 1958 CE', rail: 'Shut the Box',
+    eyebrow: 'The Channel Islands and England · pub game', status: ['known', 'Still played'], game: 'shutbox',
+    body: [
+      'Nine numbered tiles in a wooden box, and two dice. Throw, shut tiles that add up to the throw, and go on until nothing fits. Whatever is left standing counts against you, and to shut all nine is to shut the box.',
+      'You will often read that Norman sailors played it in the 12th century, or two hundred years ago. Nobody has shown a document for either. What is on record is much later: Timothy Finn\'s Pub Games of England has a Mr "Chalky" Towbridge bringing it from the Channel Islands in 1958, and the Brewing Review of 1967 tells of it in Manchester pubs.',
+      'There is more to it than luck. A 9 can be shut as the 9 itself, or as 4 and 5, or 1, 2 and 6, and shutting the high tiles first is nearly always right, since the low ones are easier to use later.'
+    ],
+    facts: [['Players', 'Any number, in turn'], ['Pieces', 'Nine tiles (or twelve), two dice'], ['Score', 'The tiles left open; lowest wins'], ['Best', 'Shut the box: nothing']],
+    build: buildShutBox },
   { id: 'wing6', wing: 6, title: 'Games of the World', short: 'Wing VI', date: 'Across the oceans', rail: 'Wing VI',
     eyebrow: 'Wing VI · Librarium Archives', status: null, begin: 'mutorere',
     body: [
@@ -1098,9 +1125,9 @@ const STOPS = [
     eyebrow: 'Wing VII · Librarium Archives', status: null, begin: 'tangram',
     body: [
       'Every game in the other wings was made for play, and some later fell into a mathematician\'s hands. These were made, solved or named by the mathematicians themselves: puzzles for one that hide a proof, and games for two where one side can always win, if only you knew how.',
-      'Eight tables: Tangram, the Icosian Game, the Fifteen Puzzle, the Tower of Hanoi, Nim, Kayles, Sprouts and Sim. The Scribe plays the games for two as their theories say they should be played, and at Sharp it cannot be beaten where the theory says it cannot.'
+      'Nine tables: Tangram, the Icosian Game, Noughts and Crosses, the Fifteen Puzzle, the Tower of Hanoi, Nim, Kayles, Sprouts and Sim. The Scribe plays the games for two as their theories say they should be played, and at Sharp it cannot be beaten where the theory says it cannot.'
     ],
-    facts: [['Tables', 'Tangram, the Icosian Game, the Fifteen Puzzle, the Tower of Hanoi, Nim, Kayles, Sprouts, Sim']],
+    facts: [['Tables', 'Tangram, the Icosian Game, Noughts and Crosses, the Fifteen Puzzle, the Tower of Hanoi, Nim, Kayles, Sprouts, Sim']],
   },
   { id: 'tangram', wing: 7, title: 'Tangram', date: 'by 1813 CE', rail: 'Tangram',
     eyebrow: 'China · then the world', status: ['known', 'Still played'], game: 'tangram',
@@ -1120,6 +1147,15 @@ const STOPS = [
     ],
     facts: [['Players', 'One, or two'], ['Holes', 'Twenty, on a flattened dodecahedron'], ['Aim', 'A voyage through every hole and back'], ['Sold', 'Jaques and Son, 1859']],
     build: buildIcosian },
+  { id: 'noughts', wing: 7, title: 'Noughts and Crosses', date: '1858 CE', rail: 'Noughts and Crosses',
+    eyebrow: 'Everywhere · tic-tac-toe', status: ['known', 'Still played'], game: 'noughts',
+    body: [
+      'Nine squares, crosses against noughts, three in a row wins. For most people it is the first game they ever see through: sooner or later every child notices that nobody who is careful can lose. The British name is first found in print in 1858, in Notes and Queries.',
+      'Rows of three are far older. The Romans had terni lapilli, "three pebbles at a time", and three men\'s morris was cut into cloister seats in 13th-century England. In those each player has only three pieces and must move them once they are down, so the board never fills. You can play that game here too, under Options.',
+      'In 1952 Sandy Douglas, working on his doctorate at Cambridge, taught the EDSAC computer to play a perfect game against a person, with the grid drawn on a cathode-ray tube. It is one of the first computer games there ever was.'
+    ],
+    facts: [['Players', 'Two'], ['Board', 'Nine squares'], ['Win', 'Three in a row'], ['Perfect play', 'Always a draw']],
+    build: buildNoughts },
   { id: 'fifteen', wing: 7, title: 'The Fifteen Puzzle', short: 'Fifteen Puzzle', date: '1880 CE', rail: 'Fifteen Puzzle',
     eyebrow: 'New York State · Noyes Palmer Chapman', status: ['known', 'Still sold'], game: 'fifteen',
     body: [
