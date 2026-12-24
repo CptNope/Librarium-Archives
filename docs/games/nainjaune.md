@@ -4,7 +4,7 @@
 
 **Wing IV · Printed Boards and Parlour Tables** · 1760 CE · France · the Yellow Dwarf
 
-[← Whist](whist.md) · [All games](README.md) · [Patience →](patience.md)
+[← Whist](whist.md) · [All games](README.md) · [Lotto →](lotto.md)
 
 | | |
 | --- | --- |

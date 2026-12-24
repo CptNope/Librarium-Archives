@@ -188,6 +188,22 @@ The patent and Wikipedia's card counts agree on the 1906 pack, and Wikipedia giv
 - [Touring](https://healthy.uwaterloo.ca/museum/VirtualExhibits/CardGames/Touring/index.html), University of Waterloo, Elliott Avedon Museum and Archive of Games
 - [Touring, 1947 rules](https://www.houseofgames.ca/Rules/Touring_1958_Rules.html), Parker Brothers, at House of Games
 
+## Lotto, Roulette, Shut the Box, Noughts and Crosses (0.91.0)
+
+| Placard | Claims | Source |
+| --- | --- | --- |
+| Lotto | numbers drawn in Italy by about 1530; Le Lotto in France, 1778, three rows by nine columns, five numbers a row, 1 to 90; Edwin Lowe and Beano near Atlanta, December 1929 | Wikipedia, Bingo (American version) and Bingo (British version); Library of Congress blog on Bingo |
+| Roulette | Lablée's novel on the Palais-Royal, 1796, with zero and double zero; E.O. and roly-poly in England, named in a law of 1745; the Blancs' single zero, Homburg, 1843 | Wikipedia, Roulette |
+| Shut the Box | Finn, *Pub Games of England*: brought from the Channel Islands by "Chalky" Towbridge in 1958; the *Brewing Review*, 1967, on Manchester pubs; no evidence for the 12th century | Wikipedia, Shut the box; James Masters, Online Guide to Traditional Games |
+| Noughts and Crosses | first in print in 1858, *Notes and Queries*; terni lapilli; three men's morris in cloister seats, 13th century; Douglas and the EDSAC, 1952 | Wikipedia, Tic-tac-toe, Three men's morris, OXO |
+
+We have not seen Lablée's novel, Finn's book, the *Brewing Review* or *Notes and Queries* themselves. The Egyptian boards at Kurna, often dated to about 1400 BCE, are left off the placard: Friedrich Berger has argued that they cannot be dated. The bank's share (1 in 37 and 1 in 19), the draw at noughts and crosses and the first player's win at three men's morris were worked out by the hall's own engines, and the tests check them.
+
+- [Bingo (American version)](https://en.wikipedia.org/wiki/Bingo_(American_version)), Wikipedia, and [Bingo](https://blogs.loc.gov/copyright/?p=1003), Library of Congress
+- [Roulette](https://en.wikipedia.org/wiki/Roulette), Wikipedia
+- [Shut the box](https://en.wikipedia.org/wiki/Shut_the_box), Wikipedia, and [Shut the Box](https://www.tradgames.org.uk/games/Shut-The-Box.htm), James Masters
+- [Tic-tac-toe](https://en.wikipedia.org/wiki/Tic-tac-toe) and [Three men's morris](https://en.wikipedia.org/wiki/Three_men%27s_morris), Wikipedia
+
 ## Sprouts (0.89.0)
 
 | Placard | Claims | Source |

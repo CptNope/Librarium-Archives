@@ -17,7 +17,8 @@ import { GAMES as LINES } from './pnp/games-lines.mjs';
 import { GAMES as RACE } from './pnp/games-race.mjs';
 import { GAMES as CARDS } from './pnp/games-cards.mjs';
 import { GAMES as REASON } from './pnp/games-reason.mjs';
-const GAMES = { ...BASE, ...GRIDS, ...LINES, ...RACE, ...CARDS, ...REASON };
+import { GAMES as CLASSICS } from './pnp/games-classics.mjs';
+const GAMES = { ...BASE, ...GRIDS, ...LINES, ...RACE, ...CARDS, ...REASON, ...CLASSICS };
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = join(ROOT, 'dist', 'print');

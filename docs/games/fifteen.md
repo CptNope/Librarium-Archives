@@ -4,7 +4,7 @@
 
 **Wing VII · Games of Reason** · 1880 CE · New York State · Noyes Palmer Chapman
 
-[← The Icosian Game](icosian.md) · [All games](README.md) · [The Tower of Hanoi →](hanoi.md)
+[← Noughts and Crosses](noughts.md) · [All games](README.md) · [The Tower of Hanoi →](hanoi.md)
 
 | | |
 | --- | --- |

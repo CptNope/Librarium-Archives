@@ -26,7 +26,7 @@ const errors = [];
 
 // Held keys are tested by how far they move, with slack: headless frames are slow, and the loop caps each one at 0.05 s.
 // Every table a test touches is marked as seen, so its rules panel stays shut; the Scribe plays Gentle to keep it quick.
-const SEEN = ['sprouts', 'tangram', 'icosian', 'nim', 'kayles', 'sim', 'hanoi', 'fifteen', 'xiangqi', 'janggi', 'jungle', 'hnefatafl', 'generala', 'tiengow', 'kriegspiel', 'newqueen', 'chess', 'dotsboxes', 'ur', 'snakes', 'tables', 'zohnahl', 'chinese', 'chaturaji', 'gin', 'touring', 'bao', 'scopa', 'patience', 'cassino', 'faro', 'bridge', 'euchre', 'puluc', 'salvo', 'poker', 'mehen', 'surakarta', 'vingtun', 'liubo', 'pegs', 'dudo', 'dara', 'adugo', 'toguz', 'sholo', 'sungka', 'durak'];
+const SEEN = ['noughts', 'shutbox', 'roulette', 'lotto', 'sprouts', 'tangram', 'icosian', 'nim', 'kayles', 'sim', 'hanoi', 'fifteen', 'xiangqi', 'janggi', 'jungle', 'hnefatafl', 'generala', 'tiengow', 'kriegspiel', 'newqueen', 'chess', 'dotsboxes', 'ur', 'snakes', 'tables', 'zohnahl', 'chinese', 'chaturaji', 'gin', 'touring', 'bao', 'scopa', 'patience', 'cassino', 'faro', 'bridge', 'euchre', 'puluc', 'salvo', 'poker', 'mehen', 'surakarta', 'vingtun', 'liubo', 'pegs', 'dudo', 'dara', 'adugo', 'toguz', 'sholo', 'sungka', 'durak'];
 async function open(path = 'index.html') {
   page = await browser.newPage({ viewport: { width: 900, height: 560 } });
   page.on('pageerror', e => errors.push(String(e).slice(0, 300)));
@@ -724,6 +724,29 @@ test('newest tables: Liubo throws six sticks, Peg Solitaire jumps and undoes, Li
   assert.equal(await page.evaluate(() => window.__archives.play.rings.length), 15, 'a ring on every line');
   await page.evaluate(() => { const M = window.__archives, P = M.play; M.choose(P.moves[0]); });
   await page.waitForFunction(() => window.__archives.play.game.by.filter(p => p >= 0).length === 2 && window.__archives.play.phase === 'choose', null, { timeout: LONG });
+  await leave();
+  // The games everybody knows: a cross and a nought; a throw at Shut the Box and a tile shut; a bet and a spin; a number covered.
+  await sit('noughts'); await sleep(1500); await yourTurn();
+  await page.evaluate(() => { const M = window.__archives, P = M.play; M.choose(P.moves.find(m => m.to === 4)); });
+  await page.waitForFunction(() => window.__archives.play.game.turns === 2 && window.__archives.play.phase === 'choose' && window.__archives.play.cur === 0, null, { timeout: LONG });
+  await leave();
+  await sit('shutbox'); await sleep(1500); await yourTurn();
+  await page.evaluate(() => { const M = window.__archives; M.choose(M.play.moves[0]); });
+  await page.waitForFunction(() => window.__archives.play.game.left > 0 && window.__archives.play.phase === 'choose', null, { timeout: LONG });
+  assert.ok(await page.evaluate(() => window.__archives.play.byMesh.size > 0), 'tiles that can be shut are lit'); // (any throw fits a full box)
+  await page.evaluate(() => { const M = window.__archives; M.choose(M.play.moves[M.play.moves.length - 1]); });
+  await page.waitForFunction(() => window.__archives.play.game.open !== 511 && window.__archives.play.phase === 'choose', null, { timeout: LONG });
+  await leave();
+  await sit('roulette'); await sleep(1500); await yourTurn();
+  await page.evaluate(() => { const M = window.__archives, P = M.play; M.choose(P.moves.find(m => m.spot === 'red')); });
+  await page.waitForFunction(() => window.__archives.play.game.staked(0) === 1 && window.__archives.play.phase === 'choose', null, { timeout: LONG });
+  await page.evaluate(() => { const M = window.__archives, P = M.play; M.choose(P.moves.find(m => m.kind === 'done')); });
+  await page.waitForFunction(() => window.__archives.play.game.spin === 1 && window.__archives.play.phase === 'choose' && window.__archives.play.cur === 0, null, { timeout: LONG });
+  assert.ok(await page.evaluate(() => [19, 21].includes(window.__archives.play.game.purse[0])), 'one counter won or lost');
+  await leave();
+  await sit('lotto'); await sleep(1500); await yourTurn();
+  for (let k = 0; k < 12 && !(await page.evaluate(() => window.__archives.play.game.covered[0].length)); k++) { await page.evaluate(() => { const M = window.__archives; M.choose(M.play.moves[0]); }); await sleep(500); await yourTurn(); }
+  assert.ok(await page.evaluate(() => window.__archives.play.game.covered[0].length > 0), 'a number covered on your ticket');
   await leave();
   await sit('tangram'); await sleep(1500); await yourTurn();
   await page.evaluate(() => { const M = window.__archives, P = M.play; M.choose(P.moves.find(m => m.kind === 'hold' && m.piece === 0)); });

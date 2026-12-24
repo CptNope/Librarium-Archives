@@ -100,6 +100,7 @@ build-nard.js
 build-ludus-duodecim-scriptorum.js
 build-hanafuda.js
 build-wing-vii.js
+build-classics.js
 table-foxgeese.js
 table-draughts.js
 table-goose-pieces.js
@@ -192,6 +193,7 @@ table-card-room-7.js
 table-bellhammer.js
 table-bezique.js
 table-wing-vii.js
+table-classics.js
 table-registry.js
 13-camera.js
 14-visitor-progress.js

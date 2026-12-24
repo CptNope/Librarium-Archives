@@ -4,7 +4,7 @@
 
 **Wing IV · Printed Boards and Parlour Tables** · traditional · Russia · the fool
 
-[← Cassino](cassino.md) · [All games](README.md) · [Skat →](skat.md)
+[← Roulette](roulette.md) · [All games](README.md) · [Skat →](skat.md)
 
 | | |
 | --- | --- |

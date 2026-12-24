@@ -79,6 +79,9 @@ flowchart LR
 - **Pace: auto or step:** messages that come one after another (the Scribe's moves, an auction, a deal) go on by themselves, each long enough to read. Pace: step holds each one until you press Next (or Enter). One setting for every table, remembered; online play always runs on auto.
 - **Pack:** at the card tables (Piquet, Whist, Cribbage, Scopa, Bézique), the Pack switch beside the board redraws the cards in French, German, Swiss or Latin suits; the messages and the rules panel name the cards to match. The game carries on as it was.
 - **Labels:** at Shogi, Xiangqi, Janggi, Ma Diao and Tarocchi, the Labels switch beside the board redraws the pieces and cards in English: 歩 becomes PAWN, 帥 GENERAL, Il Bagatto The Magician. On the pieces, the original stays small beneath the English name. **Original** brings back the characters or the Italian names. At Hanafuda the switch changes the captions along the foot of the cards: English by default, or in Japanese the month and its plant (一月 · 松) and the kind of card with its reading (光 hikari, 種 tane, 赤短 akatan, 青短 aotan, 短冊 tanzaku, カス kasu). The choice is kept for each table, the game carries on, and the exhibit on display keeps its usual labels.
+- **Shut the Box:** throw with the button, then click standing tiles that add up to the throw; only tiles that can still make it up can be clicked.
+- **Roulette:** click the cloth to put a counter down, and again to add to it; **Take them back** clears your bets, and **No more bets** passes to the Scribe and then spins the wheel.
+- **Lotto:** draw with the button; when a number is on your ticket it is framed, and a click covers it.
 - **Generala:** click **Throw**; then click dice to keep them (they line up at the near edge of the tray) and throw again, up to three throws. Fill a box by clicking it on the score card, where each open box shows in pencil what the throw would score.
 - **Tien Gow:** your tiles lie at the near edge, face up. Click a tile to lead it or to play it (a single that can win is played face up, any other face down); a set is led, or beats, by its button. To follow a lead of several tiles without beating it, click tiles one at a time: they go face down.
 - **Kriegspiel:** only your own army stands on your board. Pick a piece, then a ring, as at chess: the umpire makes the move or says "No", and you try again. His words come in the message line; a capture is marked on its square in red. With a friend at this screen, the device changes hands between turns.
@@ -116,6 +119,10 @@ flowchart LR
 | | Sungka | one round (default) · rounds, with burnt holes |
 | | Tien Gow | four hands (default) · eight |
 | | Generala | ten boxes (default) · with a Double Generala |
+| Game | Noughts and Crosses | fill the grid (default) · three marks each, then slide (three men's morris) |
+| Tiles | Shut the Box | 1 to 9 (default) · 1 to 12 |
+| Wheel | Roulette | one zero (Homburg, 1843; default) · zero and double zero (Paris, 1796) |
+| To win | Lotto | first to a row (default) · first to a full ticket |
 | Board | Peg Solitaire | English, 33 holes (default) · French, 37 holes |
 | Figure | Tangram | the square (default) · the triangle · the rectangle · the parallelogram · the trapezoid · a house · a boat · a tower |
 | Start | The Icosian Game | the Scribe lays five pegs (default) · start anywhere |

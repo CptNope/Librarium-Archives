@@ -163,55 +163,57 @@
 <line x1="0.000" y1="600.000" x2="914.400" y2="600.000" stroke="#1b4a87" stroke-width="0.22" stroke-linecap="round" />
 </g>
 <g inkscape:groupmode="layer" inkscape:label="Overhead" id="layer2">
-<line x1="75.700" y1="65.100" x2="75.700" y2="158.300" stroke="#2d5d98" stroke-width="0.12" stroke-dasharray="2 1.2 0.4 1.2" stroke-linecap="round" />
-<line x1="107.700" y1="65.100" x2="107.700" y2="158.300" stroke="#2d5d98" stroke-width="0.12" stroke-dasharray="2 1.2 0.4 1.2" stroke-linecap="round" />
-<line x1="139.700" y1="65.100" x2="139.700" y2="158.300" stroke="#2d5d98" stroke-width="0.12" stroke-dasharray="2 1.2 0.4 1.2" stroke-linecap="round" />
-<line x1="171.700" y1="65.100" x2="171.700" y2="158.300" stroke="#2d5d98" stroke-width="0.12" stroke-dasharray="2 1.2 0.4 1.2" stroke-linecap="round" />
-<line x1="203.700" y1="65.100" x2="203.700" y2="158.300" stroke="#2d5d98" stroke-width="0.12" stroke-dasharray="2 1.2 0.4 1.2" stroke-linecap="round" />
-<line x1="235.700" y1="65.100" x2="235.700" y2="158.300" stroke="#2d5d98" stroke-width="0.12" stroke-dasharray="2 1.2 0.4 1.2" stroke-linecap="round" />
-<line x1="267.700" y1="65.100" x2="267.700" y2="158.300" stroke="#2d5d98" stroke-width="0.12" stroke-dasharray="2 1.2 0.4 1.2" stroke-linecap="round" />
-<line x1="299.700" y1="65.100" x2="299.700" y2="158.300" stroke="#2d5d98" stroke-width="0.12" stroke-dasharray="2 1.2 0.4 1.2" stroke-linecap="round" />
-<line x1="331.700" y1="65.100" x2="331.700" y2="158.300" stroke="#2d5d98" stroke-width="0.12" stroke-dasharray="2 1.2 0.4 1.2" stroke-linecap="round" />
-<line x1="363.700" y1="65.100" x2="363.700" y2="158.300" stroke="#2d5d98" stroke-width="0.12" stroke-dasharray="2 1.2 0.4 1.2" stroke-linecap="round" />
-<line x1="395.700" y1="65.100" x2="395.700" y2="158.300" stroke="#2d5d98" stroke-width="0.12" stroke-dasharray="2 1.2 0.4 1.2" stroke-linecap="round" />
-<line x1="427.700" y1="65.100" x2="427.700" y2="158.300" stroke="#2d5d98" stroke-width="0.12" stroke-dasharray="2 1.2 0.4 1.2" stroke-linecap="round" />
-<line x1="459.700" y1="65.100" x2="459.700" y2="158.300" stroke="#2d5d98" stroke-width="0.12" stroke-dasharray="2 1.2 0.4 1.2" stroke-linecap="round" />
-<line x1="491.700" y1="65.100" x2="491.700" y2="158.300" stroke="#2d5d98" stroke-width="0.12" stroke-dasharray="2 1.2 0.4 1.2" stroke-linecap="round" />
-<line x1="523.700" y1="65.100" x2="523.700" y2="158.300" stroke="#2d5d98" stroke-width="0.12" stroke-dasharray="2 1.2 0.4 1.2" stroke-linecap="round" />
-<line x1="555.700" y1="65.100" x2="555.700" y2="158.300" stroke="#2d5d98" stroke-width="0.12" stroke-dasharray="2 1.2 0.4 1.2" stroke-linecap="round" />
-<line x1="587.700" y1="65.100" x2="587.700" y2="158.300" stroke="#2d5d98" stroke-width="0.12" stroke-dasharray="2 1.2 0.4 1.2" stroke-linecap="round" />
-<line x1="619.700" y1="65.100" x2="619.700" y2="158.300" stroke="#2d5d98" stroke-width="0.12" stroke-dasharray="2 1.2 0.4 1.2" stroke-linecap="round" />
-<line x1="651.700" y1="65.100" x2="651.700" y2="158.300" stroke="#2d5d98" stroke-width="0.12" stroke-dasharray="2 1.2 0.4 1.2" stroke-linecap="round" />
-<line x1="683.700" y1="65.100" x2="683.700" y2="158.300" stroke="#2d5d98" stroke-width="0.12" stroke-dasharray="2 1.2 0.4 1.2" stroke-linecap="round" />
+<line x1="61.700" y1="65.100" x2="61.700" y2="158.300" stroke="#2d5d98" stroke-width="0.12" stroke-dasharray="2 1.2 0.4 1.2" stroke-linecap="round" />
+<line x1="93.700" y1="65.100" x2="93.700" y2="158.300" stroke="#2d5d98" stroke-width="0.12" stroke-dasharray="2 1.2 0.4 1.2" stroke-linecap="round" />
+<line x1="125.700" y1="65.100" x2="125.700" y2="158.300" stroke="#2d5d98" stroke-width="0.12" stroke-dasharray="2 1.2 0.4 1.2" stroke-linecap="round" />
+<line x1="157.700" y1="65.100" x2="157.700" y2="158.300" stroke="#2d5d98" stroke-width="0.12" stroke-dasharray="2 1.2 0.4 1.2" stroke-linecap="round" />
+<line x1="189.700" y1="65.100" x2="189.700" y2="158.300" stroke="#2d5d98" stroke-width="0.12" stroke-dasharray="2 1.2 0.4 1.2" stroke-linecap="round" />
+<line x1="221.700" y1="65.100" x2="221.700" y2="158.300" stroke="#2d5d98" stroke-width="0.12" stroke-dasharray="2 1.2 0.4 1.2" stroke-linecap="round" />
+<line x1="253.700" y1="65.100" x2="253.700" y2="158.300" stroke="#2d5d98" stroke-width="0.12" stroke-dasharray="2 1.2 0.4 1.2" stroke-linecap="round" />
+<line x1="285.700" y1="65.100" x2="285.700" y2="158.300" stroke="#2d5d98" stroke-width="0.12" stroke-dasharray="2 1.2 0.4 1.2" stroke-linecap="round" />
+<line x1="317.700" y1="65.100" x2="317.700" y2="158.300" stroke="#2d5d98" stroke-width="0.12" stroke-dasharray="2 1.2 0.4 1.2" stroke-linecap="round" />
+<line x1="349.700" y1="65.100" x2="349.700" y2="158.300" stroke="#2d5d98" stroke-width="0.12" stroke-dasharray="2 1.2 0.4 1.2" stroke-linecap="round" />
+<line x1="381.700" y1="65.100" x2="381.700" y2="158.300" stroke="#2d5d98" stroke-width="0.12" stroke-dasharray="2 1.2 0.4 1.2" stroke-linecap="round" />
+<line x1="413.700" y1="65.100" x2="413.700" y2="158.300" stroke="#2d5d98" stroke-width="0.12" stroke-dasharray="2 1.2 0.4 1.2" stroke-linecap="round" />
+<line x1="445.700" y1="65.100" x2="445.700" y2="158.300" stroke="#2d5d98" stroke-width="0.12" stroke-dasharray="2 1.2 0.4 1.2" stroke-linecap="round" />
+<line x1="477.700" y1="65.100" x2="477.700" y2="158.300" stroke="#2d5d98" stroke-width="0.12" stroke-dasharray="2 1.2 0.4 1.2" stroke-linecap="round" />
+<line x1="509.700" y1="65.100" x2="509.700" y2="158.300" stroke="#2d5d98" stroke-width="0.12" stroke-dasharray="2 1.2 0.4 1.2" stroke-linecap="round" />
+<line x1="541.700" y1="65.100" x2="541.700" y2="158.300" stroke="#2d5d98" stroke-width="0.12" stroke-dasharray="2 1.2 0.4 1.2" stroke-linecap="round" />
+<line x1="573.700" y1="65.100" x2="573.700" y2="158.300" stroke="#2d5d98" stroke-width="0.12" stroke-dasharray="2 1.2 0.4 1.2" stroke-linecap="round" />
+<line x1="605.700" y1="65.100" x2="605.700" y2="158.300" stroke="#2d5d98" stroke-width="0.12" stroke-dasharray="2 1.2 0.4 1.2" stroke-linecap="round" />
+<line x1="637.700" y1="65.100" x2="637.700" y2="158.300" stroke="#2d5d98" stroke-width="0.12" stroke-dasharray="2 1.2 0.4 1.2" stroke-linecap="round" />
+<line x1="669.700" y1="65.100" x2="669.700" y2="158.300" stroke="#2d5d98" stroke-width="0.12" stroke-dasharray="2 1.2 0.4 1.2" stroke-linecap="round" />
+<line x1="701.700" y1="65.100" x2="701.700" y2="158.300" stroke="#2d5d98" stroke-width="0.12" stroke-dasharray="2 1.2 0.4 1.2" stroke-linecap="round" />
 <rect x="102.400" y="83.700" width="1.000" height="56.000" rx="0" fill="none" stroke="#a9c8ee" stroke-width="0.25" stroke-dasharray="1.5 0.8" />
 <text x="104.200" y="142.700" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="1.9" fill="#a9c8ee" text-anchor="start" font-weight="normal" letter-spacing="0.152" >BANNER OVHD · WING V</text>
 <line x1="66.700" y1="96.700" x2="66.700" y2="126.700" stroke="#a9c8ee" stroke-width="0.25" stroke-dasharray="1.5 0.8" stroke-linecap="round" />
-<line x1="48.200" y1="216.100" x2="48.200" y2="309.300" stroke="#2d5d98" stroke-width="0.12" stroke-dasharray="2 1.2 0.4 1.2" stroke-linecap="round" />
-<line x1="80.200" y1="216.100" x2="80.200" y2="309.300" stroke="#2d5d98" stroke-width="0.12" stroke-dasharray="2 1.2 0.4 1.2" stroke-linecap="round" />
-<line x1="112.200" y1="216.100" x2="112.200" y2="309.300" stroke="#2d5d98" stroke-width="0.12" stroke-dasharray="2 1.2 0.4 1.2" stroke-linecap="round" />
-<line x1="144.200" y1="216.100" x2="144.200" y2="309.300" stroke="#2d5d98" stroke-width="0.12" stroke-dasharray="2 1.2 0.4 1.2" stroke-linecap="round" />
-<line x1="176.200" y1="216.100" x2="176.200" y2="309.300" stroke="#2d5d98" stroke-width="0.12" stroke-dasharray="2 1.2 0.4 1.2" stroke-linecap="round" />
-<line x1="208.200" y1="216.100" x2="208.200" y2="309.300" stroke="#2d5d98" stroke-width="0.12" stroke-dasharray="2 1.2 0.4 1.2" stroke-linecap="round" />
-<line x1="240.200" y1="216.100" x2="240.200" y2="309.300" stroke="#2d5d98" stroke-width="0.12" stroke-dasharray="2 1.2 0.4 1.2" stroke-linecap="round" />
-<line x1="272.200" y1="216.100" x2="272.200" y2="309.300" stroke="#2d5d98" stroke-width="0.12" stroke-dasharray="2 1.2 0.4 1.2" stroke-linecap="round" />
-<line x1="304.200" y1="216.100" x2="304.200" y2="309.300" stroke="#2d5d98" stroke-width="0.12" stroke-dasharray="2 1.2 0.4 1.2" stroke-linecap="round" />
-<line x1="336.200" y1="216.100" x2="336.200" y2="309.300" stroke="#2d5d98" stroke-width="0.12" stroke-dasharray="2 1.2 0.4 1.2" stroke-linecap="round" />
-<line x1="368.200" y1="216.100" x2="368.200" y2="309.300" stroke="#2d5d98" stroke-width="0.12" stroke-dasharray="2 1.2 0.4 1.2" stroke-linecap="round" />
-<line x1="400.200" y1="216.100" x2="400.200" y2="309.300" stroke="#2d5d98" stroke-width="0.12" stroke-dasharray="2 1.2 0.4 1.2" stroke-linecap="round" />
-<line x1="432.200" y1="216.100" x2="432.200" y2="309.300" stroke="#2d5d98" stroke-width="0.12" stroke-dasharray="2 1.2 0.4 1.2" stroke-linecap="round" />
-<line x1="464.200" y1="216.100" x2="464.200" y2="309.300" stroke="#2d5d98" stroke-width="0.12" stroke-dasharray="2 1.2 0.4 1.2" stroke-linecap="round" />
-<line x1="496.200" y1="216.100" x2="496.200" y2="309.300" stroke="#2d5d98" stroke-width="0.12" stroke-dasharray="2 1.2 0.4 1.2" stroke-linecap="round" />
-<line x1="528.200" y1="216.100" x2="528.200" y2="309.300" stroke="#2d5d98" stroke-width="0.12" stroke-dasharray="2 1.2 0.4 1.2" stroke-linecap="round" />
-<line x1="560.200" y1="216.100" x2="560.200" y2="309.300" stroke="#2d5d98" stroke-width="0.12" stroke-dasharray="2 1.2 0.4 1.2" stroke-linecap="round" />
-<line x1="592.200" y1="216.100" x2="592.200" y2="309.300" stroke="#2d5d98" stroke-width="0.12" stroke-dasharray="2 1.2 0.4 1.2" stroke-linecap="round" />
-<line x1="624.200" y1="216.100" x2="624.200" y2="309.300" stroke="#2d5d98" stroke-width="0.12" stroke-dasharray="2 1.2 0.4 1.2" stroke-linecap="round" />
-<line x1="656.200" y1="216.100" x2="656.200" y2="309.300" stroke="#2d5d98" stroke-width="0.12" stroke-dasharray="2 1.2 0.4 1.2" stroke-linecap="round" />
-<line x1="688.200" y1="216.100" x2="688.200" y2="309.300" stroke="#2d5d98" stroke-width="0.12" stroke-dasharray="2 1.2 0.4 1.2" stroke-linecap="round" />
-<line x1="674.200" y1="247.700" x2="674.200" y2="277.700" stroke="#a9c8ee" stroke-width="0.25" stroke-dasharray="1.5 0.8" stroke-linecap="round" />
+<line x1="66.200" y1="216.100" x2="66.200" y2="309.300" stroke="#2d5d98" stroke-width="0.12" stroke-dasharray="2 1.2 0.4 1.2" stroke-linecap="round" />
+<line x1="98.200" y1="216.100" x2="98.200" y2="309.300" stroke="#2d5d98" stroke-width="0.12" stroke-dasharray="2 1.2 0.4 1.2" stroke-linecap="round" />
+<line x1="130.200" y1="216.100" x2="130.200" y2="309.300" stroke="#2d5d98" stroke-width="0.12" stroke-dasharray="2 1.2 0.4 1.2" stroke-linecap="round" />
+<line x1="162.200" y1="216.100" x2="162.200" y2="309.300" stroke="#2d5d98" stroke-width="0.12" stroke-dasharray="2 1.2 0.4 1.2" stroke-linecap="round" />
+<line x1="194.200" y1="216.100" x2="194.200" y2="309.300" stroke="#2d5d98" stroke-width="0.12" stroke-dasharray="2 1.2 0.4 1.2" stroke-linecap="round" />
+<line x1="226.200" y1="216.100" x2="226.200" y2="309.300" stroke="#2d5d98" stroke-width="0.12" stroke-dasharray="2 1.2 0.4 1.2" stroke-linecap="round" />
+<line x1="258.200" y1="216.100" x2="258.200" y2="309.300" stroke="#2d5d98" stroke-width="0.12" stroke-dasharray="2 1.2 0.4 1.2" stroke-linecap="round" />
+<line x1="290.200" y1="216.100" x2="290.200" y2="309.300" stroke="#2d5d98" stroke-width="0.12" stroke-dasharray="2 1.2 0.4 1.2" stroke-linecap="round" />
+<line x1="322.200" y1="216.100" x2="322.200" y2="309.300" stroke="#2d5d98" stroke-width="0.12" stroke-dasharray="2 1.2 0.4 1.2" stroke-linecap="round" />
+<line x1="354.200" y1="216.100" x2="354.200" y2="309.300" stroke="#2d5d98" stroke-width="0.12" stroke-dasharray="2 1.2 0.4 1.2" stroke-linecap="round" />
+<line x1="386.200" y1="216.100" x2="386.200" y2="309.300" stroke="#2d5d98" stroke-width="0.12" stroke-dasharray="2 1.2 0.4 1.2" stroke-linecap="round" />
+<line x1="418.200" y1="216.100" x2="418.200" y2="309.300" stroke="#2d5d98" stroke-width="0.12" stroke-dasharray="2 1.2 0.4 1.2" stroke-linecap="round" />
+<line x1="450.200" y1="216.100" x2="450.200" y2="309.300" stroke="#2d5d98" stroke-width="0.12" stroke-dasharray="2 1.2 0.4 1.2" stroke-linecap="round" />
+<line x1="482.200" y1="216.100" x2="482.200" y2="309.300" stroke="#2d5d98" stroke-width="0.12" stroke-dasharray="2 1.2 0.4 1.2" stroke-linecap="round" />
+<line x1="514.200" y1="216.100" x2="514.200" y2="309.300" stroke="#2d5d98" stroke-width="0.12" stroke-dasharray="2 1.2 0.4 1.2" stroke-linecap="round" />
+<line x1="546.200" y1="216.100" x2="546.200" y2="309.300" stroke="#2d5d98" stroke-width="0.12" stroke-dasharray="2 1.2 0.4 1.2" stroke-linecap="round" />
+<line x1="578.200" y1="216.100" x2="578.200" y2="309.300" stroke="#2d5d98" stroke-width="0.12" stroke-dasharray="2 1.2 0.4 1.2" stroke-linecap="round" />
+<line x1="610.200" y1="216.100" x2="610.200" y2="309.300" stroke="#2d5d98" stroke-width="0.12" stroke-dasharray="2 1.2 0.4 1.2" stroke-linecap="round" />
+<line x1="642.200" y1="216.100" x2="642.200" y2="309.300" stroke="#2d5d98" stroke-width="0.12" stroke-dasharray="2 1.2 0.4 1.2" stroke-linecap="round" />
+<line x1="674.200" y1="216.100" x2="674.200" y2="309.300" stroke="#2d5d98" stroke-width="0.12" stroke-dasharray="2 1.2 0.4 1.2" stroke-linecap="round" />
+<line x1="706.200" y1="216.100" x2="706.200" y2="309.300" stroke="#2d5d98" stroke-width="0.12" stroke-dasharray="2 1.2 0.4 1.2" stroke-linecap="round" />
+<line x1="738.200" y1="216.100" x2="738.200" y2="309.300" stroke="#2d5d98" stroke-width="0.12" stroke-dasharray="2 1.2 0.4 1.2" stroke-linecap="round" />
+<line x1="729.200" y1="247.700" x2="729.200" y2="277.700" stroke="#a9c8ee" stroke-width="0.25" stroke-dasharray="1.5 0.8" stroke-linecap="round" />
 </g>
 <g inkscape:groupmode="layer" inkscape:label="Floor finishes" id="layer3">
 <rect x="46.700" y="103.700" width="667.500" height="16.000" rx="0" fill="url(#carpet)" stroke="#a9c8ee" stroke-width="0.18" stroke-dasharray="1.2 0.8" />
-<rect x="46.700" y="254.700" width="647.500" height="16.000" rx="0" fill="url(#carpet)" stroke="#a9c8ee" stroke-width="0.18" stroke-dasharray="1.2 0.8" />
+<rect x="46.700" y="254.700" width="702.500" height="16.000" rx="0" fill="url(#carpet)" stroke="#a9c8ee" stroke-width="0.18" stroke-dasharray="1.2 0.8" />
 </g>
 <g inkscape:groupmode="layer" inkscape:label="Walls" id="layer4">
 <rect x="46.700" y="58.700" width="667.500" height="3.000" rx="0" fill="url(#poche)" stroke="#eaf3ff" stroke-width="0.35" />
@@ -222,184 +224,192 @@
 <rect x="64.700" y="126.700" width="4.000" height="35.000" rx="0" fill="url(#poche)" stroke="#eaf3ff" stroke-width="0.35" />
 <rect x="63.500" y="123.700" width="2.000" height="2.000" rx="0" fill="#eaf3ff" stroke="#eaf3ff" stroke-width="0.25" />
 <rect x="67.900" y="123.700" width="2.000" height="2.000" rx="0" fill="#eaf3ff" stroke="#eaf3ff" stroke-width="0.25" />
-<rect x="46.700" y="209.700" width="647.500" height="3.000" rx="0" fill="url(#poche)" stroke="#eaf3ff" stroke-width="0.35" />
-<rect x="46.700" y="312.700" width="647.500" height="3.000" rx="0" fill="url(#poche)" stroke="#eaf3ff" stroke-width="0.35" />
-<rect x="672.200" y="212.700" width="4.000" height="35.000" rx="0" fill="url(#poche)" stroke="#eaf3ff" stroke-width="0.35" />
-<rect x="671.000" y="248.700" width="2.000" height="2.000" rx="0" fill="#eaf3ff" stroke="#eaf3ff" stroke-width="0.25" />
-<rect x="675.400" y="248.700" width="2.000" height="2.000" rx="0" fill="#eaf3ff" stroke="#eaf3ff" stroke-width="0.25" />
-<rect x="672.200" y="277.700" width="4.000" height="35.000" rx="0" fill="url(#poche)" stroke="#eaf3ff" stroke-width="0.35" />
-<rect x="671.000" y="274.700" width="2.000" height="2.000" rx="0" fill="#eaf3ff" stroke="#eaf3ff" stroke-width="0.25" />
-<rect x="675.400" y="274.700" width="2.000" height="2.000" rx="0" fill="#eaf3ff" stroke="#eaf3ff" stroke-width="0.25" />
+<rect x="46.700" y="209.700" width="702.500" height="3.000" rx="0" fill="url(#poche)" stroke="#eaf3ff" stroke-width="0.35" />
+<rect x="46.700" y="312.700" width="702.500" height="3.000" rx="0" fill="url(#poche)" stroke="#eaf3ff" stroke-width="0.35" />
+<rect x="727.200" y="212.700" width="4.000" height="35.000" rx="0" fill="url(#poche)" stroke="#eaf3ff" stroke-width="0.35" />
+<rect x="726.000" y="248.700" width="2.000" height="2.000" rx="0" fill="#eaf3ff" stroke="#eaf3ff" stroke-width="0.25" />
+<rect x="730.400" y="248.700" width="2.000" height="2.000" rx="0" fill="#eaf3ff" stroke="#eaf3ff" stroke-width="0.25" />
+<rect x="727.200" y="277.700" width="4.000" height="35.000" rx="0" fill="url(#poche)" stroke="#eaf3ff" stroke-width="0.35" />
+<rect x="726.000" y="274.700" width="2.000" height="2.000" rx="0" fill="#eaf3ff" stroke="#eaf3ff" stroke-width="0.25" />
+<rect x="730.400" y="274.700" width="2.000" height="2.000" rx="0" fill="#eaf3ff" stroke="#eaf3ff" stroke-width="0.25" />
 </g>
 <g inkscape:groupmode="layer" inkscape:label="Shelving" id="layer5">
 <rect x="46.700" y="61.700" width="667.500" height="3.400" rx="0" fill="none" stroke="#a9c8ee" stroke-width="0.18" />
-<line x1="49.700" y1="65.100" x2="49.700" y2="61.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="65.700" y1="65.100" x2="65.700" y2="61.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="81.700" y1="65.100" x2="81.700" y2="61.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="97.700" y1="65.100" x2="97.700" y2="61.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="113.700" y1="65.100" x2="113.700" y2="61.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="129.700" y1="65.100" x2="129.700" y2="61.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="145.700" y1="65.100" x2="145.700" y2="61.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="161.700" y1="65.100" x2="161.700" y2="61.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="177.700" y1="65.100" x2="177.700" y2="61.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="193.700" y1="65.100" x2="193.700" y2="61.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="209.700" y1="65.100" x2="209.700" y2="61.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="225.700" y1="65.100" x2="225.700" y2="61.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="241.700" y1="65.100" x2="241.700" y2="61.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="257.700" y1="65.100" x2="257.700" y2="61.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="273.700" y1="65.100" x2="273.700" y2="61.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="289.700" y1="65.100" x2="289.700" y2="61.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="305.700" y1="65.100" x2="305.700" y2="61.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="321.700" y1="65.100" x2="321.700" y2="61.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="337.700" y1="65.100" x2="337.700" y2="61.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="353.700" y1="65.100" x2="353.700" y2="61.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="369.700" y1="65.100" x2="369.700" y2="61.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="385.700" y1="65.100" x2="385.700" y2="61.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="401.700" y1="65.100" x2="401.700" y2="61.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="417.700" y1="65.100" x2="417.700" y2="61.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="433.700" y1="65.100" x2="433.700" y2="61.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="449.700" y1="65.100" x2="449.700" y2="61.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="465.700" y1="65.100" x2="465.700" y2="61.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="481.700" y1="65.100" x2="481.700" y2="61.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="497.700" y1="65.100" x2="497.700" y2="61.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="513.700" y1="65.100" x2="513.700" y2="61.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="529.700" y1="65.100" x2="529.700" y2="61.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="545.700" y1="65.100" x2="545.700" y2="61.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="561.700" y1="65.100" x2="561.700" y2="61.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="577.700" y1="65.100" x2="577.700" y2="61.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="593.700" y1="65.100" x2="593.700" y2="61.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="609.700" y1="65.100" x2="609.700" y2="61.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="625.700" y1="65.100" x2="625.700" y2="61.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="641.700" y1="65.100" x2="641.700" y2="61.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="657.700" y1="65.100" x2="657.700" y2="61.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="673.700" y1="65.100" x2="673.700" y2="61.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="689.700" y1="65.100" x2="689.700" y2="61.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="705.700" y1="65.100" x2="705.700" y2="61.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="51.700" y1="65.100" x2="51.700" y2="61.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="67.700" y1="65.100" x2="67.700" y2="61.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="83.700" y1="65.100" x2="83.700" y2="61.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="99.700" y1="65.100" x2="99.700" y2="61.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="115.700" y1="65.100" x2="115.700" y2="61.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="131.700" y1="65.100" x2="131.700" y2="61.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="147.700" y1="65.100" x2="147.700" y2="61.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="163.700" y1="65.100" x2="163.700" y2="61.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="179.700" y1="65.100" x2="179.700" y2="61.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="195.700" y1="65.100" x2="195.700" y2="61.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="211.700" y1="65.100" x2="211.700" y2="61.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="227.700" y1="65.100" x2="227.700" y2="61.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="243.700" y1="65.100" x2="243.700" y2="61.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="259.700" y1="65.100" x2="259.700" y2="61.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="275.700" y1="65.100" x2="275.700" y2="61.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="291.700" y1="65.100" x2="291.700" y2="61.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="307.700" y1="65.100" x2="307.700" y2="61.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="323.700" y1="65.100" x2="323.700" y2="61.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="339.700" y1="65.100" x2="339.700" y2="61.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="355.700" y1="65.100" x2="355.700" y2="61.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="371.700" y1="65.100" x2="371.700" y2="61.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="387.700" y1="65.100" x2="387.700" y2="61.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="403.700" y1="65.100" x2="403.700" y2="61.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="419.700" y1="65.100" x2="419.700" y2="61.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="435.700" y1="65.100" x2="435.700" y2="61.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="451.700" y1="65.100" x2="451.700" y2="61.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="467.700" y1="65.100" x2="467.700" y2="61.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="483.700" y1="65.100" x2="483.700" y2="61.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="499.700" y1="65.100" x2="499.700" y2="61.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="515.700" y1="65.100" x2="515.700" y2="61.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="531.700" y1="65.100" x2="531.700" y2="61.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="547.700" y1="65.100" x2="547.700" y2="61.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="563.700" y1="65.100" x2="563.700" y2="61.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="579.700" y1="65.100" x2="579.700" y2="61.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="595.700" y1="65.100" x2="595.700" y2="61.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="611.700" y1="65.100" x2="611.700" y2="61.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="627.700" y1="65.100" x2="627.700" y2="61.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="643.700" y1="65.100" x2="643.700" y2="61.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="659.700" y1="65.100" x2="659.700" y2="61.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="675.700" y1="65.100" x2="675.700" y2="61.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="691.700" y1="65.100" x2="691.700" y2="61.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="707.700" y1="65.100" x2="707.700" y2="61.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
 <rect x="46.700" y="158.300" width="667.500" height="3.400" rx="0" fill="none" stroke="#a9c8ee" stroke-width="0.18" />
-<line x1="49.700" y1="158.300" x2="49.700" y2="161.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="65.700" y1="158.300" x2="65.700" y2="161.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="81.700" y1="158.300" x2="81.700" y2="161.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="97.700" y1="158.300" x2="97.700" y2="161.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="113.700" y1="158.300" x2="113.700" y2="161.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="129.700" y1="158.300" x2="129.700" y2="161.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="145.700" y1="158.300" x2="145.700" y2="161.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="161.700" y1="158.300" x2="161.700" y2="161.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="177.700" y1="158.300" x2="177.700" y2="161.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="193.700" y1="158.300" x2="193.700" y2="161.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="209.700" y1="158.300" x2="209.700" y2="161.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="225.700" y1="158.300" x2="225.700" y2="161.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="241.700" y1="158.300" x2="241.700" y2="161.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="257.700" y1="158.300" x2="257.700" y2="161.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="273.700" y1="158.300" x2="273.700" y2="161.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="289.700" y1="158.300" x2="289.700" y2="161.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="305.700" y1="158.300" x2="305.700" y2="161.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="321.700" y1="158.300" x2="321.700" y2="161.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="337.700" y1="158.300" x2="337.700" y2="161.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="353.700" y1="158.300" x2="353.700" y2="161.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="369.700" y1="158.300" x2="369.700" y2="161.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="385.700" y1="158.300" x2="385.700" y2="161.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="401.700" y1="158.300" x2="401.700" y2="161.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="417.700" y1="158.300" x2="417.700" y2="161.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="433.700" y1="158.300" x2="433.700" y2="161.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="449.700" y1="158.300" x2="449.700" y2="161.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="465.700" y1="158.300" x2="465.700" y2="161.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="481.700" y1="158.300" x2="481.700" y2="161.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="497.700" y1="158.300" x2="497.700" y2="161.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="513.700" y1="158.300" x2="513.700" y2="161.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="529.700" y1="158.300" x2="529.700" y2="161.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="545.700" y1="158.300" x2="545.700" y2="161.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="561.700" y1="158.300" x2="561.700" y2="161.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="577.700" y1="158.300" x2="577.700" y2="161.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="593.700" y1="158.300" x2="593.700" y2="161.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="609.700" y1="158.300" x2="609.700" y2="161.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="625.700" y1="158.300" x2="625.700" y2="161.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="641.700" y1="158.300" x2="641.700" y2="161.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="657.700" y1="158.300" x2="657.700" y2="161.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="673.700" y1="158.300" x2="673.700" y2="161.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="689.700" y1="158.300" x2="689.700" y2="161.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="705.700" y1="158.300" x2="705.700" y2="161.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<rect x="46.700" y="212.700" width="647.500" height="3.400" rx="0" fill="none" stroke="#a9c8ee" stroke-width="0.18" />
-<line x1="54.200" y1="216.100" x2="54.200" y2="212.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="70.200" y1="216.100" x2="70.200" y2="212.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="86.200" y1="216.100" x2="86.200" y2="212.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="102.200" y1="216.100" x2="102.200" y2="212.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="118.200" y1="216.100" x2="118.200" y2="212.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="134.200" y1="216.100" x2="134.200" y2="212.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="150.200" y1="216.100" x2="150.200" y2="212.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="166.200" y1="216.100" x2="166.200" y2="212.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="182.200" y1="216.100" x2="182.200" y2="212.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="198.200" y1="216.100" x2="198.200" y2="212.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="214.200" y1="216.100" x2="214.200" y2="212.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="230.200" y1="216.100" x2="230.200" y2="212.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="246.200" y1="216.100" x2="246.200" y2="212.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="262.200" y1="216.100" x2="262.200" y2="212.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="278.200" y1="216.100" x2="278.200" y2="212.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="294.200" y1="216.100" x2="294.200" y2="212.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="310.200" y1="216.100" x2="310.200" y2="212.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="326.200" y1="216.100" x2="326.200" y2="212.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="342.200" y1="216.100" x2="342.200" y2="212.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="358.200" y1="216.100" x2="358.200" y2="212.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="374.200" y1="216.100" x2="374.200" y2="212.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="390.200" y1="216.100" x2="390.200" y2="212.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="406.200" y1="216.100" x2="406.200" y2="212.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="422.200" y1="216.100" x2="422.200" y2="212.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="438.200" y1="216.100" x2="438.200" y2="212.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="454.200" y1="216.100" x2="454.200" y2="212.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="470.200" y1="216.100" x2="470.200" y2="212.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="486.200" y1="216.100" x2="486.200" y2="212.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="502.200" y1="216.100" x2="502.200" y2="212.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="518.200" y1="216.100" x2="518.200" y2="212.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="534.200" y1="216.100" x2="534.200" y2="212.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="550.200" y1="216.100" x2="550.200" y2="212.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="566.200" y1="216.100" x2="566.200" y2="212.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="582.200" y1="216.100" x2="582.200" y2="212.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="598.200" y1="216.100" x2="598.200" y2="212.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="614.200" y1="216.100" x2="614.200" y2="212.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="630.200" y1="216.100" x2="630.200" y2="212.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="646.200" y1="216.100" x2="646.200" y2="212.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="662.200" y1="216.100" x2="662.200" y2="212.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="678.200" y1="216.100" x2="678.200" y2="212.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<rect x="46.700" y="309.300" width="647.500" height="3.400" rx="0" fill="none" stroke="#a9c8ee" stroke-width="0.18" />
-<line x1="54.200" y1="309.300" x2="54.200" y2="312.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="70.200" y1="309.300" x2="70.200" y2="312.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="86.200" y1="309.300" x2="86.200" y2="312.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="102.200" y1="309.300" x2="102.200" y2="312.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="118.200" y1="309.300" x2="118.200" y2="312.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="134.200" y1="309.300" x2="134.200" y2="312.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="150.200" y1="309.300" x2="150.200" y2="312.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="166.200" y1="309.300" x2="166.200" y2="312.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="182.200" y1="309.300" x2="182.200" y2="312.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="198.200" y1="309.300" x2="198.200" y2="312.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="214.200" y1="309.300" x2="214.200" y2="312.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="230.200" y1="309.300" x2="230.200" y2="312.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="246.200" y1="309.300" x2="246.200" y2="312.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="262.200" y1="309.300" x2="262.200" y2="312.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="278.200" y1="309.300" x2="278.200" y2="312.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="294.200" y1="309.300" x2="294.200" y2="312.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="310.200" y1="309.300" x2="310.200" y2="312.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="326.200" y1="309.300" x2="326.200" y2="312.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="342.200" y1="309.300" x2="342.200" y2="312.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="358.200" y1="309.300" x2="358.200" y2="312.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="374.200" y1="309.300" x2="374.200" y2="312.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="390.200" y1="309.300" x2="390.200" y2="312.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="406.200" y1="309.300" x2="406.200" y2="312.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="422.200" y1="309.300" x2="422.200" y2="312.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="438.200" y1="309.300" x2="438.200" y2="312.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="454.200" y1="309.300" x2="454.200" y2="312.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="470.200" y1="309.300" x2="470.200" y2="312.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="486.200" y1="309.300" x2="486.200" y2="312.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="502.200" y1="309.300" x2="502.200" y2="312.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="518.200" y1="309.300" x2="518.200" y2="312.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="534.200" y1="309.300" x2="534.200" y2="312.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="550.200" y1="309.300" x2="550.200" y2="312.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="566.200" y1="309.300" x2="566.200" y2="312.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="582.200" y1="309.300" x2="582.200" y2="312.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="598.200" y1="309.300" x2="598.200" y2="312.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="614.200" y1="309.300" x2="614.200" y2="312.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="630.200" y1="309.300" x2="630.200" y2="312.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="646.200" y1="309.300" x2="646.200" y2="312.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="662.200" y1="309.300" x2="662.200" y2="312.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
-<line x1="678.200" y1="309.300" x2="678.200" y2="312.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="51.700" y1="158.300" x2="51.700" y2="161.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="67.700" y1="158.300" x2="67.700" y2="161.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="83.700" y1="158.300" x2="83.700" y2="161.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="99.700" y1="158.300" x2="99.700" y2="161.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="115.700" y1="158.300" x2="115.700" y2="161.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="131.700" y1="158.300" x2="131.700" y2="161.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="147.700" y1="158.300" x2="147.700" y2="161.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="163.700" y1="158.300" x2="163.700" y2="161.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="179.700" y1="158.300" x2="179.700" y2="161.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="195.700" y1="158.300" x2="195.700" y2="161.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="211.700" y1="158.300" x2="211.700" y2="161.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="227.700" y1="158.300" x2="227.700" y2="161.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="243.700" y1="158.300" x2="243.700" y2="161.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="259.700" y1="158.300" x2="259.700" y2="161.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="275.700" y1="158.300" x2="275.700" y2="161.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="291.700" y1="158.300" x2="291.700" y2="161.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="307.700" y1="158.300" x2="307.700" y2="161.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="323.700" y1="158.300" x2="323.700" y2="161.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="339.700" y1="158.300" x2="339.700" y2="161.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="355.700" y1="158.300" x2="355.700" y2="161.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="371.700" y1="158.300" x2="371.700" y2="161.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="387.700" y1="158.300" x2="387.700" y2="161.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="403.700" y1="158.300" x2="403.700" y2="161.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="419.700" y1="158.300" x2="419.700" y2="161.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="435.700" y1="158.300" x2="435.700" y2="161.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="451.700" y1="158.300" x2="451.700" y2="161.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="467.700" y1="158.300" x2="467.700" y2="161.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="483.700" y1="158.300" x2="483.700" y2="161.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="499.700" y1="158.300" x2="499.700" y2="161.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="515.700" y1="158.300" x2="515.700" y2="161.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="531.700" y1="158.300" x2="531.700" y2="161.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="547.700" y1="158.300" x2="547.700" y2="161.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="563.700" y1="158.300" x2="563.700" y2="161.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="579.700" y1="158.300" x2="579.700" y2="161.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="595.700" y1="158.300" x2="595.700" y2="161.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="611.700" y1="158.300" x2="611.700" y2="161.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="627.700" y1="158.300" x2="627.700" y2="161.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="643.700" y1="158.300" x2="643.700" y2="161.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="659.700" y1="158.300" x2="659.700" y2="161.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="675.700" y1="158.300" x2="675.700" y2="161.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="691.700" y1="158.300" x2="691.700" y2="161.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="707.700" y1="158.300" x2="707.700" y2="161.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<rect x="46.700" y="212.700" width="702.500" height="3.400" rx="0" fill="none" stroke="#a9c8ee" stroke-width="0.18" />
+<line x1="56.200" y1="216.100" x2="56.200" y2="212.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="72.200" y1="216.100" x2="72.200" y2="212.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="88.200" y1="216.100" x2="88.200" y2="212.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="104.200" y1="216.100" x2="104.200" y2="212.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="120.200" y1="216.100" x2="120.200" y2="212.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="136.200" y1="216.100" x2="136.200" y2="212.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="152.200" y1="216.100" x2="152.200" y2="212.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="168.200" y1="216.100" x2="168.200" y2="212.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="184.200" y1="216.100" x2="184.200" y2="212.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="200.200" y1="216.100" x2="200.200" y2="212.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="216.200" y1="216.100" x2="216.200" y2="212.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="232.200" y1="216.100" x2="232.200" y2="212.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="248.200" y1="216.100" x2="248.200" y2="212.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="264.200" y1="216.100" x2="264.200" y2="212.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="280.200" y1="216.100" x2="280.200" y2="212.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="296.200" y1="216.100" x2="296.200" y2="212.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="312.200" y1="216.100" x2="312.200" y2="212.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="328.200" y1="216.100" x2="328.200" y2="212.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="344.200" y1="216.100" x2="344.200" y2="212.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="360.200" y1="216.100" x2="360.200" y2="212.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="376.200" y1="216.100" x2="376.200" y2="212.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="392.200" y1="216.100" x2="392.200" y2="212.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="408.200" y1="216.100" x2="408.200" y2="212.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="424.200" y1="216.100" x2="424.200" y2="212.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="440.200" y1="216.100" x2="440.200" y2="212.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="456.200" y1="216.100" x2="456.200" y2="212.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="472.200" y1="216.100" x2="472.200" y2="212.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="488.200" y1="216.100" x2="488.200" y2="212.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="504.200" y1="216.100" x2="504.200" y2="212.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="520.200" y1="216.100" x2="520.200" y2="212.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="536.200" y1="216.100" x2="536.200" y2="212.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="552.200" y1="216.100" x2="552.200" y2="212.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="568.200" y1="216.100" x2="568.200" y2="212.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="584.200" y1="216.100" x2="584.200" y2="212.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="600.200" y1="216.100" x2="600.200" y2="212.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="616.200" y1="216.100" x2="616.200" y2="212.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="632.200" y1="216.100" x2="632.200" y2="212.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="648.200" y1="216.100" x2="648.200" y2="212.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="664.200" y1="216.100" x2="664.200" y2="212.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="680.200" y1="216.100" x2="680.200" y2="212.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="696.200" y1="216.100" x2="696.200" y2="212.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="712.200" y1="216.100" x2="712.200" y2="212.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="728.200" y1="216.100" x2="728.200" y2="212.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="744.200" y1="216.100" x2="744.200" y2="212.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<rect x="46.700" y="309.300" width="702.500" height="3.400" rx="0" fill="none" stroke="#a9c8ee" stroke-width="0.18" />
+<line x1="56.200" y1="309.300" x2="56.200" y2="312.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="72.200" y1="309.300" x2="72.200" y2="312.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="88.200" y1="309.300" x2="88.200" y2="312.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="104.200" y1="309.300" x2="104.200" y2="312.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="120.200" y1="309.300" x2="120.200" y2="312.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="136.200" y1="309.300" x2="136.200" y2="312.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="152.200" y1="309.300" x2="152.200" y2="312.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="168.200" y1="309.300" x2="168.200" y2="312.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="184.200" y1="309.300" x2="184.200" y2="312.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="200.200" y1="309.300" x2="200.200" y2="312.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="216.200" y1="309.300" x2="216.200" y2="312.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="232.200" y1="309.300" x2="232.200" y2="312.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="248.200" y1="309.300" x2="248.200" y2="312.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="264.200" y1="309.300" x2="264.200" y2="312.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="280.200" y1="309.300" x2="280.200" y2="312.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="296.200" y1="309.300" x2="296.200" y2="312.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="312.200" y1="309.300" x2="312.200" y2="312.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="328.200" y1="309.300" x2="328.200" y2="312.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="344.200" y1="309.300" x2="344.200" y2="312.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="360.200" y1="309.300" x2="360.200" y2="312.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="376.200" y1="309.300" x2="376.200" y2="312.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="392.200" y1="309.300" x2="392.200" y2="312.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="408.200" y1="309.300" x2="408.200" y2="312.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="424.200" y1="309.300" x2="424.200" y2="312.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="440.200" y1="309.300" x2="440.200" y2="312.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="456.200" y1="309.300" x2="456.200" y2="312.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="472.200" y1="309.300" x2="472.200" y2="312.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="488.200" y1="309.300" x2="488.200" y2="312.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="504.200" y1="309.300" x2="504.200" y2="312.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="520.200" y1="309.300" x2="520.200" y2="312.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="536.200" y1="309.300" x2="536.200" y2="312.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="552.200" y1="309.300" x2="552.200" y2="312.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="568.200" y1="309.300" x2="568.200" y2="312.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="584.200" y1="309.300" x2="584.200" y2="312.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="600.200" y1="309.300" x2="600.200" y2="312.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="616.200" y1="309.300" x2="616.200" y2="312.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="632.200" y1="309.300" x2="632.200" y2="312.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="648.200" y1="309.300" x2="648.200" y2="312.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="664.200" y1="309.300" x2="664.200" y2="312.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="680.200" y1="309.300" x2="680.200" y2="312.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="696.200" y1="309.300" x2="696.200" y2="312.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="712.200" y1="309.300" x2="712.200" y2="312.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="728.200" y1="309.300" x2="728.200" y2="312.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
+<line x1="744.200" y1="309.300" x2="744.200" y2="312.700" stroke="#a9c8ee" stroke-width="0.12" stroke-linecap="round" />
 </g>
 <g inkscape:groupmode="layer" inkscape:label="Fixtures" id="layer6">
 
@@ -553,19 +563,27 @@
 <text x="569.200" y="238.250" font-family="'Liberation Sans','Arial','DejaVu Sans',sans-serif" font-size="2.6" fill="#eaf3ff" text-anchor="middle" font-weight="bold" letter-spacing="0.000" >521</text>
 <line x1="569.200" y1="230.700" x2="569.200" y2="208.100" stroke="#a9c8ee" stroke-width="0.13" stroke-dasharray="0.8 0.6" stroke-linecap="round" />
 <text x="569.200" y="206.700" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="middle" font-weight="normal" letter-spacing="0.120" >Hex</text>
+<rect x="614.700" y="281.700" width="19.000" height="13.000" rx="0" fill="#123f78" stroke="#eaf3ff" stroke-width="0.35" />
+<rect x="615.450" y="282.450" width="17.500" height="11.500" rx="0" fill="none" stroke="#a9c8ee" stroke-width="0.15" />
+<line x1="621.100" y1="281.300" x2="627.300" y2="281.300" stroke="#ffd27a" stroke-width="0.6" stroke-linecap="round" />
+<circle cx="624.200" cy="288.200" r="3.1" fill="#123f78" stroke="#eaf3ff" stroke-width="0.3"/>
+<text x="624.200" y="289.250" font-family="'Liberation Sans','Arial','DejaVu Sans',sans-serif" font-size="2.6" fill="#eaf3ff" text-anchor="middle" font-weight="bold" letter-spacing="0.000" >522</text>
+<line x1="624.200" y1="294.700" x2="624.200" y2="317.300" stroke="#a9c8ee" stroke-width="0.13" stroke-dasharray="0.8 0.6" stroke-linecap="round" />
+<text x="624.200" y="320.900" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="middle" font-weight="normal" letter-spacing="0.120" >Shut the Box</text>
 </g>
 <g inkscape:groupmode="layer" inkscape:label="Dimensions" id="layer8">
 <line x1="46.700" y1="184.700" x2="714.200" y2="184.700" stroke="#eaf3ff" stroke-width="0.25" stroke-linecap="round" />
-<line x1="61.700" y1="183.500" x2="61.700" y2="185.900" stroke="#eaf3ff" stroke-width="0.25" stroke-linecap="round" />
-<line x1="161.700" y1="182.700" x2="161.700" y2="186.700" stroke="#eaf3ff" stroke-width="0.25" stroke-linecap="round" />
-<text x="161.700" y="189.700" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.1" fill="#a9c8ee" text-anchor="middle" font-weight="normal" letter-spacing="0.126" >0+400</text>
-<line x1="261.700" y1="183.500" x2="261.700" y2="185.900" stroke="#eaf3ff" stroke-width="0.25" stroke-linecap="round" />
-<line x1="361.700" y1="182.700" x2="361.700" y2="186.700" stroke="#eaf3ff" stroke-width="0.25" stroke-linecap="round" />
-<text x="361.700" y="189.700" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.1" fill="#a9c8ee" text-anchor="middle" font-weight="normal" letter-spacing="0.126" >0+420</text>
-<line x1="461.700" y1="183.500" x2="461.700" y2="185.900" stroke="#eaf3ff" stroke-width="0.25" stroke-linecap="round" />
-<line x1="561.700" y1="182.700" x2="561.700" y2="186.700" stroke="#eaf3ff" stroke-width="0.25" stroke-linecap="round" />
-<text x="561.700" y="189.700" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.1" fill="#a9c8ee" text-anchor="middle" font-weight="normal" letter-spacing="0.126" >0+440</text>
-<line x1="661.700" y1="183.500" x2="661.700" y2="185.900" stroke="#eaf3ff" stroke-width="0.25" stroke-linecap="round" />
+<line x1="51.700" y1="182.700" x2="51.700" y2="186.700" stroke="#eaf3ff" stroke-width="0.25" stroke-linecap="round" />
+<text x="51.700" y="189.700" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.1" fill="#a9c8ee" text-anchor="middle" font-weight="normal" letter-spacing="0.126" >0+400</text>
+<line x1="151.700" y1="183.500" x2="151.700" y2="185.900" stroke="#eaf3ff" stroke-width="0.25" stroke-linecap="round" />
+<line x1="251.700" y1="182.700" x2="251.700" y2="186.700" stroke="#eaf3ff" stroke-width="0.25" stroke-linecap="round" />
+<text x="251.700" y="189.700" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.1" fill="#a9c8ee" text-anchor="middle" font-weight="normal" letter-spacing="0.126" >0+420</text>
+<line x1="351.700" y1="183.500" x2="351.700" y2="185.900" stroke="#eaf3ff" stroke-width="0.25" stroke-linecap="round" />
+<line x1="451.700" y1="182.700" x2="451.700" y2="186.700" stroke="#eaf3ff" stroke-width="0.25" stroke-linecap="round" />
+<text x="451.700" y="189.700" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.1" fill="#a9c8ee" text-anchor="middle" font-weight="normal" letter-spacing="0.126" >0+440</text>
+<line x1="551.700" y1="183.500" x2="551.700" y2="185.900" stroke="#eaf3ff" stroke-width="0.25" stroke-linecap="round" />
+<line x1="651.700" y1="182.700" x2="651.700" y2="186.700" stroke="#eaf3ff" stroke-width="0.25" stroke-linecap="round" />
+<text x="651.700" y="189.700" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.1" fill="#a9c8ee" text-anchor="middle" font-weight="normal" letter-spacing="0.126" >0+460</text>
 <text x="44.700" y="185.700" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.1" fill="#a9c8ee" text-anchor="end" font-weight="normal" letter-spacing="0.315" >STA.</text>
 <line x1="66.700" y1="176.700" x2="136.700" y2="176.700" stroke="#eaf3ff" stroke-width="0.18" stroke-linecap="round" />
 <line x1="65.700" y1="177.700" x2="67.700" y2="175.700" stroke="#eaf3ff" stroke-width="0.4" stroke-linecap="round" />
@@ -585,23 +603,22 @@
 <line x1="163.200" y1="93.700" x2="165.200" y2="91.700" stroke="#eaf3ff" stroke-width="0.4" stroke-linecap="round" />
 <line x1="163.200" y1="131.700" x2="165.200" y2="129.700" stroke="#eaf3ff" stroke-width="0.4" stroke-linecap="round" />
 <text x="163.000" y="111.700" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.2" fill="#eaf3ff" text-anchor="middle" font-weight="normal" letter-spacing="0.132" transform="rotate(-90 163.000 111.700)" >AISLE 3.800</text>
-<line x1="46.700" y1="335.700" x2="694.200" y2="335.700" stroke="#eaf3ff" stroke-width="0.25" stroke-linecap="round" />
-<line x1="94.200" y1="333.700" x2="94.200" y2="337.700" stroke="#eaf3ff" stroke-width="0.25" stroke-linecap="round" />
-<text x="94.200" y="340.700" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.1" fill="#a9c8ee" text-anchor="middle" font-weight="normal" letter-spacing="0.126" >0+460</text>
-<line x1="194.200" y1="334.500" x2="194.200" y2="336.900" stroke="#eaf3ff" stroke-width="0.25" stroke-linecap="round" />
-<line x1="294.200" y1="333.700" x2="294.200" y2="337.700" stroke="#eaf3ff" stroke-width="0.25" stroke-linecap="round" />
-<text x="294.200" y="340.700" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.1" fill="#a9c8ee" text-anchor="middle" font-weight="normal" letter-spacing="0.126" >0+480</text>
-<line x1="394.200" y1="334.500" x2="394.200" y2="336.900" stroke="#eaf3ff" stroke-width="0.25" stroke-linecap="round" />
-<line x1="494.200" y1="333.700" x2="494.200" y2="337.700" stroke="#eaf3ff" stroke-width="0.25" stroke-linecap="round" />
-<text x="494.200" y="340.700" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.1" fill="#a9c8ee" text-anchor="middle" font-weight="normal" letter-spacing="0.126" >0+500</text>
-<line x1="594.200" y1="334.500" x2="594.200" y2="336.900" stroke="#eaf3ff" stroke-width="0.25" stroke-linecap="round" />
-<line x1="694.200" y1="333.700" x2="694.200" y2="337.700" stroke="#eaf3ff" stroke-width="0.25" stroke-linecap="round" />
-<text x="694.200" y="340.700" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.1" fill="#a9c8ee" text-anchor="middle" font-weight="normal" letter-spacing="0.126" >0+520</text>
+<line x1="46.700" y1="335.700" x2="749.200" y2="335.700" stroke="#eaf3ff" stroke-width="0.25" stroke-linecap="round" />
+<line x1="84.200" y1="334.500" x2="84.200" y2="336.900" stroke="#eaf3ff" stroke-width="0.25" stroke-linecap="round" />
+<line x1="184.200" y1="333.700" x2="184.200" y2="337.700" stroke="#eaf3ff" stroke-width="0.25" stroke-linecap="round" />
+<text x="184.200" y="340.700" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.1" fill="#a9c8ee" text-anchor="middle" font-weight="normal" letter-spacing="0.126" >0+480</text>
+<line x1="284.200" y1="334.500" x2="284.200" y2="336.900" stroke="#eaf3ff" stroke-width="0.25" stroke-linecap="round" />
+<line x1="384.200" y1="333.700" x2="384.200" y2="337.700" stroke="#eaf3ff" stroke-width="0.25" stroke-linecap="round" />
+<text x="384.200" y="340.700" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.1" fill="#a9c8ee" text-anchor="middle" font-weight="normal" letter-spacing="0.126" >0+500</text>
+<line x1="484.200" y1="334.500" x2="484.200" y2="336.900" stroke="#eaf3ff" stroke-width="0.25" stroke-linecap="round" />
+<line x1="584.200" y1="333.700" x2="584.200" y2="337.700" stroke="#eaf3ff" stroke-width="0.25" stroke-linecap="round" />
+<text x="584.200" y="340.700" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.1" fill="#a9c8ee" text-anchor="middle" font-weight="normal" letter-spacing="0.126" >0+520</text>
+<line x1="684.200" y1="334.500" x2="684.200" y2="336.900" stroke="#eaf3ff" stroke-width="0.25" stroke-linecap="round" />
 <text x="44.700" y="336.700" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.1" fill="#a9c8ee" text-anchor="end" font-weight="normal" letter-spacing="0.315" >STA.</text>
-<line x1="569.200" y1="327.700" x2="674.200" y2="327.700" stroke="#eaf3ff" stroke-width="0.18" stroke-linecap="round" />
-<line x1="568.200" y1="328.700" x2="570.200" y2="326.700" stroke="#eaf3ff" stroke-width="0.4" stroke-linecap="round" />
-<line x1="673.200" y1="328.700" x2="675.200" y2="326.700" stroke="#eaf3ff" stroke-width="0.4" stroke-linecap="round" />
-<text x="621.700" y="326.700" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.2" fill="#eaf3ff" text-anchor="middle" font-weight="normal" letter-spacing="0.132" >10.500 TO ARCH</text>
+<line x1="624.200" y1="327.700" x2="729.200" y2="327.700" stroke="#eaf3ff" stroke-width="0.18" stroke-linecap="round" />
+<line x1="623.200" y1="328.700" x2="625.200" y2="326.700" stroke="#eaf3ff" stroke-width="0.4" stroke-linecap="round" />
+<line x1="728.200" y1="328.700" x2="730.200" y2="326.700" stroke="#eaf3ff" stroke-width="0.4" stroke-linecap="round" />
+<text x="676.700" y="326.700" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.2" fill="#eaf3ff" text-anchor="middle" font-weight="normal" letter-spacing="0.132" >10.500 TO ARCH</text>
 </g>
 <g inkscape:groupmode="layer" inkscape:label="Annotations" id="layer9">
 <circle cx="28.700" cy="30.700" r="6" fill="none" stroke="#eaf3ff" stroke-width="0.5"/>
@@ -610,15 +627,15 @@
 <text x="28.700" y="35.200" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.4" fill="#eaf3ff" text-anchor="middle" font-weight="normal" letter-spacing="0.144" >A-105</text>
 <text x="37.700" y="29.700" font-family="'Liberation Sans','Arial','DejaVu Sans',sans-serif" font-size="5" fill="#eaf3ff" text-anchor="start" font-weight="bold" letter-spacing="0.250" >WING V · THE MODERN BOARD GAME · FLOOR PLAN</text>
 <line x1="37.700" y1="31.900" x2="158.100" y2="31.900" stroke="#eaf3ff" stroke-width="0.5" stroke-linecap="round" />
-<text x="37.700" y="36.700" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.8" fill="#a9c8ee" text-anchor="start" font-weight="normal" letter-spacing="0.280" >SCALE 1:100  ·  C. 1840 CE – TODAY  ·  127.500 ARCH TO ARCH  ·  21 EXHIBITS  ·  IN 2 ROWS</text>
+<text x="37.700" y="36.700" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.8" fill="#a9c8ee" text-anchor="start" font-weight="normal" letter-spacing="0.280" >SCALE 1:100  ·  C. 1840 CE – TODAY  ·  133.000 ARCH TO ARCH  ·  22 EXHIBITS  ·  IN 2 ROWS</text>
 <text x="50.700" y="112.700" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#a9c8ee" text-anchor="start" font-weight="normal" letter-spacing="0.200" >RUNNER 1.600 W</text>
 <g><circle cx="66.700" cy="49.700" r="4.2" fill="none" stroke="#eaf3ff" stroke-width="0.4"/><text x="66.700" y="50.700" font-family="'Liberation Sans','Arial','DejaVu Sans',sans-serif" font-size="3.4" fill="#eaf3ff" text-anchor="middle" font-weight="bold" letter-spacing="0.204" >V</text></g>
 <line x1="66.700" y1="53.900" x2="66.700" y2="58.700" stroke="#eaf3ff" stroke-width="0.2" stroke-linecap="round" />
 <line x1="714.200" y1="54.700" x2="714.200" y2="168.700" stroke="#ffd27a" stroke-width="0.4" stroke-dasharray="5 1.2 0.8 1.2" stroke-linecap="round" />
 <text x="712.600" y="111.700" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#ffd27a" text-anchor="middle" font-weight="bold" letter-spacing="0.200" transform="rotate(-90 712.600 111.700)" >MATCH LINE · CONTINUED ON THE ROW BELOW</text>
 <text x="50.700" y="263.700" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#a9c8ee" text-anchor="start" font-weight="normal" letter-spacing="0.200" >RUNNER 1.600 W</text>
-<g><circle cx="674.200" cy="200.700" r="4.2" fill="none" stroke="#eaf3ff" stroke-width="0.4"/><text x="674.200" y="201.700" font-family="'Liberation Sans','Arial','DejaVu Sans',sans-serif" font-size="3.4" fill="#eaf3ff" text-anchor="middle" font-weight="bold" letter-spacing="0.204" >VI</text></g>
-<line x1="674.200" y1="204.900" x2="674.200" y2="209.700" stroke="#eaf3ff" stroke-width="0.2" stroke-linecap="round" />
+<g><circle cx="729.200" cy="200.700" r="4.2" fill="none" stroke="#eaf3ff" stroke-width="0.4"/><text x="729.200" y="201.700" font-family="'Liberation Sans','Arial','DejaVu Sans',sans-serif" font-size="3.4" fill="#eaf3ff" text-anchor="middle" font-weight="bold" letter-spacing="0.204" >VI</text></g>
+<line x1="729.200" y1="204.900" x2="729.200" y2="209.700" stroke="#eaf3ff" stroke-width="0.2" stroke-linecap="round" />
 <line x1="46.700" y1="205.700" x2="46.700" y2="319.700" stroke="#ffd27a" stroke-width="0.4" stroke-dasharray="5 1.2 0.8 1.2" stroke-linecap="round" />
 <text x="50.300" y="262.700" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#ffd27a" text-anchor="middle" font-weight="bold" letter-spacing="0.200" transform="rotate(-90 50.300 262.700)" >MATCH LINE · CONTINUED FROM THE ROW ABOVE</text>
 <path d="M465.70,43.70 L505.70,43.70" fill="none" stroke="#eaf3ff" stroke-width="0.45" stroke-linejoin="round" marker-end="url(#arrow)"/><text x="509.700" y="44.500" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#a9c8ee" text-anchor="start" font-weight="normal" letter-spacing="0.300" >DIRECTION OF VISIT</text>
@@ -665,7 +682,7 @@
 <text x="95.200" y="364.200" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >1843 CE</text>
 <text x="137.200" y="364.200" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >Salem, Massachusetts</text>
 <text x="191.200" y="364.200" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >L</text>
-<text x="200.200" y="364.200" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >397.500</text>
+<text x="200.200" y="364.200" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >408.500</text>
 <text x="216.200" y="364.200" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >mansion</text>
 <line x1="22.700" y1="369.900" x2="232.700" y2="369.900" stroke="#2d5d98" stroke-width="0.1" stroke-linecap="round" />
 <text x="24.200" y="368.600" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#ffd27a" text-anchor="start" font-weight="bold" letter-spacing="0.120" >502</text>
@@ -673,7 +690,7 @@
 <text x="95.200" y="368.600" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >draw poker by 1850 CE</text>
 <text x="137.200" y="368.600" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >New Orleans and the Mississippi</text>
 <text x="191.200" y="368.600" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >R</text>
-<text x="200.200" y="368.600" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >403.000</text>
+<text x="200.200" y="368.600" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >414.000</text>
 <text x="216.200" y="368.600" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >poker</text>
 <line x1="22.700" y1="374.300" x2="232.700" y2="374.300" stroke="#2d5d98" stroke-width="0.1" stroke-linecap="round" />
 <text x="24.200" y="373.000" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#ffd27a" text-anchor="start" font-weight="bold" letter-spacing="0.120" >503</text>
@@ -681,7 +698,7 @@
 <text x="95.200" y="373.000" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >1850s–60s CE</text>
 <text x="137.200" y="373.000" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >America, and the Joker</text>
 <text x="191.200" y="373.000" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >L</text>
-<text x="200.200" y="373.000" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >408.500</text>
+<text x="200.200" y="373.000" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >419.500</text>
 <text x="216.200" y="373.000" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >euchre</text>
 <line x1="22.700" y1="378.700" x2="232.700" y2="378.700" stroke="#2d5d98" stroke-width="0.1" stroke-linecap="round" />
 <text x="24.200" y="377.400" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#ffd27a" text-anchor="start" font-weight="bold" letter-spacing="0.120" >504</text>
@@ -689,7 +706,7 @@
 <text x="95.200" y="377.400" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >1857 CE</text>
 <text x="137.200" y="377.400" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >Mexico, and the first rummy</text>
 <text x="191.200" y="377.400" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >R</text>
-<text x="200.200" y="377.400" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >414.000</text>
+<text x="200.200" y="377.400" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >425.000</text>
 <text x="216.200" y="377.400" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >conquian</text>
 <line x1="22.700" y1="383.100" x2="232.700" y2="383.100" stroke="#2d5d98" stroke-width="0.1" stroke-linecap="round" />
 <text x="24.200" y="381.800" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#ffd27a" text-anchor="start" font-weight="bold" letter-spacing="0.120" >505</text>
@@ -697,7 +714,7 @@
 <text x="95.200" y="381.800" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >1860 CE</text>
 <text x="137.200" y="381.800" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >Springfield, Massachusetts</text>
 <text x="191.200" y="381.800" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >L</text>
-<text x="200.200" y="381.800" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >419.500</text>
+<text x="200.200" y="381.800" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >430.500</text>
 <text x="216.200" y="381.800" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >lifegame</text>
 <line x1="22.700" y1="387.500" x2="232.700" y2="387.500" stroke="#2d5d98" stroke-width="0.1" stroke-linecap="round" />
 <text x="24.200" y="386.200" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#ffd27a" text-anchor="start" font-weight="bold" letter-spacing="0.120" >506</text>
@@ -705,7 +722,7 @@
 <text x="95.200" y="386.200" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >late 1800s CE</text>
 <text x="137.200" y="386.200" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >America, from Binokel</text>
 <text x="191.200" y="386.200" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >R</text>
-<text x="200.200" y="386.200" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >425.000</text>
+<text x="200.200" y="386.200" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >436.000</text>
 <text x="216.200" y="386.200" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >pinochle</text>
 <line x1="22.700" y1="391.900" x2="232.700" y2="391.900" stroke="#2d5d98" stroke-width="0.1" stroke-linecap="round" />
 <text x="24.200" y="390.600" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#ffd27a" text-anchor="start" font-weight="bold" letter-spacing="0.120" >507</text>
@@ -713,15 +730,23 @@
 <text x="95.200" y="390.600" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >1883 CE</text>
 <text x="137.200" y="390.600" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >Victorian England</text>
 <text x="191.200" y="390.600" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >L</text>
-<text x="200.200" y="390.600" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >430.500</text>
+<text x="200.200" y="390.600" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >441.500</text>
 <text x="216.200" y="390.600" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >reversi</text>
-<rect x="22.700" y="356.700" width="210.000" height="35.200" rx="0" fill="none" stroke="#eaf3ff" stroke-width="0.3" />
-<line x1="33.700" y1="356.700" x2="33.700" y2="391.900" stroke="#2d5d98" stroke-width="0.12" stroke-linecap="round" />
-<line x1="93.700" y1="356.700" x2="93.700" y2="391.900" stroke="#2d5d98" stroke-width="0.12" stroke-linecap="round" />
-<line x1="135.700" y1="356.700" x2="135.700" y2="391.900" stroke="#2d5d98" stroke-width="0.12" stroke-linecap="round" />
-<line x1="189.700" y1="356.700" x2="189.700" y2="391.900" stroke="#2d5d98" stroke-width="0.12" stroke-linecap="round" />
-<line x1="198.700" y1="356.700" x2="198.700" y2="391.900" stroke="#2d5d98" stroke-width="0.12" stroke-linecap="round" />
-<line x1="214.700" y1="356.700" x2="214.700" y2="391.900" stroke="#2d5d98" stroke-width="0.12" stroke-linecap="round" />
+<line x1="22.700" y1="396.300" x2="232.700" y2="396.300" stroke="#2d5d98" stroke-width="0.1" stroke-linecap="round" />
+<text x="24.200" y="395.000" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#ffd27a" text-anchor="start" font-weight="bold" letter-spacing="0.120" >508</text>
+<text x="35.200" y="395.000" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >Halma</text>
+<text x="95.200" y="395.000" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >1883–84 CE</text>
+<text x="137.200" y="395.000" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >Massachusetts and Germany</text>
+<text x="191.200" y="395.000" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >R</text>
+<text x="200.200" y="395.000" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >447.000</text>
+<text x="216.200" y="395.000" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >halma</text>
+<rect x="22.700" y="356.700" width="210.000" height="39.600" rx="0" fill="none" stroke="#eaf3ff" stroke-width="0.3" />
+<line x1="33.700" y1="356.700" x2="33.700" y2="396.300" stroke="#2d5d98" stroke-width="0.12" stroke-linecap="round" />
+<line x1="93.700" y1="356.700" x2="93.700" y2="396.300" stroke="#2d5d98" stroke-width="0.12" stroke-linecap="round" />
+<line x1="135.700" y1="356.700" x2="135.700" y2="396.300" stroke="#2d5d98" stroke-width="0.12" stroke-linecap="round" />
+<line x1="189.700" y1="356.700" x2="189.700" y2="396.300" stroke="#2d5d98" stroke-width="0.12" stroke-linecap="round" />
+<line x1="198.700" y1="356.700" x2="198.700" y2="396.300" stroke="#2d5d98" stroke-width="0.12" stroke-linecap="round" />
+<line x1="214.700" y1="356.700" x2="214.700" y2="396.300" stroke="#2d5d98" stroke-width="0.12" stroke-linecap="round" />
 <rect x="304.200" y="356.700" width="210.000" height="4.400" rx="0" fill="#2d5d98" stroke="#eaf3ff" stroke-width="0.3" />
 <text x="305.700" y="359.800" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="bold" letter-spacing="0.200" >TAG</text>
 <text x="316.700" y="359.800" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="bold" letter-spacing="0.200" >EXHIBIT</text>
@@ -731,68 +756,76 @@
 <text x="481.700" y="359.800" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="bold" letter-spacing="0.200" >STATION</text>
 <text x="497.700" y="359.800" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="bold" letter-spacing="0.200" >TABLE</text>
 <line x1="304.200" y1="365.500" x2="514.200" y2="365.500" stroke="#2d5d98" stroke-width="0.1" stroke-linecap="round" />
-<text x="305.700" y="364.200" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#ffd27a" text-anchor="start" font-weight="bold" letter-spacing="0.120" >508</text>
-<text x="316.700" y="364.200" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >Halma</text>
-<text x="376.700" y="364.200" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >1883–84 CE</text>
-<text x="418.700" y="364.200" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >Massachusetts and Germany</text>
-<text x="472.700" y="364.200" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >R</text>
-<text x="481.700" y="364.200" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >436.000</text>
-<text x="497.700" y="364.200" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >halma</text>
+<text x="305.700" y="364.200" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#ffd27a" text-anchor="start" font-weight="bold" letter-spacing="0.120" >509</text>
+<text x="316.700" y="364.200" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >Hearts</text>
+<text x="376.700" y="364.200" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >1880s CE</text>
+<text x="418.700" y="364.200" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >America, and the Black Lady</text>
+<text x="472.700" y="364.200" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >L</text>
+<text x="481.700" y="364.200" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >452.500</text>
+<text x="497.700" y="364.200" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >hearts</text>
 <line x1="304.200" y1="369.900" x2="514.200" y2="369.900" stroke="#2d5d98" stroke-width="0.1" stroke-linecap="round" />
-<text x="305.700" y="368.600" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#ffd27a" text-anchor="start" font-weight="bold" letter-spacing="0.120" >509</text>
-<text x="316.700" y="368.600" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >Hearts</text>
-<text x="376.700" y="368.600" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >1880s CE</text>
-<text x="418.700" y="368.600" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >America, and the Black Lady</text>
-<text x="472.700" y="368.600" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >L</text>
-<text x="481.700" y="368.600" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >441.500</text>
-<text x="497.700" y="368.600" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >hearts</text>
+<text x="305.700" y="368.600" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#ffd27a" text-anchor="start" font-weight="bold" letter-spacing="0.120" >510</text>
+<text x="316.700" y="368.600" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >Dots and Boxes</text>
+<text x="376.700" y="368.600" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >late 19th century CE</text>
+<text x="418.700" y="368.600" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >France</text>
+<text x="472.700" y="368.600" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >R</text>
+<text x="481.700" y="368.600" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >458.000</text>
+<text x="497.700" y="368.600" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >dotsboxes</text>
 <line x1="304.200" y1="374.300" x2="514.200" y2="374.300" stroke="#2d5d98" stroke-width="0.1" stroke-linecap="round" />
-<text x="305.700" y="373.000" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#ffd27a" text-anchor="start" font-weight="bold" letter-spacing="0.120" >510</text>
-<text x="316.700" y="373.000" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >Dots and Boxes</text>
-<text x="376.700" y="373.000" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >late 19th century CE</text>
-<text x="418.700" y="373.000" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >France</text>
-<text x="472.700" y="373.000" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >R</text>
-<text x="481.700" y="373.000" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >447.000</text>
-<text x="497.700" y="373.000" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >dotsboxes</text>
+<text x="305.700" y="373.000" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#ffd27a" text-anchor="start" font-weight="bold" letter-spacing="0.120" >511</text>
+<text x="316.700" y="373.000" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >Chinese Checkers</text>
+<text x="376.700" y="373.000" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >1892 CE</text>
+<text x="418.700" y="373.000" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >Germany and the United States</text>
+<text x="472.700" y="373.000" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >L</text>
+<text x="481.700" y="373.000" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >463.500</text>
+<text x="497.700" y="373.000" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >chinese</text>
 <line x1="304.200" y1="378.700" x2="514.200" y2="378.700" stroke="#2d5d98" stroke-width="0.1" stroke-linecap="round" />
-<text x="305.700" y="377.400" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#ffd27a" text-anchor="start" font-weight="bold" letter-spacing="0.120" >511</text>
-<text x="316.700" y="377.400" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >Chinese Checkers</text>
-<text x="376.700" y="377.400" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >1892 CE</text>
-<text x="418.700" y="377.400" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >Germany and the United States</text>
-<text x="472.700" y="377.400" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >L</text>
-<text x="481.700" y="377.400" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >452.500</text>
-<text x="497.700" y="377.400" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >chinese</text>
+<text x="305.700" y="377.400" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#ffd27a" text-anchor="start" font-weight="bold" letter-spacing="0.120" >512</text>
+<text x="316.700" y="377.400" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >Kriegspiel (chess in the dark)</text>
+<text x="376.700" y="377.400" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >1899 CE</text>
+<text x="418.700" y="377.400" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >England</text>
+<text x="472.700" y="377.400" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >R</text>
+<text x="481.700" y="377.400" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >469.000</text>
+<text x="497.700" y="377.400" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >kriegspiel</text>
 <line x1="304.200" y1="383.100" x2="514.200" y2="383.100" stroke="#2d5d98" stroke-width="0.1" stroke-linecap="round" />
-<text x="305.700" y="381.800" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#ffd27a" text-anchor="start" font-weight="bold" letter-spacing="0.120" >512</text>
-<text x="316.700" y="381.800" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >Kriegspiel (chess in the dark)</text>
-<text x="376.700" y="381.800" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >1899 CE</text>
-<text x="418.700" y="381.800" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >England</text>
-<text x="472.700" y="381.800" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >R</text>
-<text x="481.700" y="381.800" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >458.000</text>
-<text x="497.700" y="381.800" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >kriegspiel</text>
+<text x="305.700" y="381.800" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#ffd27a" text-anchor="start" font-weight="bold" letter-spacing="0.120" >513</text>
+<text x="316.700" y="381.800" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >The Landlord&#x27;s Game</text>
+<text x="376.700" y="381.800" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >1904 CE</text>
+<text x="418.700" y="381.800" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >United States</text>
+<text x="472.700" y="381.800" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >L</text>
+<text x="481.700" y="381.800" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >474.500</text>
+<text x="497.700" y="381.800" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >landlord</text>
 <line x1="304.200" y1="387.500" x2="514.200" y2="387.500" stroke="#2d5d98" stroke-width="0.1" stroke-linecap="round" />
-<text x="305.700" y="386.200" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#ffd27a" text-anchor="start" font-weight="bold" letter-spacing="0.120" >513</text>
-<text x="316.700" y="386.200" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >The Landlord&#x27;s Game</text>
-<text x="376.700" y="386.200" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >1904 CE</text>
+<text x="305.700" y="386.200" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#ffd27a" text-anchor="start" font-weight="bold" letter-spacing="0.120" >514</text>
+<text x="316.700" y="386.200" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >Touring</text>
+<text x="376.700" y="386.200" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >1906 CE</text>
 <text x="418.700" y="386.200" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >United States</text>
-<text x="472.700" y="386.200" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >L</text>
-<text x="481.700" y="386.200" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >463.500</text>
-<text x="497.700" y="386.200" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >landlord</text>
+<text x="472.700" y="386.200" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >R</text>
+<text x="481.700" y="386.200" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >480.000</text>
+<text x="497.700" y="386.200" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >touring</text>
 <line x1="304.200" y1="391.900" x2="514.200" y2="391.900" stroke="#2d5d98" stroke-width="0.1" stroke-linecap="round" />
-<text x="305.700" y="390.600" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#ffd27a" text-anchor="start" font-weight="bold" letter-spacing="0.120" >514</text>
-<text x="316.700" y="390.600" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >Touring</text>
-<text x="376.700" y="390.600" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >1906 CE</text>
-<text x="418.700" y="390.600" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >United States</text>
-<text x="472.700" y="390.600" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >R</text>
-<text x="481.700" y="390.600" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >469.000</text>
-<text x="497.700" y="390.600" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >touring</text>
-<rect x="304.200" y="356.700" width="210.000" height="35.200" rx="0" fill="none" stroke="#eaf3ff" stroke-width="0.3" />
-<line x1="315.200" y1="356.700" x2="315.200" y2="391.900" stroke="#2d5d98" stroke-width="0.12" stroke-linecap="round" />
-<line x1="375.200" y1="356.700" x2="375.200" y2="391.900" stroke="#2d5d98" stroke-width="0.12" stroke-linecap="round" />
-<line x1="417.200" y1="356.700" x2="417.200" y2="391.900" stroke="#2d5d98" stroke-width="0.12" stroke-linecap="round" />
-<line x1="471.200" y1="356.700" x2="471.200" y2="391.900" stroke="#2d5d98" stroke-width="0.12" stroke-linecap="round" />
-<line x1="480.200" y1="356.700" x2="480.200" y2="391.900" stroke="#2d5d98" stroke-width="0.12" stroke-linecap="round" />
-<line x1="496.200" y1="356.700" x2="496.200" y2="391.900" stroke="#2d5d98" stroke-width="0.12" stroke-linecap="round" />
+<text x="305.700" y="390.600" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#ffd27a" text-anchor="start" font-weight="bold" letter-spacing="0.120" >515</text>
+<text x="316.700" y="390.600" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >L&#x27;Attaque</text>
+<text x="376.700" y="390.600" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >1909 CE</text>
+<text x="418.700" y="390.600" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >France, then Britain</text>
+<text x="472.700" y="390.600" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >L</text>
+<text x="481.700" y="390.600" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >485.500</text>
+<text x="497.700" y="390.600" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >lattaque</text>
+<line x1="304.200" y1="396.300" x2="514.200" y2="396.300" stroke="#2d5d98" stroke-width="0.1" stroke-linecap="round" />
+<text x="305.700" y="395.000" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#ffd27a" text-anchor="start" font-weight="bold" letter-spacing="0.120" >516</text>
+<text x="316.700" y="395.000" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >Gin Rummy</text>
+<text x="376.700" y="395.000" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >1909 CE</text>
+<text x="418.700" y="395.000" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >New York, then Hollywood</text>
+<text x="472.700" y="395.000" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >R</text>
+<text x="481.700" y="395.000" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >491.000</text>
+<text x="497.700" y="395.000" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >gin</text>
+<rect x="304.200" y="356.700" width="210.000" height="39.600" rx="0" fill="none" stroke="#eaf3ff" stroke-width="0.3" />
+<line x1="315.200" y1="356.700" x2="315.200" y2="396.300" stroke="#2d5d98" stroke-width="0.12" stroke-linecap="round" />
+<line x1="375.200" y1="356.700" x2="375.200" y2="396.300" stroke="#2d5d98" stroke-width="0.12" stroke-linecap="round" />
+<line x1="417.200" y1="356.700" x2="417.200" y2="396.300" stroke="#2d5d98" stroke-width="0.12" stroke-linecap="round" />
+<line x1="471.200" y1="356.700" x2="471.200" y2="396.300" stroke="#2d5d98" stroke-width="0.12" stroke-linecap="round" />
+<line x1="480.200" y1="356.700" x2="480.200" y2="396.300" stroke="#2d5d98" stroke-width="0.12" stroke-linecap="round" />
+<line x1="496.200" y1="356.700" x2="496.200" y2="396.300" stroke="#2d5d98" stroke-width="0.12" stroke-linecap="round" />
 <rect x="585.700" y="356.700" width="210.000" height="4.400" rx="0" fill="#2d5d98" stroke="#eaf3ff" stroke-width="0.3" />
 <text x="587.200" y="359.800" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="bold" letter-spacing="0.200" >TAG</text>
 <text x="598.200" y="359.800" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="bold" letter-spacing="0.200" >EXHIBIT</text>
@@ -802,68 +835,60 @@
 <text x="763.200" y="359.800" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="bold" letter-spacing="0.200" >STATION</text>
 <text x="779.200" y="359.800" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="bold" letter-spacing="0.200" >TABLE</text>
 <line x1="585.700" y1="365.500" x2="795.700" y2="365.500" stroke="#2d5d98" stroke-width="0.1" stroke-linecap="round" />
-<text x="587.200" y="364.200" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#ffd27a" text-anchor="start" font-weight="bold" letter-spacing="0.120" >515</text>
-<text x="598.200" y="364.200" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >L&#x27;Attaque</text>
-<text x="658.200" y="364.200" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >1909 CE</text>
-<text x="700.200" y="364.200" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >France, then Britain</text>
+<text x="587.200" y="364.200" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#ffd27a" text-anchor="start" font-weight="bold" letter-spacing="0.120" >517</text>
+<text x="598.200" y="364.200" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >Contract Bridge</text>
+<text x="658.200" y="364.200" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >1925 CE</text>
+<text x="700.200" y="364.200" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >From whist, by way of London and New York</text>
 <text x="754.200" y="364.200" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >L</text>
-<text x="763.200" y="364.200" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >474.500</text>
-<text x="779.200" y="364.200" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >lattaque</text>
+<text x="763.200" y="364.200" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >496.500</text>
+<text x="779.200" y="364.200" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >bridge</text>
 <line x1="585.700" y1="369.900" x2="795.700" y2="369.900" stroke="#2d5d98" stroke-width="0.1" stroke-linecap="round" />
-<text x="587.200" y="368.600" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#ffd27a" text-anchor="start" font-weight="bold" letter-spacing="0.120" >516</text>
-<text x="598.200" y="368.600" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >Gin Rummy</text>
-<text x="658.200" y="368.600" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >1909 CE</text>
-<text x="700.200" y="368.600" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >New York, then Hollywood</text>
+<text x="587.200" y="368.600" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#ffd27a" text-anchor="start" font-weight="bold" letter-spacing="0.120" >518</text>
+<text x="598.200" y="368.600" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >Salvo</text>
+<text x="658.200" y="368.600" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >1931 CE</text>
+<text x="700.200" y="368.600" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >United States, from an older game on paper</text>
 <text x="754.200" y="368.600" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >R</text>
-<text x="763.200" y="368.600" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >480.000</text>
-<text x="779.200" y="368.600" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >gin</text>
+<text x="763.200" y="368.600" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >502.000</text>
+<text x="779.200" y="368.600" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >salvo</text>
 <line x1="585.700" y1="374.300" x2="795.700" y2="374.300" stroke="#2d5d98" stroke-width="0.1" stroke-linecap="round" />
-<text x="587.200" y="373.000" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#ffd27a" text-anchor="start" font-weight="bold" letter-spacing="0.120" >517</text>
-<text x="598.200" y="373.000" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >Contract Bridge</text>
-<text x="658.200" y="373.000" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >1925 CE</text>
-<text x="700.200" y="373.000" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >From whist, by way of London and New York</text>
+<text x="587.200" y="373.000" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#ffd27a" text-anchor="start" font-weight="bold" letter-spacing="0.120" >519</text>
+<text x="598.200" y="373.000" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >Spades</text>
+<text x="658.200" y="373.000" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >late 1930s CE</text>
+<text x="700.200" y="373.000" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >Cincinnati, then the world</text>
 <text x="754.200" y="373.000" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >L</text>
-<text x="763.200" y="373.000" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >485.500</text>
-<text x="779.200" y="373.000" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >bridge</text>
+<text x="763.200" y="373.000" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >507.500</text>
+<text x="779.200" y="373.000" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >spades</text>
 <line x1="585.700" y1="378.700" x2="795.700" y2="378.700" stroke="#2d5d98" stroke-width="0.1" stroke-linecap="round" />
-<text x="587.200" y="377.400" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#ffd27a" text-anchor="start" font-weight="bold" letter-spacing="0.120" >518</text>
-<text x="598.200" y="377.400" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >Salvo</text>
-<text x="658.200" y="377.400" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >1931 CE</text>
-<text x="700.200" y="377.400" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >United States, from an older game on paper</text>
+<text x="587.200" y="377.400" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#ffd27a" text-anchor="start" font-weight="bold" letter-spacing="0.120" >520</text>
+<text x="598.200" y="377.400" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >Kalah</text>
+<text x="658.200" y="377.400" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >1940 CE</text>
+<text x="700.200" y="377.400" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >United States</text>
 <text x="754.200" y="377.400" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >R</text>
-<text x="763.200" y="377.400" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >491.000</text>
-<text x="779.200" y="377.400" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >salvo</text>
+<text x="763.200" y="377.400" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >513.000</text>
+<text x="779.200" y="377.400" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >kalah</text>
 <line x1="585.700" y1="383.100" x2="795.700" y2="383.100" stroke="#2d5d98" stroke-width="0.1" stroke-linecap="round" />
-<text x="587.200" y="381.800" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#ffd27a" text-anchor="start" font-weight="bold" letter-spacing="0.120" >519</text>
-<text x="598.200" y="381.800" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >Spades</text>
-<text x="658.200" y="381.800" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >late 1930s CE</text>
-<text x="700.200" y="381.800" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >Cincinnati, then the world</text>
+<text x="587.200" y="381.800" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#ffd27a" text-anchor="start" font-weight="bold" letter-spacing="0.120" >521</text>
+<text x="598.200" y="381.800" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >Hex</text>
+<text x="658.200" y="381.800" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >1942 CE</text>
+<text x="700.200" y="381.800" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >Copenhagen and Princeton</text>
 <text x="754.200" y="381.800" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >L</text>
-<text x="763.200" y="381.800" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >496.500</text>
-<text x="779.200" y="381.800" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >spades</text>
+<text x="763.200" y="381.800" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >518.500</text>
+<text x="779.200" y="381.800" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >hex</text>
 <line x1="585.700" y1="387.500" x2="795.700" y2="387.500" stroke="#2d5d98" stroke-width="0.1" stroke-linecap="round" />
-<text x="587.200" y="386.200" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#ffd27a" text-anchor="start" font-weight="bold" letter-spacing="0.120" >520</text>
-<text x="598.200" y="386.200" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >Kalah</text>
-<text x="658.200" y="386.200" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >1940 CE</text>
-<text x="700.200" y="386.200" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >United States</text>
+<text x="587.200" y="386.200" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#ffd27a" text-anchor="start" font-weight="bold" letter-spacing="0.120" >522</text>
+<text x="598.200" y="386.200" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >Shut the Box</text>
+<text x="658.200" y="386.200" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >by 1958 CE</text>
+<text x="700.200" y="386.200" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >The Channel Islands and England</text>
 <text x="754.200" y="386.200" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >R</text>
-<text x="763.200" y="386.200" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >502.000</text>
-<text x="779.200" y="386.200" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >kalah</text>
-<line x1="585.700" y1="391.900" x2="795.700" y2="391.900" stroke="#2d5d98" stroke-width="0.1" stroke-linecap="round" />
-<text x="587.200" y="390.600" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#ffd27a" text-anchor="start" font-weight="bold" letter-spacing="0.120" >521</text>
-<text x="598.200" y="390.600" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >Hex</text>
-<text x="658.200" y="390.600" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >1942 CE</text>
-<text x="700.200" y="390.600" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >Copenhagen and Princeton</text>
-<text x="754.200" y="390.600" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >L</text>
-<text x="763.200" y="390.600" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >507.500</text>
-<text x="779.200" y="390.600" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >hex</text>
-<rect x="585.700" y="356.700" width="210.000" height="35.200" rx="0" fill="none" stroke="#eaf3ff" stroke-width="0.3" />
-<line x1="596.700" y1="356.700" x2="596.700" y2="391.900" stroke="#2d5d98" stroke-width="0.12" stroke-linecap="round" />
-<line x1="656.700" y1="356.700" x2="656.700" y2="391.900" stroke="#2d5d98" stroke-width="0.12" stroke-linecap="round" />
-<line x1="698.700" y1="356.700" x2="698.700" y2="391.900" stroke="#2d5d98" stroke-width="0.12" stroke-linecap="round" />
-<line x1="752.700" y1="356.700" x2="752.700" y2="391.900" stroke="#2d5d98" stroke-width="0.12" stroke-linecap="round" />
-<line x1="761.700" y1="356.700" x2="761.700" y2="391.900" stroke="#2d5d98" stroke-width="0.12" stroke-linecap="round" />
-<line x1="777.700" y1="356.700" x2="777.700" y2="391.900" stroke="#2d5d98" stroke-width="0.12" stroke-linecap="round" />
+<text x="763.200" y="386.200" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >524.000</text>
+<text x="779.200" y="386.200" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.120" >shutbox</text>
+<rect x="585.700" y="356.700" width="210.000" height="30.800" rx="0" fill="none" stroke="#eaf3ff" stroke-width="0.3" />
+<line x1="596.700" y1="356.700" x2="596.700" y2="387.500" stroke="#2d5d98" stroke-width="0.12" stroke-linecap="round" />
+<line x1="656.700" y1="356.700" x2="656.700" y2="387.500" stroke="#2d5d98" stroke-width="0.12" stroke-linecap="round" />
+<line x1="698.700" y1="356.700" x2="698.700" y2="387.500" stroke="#2d5d98" stroke-width="0.12" stroke-linecap="round" />
+<line x1="752.700" y1="356.700" x2="752.700" y2="387.500" stroke="#2d5d98" stroke-width="0.12" stroke-linecap="round" />
+<line x1="761.700" y1="356.700" x2="761.700" y2="387.500" stroke="#2d5d98" stroke-width="0.12" stroke-linecap="round" />
+<line x1="777.700" y1="356.700" x2="777.700" y2="387.500" stroke="#2d5d98" stroke-width="0.12" stroke-linecap="round" />
 </g>
 <g inkscape:groupmode="layer" inkscape:label="Title block" id="layer11">
 <rect x="12.700" y="12.700" width="889.000" height="584.200" rx="0" fill="none" stroke="#eaf3ff" stroke-width="0.7" />
@@ -927,7 +952,7 @@
 <line x1="803.700" y1="166.700" x2="899.700" y2="166.700" stroke="#eaf3ff" stroke-width="0.35" stroke-linecap="round" />
 <text x="808.700" y="112.700" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.2" fill="#a9c8ee" text-anchor="start" font-weight="normal" letter-spacing="0.440" >GENERAL NOTES</text>
 <text x="808.700" y="118.200" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.5" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.150" >1. Drawn from the hall as built in the 3D model,</text>
-<text x="808.700" y="122.100" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.5" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.150" >   release v0.90.0 (layoutHall, 05-hall.js).</text>
+<text x="808.700" y="122.100" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.5" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.150" >   release v0.91.0 (layoutHall, 05-hall.js).</text>
 <text x="808.700" y="126.000" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.5" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.150" >2. 1 model unit = 1 metre. Dimensions in metres</text>
 <text x="808.700" y="129.900" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.5" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.150" >   unless noted; levels from finished floor 0.000.</text>
 <text x="808.700" y="133.800" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.5" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.150" >3. Exhibit positions follow the stop order:</text>
@@ -940,33 +965,33 @@
 <text x="808.700" y="161.100" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.5" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.150" >5. Overhead items (beams, banners, arches) dashed.</text>
 <line x1="803.700" y1="200.700" x2="899.700" y2="200.700" stroke="#eaf3ff" stroke-width="0.35" stroke-linecap="round" />
 <text x="808.700" y="172.700" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.2" fill="#a9c8ee" text-anchor="start" font-weight="normal" letter-spacing="0.440" >REVISIONS</text>
-<text x="808.700" y="178.700" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.6" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.156" >0.88.0</text>
-<text x="821.700" y="178.700" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.6" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.156" >Tangram and the Icosian Game</text>
+<text x="808.700" y="178.700" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.6" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.156" >0.89.0</text>
+<text x="821.700" y="178.700" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.6" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.156" >Sprouts, and Wing VII complete</text>
 <line x1="806.700" y1="180.700" x2="896.700" y2="180.700" stroke="#2d5d98" stroke-width="0.12" stroke-linecap="round" />
-<text x="808.700" y="184.700" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.6" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.156" >0.89.0</text>
-<text x="821.700" y="184.700" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.6" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.156" >Sprouts, and Wing VII complete</text>
+<text x="808.700" y="184.700" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.6" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.156" >0.90.0</text>
+<text x="821.700" y="184.700" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.6" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.156" >Notes from Librarium Games, Decem…</text>
 <line x1="806.700" y1="186.700" x2="896.700" y2="186.700" stroke="#2d5d98" stroke-width="0.12" stroke-linecap="round" />
-<text x="808.700" y="190.700" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.6" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.156" >0.90.0</text>
-<text x="821.700" y="190.700" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.6" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.156" >Notes from Librarium Games, Decem…</text>
+<text x="808.700" y="190.700" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.6" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.156" >0.91.0</text>
+<text x="821.700" y="190.700" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.6" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.156" >Four games everybody knows</text>
 <line x1="806.700" y1="192.700" x2="896.700" y2="192.700" stroke="#2d5d98" stroke-width="0.12" stroke-linecap="round" />
 <line x1="803.700" y1="234.700" x2="899.700" y2="234.700" stroke="#eaf3ff" stroke-width="0.35" stroke-linecap="round" />
 <text x="808.700" y="206.700" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.2" fill="#a9c8ee" text-anchor="start" font-weight="normal" letter-spacing="0.440" >KEY PLAN</text>
-<rect x="808.700" y="212.700" width="2.076" height="5.000" rx="0" fill="none" stroke="#eaf3ff" stroke-width="0.3" />
-<text x="809.738" y="221.700" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.3" fill="#eaf3ff" text-anchor="middle" font-weight="normal" letter-spacing="0.138" >L</text>
-<rect x="810.776" y="212.700" width="5.191" height="5.000" rx="0" fill="none" stroke="#eaf3ff" stroke-width="0.3" />
-<text x="813.372" y="221.700" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.3" fill="#eaf3ff" text-anchor="middle" font-weight="normal" letter-spacing="0.138" >I</text>
-<rect x="815.968" y="212.700" width="8.364" height="5.000" rx="0" fill="none" stroke="#eaf3ff" stroke-width="0.3" />
-<text x="820.149" y="221.700" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.3" fill="#eaf3ff" text-anchor="middle" font-weight="normal" letter-spacing="0.138" >II</text>
-<rect x="824.331" y="212.700" width="8.998" height="5.000" rx="0" fill="none" stroke="#eaf3ff" stroke-width="0.3" />
-<text x="828.830" y="221.700" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.3" fill="#eaf3ff" text-anchor="middle" font-weight="normal" letter-spacing="0.138" >III</text>
-<rect x="833.329" y="212.700" width="20.419" height="5.000" rx="0" fill="none" stroke="#eaf3ff" stroke-width="0.3" />
-<text x="843.538" y="221.700" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.3" fill="#eaf3ff" text-anchor="middle" font-weight="normal" letter-spacing="0.138" >IV</text>
-<rect x="853.748" y="212.700" width="14.708" height="5.000" rx="0" fill="url(#poche)" stroke="#eaf3ff" stroke-width="0.3" />
-<text x="861.102" y="221.700" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.3" fill="#ffd27a" text-anchor="middle" font-weight="bold" letter-spacing="0.138" >V</text>
-<rect x="868.456" y="212.700" width="19.784" height="5.000" rx="0" fill="none" stroke="#eaf3ff" stroke-width="0.3" />
-<text x="878.348" y="221.700" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.3" fill="#eaf3ff" text-anchor="middle" font-weight="normal" letter-spacing="0.138" >VI</text>
-<rect x="888.240" y="212.700" width="6.460" height="5.000" rx="0" fill="none" stroke="#eaf3ff" stroke-width="0.3" />
-<text x="891.470" y="221.700" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.3" fill="#eaf3ff" text-anchor="middle" font-weight="normal" letter-spacing="0.138" >VII</text>
+<rect x="808.700" y="212.700" width="2.017" height="5.000" rx="0" fill="none" stroke="#eaf3ff" stroke-width="0.3" />
+<text x="809.708" y="221.700" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.3" fill="#eaf3ff" text-anchor="middle" font-weight="normal" letter-spacing="0.138" >L</text>
+<rect x="810.717" y="212.700" width="5.042" height="5.000" rx="0" fill="none" stroke="#eaf3ff" stroke-width="0.3" />
+<text x="813.238" y="221.700" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.3" fill="#eaf3ff" text-anchor="middle" font-weight="normal" letter-spacing="0.138" >I</text>
+<rect x="815.759" y="212.700" width="8.124" height="5.000" rx="0" fill="none" stroke="#eaf3ff" stroke-width="0.3" />
+<text x="819.821" y="221.700" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.3" fill="#eaf3ff" text-anchor="middle" font-weight="normal" letter-spacing="0.138" >II</text>
+<rect x="823.883" y="212.700" width="8.740" height="5.000" rx="0" fill="none" stroke="#eaf3ff" stroke-width="0.3" />
+<text x="828.253" y="221.700" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.3" fill="#eaf3ff" text-anchor="middle" font-weight="normal" letter-spacing="0.138" >III</text>
+<rect x="832.623" y="212.700" width="21.066" height="5.000" rx="0" fill="none" stroke="#eaf3ff" stroke-width="0.3" />
+<text x="843.156" y="221.700" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.3" fill="#eaf3ff" text-anchor="middle" font-weight="normal" letter-spacing="0.138" >IV</text>
+<rect x="853.689" y="212.700" width="14.903" height="5.000" rx="0" fill="url(#poche)" stroke="#eaf3ff" stroke-width="0.3" />
+<text x="861.140" y="221.700" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.3" fill="#ffd27a" text-anchor="middle" font-weight="bold" letter-spacing="0.138" >V</text>
+<rect x="868.592" y="212.700" width="19.217" height="5.000" rx="0" fill="none" stroke="#eaf3ff" stroke-width="0.3" />
+<text x="878.200" y="221.700" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.3" fill="#eaf3ff" text-anchor="middle" font-weight="normal" letter-spacing="0.138" >VI</text>
+<rect x="887.809" y="212.700" width="6.891" height="5.000" rx="0" fill="none" stroke="#eaf3ff" stroke-width="0.3" />
+<text x="891.254" y="221.700" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.3" fill="#eaf3ff" text-anchor="middle" font-weight="normal" letter-spacing="0.138" >VII</text>
 <text x="808.700" y="227.700" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="1.9" fill="#a9c8ee" text-anchor="start" font-weight="normal" letter-spacing="0.285" >ENTRANCE</text>
 <text x="894.700" y="227.700" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="1.9" fill="#a9c8ee" text-anchor="end" font-weight="normal" letter-spacing="0.285" >CLOSED ARCH</text>
 <line x1="803.700" y1="254.700" x2="899.700" y2="254.700" stroke="#eaf3ff" stroke-width="0.35" stroke-linecap="round" />
@@ -982,12 +1007,12 @@
 <text x="808.700" y="540.400" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.2" fill="#a9c8ee" text-anchor="start" font-weight="normal" letter-spacing="0.440" >SCALE</text>
 <text x="808.700" y="546.400" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="3.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.180" >1:100 on ARCH D</text>
 <text x="855.700" y="540.400" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.2" fill="#a9c8ee" text-anchor="start" font-weight="normal" letter-spacing="0.440" >DATE</text>
-<text x="855.700" y="546.400" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="3.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.180" >2026-12-22</text>
+<text x="855.700" y="546.400" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="3.0" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.180" >2026-12-24</text>
 <line x1="803.700" y1="548.900" x2="899.700" y2="548.900" stroke="#eaf3ff" stroke-width="0.25" stroke-linecap="round" />
 <text x="808.700" y="553.900" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.2" fill="#a9c8ee" text-anchor="start" font-weight="normal" letter-spacing="0.440" >DRAWN</text>
 <text x="808.700" y="558.900" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.8" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.168" >J. ANDERSON / CLAUDE</text>
 <text x="855.700" y="553.900" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.2" fill="#a9c8ee" text-anchor="start" font-weight="normal" letter-spacing="0.440" >RELEASE</text>
-<text x="855.700" y="558.900" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.8" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.168" >v0.90.0</text>
+<text x="855.700" y="558.900" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.8" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.168" >v0.91.0</text>
 <line x1="803.700" y1="560.900" x2="899.700" y2="560.900" stroke="#eaf3ff" stroke-width="0.5" stroke-linecap="round" />
 <text x="808.700" y="566.900" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.2" fill="#a9c8ee" text-anchor="start" font-weight="normal" letter-spacing="0.440" >SHEET</text>
 <text x="851.700" y="586.900" font-family="'Liberation Sans','Arial','DejaVu Sans',sans-serif" font-size="17" fill="#ffd27a" text-anchor="middle" font-weight="bold" letter-spacing="0.340" >A-105</text>

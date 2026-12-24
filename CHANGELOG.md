@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.91.0: four games everybody knows
+
+The first batch of the games visitors would expect to find and couldn't. The rest are planned in docs/proposed-exhibits.md.
+
+- **Lotto** (1778, Wing IV): the ancestor of bingo, with a printed ticket each and ninety wooden barrels in a bag. First to a row, or to the full ticket.
+- **Roulette** (1796, Wing IV): a wheel that spins and a ball that finds its pocket. You and the Scribe each bet twenty counters against the bank over twelve spins, on the Blancs' wheel with one zero or the Paris wheel with two.
+- **Shut the Box** (by 1958, Wing V): throw two dice and fold down tiles that add up to them. Nine tiles or twelve, three rounds each, and the Scribe at Sharp knows the exact odds.
+- **Noughts and Crosses** (1858, Wing VII): chalk on a slate, always a draw with care; and three men's morris, the older game, under Options.
+- All four can be played online, with a friend here and saved, and have placards checked against sources, game pages, and print and play.
+- The lobby's placard now counts seven wings, not six.
+
 ## 0.90.0: notes from Librarium Games, December
 
 - **How many in a pit.** At Oware, Kalah, Sungka, Bao and Toguz Korgool, point at any pit or store, on either side, and a label says how many it holds. On a touch screen the first tap shows the number and the second sows; the arrow keys show it and read it out.

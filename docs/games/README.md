@@ -2,7 +2,7 @@
 
 # Game by game
 
-One page for each of the hall's **117 exhibits**, 113 of them playable, in the order you walk them. Each page has the placard's history, a diagram of a turn, the rules as the table plays them and where they come from, what the table offers (the Scribe, a friend, Undo, Hint, saved games), how the Scribe plays and how strong it is, and the files that make it.
+One page for each of the hall's **121 exhibits**, 117 of them playable, in the order you walk them. Each page has the placard's history, a diagram of a turn, the rules as the table plays them and where they come from, what the table offers (the Scribe, a friend, Undo, Hint, saved games), how the Scribe plays and how strong it is, and the files that make it.
 
 The pages are written from the code and the other guides by `tools/build-docs.mjs`, so they change when the games do. For the reasoning behind the rule choices see [the exhibits guide](../exhibits.md); for the AI, [the Scribe](../scribe.md).
 
@@ -39,6 +39,7 @@ mindmap
       bellhammer["Bell and Hammer"]
       dudo["Liar's Dice (Dudo)"]
       generala["Generala"]
+      shutbox["Shut the Box"]
     f3["The chess family"]
       chaturanga["Chaturanga"]
       shatranj["Shatranj"]
@@ -74,6 +75,7 @@ mindmap
       surakarta["Surakarta"]
     f6["Alignment, connection and blocking"]
       morris["Nine Men's Morris"]
+      noughts["Noughts and Crosses"]
       morabaraba["Morabaraba"]
       dara["Dara"]
       gomoku["Gomoku"]
@@ -95,7 +97,10 @@ mindmap
       bao["Bao"]
       toguz["Toguz Korgool"]
       sungka["Sungka"]
-    f11["Cards"]
+    f11["Games against the luck of the draw"]
+      roulette["Roulette"]
+      lotto["Lotto"]
+    f12["Cards"]
       cards["Playing Cards"]
       karnoffel["Karnöffel"]
       tarot["Tarot (Tarocchi)"]
@@ -128,17 +133,17 @@ mindmap
       koikoi["Hanafuda (Koi-koi)"]
       ganjifa["Ganjifa"]
       madiao["Ma Diao"]
-    f12["Tiles"]
+    f13["Tiles"]
       dominoes["Dominoes"]
       tiengow["Tien Gow (Chinese dominoes)"]
       mahjong["Mahjong"]
-    f13["Puzzles for one"]
+    f14["Puzzles for one"]
       pegs["Peg Solitaire"]
       tangram["Tangram"]
       icosian["The Icosian Game"]
       fifteen["Fifteen Puzzle"]
       hanoi["Tower of Hanoi"]
-    f14["Games of pure reason"]
+    f15["Games of pure reason"]
       nim["Nim"]
       kayles["Kayles"]
       sprouts["Sprouts"]
@@ -161,7 +166,7 @@ One counter each on a printed course, with squares that help or hinder.
 
 The dice themselves, betting and bluffing on them, and filling a card with them.
 
-[The Başur Höyük Pieces](basur.md) (display) · [The First Dice](dice.md) · [Bell and Hammer](bellhammer.md) · [Liar's Dice](dudo.md) · [Generala](generala.md)
+[The Başur Höyük Pieces](basur.md) (display) · [The First Dice](dice.md) · [Bell and Hammer](bellhammer.md) · [Liar's Dice](dudo.md) · [Generala](generala.md) · [Shut the Box](shutbox.md)
 
 ### The chess family
 
@@ -185,7 +190,7 @@ Equal armies that take by jumping or by trapping between two.
 
 Make a line, join two edges, or leave the other side with no move.
 
-[Nine Men's Morris](morris.md) · [Morabaraba](morabaraba.md) · [Dara](dara.md) · [Gomoku](gomoku.md) · [Hex](hex.md) · [Mū tōrere](mutorere.md)
+[Nine Men's Morris](morris.md) · [Noughts and Crosses](noughts.md) · [Morabaraba](morabaraba.md) · [Dara](dara.md) · [Gomoku](gomoku.md) · [Hex](hex.md) · [Mū tōrere](mutorere.md)
 
 ### Territory and enclosure
 
@@ -210,6 +215,12 @@ Move a whole army across the board by steps and chains of hops.
 Sow seeds round a row of pits and capture by count.
 
 [Mancala (Oware)](oware.md) · [Kalah](kalah.md) · [Bao](bao.md) · [Toguz Korgool](toguz.md) · [Sungka](sungka.md)
+
+### Games against the luck of the draw
+
+A wheel, or a bag of numbers, decides; the players only stake or listen.
+
+[Roulette](roulette.md) · [Lotto](lotto.md)
 
 ### Cards
 
@@ -239,8 +250,8 @@ No dice and nothing hidden: take away, knock down or draw, with a theory that sa
 
 ```mermaid
 pie showData
-    title Rules status of the 117 exhibits
-    "Still played" : 41
+    title Rules status of the 121 exhibits
+    "Still played" : 45
     "Rules survive in print" : 21
     "Rules reconstructed" : 7
     "Rules survive in writing" : 7
@@ -276,8 +287,8 @@ pie showData
 xychart-beta
     title "Playable tables with each feature"
     x-axis ["Scribe", "Pass-and-play", "Online", "Undo", "Hint", "Saved", "Pack"]
-    y-axis "Tables" 0 --> 113
-    bar [106, 105, 107, 52, 76, 85, 20]
+    y-axis "Tables" 0 --> 117
+    bar [110, 109, 111, 53, 80, 89, 20]
 ```
 
 ## Wing I: The Dawn of Play
@@ -403,15 +414,15 @@ flowchart TB
     end
     subgraph r4[" "]
         direction LR
-        nainjaune["Nain Jaune<br/>1760 CE"] --> patience["Patience<br/>1788 CE"] --> cassino["Cassino<br/>1792 CE"] --> durak["Durak<br/>traditional"] --> skat["Skat<br/>c. 1810 CE"]
+        nainjaune["Nain Jaune<br/>1760 CE"] --> lotto["Lotto<br/>1778 CE"] --> patience["Patience<br/>1788 CE"] --> cassino["Cassino<br/>1792 CE"] --> roulette["Roulette<br/>1796 CE"]
     end
     subgraph r5[" "]
         direction LR
-        bellhammer["Bell and Hammer<br/>early 1800s CE"] --> ecarte["Écarté<br/>19th century CE"] --> snakes["Snakes and Ladders<br/>18th–19th century CE"] --> bezique["Bézique<br/>1847 CE"] --> ludo["Ludo<br/>1896 CE"]
+        durak["Durak<br/>traditional"] --> skat["Skat<br/>c. 1810 CE"] --> bellhammer["Bell and Hammer<br/>early 1800s CE"] --> ecarte["Écarté<br/>19th century CE"] --> snakes["Snakes and Ladders<br/>18th–19th century CE"]
     end
     subgraph r6[" "]
         direction LR
-        mahjong["Mahjong<br/>mid-1800s CE"] --> out(["On to Wing V"])
+        bezique["Bézique<br/>1847 CE"] --> ludo["Ludo<br/>1896 CE"] --> mahjong["Mahjong<br/>mid-1800s CE"] --> out(["On to Wing V"])
     end
     r0 --> r1
     r1 --> r2
@@ -443,8 +454,10 @@ flowchart TB
 | [Pope Joan](popejoan.md) | 1732 CE | Rules survive in print | ✓ | ✓ | ✓ | · | · | ✓ |
 | [Whist](whist.md) | 1742 CE | Rules in print since 1742 | ✓ | ✓ | ✓ | · | ✓ | ✓ |
 | [Nain Jaune](nainjaune.md) | 1760 CE | Rules in print since 1760 | ✓ | ✓ | ✓ | · | · | ✓ |
+| [Lotto](lotto.md) | 1778 CE | Still played | ✓ | ✓ | ✓ | · | ✓ | ✓ |
 | [Patience](patience.md) | 1788 CE | Still played | · | · | · | ✓ | ✓ | ✓ |
 | [Cassino](cassino.md) | 1792 CE | Rules survive in print | ✓ | ✓ | ✓ | · | · | ✓ |
+| [Roulette](roulette.md) | 1796 CE | Still played | ✓ | ✓ | ✓ | · | ✓ | ✓ |
 | [Durak](durak.md) | traditional | Still played | ✓ | ✓ | ✓ | · | ✓ | ✓ |
 | [Skat](skat.md) | c. 1810 CE | Still played | ✓ | ✓ | ✓ | · | · | ✓ |
 | [Bell and Hammer](bellhammer.md) | early 1800s CE | Rules survive in print | ✓ | · | ✓ | · | · | ✓ |
@@ -478,7 +491,7 @@ flowchart TB
     end
     subgraph r4[" "]
         direction LR
-        kalah["Kalah<br/>1940 CE"] --> hex["Hex<br/>1942 CE"] --> out(["On to Wing VI"])
+        kalah["Kalah<br/>1940 CE"] --> hex["Hex<br/>1942 CE"] --> shutbox["Shut the Box<br/>by 1958 CE"] --> out(["On to Wing VI"])
     end
     r0 --> r1
     r1 --> r2
@@ -509,6 +522,7 @@ flowchart TB
 | [Spades](spades.md) | late 1930s CE | Still played | ✓ | ✓ | ✓ | · | · | ✓ |
 | [Kalah](kalah.md) | 1940 CE | Rules survive in print | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | [Hex](hex.md) | 1942 CE | Rules survive in print | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| [Shut the Box](shutbox.md) | by 1958 CE | Still played | ✓ | ✓ | ✓ | · | ✓ | ✓ |
 
 ## Wing VI: Games of the World
 
@@ -592,19 +606,25 @@ Every game in the other wings was made for play, and some later fell into a math
 flowchart TB
     subgraph r0[" "]
         direction LR
-        in(["From Wing VI"]) --> tangram["Tangram<br/>by 1813 CE"] --> icosian["The Icosian Game<br/>1857 CE"] --> fifteen["Fifteen Puzzle<br/>1880 CE"] --> hanoi["Tower of Hanoi<br/>1883 CE"]
+        in(["From Wing VI"]) --> tangram["Tangram<br/>by 1813 CE"] --> icosian["The Icosian Game<br/>1857 CE"] --> noughts["Noughts and Crosses<br/>1858 CE"] --> fifteen["Fifteen Puzzle<br/>1880 CE"]
     end
     subgraph r1[" "]
         direction LR
-        nim["Nim<br/>named 1901 CE"] --> kayles["Kayles<br/>1907 CE"] --> sprouts["Sprouts<br/>1967 CE"] --> sim["Sim<br/>1969 CE"] --> out(["On to Wing undefined"])
+        hanoi["Tower of Hanoi<br/>1883 CE"] --> nim["Nim<br/>named 1901 CE"] --> kayles["Kayles<br/>1907 CE"] --> sprouts["Sprouts<br/>1967 CE"] --> sim["Sim<br/>1969 CE"]
+    end
+    subgraph r2[" "]
+        direction LR
+        out(["On to Wing undefined"])
     end
     r0 --> r1
+    r1 --> r2
 ```
 
 | Exhibit | Date | Rules | Scribe | Pass-and-play | Online | Undo | Hint | Saved |
 | --- | --- | --- | :---: | :---: | :---: | :---: | :---: | :---: |
 | [Tangram](tangram.md) | by 1813 CE | Still played | · | · | · | ✓ | ✓ | ✓ |
 | [The Icosian Game](icosian.md) | 1857 CE | Rules survive in print | · | · | · | ✓ | ✓ | ✓ |
+| [Noughts and Crosses](noughts.md) | 1858 CE | Still played | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | [The Fifteen Puzzle](fifteen.md) | 1880 CE | Still sold | · | · | · | ✓ | ✓ | ✓ |
 | [The Tower of Hanoi](hanoi.md) | 1883 CE | Still sold | · | · | · | ✓ | ✓ | ✓ |
 | [Nim](nim.md) | named 1901 CE | Still played | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |

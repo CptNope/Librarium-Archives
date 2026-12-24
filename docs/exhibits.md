@@ -2,7 +2,7 @@
 
 The Archives are one long hall in seven wings, walked in date order from the first board games to games still played around the world today. Each exhibit has a placard (history, dates and how sure we are of the rules) and, where the rules are known well enough, a table where the visitor plays the Scribe.
 
-**117 exhibits, 113 of them playable.** Each one also has [a page of its own](games/README.md), with a turn diagram, the rules as played and the Scribe's notes. The hall ends at a lectern featuring Librarium's own games (Phoenix Farm, Calendra, The Great Chase and Royal Threadcount) under an arch signed *Different fables for different tables*.
+**121 exhibits, 117 of them playable.** Each one also has [a page of its own](games/README.md), with a turn diagram, the rules as played and the Scribe's notes. The hall ends at a lectern featuring Librarium's own games (Phoenix Farm, Calendra, The Great Chase and Royal Threadcount) under an arch signed *Different fables for different tables*.
 
 ```mermaid
 pie showData
@@ -10,10 +10,10 @@ pie showData
     "Wing I · 5 of 6" : 6
     "Wing II · 10 of 11" : 11
     "Wing III · 12 of 12" : 12
-    "Wing IV · 28 of 30" : 30
-    "Wing V · 21 of 21" : 21
+    "Wing IV · 30 of 32" : 32
+    "Wing V · 22 of 22" : 22
     "Wing VI · 29 of 29" : 29
-    "Wing VII · 8 of 8" : 8
+    "Wing VII · 9 of 9" : 9
 ```
 
 ```mermaid
@@ -170,8 +170,10 @@ timeline
     1732 CE : Tablut : Pope Joan
     1742 CE : Whist (Hoyle)
     1760 CE : Nain Jaune
+    1778 CE : Lotto
     1788 CE : Patience
     1792 CE : Cassino
+    1796 CE : Roulette
     late 18th century CE : Durak
     c. 1810 CE : Skat
     early 1800s CE : Bell and Hammer
@@ -202,7 +204,9 @@ timeline
 | Pope Joan | 1732 CE (Pope Julius) | Survive in print | Playable: three to eight players and a dead hand, on a board of eight compartments |
 | Whist | 1742 CE (Hoyle) | Survive in print; short whist still played | Playable: you and a Scribe partner against two Scribes |
 | Nain Jaune | 1760 CE (*L'Avantcoureur*); the rules of 1789 | Still played | Playable: three to eight players, on a board of five compartments |
+| Lotto | 1778 CE (*Le Lotto*); drawn in Italy by about 1530 | Still played, as bingo and tombola | Playable: a ticket each of fifteen numbers, first to a row or to a full ticket |
 | Ombre | early 1600s CE (Spain); English rules 1660 | Survive in print; still played as l'Hombre | Playable: three-handed at a three-cornered table, Entrada and Solo |
+| Roulette | 1796 CE (the Palais-Royal); one zero, Homburg, 1843 | Still played | Playable: two purses against the bank over twelve spins, on the wheel with one zero or with two |
 | Cassino | 1792 CE (Robert Long) | Survive in print | Playable: for two to four (four in partnerships), to 21, sweeps optional |
 | Bell and Hammer (Glocke und Hammer) | early 1800s CE (Vienna); English edition 1816 | Survive in print (Ravensburger, 1974) | Playable: two to six, the auction of five cards and the eight dice |
 | Durak | late 18th century CE (said; Russia) | Still played | Playable: two to six, podkidnoy (throw-in) durak |
@@ -239,6 +243,7 @@ Rule choices:
 - **Primero:** John Florio's English game for two, with Cardano's and Minsheu's hands and values: a 40-card pack, an ante of one, two cards and a round of vying (vie, see, vie again, pass or fold; two vies a round), two more cards, one exchange of up to two cards, and a second round in which three counters, the rest, end the vying. Hands rank chorus, fluxus, supremus (ace, six and seven of a suit, 55), primero and numerus; ties go to the elder hand. Ten hands of 30 counters each, or until one player is out. Three to six can play: the vying goes round from the dealer's left, nobody may vie more than every other player still in can meet, and of equal hands the one nearer the dealer's left wins.
 - **Faro:** after Wikipedia and pagat.com: the soda burned, then twenty-four turns of the bank's card and yours, and the last turn with the hock. Bets on a rank, open or coppered (a copper reverses the bet), at most ten checks a rank, and the high card bar; a split takes half the bet on that rank (at least one). Calling the turn pays four for one, or one for one with a pair among the three. Bets split between two ranks are left out, and the bank is never short of money. The game is one deal from the box with 50 checks. Up to six can punt against the same bank, each with their own colour of checks, betting in turn before each turn is dealt.
 - **Pope Joan:** after Parlett and Wikipedia: the dealer dresses the board (Pope 6, Matrimony and Intrigue 2, the others 1), ten cards each and ten to the dead hand, which also takes the turned-up trump. A turned honour or Pope wins its well for the dealer at once. Runs go up the suit until a king, the dead hand or the missing eight of diamonds; Matrimony and Intrigue need both their cards played by one player. The first player out takes Game and a counter for each card still held, except from the Pope's holder. Four or eight deals; unclaimed stakes stay on the board. Three to eight can play: the cards are dealt evenly round the players and the dead hand, which takes any left over.
+- **Lotto and Roulette:** both are played for two at one table. At Lotto the players take turns at the bag, and numbers nobody holds are drawn past, so a game takes a few minutes. At Roulette both bet against the bank, twenty counters each, and the fuller purse after twelve spins wins; bets across two, three, four or six numbers are left out, and so is the French rule that gives back half an even bet on zero.
 - **Nain Jaune:** the rules of the *Encyclopédie méthodique* (1789), as Wikipedia gives the modern game: every player stakes 1 to 5 on the five compartments at each deal (the ten of diamonds, the jack of clubs, the queen of spades, the king of hearts and the Dwarf, the seven of diamonds); 15, 12, 9, 8, 7 or 6 cards each for three to eight players, the rest a talon nobody plays. Runs go up the ranks in any suit; a player who holds the next rank must play it, and when they are sans it, the first player to their left who holds it goes on; a king, or a rank nobody holds, ends the run. The first out is paid the pips left in every hand (courts 10), and an honour still held pays its compartment as much again (*bête*); out at the first turn is an Opera, which sweeps the board. A deal each (or two), or until someone cannot stake; 120 counters each. The 1760 game, with runs in suit, stops called hocs and only the dealer staking, is told on the placard but not played. Sources differ on the queen's and the king's suits; the hall follows the French ones.
 - **Bell and Hammer:** Ravensburger's rules of 1974, after Glonnegger and the German Wikipedia: 36 counters each, 4 each into the pot; the five cards auctioned in a random order, the highest bid paying into the pot (if nobody bids, the hall gives the card to the auctioneer for one counter); then eight dice thrown in turn, each marked on one face (1 to 6 pips, a bell, a hammer). Pips take from the pot, for the thrower or the owner of the symbol shown (the Bell and Hammer for both); no pips pay the Schimmel one counter, from the thrower or the symbol's owner; the first throw worth more than the pot opens the Inn, which is paid the difference from then on; nobody pays themselves. The game ends when a throw empties the pot exactly, or is called after 400 throws. Buckland's English rules of 1816, with an Auctioneer, Mine Host and rounds until one player holds every counter, are told but not played. Two to six players, chosen in Options.
 - **Écarté:** after Wikipedia: 32 cards ranking king, queen, jack, ace, ten down to seven; five each, a turned king scoring 1 for the dealer; the non-dealer proposes or plays, the dealer accepts or refuses, and after an accepted proposal the proposer exchanges first and the dealer must take at least one card; the king of trumps is announced for its holder. Follow suit and head the trick if you can, trump if you cannot follow. The point 1, the vole 2, and 2 against a player who played without proposing, or refused the first proposal, and lost. Game to 5.
@@ -269,6 +274,7 @@ timeline
     late 1930s CE : Spades
     1940 CE : Kalah
     1942 CE : Hex
+    by 1958 CE : Shut the Box
 ```
 
 | Exhibit | Date | Rules | In the Archives |
@@ -294,6 +300,7 @@ timeline
 | Spades | late 1930s CE (Cincinnati) | Still played | Playable: four seats in partnerships, bidding with nil, bags, to 500 or 250 |
 | Kalah | 1940 CE | Survive in print | Playable, with 3, 4 or 6 seeds a pit |
 | Hex | 1942 CE | Still played | Playable on 7 × 7, 9 × 9 or 11 × 11; the swap rule is optional |
+| Shut the Box | by 1958 CE (the Channel Islands to England) | Still played | Playable: tiles 1 to 9 or 1 to 12, three rounds each, lowest total wins |
 
 - **The Mansion of Happiness:** every square read from a scan of the 1843 W. & S. B. Ives board, played by the seventeen rules printed with the game (as reprinted for the 1894 edition). A teetotum of 1 to 6. Poverty, the Whipping Post, the Pillory, the Stocks, Prison and Ruin are not counted when moving. The thirteen virtues advance six squares; Audacity, Cruelty, Immodesty and Ingratitude send you back to where you were; the Water (6) carries you to 10 and the Inn (9) to 12. Passion goes to the Water, Idleness to Poverty, the Road to Folly back to Prudence, a Sabbath Breaker to the Whipping Post, a Perjurer to the Pillory, a Drunkard to the Stocks and the Summit of Dissipation to Ruin; a Cheat spends one turn in the House of Correction and a Robber two in Prison, then begin again, unless freed by another player guilty of the same crime. Landing on another counter sends it back to where you came from. Exact count to 67; an overshoot goes to the Seat of Expectation (60), a second one to the start. Left out: two clauses of the rule for crimes on an occupied square. The squares reached by a virtue's six do not act again. You play the red counter against one Scribe.
 - **The Checkered Game of Life:** the board of the Milton Bradley Co. edition of about 1911, read from a scan, with Bradley's rules from his patent of 1866 (U.S. 53,561). Only the 32 pale squares are played on. Both counters start at Infancy. A square with a pointing hand cannot be stopped on and carries you to its target (School to College, Industry to Wealth, Gambling to Ruin, Crime to Prison and the rest). Numbered squares score each time you land: Happy Old Age 50, Wealth 10, and 5 each for Happiness, Success, Congress, Honor, College and Fat Office. Landing on the other counter sends it to Jail; Prison costs a move; the square marked Suicide puts a player out. First to 100 wins. The patent does not list what each number of the teetotum allows, so the table follows a modern reproduction (Baldwin Games, 2024): 1 one square up or down, 2 left or right, 3 diagonally, 4 to 6 the same by one or two squares, counting only squares in play; and from Speculation a 3 or 6 goes to Wealth, anything else to Ruin. You play red against one Scribe.
@@ -314,6 +321,7 @@ Rule choices:
 - **Poker** is draw poker as the American Hoyle of 1875 and R. F. Foster's *Practical Poker* (1905) give it: a 52-card pack, five cards each, a round of betting, one draw and a second round, the hands from a straight flush down to the highest card, the ace high or low in a straight, no wild cards. The limits are the hall's: everyone antes 1 each deal, bets and raises are 2 before the draw and 4 after with three raises a round, a draw of at most three cards, and 50 chips each for twelve deals (or twenty-four). Two can be changed under Options: Draw up to five (the older rule; if the pack runs out, the cards already thrown are shuffled to make more), and Bets of 5 and 10. A player who cannot cover a bet calls with what is left and plays for the main pot only; side pots go to the best hand among those who put that much in. Jackpots (opening only on a pair of jacks or better) are not played.
 - **Kalah:** sow anticlockwise past your own store but never the Scribe's; a last seed in your store moves again, and one in your own empty pit captures the pit opposite (if it holds seeds). When a side is empty, the other side keeps its seeds.
 - **Kriegspiel:** the Chess Variant Pages' rules: a move refused is answered "No" (heard by both, the move tried by neither), a capture announced by its square only, a check by its line (file, rank, the long or the short diagonal through the king's square, or a knight), and "Any?" answered for the player to move every turn, without the duty to try a pawn capture. Promotion is always to a queen and not announced; no draw by repetition. The Scribe plays blind too, from its own pieces and the announcements.
+- **Shut the Box:** three rounds each and scoring by adding the open tiles are the hall's choices; some read the open tiles off as one number. One die may be thrown once 7 and everything above it is shut.
 - **Hex:** red (you) joins the near and far edges, blue the sides, and you always move first. The swap rule is off by default, so the first move's advantage is yours; turn it on above the board and the Scribe may take your first stone, reflected across the board into blue, after which you move again.
 - **Gin Rummy:** Wikipedia's standard game: ten cards each, the upcard offered first to the non-dealer, a draw and a discard each turn (not the card just taken from the pile), a knock at 10 or less, gin with none. The defender lays off on the knocker's melds (found for you, and never on a gin). The knocker scores the difference; gin scores 25 more; an undercut scores the difference and 25. A hand with two cards left in the stock is void. To 100 (or 50), with 100 for the game and 25 for each hand won.
 - **Contract Bridge:** the laws as Wikipedia gives them: the auction with doubles and redoubles, the declarer as the first of the side to name the strain, the dummy laid down after the opening lead, and contract scoring with vulnerability, overtricks, undertricks, the insult, slams and honours. When your side wins the contract you play both your hand and North's. Chicago is the default (four deals, vulnerability by deal, 300 or 500 for a game and 50 for a part score); a rubber is the best of three games, with 700 or 500. A deal passed out is dealt again.
@@ -447,6 +455,7 @@ mindmap
       The Fifteen Puzzle
       The Tower of Hanoi
     Games for two
+      Noughts and Crosses
       Nim
       Kayles
       Sprouts
@@ -457,6 +466,7 @@ mindmap
 | --- | --- | --- | --- |
 | Tangram | by 1813 CE | Still played | Playable: eight figures, five of them convex |
 | The Icosian Game | 1857 CE (Hamilton) | Rules survive in print | Playable: the Scribe lays five pegs, or start anywhere |
+| Noughts and Crosses | 1858 CE (*Notes and Queries*); rows of three are Roman | Still played | Playable: fill the grid, or three men's morris |
 | The Fifteen Puzzle | 1880 CE | Still sold | Playable: a full or a light scramble, solvable every time |
 | The Tower of Hanoi | 1883 CE | Still sold | Playable with three to eight discs, against the fewest moves |
 | Nim | named 1901 CE (Bouton) | Still played | Playable: Bouton's heaps, Marienbad's rows or four larger heaps, normal or misère |
@@ -468,6 +478,7 @@ Rule choices:
 
 - **Tangram:** the figures are the hall's: the square, the triangle, the rectangle, the parallelogram and the trapezoid (five of the thirteen convex figures of 1942), a house, a boat and a tower. Pieces are laid at one of eight turns of 45°, where a corner meets a corner of the figure or of a piece already down; any way of filling the figure counts.
 - **The Icosian Game:** in Hamilton's game for two one player lays five pegs and the other finishes; here the Scribe is the first player. Taking a peg back is the hall's.
+- **Noughts and Crosses:** crosses, the visitor, always go first. Three men's morris is played with Murray's slide to a neighbouring point; the commoner modern rule lets a mark move to any empty point. The draw after forty turns is the hall's. Solving that game shows the first player can force a win from the centre; the hall leaves the centre open to the first mark all the same.
 - **The Fifteen Puzzle:** the blocks are dealt by shuffling and keeping only an arrangement that can be solved; the light scramble is 24 random slides from the finished order. There is no score but the count of slides.
 - **The Tower of Hanoi:** the tower starts on the left-hand peg and is finished on the right-hand one, as Lucas's box asks. Five discs by default; eight, as sold in 1883, is a choice.
 - **Nim:** Bouton's three heaps of 3, 4 and 5 are the hall's choice (Bouton gives no fixed start), as are the four heaps of 5, 7, 9 and 11; the rows of 1, 3, 5 and 7 are the film's. The misère switch is Bouton's own variant.

@@ -4,7 +4,7 @@
 
 **Wing VI · Games of the World** · first described in 1917 · Aotearoa New Zealand · Māori
 
-[← Hex](hex.md) · [All games](README.md) · [Shogi →](shogi.md)
+[← Shut the Box](shutbox.md) · [All games](README.md) · [Shogi →](shogi.md)
 
 | | |
 | --- | --- |
