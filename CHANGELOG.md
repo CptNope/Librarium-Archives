@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.97.1: music for Wing VII
+
+- **Wing VI's second piece** stopped short at exactly one minute, in full flow. Suno had made it that way, so there was no longer original to go back to. A new second take of 3:15 replaces it.
+- **Wing VII** has two pieces of its own, clockwork (2:32) and lamplight (2:35), in place of Wing VI's.
+- `tools/encode-music.mjs` now warns when a piece is still loud at its end.
+
 ## 0.97.0: games of touch
 
 - **Crokinole** (Wing V), from Ontario, where the oldest board known was made by 1876: twelve discs a side, eight pegs and a hole worth twenty, by the rules of the World Championship. One round, four, or to 100.

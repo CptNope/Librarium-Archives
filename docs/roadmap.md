@@ -69,6 +69,7 @@ pie showData
 
 ## Done
 
+- [x] 0.97.1: Wing VII has music of its own, and Wing VI's second piece no longer stops at a minute
 - [x] 0.97: games of touch: Crokinole and Carrom, with discs that slide, collide and drop, and a finger that is never quite steady
 - [x] 0.96: the Game of Hope (c. 1799), at Alexander Massar's suggestion: the parlour race whose cards became the Lenormand pack
 - [x] 0.95: boards and pencils: Asalto, two officers against twenty-four soldiers; Agon (1842), the first modern game on hexagons; Four in a Row, with chutes and balls; the Tōkaidō sugoroku; Bulls and Cows; and Renju at the Gomoku table

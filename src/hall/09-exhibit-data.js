@@ -25,7 +25,7 @@ const STOPS = [
   { id: 'auracle', wing: 0, title: 'The Auracle', short: 'Auracle', date: 'The music', rail: 'Auracle', desk: 'music',
     eyebrow: 'Hall L · The hall\'s music', status: null,
     body: [
-      'An oracle for the ear: a gramophone on a cabinet of records, which plays the Archives\' own music. The first six wings have two pieces each, and the lobby a quiet one with a hushed choir, so the music changes as you walk; Wing VII keeps Wing VI\'s for now.',
+      'An oracle for the ear: a gramophone on a cabinet of records, which plays the Archives\' own music. Each wing has two pieces, and the lobby a quiet one with a hushed choir, so the music changes as you walk.',
       'Open it to choose what plays: follow the hall as you walk, or keep one piece on, or roll the credits under the main theme. The music starts only when you ask for it.'
     ],
     facts: [['Pieces', 'Two for each wing, one for the lobby, the main theme'], ['Follow', 'The music changes from wing to wing'], ['Credits', 'Roll them from here']],

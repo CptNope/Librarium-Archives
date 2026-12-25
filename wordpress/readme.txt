@@ -61,6 +61,9 @@ Online play is off unless you set the shortcode's online attribute (or the widge
 
 == Changelog ==
 
+= 0.97.1 =
+* Wing VII has music of its own, and Wing VI's second piece no longer stops at a minute.
+
 = 0.97.0 =
 * Games of touch: Crokinole and Carrom, flicked with the mouse, a finger, sliders or the keyboard, with print and play, and online.
 

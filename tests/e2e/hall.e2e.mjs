@@ -1078,10 +1078,12 @@ test('the soundtrack: the entrance hall at the first click, the music of the win
   await until(() => window.__archives.music.decks.some(d => d.name === 'lobby-a' && d.time > 0));
   await page.evaluate(() => window.__archives.jump('tables')); // into Wing III: its music follows after a moment
   await until(() => window.__archives.music.track === 'wing3-a');
+  await page.evaluate(() => window.__archives.jump('nim')); await until(() => window.__archives.music.track === 'wing7-a'); // Wing VII has its own
+  await page.evaluate(() => window.__archives.jump('tables')); await until(() => /^wing3-/.test(window.__archives.music.track)); await page.evaluate(() => { const m = window.__archives.music; if (m.track !== 'wing3-a') m.skip(); }); await until(() => window.__archives.music.track === 'wing3-a');
   // The panel: every piece listed, the one playing marked.
   await click('#lm-musicBtn');
   assert.equal(await page.evaluate(() => !document.getElementById('lm-music').hidden), true);
-  assert.equal(await page.evaluate(() => document.querySelectorAll('#lm-musicList button').length), 16);
+  assert.equal(await page.evaluate(() => document.querySelectorAll('#lm-musicList button').length), 18);
   assert.equal(await page.evaluate(() => document.querySelector('#lm-musicList [aria-current]').dataset.track), 'wing3-a');
   // Pause keeps the place; Play picks up there.
   await page.waitForFunction(() => window.__archives.music.time > 1, null, { timeout: LONG });
