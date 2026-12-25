@@ -341,9 +341,9 @@ const STOPS = [
     eyebrow: 'Wing IV · Librarium Archives', status: null, begin: 'foxgeese',
     body: [
       'Printing changed how people played. Rules were set down in books, boards were sold as printed sheets, and court games became family games at the kitchen table. This wing follows chess\'s new queen and the rise of draughts, and games that travelled from India and China into parlours around the world.',
-      'Thirty-six tables are open: Fox and Geese, where you play the fox; modern chess, at the New Queen; Draughts; Primero, the ancestor of poker; International draughts on its board of a hundred squares; Pachisi; the Game of the Goose; Vingt-et-un; Ombre, at its three-cornered table; Cribbage; Faro, against the bank; Peg Solitaire, a puzzle for one; Dominoes; Scopa; Briscola; Tablut; Pope Joan, on its board of eight compartments; Whist, with a Scribe as your partner; Nain Jaune, the yellow dwarf; Lotto, the ancestor of bingo; Patience, played alone; Cassino; Roulette, on the wheel of Homburg or of Paris; Durak, where only the fool loses; Craps, the child of Hazard; Skat; Bell and Hammer, with its auction of five cards; Crown and Anchor; Old Maid; Asalto, where two officers hold a fortress; Écarté; Snakes and Ladders; Bézique; Baccarat, at chemin de fer; Ludo; and Mahjong, with three Scribes.'
+      'Thirty-seven tables are open: Fox and Geese, where you play the fox; modern chess, at the New Queen; Draughts; Primero, the ancestor of poker; International draughts on its board of a hundred squares; Pachisi; the Game of the Goose; Vingt-et-un; Ombre, at its three-cornered table; Cribbage; Faro, against the bank; Peg Solitaire, a puzzle for one; Dominoes; Scopa; Briscola; Tablut; Pope Joan, on its board of eight compartments; Whist, with a Scribe as your partner; Nain Jaune, the yellow dwarf; Lotto, the ancestor of bingo; Patience, played alone; Cassino; Roulette, on the wheel of Homburg or of Paris; the Game of Hope, whose cards became a fortune-teller\'s; Durak, where only the fool loses; Craps, the child of Hazard; Skat; Bell and Hammer, with its auction of five cards; Crown and Anchor; Old Maid; Asalto, where two officers hold a fortress; Écarté; Snakes and Ladders; Bézique; Baccarat, at chemin de fer; Ludo; and Mahjong, with three Scribes.'
     ],
-    facts: [['Tables', 'Fox and Geese, Chess, Draughts, Primero, International draughts, Pachisi, the Goose, Vingt-et-un, Ombre, Cribbage, Faro, Peg Solitaire, Dominoes, Scopa, Briscola, Tablut, Pope Joan, Whist, Nain Jaune, Lotto, Patience, Cassino, Roulette, Durak, Craps, Skat, Bell and Hammer, Crown and Anchor, Old Maid, Asalto, Écarté, Snakes and Ladders, Bézique, Baccarat, Ludo, Mahjong']],
+    facts: [['Tables', 'Fox and Geese, Chess, Draughts, Primero, International draughts, Pachisi, the Goose, Vingt-et-un, Ombre, Cribbage, Faro, Peg Solitaire, Dominoes, Scopa, Briscola, Tablut, Pope Joan, Whist, Nain Jaune, Lotto, Patience, Cassino, Roulette, the Game of Hope, Durak, Craps, Skat, Bell and Hammer, Crown and Anchor, Old Maid, Asalto, Écarté, Snakes and Ladders, Bézique, Baccarat, Ludo, Mahjong']],
   },
   { id: 'foxgeese', wing: 4, title: 'Fox and Geese', date: 'by c. 1300 CE', rail: 'Fox and Geese',
     eyebrow: 'Northern Europe · Middle Ages', status: ['known', 'Rules survive in tradition'], game: 'foxgeese',
@@ -576,6 +576,16 @@ const STOPS = [
     ],
     facts: [['Players', 'Any number, against the bank'], ['Wheel', '37 pockets, or 38 with a double zero'], ['Pays', '35 to 1 on a number'], ['The bank keeps', '1 in 37, or 1 in 19']],
     build: buildRoulette },
+  { id: 'hope', wing: 4, title: 'The Game of Hope', date: 'c. 1799 CE', rail: 'The Game of Hope',
+    eyebrow: 'Nuremberg · Das Spiel der Hofnung', status: ['known', 'Rules survive in print'], game: 'hope',
+    body: [
+      'Thirty-six picture cards, laid on the table six by six, make the board. Two dice carry you over them: a ship sails you off to the Canary Islands, a fox leads you into the wood, a coffin holds you until a friend falls in after you. Whoever lands on the anchor, the old sign of hope, takes the box.',
+      'It was the work of Johann Kaspar Hechtel, who owned a brass factory in Nuremberg and invented parlour games. His publisher, G. P. J. Bieling, advertised it in 1799. Hechtel died that December, at twenty-eight, in an epidemic of smallpox. The cards were made to be useful: each has a German and a French playing card at its head, so the pack would do for ordinary games, and the leaflet ends with a way to tell a joking fortune.',
+      'The joke lasted longest. In the 1840s the same thirty-six pictures, in the same order, were sold as the cards of Mademoiselle Lenormand, the most famous fortune-teller in Paris, and they are still used under her name. The link was noticed in 1972, from a copy in the British Museum.'
+    ],
+    facts: [['Players', 'Two or more'], ['Pieces', '36 cards, two dice, a box of marks'], ['Win', 'Land exactly on 35, the Anchor'], ['Later life', 'The Lenormand fortune-telling cards']],
+    note: 'The thirty-six pictures were drawn for the hall; no old card is copied.',
+    build: buildHope },
   { id: 'durak', wing: 4, title: 'Durak', date: 'traditional', rail: 'Durak',
     eyebrow: 'Russia · the fool', status: ['known', 'Still played'], game: 'durak',
     note: 'The table, cloth and cards are made for the hall. Only the attacker and the player on the defender\'s other side may throw in, as is usual with five or six; and a game whose cards only go round, none beaten off, stops after thirty attacks, the player holding most cards the fool.',

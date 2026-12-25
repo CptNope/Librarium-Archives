@@ -2,7 +2,7 @@
 
 # Game by game
 
-One page for each of the hall's **139 exhibits**, 135 of them playable, in the order you walk them. Each page has the placard's history, a diagram of a turn, the rules as the table plays them and where they come from, what the table offers (the Scribe, a friend, Undo, Hint, saved games), how the Scribe plays and how strong it is, and the files that make it.
+One page for each of the hall's **140 exhibits**, 136 of them playable, in the order you walk them. Each page has the placard's history, a diagram of a turn, the rules as the table plays them and where they come from, what the table offers (the Scribe, a friend, Undo, Hint, saved games), how the Scribe plays and how strong it is, and the files that make it.
 
 The pages are written from the code and the other guides by `tools/build-docs.mjs`, so they change when the games do. For the reasoning behind the rule choices see [the exhibits guide](../exhibits.md); for the AI, [the Scribe](../scribe.md).
 
@@ -29,6 +29,7 @@ mindmap
       puluc["Puluc (Bul)"]
     f1["Roll and move on a printed track"]
       goose["Game of the Goose"]
+      hope["The Game of Hope"]
       sugoroku["Sugoroku (the Tōkaidō)"]
       snakes["Snakes and Ladders"]
       mansion["The Mansion of Happiness"]
@@ -178,7 +179,7 @@ Dice or sticks decide how far; the first home wins, or the first round the circl
 
 One counter each on a printed course, with squares that help or hinder.
 
-[The Game of the Goose](goose.md) · [Sugoroku](sugoroku.md) · [Snakes and Ladders](snakes.md) · [The Mansion of Happiness](mansion.md) · [The Checkered Game of Life](lifegame.md) · [The Landlord's Game](landlord.md)
+[The Game of the Goose](goose.md) · [The Game of Hope](hope.md) · [Sugoroku](sugoroku.md) · [Snakes and Ladders](snakes.md) · [The Mansion of Happiness](mansion.md) · [The Checkered Game of Life](lifegame.md) · [The Landlord's Game](landlord.md)
 
 ### Dice games
 
@@ -268,9 +269,9 @@ No dice and nothing hidden: take away, knock down or draw, with a theory that sa
 
 ```mermaid
 pie showData
-    title Rules status of the 139 exhibits
+    title Rules status of the 140 exhibits
     "Still played" : 61
-    "Rules survive in print" : 23
+    "Rules survive in print" : 24
     "Rules reconstructed" : 7
     "Rules survive in writing" : 7
     "Modern reconstruction" : 7
@@ -305,8 +306,8 @@ pie showData
 xychart-beta
     title "Playable tables with each feature"
     x-axis ["Scribe", "Pass-and-play", "Online", "Undo", "Hint", "Saved", "Pack"]
-    y-axis "Tables" 0 --> 135
-    bar [128, 127, 129, 56, 88, 106, 24]
+    y-axis "Tables" 0 --> 136
+    bar [129, 128, 130, 56, 88, 106, 24]
 ```
 
 ## Wing I: The Dawn of Play
@@ -436,15 +437,19 @@ flowchart TB
     end
     subgraph r5[" "]
         direction LR
-        roulette["Roulette<br/>1796 CE"] --> durak["Durak<br/>traditional"] --> craps["Craps<br/>c. 1805 CE"] --> skat["Skat<br/>c. 1810 CE"] --> bellhammer["Bell and Hammer<br/>early 1800s CE"]
+        roulette["Roulette<br/>1796 CE"] --> hope["The Game of Hope<br/>c. 1799 CE"] --> durak["Durak<br/>traditional"] --> craps["Craps<br/>c. 1805 CE"] --> skat["Skat<br/>c. 1810 CE"]
     end
     subgraph r6[" "]
         direction LR
-        crown["Crown and Anchor<br/>by 1821 CE"] --> oldmaid["Old Maid<br/>1831 CE"] --> asalto["Asalto<br/>19th century CE"] --> ecarte["Écarté<br/>19th century CE"] --> snakes["Snakes and Ladders<br/>18th–19th century CE"]
+        bellhammer["Bell and Hammer<br/>early 1800s CE"] --> crown["Crown and Anchor<br/>by 1821 CE"] --> oldmaid["Old Maid<br/>1831 CE"] --> asalto["Asalto<br/>19th century CE"] --> ecarte["Écarté<br/>19th century CE"]
     end
     subgraph r7[" "]
         direction LR
-        bezique["Bézique<br/>1847 CE"] --> baccarat["Baccarat<br/>1847 CE"] --> ludo["Ludo<br/>1896 CE"] --> mahjong["Mahjong<br/>mid-1800s CE"] --> out(["On to Wing V"])
+        snakes["Snakes and Ladders<br/>18th–19th century CE"] --> bezique["Bézique<br/>1847 CE"] --> baccarat["Baccarat<br/>1847 CE"] --> ludo["Ludo<br/>1896 CE"] --> mahjong["Mahjong<br/>mid-1800s CE"]
+    end
+    subgraph r8[" "]
+        direction LR
+        out(["On to Wing V"])
     end
     r0 --> r1
     r1 --> r2
@@ -453,6 +458,7 @@ flowchart TB
     r4 --> r5
     r5 --> r6
     r6 --> r7
+    r7 --> r8
 ```
 
 | Exhibit | Date | Rules | Scribe | Pass-and-play | Online | Undo | Hint | Saved |
@@ -482,6 +488,7 @@ flowchart TB
 | [Patience](patience.md) | 1788 CE | Still played | · | · | · | ✓ | ✓ | ✓ |
 | [Cassino](cassino.md) | 1792 CE | Rules survive in print | ✓ | ✓ | ✓ | · | · | ✓ |
 | [Roulette](roulette.md) | 1796 CE | Still played | ✓ | ✓ | ✓ | · | ✓ | ✓ |
+| [The Game of Hope](hope.md) | c. 1799 CE | Rules survive in print | ✓ | ✓ | ✓ | · | · | · |
 | [Durak](durak.md) | traditional | Still played | ✓ | ✓ | ✓ | · | ✓ | ✓ |
 | [Craps](craps.md) | c. 1805 CE | Still played | ✓ | ✓ | ✓ | · | ✓ | ✓ |
 | [Skat](skat.md) | c. 1810 CE | Still played | ✓ | ✓ | ✓ | · | · | ✓ |

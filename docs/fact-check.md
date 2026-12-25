@@ -188,6 +188,20 @@ The patent and Wikipedia's card counts agree on the 1906 pack, and Wikipedia giv
 - [Touring](https://healthy.uwaterloo.ca/museum/VirtualExhibits/CardGames/Touring/index.html), University of Waterloo, Elliott Avedon Museum and Archive of Games
 - [Touring, 1947 rules](https://www.houseofgames.ca/Rules/Touring_1958_Rules.html), Parker Brothers, at House of Games
 
+## The Game of Hope (0.96.0)
+
+| Claim | Source |
+| --- | --- |
+| the rules: the square of six by six, two dice, the stake, every card's effect, the three that hold a player, going back past 36, the forfeits and songs, the joking fortune | the leaflet, translated by Steph Myriel Es-Tragon from the British Museum's copy (1896,0501.495) |
+| Hechtel, a brass factory owner of Nuremberg, born 1 May 1771, died 20 December 1799 of smallpox; Bieling's advertisement of 1799; still advertised in 1820; the German and French cards on each picture | Wikipedia, Johann Kaspar Hechtel |
+| the same thirty-six pictures and order in the Lenormand pack | Horniman Museum; Wikipedia, Johann Kaspar Hechtel |
+| the first Lenormand fortune-telling cards about 1846, at Koblenz | Stardist, *Primal Lenormand* (reprint, with the British Museum's permission) |
+| the link noticed by Detlef Hoffmann and Erika Kroppenstedt in 1972 | the introduction to the translation |
+
+What we could not settle. The exact year is not printed on the cards: the museum's copy is given as about 1800, and the advertisement makes 1799 the latest date. We have read the leaflet only in translation. The translator writes that a woman goes from the Heart to 28 and a man to 29.
+
+- [The Game of Hope](https://www.tarotassociation.net/lenormand/GameofHope.pdf), a translation of the leaflet; [Johann Kaspar Hechtel](https://en.wikipedia.org/wiki/Johann_Kaspar_Hechtel), Wikipedia; [Horniman Museum, 1970.18](https://www.horniman.ac.uk/object/1970.18/); [Primal Lenormand](https://stardist.com/primal-lenormand)
+
 ## Asalto, Agon, Four in a Row, Sugoroku, Bulls and Cows, Renju (0.95.0)
 
 | Placard | Claims | Source |
