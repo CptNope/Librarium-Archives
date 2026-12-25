@@ -23,7 +23,7 @@
 
 // The tables two people can play online: those that seat two at one screen, and the card tables that have a
 // view (VIEWS, below) keeping each player's hidden cards from the other.
-export const ONLINE = new Set(['hope', 'asalto', 'agon', 'fourrow', 'bulls', 'sugoroku', 'belote', 'canasta', 'teenpatti', 'doudizhu', 'oldmaid', 'eights', 'briscola', 'truco', 'craps', 'crown', 'sicbo', 'pig', 'baccarat', 'noughts', 'shutbox', 'roulette', 'lotto', 'nim', 'kayles', 'sprouts', 'sim', 'go', 'morris', 'dara', 'adugo', 'toguz', 'sholo', 'sungka', 'oware', 'brandubh', 'shatranj', 'draughts', 'reversi', 'dotsboxes', 'halma', 'alquerque', 'xiangqi', 'mutorere', 'konane', 'surakarta', 'fanorona', 'chess', 'shogi', 'bao', 'hex', 'gomoku', 'tablut', 'makruk', 'kalah', 'morabaraba', 'janggi', 'chaturanga', 'seega', 'baghchal', 'latrunculi', 'rithmo', 'jungle', 'lewischess', 'courier', 'idraughts', 'hnefatafl', 'foxgeese', 'lattaque', 'salvo', 'kriegspiel',
+export const ONLINE = new Set(['crokinole', 'carrom', 'hope', 'asalto', 'agon', 'fourrow', 'bulls', 'sugoroku', 'belote', 'canasta', 'teenpatti', 'doudizhu', 'oldmaid', 'eights', 'briscola', 'truco', 'craps', 'crown', 'sicbo', 'pig', 'baccarat', 'noughts', 'shutbox', 'roulette', 'lotto', 'nim', 'kayles', 'sprouts', 'sim', 'go', 'morris', 'dara', 'adugo', 'toguz', 'sholo', 'sungka', 'oware', 'brandubh', 'shatranj', 'draughts', 'reversi', 'dotsboxes', 'halma', 'alquerque', 'xiangqi', 'mutorere', 'konane', 'surakarta', 'fanorona', 'chess', 'shogi', 'bao', 'hex', 'gomoku', 'tablut', 'makruk', 'kalah', 'morabaraba', 'janggi', 'chaturanga', 'seega', 'baghchal', 'latrunculi', 'rithmo', 'jungle', 'lewischess', 'courier', 'idraughts', 'hnefatafl', 'foxgeese', 'lattaque', 'salvo', 'kriegspiel',
   'ur', 'senet', 'tables', 'goose', 'snakes', 'yut', 'pachisi', 'ludo', 'tab', 'hounds', 'patolli', 'mansion', 'lifegame', 'nard', 'xii', 'hazard', 'landlord', 'chinese', 'bellhammer', 'zohnahl', 'puluc', 'mehen', 'liubo',
   // Card tables, each with a view below that keeps the other hand and the stock face down.
   'gin', 'touring', 'ecarte', 'scopa', 'cassino', 'conquian', 'piquet', 'dominoes', 'koikoi', 'tarocchi', 'cribbage', 'primero', 'bezique', 'pinochle', 'faro',
@@ -186,7 +186,7 @@ export class Referee {
 
   // The player whose turn it is chooses a move: by its place in the list offered, or a pass where the game
   // lets a player pass at any time (the hall's Pass button).
-  choose(seat, index, pass) {
+  choose(seat, index, pass, aim) {
     if (this.phase !== 'choose') throw new Error('not a time to move');
     if (seat !== this.cur) throw new Error('not your turn');
     let m;
@@ -196,6 +196,8 @@ export class Referee {
     } else {
       m = this.moves[index];
       if (!m) throw new Error('no such move');
+      // A flicked disc (Crokinole, Carrom): the page sends its aim, and the finger shakes here, on the server's dice.
+      if (m.free) { const a = aim && typeof aim === 'object' ? aim : {}; m = plain(fair(() => this.g.aimed(seat, { p: +a.p || 0, d: +a.d || 0, v: +a.v || 0 }))); if (!this.g.can(m)) throw new Error('you cannot shoot from there'); }
     }
     return this.play(seat, m, false);
   }

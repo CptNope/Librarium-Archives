@@ -49,12 +49,13 @@ timeline
     0.94 : Belote · Canasta · Teen Patti · Dou Dizhu
     0.95 : Asalto · Agon · Four in a Row · Sugoroku · Bulls and Cows · Renju
     0.96 : The Game of Hope
+    0.97 : Crokinole · Carrom
 ```
 
 ```mermaid
 pie showData
     title Exhibits
-    "Playable" : 136
+    "Playable" : 138
     "On display" : 4
 ```
 
@@ -68,6 +69,7 @@ pie showData
 
 ## Done
 
+- [x] 0.97: games of touch: Crokinole and Carrom, with discs that slide, collide and drop, and a finger that is never quite steady
 - [x] 0.96: the Game of Hope (c. 1799), at Alexander Massar's suggestion: the parlour race whose cards became the Lenormand pack
 - [x] 0.95: boards and pencils: Asalto, two officers against twenty-four soldiers; Agon (1842), the first modern game on hexagons; Four in a Row, with chutes and balls; the Tōkaidō sugoroku; Bulls and Cows; and Renju at the Gomoku table
 - [x] 0.94: four national games: Belote (1921) in partnerships, Canasta (1939) with its double pack, Teen Patti, played blind or seen, and Dou Dizhu, one against two

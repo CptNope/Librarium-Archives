@@ -4,7 +4,7 @@
 
 **Wing VI · Games of the World** · traditional · India · three cards, seen or unseen
 
-[← Sic Bo](sicbo.md) · [All games](README.md) · [Dou Dizhu →](doudizhu.md)
+[← Sic Bo](sicbo.md) · [All games](README.md) · [Carrom →](carrom.md)
 
 | | |
 | --- | --- |

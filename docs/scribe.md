@@ -301,6 +301,8 @@ Known weak spots: in Brandubh the visitor's side still wins most games against S
 | International draughts | Men and flying kings (a king is worth over three men), advance, the centre and the back row; the longest-capture rule keeps the search narrow |
 | Bao | Seeds, the inner row, and the best capture on offer; cheap to search, so Sharp looks twelve plies ahead |
 | Kalah | Stores and seeds on each side; chains of extra moves searched as one turn |
+| Crokinole | Tries many shots by the same physics that plays them, then the best again with a shaking finger. Its finger is as steady as yours at Sharp, twice as shaky at Fair, four times at Gentle |
+| Carrom | Works back from each pocket through each of its men to the striker; sweeps the cushions for a man behind its own base line |
 | The Game of Hope | Chooses at the Rod and the Heart by the average number of turns still to come from each card, worked out once. Gentle tosses a coin. The dice settle nearly everything |
 | Asalto | The shared search, for either side. Fair stops at four moves ahead, Sharp goes as deep as its time allows. The soldiers are judged by their number, the ground they have gained and the points they hold; the officers by what they have taken, what stands where it can be taken, and room to move |
 | Agon | The shared search. Fair stops at three moves ahead. A position is worth the steps the queen and guards have still to go, each guard sent to the place it can best fill, or behind an enemy that holds one, to capture it. Gentle plays one move in four without thinking |

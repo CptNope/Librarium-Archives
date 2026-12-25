@@ -53,6 +53,7 @@ $('#lm-hintBtn').addEventListener('click', async () => {
     else plan = await scribe.plan(g, pl, 'sharp');
   } catch (e) { plan = null; } finally { R.setLevel(level); Object.assign(g, structuredClone(before)); }
   if (tok !== play.token || play.phase !== 'choose') return;
+  if (g.flick) { refreshAids(); if (plan && plan[0]) { play.hintCount++; flick.a = { p: plan[0].p, d: plan[0].d, v: plan[0].v }; flickShow(); setMsg(turnName(), 'The Scribe would aim like this. Press Flick to play it, or change it first.'); } return; }
   const want = plan && plan[0], keys = ['kind', 'from', 'to', 'c', 'card', 'place', 'pit', 'i', 'n', 'line', 'over', 'swap', 'pass', 'label', 'drop', 'promo'];
   const same = (a, b) => keys.every(k => JSON.stringify(a[k]) === JSON.stringify(b[k]));
   const whole = x => JSON.stringify(x, Object.keys(x).sort()); // the plan comes back from the worker as a copy: match it field by field

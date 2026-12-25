@@ -252,6 +252,8 @@ Saved games store the engine's plain data fields as JSON. Typed-array boards, Se
 | Pope Joan | `popejoan` | Cards: four seats and a dead hand, runs, a staking board | Longest run and honours first; Sharp samples the unseen hands | `passTurn`, `variants`, a `first` getter; runs played out in one move |
 | Nain Jaune | `nainjaune` | Cards: three to eight seats, runs up the ranks in any suit, a board of five compartments | The longest run its hand can play, honours first; Sharp samples the unseen hands | `passTurn`, `seatCounts`, `variants`; runs played out in one move with the follow cards; `moveFacts` names who holds the next rank |
 | Faro | `faro` | Cards: betting against a bank that only deals | None (the bank does not choose) | `solo`, labelled bets on the layout's ranks, coppers and calls |
+| Crokinole | `crokinole` | Flicked discs, one a turn | Many shots tried by the shared physics (`dscRun`), the best again with a shake | `free` moves: `aimed(pl, {p, d, v})` makes one; `run` plays it out without changing anything |
+| Carrom | `carrom` | Flicked striker, playing on while you pocket | Ghost-ball shots worked back from each pocket, then as Crokinole | `men`, `queen` (null, `wait`, 0 or 1), `due`, `pot` |
 | The Game of Hope | `hope` | Race, two dice, thirty-six cards | Two choices, by the average number of turns still to come (`waits`) | `held`, `purse`, `pot`; `SPECIAL`, `CARDS` |
 | Asalto | `asalto` | Hunt, on the board of Fox and Geese with a fortress | Search (either side) | `variants` (must take, or the huff); `held()`, `STEPS` |
 | Écarté | `ecarte` | Cards: two players, proposals and exchange, a duty to head the trick | Hand worth; Sharp solves sampled deals exactly | a `first` getter, labelled proposals and a marked exchange |

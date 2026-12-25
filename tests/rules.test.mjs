@@ -2882,7 +2882,7 @@ test('Patience: the Hint player keeps all 52 cards in play and sometimes wins', 
  * The hall saves an engine's plain data fields as JSON and restores them over a
  * fresh init(). Every game that offers saving must come back exactly. */
 
-const SAVED = ['asalto', 'agon', 'fourrow', 'bulls', 'belote', 'canasta', 'teenpatti', 'doudizhu', 'oldmaid', 'eights', 'briscola', 'truco', 'craps', 'crown', 'sicbo', 'pig', 'baccarat', 'noughts', 'shutbox', 'roulette', 'lotto', 'sprouts', 'tangram', 'icosian', 'nim', 'kayles', 'sim', 'hanoi', 'fifteen', 'hearts', 'pinochle', 'skat', 'karnoffel', 'ombre', 'conquian', 'cassino', 'chess', 'xiangqi', 'janggi', 'makruk', 'shatranj', 'chaturanga', 'lewischess', 'courier', 'rithmo', 'whist', 'piquet', 'bezique', 'scopa', 'euchre', 'patience', 'draughts', 'tablut', 'halma', 'reversi', 'idraughts', 'hnefatafl',
+const SAVED = ['crokinole', 'carrom', 'asalto', 'agon', 'fourrow', 'bulls', 'belote', 'canasta', 'teenpatti', 'doudizhu', 'oldmaid', 'eights', 'briscola', 'truco', 'craps', 'crown', 'sicbo', 'pig', 'baccarat', 'noughts', 'shutbox', 'roulette', 'lotto', 'sprouts', 'tangram', 'icosian', 'nim', 'kayles', 'sim', 'hanoi', 'fifteen', 'hearts', 'pinochle', 'skat', 'karnoffel', 'ombre', 'conquian', 'cassino', 'chess', 'xiangqi', 'janggi', 'makruk', 'shatranj', 'chaturanga', 'lewischess', 'courier', 'rithmo', 'whist', 'piquet', 'bezique', 'scopa', 'euchre', 'patience', 'draughts', 'tablut', 'halma', 'reversi', 'idraughts', 'hnefatafl',
   'jungle', 'mutorere', 'oware', 'kalah', 'go', 'morris', 'morabaraba', 'brandubh', 'foxgeese', 'dotsboxes', 'alquerque', 'konane', 'fanorona', 'shogi', 'bao', 'chinese', 'hex', 'gomoku', 'seega', 'baghchal', 'latrunculi', 'mahjong', 'surakarta', 'dara', 'adugo', 'toguz', 'sholo', 'sungka'];
 const dataFields = g => {
   const out = {}, d = Object.getOwnPropertyDescriptors(g);
@@ -5242,6 +5242,43 @@ test('The Game of Hope: the leaflet\'s cards, the held, the box, and going back'
   G.init(); G.pos[0][0] = 5; L = G.legal(0, 6, { faces: [2, 4], value: 6 }); assert.deepEqual(L.map(m => [m.to, m.pay]), [[11, 2], [13, 0]]); assert.ok(L.every(m => m.label)); G.pos[0][0] = 20; L = G.legal(0, 4, { faces: [1, 3], value: 4 }); assert.deepEqual(L.map(m => m.to), [28, 29]); G.apply(L[0]); assert.equal(G.pos[0][0], 28, 'and waits there');
   assert.equal(G.land(32, 8), 28, 'the leaflet\'s own example'); assert.equal(go(0, 34, 1, 1), 36); assert.ok(G.held[0]); assert.equal(go(1, 30, 2, 3), 35); assert.ok(G.done(1)); assert.equal(G.pot, 0);
   assert.ok(G.waits()[0][0] > 20 && G.waits()[0][0] < 32); for (const n of [2, 3, 4]) for (let k = 0; k < 60; k++) { G.players = n; G.init(); const all = G.pot + G.purse.reduce((a, b) => a + b); let pl = 0, t = 0; while (!G.seatList().some(s => G.done(s))) { assert.ok(t++ < 4000); const r = G.roll(), M = G.legal(pl, r.value, r); G.apply(G.aiPlan(pl, M)[0]); assert.equal(G.pot + G.purse.reduce((a, b) => a + b), all, 'no mark is lost'); assert.ok(G.pot >= 0 && G.purse.every(x => x >= 0)); pl = G.nextSeat(pl); } } G.players = 2;
+});
+test('Flicked discs: the physics keeps momentum, ends still, and gives the same answer twice', () => {
+  const G = rules.carrom, near = (a, b, e, m) => assert.ok(Math.abs(a - b) < e, `${m}: ${a} and ${b}`);
+  for (const d of [-2000, -700, 0, 333, 2000]) { const [x, z] = G.dir(d); near(x * x + z * z, 1, 1e-12, 'a unit vector'); } assert.deepEqual(G.dir(0), [0, 1]);
+  // A half-ball hit on a lone man: it leaves along the line of centres.
+  G.init(); G.broken = true; G.men = [[0, 0, 0]]; const u = 36.15, f = [], m = G.shot(0, 0, G.aimAt(0, 0, -u * 0.5, u * 0.8660254), 1500); G.run(m, f);
+  const hit = f.findIndex(p => p[0][0] !== 0 || p[0][1] !== 0), [x, z] = f[hit + 2][0]; near(x / -z, 0.5 / 0.8660254, 0.02, 'the line of centres');
+  const a = JSON.stringify(G.run(m).D), b = JSON.stringify(G.run(m).D); assert.equal(a, b); assert.ok(G.run(m).D.every(o => o.vx === 0 && o.vz === 0));
+  // The spread of the opening: nothing lost, nothing overlapping at the end, everything on the board.
+  G.init(); assert.deepEqual([0, 1, 2].map(c => G.men.filter(m => m[0] === c).length), [9, 9, 1]); const D = G.run(G.shot(0, 0, 0, 4200)).D.filter(o => !o.out); for (const p of D) { assert.ok(Math.abs(p.x) <= 370 && Math.abs(p.z) <= 370); for (const q of D) if (p !== q) assert.ok(Math.hypot(p.x - q.x, p.z - q.z) > p.r + q.r - 0.6); }
+});
+test('Crokinole: the must-hit rule, the hole, the lines and the count', () => {
+  const G = rules.crokinole, shoot = (pl, p, x, z, v) => G.apply(G.shot(pl, p, G.aimAt(pl, p, x, z), v));
+  G.setVariant('one'); G.init(); assert.ok(shoot(0, 0, 0, 0, 975).twenty === 1); assert.equal(G.twenties[0], 1); assert.equal(G.left[0], 11); assert.equal(G.passTurn(), 1);
+  let r = shoot(1, 0, 0, 0, 500); assert.equal(r.valid, false, 'short of the middle'); assert.equal(G.discs.length, 0); r = shoot(0, 0, 30, 60, 860); assert.ok(r.valid); assert.equal(G.discs.length, 1);
+  r = shoot(1, 500, 250, 0, 700); assert.equal(r.valid, false); assert.equal(G.discs.length, 1, 'a miss comes off'); G.discs = [[0, 0, 60], [1, 0, 200]]; G.toMove = 1; r = shoot(1, 0, 0, 60, 1500); assert.ok(r.valid && r.hits);
+  G.discs = [[0, 0, 150], [1, 200, -200]]; G.toMove = 0; r = shoot(0, 0, 0, 0, 1000); assert.equal(r.valid, false); assert.equal(G.discs.filter(d => d[0] === 0).length, 0, 'the shot and the disc of its own that it struck');
+  G.discs = [[0, 0, 85.6], [0, 0, 86], [0, 187, 0], [0, 188, 0], [1, 260, 0]]; G.twenties = [1, 2]; assert.deepEqual([G.sum(0), G.sum(1)], [15 + 10 + 10 + 5 + 20, 5 + 40], 'on a line: the lower');
+  assert.ok(G.blocked(0, 0) === false); const s = G.spot(0, 0); G.discs = [[1, s[0], s[1] - 20]]; assert.ok(G.blocked(0, 0)); G.toMove = 0; assert.equal(G.can(G.shot(0, 0, 0, 900)), false); assert.ok(G.can(G.legal(0)[0]), 'another place is offered');
+  assert.deepEqual((({ p, d, v }) => [p, d, v])(G.shot(0, 1e9, -1e9, NaN)), [1000, -2000, G.VMIN], 'an aim is kept to its limits');
+  for (const v of ['one', 'four', 'hundred']) { G.setVariant(v); G.init(); rules.setLevel('gentle'); let n = 0; while (!G.ended()) { assert.ok(n++ < 800); const pl = G.passTurn(); assert.equal(G.legal(pl).length, 1); assert.equal(G.legal(1 - pl).length, 0); G.apply(G.aiPlan(pl)[0]); assert.ok(G.discs.every(d => Math.hypot(d[1], d[2]) <= 304.8)); } if (v === 'one') assert.equal(n, 24); if (v === 'four') assert.ok(n >= 96 && G.score[0] + G.score[1] >= 8); if (v === 'hundred') assert.ok(Math.max(...G.score) >= 100); } G.setVariant('one'); rules.setLevel('fair');
+});
+test('Carrom: the turn, the due, the queen and her cover, and the last man', () => {
+  const G = rules.carrom, set = (men, o = {}) => { G.setVariant('board'); G.init(); G.broken = true; G.men = men; G.pot = [9 - men.filter(m => m[0] === 0).length, 9 - men.filter(m => m[0] === 1).length]; Object.assign(G, o); };
+  const far = [[1, -200, -200], [0, -200, 0]], at = 300, pot = () => G.apply(G.shot(0, 0, G.aimAt(0, 0, at - 25.5, -at + 25.5), 2600)); // a man on the way to the far right pocket
+  set([[0, at, -at], ...far]); let r = pot(); assert.equal(r.own, 1, r.note); assert.equal(G.passTurn(), 0, 'pocketed: play again'); assert.equal(G.pot[0], 9 - 1);
+  set([[1, at, -at], ...far]); r = pot(); assert.equal(r.theirs, 1); assert.equal(G.passTurn(), 1); assert.equal(G.pot[1], 8, 'it counts for them');
+  set([[2, at, -at], ...far, [0, 0, -100]]); r = pot(); assert.equal(G.queen, 'wait', r.note); assert.equal(G.passTurn(), 0); r = G.apply(G.shot(0, 0, 0, 300)); assert.equal(G.queen, null, r.note); assert.ok(G.men.some(m => m[0] === 2 && m[1] === 0), 'she goes back'); assert.equal(G.passTurn(), 1);
+  set([[0, at, -at], ...far], { queen: 'wait' }); pot(); assert.equal(G.queen, 0, 'covered');
+  set([[2, at, -at], [1, -200, -200], ...Array.from({ length: 9 }, (_, k) => [0, -300 + k * 40, 100])]); r = pot(); assert.equal(G.queen, null, 'no man in yet'); assert.equal(G.passTurn(), 1);
+  set([[0, at, -at], [1, -200, -200], [1, -200, 0]], { queen: 0 }); pot(); assert.deepEqual([G.final().winner, G.score[0]], [0, 5], 'two men and the queen'); set([[0, at, -at], [1, -200, -200]], { queen: 1 }); pot(); assert.deepEqual([G.final().winner, G.score[0]], [0, 1]);
+  set([[0, at, -at], [1, -200, -200], [2, 0, -330]]); pot(); assert.deepEqual([G.final().winner, G.score[1]], [1, 3], 'the last man before the queen'); set([[1, at, -at], [0, -200, 0], [0, -200, 60]], { queen: 0 }); pot(); assert.deepEqual([G.final().winner, G.score[1]], [1, 5], 'their last man');
+  // The striker in a pocket: a due, owed if there is nothing to pay it with.
+  const foul = () => G.apply(G.shot(0, 0, G.aimAt(0, 0, 347, -347), 2500)); set(far); r = foul(); assert.ok(r.striker, r.note); assert.equal(G.pot[0], 7); assert.equal(G.onBoard(0), 2); assert.equal(G.passTurn(), 1);
+  set([[1, -200, -200], ...Array.from({ length: 9 }, (_, k) => [0, -300 + k * 30, 100])]); G.men = G.men.filter(m => m[1] < 0); G.pot[0] = 0; foul(); assert.equal(G.due[0], 1);
+  G.init(); for (let k = 0; k < 3; k++) { assert.equal(G.passTurn(), 0); G.apply(G.shot(0, 1000, 1990, 300)); } assert.equal(G.passTurn(), 1, 'three tries at the break');
+  for (const v of ['board', 'game']) { G.setVariant(v); G.init(); rules.setLevel('gentle'); let n = 0; while (!G.ended()) { assert.ok(n++ < 2600); const pl = G.passTurn(); G.apply(G.aiPlan(pl)[0]); if (!G.ended()) { assert.deepEqual([0, 1].map(s => G.onBoard(s) + G.pot[s]), [9, 9]); assert.equal(G.men.filter(m => m[0] === 2).length, G.queen === null ? 1 : 0); } } } G.setVariant('board'); rules.setLevel('fair');
 });
 test('the counts on the front page agree with the hall', async () => {
   const { readFileSync } = await import('node:fs'), read = f => readFileSync(new URL('../' + f, import.meta.url), 'utf8');

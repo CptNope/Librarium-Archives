@@ -4,7 +4,7 @@
 
 **Wing VI · Games of the World** · 20th century CE · China · fight the landlord
 
-[← Teen Patti](teenpatti.md) · [All games](README.md) · [Makruk →](makruk.md)
+[← Carrom](carrom.md) · [All games](README.md) · [Makruk →](makruk.md)
 
 | | |
 | --- | --- |

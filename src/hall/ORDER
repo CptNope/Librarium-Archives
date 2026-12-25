@@ -105,6 +105,7 @@ build-stakes.js
 build-parlour.js
 build-national.js
 build-boards.js
+build-discs.js
 hope-art.js
 build-hope.js
 table-foxgeese.js
@@ -204,6 +205,7 @@ table-stakes.js
 table-parlour.js
 table-national.js
 table-boards.js
+table-discs.js
 table-hope.js
 table-registry.js
 13-camera.js
@@ -226,6 +228,7 @@ table-registry.js
 23b-online.js
 23c-chat.js
 24-input.js
+23d-flick.js
 24b-pit-counts.js
 25-touch-zoom.js
 25b-controls.js

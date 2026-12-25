@@ -188,6 +188,21 @@ The patent and Wikipedia's card counts agree on the 1906 pack, and Wikipedia giv
 - [Touring](https://healthy.uwaterloo.ca/museum/VirtualExhibits/CardGames/Touring/index.html), University of Waterloo, Elliott Avedon Museum and Archive of Games
 - [Touring, 1947 rules](https://www.houseofgames.ca/Rules/Touring_1958_Rules.html), Parker Brothers, at House of Games
 
+## Crokinole and Carrom (0.97.0)
+
+| Claim | Source |
+| --- | --- |
+| Crokinole: the rules, the shot that must hit or reach the middle, the discs taken off, the lines, the twenties, the count, four rounds or 100 points | World Crokinole Championship rules (PDF) |
+| Crokinole: the oldest board, by Eckhardt Wettlaufer of Perth County, Ontario; now at the Schneider Haus, Kitchener; Ross's patent of 1880; the name from *croquignole*; the championship at Tavistock each June since 1999 | Wikipedia, Crokinole; Canada's History |
+| Carrom: the board, the men, the striker and the base lines | All India Carrom Federation; carrom.co.uk, Laws of Carrom |
+| Carrom: the break, the turn, the queen and her cover, the due, the last man, the points | Laws of Carrom, Maharashtra Carrom Association |
+| Carrom: from India; state competitions in the early 20th century; tournaments in Sri Lanka by 1935; the federation of 1988, at Chennai; the North American game of about 1890 and Henry L. Haskell | Wikipedia, Carrom |
+
+What we could not settle. The oldest crokinole board is dated 1876 by most accounts and 1875 by Canada's History, which also names another son; the placard gives both years. The laws of Carrom do not say plainly whether a stroke that pockets a man of each side keeps the turn; here it does, because the turn lasts as long as you pocket your own.
+
+- [Rules of crokinole](https://cdn.shopify.com/s/files/1/2639/5724/files/Crokinole-Rules.pdf); [Crokinole](https://en.wikipedia.org/wiki/Crokinole), Wikipedia; [Crokinole](https://canadashistory.ca/explore/arts-culture-society/crokinole), Canada's History
+- [Law of Carrom](https://maharashtracarromassociation.com/law_of_carrom.php), Maharashtra Carrom Association; [Standard equipment](https://www.indiancarrom.co.in/?p=992), All India Carrom Federation; [Laws of Carrom](https://www.carrom.co.uk/?p=62); [Carrom](https://en.wikipedia.org/wiki/Carrom), Wikipedia
+
 ## The Game of Hope (0.96.0)
 
 | Claim | Source |

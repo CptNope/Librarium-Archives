@@ -23,7 +23,8 @@ import { GAMES as PARLOUR } from './pnp/games-parlour.mjs';
 import { GAMES as NATIONAL } from './pnp/games-national.mjs';
 import { GAMES as BOARDS } from './pnp/games-boards.mjs';
 import { GAMES as HOPE } from './pnp/games-hope.mjs';
-const GAMES = { ...BASE, ...GRIDS, ...LINES, ...RACE, ...CARDS, ...REASON, ...CLASSICS, ...STAKES, ...PARLOUR, ...NATIONAL, ...BOARDS, ...HOPE };
+import { GAMES as DISCS } from './pnp/games-discs.mjs';
+const GAMES = { ...BASE, ...GRIDS, ...LINES, ...RACE, ...CARDS, ...REASON, ...CLASSICS, ...STAKES, ...PARLOUR, ...NATIONAL, ...BOARDS, ...HOPE, ...DISCS };
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = join(ROOT, 'dist', 'print');

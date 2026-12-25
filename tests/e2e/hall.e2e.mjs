@@ -30,7 +30,7 @@ const errors = [];
 
 // Held keys are tested by how far they move, with slack: headless frames are slow, and the loop caps each one at 0.05 s.
 // Every table a test touches is marked as seen, so its rules panel stays shut; the Scribe plays Gentle to keep it quick.
-const SEEN = ['hope', 'asalto', 'agon', 'fourrow', 'bulls', 'sugoroku', 'belote', 'canasta', 'teenpatti', 'doudizhu', 'oldmaid', 'eights', 'briscola', 'truco', 'craps', 'crown', 'sicbo', 'pig', 'baccarat', 'noughts', 'shutbox', 'roulette', 'lotto', 'sprouts', 'tangram', 'icosian', 'nim', 'kayles', 'sim', 'hanoi', 'fifteen', 'xiangqi', 'janggi', 'jungle', 'hnefatafl', 'generala', 'tiengow', 'kriegspiel', 'newqueen', 'chess', 'dotsboxes', 'ur', 'snakes', 'tables', 'zohnahl', 'chinese', 'chaturaji', 'gin', 'touring', 'bao', 'scopa', 'patience', 'cassino', 'faro', 'bridge', 'euchre', 'puluc', 'salvo', 'poker', 'mehen', 'surakarta', 'vingtun', 'liubo', 'pegs', 'dudo', 'dara', 'adugo', 'toguz', 'sholo', 'sungka', 'durak'];
+const SEEN = ['crokinole', 'carrom', 'hope', 'asalto', 'agon', 'fourrow', 'bulls', 'sugoroku', 'belote', 'canasta', 'teenpatti', 'doudizhu', 'oldmaid', 'eights', 'briscola', 'truco', 'craps', 'crown', 'sicbo', 'pig', 'baccarat', 'noughts', 'shutbox', 'roulette', 'lotto', 'sprouts', 'tangram', 'icosian', 'nim', 'kayles', 'sim', 'hanoi', 'fifteen', 'xiangqi', 'janggi', 'jungle', 'hnefatafl', 'generala', 'tiengow', 'kriegspiel', 'newqueen', 'chess', 'dotsboxes', 'ur', 'snakes', 'tables', 'zohnahl', 'chinese', 'chaturaji', 'gin', 'touring', 'bao', 'scopa', 'patience', 'cassino', 'faro', 'bridge', 'euchre', 'puluc', 'salvo', 'poker', 'mehen', 'surakarta', 'vingtun', 'liubo', 'pegs', 'dudo', 'dara', 'adugo', 'toguz', 'sholo', 'sungka', 'durak'];
 async function open(path = 'index.html') {
   page = await browser.newPage({ viewport: { width: 900, height: 560 } });
   page.on('pageerror', e => errors.push(String(e).slice(0, 300)));
@@ -883,7 +883,7 @@ test('national games: Belote, Canasta, Teen Patti and Dou Dizhu', { timeout: LON
   assert.ok(await page.evaluate(() => { const G = window.__archives.play.game; return G.pile.length + G.hands.flat().length === 54; }), 'the pack is whole');
   await leave();
 });
-test('boards and pencils: Asalto, Agon, Four in a Row, Bulls and Cows, Sugoroku and the Game of Hope', { timeout: LONG * 3 }, async () => {
+test('boards and pencils: Asalto, Agon, Four in a Row, Bulls and Cows, Sugoroku, the Game of Hope, Crokinole and Carrom', { timeout: LONG * 3 }, async () => {
   const pick = f => page.evaluate(f => { const M = window.__archives, m = M.play.moves.find(eval(f)); if (!m) throw new Error('no move ' + f + ' in ' + JSON.stringify(M.play.moves.slice(0, 4))); M.choose(m); }, f);
   const game = f => page.evaluate(f => eval(f)(window.__archives.play.game), f);
   // Asalto: a soldier steps up, and an officer answers.
@@ -914,6 +914,21 @@ test('boards and pencils: Asalto, Agon, Four in a Row, Bulls and Cows, Sugoroku 
   if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT });
   await page.evaluate(() => [...document.querySelectorAll('button')].find(b => b.textContent === 'On to the Child (13)').click()); await page.waitForFunction(() => window.__archives.play.game.pos[0][0] === 13, null, { polling: 300, timeout: LONG });
   assert.equal(await page.evaluate(() => { const G = window.__archives.play.game; G.sync(); return G.coins.filter(c => c.visible).length === Math.min(60, G.pot); }), true, 'the box holds its marks'); await leave();
+  // Crokinole and Carrom: pull back from the disc and let go; then the keys, the sliders and a hint.
+  for (const id of ['crokinole', 'carrom']) {
+    await sit(id); await sleep(1500); await yourTurn(); const aim = () => page.evaluate(() => ['Place', 'Aim', 'Power'].map(k => +document.getElementById('lm-flick' + k).value));
+    const xy = (x, z) => page.evaluate(([x, z]) => window.__archives.flickXY(x, z), [x, z]), [x, z] = await game('G => G.spot(0, 0)');
+    for (let k = 0, p = null, still = 0; k < 120 && still < 3; k++) { const q = await xy(x, z); still = p && Math.hypot(p.x - q.x, p.y - q.y) < 0.01 ? still + 1 : 0; p = q; await sleep(400); } // the camera has arrived: a slow machine takes longer over it
+    const a = await xy(x, z), b = await xy(x + 12, z + 45), was = await aim();
+    await page.evaluate(() => { window.flickLog = []; for (const k of ['pointerdown', 'pointermove', 'pointerup', 'input', 'keydown']) window.addEventListener(k, e => { const F = window.__archives.flick; window.flickLog.push([k, e.target.id, Math.round(e.clientX), Math.round(e.clientY), F.drag && F.drag.kind, F.drag && Math.round(F.drag.far), F.a && [F.a.p, F.a.d, F.a.v]]); }); });
+    await page.mouse.move(a.x, a.y); await page.mouse.down(); await page.mouse.move(b.x, b.y, { steps: 4 }); const now = await aim(); await shot('aim-' + id);
+    const seen = JSON.stringify({ id, a, b, was, now, on: await page.evaluate(([x, y]) => { const e = document.elementFromPoint(x, y), r = document.querySelector('#lm-hud .hudbottom').getBoundingClientRect(); return [e.id || e.className, document.getElementById('lm-app').className, [r.left, r.top, r.width, r.height].map(Math.round), innerWidth, innerHeight, window.flickLog.slice(0, 14)]; }, [a.x, a.y]) }); assert.ok(now[1] < 0, 'pulled to the right, it goes left: ' + seen); assert.notEqual(now[2], was[2], 'and the pull sets the strength: ' + seen);
+    await page.mouse.move(a.x, a.y, { steps: 3 }); await page.mouse.up(); assert.deepEqual(await aim(), was, 'let go on the disc: no shot'); assert.equal(await page.evaluate(() => window.__archives.play.phase), 'choose');
+    await page.evaluate(() => document.activeElement && document.activeElement.blur()); await page.keyboard.press('ArrowRight'); await page.keyboard.press('ArrowUp'); const key = await aim(); assert.ok(key[1] > was[1] && key[2] > was[2]);
+    await page.evaluate(() => document.getElementById('lm-hintBtn').click()); await page.waitForFunction(() => /would aim like this/.test(document.getElementById('lm-msg').textContent), null, { polling: 200, timeout: LONG });
+    await page.evaluate(() => document.getElementById('lm-flickGo').click()); await page.waitForFunction(() => { const G = window.__archives.play.game; return !!G.last; }, null, { polling: 200, timeout: LONG });
+    await page.waitForFunction(() => { const P = window.__archives.play, G = P.game; return P.P.list.length === (G.discs || G.men).length; }, null, { polling: 200, timeout: 20000 }); await leave(); // the table shows what the rules have, once the discs are still
+  }
   // Renju, at the Gomoku table: a point black may not play has no ring.
   await sit('gomoku'); await sleep(1500); await yourTurn(); assert.ok(await page.evaluate(() => { const G = window.__archives.play.game; G.setVariant('renju'); G.b.fill(0); for (const [r, c] of [[7, 5], [7, 6], [5, 7], [6, 7]]) G.b[r * 15 + c] = 1; G.ply = 8; const ok = !G.legal(0).some(m => m.at === 7 * 15 + 7); G.setVariant('free'); return ok && G.legal(0).some(m => m.at === 7 * 15 + 7); })); await leave();
 });

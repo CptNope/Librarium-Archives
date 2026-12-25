@@ -6545,9 +6545,9 @@ const STOPS = [
     eyebrow: 'Wing V · Librarium Archives', status: null, begin: 'mansion',
     body: [
       'With cheap colour printing, board games became products. Publishers in Salem, Springfield, London and Ravensburg sold games about virtue, money and getting ahead, and inventors patented their ideas. This wing runs from the first American board games to the ancestors of games still on the shelf, and ends with Librarium\'s own.',
-      'All twenty-eight tables are open: Agon, the Mansion of Happiness, Poker, Euchre, Conquian, the Checkered Game of Life, Pinochle, Reversi, Halma, Hearts, Dots and Boxes, Chinese checkers, Kriegspiel, the Landlord\'s Game, Touring, L\'Attaque, Gin Rummy, Belote, Contract Bridge, Salvo, Crazy Eights, Spades, Canasta, Kalah, Hex, Pig, Four in a Row and Shut the Box.'
+      'All twenty-nine tables are open: Agon, the Mansion of Happiness, Poker, Euchre, Conquian, the Checkered Game of Life, Crokinole, Pinochle, Reversi, Halma, Hearts, Dots and Boxes, Chinese checkers, Kriegspiel, the Landlord\'s Game, Touring, L\'Attaque, Gin Rummy, Belote, Contract Bridge, Salvo, Crazy Eights, Spades, Canasta, Kalah, Hex, Pig, Four in a Row and Shut the Box.'
     ],
-    facts: [['Tables', 'Agon, Mansion of Happiness, Poker, Euchre, Conquian, Checkered Game of Life, Pinochle, Reversi, Halma, Hearts, Dots and Boxes, Chinese checkers, Kriegspiel, the Landlord\'s Game, Touring, L\'Attaque, Gin Rummy, Belote, Contract Bridge, Salvo, Crazy Eights, Spades, Canasta, Kalah, Hex, Pig, Four in a Row, Shut the Box']],
+    facts: [['Tables', 'Agon, Mansion of Happiness, Poker, Euchre, Conquian, Checkered Game of Life, Crokinole, Pinochle, Reversi, Halma, Hearts, Dots and Boxes, Chinese checkers, Kriegspiel, the Landlord\'s Game, Touring, L\'Attaque, Gin Rummy, Belote, Contract Bridge, Salvo, Crazy Eights, Spades, Canasta, Kalah, Hex, Pig, Four in a Row, Shut the Box']],
   },
   { id: 'agon', wing: 5, title: 'Agon', short: 'Agon (the Queen\'s Guards)', date: '1842 CE', rail: 'Agon',
     eyebrow: 'London · the Queen\'s Guards', status: ['known', 'Rules survive in print'], game: 'agon',
@@ -6608,6 +6608,16 @@ const STOPS = [
     ],
     facts: [['Maker', 'Milton Bradley'], ['Board', '8 × 8, 32 squares in play'], ['Moves', 'A teetotum: up, across or diagonally'], ['Goal', 'First to 100 points'], ['Sold', 'Over 45,000 by 1861']],
     build: buildCheckeredLife },
+  { id: 'crokinole', wing: 5, title: 'Crokinole', date: 'by 1876 CE', rail: 'Crokinole',
+    eyebrow: 'Ontario · flicked discs', status: ['known', 'Still played'], game: 'crokinole',
+    body: [
+      'A round board, a dozen discs each, and a fingernail. Players flick their discs from the edge towards the middle, past eight pegs, and try to knock the other side\'s away. A disc that drops into the hole at the centre is worth twenty.',
+      'The oldest board known was made in Perth County, Ontario, by Eckhardt Wettlaufer, as a present for his son\'s fifth birthday, in 1875 or 1876. It is now at the Schneider Haus in Kitchener. He was not the first to play: other boards of the 1870s have turned up nearby, and M. B. Ross of New York patented one in 1880. Nobody knows where the game began. Its name seems to come from the French croquignole, a flick of the finger.',
+      'It stayed a farmhouse and church-hall game in Ontario for a century. Since 1999 a world championship has been held each June at Tavistock, close to where the oldest board was made.'
+    ],
+    facts: [['Players', 'Two, or four as partners'], ['Pieces', 'Twelve discs a side, eight pegs'], ['Scores', '5, 10, 15, and 20 in the hole'], ['Must', 'Hit the other side\'s disc, if there is one']],
+    note: 'The board has the size and rings of a tournament board. How fast it is, and how far a shot strays, are the hall\'s choice.',
+    build: buildCrokinole },
   { id: 'pinochle', wing: 5, title: 'Pinochle', date: 'late 1800s CE', rail: 'Pinochle',
     eyebrow: 'America, from Binokel', status: ['known', 'Still played'], game: 'pinochle',
     body: [
@@ -6809,9 +6819,9 @@ const STOPS = [
     eyebrow: 'Wing VI · Librarium Archives', status: null, begin: 'mutorere',
     body: [
       'The other wings follow one long road, from Egypt and Mesopotamia through Europe to the shop shelf. But play has many homelands. This wing gathers games from the Pacific, Africa, Asia and the Americas: some ancient, some first written down by visitors, most still played today.',
-      'All thirty-four tables are open: Mū tōrere from Aotearoa New Zealand, Shogi, Gomoku, Sugoroku and Hanafuda from Japan, Ganjifa from Mughal India, Ma Diao, Tien Gow, Sic Bo, Dou Dizhu and Jungle from China, Teen Patti from India, Zohn Ahl from the Kiowa, Puluc from the Maya, Liar\'s Dice from the Andes, Generala from Latin America, Truco from Argentina and Uruguay, Adugo from the Bororo of Brazil, Nard from Iran and the Caucasus, Toguz Korgool from Kyrgyzstan, Makruk from Thailand, Bagh-chal from Nepal, Sixteen Soldiers from Sri Lanka and Bangladesh, Sungka from the Philippines, Surakarta from Java, Kōnane from Hawaiʻi, Yut Nori and Janggi from Korea, Fanorona from Madagascar, Bao from the Swahili coast, Morabaraba from southern Africa, Dara from Nigeria and Niger, and Seega and Tâb from Egypt.'
+      'All thirty-five tables are open: Mū tōrere from Aotearoa New Zealand, Shogi, Gomoku, Sugoroku and Hanafuda from Japan, Ganjifa from Mughal India, Ma Diao, Tien Gow, Sic Bo, Dou Dizhu and Jungle from China, Teen Patti and Carrom from India, Zohn Ahl from the Kiowa, Puluc from the Maya, Liar\'s Dice from the Andes, Generala from Latin America, Truco from Argentina and Uruguay, Adugo from the Bororo of Brazil, Nard from Iran and the Caucasus, Toguz Korgool from Kyrgyzstan, Makruk from Thailand, Bagh-chal from Nepal, Sixteen Soldiers from Sri Lanka and Bangladesh, Sungka from the Philippines, Surakarta from Java, Kōnane from Hawaiʻi, Yut Nori and Janggi from Korea, Fanorona from Madagascar, Bao from the Swahili coast, Morabaraba from southern Africa, Dara from Nigeria and Niger, and Seega and Tâb from Egypt.'
     ],
-    facts: [['Tables', 'Mū tōrere, Shogi, Gomoku, Sugoroku, Hanafuda, Ganjifa, Ma Diao, Tien Gow, Sic Bo, Teen Patti, Dou Dizhu, Jungle, Zohn Ahl, Puluc, Liar\'s Dice, Truco, Generala, Adugo, Nard, Toguz Korgool, Makruk, Bagh-chal, Sixteen Soldiers, Sungka, Surakarta, Kōnane, Yut Nori, Janggi, Fanorona, Bao, Morabaraba, Dara, Seega, Tâb']],
+    facts: [['Tables', 'Mū tōrere, Shogi, Gomoku, Sugoroku, Hanafuda, Ganjifa, Ma Diao, Tien Gow, Sic Bo, Teen Patti, Carrom, Dou Dizhu, Jungle, Zohn Ahl, Puluc, Liar\'s Dice, Truco, Generala, Adugo, Nard, Toguz Korgool, Makruk, Bagh-chal, Sixteen Soldiers, Sungka, Surakarta, Kōnane, Yut Nori, Janggi, Fanorona, Bao, Morabaraba, Dara, Seega, Tâb']],
   },
   { id: 'mutorere', wing: 6, title: 'Mū tōrere', date: 'first described in 1917', rail: 'Mū tōrere',
     eyebrow: 'Aotearoa New Zealand · Māori', status: ['known', 'Still played'], game: 'mutorere',
@@ -6902,6 +6912,16 @@ const STOPS = [
     ],
     facts: [['Players', 'Two to six here'], ['Pack', 'Fifty-two cards, three each'], ['Best hand', 'Three aces'], ['Goal', 'Win the pot, with the cards or without']],
     build: buildTeenPatti },
+  { id: 'carrom', wing: 6, title: 'Carrom', date: 'traditional', rail: 'Carrom',
+    eyebrow: 'India · the striker', status: ['known', 'Still played'], game: 'carrom',
+    body: [
+      'Carrom is billiards for a tabletop, with a finger for a cue. Each side flicks a heavy striker from between its base lines to send nine wooden men into the corner pockets. The red queen is worth three points, but only to a player who pockets a man of their own straight after her.',
+      'It comes from the Indian subcontinent, and nobody has shown when it began. State competitions were held in India in the early 20th century, and Sri Lanka was playing tournaments by 1935. The International Carrom Federation was formed at Chennai in 1988, and set down the laws used at this table.',
+      'A fine powder is dusted over the board so that the men glide. North America has a carrom of its own, developed around 1890 and sold in the form Henry L. Haskell gave it.'
+    ],
+    facts: [['Players', 'Two, or four as partners'], ['Pieces', 'Nine men a side, the queen, the striker'], ['Board', '74 cm square, with four pockets'], ['Win', 'All nine in, and the queen covered']],
+    note: 'The hall puts back the men that come out as dues, and leaves out the laws about hands, time and the umpire.',
+    build: buildCarrom },
   { id: 'doudizhu', wing: 6, title: 'Dou Dizhu', date: '20th century CE', rail: 'Dou Dizhu',
     eyebrow: 'China · fight the landlord', status: ['known', 'Still played'], game: 'doudizhu',
     body: [
@@ -7278,7 +7298,7 @@ const SENET = Object.assign(SENET_RULES, {
   pieceH: 0,
 });
 const R = window.LibrariumRules;
-const GAMES = { hope: R.hope, asalto: R.asalto, agon: R.agon, fourrow: R.fourrow, bulls: R.bulls, sugoroku: R.sugoroku, belote: R.belote, canasta: R.canasta, teenpatti: R.teenpatti, doudizhu: R.doudizhu, oldmaid: R.oldmaid, eights: R.eights, briscola: R.briscola, truco: R.truco, craps: R.craps, crown: R.crown, sicbo: R.sicbo, pig: R.pig, baccarat: R.baccarat, noughts: R.noughts, shutbox: R.shutbox, roulette: R.roulette, lotto: R.lotto, sprouts: R.sprouts, tangram: R.tangram, icosian: R.icosian, nim: R.nim, kayles: R.kayles, sim: R.sim, hanoi: R.hanoi, fifteen: R.fifteen, ur: UR, senet: SENET, morris: R.morris, oware: R.oware, brandubh: R.brandubh, tables: R.tables, shatranj: R.shatranj, foxgeese: R.foxgeese, draughts: R.draughts, goose: R.goose, reversi: R.reversi, dotsboxes: R.dotsboxes, halma: R.halma, go: R.go, alquerque: R.alquerque, xiangqi: R.xiangqi, snakes: R.snakes, tarocchi: R.tarocchi, mutorere: R.mutorere, konane: R.konane, fanorona: R.fanorona, chess: R.chess, shogi: R.shogi, yut: R.yut, pachisi: R.pachisi, mahjong: R.mahjong, bao: R.bao, landlord: R.landlord, chinese: R.chinese, hex: R.hex, gomoku: R.gomoku, dominoes: R.dominoes, tablut: R.tablut, makruk: R.makruk, kalah: R.kalah, cribbage: R.cribbage, morabaraba: R.morabaraba, ludo: R.ludo, janggi: R.janggi, chaturaji: R.chaturaji, seega: R.seega, tab: R.tab, baghchal: R.baghchal, fourseasons: R.fourseasons, hounds: R.hounds, latrunculi: R.latrunculi, patolli: R.patolli, mansion: R.mansion, lifegame: R.lifegame, jungle: R.jungle, chaturanga: R.chaturanga, whist: R.whist, rithmo: R.rithmo, lewischess: R.lewischess, courier: R.courier, hazard: R.hazard, piquet: R.piquet, bezique: R.bezique, scopa: R.scopa, euchre: R.euchre, patience: R.patience, karnoffel: R.karnoffel, ombre: R.ombre, conquian: R.conquian, cassino: R.cassino, hearts: R.hearts, pinochle: R.pinochle, skat: R.skat, nard: R.nard, xii: R.xii, koikoi: R.koikoi, idraughts: R.idraughts, hnefatafl: R.hnefatafl, primero: R.primero, madiao: R.madiao, popejoan: R.popejoan, nainjaune: R.nainjaune, bellhammer: R.bellhammer, lattaque: R.lattaque, ganjifa: R.ganjifa, zohnahl: R.zohnahl, faro: R.faro, ecarte: R.ecarte, gin: R.gin, spades: R.spades, bridge: R.bridge, touring: R.touring, puluc: R.puluc, salvo: R.salvo, poker: R.poker, mehen: R.mehen, surakarta: R.surakarta, vingtun: R.vingtun, liubo: R.liubo, pegs: R.pegs, dudo: R.dudo, dara: R.dara, adugo: R.adugo, toguz: R.toguz, sholo: R.sholo, sungka: R.sungka, durak: R.durak, generala: R.generala, tiengow: R.tiengow, kriegspiel: R.kriegspiel };
+const GAMES = { crokinole: R.crokinole, carrom: R.carrom, hope: R.hope, asalto: R.asalto, agon: R.agon, fourrow: R.fourrow, bulls: R.bulls, sugoroku: R.sugoroku, belote: R.belote, canasta: R.canasta, teenpatti: R.teenpatti, doudizhu: R.doudizhu, oldmaid: R.oldmaid, eights: R.eights, briscola: R.briscola, truco: R.truco, craps: R.craps, crown: R.crown, sicbo: R.sicbo, pig: R.pig, baccarat: R.baccarat, noughts: R.noughts, shutbox: R.shutbox, roulette: R.roulette, lotto: R.lotto, sprouts: R.sprouts, tangram: R.tangram, icosian: R.icosian, nim: R.nim, kayles: R.kayles, sim: R.sim, hanoi: R.hanoi, fifteen: R.fifteen, ur: UR, senet: SENET, morris: R.morris, oware: R.oware, brandubh: R.brandubh, tables: R.tables, shatranj: R.shatranj, foxgeese: R.foxgeese, draughts: R.draughts, goose: R.goose, reversi: R.reversi, dotsboxes: R.dotsboxes, halma: R.halma, go: R.go, alquerque: R.alquerque, xiangqi: R.xiangqi, snakes: R.snakes, tarocchi: R.tarocchi, mutorere: R.mutorere, konane: R.konane, fanorona: R.fanorona, chess: R.chess, shogi: R.shogi, yut: R.yut, pachisi: R.pachisi, mahjong: R.mahjong, bao: R.bao, landlord: R.landlord, chinese: R.chinese, hex: R.hex, gomoku: R.gomoku, dominoes: R.dominoes, tablut: R.tablut, makruk: R.makruk, kalah: R.kalah, cribbage: R.cribbage, morabaraba: R.morabaraba, ludo: R.ludo, janggi: R.janggi, chaturaji: R.chaturaji, seega: R.seega, tab: R.tab, baghchal: R.baghchal, fourseasons: R.fourseasons, hounds: R.hounds, latrunculi: R.latrunculi, patolli: R.patolli, mansion: R.mansion, lifegame: R.lifegame, jungle: R.jungle, chaturanga: R.chaturanga, whist: R.whist, rithmo: R.rithmo, lewischess: R.lewischess, courier: R.courier, hazard: R.hazard, piquet: R.piquet, bezique: R.bezique, scopa: R.scopa, euchre: R.euchre, patience: R.patience, karnoffel: R.karnoffel, ombre: R.ombre, conquian: R.conquian, cassino: R.cassino, hearts: R.hearts, pinochle: R.pinochle, skat: R.skat, nard: R.nard, xii: R.xii, koikoi: R.koikoi, idraughts: R.idraughts, hnefatafl: R.hnefatafl, primero: R.primero, madiao: R.madiao, popejoan: R.popejoan, nainjaune: R.nainjaune, bellhammer: R.bellhammer, lattaque: R.lattaque, ganjifa: R.ganjifa, zohnahl: R.zohnahl, faro: R.faro, ecarte: R.ecarte, gin: R.gin, spades: R.spades, bridge: R.bridge, touring: R.touring, puluc: R.puluc, salvo: R.salvo, poker: R.poker, mehen: R.mehen, surakarta: R.surakarta, vingtun: R.vingtun, liubo: R.liubo, pegs: R.pegs, dudo: R.dudo, dara: R.dara, adugo: R.adugo, toguz: R.toguz, sholo: R.sholo, sungka: R.sungka, durak: R.durak, generala: R.generala, tiengow: R.tiengow, kriegspiel: R.kriegspiel };
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
 
 /* --------------------------------------------------------- tweens */
@@ -8846,6 +8866,57 @@ function buildSugoroku(group) {
   const y = TOP + 0.0128, PW = 1920; topPlane(group, W, D, y, tex(PW, Math.round(PW * D / W), (g, w, h) => sgkSheet(g, w, h)), { roughness: 0.85 });
   return y;
 }
+/* --- Crokinole and Carrom (0.97.0): the two boards, their discs, and the presenter the flicking games share.
+ * The engines work in millimetres; each board has its scale (S). */
+const CK = { S: 0.00136, y: TOP + 0.034, h: 0.0095 }, CR = { S: 0.00122, y: TOP + 0.022, h: 0.0085 };
+const flickDisc = (r, h, color, ring, rough = 0.38) => {
+  const o = new THREE.Group(), mat = new THREE.MeshStandardMaterial({ color, roughness: rough }), e = Math.min(0.0016, h / 3);
+  o.add(new THREE.Mesh(new THREE.LatheGeometry([[0, 0], [r - e, 0], [r, e], [r, h - e], [r - e, h], [0, h]].map(([x, y]) => new THREE.Vector2(x, y)), 34), mat));
+  if (ring) { const t = new THREE.Mesh(new THREE.RingGeometry(r * 0.48, r * 0.6, 34), new THREE.MeshStandardMaterial({ color: ring, roughness: 0.5 })); t.rotation.x = -Math.PI / 2; t.position.y = h + 0.0004; o.add(t); }
+  o.userData.mats = [mat]; return o;
+};
+function crokinoleTop(g, n) { // the round field, painted: three rings, four quarters, the hole
+  const D = window.LibrariumRules.crokinole.DIM, k = n / 2 / D.edge, c = n / 2, ring = (r, w, col = '#2a1609') => { g.beginPath(); g.arc(c, c, r * k, 0, Math.PI * 2); g.lineWidth = w * k; g.strokeStyle = col; g.stroke(); };
+  g.clearRect(0, 0, n, n); g.save(); g.beginPath(); g.arc(c, c, c - 1, 0, Math.PI * 2); g.clip(); woodGrain(g, n, n, '#c99a5a', 'rgba(110,60,20,.4)');
+  g.beginPath(); g.arc(c, c, D.R15 * k, 0, Math.PI * 2); g.fillStyle = 'rgba(120,58,20,.28)'; g.fill();
+  ring(D.R5, 3); ring(D.R10, 2.4); ring(D.R15, 2.4);
+  g.strokeStyle = '#2a1609'; g.lineWidth = 2.2 * k; for (let q = 0; q < 4; q++) { const a = Math.PI / 4 + q * Math.PI / 2; g.beginPath(); g.moveTo(c + Math.cos(a) * D.R10 * k, c + Math.sin(a) * D.R10 * k); g.lineTo(c + Math.cos(a) * D.R5 * k, c + Math.sin(a) * D.R5 * k); g.stroke(); }
+  g.fillStyle = '#2a1609'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `600 ${15 * k}px Georgia, serif`; for (const [r, t] of [[84, '15'], [152, '10'], [254, '5']]) for (const s of [1, -1]) { g.save(); g.translate(c, c); if (s < 0) g.rotate(Math.PI); g.fillText(t, 0, r * k); g.restore(); }
+  const h = g.createRadialGradient(c, c, 0, c, c, D.hole * k); h.addColorStop(0, '#3a1f0c'); h.addColorStop(0.8, '#1c0d04'); h.addColorStop(1, '#0c0502'); g.beginPath(); g.arc(c, c, D.hole * k, 0, Math.PI * 2); g.fillStyle = h; g.fill(); g.restore();
+}
+function buildCrokinole(group) {
+  const D = window.LibrariumRules.crokinole.DIM, S = CK.S, wood = new THREE.MeshStandardMaterial({ color: 0x5a3017, roughness: 0.5 }), dark = new THREE.MeshStandardMaterial({ color: 0x2c160a, roughness: 0.7 }), out = 0.5;
+  const cyl = (r, h, y, m, seg = 72) => { const o = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, seg), m); o.position.y = y; group.add(o); return o; };
+  cyl(out, 0.014, TOP + 0.007, dark); cyl(D.edge * S, 0.02, CK.y - 0.0105, wood); // the ditch, and the raised field in it
+  const rim = new THREE.Mesh(new THREE.LatheGeometry([[out - 0.004, 0], [out + 0.018, 0], [out + 0.018, 0.034], [out + 0.007, 0.04], [out - 0.004, 0.034], [out - 0.004, 0]].map(([x, y]) => new THREE.Vector2(x, y)), 72), wood); rim.position.y = TOP; group.add(rim);
+  topPlane(group, D.edge * 2 * S, D.edge * 2 * S, CK.y + 0.0004, tex(1500, 1500, g => crokinoleTop(g, 1500)), { roughness: 0.4, transparent: true, color: 0xcbb596 });
+  for (const [x, z, r] of D.pegs) { const p = new THREE.Mesh(new THREE.CylinderGeometry(r * S, r * S, 0.017, 14), new THREE.MeshStandardMaterial({ color: 0x1e0f07, roughness: 0.4 })); p.position.set(x * S, CK.y + 0.0085, z * S); group.add(p); }
+  const shown = []; [[0, 20, 40], [1, -48, 62], [0, 120, 90], [1, -150, -80], [1, 60, -190], [0, -90, 230], [0, 235, -60]].forEach(([o, x, z]) => { const m = crokinoleDisc(o); m.position.set(x * S, CK.y + 0.0006, z * S); group.add(m); shown.push(m); });
+  for (let k = 0; k < 5; k++) for (const o of [0, 1]) { const m = crokinoleDisc(o), a = (o ? -Math.PI / 2 : Math.PI / 2) + (k - 2) * 0.105; m.position.set(Math.cos(a) * 0.474, TOP + 0.0145, Math.sin(a) * 0.474); group.add(m); shown.push(m); }
+  group.userData.display = shown; return CK.y;
+}
+const crokinoleDisc = o => flickDisc(15.9 * CK.S, CK.h, o ? 0x0d0503 : 0xcfa860, o ? 0x5a3214 : 0x6e4418);
+function carromTop(g, n) { // the plywood field: base lines with their red ends, arrows, and the rose at the centre
+  const D = window.LibrariumRules.carrom.DIM, k = n / 740, c = n / 2, ink = '#1f120a', red = '#a12a1c';
+  woodGrain(g, n, n, '#dcb678', 'rgba(150,95,40,.35)'); g.save(); g.translate(c, c); g.scale(k, k); g.lineCap = 'butt';
+  const circ = (x, y, r, fill, w) => { g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); if (fill) { g.fillStyle = fill; g.fill(); } if (w) { g.lineWidth = w; g.strokeStyle = ink; g.stroke(); } };
+  for (let q = 0; q < 4; q++) {
+    g.save(); g.rotate(q * Math.PI / 2); g.strokeStyle = ink; g.lineWidth = 5; g.beginPath(); g.moveTo(-219, 268.5); g.lineTo(219, 268.5); g.stroke(); g.lineWidth = 1.6; g.beginPath(); g.moveTo(-219, 236.7); g.lineTo(219, 236.7); g.stroke();
+    for (const s of [-1, 1]) { circ(s * 219, 252.6, 15.9, '#dcb678', 1.6); circ(s * 219, 252.6, 12.7, red, 0); }
+    g.rotate(Math.PI / 4); g.lineWidth = 1.5; g.beginPath(); g.moveTo(0, 175); g.lineTo(0, 415); g.stroke(); g.beginPath(); g.moveTo(-6, 403); g.lineTo(0, 417); g.lineTo(6, 403); g.fillStyle = ink; g.fill(); g.beginPath(); g.arc(0, 175, 30, Math.PI * 0.62, Math.PI * 2.38); g.stroke(); g.restore();
+  }
+  circ(0, 0, 85, 'rgba(161,42,28,.14)', 1.6); for (let i = 0; i < 16; i++) { g.save(); g.rotate(i * Math.PI / 8); g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(13, -38, 0, -80); g.quadraticCurveTo(-13, -38, 0, 0); g.fillStyle = i % 2 ? red : ink; g.globalAlpha = 0.75; g.fill(); g.restore(); } g.globalAlpha = 1; circ(0, 0, 15.9, red, 1.6); g.restore();
+}
+function buildCarrom(group) {
+  const D = window.LibrariumRules.carrom.DIM, S = CR.S, H = D.half * S, F = 0.062, wood = new THREE.MeshStandardMaterial({ map: tex(512, 128, (g, w, h) => woodGrain(g, w, h, '#4a2412', 'rgba(20,6,0,.5)')), roughness: 0.42 }), black = new THREE.MeshBasicMaterial({ color: 0x080402 });
+  const base = new THREE.Mesh(new THREE.BoxGeometry(H * 2 + F * 2, 0.02, H * 2 + F * 2), wood); base.position.y = TOP + 0.0105; group.add(base);
+  for (const s of [-1, 1]) { const a = new THREE.Mesh(new THREE.BoxGeometry(H * 2 + F * 2, 0.04, F), wood); a.position.set(0, TOP + 0.0215, s * (H + F / 2)); group.add(a); const b = new THREE.Mesh(new THREE.BoxGeometry(F, 0.04, H * 2), wood); b.position.set(s * (H + F / 2), TOP + 0.0215, 0); group.add(b); }
+  topPlane(group, H * 2, H * 2, CR.y, tex(1500, 1500, g => carromTop(g, 1500)), { roughness: 0.45, color: 0xcbb596 });
+  for (const [x, z] of D.pockets) { const p = new THREE.Mesh(new THREE.CircleGeometry(D.pocket * S, 36), black); p.rotation.x = -Math.PI / 2; p.position.set(x * S, CR.y + 0.0005, z * S); group.add(p); }
+  const shown = window.LibrariumRules.carrom.START.map(([c, x, z]) => { const m = carromMan(c); m.position.set(x * S, CR.y + 0.0008, z * S); group.add(m); return m; }), st = carromMan(3); st.position.set(-60 * S, CR.y + 0.0008, D.base * S); group.add(st); shown.push(st);
+  group.userData.display = shown; return CR.y;
+}
+const carromMan = c => (c === 3 ? flickDisc(20.65 * CR.S, CR.h * 1.1, 0xd8d4c8, 0x1c4470, 0.18) : flickDisc(15.5 * CR.S, CR.h, [0xd6b878, 0x0d0604, 0x8c0c08][c], [0x7e5a26, 0x4a2c18, 0xc87868][c]));
 /* The thirty-six pictures of the Game of Hope, drawn for the hall in the manner of a hand-coloured print (no old card
  * is copied). HOPE_ART[n] is a list of [fill, path, line width, line colour] in a box 100 by 100, as SVG path data, so
  * that the table (Path2D) and the printed sheets (tools/pnp/games-hope.mjs, which reads this file) share them. */
@@ -15360,6 +15431,52 @@ const SUGOROKU = Object.assign(window.LibrariumRules.sugoroku, {
   scores() { return multiScores(s => this.pos[s][0], 'stations of 54'); },
   winText(pl) { return pl === 0 && !this.names ? 'You came to Kyoto first.' : `${this.who(pl)} came to Kyoto first.`; },
 });
+/* The presenter for Crokinole and Carrom. The rules work a shot out once with its path (run), the discs are moved along
+ * it, and then the rules play it (apply): the same sums, so they land in the same places. The aiming itself is in 23d-flick.js. */
+function flickPresenter(G, o) {
+  const at = (x, z, y = 0.0008) => V3(x * o.S, o.y + y, z * o.S);
+  return {
+    camW: o.camW, camD: o.camD, camElev: 64, get camZ() { return camera.aspect < 0.95 ? 0.2 : 0.05; }, // on a phone the board stands higher, clear of the sliders
+    get camX() { return camera.aspect > 1.2 ? 0.14 : 0; }, // and on a wide screen a little to the left, clear of the panel
+    scale: o.S, surface: o.y, G,
+    intro() { return (o.intro ? o.intro() + ' ' : '') + this.prompt(); },
+    // How to flick, for the first two shots; after that, what the shot has to do.
+    prompt: () => { const how = (touchUI ? 'Pull back from your disc and let go to flick it.' : 'Pull back from your disc with the mouse and let go to flick it, or use the sliders.') + ' Drag it along the line to move it.', want = o.want(); return (play.turnNo || 0) < 3 ? `${want} ${how}` : want; },
+    setup(ex) { clsShow(ex, false); clsClear(ex); this.ex = ex; this.shooter = null; this.list = []; this.tray = []; this.lay(); },
+    leave(ex) { flickStop(); clsClear(ex); clsShow(ex, true); },
+    add(mesh, v) { mesh.position.copy(v); this.ex.group.add(mesh); this.ex.pieces.push(mesh); return mesh; },
+    drop(mesh) { if (!mesh) return; mesh.parent && mesh.parent.remove(mesh); const i = this.ex.pieces.indexOf(mesh); if (i >= 0) this.ex.pieces.splice(i, 1); },
+    // Everything as the rules have it.
+    lay() { for (const m of this.list.concat(this.tray)) this.drop(m); this.list = o.discs().map(([k, x, z]) => this.add(o.make(k), at(x, z))); this.tray = o.tray().map(([k, v]) => this.add(o.make(k), v)); },
+    // The disc about to be flicked, at p along its player's line.
+    set(pl, p) { const [x, z] = G.spot(pl, p); if (!this.shooter) this.shooter = this.add(o.make(o.shot(pl)), at(x, z)); this.shooter.position.copy(at(x, z)); return this.shooter; },
+    meshesFor: () => [], ringFor: () => null,
+    async play(m) {
+      const tok = play.token, frames = [], me = this.set(m.pl, m.p), all = this.list.concat([me]), R = G.run(m, frames), n = frames.length; let last = frames[0], lost = new Set();
+      if (m.pl !== ME() || play.replaying) await wait(260); if (tok !== play.token) return {};
+      const sink = i => { lost.add(i); const mesh = all[i], y = mesh.position.y; if (R.D[i].out === 'ditch') { const q = Math.hypot(mesh.position.x, mesh.position.z) || 1, k = 0.476 / q; hop(mesh, V3(mesh.position.x * k, TOP + 0.0145, mesh.position.z * k), 0.22, 0.012); } else tween(0.2, k => { mesh.position.y = y - k * 0.02; mesh.scale.setScalar(1 - k * 0.25); }).then(() => { mesh.visible = false; }); };
+      const put = f => { const i = Math.min(n - 1, f | 0), a = frames[i], b = frames[Math.min(n - 1, i + 1)], u = f - i; a.forEach((p, k) => { if (!p) { if (!lost.has(k)) { const v = last[k]; if (v) all[k].position.copy(at(v[0], v[1])); sink(k); } return; } const q = b[k] || p; all[k].position.copy(at(p[0] + (q[0] - p[0]) * u, p[1] + (q[1] - p[1]) * u)); }); last = a.map((p, k) => p || last[k]); };
+      if (sfx.flick) sfx.flick(m.v / G.VMAX);
+      await tween(Math.max(0.1, n / 60), k => { if (tok === play.token) put(k * (n - 1)); }, k => k); if (tok !== play.token) return {};
+      const res = G.apply(m); this.shooter = null; await wait(R.D.some(d => d.out === 'foul' || d.out === 'line') ? 420 : 200); if (tok !== play.token) return res;
+      this.drop(me); this.lay(); return res;
+    },
+    score: o.score,
+  };
+}
+const CROKINOLE_P = flickPresenter(window.LibrariumRules.crokinole, {
+  S: CK.S, y: CK.y, camW: 1.06, camD: 0.6, make: crokinoleDisc, shot: pl => pl, discs: () => GAMES.crokinole.discs,
+  // Discs still to play lie in the ditch before each player; twenties stand in a row beside the board.
+  tray() { const G = GAMES.crokinole, out = []; for (const pl of [0, 1]) { const n = G.left[pl] - (G.toMove === pl && !G.over ? 1 : 0); for (let k = 0; k < n; k++) { const a = (pl ? -Math.PI / 2 : Math.PI / 2) + (k - (n - 1) / 2) * 0.098; out.push([pl, V3(Math.cos(a) * 0.476, TOP + 0.0145, Math.sin(a) * 0.476)]); } for (let k = 0; k < G.twenties[pl]; k++) out.push([pl, V3((pl ? 1 : -1) * 0.56, TOP + (k % 4) * (CK.h + 0.0006), (pl ? -1 : 1) * (0.32 - ((k / 4) | 0) * 0.055))]); } return out; },
+  want() { const G = GAMES.crokinole, foe = 1 - G.toMove; return G.discs.some(d => d[0] === foe) ? 'Hit a disc of the other side.' : 'Stop in the middle circle, or drop into the hole for twenty.'; },
+  score: () => { const G = GAMES.crokinole, v = G.variant !== 'one' ? G.score : null, t = pl => `${G.sum(pl)}${v ? ` (${v[pl]})` : ''}`; return [['You', t(0)], ['Scribe', t(1)], v ? `round ${G.round}` : 'on the board']; },
+});
+const CARROM_P = flickPresenter(window.LibrariumRules.carrom, {
+  S: CR.S, y: CR.y, camW: 1.1, camD: 0.62, make: carromMan, shot: () => 3, discs: () => GAMES.carrom.men,
+  want() { const G = GAMES.carrom, c = G.col(G.toMove) ? 'black' : 'white'; return !G.broken ? `Break the men. Yours are the ${c} ones.` : G.queen === 'wait' ? `Cover the queen: pocket a ${c} man.` : `Pocket the ${c} men.`; },
+  tray() { const G = GAMES.carrom, out = []; for (const pl of [0, 1]) { const s = pl ? 1 : -1; for (let k = 0; k < G.pot[pl]; k++) out.push([G.col(pl), V3(s * (0.56 + ((k / 5) | 0) * 0.043), TOP + 0.0005, -s * (0.36 - (k % 5) * 0.043))]); if (G.queen === pl || (G.queen === 'wait' && G.toMove === pl)) out.push([2, V3(s * 0.56, TOP + 0.0005, -s * 0.12)]); } return out; },
+  score: () => { const G = GAMES.carrom, long = G.variant === 'game', t = pl => `${G.onBoard(pl)} left${G.queen === pl ? ' + queen' : ''}${long ? ` (${G.score[pl]})` : ''}`; return [['You', t(0)], ['Scribe', t(1)], long ? `board ${G.boardNo}` : '']; },
+});
 // The Game of Hope borrows the race presenter, with its own cards, the box of marks, and buttons for its two choices.
 const HOPE = Object.assign(window.LibrariumRules.hope, {
   camW: 0.98, pieceH: 0, sides: ['red pawn', 'blue pawn'],
@@ -15376,7 +15493,7 @@ const HOPE = Object.assign(window.LibrariumRules.hope, {
   winText(pl) { return pl === 0 && !this.names ? 'You reached the Anchor of Hope and take the box.' : `${this.who(pl)} reached the Anchor of Hope and takes the box.`; },
 });
 const HOPE_P = (() => { const P = racePresenter(HOPE), pawn = P.meshesFor; return { ...P, meshesFor(m) { return m.label ? [] : pawn.call(this, m); }, prompt: () => 'Throw when you are ready.', choosePrompt: () => 'The throw offers a choice: which will it be?' }; })();
-const PRES = { hope: HOPE_P, asalto: ASALTO_P, agon: AGON_P, fourrow: FOURROW_P, bulls: BULLS_P, sugoroku: racePresenter(SUGOROKU), belote: BELOTE_P, canasta: CANASTA_P, teenpatti: TEENPATTI_P, doudizhu: DOUDIZHU_P, oldmaid: OLDMAID_P, eights: EIGHTS_P, briscola: BRISCOLA_P, truco: TRUCO_P, craps: CRAPS_P, crown: CROWN_P, sicbo: SICBO_P, pig: PIG_P, baccarat: BACCARAT_P, noughts: NOUGHTS_P, shutbox: SHUTBOX_P, roulette: ROULETTE_P, lotto: LOTTO_P, sprouts: SPROUTS_P, tangram: TANGRAM_P, icosian: ICOSIAN_P, nim: NIM_P, kayles: KAYLES_P, sim: SIM_P, hanoi: HANOI_P, fifteen: FIFTEEN_P, ur: racePresenter(UR), senet: racePresenter(SENET), morris: MORRIS_P, oware: OWARE_P, brandubh: BRANDUBH_P, tables: TABLES_P, shatranj: SHATRANJ_P, foxgeese: FOXGEESE_P, draughts: DRAUGHTS_P, goose: racePresenter(GOOSE), reversi: REVERSI_P, dotsboxes: DOTS_P, halma: HALMA_P, go: GO_P, alquerque: ALQUERQUE_P, xiangqi: XIANGQI_P, snakes: racePresenter(SNAKES), tarocchi: TAROCCHI_P, mutorere: MUTORERE_P, konane: KONANE_P, fanorona: FANORONA_P, chess: CHESS_P, shogi: SHOGI_P, yut: YUT_P, pachisi: PACHISI_P, mahjong: MAHJONG_P, bao: BAO_P, landlord: LANDLORD_P, chinese: CHINESE_P, hex: HEX_P, gomoku: GOMOKU_P, dominoes: DOMINOES_P, tablut: TABLUT_P, makruk: MAKRUK_P, kalah: KALAH_P, cribbage: CRIBBAGE_P, morabaraba: MORABARABA_P, ludo: LUDO_P, janggi: JANGGI_P, chaturaji: CHATURAJI_P, seega: SEEGA_P, tab: TAB_P, baghchal: BAGHCHAL_P, fourseasons: FOURSEASONS_P, hounds: HOUNDS_P, latrunculi: LATRUNCULI_P, patolli: PATOLLI_P, mansion: MANSION_P, lifegame: LIFEGAME_P, jungle: JUNGLE_P, chaturanga: CHATURANGA_P, whist: WHIST_P, rithmo: RITHMO_P, lewischess: LEWIS_P, courier: COURIER_P, hazard: HAZARD_P, piquet: PIQUET_P, bezique: BEZIQUE_P, scopa: SCOPA_P, euchre: EUCHRE_P, patience: PATIENCE_P, karnoffel: KARNOFFEL_P, ombre: OMBRE_P, conquian: CONQUIAN_P, cassino: CASSINO_P, hearts: HEARTS_P, pinochle: PINOCHLE_P, skat: SKAT_P, nard: NARD_P, xii: XII_P, koikoi: KOIKOI_P, idraughts: IDRAUGHTS_P, hnefatafl: HNEFATAFL_P, primero: PRIMERO_P, madiao: MADIAO_P, popejoan: POPEJOAN_P, nainjaune: NAINJAUNE_P, bellhammer: BELLHAMMER_P, lattaque: LATTAQUE_P, ganjifa: GANJIFA_P, zohnahl: ZOHNAHL_P, faro: FARO_P, ecarte: ECARTE_P, gin: GIN_P, spades: SPADES_P, bridge: BRIDGE_P, touring: TOURING_P, puluc: PULUC_P, salvo: SALVO_P, poker: POKER_P, mehen: MEHEN_P, surakarta: SURAKARTA_P, vingtun: VINGTUN_P, liubo: LIUBO_P, pegs: PEGS_P, dudo: DUDO_P, dara: DARA_P, adugo: ADUGO_P, toguz: TOGUZ_P, sholo: SHOLO_P, sungka: SUNGKA_P, durak: DURAK_P, generala: GENERALA_P, tiengow: TIENGOW_P, kriegspiel: KRIEGSPIEL_P };
+const PRES = { crokinole: CROKINOLE_P, carrom: CARROM_P, hope: HOPE_P, asalto: ASALTO_P, agon: AGON_P, fourrow: FOURROW_P, bulls: BULLS_P, sugoroku: racePresenter(SUGOROKU), belote: BELOTE_P, canasta: CANASTA_P, teenpatti: TEENPATTI_P, doudizhu: DOUDIZHU_P, oldmaid: OLDMAID_P, eights: EIGHTS_P, briscola: BRISCOLA_P, truco: TRUCO_P, craps: CRAPS_P, crown: CROWN_P, sicbo: SICBO_P, pig: PIG_P, baccarat: BACCARAT_P, noughts: NOUGHTS_P, shutbox: SHUTBOX_P, roulette: ROULETTE_P, lotto: LOTTO_P, sprouts: SPROUTS_P, tangram: TANGRAM_P, icosian: ICOSIAN_P, nim: NIM_P, kayles: KAYLES_P, sim: SIM_P, hanoi: HANOI_P, fifteen: FIFTEEN_P, ur: racePresenter(UR), senet: racePresenter(SENET), morris: MORRIS_P, oware: OWARE_P, brandubh: BRANDUBH_P, tables: TABLES_P, shatranj: SHATRANJ_P, foxgeese: FOXGEESE_P, draughts: DRAUGHTS_P, goose: racePresenter(GOOSE), reversi: REVERSI_P, dotsboxes: DOTS_P, halma: HALMA_P, go: GO_P, alquerque: ALQUERQUE_P, xiangqi: XIANGQI_P, snakes: racePresenter(SNAKES), tarocchi: TAROCCHI_P, mutorere: MUTORERE_P, konane: KONANE_P, fanorona: FANORONA_P, chess: CHESS_P, shogi: SHOGI_P, yut: YUT_P, pachisi: PACHISI_P, mahjong: MAHJONG_P, bao: BAO_P, landlord: LANDLORD_P, chinese: CHINESE_P, hex: HEX_P, gomoku: GOMOKU_P, dominoes: DOMINOES_P, tablut: TABLUT_P, makruk: MAKRUK_P, kalah: KALAH_P, cribbage: CRIBBAGE_P, morabaraba: MORABARABA_P, ludo: LUDO_P, janggi: JANGGI_P, chaturaji: CHATURAJI_P, seega: SEEGA_P, tab: TAB_P, baghchal: BAGHCHAL_P, fourseasons: FOURSEASONS_P, hounds: HOUNDS_P, latrunculi: LATRUNCULI_P, patolli: PATOLLI_P, mansion: MANSION_P, lifegame: LIFEGAME_P, jungle: JUNGLE_P, chaturanga: CHATURANGA_P, whist: WHIST_P, rithmo: RITHMO_P, lewischess: LEWIS_P, courier: COURIER_P, hazard: HAZARD_P, piquet: PIQUET_P, bezique: BEZIQUE_P, scopa: SCOPA_P, euchre: EUCHRE_P, patience: PATIENCE_P, karnoffel: KARNOFFEL_P, ombre: OMBRE_P, conquian: CONQUIAN_P, cassino: CASSINO_P, hearts: HEARTS_P, pinochle: PINOCHLE_P, skat: SKAT_P, nard: NARD_P, xii: XII_P, koikoi: KOIKOI_P, idraughts: IDRAUGHTS_P, hnefatafl: HNEFATAFL_P, primero: PRIMERO_P, madiao: MADIAO_P, popejoan: POPEJOAN_P, nainjaune: NAINJAUNE_P, bellhammer: BELLHAMMER_P, lattaque: LATTAQUE_P, ganjifa: GANJIFA_P, zohnahl: ZOHNAHL_P, faro: FARO_P, ecarte: ECARTE_P, gin: GIN_P, spades: SPADES_P, bridge: BRIDGE_P, touring: TOURING_P, puluc: PULUC_P, salvo: SALVO_P, poker: POKER_P, mehen: MEHEN_P, surakarta: SURAKARTA_P, vingtun: VINGTUN_P, liubo: LIUBO_P, pegs: PEGS_P, dudo: DUDO_P, dara: DARA_P, adugo: ADUGO_P, toguz: TOGUZ_P, sholo: SHOLO_P, sungka: SUNGKA_P, durak: DURAK_P, generala: GENERALA_P, tiengow: TIENGOW_P, kriegspiel: KRIEGSPIEL_P };
 
 /* --------------------------------------------------------- camera */
 const cam = { pos: new THREE.Vector3(0, 1.62, 2.4), yaw: 0, pitch: -0.02 };
@@ -15432,6 +15549,7 @@ function flyToPlay(stop, dur = 1.4) {
   // A card table's view is aimed a little toward the player's own side, so their hand clears the message at
   // the foot of the screen (there is room to spare above the far hand).
   const center = V3(0, TOP + (P.camY || 0.05), 0.02 + (g.userData.cardTable ? CARD_TABLE_TOWARD : P.camZ || 0)); // (camY: a stand that rises from the table; camZ: a board that comes close to its player)
+  if (P.camX) center.add(V3(P.camX, 0, 0).applyAxisAngle(up, yaw)); // (camX: a board that makes room for a panel beside it)
   const pos = center.clone().add(V3(0, Math.sin(elev) * dist, Math.cos(elev) * dist).applyAxisAngle(up, yaw));
   play.camDist = dist;
   return flyTo(g.localToWorld(pos), g.localToWorld(center.clone().add(V3(0, 0, -0.03).applyAxisAngle(up, yaw))), dur);
@@ -15962,7 +16080,7 @@ const HOTSEAT = new Set(['gin', 'ecarte', 'scopa', 'cassino', 'conquian', 'pique
   // the games everybody knows
   'noughts', 'shutbox', 'roulette', 'lotto', 'craps', 'crown', 'sicbo', 'pig', 'baccarat', 'briscola', 'truco', 'canasta',
   // boards and pencils
-  'asalto', 'agon', 'fourrow', 'bulls', 'sugoroku', 'hope']);
+  'asalto', 'agon', 'fourrow', 'bulls', 'sugoroku', 'hope', 'crokinole', 'carrom']);
 // (At Faro a second punter may be a friend; alone at the table there is nobody to choose.)
 const friendOn = g => HOTSEAT.has(g.id) && ((store.opponent || {})[g.id] === 'friend') && !(g.playersDefault && playersChosen(g).n < 2);
 /* Tables where the number of players is chosen (an engine with maxPlayers): how many play, and for each seat
@@ -16699,6 +16817,7 @@ $('#lm-hintBtn').addEventListener('click', async () => {
     else plan = await scribe.plan(g, pl, 'sharp');
   } catch (e) { plan = null; } finally { R.setLevel(level); Object.assign(g, structuredClone(before)); }
   if (tok !== play.token || play.phase !== 'choose') return;
+  if (g.flick) { refreshAids(); if (plan && plan[0]) { play.hintCount++; flick.a = { p: plan[0].p, d: plan[0].d, v: plan[0].v }; flickShow(); setMsg(turnName(), 'The Scribe would aim like this. Press Flick to play it, or change it first.'); } return; }
   const want = plan && plan[0], keys = ['kind', 'from', 'to', 'c', 'card', 'place', 'pit', 'i', 'n', 'line', 'over', 'swap', 'pass', 'label', 'drop', 'promo'];
   const same = (a, b) => keys.every(k => JSON.stringify(a[k]) === JSON.stringify(b[k]));
   const whole = x => JSON.stringify(x, Object.keys(x).sort()); // the plan comes back from the worker as a copy: match it field by field
@@ -18094,7 +18213,7 @@ $('#lm-piecesBtn').addEventListener('click', () => { hudMenu(false); showPieces(
  * A long game against the Scribe is kept in this browser at the start of each of
  * your turns (between tricks, at card tables), and comes back when you sit down
  * again. Only the engine's own state is kept; the table is rebuilt from it. */
-const SAVE_OK = new Set(['asalto', 'agon', 'fourrow', 'bulls', 'belote', 'canasta', 'teenpatti', 'doudizhu', 'oldmaid', 'eights', 'briscola', 'truco', 'craps', 'crown', 'sicbo', 'pig', 'baccarat', 'noughts', 'shutbox', 'roulette', 'lotto', 'tangram', 'icosian', 'hanoi', 'fifteen', 'nim', 'kayles', 'sprouts', 'sim', 'ecarte', 'gin', 'touring', 'spades', 'bridge', 'primero', 'madiao', 'popejoan', 'poker', 'vingtun', 'dudo', 'durak', 'generala', 'tiengow', 'kriegspiel', 'nainjaune', 'bellhammer', 'lattaque', 'salvo', 'faro', 'hearts', 'pinochle', 'skat', 'karnoffel', 'ombre', 'ganjifa', 'conquian', 'cassino', 'chess', 'xiangqi', 'janggi', 'makruk', 'shatranj', 'chaturanga', 'lewischess', 'courier', 'rithmo', 'whist', 'piquet', 'bezique', 'scopa', 'euchre', 'patience', 'draughts', 'tablut', 'halma', 'reversi', 'idraughts', 'hnefatafl', 'jungle', 'mutorere', 'oware', 'kalah', 'go', 'morris', 'morabaraba', 'brandubh', 'foxgeese', 'dotsboxes', 'alquerque', 'konane', 'fanorona', 'shogi', 'bao', 'chinese', 'hex', 'gomoku', 'seega', 'baghchal', 'latrunculi', 'mahjong', 'surakarta', 'dara', 'adugo', 'toguz', 'sholo', 'sungka']);
+const SAVE_OK = new Set(['crokinole', 'carrom', 'asalto', 'agon', 'fourrow', 'bulls', 'belote', 'canasta', 'teenpatti', 'doudizhu', 'oldmaid', 'eights', 'briscola', 'truco', 'craps', 'crown', 'sicbo', 'pig', 'baccarat', 'noughts', 'shutbox', 'roulette', 'lotto', 'tangram', 'icosian', 'hanoi', 'fifteen', 'nim', 'kayles', 'sprouts', 'sim', 'ecarte', 'gin', 'touring', 'spades', 'bridge', 'primero', 'madiao', 'popejoan', 'poker', 'vingtun', 'dudo', 'durak', 'generala', 'tiengow', 'kriegspiel', 'nainjaune', 'bellhammer', 'lattaque', 'salvo', 'faro', 'hearts', 'pinochle', 'skat', 'karnoffel', 'ombre', 'ganjifa', 'conquian', 'cassino', 'chess', 'xiangqi', 'janggi', 'makruk', 'shatranj', 'chaturanga', 'lewischess', 'courier', 'rithmo', 'whist', 'piquet', 'bezique', 'scopa', 'euchre', 'patience', 'draughts', 'tablut', 'halma', 'reversi', 'idraughts', 'hnefatafl', 'jungle', 'mutorere', 'oware', 'kalah', 'go', 'morris', 'morabaraba', 'brandubh', 'foxgeese', 'dotsboxes', 'alquerque', 'konane', 'fanorona', 'shogi', 'bao', 'chinese', 'hex', 'gomoku', 'seega', 'baghchal', 'latrunculi', 'mahjong', 'surakarta', 'dara', 'adugo', 'toguz', 'sholo', 'sungka']);
 const SAVE_VERSION = 1;
 // Mahjong is kept only when it is your turn to discard: the table is laid out again from the hands, melds and discards.
 GAMES.mahjong.saveable = function () { return this.need.type === 'discard' && this.need.seat === 0 && this.winner === null; };
@@ -18474,6 +18593,7 @@ $('#lm-scene').addEventListener('pointerdown', () => hudMenu(false)); // a touch
 function layoutHud() {
   const w = root.clientWidth || innerWidth, h = root.clientHeight || innerHeight, compact = w <= 720 || h <= 500;
   if (root.classList.contains('lm-compact') !== compact) { root.classList.toggle('lm-compact', compact); if (!compact) hudMenu(false); }
+  root.classList.toggle('lm-flickside', mode === 'play' && !!play.game.flick && w > h * 1.2); // the aiming panel stands beside the board, not over your own disc
   // The bar of wings and exhibits along the bottom: the placard, the index, the passport and the walking pad sit above it.
   if (!rail.hidden) { const app = root.getBoundingClientRect(); root.style.setProperty('--rail-h', Math.round(app.bottom - rail.getBoundingClientRect().top) + 'px'); }
   if (mode !== 'play') return;
@@ -18698,6 +18818,7 @@ function offer(moves, text, raw) {
   renderChoices(moves);
   $('#lm-passBtn').disabled = !(play.game.canPass || moves.some(m => m.pass));
   highlight(moves);
+  if (play.game.flick && moves[0]) flickStart(moves[0]);
   setMsg(turnName(), text, raw);
   refreshAids();
   coachCheck();
@@ -19006,7 +19127,7 @@ function clearHighlights() {
  * (?join=CODE). Each seat has a token, kept in this browser, so a dropped connection or a reload comes back to
  * the same seat. */
 // The tables the server will play: the same list as server/referee.mjs (a test keeps the two in step).
-const ONLINE_GAMES = new Set(['hope', 'asalto', 'agon', 'fourrow', 'bulls', 'sugoroku', 'belote', 'canasta', 'teenpatti', 'doudizhu', 'oldmaid', 'eights', 'briscola', 'truco', 'craps', 'crown', 'sicbo', 'pig', 'baccarat', 'noughts', 'shutbox', 'roulette', 'lotto', 'nim', 'kayles', 'sprouts', 'sim', 'go', 'morris', 'dara', 'adugo', 'toguz', 'sholo', 'sungka', 'oware', 'brandubh', 'shatranj', 'draughts', 'reversi', 'dotsboxes', 'halma', 'alquerque', 'xiangqi', 'mutorere', 'konane', 'surakarta', 'fanorona', 'chess', 'shogi', 'bao', 'hex', 'gomoku', 'tablut', 'makruk', 'kalah', 'morabaraba', 'janggi', 'chaturanga', 'seega', 'baghchal', 'latrunculi', 'rithmo', 'jungle', 'lewischess', 'courier', 'idraughts', 'hnefatafl', 'foxgeese', 'lattaque', 'salvo', 'kriegspiel',
+const ONLINE_GAMES = new Set(['crokinole', 'carrom', 'hope', 'asalto', 'agon', 'fourrow', 'bulls', 'sugoroku', 'belote', 'canasta', 'teenpatti', 'doudizhu', 'oldmaid', 'eights', 'briscola', 'truco', 'craps', 'crown', 'sicbo', 'pig', 'baccarat', 'noughts', 'shutbox', 'roulette', 'lotto', 'nim', 'kayles', 'sprouts', 'sim', 'go', 'morris', 'dara', 'adugo', 'toguz', 'sholo', 'sungka', 'oware', 'brandubh', 'shatranj', 'draughts', 'reversi', 'dotsboxes', 'halma', 'alquerque', 'xiangqi', 'mutorere', 'konane', 'surakarta', 'fanorona', 'chess', 'shogi', 'bao', 'hex', 'gomoku', 'tablut', 'makruk', 'kalah', 'morabaraba', 'janggi', 'chaturanga', 'seega', 'baghchal', 'latrunculi', 'rithmo', 'jungle', 'lewischess', 'courier', 'idraughts', 'hnefatafl', 'foxgeese', 'lattaque', 'salvo', 'kriegspiel',
   'ur', 'senet', 'tables', 'goose', 'snakes', 'yut', 'pachisi', 'ludo', 'tab', 'hounds', 'patolli', 'mansion', 'lifegame', 'nard', 'xii', 'hazard', 'landlord', 'chinese', 'bellhammer', 'zohnahl', 'puluc', 'mehen', 'liubo',
   'gin', 'touring', 'ecarte', 'scopa', 'cassino', 'conquian', 'piquet', 'dominoes', 'koikoi', 'tarocchi', 'cribbage', 'primero', 'bezique', 'pinochle', 'faro',
   'hearts', 'spades', 'whist', 'euchre', 'bridge', 'karnoffel', 'madiao', 'popejoan', 'poker', 'vingtun', 'dudo', 'durak', 'nainjaune', 'skat', 'ombre', 'ganjifa', 'chaturaji', 'fourseasons', 'mahjong', 'generala', 'tiengow']);
@@ -19531,7 +19652,7 @@ function onlineLeave() {
 function onlineChoose(m) {
   const i = play.moves.indexOf(m);
   play.phase = 'sent'; clearHighlights(); $('#lm-choices').hidden = true; $('#lm-passBtn').disabled = true;
-  if (!netSend(i >= 0 ? { t: 'choose', i } : { t: 'pass' })) { play.phase = 'choose'; highlight(play.moves); }
+  if (!netSend(m.free ? { t: 'choose', i: 0, aim: { p: m.p, d: m.d, v: m.v } } : i >= 0 ? { t: 'choose', i } : { t: 'pass' })) { play.phase = 'choose'; highlight(play.moves); if (m.free) flickStart(m); }
 }
 function onlineThrow() {
   play.phase = 'sent'; $('#lm-throwBtn').disabled = true;
@@ -19818,6 +19939,85 @@ function kbPlay(code) {
 }
 function galleryTargets() { return STOPS.filter(s => s.group).map(s => s.group.userData.hit); }
 function stopFromHit(o) { return STOPS.findIndex(s => s.group && s.group.userData.hit === o); }
+/* ------------------------------------------------------------- aiming a flick
+ * Crokinole and Carrom have no list of moves to choose from: a shot is a place on the line, a direction and a strength.
+ * Pull back from the disc and let go (mouse or finger), or use the three sliders, or the keyboard: left and right to
+ * aim, up and down for strength, Shift with left and right to move the disc, Enter to flick. */
+const flick = { on: false, a: null, pl: 0, drag: null, line: null, ghost: null, stub: null };
+const flickBox = $('#lm-flick'), flickIn = { p: $('#lm-flickPlace'), d: $('#lm-flickAim'), v: $('#lm-flickPower') }, FLICK_PULL = 230; // millimetres of pull for a full-strength shot
+const flickSide = () => (flick.pl !== (play.online ? play.online.seat : 0) ? -1 : 1); // a friend at this screen plays from the far side: right is still right
+function flickStart(m) {
+  const G = play.game, was = G.last && flick.last && flick.last.id === G.id && flick.last.pl === m.pl ? flick.last : null; // (the first shot of a game starts from the middle)
+  flick.on = true; flick.pl = m.pl; flick.drag = null; flick.a = { p: m.p, d: m.d, v: m.v };
+  if (was && !G.blocked(m.pl, was.p)) flick.a = { p: was.p, d: G.id === 'crokinole' ? G.aimAt(m.pl, was.p, 0, 0) : was.d, v: G.id === 'carrom' ? Math.min(was.v, 2600) : was.v }; // (a break is not repeated)
+  flickIn.v.min = G.VMIN; flickIn.v.max = G.id === 'crokinole' ? 2600 : G.VMAX; flickBox.hidden = false; flickShow();
+}
+function flickStop() { flick.on = false; flick.drag = null; flickBox.hidden = true; for (const k of ['line', 'ghost', 'stub']) if (flick[k]) flick[k].visible = false; }
+// How far a disc set at a goes before it meets something, and which disc it meets.
+function flickPath(G, pl, a) {
+  const D = G.DIM, [x, z] = G.spot(pl, a.p), [sx, cx] = G.dir(a.d), s = pl ? -1 : 1, ux = s * sx, uz = -s * cx, r = D.R || D.r; let far = D.half ? 2000 : 640, hit = null;
+  const meet = (px, pz, R, o) => { const dx = px - x, dz = pz - z, t = dx * ux + dz * uz, q = dx * dx + dz * dz - t * t; if (t > 0 && q < R * R) { const l = t - Math.sqrt(R * R - q); if (l > 0 && l < far) { far = l; hit = o; } } };
+  for (const o of G.discs || G.men) meet(o[1], o[2], r + D.r, o); for (const [px, pz, pr] of D.pegs || []) meet(px, pz, r + pr, null);
+  if (D.half) for (const [p, u] of [[x, ux], [z, uz]]) if (Math.abs(u) > 1e-6) { const l = ((u > 0 ? D.half - r : r - D.half) - p) / u; if (l < far) { far = l; hit = null; } }
+  return { x, z, ux, uz, far, hit, r };
+}
+const flickMat = () => new THREE.MeshBasicMaterial({ color: 0x7a1206, transparent: true, opacity: 0.85, depthWrite: false });
+function flickShow() {
+  const P = play.P, G = play.game, a = flick.a, S = P.scale; if (!flick.on) return; P.set(flick.pl, a.p);
+  const g = play.ex.group, bar = k => { let m = flick[k]; if (!m) { m = flick[k] = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), flickMat()); m.renderOrder = 3; } if (m.parent !== g) g.add(m); m.visible = true; return m; };
+  const lay = (m, x, z, ux, uz, len, w) => { m.scale.set(w * S, Math.max(1, len) * S, 1); m.rotation.set(-Math.PI / 2, 0, Math.atan2(-ux, -uz)); m.position.set((x + ux * len / 2) * S, P.surface + 0.0024, (z + uz * len / 2) * S); };
+  const w = flickPath(G, flick.pl, a), full = marksOn(), len = full ? w.far : Math.min(110, w.far), top = +flickIn.v.max, k = (a.v - G.VMIN) / (top - G.VMIN);
+  lay(bar('line'), w.x + w.ux * w.r, w.z + w.uz * w.r, w.ux, w.uz, Math.max(2, len - w.r), 4 + 7 * k); // thicker: harder
+  if (!flick.ghost) { flick.ghost = new THREE.Mesh(new THREE.RingGeometry(0.88, 1, 40), flickMat()); flick.ghost.rotation.x = -Math.PI / 2; flick.ghost.renderOrder = 3; } if (flick.ghost.parent !== g) g.add(flick.ghost);
+  flick.ghost.visible = full; flick.ghost.scale.setScalar(w.r * S); flick.ghost.position.set((w.x + w.ux * w.far) * S, P.surface + 0.0026, (w.z + w.uz * w.far) * S);
+  const st = bar('stub'); st.visible = full && !!w.hit; if (st.visible) { const dx = w.hit[1] - (w.x + w.ux * w.far), dz = w.hit[2] - (w.z + w.uz * w.far), l = Math.hypot(dx, dz) || 1; lay(st, w.hit[1], w.hit[2], dx / l, dz / l, 62, 4); }
+  const side = flickSide(); flickIn.p.value = a.p * side; flickIn.d.value = a.d; flickIn.v.value = a.v; const pc = Math.round(k * 100), deg = Math.round(Math.atan(a.d / 2000) * 360 / Math.PI);
+  flickIn.p.setAttribute('aria-valuetext', a.p ? `${Math.abs(Math.round(a.p / 10))} percent ${a.p * side > 0 ? 'right' : 'left'} of the middle` : 'the middle'); flickIn.d.setAttribute('aria-valuetext', deg ? `${Math.abs(deg)} degrees ${deg > 0 ? 'right' : 'left'}` : 'straight ahead'); flickIn.v.setAttribute('aria-valuetext', `${pc} percent`); $('#lm-flickPc').textContent = `${pc}%`;
+}
+function flickFire() {
+  if (!flick.on || play.phase !== 'choose') return; const G = play.game, a = flick.a, pl = flick.pl;
+  if (G.blocked(pl, a.p)) { setMsg(turnName(), 'Another disc is in the way there. Move yours along the line.'); return; }
+  flick.last = Object.assign({ id: G.id, pl }, a); const m = play.online ? G.shot(pl, a.p, a.d, a.v) : G.aimed(pl, a); flickStop(); choose(m); // online, the server shakes the finger
+}
+// The pointer, on the board, in the rules' millimetres.
+const flickPlane = new THREE.Plane(), flickPt = new THREE.Vector3();
+function flickAt(e) {
+  const r = canvas.getBoundingClientRect(), P = play.P, g = play.ex.group; ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(ndc, camera);
+  flickPlane.set(new THREE.Vector3(0, 1, 0), -g.localToWorld(V3(0, P.surface, 0)).y); if (!ray.ray.intersectPlane(flickPlane, flickPt)) return null; const v = g.worldToLocal(flickPt.clone()); return [v.x / P.scale, v.z / P.scale];
+}
+function flickDown(e) {
+  if (!flick.on || mode !== 'play' || play.phase !== 'choose') return false; const q = flickAt(e); if (!q) return false; const G = play.game, [x, z] = G.spot(flick.pl, flick.a.p), near = Math.hypot(q[0] - x, q[1] - z), r = G.DIM.R || G.DIM.r;
+  if (near < Math.max(r * 1.5, e.pointerType === 'touch' ? 34 : 0)) flick.drag = { kind: 'pull', was: Object.assign({}, flick.a), far: 0 };
+  else if (Math.abs(flickNear(q).away) < 34) { flick.drag = { kind: 'slide' }; flickDrag(e); } else return false;
+  return true;
+}
+// The place on the player's line nearest to a point, and how far off it lies.
+function flickNear([x, z]) { const G = play.game; let p = 0, best = 1e9; for (let k = -1000; k <= 1000; k += 10) { const [a, b] = G.spot(flick.pl, k), l = Math.hypot(a - x, b - z); if (l < best) { best = l; p = k; } } return { p, away: best }; }
+function flickDrag(e) {
+  const q = flickAt(e), G = play.game, d = flick.drag; if (!q) return;
+  if (d.kind === 'slide') { const { p } = flickNear(q); if (!G.blocked(flick.pl, p)) flick.a.p = p; return flickShow(); }
+  const [x, z] = G.spot(flick.pl, flick.a.p), l = Math.hypot(q[0] - x, q[1] - z); d.far = l; if (l < 12) return; // pulled back this far: aim the other way
+  flick.a.d = G.aimAt(flick.pl, flick.a.p, 2 * x - q[0], 2 * z - q[1]); flick.a.v = Math.round(G.VMIN + (+flickIn.v.max - G.VMIN) * Math.min(1, Math.max(0, l - 12) / FLICK_PULL)); flickShow();
+}
+function flickUp(e, cancel) {
+  const d = flick.drag; flick.drag = null; if (!d || d.kind !== 'pull') return;
+  if (cancel || d.far < 16) { flick.a = d.was; flickShow(); return; } // let go on the disc: no shot
+  flickFire();
+}
+function flickKey(e) {
+  if (!flick.on || play.phase !== 'choose') return false; const G = play.game, a = flick.a, side = flickSide(), step = e.code === 'ArrowRight' ? 1 : e.code === 'ArrowLeft' ? -1 : 0;
+  if (step && e.shiftKey) { let p = a.p; do p += step * side * 20; while (Math.abs(p) <= 1000 && G.blocked(flick.pl, p)); if (Math.abs(p) <= 1000) a.p = p; }
+  else if (step) a.d = Math.max(-2000, Math.min(2000, a.d + step * (e.repeat ? 20 : 6)));
+  else if (e.code === 'ArrowUp' || e.code === 'ArrowDown') a.v = Math.max(G.VMIN, Math.min(+flickIn.v.max, a.v + (e.code === 'ArrowUp' ? 1 : -1) * Math.round(G.VMAX / (e.repeat ? 100 : 260))));
+  else if (e.code === 'Enter' || e.code === 'Space') { flickFire(); return true; } else return false;
+  flickShow(); return true;
+}
+flickIn.p.addEventListener('input', () => { if (!flick.on) return; const p = +flickIn.p.value * flickSide(); if (!play.game.blocked(flick.pl, p)) flick.a.p = p; flickShow(); });
+flickIn.d.addEventListener('input', () => { if (flick.on) { flick.a.d = +flickIn.d.value; flickShow(); } });
+flickIn.v.addEventListener('input', () => { if (flick.on) { flick.a.v = +flickIn.v.value; flickShow(); } });
+$('#lm-flickGo').addEventListener('click', flickFire);
+// Where a point of the board (the rules' millimetres) is on the screen (for the tests).
+function flickXY(x, z) { const P = play.P, r = canvas.getBoundingClientRect(), v = play.ex.group.localToWorld(V3(x * P.scale, P.surface, z * P.scale)).project(camera); return { x: r.left + (v.x + 1) / 2 * r.width, y: r.top + (1 - v.y) / 2 * r.height }; }
 /* ------------------------------------------------------------- how many in a pit
  * At the sowing games the number in a pit decides everything, and a heap of seeds is hard to count by eye. Point at any
  * pit or store, on either side, and a small label says how many it holds; on a touch screen the first tap on a pit shows
@@ -19895,6 +20095,8 @@ canvas.addEventListener('pointerdown', e => {
   pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
   try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* pointer already gone */ }
   if (e.pointerType === 'touch' && !touchUI) { touchUI = true; touchCopy(); updateJoy(); }
+  if (pointers.size === 1 && flickDown(e)) { down = null; return; }
+  if (pointers.size === 2 && flick.drag) flickUp(e, true); // a second finger is a pinch, not a shot
   if (pointers.size === 1) { down = { x: e.clientX, y: e.clientY, lx: e.clientX, ly: e.clientY, moved: false }; return; }
   if (pointers.size === 2) {
     const st = pinchState();
@@ -19913,6 +20115,7 @@ canvas.addEventListener('pointermove', e => {
     pinch.cx = st.cx; pinch.cy = st.cy;
     return;
   }
+  if (flick.drag && pt) { flickDrag(e); return; }
   if (down && pt) {
     const dx = e.clientX - down.x, dy = e.clientY - down.y;
     if (!down.moved && Math.hypot(dx, dy) > 6) down.moved = true;
@@ -19950,6 +20153,7 @@ function releasePointer(e) {
   return true;
 }
 canvas.addEventListener('pointerup', e => {
+  if (flick.drag && pointers.has(e.pointerId)) { pointers.delete(e.pointerId); flickUp(e); return; }
   if (releasePointer(e)) return;
   const d = down; down = null;
   if (!d || d.moved || pointers.size) return;
@@ -19965,7 +20169,7 @@ canvas.addEventListener('pointerup', e => {
   const floorHit = floorMesh && pickAt(e.clientX, e.clientY, [floorMesh]);
   if (floorHit) walkTo(floorHit.point);
 });
-canvas.addEventListener('pointercancel', e => { releasePointer(e); pinch = pointers.size >= 2 ? pinch : null; down = null; });
+canvas.addEventListener('pointercancel', e => { if (flick.drag) flickUp(e, true); releasePointer(e); pinch = pointers.size >= 2 ? pinch : null; down = null; });
 canvas.addEventListener('wheel', e => {
   // Embedded in a page, a plain wheel scrolls the page; Ctrl + wheel (and a trackpad pinch) zooms.
   if (embedded && !e.ctrlKey && document.fullscreenElement !== root) return;
@@ -20059,6 +20263,7 @@ window.addEventListener('keydown', e => {
   if (mode === 'play') {
     if (e.code === 'Space' && play.phase === 'throw' && document.activeElement !== $('#lm-throwBtn')) { e.preventDefault(); humanThrow(); }
     const onButton = document.activeElement && /^(BUTTON|A)$/.test(document.activeElement.tagName);
+    if (flick.on && !(onButton && (e.code === 'Enter' || e.code === 'Space')) && flickKey(e)) { e.preventDefault(); return; }
     if (play.phase === 'choose' && /^Arrow/.test(e.code) && kbPlay(e.code)) { e.preventDefault(); return; }
     if (play.phase === 'choose' && !onButton && (e.code === 'Enter' || e.code === 'Space') && kbPlay(e.code)) { e.preventDefault(); return; }
     if (e.code === 'KeyM' && !e.ctrlKey && !e.metaKey && !e.altKey) { setMarks(!marksOn()); e.preventDefault(); return; }
@@ -20318,7 +20523,7 @@ async function boot() {
 }
 // Inspect the live state from the console with ?debug in the address.
 if (/[?&]debug\b/.test(location.search)) {
-  window.__archives = { crFace, art: printArt, pieceMoves: PIECE_MOVES, components: COMPONENTS,
+  window.__archives = { flick, flickXY, crFace, art: printArt, pieceMoves: PIECE_MOVES, components: COMPONENTS,
     renderer, scene, RES, mergeStats, play, GAMES, PRES, STOPS, cam, view, joy, camera, choose, humanThrow, startGame, leaveGame, goStop, scribe, bootTimes, select, music, store, openVault, setControls, keys,
     // Put the camera at an exhibit straight away, without the glide (for slow test machines).
     jump(id) {
