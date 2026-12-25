@@ -341,9 +341,9 @@ const STOPS = [
     eyebrow: 'Wing IV · Librarium Archives', status: null, begin: 'foxgeese',
     body: [
       'Printing changed how people played. Rules were set down in books, boards were sold as printed sheets, and court games became family games at the kitchen table. This wing follows chess\'s new queen and the rise of draughts, and games that travelled from India and China into parlours around the world.',
-      'Thirty-six tables are open: Fox and Geese, where you play the fox; modern chess, at the New Queen; Draughts; Primero, the ancestor of poker; International draughts on its board of a hundred squares; Pachisi; the Game of the Goose; Vingt-et-un; Ombre, at its three-cornered table; Cribbage; Faro, against the bank; Peg Solitaire, a puzzle for one; Dominoes; Scopa; Briscola; Tablut; Pope Joan, on its board of eight compartments; Whist, with a Scribe as your partner; Nain Jaune, the yellow dwarf; Lotto, the ancestor of bingo; Patience, played alone; Cassino; Roulette, on the wheel of Homburg or of Paris; Durak, where only the fool loses; Craps, the child of Hazard; Skat; Bell and Hammer, with its auction of five cards; Crown and Anchor; Old Maid; Asalto, where two officers hold a fortress; Écarté; Snakes and Ladders; Bézique; Baccarat, at chemin de fer; Ludo; and Mahjong, with three Scribes.'
+      'Thirty-seven tables are open: Fox and Geese, where you play the fox; modern chess, at the New Queen; Draughts; Primero, the ancestor of poker; International draughts on its board of a hundred squares; Pachisi; the Game of the Goose; Vingt-et-un; Ombre, at its three-cornered table; Cribbage; Faro, against the bank; Peg Solitaire, a puzzle for one; Dominoes; Scopa; Briscola; Tablut; Pope Joan, on its board of eight compartments; Whist, with a Scribe as your partner; Nain Jaune, the yellow dwarf; Lotto, the ancestor of bingo; Patience, played alone; Cassino; Roulette, on the wheel of Homburg or of Paris; the Game of Hope, whose cards became a fortune-teller\'s; Durak, where only the fool loses; Craps, the child of Hazard; Skat; Bell and Hammer, with its auction of five cards; Crown and Anchor; Old Maid; Asalto, where two officers hold a fortress; Écarté; Snakes and Ladders; Bézique; Baccarat, at chemin de fer; Ludo; and Mahjong, with three Scribes.'
     ],
-    facts: [['Tables', 'Fox and Geese, Chess, Draughts, Primero, International draughts, Pachisi, the Goose, Vingt-et-un, Ombre, Cribbage, Faro, Peg Solitaire, Dominoes, Scopa, Briscola, Tablut, Pope Joan, Whist, Nain Jaune, Lotto, Patience, Cassino, Roulette, Durak, Craps, Skat, Bell and Hammer, Crown and Anchor, Old Maid, Asalto, Écarté, Snakes and Ladders, Bézique, Baccarat, Ludo, Mahjong']],
+    facts: [['Tables', 'Fox and Geese, Chess, Draughts, Primero, International draughts, Pachisi, the Goose, Vingt-et-un, Ombre, Cribbage, Faro, Peg Solitaire, Dominoes, Scopa, Briscola, Tablut, Pope Joan, Whist, Nain Jaune, Lotto, Patience, Cassino, Roulette, the Game of Hope, Durak, Craps, Skat, Bell and Hammer, Crown and Anchor, Old Maid, Asalto, Écarté, Snakes and Ladders, Bézique, Baccarat, Ludo, Mahjong']],
   },
   { id: 'foxgeese', wing: 4, title: 'Fox and Geese', date: 'by c. 1300 CE', rail: 'Fox and Geese',
     eyebrow: 'Northern Europe · Middle Ages', status: ['known', 'Rules survive in tradition'], game: 'foxgeese',
@@ -576,6 +576,16 @@ const STOPS = [
     ],
     facts: [['Players', 'Any number, against the bank'], ['Wheel', '37 pockets, or 38 with a double zero'], ['Pays', '35 to 1 on a number'], ['The bank keeps', '1 in 37, or 1 in 19']],
     build: buildRoulette },
+  { id: 'hope', wing: 4, title: 'The Game of Hope', date: 'c. 1799 CE', rail: 'The Game of Hope',
+    eyebrow: 'Nuremberg · Das Spiel der Hofnung', status: ['known', 'Rules survive in print'], game: 'hope',
+    body: [
+      'Thirty-six picture cards, laid on the table six by six, make the board. Two dice carry you over them: a ship sails you off to the Canary Islands, a fox leads you into the wood, a coffin holds you until a friend falls in after you. Whoever lands on the anchor, the old sign of hope, takes the box.',
+      'It was the work of Johann Kaspar Hechtel, who owned a brass factory in Nuremberg and invented parlour games. His publisher, G. P. J. Bieling, advertised it in 1799. Hechtel died that December, at twenty-eight, in an epidemic of smallpox. The cards were made to be useful: each has a German and a French playing card at its head, so the pack would do for ordinary games, and the leaflet ends with a way to tell a joking fortune.',
+      'The joke lasted longest. In the 1840s the same thirty-six pictures, in the same order, were sold as the cards of Mademoiselle Lenormand, the most famous fortune-teller in Paris, and they are still used under her name. The link was noticed in 1972, from a copy in the British Museum.'
+    ],
+    facts: [['Players', 'Two or more'], ['Pieces', '36 cards, two dice, a box of marks'], ['Win', 'Land exactly on 35, the Anchor'], ['Later life', 'The Lenormand fortune-telling cards']],
+    note: 'The thirty-six pictures were drawn for the hall; no old card is copied.',
+    build: buildHope },
   { id: 'durak', wing: 4, title: 'Durak', date: 'traditional', rail: 'Durak',
     eyebrow: 'Russia · the fool', status: ['known', 'Still played'], game: 'durak',
     note: 'The table, cloth and cards are made for the hall. Only the attacker and the player on the defender\'s other side may throw in, as is usual with five or six; and a game whose cards only go round, none beaten off, stops after thirty attacks, the player holding most cards the fool.',
@@ -700,9 +710,9 @@ const STOPS = [
     eyebrow: 'Wing V · Librarium Archives', status: null, begin: 'mansion',
     body: [
       'With cheap colour printing, board games became products. Publishers in Salem, Springfield, London and Ravensburg sold games about virtue, money and getting ahead, and inventors patented their ideas. This wing runs from the first American board games to the ancestors of games still on the shelf, and ends with Librarium\'s own.',
-      'All twenty-eight tables are open: Agon, the Mansion of Happiness, Poker, Euchre, Conquian, the Checkered Game of Life, Pinochle, Reversi, Halma, Hearts, Dots and Boxes, Chinese checkers, Kriegspiel, the Landlord\'s Game, Touring, L\'Attaque, Gin Rummy, Belote, Contract Bridge, Salvo, Crazy Eights, Spades, Canasta, Kalah, Hex, Pig, Four in a Row and Shut the Box.'
+      'All twenty-nine tables are open: Agon, the Mansion of Happiness, Poker, Euchre, Conquian, the Checkered Game of Life, Crokinole, Pinochle, Reversi, Halma, Hearts, Dots and Boxes, Chinese checkers, Kriegspiel, the Landlord\'s Game, Touring, L\'Attaque, Gin Rummy, Belote, Contract Bridge, Salvo, Crazy Eights, Spades, Canasta, Kalah, Hex, Pig, Four in a Row and Shut the Box.'
     ],
-    facts: [['Tables', 'Agon, Mansion of Happiness, Poker, Euchre, Conquian, Checkered Game of Life, Pinochle, Reversi, Halma, Hearts, Dots and Boxes, Chinese checkers, Kriegspiel, the Landlord\'s Game, Touring, L\'Attaque, Gin Rummy, Belote, Contract Bridge, Salvo, Crazy Eights, Spades, Canasta, Kalah, Hex, Pig, Four in a Row, Shut the Box']],
+    facts: [['Tables', 'Agon, Mansion of Happiness, Poker, Euchre, Conquian, Checkered Game of Life, Crokinole, Pinochle, Reversi, Halma, Hearts, Dots and Boxes, Chinese checkers, Kriegspiel, the Landlord\'s Game, Touring, L\'Attaque, Gin Rummy, Belote, Contract Bridge, Salvo, Crazy Eights, Spades, Canasta, Kalah, Hex, Pig, Four in a Row, Shut the Box']],
   },
   { id: 'agon', wing: 5, title: 'Agon', short: 'Agon (the Queen\'s Guards)', date: '1842 CE', rail: 'Agon',
     eyebrow: 'London · the Queen\'s Guards', status: ['known', 'Rules survive in print'], game: 'agon',
@@ -763,6 +773,16 @@ const STOPS = [
     ],
     facts: [['Maker', 'Milton Bradley'], ['Board', '8 × 8, 32 squares in play'], ['Moves', 'A teetotum: up, across or diagonally'], ['Goal', 'First to 100 points'], ['Sold', 'Over 45,000 by 1861']],
     build: buildCheckeredLife },
+  { id: 'crokinole', wing: 5, title: 'Crokinole', date: 'by 1876 CE', rail: 'Crokinole',
+    eyebrow: 'Ontario · flicked discs', status: ['known', 'Still played'], game: 'crokinole',
+    body: [
+      'A round board, a dozen discs each, and a fingernail. Players flick their discs from the edge towards the middle, past eight pegs, and try to knock the other side\'s away. A disc that drops into the hole at the centre is worth twenty.',
+      'The oldest board known was made in Perth County, Ontario, by Eckhardt Wettlaufer, as a present for his son\'s fifth birthday, in 1875 or 1876. It is now at the Schneider Haus in Kitchener. He was not the first to play: other boards of the 1870s have turned up nearby, and M. B. Ross of New York patented one in 1880. Nobody knows where the game began. Its name seems to come from the French croquignole, a flick of the finger.',
+      'It stayed a farmhouse and church-hall game in Ontario for a century. Since 1999 a world championship has been held each June at Tavistock, close to where the oldest board was made.'
+    ],
+    facts: [['Players', 'Two, or four as partners'], ['Pieces', 'Twelve discs a side, eight pegs'], ['Scores', '5, 10, 15, and 20 in the hole'], ['Must', 'Hit the other side\'s disc, if there is one']],
+    note: 'The board has the size and rings of a tournament board. How fast it is, and how far a shot strays, are the hall\'s choice.',
+    build: buildCrokinole },
   { id: 'pinochle', wing: 5, title: 'Pinochle', date: 'late 1800s CE', rail: 'Pinochle',
     eyebrow: 'America, from Binokel', status: ['known', 'Still played'], game: 'pinochle',
     body: [
@@ -964,9 +984,9 @@ const STOPS = [
     eyebrow: 'Wing VI · Librarium Archives', status: null, begin: 'mutorere',
     body: [
       'The other wings follow one long road, from Egypt and Mesopotamia through Europe to the shop shelf. But play has many homelands. This wing gathers games from the Pacific, Africa, Asia and the Americas: some ancient, some first written down by visitors, most still played today.',
-      'All thirty-four tables are open: Mū tōrere from Aotearoa New Zealand, Shogi, Gomoku, Sugoroku and Hanafuda from Japan, Ganjifa from Mughal India, Ma Diao, Tien Gow, Sic Bo, Dou Dizhu and Jungle from China, Teen Patti from India, Zohn Ahl from the Kiowa, Puluc from the Maya, Liar\'s Dice from the Andes, Generala from Latin America, Truco from Argentina and Uruguay, Adugo from the Bororo of Brazil, Nard from Iran and the Caucasus, Toguz Korgool from Kyrgyzstan, Makruk from Thailand, Bagh-chal from Nepal, Sixteen Soldiers from Sri Lanka and Bangladesh, Sungka from the Philippines, Surakarta from Java, Kōnane from Hawaiʻi, Yut Nori and Janggi from Korea, Fanorona from Madagascar, Bao from the Swahili coast, Morabaraba from southern Africa, Dara from Nigeria and Niger, and Seega and Tâb from Egypt.'
+      'All thirty-five tables are open: Mū tōrere from Aotearoa New Zealand, Shogi, Gomoku, Sugoroku and Hanafuda from Japan, Ganjifa from Mughal India, Ma Diao, Tien Gow, Sic Bo, Dou Dizhu and Jungle from China, Teen Patti and Carrom from India, Zohn Ahl from the Kiowa, Puluc from the Maya, Liar\'s Dice from the Andes, Generala from Latin America, Truco from Argentina and Uruguay, Adugo from the Bororo of Brazil, Nard from Iran and the Caucasus, Toguz Korgool from Kyrgyzstan, Makruk from Thailand, Bagh-chal from Nepal, Sixteen Soldiers from Sri Lanka and Bangladesh, Sungka from the Philippines, Surakarta from Java, Kōnane from Hawaiʻi, Yut Nori and Janggi from Korea, Fanorona from Madagascar, Bao from the Swahili coast, Morabaraba from southern Africa, Dara from Nigeria and Niger, and Seega and Tâb from Egypt.'
     ],
-    facts: [['Tables', 'Mū tōrere, Shogi, Gomoku, Sugoroku, Hanafuda, Ganjifa, Ma Diao, Tien Gow, Sic Bo, Teen Patti, Dou Dizhu, Jungle, Zohn Ahl, Puluc, Liar\'s Dice, Truco, Generala, Adugo, Nard, Toguz Korgool, Makruk, Bagh-chal, Sixteen Soldiers, Sungka, Surakarta, Kōnane, Yut Nori, Janggi, Fanorona, Bao, Morabaraba, Dara, Seega, Tâb']],
+    facts: [['Tables', 'Mū tōrere, Shogi, Gomoku, Sugoroku, Hanafuda, Ganjifa, Ma Diao, Tien Gow, Sic Bo, Teen Patti, Carrom, Dou Dizhu, Jungle, Zohn Ahl, Puluc, Liar\'s Dice, Truco, Generala, Adugo, Nard, Toguz Korgool, Makruk, Bagh-chal, Sixteen Soldiers, Sungka, Surakarta, Kōnane, Yut Nori, Janggi, Fanorona, Bao, Morabaraba, Dara, Seega, Tâb']],
   },
   { id: 'mutorere', wing: 6, title: 'Mū tōrere', date: 'first described in 1917', rail: 'Mū tōrere',
     eyebrow: 'Aotearoa New Zealand · Māori', status: ['known', 'Still played'], game: 'mutorere',
@@ -1057,6 +1077,16 @@ const STOPS = [
     ],
     facts: [['Players', 'Two to six here'], ['Pack', 'Fifty-two cards, three each'], ['Best hand', 'Three aces'], ['Goal', 'Win the pot, with the cards or without']],
     build: buildTeenPatti },
+  { id: 'carrom', wing: 6, title: 'Carrom', date: 'traditional', rail: 'Carrom',
+    eyebrow: 'India · the striker', status: ['known', 'Still played'], game: 'carrom',
+    body: [
+      'Carrom is billiards for a tabletop, with a finger for a cue. Each side flicks a heavy striker from between its base lines to send nine wooden men into the corner pockets. The red queen is worth three points, but only to a player who pockets a man of their own straight after her.',
+      'It comes from the Indian subcontinent, and nobody has shown when it began. State competitions were held in India in the early 20th century, and Sri Lanka was playing tournaments by 1935. The International Carrom Federation was formed at Chennai in 1988, and set down the laws used at this table.',
+      'A fine powder is dusted over the board so that the men glide. North America has a carrom of its own, developed around 1890 and sold in the form Henry L. Haskell gave it.'
+    ],
+    facts: [['Players', 'Two, or four as partners'], ['Pieces', 'Nine men a side, the queen, the striker'], ['Board', '74 cm square, with four pockets'], ['Win', 'All nine in, and the queen covered']],
+    note: 'The hall puts back the men that come out as dues, and leaves out the laws about hands, time and the umpire.',
+    build: buildCarrom },
   { id: 'doudizhu', wing: 6, title: 'Dou Dizhu', date: '20th century CE', rail: 'Dou Dizhu',
     eyebrow: 'China · fight the landlord', status: ['known', 'Still played'], game: 'doudizhu',
     body: [

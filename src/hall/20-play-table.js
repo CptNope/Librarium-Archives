@@ -63,7 +63,7 @@ async function startGame(ex) {
   play.turnNo = 0; play.coachSeen = new Set(); $('#lm-coach').hidden = true; $('#lm-choices').classList.remove('replaybar');
   $('#lm-replayBtn').hidden = true; startHistory();
   showPlacard(false); $('#lm-hint').style.opacity = 0; rail.hidden = true; index.hidden = true; indexBtn.setAttribute('aria-expanded', 'false');
-  root.classList.add('playing');
+  root.classList.add('playing'); root.classList.toggle('lm-flickgame', !!g.flick);
   resetView(true); updateJoy();
   $('#lm-hud').hidden = false; $('#lm-win').hidden = true; $('#lm-rules').hidden = true;
   $('#lm-hudTitle').textContent = g.name + (on ? ' · online' : '');

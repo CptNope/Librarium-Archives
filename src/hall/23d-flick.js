@@ -6,9 +6,9 @@ const flick = { on: false, a: null, pl: 0, drag: null, line: null, ghost: null, 
 const flickBox = $('#lm-flick'), flickIn = { p: $('#lm-flickPlace'), d: $('#lm-flickAim'), v: $('#lm-flickPower') }, FLICK_PULL = 230; // millimetres of pull for a full-strength shot
 const flickSide = () => (flick.pl !== (play.online ? play.online.seat : 0) ? -1 : 1); // a friend at this screen plays from the far side: right is still right
 function flickStart(m) {
-  const G = play.game, was = flick.last && flick.last.id === G.id && flick.last.pl === m.pl ? flick.last : null;
+  const G = play.game, was = G.last && flick.last && flick.last.id === G.id && flick.last.pl === m.pl ? flick.last : null; // (the first shot of a game starts from the middle)
   flick.on = true; flick.pl = m.pl; flick.drag = null; flick.a = { p: m.p, d: m.d, v: m.v };
-  if (was && !G.blocked(m.pl, was.p)) flick.a = { p: was.p, d: G.id === 'crokinole' ? G.aimAt(m.pl, was.p, 0, 0) : was.d, v: was.v };
+  if (was && !G.blocked(m.pl, was.p)) flick.a = { p: was.p, d: G.id === 'crokinole' ? G.aimAt(m.pl, was.p, 0, 0) : was.d, v: G.id === 'carrom' ? Math.min(was.v, 2600) : was.v }; // (a break is not repeated)
   flickIn.v.min = G.VMIN; flickIn.v.max = G.id === 'crokinole' ? 2600 : G.VMAX; flickBox.hidden = false; flickShow();
 }
 function flickStop() { flick.on = false; flick.drag = null; flickBox.hidden = true; for (const k of ['line', 'ghost', 'stub']) if (flick[k]) flick[k].visible = false; }
@@ -20,16 +20,16 @@ function flickPath(G, pl, a) {
   if (D.half) for (const [p, u] of [[x, ux], [z, uz]]) if (Math.abs(u) > 1e-6) { const l = ((u > 0 ? D.half - r : r - D.half) - p) / u; if (l < far) { far = l; hit = null; } }
   return { x, z, ux, uz, far, hit, r };
 }
-const flickMat = () => new THREE.MeshBasicMaterial({ color: 0xf6a21c, transparent: true, opacity: 0.8, depthWrite: false });
+const flickMat = () => new THREE.MeshBasicMaterial({ color: 0x7a1206, transparent: true, opacity: 0.85, depthWrite: false });
 function flickShow() {
   const P = play.P, G = play.game, a = flick.a, S = P.scale; if (!flick.on) return; P.set(flick.pl, a.p);
   const g = play.ex.group, bar = k => { let m = flick[k]; if (!m) { m = flick[k] = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), flickMat()); m.renderOrder = 3; } if (m.parent !== g) g.add(m); m.visible = true; return m; };
   const lay = (m, x, z, ux, uz, len, w) => { m.scale.set(w * S, Math.max(1, len) * S, 1); m.rotation.set(-Math.PI / 2, 0, Math.atan2(-ux, -uz)); m.position.set((x + ux * len / 2) * S, P.surface + 0.0024, (z + uz * len / 2) * S); };
   const w = flickPath(G, flick.pl, a), full = marksOn(), len = full ? w.far : Math.min(110, w.far), top = +flickIn.v.max, k = (a.v - G.VMIN) / (top - G.VMIN);
-  lay(bar('line'), w.x + w.ux * w.r, w.z + w.uz * w.r, w.ux, w.uz, Math.max(2, len - w.r), 3 + 5 * k); flick.line.material.color.setHSL(0.11 - 0.1 * k, 0.92, 0.54); // thicker and redder: harder
+  lay(bar('line'), w.x + w.ux * w.r, w.z + w.uz * w.r, w.ux, w.uz, Math.max(2, len - w.r), 4 + 7 * k); // thicker: harder
   if (!flick.ghost) { flick.ghost = new THREE.Mesh(new THREE.RingGeometry(0.88, 1, 40), flickMat()); flick.ghost.rotation.x = -Math.PI / 2; flick.ghost.renderOrder = 3; } if (flick.ghost.parent !== g) g.add(flick.ghost);
   flick.ghost.visible = full; flick.ghost.scale.setScalar(w.r * S); flick.ghost.position.set((w.x + w.ux * w.far) * S, P.surface + 0.0026, (w.z + w.uz * w.far) * S);
-  const st = bar('stub'); st.visible = full && !!w.hit; if (st.visible) { const dx = w.hit[1] - (w.x + w.ux * w.far), dz = w.hit[2] - (w.z + w.uz * w.far), l = Math.hypot(dx, dz) || 1; lay(st, w.hit[1], w.hit[2], dx / l, dz / l, 62, 2.4); }
+  const st = bar('stub'); st.visible = full && !!w.hit; if (st.visible) { const dx = w.hit[1] - (w.x + w.ux * w.far), dz = w.hit[2] - (w.z + w.uz * w.far), l = Math.hypot(dx, dz) || 1; lay(st, w.hit[1], w.hit[2], dx / l, dz / l, 62, 4); }
   const side = flickSide(); flickIn.p.value = a.p * side; flickIn.d.value = a.d; flickIn.v.value = a.v; const pc = Math.round(k * 100), deg = Math.round(Math.atan(a.d / 2000) * 360 / Math.PI);
   flickIn.p.setAttribute('aria-valuetext', a.p ? `${Math.abs(Math.round(a.p / 10))} percent ${a.p * side > 0 ? 'right' : 'left'} of the middle` : 'the middle'); flickIn.d.setAttribute('aria-valuetext', deg ? `${Math.abs(deg)} degrees ${deg > 0 ? 'right' : 'left'}` : 'straight ahead'); flickIn.v.setAttribute('aria-valuetext', `${pc} percent`); $('#lm-flickPc').textContent = `${pc}%`;
 }
@@ -75,3 +75,5 @@ flickIn.p.addEventListener('input', () => { if (!flick.on) return; const p = +fl
 flickIn.d.addEventListener('input', () => { if (flick.on) { flick.a.d = +flickIn.d.value; flickShow(); } });
 flickIn.v.addEventListener('input', () => { if (flick.on) { flick.a.v = +flickIn.v.value; flickShow(); } });
 $('#lm-flickGo').addEventListener('click', flickFire);
+// Where a point of the board (the rules' millimetres) is on the screen (for the tests).
+function flickXY(x, z) { const P = play.P, r = canvas.getBoundingClientRect(), v = play.ex.group.localToWorld(V3(x * P.scale, P.surface, z * P.scale)).project(camera); return { x: r.left + (v.x + 1) / 2 * r.width, y: r.top + (1 - v.y) / 2 * r.height }; }

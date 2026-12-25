@@ -2,7 +2,7 @@
 
 The Archives are one long hall in seven wings, walked in date order from the first board games to games still played around the world today. Each exhibit has a placard (history, dates and how sure we are of the rules) and, where the rules are known well enough, a table where the visitor plays the Scribe.
 
-**139 exhibits, 135 of them playable.** Each one also has [a page of its own](games/README.md), with a turn diagram, the rules as played and the Scribe's notes. The hall ends at a lectern featuring Librarium's own games (Phoenix Farm, Calendra, The Great Chase and Royal Threadcount) under an arch signed *Different fables for different tables*.
+**142 exhibits, 138 of them playable.** Each one also has [a page of its own](games/README.md), with a turn diagram, the rules as played and the Scribe's notes. The hall ends at a lectern featuring Librarium's own games (Phoenix Farm, Calendra, The Great Chase and Royal Threadcount) under an arch signed *Different fables for different tables*.
 
 ```mermaid
 pie showData
@@ -10,9 +10,9 @@ pie showData
     "Wing I · 5 of 6" : 6
     "Wing II · 10 of 11" : 11
     "Wing III · 12 of 12" : 12
-    "Wing IV · 36 of 38" : 38
-    "Wing V · 28 of 28" : 28
-    "Wing VI · 34 of 34" : 34
+    "Wing IV · 37 of 39" : 39
+    "Wing V · 29 of 29" : 29
+    "Wing VI · 35 of 35" : 35
     "Wing VII · 10 of 10" : 10
 ```
 
@@ -174,6 +174,7 @@ timeline
     1788 CE : Patience
     1792 CE : Cassino
     1796 CE : Roulette
+    c. 1799 CE : The Game of Hope
     late 18th century CE : Durak
     c. 1805 CE : Craps
     c. 1810 CE : Skat
@@ -214,6 +215,7 @@ timeline
 | Roulette | 1796 CE (the Palais-Royal); one zero, Homburg, 1843 | Still played | Playable: two purses against the bank over twelve spins, on the wheel with one zero or with two |
 | Cassino | 1792 CE (Robert Long) | Survive in print | Playable: for two to four (four in partnerships), to 21, sweeps optional |
 | Bell and Hammer (Glocke und Hammer) | early 1800s CE (Vienna); English edition 1816 | Survive in print (Ravensburger, 1974) | Playable: two to six, the auction of five cards and the eight dice |
+| The Game of Hope | c. 1799 CE (Nuremberg) | Survive in print | Playable: two to four, over thirty-six picture cards |
 | Durak | late 18th century CE (said; Russia) | Still played | Playable: two to six, podkidnoy (throw-in) durak |
 | Skat | c. 1810 CE (Altenburg) | Still played; international rules of 1999 | Playable: three-handed, bidding, the skat, suit, grand and null |
 | Old Maid | 1831 CE (Eliza Leslie, for the rules in English) | Still played | Playable: two to six, or Black Peter with the odd jack |
@@ -244,6 +246,8 @@ Rule choices:
 - **The Pack switch** at Piquet, Karnöffel, Primero, Whist, Cribbage, Scopa, Bézique, Euchre, Ombre, Cassino, Conquian, Skat, Pinochle, Pope Joan, Nain Jaune, Hearts, Vingt-et-un, Briscola, Crazy Eights, Truco and Belote redraws the cards in French, German, Swiss or Latin suits, and the messages name them to match (leaves, bells and acorns; Ober and Unter; cups, coins and swords). The suits are matched as players matched them: spades with leaves, shields and swords; hearts with hearts, roses and cups; diamonds with bells and coins; clubs with acorns and batons. The game does not change.
 - **Vingt-et-un:** the French rules of 1817, with Hoyle's passing of the bank (1800). A 52-card pack; the court cards count 10, an ace 1 or 11. Every punter stakes 1 to 5 chips; the banker, chosen by lot, then deals two cards each, one at a time. A natural (ace and ten-card) is paid double at once; a banker's natural takes double from every punter except one with a natural, between whom nothing changes hands. Each punter sticks or draws in turn, and one who goes over 21 pays at once; the banker then turns up and plays: over 21, it pays every punter still in; otherwise it pays each higher hand and is paid by each lower one, and a tie stands off (in both the French rules and Hoyle). The first punter with a natural takes the bank at the next deal, or, with that rule off under Options, the bank passes to the left every deal. Each player starts with 50 chips; twelve or twenty-four deals. Later additions, such as the five-card trick of Pontoon and the doubling and splitting of blackjack, are left out.
 - **Peg Solitaire:** the English board of 33 holes, the centre empty, or the French of 37, the hole in the middle of the second row empty (the French board cannot be solved from an empty centre). Jump a peg over a neighbour, along a row or column, into an empty hole, and take the peg jumped over. One peg left solves it; one in the centre, on the English board, is the classic finish. There is no Scribe; Undo and Hint are open (Hint follows a known solution, or searches one out from where you are), and Give up ends the game.
+- **Crokinole and Carrom:** the hall works each shot out as moving discs, in steps of at most five millimetres, with sizes and weights from the published laws. How quickly a board slows a disc, how much the pegs and cushions give and how far a finger strays are our choices, made so that a good shot is likely and never certain. Both are for two here; four can play them as partners. At Crokinole the rules are the World Championship's, and the length of a game is chosen. At Carrom the laws about hands, time and the umpire are left out, the hall chooses where a due is put, and a board of three hundred strokes is stopped.
+- **The Game of Hope:** the leaflet's rules, from the English translation of the British Museum's copy. It sends a woman from the Heart to the Youth and a man to the Girl; here the player chooses. A stake of eight marks and a purse of twenty more are the hall's, within the leaflet's six to eight. The leaflet does not say what a player on a double does next; here they are freed and move it. Forfeits and songs are left out. Hechtel's date puts it in Wing IV.
 - **Durak:** podkidnoy durak after pagat.com and Wikipedia: 36 cards, six each, the turned-up trump drawn last, the lowest trump attacking first, beating with a higher card of the suit or any trump, throwing in on ranks already played (six at most, and no more than the defender held), picking up after any last throw-ins, drawing attacker first and defender last, and the last with cards the fool. Two to six players under Options. Our choices: only the principal attacker and the defender's other neighbour throw in, at every size of table, one card at a time, each beaten before the next; and a game whose cards only go round, with the talon gone, stops after thirty attacks with none beaten off and no one going out, the player holding most cards being the fool.
 - **Patience:** Klondike, after the usual rules: build down in alternating colours, kings to empty columns, foundations up by suit, unlimited passes through the stock (draw one or three). Cards may come back down from a foundation. Once every card is face up and the stock is spent, the rest go up by themselves. There is no Scribe; Undo and Hint are open, and Give up ends the game.
 - **Euchre:** four-handed, after pagat.com, with American scoring to 10: one round of ordering up the turned card, then a round of naming another suit; everyone passing twice throws the deal in (no "stick the dealer"). Going alone is declared once trumps are made rather than with the bid. With the Joker (the Best Bower, top trump), a Joker turned up makes the dealer's side the makers and the dealer names trumps.
@@ -276,6 +280,7 @@ timeline
     1850s–60s CE : Euchre and the Joker
     1857 CE : Conquian
     1860 CE : The Checkered Game of Life
+    by 1876 CE : Crokinole
     late 1800s CE : Pinochle
     1883–84 CE : Reversi : Halma
     1880s CE : Hearts
@@ -306,6 +311,7 @@ timeline
 | Euchre | 1850s–60s CE (the Joker) | Still played | Playable: four seats in partnerships, with the Joker as Best Bower or with 24 cards |
 | Conquian | 1857 CE (Mexico City) | Survive in print (Foster, 1897) | Playable: two-handed, the Anglo-American game |
 | The Checkered Game of Life | 1860 CE | Survive in print (Bradley's patent, 1866) | Playable on the board of about 1911 |
+| Crokinole | by 1876 CE (Perth County, Ontario) | Still played | Playable: two sides of twelve discs, flicked |
 | Pinochle | late 1800s CE (America) | Still played | Playable: two-handed to 1,000 or one deal, or auction pinochle for three, or four in partnerships |
 | Reversi | 1883 CE | Survive in print; played today as Othello | Playable, from the Othello opening |
 | Halma | 1883–84 CE | Still played, as Chinese checkers | Playable, two players with 19 men each, or four with 13 |
@@ -433,6 +439,7 @@ mindmap
 | Adugo (jaguar and dogs) | traditional | Still played | Playable as either side: one jaguar against fourteen dogs, on the alquerque square with the den |
 | Zohn Ahl | recorded in the 1890s (Culin) | Recorded by Culin (1898, 1907) | Playable: two awls round forty stones, with eight or sixteen counters |
 | Teen Patti | traditional | Still played | Playable: two to six, ten or twenty deals |
+| Carrom | traditional (India); laws of 1988 | Still played | Playable: two sides, one board or to 25 |
 | Dou Dizhu | 20th century CE | Still played | Playable: three seats, four or eight deals |
 | Makruk | traditional | Still played | Playable, with the counting rules kept for you |
 | Bagh-chal | traditional | Still played | Playable as either side |

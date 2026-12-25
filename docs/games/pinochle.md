@@ -4,7 +4,7 @@
 
 **Wing V · The Modern Board Game** · late 1800s CE · America, from Binokel
 
-[← The Checkered Game of Life](lifegame.md) · [All games](README.md) · [Reversi →](reversi.md)
+[← Crokinole](crokinole.md) · [All games](README.md) · [Reversi →](reversi.md)
 
 | | |
 | --- | --- |

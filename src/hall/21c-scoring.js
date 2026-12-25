@@ -686,6 +686,37 @@ const SCORING = {
         { name: 'A throw worth exactly the pot', note: 'takes it, and ends the game', cards: [], pts: 'all' }] }],
     foot: 'Nobody ever pays themselves. Whoever has most counters wins.',
   },
+  hope: {
+    face: hopeFace,
+    title: 'The cards at the Game of Hope',
+    intro: 'Throw two dice and move that many cards; land on the Anchor of Hope, 35, exactly to win the box. The other cards do nothing.',
+    sections: [
+      { head: 'They carry you off', rows: [
+        { name: 'The Ship, 3', cards: ['3'], pts: 'to 12' },
+        { name: 'The Thundercloud, 6', cards: ['6'], pts: 'to 2' },
+        { name: 'The Fox, 14', cards: ['14'], pts: 'to 5' },
+        { name: 'The Path, 22', cards: ['22'], pts: 'to 20' },
+        { name: 'The Book, 26', cards: ['26'], pts: 'to 20' },
+        { name: 'The Youth, 28', note: 'unless you came from the Heart', cards: ['28'], pts: 'to 31' },
+        { name: 'The Girl, 29', note: 'unless you came from the Heart', cards: ['29'], pts: 'to 32' }] },
+      { head: 'They hold you', rows: [
+        { name: 'The Coffin, 8', note: 'until another player lands there, or a double', cards: ['8'], pts: 'held' },
+        { name: 'The Alps, 21', note: 'the same', cards: ['21'], pts: 'held' },
+        { name: 'The Cross, 36', note: 'the same', cards: ['36'], pts: 'held' }] },
+      { head: 'They pay, or cost', rows: [
+        { name: 'The Star, 16', cards: ['16'], pts: '+6' },
+        { name: 'The Ring, 25', cards: ['25'], pts: '+3' },
+        { name: 'The Key, 33', cards: ['33'], pts: '+2' },
+        { name: 'The House, 4', cards: ['4'], pts: '−2' },
+        { name: 'The Snake, 7', cards: ['7'], pts: '−3' },
+        { name: 'The Tower, 19', cards: ['19'], pts: '−2' },
+        { name: 'The Letter, 27', cards: ['27'], pts: '−2' },
+        { name: 'The Fish, 34', cards: ['34'], pts: '−2' }] },
+      { head: 'You choose', rows: [
+        { name: 'The Rod, 11', note: 'pay two marks, or go on to the Child', cards: ['11'], pts: '−2 or to 13' },
+        { name: 'The Heart, 24', note: 'offer it to the Youth or the Girl, and wait there', cards: ['24'], pts: 'to 28 or 29' }] }],
+    foot: 'A throw that would take you past 36 takes you back instead by what is left over.',
+  },
   goose: {
     face: scThrowPic,
     title: 'Throws and squares at the Game of the Goose',

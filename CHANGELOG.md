@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.97.0: games of touch
+
+- **Crokinole** (Wing V), from Ontario, where the oldest board known was made by 1876: twelve discs a side, eight pegs and a hole worth twenty, by the rules of the World Championship. One round, four, or to 100.
+- **Carrom** (Wing VI), from India: the striker, nine men a side, and the queen to be covered, by the laws of the International Carrom Federation. One board, or to 25 points.
+- **A new way to play:** pull back from the disc and let go, use three sliders, or use the keyboard. A line shows where the shot will go. The discs slide, collide and drop by a small physics engine that gives the same answer in every browser, so two people online see the same shot.
+- Every shot strays a little, the Scribe's too. Online, the server decides by how much.
+
+## 0.96.0: the Game of Hope
+
+- **The Game of Hope** (Das Spiel der Hofnung, Nuremberg, c. 1799, Wing IV): a race for two to four over thirty-six picture cards laid six by six, suggested by Alexander Massar. It is played by the leaflet sold with the cards. The same pictures later became the Lenormand fortune-telling pack.
+- The thirty-six cards were drawn for the hall, and the print and play sheet can be cut into a pack.
+
 ## 0.95.0: boards and pencils
 
 The fourth batch of the games visitors would expect to find.

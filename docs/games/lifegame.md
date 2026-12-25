@@ -4,7 +4,7 @@
 
 **Wing V · The Modern Board Game** · 1860 CE · Springfield, Massachusetts
 
-[← Conquian](conquian.md) · [All games](README.md) · [Pinochle →](pinochle.md)
+[← Conquian](conquian.md) · [All games](README.md) · [Crokinole →](crokinole.md)
 
 | | |
 | --- | --- |

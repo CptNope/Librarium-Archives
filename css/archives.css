@@ -278,6 +278,7 @@
 #lm-app .flick label span{display:flex;justify-content:space-between}
 #lm-app .flick label b{font-weight:600}
 #lm-app .flick input{width:100%;margin:0;min-height:28px;accent-color:#f6a21c}
+@media (min-width:1000px){#lm-app.lm-flickgame:not(.lm-compact) .hudbottom{left:auto;right:16px;transform:none;width:292px;max-width:none;flex-direction:column;align-items:stretch}#lm-app:not(.lm-compact) .flick{flex-direction:column;align-items:stretch;gap:8px}#lm-app:not(.lm-compact) .flick label{flex:none}#lm-app.lm-flickgame:not(.lm-compact) .msg{flex:none}}
 #lm-app .choices .btn{padding:0 12px;min-height:40px;font-size:12px}
 #lm-app .msg .who{font-family:var(--f-ui);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--dust);display:block;margin-bottom:2px}
 #lm-app .rules{position:absolute;top:calc(var(--hud-top,64px) + 8px);right:max(16px,env(safe-area-inset-right,0px));width:min(360px,calc(100vw - 32px));max-height:calc(100% - var(--hud-top,64px) - var(--hud-bot,96px) - 18px);overflow:auto;overscroll-behavior:contain;background:var(--panel);border:1px solid var(--line);padding:18px 20px;border-radius:3px}

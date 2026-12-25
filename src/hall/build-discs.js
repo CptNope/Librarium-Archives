@@ -21,13 +21,13 @@ function buildCrokinole(group) {
   const cyl = (r, h, y, m, seg = 72) => { const o = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, seg), m); o.position.y = y; group.add(o); return o; };
   cyl(out, 0.014, TOP + 0.007, dark); cyl(D.edge * S, 0.02, CK.y - 0.0105, wood); // the ditch, and the raised field in it
   const rim = new THREE.Mesh(new THREE.LatheGeometry([[out - 0.004, 0], [out + 0.018, 0], [out + 0.018, 0.034], [out + 0.007, 0.04], [out - 0.004, 0.034], [out - 0.004, 0]].map(([x, y]) => new THREE.Vector2(x, y)), 72), wood); rim.position.y = TOP; group.add(rim);
-  topPlane(group, D.edge * 2 * S, D.edge * 2 * S, CK.y + 0.0004, tex(1500, 1500, g => crokinoleTop(g, 1500)), { roughness: 0.35, transparent: true });
+  topPlane(group, D.edge * 2 * S, D.edge * 2 * S, CK.y + 0.0004, tex(1500, 1500, g => crokinoleTop(g, 1500)), { roughness: 0.4, transparent: true, color: 0xcbb596 });
   for (const [x, z, r] of D.pegs) { const p = new THREE.Mesh(new THREE.CylinderGeometry(r * S, r * S, 0.017, 14), new THREE.MeshStandardMaterial({ color: 0x1e0f07, roughness: 0.4 })); p.position.set(x * S, CK.y + 0.0085, z * S); group.add(p); }
   const shown = []; [[0, 20, 40], [1, -48, 62], [0, 120, 90], [1, -150, -80], [1, 60, -190], [0, -90, 230], [0, 235, -60]].forEach(([o, x, z]) => { const m = crokinoleDisc(o); m.position.set(x * S, CK.y + 0.0006, z * S); group.add(m); shown.push(m); });
   for (let k = 0; k < 5; k++) for (const o of [0, 1]) { const m = crokinoleDisc(o), a = (o ? -Math.PI / 2 : Math.PI / 2) + (k - 2) * 0.105; m.position.set(Math.cos(a) * 0.474, TOP + 0.0145, Math.sin(a) * 0.474); group.add(m); shown.push(m); }
   group.userData.display = shown; return CK.y;
 }
-const crokinoleDisc = o => flickDisc(15.9 * CK.S, CK.h, o ? 0x24130a : 0xe6cf9c, o ? 0x8a5a30 : 0x9a6a34);
+const crokinoleDisc = o => flickDisc(15.9 * CK.S, CK.h, o ? 0x0d0503 : 0xcfa860, o ? 0x5a3214 : 0x6e4418);
 function carromTop(g, n) { // the plywood field: base lines with their red ends, arrows, and the rose at the centre
   const D = window.LibrariumRules.carrom.DIM, k = n / 740, c = n / 2, ink = '#1f120a', red = '#a12a1c';
   woodGrain(g, n, n, '#dcb678', 'rgba(150,95,40,.35)'); g.save(); g.translate(c, c); g.scale(k, k); g.lineCap = 'butt';
@@ -43,9 +43,9 @@ function buildCarrom(group) {
   const D = window.LibrariumRules.carrom.DIM, S = CR.S, H = D.half * S, F = 0.062, wood = new THREE.MeshStandardMaterial({ map: tex(512, 128, (g, w, h) => woodGrain(g, w, h, '#4a2412', 'rgba(20,6,0,.5)')), roughness: 0.42 }), black = new THREE.MeshBasicMaterial({ color: 0x080402 });
   const base = new THREE.Mesh(new THREE.BoxGeometry(H * 2 + F * 2, 0.02, H * 2 + F * 2), wood); base.position.y = TOP + 0.0105; group.add(base);
   for (const s of [-1, 1]) { const a = new THREE.Mesh(new THREE.BoxGeometry(H * 2 + F * 2, 0.04, F), wood); a.position.set(0, TOP + 0.0215, s * (H + F / 2)); group.add(a); const b = new THREE.Mesh(new THREE.BoxGeometry(F, 0.04, H * 2), wood); b.position.set(s * (H + F / 2), TOP + 0.0215, 0); group.add(b); }
-  topPlane(group, H * 2, H * 2, CR.y, tex(1500, 1500, g => carromTop(g, 1500)), { roughness: 0.4 });
+  topPlane(group, H * 2, H * 2, CR.y, tex(1500, 1500, g => carromTop(g, 1500)), { roughness: 0.45, color: 0xcbb596 });
   for (const [x, z] of D.pockets) { const p = new THREE.Mesh(new THREE.CircleGeometry(D.pocket * S, 36), black); p.rotation.x = -Math.PI / 2; p.position.set(x * S, CR.y + 0.0005, z * S); group.add(p); }
   const shown = window.LibrariumRules.carrom.START.map(([c, x, z]) => { const m = carromMan(c); m.position.set(x * S, CR.y + 0.0008, z * S); group.add(m); return m; }), st = carromMan(3); st.position.set(-60 * S, CR.y + 0.0008, D.base * S); group.add(st); shown.push(st);
   group.userData.display = shown; return CR.y;
 }
-const carromMan = c => (c === 3 ? flickDisc(20.65 * CR.S, CR.h * 1.1, 0xf4efe0, 0x2a5a8a, 0.18) : flickDisc(15.5 * CR.S, CR.h, [0xe9d6a8, 0x2a1a12, 0xb5201a][c], [0xb08a4a, 0x7a5636, 0xf0c0a8][c]));
+const carromMan = c => (c === 3 ? flickDisc(20.65 * CR.S, CR.h * 1.1, 0xd8d4c8, 0x1c4470, 0.18) : flickDisc(15.5 * CR.S, CR.h, [0xd6b878, 0x0d0604, 0x8c0c08][c], [0x7e5a26, 0x4a2c18, 0xc87868][c]));

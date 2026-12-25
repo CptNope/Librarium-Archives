@@ -188,6 +188,35 @@ The patent and Wikipedia's card counts agree on the 1906 pack, and Wikipedia giv
 - [Touring](https://healthy.uwaterloo.ca/museum/VirtualExhibits/CardGames/Touring/index.html), University of Waterloo, Elliott Avedon Museum and Archive of Games
 - [Touring, 1947 rules](https://www.houseofgames.ca/Rules/Touring_1958_Rules.html), Parker Brothers, at House of Games
 
+## Crokinole and Carrom (0.97.0)
+
+| Claim | Source |
+| --- | --- |
+| Crokinole: the rules, the shot that must hit or reach the middle, the discs taken off, the lines, the twenties, the count, four rounds or 100 points | World Crokinole Championship rules (PDF) |
+| Crokinole: the oldest board, by Eckhardt Wettlaufer of Perth County, Ontario; now at the Schneider Haus, Kitchener; Ross's patent of 1880; the name from *croquignole*; the championship at Tavistock each June since 1999 | Wikipedia, Crokinole; Canada's History |
+| Carrom: the board, the men, the striker and the base lines | All India Carrom Federation; carrom.co.uk, Laws of Carrom |
+| Carrom: the break, the turn, the queen and her cover, the due, the last man, the points | Laws of Carrom, Maharashtra Carrom Association |
+| Carrom: from India; state competitions in the early 20th century; tournaments in Sri Lanka by 1935; the federation of 1988, at Chennai; the North American game of about 1890 and Henry L. Haskell | Wikipedia, Carrom |
+
+What we could not settle. The oldest crokinole board is dated 1876 by most accounts and 1875 by Canada's History, which also names another son; the placard gives both years. The laws of Carrom do not say plainly whether a stroke that pockets a man of each side keeps the turn; here it does, because the turn lasts as long as you pocket your own.
+
+- [Rules of crokinole](https://cdn.shopify.com/s/files/1/2639/5724/files/Crokinole-Rules.pdf); [Crokinole](https://en.wikipedia.org/wiki/Crokinole), Wikipedia; [Crokinole](https://canadashistory.ca/explore/arts-culture-society/crokinole), Canada's History
+- [Law of Carrom](https://maharashtracarromassociation.com/law_of_carrom.php), Maharashtra Carrom Association; [Standard equipment](https://www.indiancarrom.co.in/?p=992), All India Carrom Federation; [Laws of Carrom](https://www.carrom.co.uk/?p=62); [Carrom](https://en.wikipedia.org/wiki/Carrom), Wikipedia
+
+## The Game of Hope (0.96.0)
+
+| Claim | Source |
+| --- | --- |
+| the rules: the square of six by six, two dice, the stake, every card's effect, the three that hold a player, going back past 36, the forfeits and songs, the joking fortune | the leaflet, translated by Steph Myriel Es-Tragon from the British Museum's copy (1896,0501.495) |
+| Hechtel, a brass factory owner of Nuremberg, born 1 May 1771, died 20 December 1799 of smallpox; Bieling's advertisement of 1799; still advertised in 1820; the German and French cards on each picture | Wikipedia, Johann Kaspar Hechtel |
+| the same thirty-six pictures and order in the Lenormand pack | Horniman Museum; Wikipedia, Johann Kaspar Hechtel |
+| the first Lenormand fortune-telling cards about 1846, at Koblenz | Stardist, *Primal Lenormand* (reprint, with the British Museum's permission) |
+| the link noticed by Detlef Hoffmann and Erika Kroppenstedt in 1972 | the introduction to the translation |
+
+What we could not settle. The exact year is not printed on the cards: the museum's copy is given as about 1800, and the advertisement makes 1799 the latest date. We have read the leaflet only in translation. The translator writes that a woman goes from the Heart to 28 and a man to 29.
+
+- [The Game of Hope](https://www.tarotassociation.net/lenormand/GameofHope.pdf), a translation of the leaflet; [Johann Kaspar Hechtel](https://en.wikipedia.org/wiki/Johann_Kaspar_Hechtel), Wikipedia; [Horniman Museum, 1970.18](https://www.horniman.ac.uk/object/1970.18/); [Primal Lenormand](https://stardist.com/primal-lenormand)
+
 ## Asalto, Agon, Four in a Row, Sugoroku, Bulls and Cows, Renju (0.95.0)
 
 | Placard | Claims | Source |

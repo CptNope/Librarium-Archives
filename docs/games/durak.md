@@ -4,7 +4,7 @@
 
 **Wing IV · Printed Boards and Parlour Tables** · traditional · Russia · the fool
 
-[← Roulette](roulette.md) · [All games](README.md) · [Craps →](craps.md)
+[← The Game of Hope](hope.md) · [All games](README.md) · [Craps →](craps.md)
 
 | | |
 | --- | --- |
