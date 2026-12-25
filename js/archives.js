@@ -14514,7 +14514,7 @@ const stkPresenter = id => ({
 const CROWN_P = stkPresenter('crown'), SICBO_P = stkPresenter('sicbo'), CRAPS_P = stkPresenter('craps');
 
 const PIG_P = {
-  camW: 0.9, camD: 0.62, camElev: 66,
+  camW: 1.12, camD: 0.62, camElev: 66,
   intro() { return 'You throw first. ' + this.prompt(); },
   prompt: () => GAMES.pig.prompt0(),
   choosePrompt: () => GAMES.pig.prompt0(),
@@ -14542,7 +14542,7 @@ const PIG_P = {
 };
 
 const BACCARAT_P = {
-  camW: 0.92, camD: 0.6,
+  camW: 1.06, camD: 0.6,
   intro() { return 'Chemin de fer, twenty counters each. ' + this.prompt(); },
   prompt() { const G = GAMES.baccarat; return G.toMove === ME() ? G.prompt0(ME()) : ''; },
   choosePrompt() { return GAMES.baccarat.prompt0(ME()); },
