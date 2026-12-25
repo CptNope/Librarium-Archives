@@ -13432,11 +13432,11 @@ const ECARTE_P = {
   leave(ex) { ex.group.userData.display.forEach(m => { m.visible = true; }); (this.cards || []).forEach(m => ex.group.remove(m)); this.cards = []; },
   y: () => GAMES.ecarte.surface + 0.001,
   card(c) { let m = this.mesh.get(c); if (!m) { m = crCard(c); m.scale.set(1.2, 1, 1.2); this.ex.group.add(m); this.cards.push(m); this.mesh.set(c, m); } return m; },
-  handSpot(pl, i, n) { return V3((i - (n - 1) / 2) * (pl === ME() ? 0.092 : 0.072), this.y() + i * 0.0004, pl ? -0.28 : 0.3); },
+  handSpot(pl, i, n) { return V3((i - (n - 1) / 2) * (pl === ME() ? 0.092 : 0.072), this.y() + i * 0.0004, pl !== ME() ? -0.28 : 0.3); },
   talonSpot: k => V3(-0.42, GAMES.ecarte.surface + 0.001 + k * 0.0012, 0),
   discardSpot(k) { return V3(0.44, this.y() + k * 0.0012, -0.02 + k * 0.003); },
-  pileSpot(pl, k) { return V3(0.22 + k * 0.012, this.y() + 0.001 + k * 0.0016, pl ? -0.13 : 0.13); },
-  trickSpot(pl) { return V3(0.02, this.y() + 0.002, pl ? -0.06 : 0.06); },
+  pileSpot(pl, k) { return V3(0.22 + k * 0.012, this.y() + 0.001 + k * 0.0016, pl !== ME() ? -0.13 : 0.13); },
+  trickSpot(pl) { return V3(0.02, this.y() + 0.002, pl !== ME() ? -0.06 : 0.06); },
   down(m) { m.rotation.set(0, Math.PI / 2, Math.PI); },
   redeal() {
     const G = GAMES.ecarte;
@@ -13454,8 +13454,8 @@ const ECARTE_P = {
     const G = GAMES.ecarte, h = G.hands[pl];
     return Promise.all(h.map((c, i) => {
       const m = this.card(c), to = this.handSpot(pl, i, h.length);
-      if (pl === ME() && G.stage === 'exchange' && G.toMove === pl && G.marked.includes(c)) { to.z += pl ? 0.045 : -0.045; to.y += 0.006; }
-      m.rotation.set(0, pl ? Math.PI : 0, pl === ME() ? 0 : Math.PI); // your own hand face up, from either seat
+      if (pl === ME() && G.stage === 'exchange' && G.toMove === pl && G.marked.includes(c)) { to.z -= 0.045; to.y += 0.006; }
+      m.rotation.set(0, pl !== ME() ? Math.PI : 0, pl === ME() ? 0 : Math.PI); // your own hand near you and face up, whichever seat is yours
       if (instant) { m.position.copy(to); return null; }
       return hop(m, to, 0.22, 0.01);
     }));
@@ -13525,9 +13525,9 @@ const GIN_P = {
     let x = -total / 2, i = 0;
     for (const g of groups) {
       for (const c of g) {
-        const m = this.card(c), to = V3(x, this.y() + i * 0.0004, p ? -0.3 : 0.32);
-        if (p === me && G.taken === c) to.z += p ? 0.02 : -0.02; // the card just taken
-        m.rotation.set(0, p ? Math.PI : 0, open ? 0 : Math.PI);
+        const m = this.card(c), to = V3(x, this.y() + i * 0.0004, p !== me ? -0.3 : 0.32);
+        if (p === me && G.taken === c) to.z -= 0.02; // the card just taken
+        m.rotation.set(0, p !== me ? Math.PI : 0, open ? 0 : Math.PI);
         if (instant) m.position.copy(to); else jobs.push(hop(m, to, 0.2, 0.008));
         x += w; i++;
       }
@@ -14549,16 +14549,18 @@ const BACCARAT_P = {
   y: () => GAMES.baccarat.surface + 0.001,
   setup(ex) { clsShow(ex, false); this.ex = ex; ex.pieces = ex.pieces || []; this.lay(GAMES.baccarat.shown); },
   leave(ex) { clsClear(ex); clsShow(ex, true); if (this.marker) { ex.group.remove(this.marker); this.marker = null; } },
-  spot(pl, k) { const s = pl ? -1 : 1; return V3(s * (k === 2 ? 0.185 : k ? 0.055 : -0.055), this.y() + 0.001, s * 0.25); },
+  // SEAT_LAID: the table is laid from this screen's seat, so your own hand is always the near one.
+  near: pl => (pl === ME() ? 1 : -1),
+  spot(pl, k) { const s = this.near(pl); return V3(s * (k === 2 ? 0.185 : k ? 0.055 : -0.055), this.y() + 0.001, s * 0.25); },
   // The whole table afresh: two cards a hand (yours face up, the other's once shown), any third card, the pack and the counters.
   lay(shown, live = !GAMES.baccarat.shown, upTo = 2) {
     const G = GAMES.baccarat, y = this.y(), add = m => { this.ex.group.add(m); this.ex.pieces.push(m); return m; }; clsClear(this.ex); this.card = {};
-    const put = (c, pl, k, up) => { const m = add(crCard(c)); m.scale.set(1.3, 1, 1.3); m.position.copy(this.spot(pl, k)); m.rotation.set(0, (pl ? Math.PI : 0) + (k === 2 ? Math.PI / 2 : 0), up && c >= 0 ? 0 : Math.PI); this.card[pl + ':' + k] = m; };
+    const put = (c, pl, k, up) => { const m = add(crCard(c)); m.scale.set(1.3, 1, 1.3); m.position.copy(this.spot(pl, k)); m.rotation.set(0, (this.near(pl) < 0 ? Math.PI : 0) + (k === 2 ? Math.PI / 2 : 0), up && c >= 0 ? 0 : Math.PI); this.card[pl + ':' + k] = m; };
     [0, 1].forEach(pl => { G.hands[pl].forEach((c, k) => put(c, pl, k, shown || pl === ME())); if (G.third[pl] !== -1 && upTo) put(G.third[pl], pl, 2, true); });
     for (let k = 0; k < Math.min(26, G.stock.length / 2); k++) { const m = add(crCard(-1)); m.rotation.set(0, Math.PI / 2, Math.PI); m.position.set(-0.44, y + 0.001 + k * 0.0017, 0); }
-    const at = live ? G.stake : 0; clsPurses({ purse: G.purse.map(p => p - at) }, y, add, 0.34, 0.2);
+    const at = live ? G.stake : 0; clsPurses({ purse: G.purse.map(p => p - at) }, y, add, 0.34, 0.2 * this.near(0));
     for (const pl of [0, 1]) for (let k = 0; k < at; k++) { const c = add(rltCounter(pl)); c.position.set(pl ? 0.02 : -0.02, y + 0.0035 + k * 0.0058, 0); }
-    if (!this.marker) { this.marker = vtBankMarker(); this.ex.group.add(this.marker); } this.marker.position.set(-0.27, y + 0.003, G.bank ? -0.2 : 0.2);
+    if (!this.marker) { this.marker = vtBankMarker(); this.ex.group.add(this.marker); } this.marker.position.set(-0.27, y + 0.003, 0.2 * this.near(G.bank));
   },
   meshesFor: () => [], ringFor: () => null, fromFor: () => null,
   async play(m) {

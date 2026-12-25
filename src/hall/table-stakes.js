@@ -81,16 +81,18 @@ const BACCARAT_P = {
   y: () => GAMES.baccarat.surface + 0.001,
   setup(ex) { clsShow(ex, false); this.ex = ex; ex.pieces = ex.pieces || []; this.lay(GAMES.baccarat.shown); },
   leave(ex) { clsClear(ex); clsShow(ex, true); if (this.marker) { ex.group.remove(this.marker); this.marker = null; } },
-  spot(pl, k) { const s = pl ? -1 : 1; return V3(s * (k === 2 ? 0.185 : k ? 0.055 : -0.055), this.y() + 0.001, s * 0.25); },
+  // SEAT_LAID: the table is laid from this screen's seat, so your own hand is always the near one.
+  near: pl => (pl === ME() ? 1 : -1),
+  spot(pl, k) { const s = this.near(pl); return V3(s * (k === 2 ? 0.185 : k ? 0.055 : -0.055), this.y() + 0.001, s * 0.25); },
   // The whole table afresh: two cards a hand (yours face up, the other's once shown), any third card, the pack and the counters.
   lay(shown, live = !GAMES.baccarat.shown, upTo = 2) {
     const G = GAMES.baccarat, y = this.y(), add = m => { this.ex.group.add(m); this.ex.pieces.push(m); return m; }; clsClear(this.ex); this.card = {};
-    const put = (c, pl, k, up) => { const m = add(crCard(c)); m.scale.set(1.3, 1, 1.3); m.position.copy(this.spot(pl, k)); m.rotation.set(0, (pl ? Math.PI : 0) + (k === 2 ? Math.PI / 2 : 0), up && c >= 0 ? 0 : Math.PI); this.card[pl + ':' + k] = m; };
+    const put = (c, pl, k, up) => { const m = add(crCard(c)); m.scale.set(1.3, 1, 1.3); m.position.copy(this.spot(pl, k)); m.rotation.set(0, (this.near(pl) < 0 ? Math.PI : 0) + (k === 2 ? Math.PI / 2 : 0), up && c >= 0 ? 0 : Math.PI); this.card[pl + ':' + k] = m; };
     [0, 1].forEach(pl => { G.hands[pl].forEach((c, k) => put(c, pl, k, shown || pl === ME())); if (G.third[pl] !== -1 && upTo) put(G.third[pl], pl, 2, true); });
     for (let k = 0; k < Math.min(26, G.stock.length / 2); k++) { const m = add(crCard(-1)); m.rotation.set(0, Math.PI / 2, Math.PI); m.position.set(-0.44, y + 0.001 + k * 0.0017, 0); }
-    const at = live ? G.stake : 0; clsPurses({ purse: G.purse.map(p => p - at) }, y, add, 0.34, 0.2);
+    const at = live ? G.stake : 0; clsPurses({ purse: G.purse.map(p => p - at) }, y, add, 0.34, 0.2 * this.near(0));
     for (const pl of [0, 1]) for (let k = 0; k < at; k++) { const c = add(rltCounter(pl)); c.position.set(pl ? 0.02 : -0.02, y + 0.0035 + k * 0.0058, 0); }
-    if (!this.marker) { this.marker = vtBankMarker(); this.ex.group.add(this.marker); } this.marker.position.set(-0.27, y + 0.003, G.bank ? -0.2 : 0.2);
+    if (!this.marker) { this.marker = vtBankMarker(); this.ex.group.add(this.marker); } this.marker.position.set(-0.27, y + 0.003, 0.2 * this.near(G.bank));
   },
   meshesFor: () => [], ringFor: () => null, fromFor: () => null,
   async play(m) {

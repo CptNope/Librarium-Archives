@@ -10,6 +10,7 @@ The second batch of the games visitors would expect to find.
 - **Pig** (1945, Wing V): throw again, or hold? Two wooden pigs race over a hundred pens, and a pale one shows what you would bank. At Sharp the Scribe plays the solved game.
 - **Sic Bo** (Wing VI): three dice and a red cloth with the odds printed on it.
 - All five can be played online, with a friend here and saved, and have placards checked against sources, game pages, and print and play.
+- **Écarté and Gin Rummy:** the second player, online or at one screen, saw their own cards at the far side of the table, upside down. They are near and upright now.
 - The link preview for the hall gives the right number of exhibits, and a test keeps it right.
 
 ## 0.91.0: four games everybody knows

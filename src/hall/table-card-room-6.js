@@ -9,11 +9,11 @@ const ECARTE_P = {
   leave(ex) { ex.group.userData.display.forEach(m => { m.visible = true; }); (this.cards || []).forEach(m => ex.group.remove(m)); this.cards = []; },
   y: () => GAMES.ecarte.surface + 0.001,
   card(c) { let m = this.mesh.get(c); if (!m) { m = crCard(c); m.scale.set(1.2, 1, 1.2); this.ex.group.add(m); this.cards.push(m); this.mesh.set(c, m); } return m; },
-  handSpot(pl, i, n) { return V3((i - (n - 1) / 2) * (pl === ME() ? 0.092 : 0.072), this.y() + i * 0.0004, pl ? -0.28 : 0.3); },
+  handSpot(pl, i, n) { return V3((i - (n - 1) / 2) * (pl === ME() ? 0.092 : 0.072), this.y() + i * 0.0004, pl !== ME() ? -0.28 : 0.3); },
   talonSpot: k => V3(-0.42, GAMES.ecarte.surface + 0.001 + k * 0.0012, 0),
   discardSpot(k) { return V3(0.44, this.y() + k * 0.0012, -0.02 + k * 0.003); },
-  pileSpot(pl, k) { return V3(0.22 + k * 0.012, this.y() + 0.001 + k * 0.0016, pl ? -0.13 : 0.13); },
-  trickSpot(pl) { return V3(0.02, this.y() + 0.002, pl ? -0.06 : 0.06); },
+  pileSpot(pl, k) { return V3(0.22 + k * 0.012, this.y() + 0.001 + k * 0.0016, pl !== ME() ? -0.13 : 0.13); },
+  trickSpot(pl) { return V3(0.02, this.y() + 0.002, pl !== ME() ? -0.06 : 0.06); },
   down(m) { m.rotation.set(0, Math.PI / 2, Math.PI); },
   redeal() {
     const G = GAMES.ecarte;
@@ -31,8 +31,8 @@ const ECARTE_P = {
     const G = GAMES.ecarte, h = G.hands[pl];
     return Promise.all(h.map((c, i) => {
       const m = this.card(c), to = this.handSpot(pl, i, h.length);
-      if (pl === ME() && G.stage === 'exchange' && G.toMove === pl && G.marked.includes(c)) { to.z += pl ? 0.045 : -0.045; to.y += 0.006; }
-      m.rotation.set(0, pl ? Math.PI : 0, pl === ME() ? 0 : Math.PI); // your own hand face up, from either seat
+      if (pl === ME() && G.stage === 'exchange' && G.toMove === pl && G.marked.includes(c)) { to.z -= 0.045; to.y += 0.006; }
+      m.rotation.set(0, pl !== ME() ? Math.PI : 0, pl === ME() ? 0 : Math.PI); // your own hand near you and face up, whichever seat is yours
       if (instant) { m.position.copy(to); return null; }
       return hop(m, to, 0.22, 0.01);
     }));
@@ -102,9 +102,9 @@ const GIN_P = {
     let x = -total / 2, i = 0;
     for (const g of groups) {
       for (const c of g) {
-        const m = this.card(c), to = V3(x, this.y() + i * 0.0004, p ? -0.3 : 0.32);
-        if (p === me && G.taken === c) to.z += p ? 0.02 : -0.02; // the card just taken
-        m.rotation.set(0, p ? Math.PI : 0, open ? 0 : Math.PI);
+        const m = this.card(c), to = V3(x, this.y() + i * 0.0004, p !== me ? -0.3 : 0.32);
+        if (p === me && G.taken === c) to.z -= 0.02; // the card just taken
+        m.rotation.set(0, p !== me ? Math.PI : 0, open ? 0 : Math.PI);
         if (instant) m.position.copy(to); else jobs.push(hop(m, to, 0.2, 0.008));
         x += w; i++;
       }

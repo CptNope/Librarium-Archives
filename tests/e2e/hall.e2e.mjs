@@ -763,6 +763,14 @@ test('newest tables: Liubo throws six sticks, Peg Solitaire jumps and undoes, Li
   for (let k = 0; k < 4 && !(await page.evaluate(() => window.__archives.play.game.shown)); k++) { await page.evaluate(() => { const M = window.__archives; M.choose(M.play.moves[0]); }); await sleep(600); await yourTurn(); }
   assert.ok(await page.evaluate(() => window.__archives.play.game.coup >= 1 && window.__archives.play.game.purse[0] + window.__archives.play.game.purse[1] === 40), 'a deal played, and the counters all there');
   await leave();
+  // A card table is laid from the seat whose hand this screen shows: the second player's own hand is the near one, whichever seat it is.
+  for (const id of ['ecarte', 'gin', 'conquian', 'bezique', 'baccarat']) {
+    await sit(id); await sleep(1500); await yourTurn();
+    const z = await page.evaluate(() => { const p = window.__archives.play, G = p.game, P = p.P; if (G.id === 'baccarat') G.apply({ pl: 0, kind: 'stake', n: 1 }); p.view = 1; P.setup(p.ex);
+      const at = s => (G.id === 'baccarat' ? P.card[s + ':0'] : P.mesh.get(G.hands[s][0])).position.z, out = [at(1), at(0)]; p.view = 0; P.setup(p.ex); return out; });
+    assert.ok(z[0] > 0.1 && z[1] < -0.1, `${id}: the second player's hand is near them (${z})`);
+    await leave();
+  }
   await sit('lotto'); await sleep(1500); await yourTurn();
   for (let k = 0; k < 12 && !(await page.evaluate(() => window.__archives.play.game.covered[0].length)); k++) { await page.evaluate(() => { const M = window.__archives; M.choose(M.play.moves[0]); }); await sleep(500); await yourTurn(); }
   assert.ok(await page.evaluate(() => window.__archives.play.game.covered[0].length > 0), 'a number covered on your ticket');
