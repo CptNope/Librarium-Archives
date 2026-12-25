@@ -9,7 +9,7 @@ permissions:
   contents: read # also lets it download the PDFs from the release
   pages: write
   id-token: write
-  actions: read # to find the uploaded site by its name, for a second deploy of the same commit
+  actions: read # to see whether GitHub's own copy of the site has finished
 
 concurrency:
   group: pages
@@ -20,7 +20,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: https://cptnope.github.io/Librarium-Archives/
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -65,28 +65,20 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
-      - id: deployment
+      # The repository's Pages setting still says "Deploy from a branch", so on every push GitHub also puts up a plain
+      # copy of the repository, without print/. Whichever finishes last is the site: wait for that one, then deploy.
+      # (With the setting on "GitHub Actions" there is no such run, and this gives up looking after a minute.)
+      - name: Let GitHub's own copy finish first
         if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for k in $(seq 1 60); do
+            state=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$GITHUB_SHA&per_page=50" --jq '[.workflow_runs[] | select(.path | startswith("dynamic/pages/")) | .status] | join(" ")') || state=unknown
+            echo "GitHub's own copy: ${state:-not started}"
+            if [ -z "$state" ] && [ "$k" -ge 6 ]; then break; fi
+            if [ -n "$state" ] && [ -z "$(echo "$state" | tr ' ' '\n' | grep -v '^completed$')" ]; then break; fi
+            sleep 10
+          done
+      - id: deployment
         uses: actions/deploy-pages@v4
-      # Started by hand or by print.yml, this is a second deploy of a commit that is live already. deploy-pages names
-      # a deployment by its commit alone, so GitHub answers "success" for the first one and leaves the site as it was.
-      # Here the run's own number makes the name new.
-      - name: Deploy the same commit again
-        if: github.event_name != 'push'
-        uses: actions/github-script@v7
-        with:
-          script: |
-            const { owner, repo } = context.repo, version = `${context.sha}-${context.runId}-${process.env.GITHUB_RUN_ATTEMPT}`;
-            const found = await github.rest.actions.listWorkflowRunArtifacts({ owner, repo, run_id: context.runId, name: 'github-pages' });
-            const artifact = found.data.artifacts.sort((a, b) => b.id - a.id)[0];
-            if (!artifact) return core.setFailed('The site was not uploaded.');
-            const made = await github.request('POST /repos/{owner}/{repo}/pages/deployments', { owner, repo, artifact_id: artifact.id, pages_build_version: version, oidc_token: await core.getIDToken() });
-            const id = made.data.id || version;
-            for (let k = 0; k < 60; k++) {
-              await new Promise(done => setTimeout(done, 5000));
-              const { data } = await github.request('GET /repos/{owner}/{repo}/pages/deployments/{id}', { owner, repo, id });
-              core.info(data.status);
-              if (data.status === 'succeed') return;
-              if (/fail|cancel|error|lost/.test(data.status)) return core.setFailed(`The deployment ended as ${data.status}.`);
-            }
-            core.setFailed('The deployment did not finish in five minutes.');

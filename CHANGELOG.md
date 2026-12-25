@@ -9,7 +9,7 @@ The third batch of the games visitors would expect to find, in two parts. These 
 - **Crazy Eights** (1930s, Wing V): match, shed, and name a suit, for two to six, with the commonest action cards as an option.
 - **Truco** (Wing VI): the Argentine game for two, with envido, truco, bluffs, and dried beans for the score.
 - All four can be played online, with a friend here and saved, and have placards checked against sources, game pages, and print and play. Crazy Eights, Briscola and Truco have a chart of the cards.
-- A new game's printed pages reach the site as soon as they are built. Until now they waited for the next release.
+- The printed pages no longer vanish from the site when a release goes up.
 
 ## 0.92.0: dice and stakes
 
