@@ -25,9 +25,14 @@ jobs:
         run: npm run build:artifact
 
   browser:
-    # The hall in a real (software-rendered) Chromium: see tests/e2e/hall.e2e.mjs.
+    # The hall in a real (software-rendered) Chromium: see tests/e2e/hall.e2e.mjs. The tests are split over four jobs.
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    name: hall (shard ${{ matrix.shard }} of 4)
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -44,12 +49,14 @@ jobs:
           sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list* # the runner's Microsoft package source sometimes refuses (403) and fails apt; nothing here needs it
           npm install --no-save playwright@1.63.0
           npx playwright install --with-deps chromium
-      - name: Browser tests
+      - name: Browser tests, shard ${{ matrix.shard }} of 4
         run: npm run test:e2e
+        env:
+          E2E_SHARD: ${{ matrix.shard }}/4
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: browser-screenshots
+          name: browser-screenshots-${{ matrix.shard }}
           path: test-results/
 
   plugin:

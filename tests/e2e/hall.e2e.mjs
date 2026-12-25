@@ -1,11 +1,12 @@
 // Browser tests for the Archives: the hall loads, and the systems that span every table still hold up.
 //
 //   npm run test:e2e            (needs Playwright and its Chromium: see docs/development.md)
+//   E2E_SHARD=2/4 npm run test:e2e   (a quarter of the tests, as CI runs them, one job for each)
 //
 // They drive the page through its debug API (index.html?debug exposes window.__archives) instead of
 // clicking the 3D view, and run in a software-rendered browser, so every wait is generous. Screenshots
 // land in test-results/ and are kept by CI.
-import { test, before, after } from 'node:test';
+import { test as nodeTest, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { readFileSync, existsSync, createReadStream, mkdirSync, statSync } from 'node:fs';
@@ -19,6 +20,9 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const OUT = join(ROOT, 'test-results'); mkdirSync(OUT, { recursive: true });
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.mp3': 'audio/mpeg' };
 const LONG = 300000;
+// CI splits the tests over several jobs (E2E_SHARD=2/4: the second of every four). Each test must stand by itself.
+const [SHARD, SHARDS] = (process.env.E2E_SHARD || '1/1').split('/').map(Number); let nth = 0;
+const test = (name, opts, fn) => (nth++ % SHARDS === SHARD - 1 ? nodeTest(name, opts, fn) : nodeTest.skip(`${name} (in shard ${((nth - 1) % SHARDS) + 1} of ${SHARDS})`, opts, fn));
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 let server, browser, page, base;
@@ -141,19 +145,24 @@ test('a placard has only its Play button below; print and play is in the lobby v
 });
 
 test('WASD walks and the arrows look; the controls can swap them for a southpaw', { timeout: LONG }, async () => {
-  const hold = async (key, ms = 400) => { await page.keyboard.down(key); await sleep(ms); await page.keyboard.up(key); await sleep(150); };
+  // A key is held until the view has turned or walked far enough, or ten seconds: on a busy machine the first frames are slow.
+  const hold = async key => {
+    const c = await at(); await page.keyboard.down(key);
+    await page.waitForFunction(c => { const k = window.__archives.cam; return Math.abs(k.yaw - c.yaw) > 0.06 || Math.hypot(k.pos.x - c.x, k.pos.z - c.z) > 0.12; }, c, { timeout: 10000 }).catch(() => {});
+    await page.keyboard.up(key); await sleep(150);
+  };
   const at = () => page.evaluate(() => { const c = window.__archives.cam; return { z: c.pos.z, x: c.pos.x, yaw: c.yaw }; });
   // Each check starts facing down the open aisle with nothing focused, so a wall or a desk never stops the walk.
   const reset = () => page.evaluate(() => { const A = window.__archives; A.cam.yaw = 0; A.cam.pitch = 0; A.cam.pos.x = 0; A.keys.clear(); document.activeElement && document.activeElement.blur(); });
   await page.evaluate(() => { const A = window.__archives; A.leaveGame(); A.jump('hall'); A.setControls({ keys: 'wasd' }); document.activeElement && document.activeElement.blur(); });
   await reset(); let a = await at(); await hold('ArrowLeft'); let b = await at();
   assert.ok(b.yaw > a.yaw + 0.05 && Math.abs(b.z - a.z) < 0.05, `the left arrow turns: ${JSON.stringify([a, b])}`);
-  await reset(); a = await at(); await hold('KeyW', 600); b = await at();
+  await reset(); a = await at(); await hold('KeyW'); b = await at();
   assert.ok(Math.hypot(b.x - a.x, b.z - a.z) > 0.1 && Math.abs(b.yaw - a.yaw) < 0.01, 'W walks');
   await page.evaluate(() => window.__archives.setControls({ keys: 'arrows' }));
   await reset(); a = await at(); await hold('KeyA'); b = await at();
   assert.ok(b.yaw > a.yaw + 0.05, 'southpaw: A turns');
-  await reset(); a = await at(); await hold('ArrowUp', 600); b = await at();
+  await reset(); a = await at(); await hold('ArrowUp'); b = await at();
   assert.ok(Math.hypot(b.x - a.x, b.z - a.z) > 0.1, 'southpaw: the up arrow walks');
   await page.evaluate(() => window.__archives.setControls({ keys: 'wasd' }));
 });
@@ -708,6 +717,23 @@ test('newest tables: Liubo throws six sticks, Peg Solitaire jumps and undoes, Li
   assert.equal(await page.evaluate(() => window.__archives.play.game.left), 32, 'Undo puts the peg back');
   assert.ok(await page.evaluate(() => !document.getElementById('lm-hintBtn').hidden && !document.getElementById('lm-hintBtn').disabled), 'Hint is offered');
   await leave();
+  // Liar's Dice: four players with five dice each; a bid, then Dudo when it comes round, and every cup lifted.
+  await sit('dudo'); await sleep(1500);
+  assert.deepEqual(await page.evaluate(() => window.__archives.play.game.count), [5, 5, 5, 5]);
+  assert.equal(await chart(), 6, 'the dice of the bidding chart');
+  for (let k = 0; k < 30; k++) {
+    await yourTurn(LONG * 2);
+    const st = await page.evaluate(() => { const M = window.__archives, P = M.play, G = P.game; if (G.stage === 'next') return 'next'; const d = P.moves.find(m => m.kind === 'dudo'); M.choose(d || P.moves.find(m => m.kind === 'bid')); return d ? 'dudo' : 'bid'; });
+    if (st !== 'bid') break;
+    await sleep(500);
+  }
+  await page.waitForFunction(() => window.__archives.play.game.stage === 'next' && window.__archives.play.phase === 'choose', null, { timeout: LONG * 2 });
+  assert.equal(await page.evaluate(() => window.__archives.play.game.count.reduce((a, b) => a + b, 0)), 19, 'one die lost');
+  assert.ok(await page.evaluate(() => window.__archives.play.P.cups.slice(0, 4).every(c => !c.visible || c.position.distanceTo(window.__archives.play.P.cupUp(window.__archives.play.P.cups.indexOf(c))) < 1e-3)), 'every cup lifted');
+  await leave();
+});
+
+test('Wing VII: Nim, Kayles, Sim, Noughts and Crosses, Tangram, the Icosian Game, Sprouts, the Tower of Hanoi and the Fifteen Puzzle', { timeout: LONG * 3 }, async () => {
   // Wing VII: a counter taken at Nim goes to the dish, and the Scribe answers; a pin falls at Kayles; a line is drawn at Sim;
   // the Tower of Hanoi counts a move against the fewest; the Fifteen Puzzle slides a block into the gap, and Undo slides it back.
   await sit('nim'); await sleep(1500); await yourTurn();
@@ -725,55 +751,10 @@ test('newest tables: Liubo throws six sticks, Peg Solitaire jumps and undoes, Li
   await page.evaluate(() => { const M = window.__archives, P = M.play; M.choose(P.moves[0]); });
   await page.waitForFunction(() => window.__archives.play.game.by.filter(p => p >= 0).length === 2 && window.__archives.play.phase === 'choose', null, { timeout: LONG });
   await leave();
-  // The games everybody knows: a cross and a nought; a throw at Shut the Box and a tile shut; a bet and a spin; a number covered.
+  // The games everybody knows: a cross and a nought.
   await sit('noughts'); await sleep(1500); await yourTurn();
   await page.evaluate(() => { const M = window.__archives, P = M.play; M.choose(P.moves.find(m => m.to === 4)); });
   await page.waitForFunction(() => window.__archives.play.game.turns === 2 && window.__archives.play.phase === 'choose' && window.__archives.play.cur === 0, null, { timeout: LONG });
-  await leave();
-  await sit('shutbox'); await sleep(1500); await yourTurn();
-  await page.evaluate(() => { const M = window.__archives; M.choose(M.play.moves[0]); });
-  await page.waitForFunction(() => window.__archives.play.game.left > 0 && window.__archives.play.phase === 'choose', null, { timeout: LONG });
-  assert.ok(await page.evaluate(() => window.__archives.play.byMesh.size > 0), 'tiles that can be shut are lit'); // (any throw fits a full box)
-  await page.evaluate(() => { const M = window.__archives; M.choose(M.play.moves[M.play.moves.length - 1]); });
-  await page.waitForFunction(() => window.__archives.play.game.open !== 511 && window.__archives.play.phase === 'choose', null, { timeout: LONG });
-  await leave();
-  await sit('roulette'); await sleep(1500); await yourTurn();
-  await page.evaluate(() => { const M = window.__archives, P = M.play; M.choose(P.moves.find(m => m.spot === 'red')); });
-  await page.waitForFunction(() => window.__archives.play.game.staked(0) === 1 && window.__archives.play.phase === 'choose', null, { timeout: LONG });
-  await page.evaluate(() => { const M = window.__archives, P = M.play; M.choose(P.moves.find(m => m.kind === 'done')); });
-  await page.waitForFunction(() => window.__archives.play.game.spin === 1 && window.__archives.play.phase === 'choose' && window.__archives.play.cur === 0, null, { timeout: LONG });
-  assert.ok(await page.evaluate(() => [19, 21].includes(window.__archives.play.game.purse[0])), 'one counter won or lost');
-  await leave();
-  // Dice and stakes: a bet and a throw at the three cloths; a turn banked at Pig; a deal played out at Baccarat.
-  for (const [id, spot] of [['crown', 'anchor'], ['sicbo', 'big'], ['craps', 'pass']]) {
-    await sit(id); await sleep(1500); await yourTurn();
-    await page.evaluate(spot => { const M = window.__archives, P = M.play; M.choose(P.moves.find(m => m.spot === spot)); }, spot);
-    await page.waitForFunction(() => window.__archives.play.game.staked(0) === 1 && window.__archives.play.phase === 'choose', null, { timeout: LONG });
-    await page.evaluate(() => { const M = window.__archives, P = M.play; M.choose(P.moves.find(m => m.kind === 'done')); });
-    for (let k = 0; k < 40 && !(await page.evaluate(() => window.__archives.play.game.round)); k++) { await yourTurn(); await page.evaluate(() => { const M = window.__archives, m = M.play.moves[0]; if (m && m.kind === 'throw') M.choose(m); }); await sleep(400); }
-    assert.equal(await page.evaluate(() => window.__archives.play.game.round), 1, id + ': the first round is settled');
-    await leave();
-  }
-  await sit('pig'); await sleep(1500); await yourTurn();
-  for (let k = 0; k < 30 && !(await page.evaluate(() => window.__archives.play.game.score[0])); k++) { await page.evaluate(() => { const M = window.__archives, ms = M.play.moves; M.choose(ms[ms.length - 1]); }); await sleep(400); await yourTurn(); }
-  assert.ok(await page.evaluate(() => window.__archives.play.game.score[0] > 1), 'points banked');
-  await leave();
-  await sit('baccarat'); await sleep(1500); await yourTurn();
-  await page.evaluate(() => { const M = window.__archives; M.choose(M.play.moves[0]); }); await sleep(600); await yourTurn();
-  for (let k = 0; k < 4 && !(await page.evaluate(() => window.__archives.play.game.shown)); k++) { await page.evaluate(() => { const M = window.__archives; M.choose(M.play.moves[0]); }); await sleep(600); await yourTurn(); }
-  assert.ok(await page.evaluate(() => window.__archives.play.game.coup >= 1 && window.__archives.play.game.purse[0] + window.__archives.play.game.purse[1] === 40), 'a deal played, and the counters all there');
-  await leave();
-  // A card table is laid from the seat whose hand this screen shows: the second player's own hand is the near one, whichever seat it is.
-  for (const id of ['ecarte', 'gin', 'conquian', 'bezique', 'baccarat']) {
-    await sit(id); await sleep(1500); await yourTurn();
-    const z = await page.evaluate(() => { const p = window.__archives.play, G = p.game, P = p.P; if (G.id === 'baccarat') G.apply({ pl: 0, kind: 'stake', n: 1 }); p.view = 1; P.setup(p.ex);
-      const at = s => (G.id === 'baccarat' ? P.card[s + ':0'] : P.mesh.get(G.hands[s][0])).position.z, out = [at(1), at(0)]; p.view = 0; P.setup(p.ex); return out; });
-    assert.ok(z[0] > 0.1 && z[1] < -0.1, `${id}: the second player's hand is near them (${z})`);
-    await leave();
-  }
-  await sit('lotto'); await sleep(1500); await yourTurn();
-  for (let k = 0; k < 12 && !(await page.evaluate(() => window.__archives.play.game.covered[0].length)); k++) { await page.evaluate(() => { const M = window.__archives; M.choose(M.play.moves[0]); }); await sleep(500); await yourTurn(); }
-  assert.ok(await page.evaluate(() => window.__archives.play.game.covered[0].length > 0), 'a number covered on your ticket');
   await leave();
   await sit('tangram'); await sleep(1500); await yourTurn();
   await page.evaluate(() => { const M = window.__archives, P = M.play; M.choose(P.moves.find(m => m.kind === 'hold' && m.piece === 0)); });
@@ -807,20 +788,58 @@ test('newest tables: Liubo throws six sticks, Peg Solitaire jumps and undoes, Li
   await page.evaluate(() => document.getElementById('lm-undoBtn').click()); await sleep(600); await yourTurn();
   assert.equal(await page.evaluate(() => window.__archives.play.game.t.join()), before, 'Undo slides the block back');
   await leave();
-  // Liar's Dice: four players with five dice each; a bid, then Dudo when it comes round, and every cup lifted.
-  await sit('dudo'); await sleep(1500);
-  assert.deepEqual(await page.evaluate(() => window.__archives.play.game.count), [5, 5, 5, 5]);
-  assert.equal(await chart(), 6, 'the dice of the bidding chart');
-  for (let k = 0; k < 30; k++) {
-    await yourTurn(LONG * 2);
-    const st = await page.evaluate(() => { const M = window.__archives, P = M.play, G = P.game; if (G.stage === 'next') return 'next'; const d = P.moves.find(m => m.kind === 'dudo'); M.choose(d || P.moves.find(m => m.kind === 'bid')); return d ? 'dudo' : 'bid'; });
-    if (st !== 'bid') break;
-    await sleep(500);
-  }
-  await page.waitForFunction(() => window.__archives.play.game.stage === 'next' && window.__archives.play.phase === 'choose', null, { timeout: LONG * 2 });
-  assert.equal(await page.evaluate(() => window.__archives.play.game.count.reduce((a, b) => a + b, 0)), 19, 'one die lost');
-  assert.ok(await page.evaluate(() => window.__archives.play.P.cups.slice(0, 4).every(c => !c.visible || c.position.distanceTo(window.__archives.play.P.cupUp(window.__archives.play.P.cups.indexOf(c))) < 1e-3)), 'every cup lifted');
+});
+
+test('luck and stakes: Shut the Box, Roulette, Lotto, the three betting cloths, Pig and Baccarat', { timeout: LONG * 3 }, async () => {
+  // A throw at Shut the Box and a tile shut; a bet and a spin; a number covered.
+  await sit('shutbox'); await sleep(1500); await yourTurn();
+  await page.evaluate(() => { const M = window.__archives; M.choose(M.play.moves[0]); });
+  await page.waitForFunction(() => window.__archives.play.game.left > 0 && window.__archives.play.phase === 'choose', null, { timeout: LONG });
+  assert.ok(await page.evaluate(() => window.__archives.play.byMesh.size > 0), 'tiles that can be shut are lit'); // (any throw fits a full box)
+  await page.evaluate(() => { const M = window.__archives; M.choose(M.play.moves[M.play.moves.length - 1]); });
+  await page.waitForFunction(() => window.__archives.play.game.open !== 511 && window.__archives.play.phase === 'choose', null, { timeout: LONG });
   await leave();
+  await sit('roulette'); await sleep(1500); await yourTurn();
+  await page.evaluate(() => { const M = window.__archives, P = M.play; M.choose(P.moves.find(m => m.spot === 'red')); });
+  await page.waitForFunction(() => window.__archives.play.game.staked(0) === 1 && window.__archives.play.phase === 'choose', null, { timeout: LONG });
+  await page.evaluate(() => { const M = window.__archives, P = M.play; M.choose(P.moves.find(m => m.kind === 'done')); });
+  await page.waitForFunction(() => window.__archives.play.game.spin === 1 && window.__archives.play.phase === 'choose' && window.__archives.play.cur === 0, null, { timeout: LONG });
+  assert.ok(await page.evaluate(() => [19, 21].includes(window.__archives.play.game.purse[0])), 'one counter won or lost');
+  await leave();
+  await sit('lotto'); await sleep(1500); await yourTurn();
+  for (let k = 0; k < 12 && !(await page.evaluate(() => window.__archives.play.game.covered[0].length)); k++) { await page.evaluate(() => { const M = window.__archives; M.choose(M.play.moves[0]); }); await sleep(500); await yourTurn(); }
+  assert.ok(await page.evaluate(() => window.__archives.play.game.covered[0].length > 0), 'a number covered on your ticket');
+  await leave();
+  // Dice and stakes: a bet and a throw at the three cloths; a turn banked at Pig; a deal played out at Baccarat.
+  for (const [id, spot] of [['crown', 'anchor'], ['sicbo', 'big'], ['craps', 'pass']]) {
+    await sit(id); await sleep(1500); await yourTurn();
+    await page.evaluate(spot => { const M = window.__archives, P = M.play; M.choose(P.moves.find(m => m.spot === spot)); }, spot);
+    await page.waitForFunction(() => window.__archives.play.game.staked(0) === 1 && window.__archives.play.phase === 'choose', null, { timeout: LONG });
+    await page.evaluate(() => { const M = window.__archives, P = M.play; M.choose(P.moves.find(m => m.kind === 'done')); });
+    for (let k = 0; k < 40 && !(await page.evaluate(() => window.__archives.play.game.round)); k++) { await yourTurn(); await page.evaluate(() => { const M = window.__archives, m = M.play.moves[0]; if (m && m.kind === 'throw') M.choose(m); }); await sleep(400); }
+    assert.equal(await page.evaluate(() => window.__archives.play.game.round), 1, id + ': the first round is settled');
+    await leave();
+  }
+  await sit('pig'); await sleep(1500); await yourTurn();
+  for (let k = 0; k < 30 && !(await page.evaluate(() => window.__archives.play.game.score[0])); k++) { await page.evaluate(() => { const M = window.__archives, ms = M.play.moves; M.choose(ms[ms.length - 1]); }); await sleep(400); await yourTurn(); }
+  assert.ok(await page.evaluate(() => window.__archives.play.game.score[0] > 1), 'points banked');
+  await leave();
+  await sit('baccarat'); await sleep(1500); await yourTurn();
+  await page.evaluate(() => { const M = window.__archives; M.choose(M.play.moves[0]); }); await sleep(600); await yourTurn();
+  for (let k = 0; k < 4 && !(await page.evaluate(() => window.__archives.play.game.shown)); k++) { await page.evaluate(() => { const M = window.__archives; M.choose(M.play.moves[0]); }); await sleep(600); await yourTurn(); }
+  assert.ok(await page.evaluate(() => window.__archives.play.game.coup >= 1 && window.__archives.play.game.purse[0] + window.__archives.play.game.purse[1] === 40), 'a deal played, and the counters all there');
+  await leave();
+});
+
+test('card tables: the second player has their own hand near them', { timeout: LONG * 3 }, async () => {
+  // A card table is laid from the seat whose hand this screen shows: the second player's own hand is the near one, whichever seat it is.
+  for (const id of ['ecarte', 'gin', 'conquian', 'bezique', 'baccarat']) {
+    await sit(id); await sleep(1500); await yourTurn();
+    const z = await page.evaluate(() => { const p = window.__archives.play, G = p.game, P = p.P; if (G.id === 'baccarat') G.apply({ pl: 0, kind: 'stake', n: 1 }); p.view = 1; P.setup(p.ex);
+      const at = s => (G.id === 'baccarat' ? P.card[s + ':0'] : P.mesh.get(G.hands[s][0])).position.z, out = [at(1), at(0)]; p.view = 0; P.setup(p.ex); return out; });
+    assert.ok(z[0] > 0.1 && z[1] < -0.1, `${id}: the second player's hand is near them (${z})`);
+    await leave();
+  }
 });
 
 test('Wing VI\'s newest: Dara places then moves, Adugo\'s jaguar moves first, Toguz Korgool sows', { timeout: LONG * 3 }, async () => {
@@ -1031,4 +1050,4 @@ test('the published site works offline once it has loaded', { timeout: LONG * 2 
   await ctx.close();
 });
 
-test('no page errors along the way', () => { assert.deepEqual(errors, []); });
+nodeTest('no page errors along the way', () => { assert.deepEqual(errors, []); });
