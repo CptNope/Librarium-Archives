@@ -11,7 +11,7 @@ In December 2026 we listed the well-known games the hall lacks and planned them 
 | Batch | Games | Where | What to settle first |
 | --- | --- | --- | --- |
 | 1, **built in 0.91.0** | Lotto, Roulette, Shut the Box, Noughts and Crosses | IV, IV, V, VII | |
-| 2, dice and betting | Craps, Crown and Anchor, Pig, Sic Bo, Baccarat | IV to VI | Roulette's purses and bank can be shared by all but Pig. Craps comes from Hazard, already in Wing I |
+| 2, **built in 0.92.0** | Craps, Crown and Anchor, Baccarat, Pig, Sic Bo | IV, IV, IV, V, VI | |
 | 3, cards round the world | Old Maid, Crazy Eights, Briscola, Truco, Belote (or Jass), Canasta, Teen Patti, Dou Dizhu | IV to VI | Which of the many Truco and Belote rules to follow |
 | 4, boards and pencils | Asalto, Agon, Renju, four in a row, Bulls and Cows, Sugoroku | IV to VII | Renju's forbidden moves could be an option at the Gomoku table. Four in a row needs a form nobody owns, not the modern product |
 | 5, games of touch | Crokinole, Carrom | V, VI | A new kind of play: aiming and flicking, with discs that collide. The Scribe has to aim, and online play needs both pages to see the same shot |

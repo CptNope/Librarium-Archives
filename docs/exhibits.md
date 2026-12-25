@@ -2,7 +2,7 @@
 
 The Archives are one long hall in seven wings, walked in date order from the first board games to games still played around the world today. Each exhibit has a placard (history, dates and how sure we are of the rules) and, where the rules are known well enough, a table where the visitor plays the Scribe.
 
-**121 exhibits, 117 of them playable.** Each one also has [a page of its own](games/README.md), with a turn diagram, the rules as played and the Scribe's notes. The hall ends at a lectern featuring Librarium's own games (Phoenix Farm, Calendra, The Great Chase and Royal Threadcount) under an arch signed *Different fables for different tables*.
+**126 exhibits, 122 of them playable.** Each one also has [a page of its own](games/README.md), with a turn diagram, the rules as played and the Scribe's notes. The hall ends at a lectern featuring Librarium's own games (Phoenix Farm, Calendra, The Great Chase and Royal Threadcount) under an arch signed *Different fables for different tables*.
 
 ```mermaid
 pie showData
@@ -10,9 +10,9 @@ pie showData
     "Wing I · 5 of 6" : 6
     "Wing II · 10 of 11" : 11
     "Wing III · 12 of 12" : 12
-    "Wing IV · 30 of 32" : 32
-    "Wing V · 22 of 22" : 22
-    "Wing VI · 29 of 29" : 29
+    "Wing IV · 33 of 35" : 35
+    "Wing V · 23 of 23" : 23
+    "Wing VI · 30 of 30" : 30
     "Wing VII · 9 of 9" : 9
 ```
 
@@ -175,10 +175,12 @@ timeline
     1792 CE : Cassino
     1796 CE : Roulette
     late 18th century CE : Durak
+    c. 1805 CE : Craps
     c. 1810 CE : Skat
     early 1800s CE : Bell and Hammer
+    by 1821 CE : Crown and Anchor
     19th century CE : Écarté
-    1847 CE : Bézique
+    1847 CE : Bézique : Baccarat
     mid-1800s CE : Mahjong
     1896 CE : Ludo
 ```
@@ -214,6 +216,9 @@ timeline
 | Écarté | 19th century CE (Paris); Cavendish 1886 | Survive in print | Playable: two-handed, proposals and the exchange, to 5 |
 | Patience | 1788 CE (first in print, Germany) | Still played | Playable: Klondike, draw one or three, played alone, without the Scribe |
 | Snakes and Ladders (gyan chaupar) | 18th–19th century CE | Still played | Playable, with virtues and vices from an old Indian board |
+| Craps | c. 1805 CE (New Orleans); Winn's cloth, c. 1907 | Still played | Playable: Pass, Don't Pass and three first-throw bets, two purses against the bank over ten games |
+| Crown and Anchor | by 1821 CE (Hyde Park) | Still played | Playable: six signs, three dice, two purses against the bank over twelve throws |
+| Baccarat | 1847 CE (Van-Tenac) | Still played | Playable: chemin de fer for two, sixteen deals |
 | Bézique | 1847 CE (Paris); England 1861 | Still played | Playable: two-handed Bézique with two packs, to 1,000 or one deal |
 | Ludo | 1896 CE | Still played | Playable: two to four, from the corners, one die |
 | Mahjong | mid-1800s CE | Still played | Playable at a table of four: you and three Scribes |
@@ -243,6 +248,8 @@ Rule choices:
 - **Primero:** John Florio's English game for two, with Cardano's and Minsheu's hands and values: a 40-card pack, an ante of one, two cards and a round of vying (vie, see, vie again, pass or fold; two vies a round), two more cards, one exchange of up to two cards, and a second round in which three counters, the rest, end the vying. Hands rank chorus, fluxus, supremus (ace, six and seven of a suit, 55), primero and numerus; ties go to the elder hand. Ten hands of 30 counters each, or until one player is out. Three to six can play: the vying goes round from the dealer's left, nobody may vie more than every other player still in can meet, and of equal hands the one nearer the dealer's left wins.
 - **Faro:** after Wikipedia and pagat.com: the soda burned, then twenty-four turns of the bank's card and yours, and the last turn with the hock. Bets on a rank, open or coppered (a copper reverses the bet), at most ten checks a rank, and the high card bar; a split takes half the bet on that rank (at least one). Calling the turn pays four for one, or one for one with a pair among the three. Bets split between two ranks are left out, and the bank is never short of money. The game is one deal from the box with 50 checks. Up to six can punt against the same bank, each with their own colour of checks, betting in turn before each turn is dealt.
 - **Pope Joan:** after Parlett and Wikipedia: the dealer dresses the board (Pope 6, Matrimony and Intrigue 2, the others 1), ten cards each and ten to the dead hand, which also takes the turned-up trump. A turned honour or Pope wins its well for the dealer at once. Runs go up the suit until a king, the dead hand or the missing eight of diamonds; Matrimony and Intrigue need both their cards played by one player. The first player out takes Game and a counter for each card still held, except from the Pope's holder. Four or eight deals; unclaimed stakes stay on the board. Three to eight can play: the cards are dealt evenly round the players and the dead hand, which takes any left over.
+- **Craps and Crown and Anchor:** two purses of twenty counters bet against the bank, as at Roulette. At Craps the Pass, Don't Pass (12 barred), Field, any seven and any craps are offered, and the last three only on the first throw; come bets, odds and place bets are left out, and the thrower keeps the dice until a seven beats the point. At Crown and Anchor the players take turns to throw, where the old game had the banker throw.
+- **Baccarat:** chemin de fer as a game for two, with one pack, shuffled when fewer than twelve cards are left, where a casino uses six. Stakes of 1, 2 or 5 and sixteen deals are the hall's. Punto banco, in which nobody chooses anything after the bet, is described on the placard but not played.
 - **Lotto and Roulette:** both are played for two at one table. At Lotto the players take turns at the bag, and numbers nobody holds are drawn past, so a game takes a few minutes. At Roulette both bet against the bank, twenty counters each, and the fuller purse after twelve spins wins; bets across two, three, four or six numbers are left out, and so is the French rule that gives back half an even bet on zero.
 - **Nain Jaune:** the rules of the *Encyclopédie méthodique* (1789), as Wikipedia gives the modern game: every player stakes 1 to 5 on the five compartments at each deal (the ten of diamonds, the jack of clubs, the queen of spades, the king of hearts and the Dwarf, the seven of diamonds); 15, 12, 9, 8, 7 or 6 cards each for three to eight players, the rest a talon nobody plays. Runs go up the ranks in any suit; a player who holds the next rank must play it, and when they are sans it, the first player to their left who holds it goes on; a king, or a rank nobody holds, ends the run. The first out is paid the pips left in every hand (courts 10), and an honour still held pays its compartment as much again (*bête*); out at the first turn is an Opera, which sweeps the board. A deal each (or two), or until someone cannot stake; 120 counters each. The 1760 game, with runs in suit, stops called hocs and only the dealer staking, is told on the placard but not played. Sources differ on the queen's and the king's suits; the hall follows the French ones.
 - **Bell and Hammer:** Ravensburger's rules of 1974, after Glonnegger and the German Wikipedia: 36 counters each, 4 each into the pot; the five cards auctioned in a random order, the highest bid paying into the pot (if nobody bids, the hall gives the card to the auctioneer for one counter); then eight dice thrown in turn, each marked on one face (1 to 6 pips, a bell, a hammer). Pips take from the pot, for the thrower or the owner of the symbol shown (the Bell and Hammer for both); no pips pay the Schimmel one counter, from the thrower or the symbol's owner; the first throw worth more than the pot opens the Inn, which is paid the difference from then on; nobody pays themselves. The game ends when a throw empties the pot exactly, or is called after 400 throws. Buckland's English rules of 1816, with an Auctioneer, Mine Host and rounds until one player holds every counter, are told but not played. Two to six players, chosen in Options.
@@ -274,6 +281,7 @@ timeline
     late 1930s CE : Spades
     1940 CE : Kalah
     1942 CE : Hex
+    1945 CE : Pig
     by 1958 CE : Shut the Box
 ```
 
@@ -300,6 +308,7 @@ timeline
 | Spades | late 1930s CE (Cincinnati) | Still played | Playable: four seats in partnerships, bidding with nil, bags, to 500 or 250 |
 | Kalah | 1940 CE | Survive in print | Playable, with 3, 4 or 6 seeds a pit |
 | Hex | 1942 CE | Still played | Playable on 7 × 7, 9 × 9 or 11 × 11; the swap rule is optional |
+| Pig | 1945 CE (Scarne) | Still played | Playable: one die, to 100 or to 50 |
 | Shut the Box | by 1958 CE (the Channel Islands to England) | Still played | Playable: tiles 1 to 9 or 1 to 12, three rounds each, lowest total wins |
 
 - **The Mansion of Happiness:** every square read from a scan of the 1843 W. & S. B. Ives board, played by the seventeen rules printed with the game (as reprinted for the 1894 edition). A teetotum of 1 to 6. Poverty, the Whipping Post, the Pillory, the Stocks, Prison and Ruin are not counted when moving. The thirteen virtues advance six squares; Audacity, Cruelty, Immodesty and Ingratitude send you back to where you were; the Water (6) carries you to 10 and the Inn (9) to 12. Passion goes to the Water, Idleness to Poverty, the Road to Folly back to Prudence, a Sabbath Breaker to the Whipping Post, a Perjurer to the Pillory, a Drunkard to the Stocks and the Summit of Dissipation to Ruin; a Cheat spends one turn in the House of Correction and a Robber two in Prison, then begin again, unless freed by another player guilty of the same crime. Landing on another counter sends it back to where you came from. Exact count to 67; an overshoot goes to the Seat of Expectation (60), a second one to the start. Left out: two clauses of the rule for crimes on an occupied square. The squares reached by a virtue's six do not act again. You play the red counter against one Scribe.
@@ -321,6 +330,7 @@ Rule choices:
 - **Poker** is draw poker as the American Hoyle of 1875 and R. F. Foster's *Practical Poker* (1905) give it: a 52-card pack, five cards each, a round of betting, one draw and a second round, the hands from a straight flush down to the highest card, the ace high or low in a straight, no wild cards. The limits are the hall's: everyone antes 1 each deal, bets and raises are 2 before the draw and 4 after with three raises a round, a draw of at most three cards, and 50 chips each for twelve deals (or twenty-four). Two can be changed under Options: Draw up to five (the older rule; if the pack runs out, the cards already thrown are shuffled to make more), and Bets of 5 and 10. A player who cannot cover a bet calls with what is left and plays for the main pot only; side pots go to the best hand among those who put that much in. Jackpots (opening only on a pair of jacks or better) are not played.
 - **Kalah:** sow anticlockwise past your own store but never the Scribe's; a last seed in your store moves again, and one in your own empty pit captures the pit opposite (if it holds seeds). When a side is empty, the other side keeps its seeds.
 - **Kriegspiel:** the Chess Variant Pages' rules: a move refused is answered "No" (heard by both, the move tried by neither), a capture announced by its square only, a check by its line (file, rank, the long or the short diagonal through the king's square, or a knight), and "Any?" answered for the player to move every turn, without the duty to try a pawn capture. Promotion is always to a queen and not announced; no draw by repetition. The Scribe plays blind too, from its own pieces and the announcements.
+- **Pig:** one die, and a one loses the turn's points. The race to 50 is the hall's; two-dice versions are left out.
 - **Shut the Box:** three rounds each and scoring by adding the open tiles are the hall's choices; some read the open tiles off as one number. One die may be thrown once 7 and everything above it is shut.
 - **Hex:** red (you) joins the near and far edges, blue the sides, and you always move first. The swap rule is off by default, so the first move's advantage is yours; turn it on above the board and the Scribe may take your first stone, reflected across the board into blue, after which you move again.
 - **Gin Rummy:** Wikipedia's standard game: ten cards each, the upcard offered first to the non-dealer, a draw and a discard each turn (not the card just taken from the pile), a knock at 10 or less, gin with none. The defender lays off on the knocker's melds (found for you, and never on a gin). The knocker scores the difference; gin scores 25 more; an undercut scores the difference and 25. A hand with two cards left in the stock is void. To 100 (or 50), with 100 for the game and 25 for each hand won.
@@ -340,6 +350,7 @@ mindmap
       Hanafuda
       Ma Diao
       Tien Gow
+      Sic Bo
       Jungle
       Yut Nori
       Janggi
@@ -386,6 +397,7 @@ mindmap
 | Hanafuda (koi-koi) | by 1816 (Edo period; hana-awase banned that year) | Still played | Playable: koi-koi, with the cards painted after the traditional designs |
 | Ganjifa | 16th century CE (Mughal India) | Partly reconstructed (Chatto, Wilkins, McLeod) | Playable: three players with the 96-card Mughal pack, by day or by night |
 | Ma Diao | by c. 1600 CE (late Ming) | Partly reconstructed (Andrew Lo, after Pan Zhiheng and Feng Menglong) | Playable: a banker against three, eight tricks, with money cards drawn in our own style |
+| Sic Bo | traditional; no date we could find | Still played | Playable: Big and Small, numbers, pairs, triples and totals, over twelve throws |
 | Tien Gow (Chinese dominoes) | rules written c. 1610 CE (Pan Zhiheng) | Still played | Playable: four players, 32 tiles, tricks of one to four tiles, four or eight hands |
 | Jungle (dou shou qi) | 20th century | Still played | Playable on the 7 × 9 board with two rivers |
 | Puluc (bul) | recorded in 1906 (Sapper) | Recorded by Sapper, Culin and Bell; Verbeeck (1998) | Playable: five stones a side on a road of nine spaces, with prisoners carried home in towers |
@@ -421,6 +433,7 @@ Rule choices:
 - **Zohn Ahl:** after Culin's account as Wikipedia gives it: forty stones in four tens, creeks at two opposite gaps and dry branches at the other two; four staves, none flat counting 10, one to three flat counting as many, and with the green sahe flat 1, 2, 3 or 6; 10, 6, and 1 or 3 with the sahe throw again. The two awls start at the same creek and go opposite ways; landing on your own 20th or 40th stone falls in (back to the start, a counter to the other side); landing on the other awl whips it back for a counter; going right round takes a counter. Win them all. How many counters there were is not fixed: eight or sixteen here. Two players only, not the teams the Kiowa also played in.
 - **Puluc:** R. C. Bell's two-player game (1960) from Karl Sapper's account of the Kekchi (1906): a road of nine spaces between two houses, five stones a side running at each other, one throw of four maize kernels a turn (the black sides counted, none counting 5). A stone may jump others but not land on its own side; landing on an enemy stone or tower takes it, the tower turns for its owner's house, and a tower that gets home kills the enemy stones in it and frees its own. Bell also lets a player free their own stone from the middle of a tower they control; the hall frees them only when the tower gets home, unless Free your own from a tower is turned on under Options: then the part of the tower from the enemy stone on yours upward may move on by itself, leaving your stone free on the space. After 200 throws each, the side that has killed more wins (Bell gives no limit).
 - **Liar's Dice:** Dudo as commonly played: five dice and a cup each; bids on how many of one face lie under all the cups together, ones wild and no opening on ones (both can be turned off: Ones are wild under Options). A raise is more of any face, or as many of a higher face; to ones, half as many rounded up; back from ones, more than twice as many. The table offers each face at the lowest raise and one above it. Dudo lifts every cup: a short bid costs the bidder a die, one that stands costs the doubter. The calza (calling the bid exact, to win a die back or lose one) is under Options, off by default. The loser starts the next round; the last with dice wins. Palifico, the special round at one die, is left out. Against the Scribe, losing your last die ends the game.
+- **Sic Bo:** the odds are those Wikipedia gives for the United Kingdom; Macau pays less on most of the long shots. Odd and even, and bets on two numbers together, are left out.
 - **Tien Gow:** after pagat.com and Wikipedia: 22 civil tiles (eleven kinds, two each) and 10 military; play counter-clockwise; a lead of one tile, a civil or military pair, a mixed pair (Heaven with a nine, Earth with an eight, Man with a seven, Harmony with a five, after Wikipedia), the Supreme pair (wins only when led), or three or four tiles of those families; a play beats only a higher one of the very same kind, otherwise tiles go face down; the last single trick cannot be won by a player with no tricks before it. The last trick's winner wins the hand and settles with each player against four tricks (no tricks pays 5), the banker's payments doubled and all doubled again for all eight; 2 from each for a trick won with the Supreme pair, 4 for a set of four. The doubling for how the last trick is won and the banker's growing stakes are left out; four or eight hands are our choice.
 - **Generala:** after Wikipedia: five dice, three throws a turn, ten boxes; Escalera 20, Full 30, Poker 40, Generala 50, 5 more for an Escalera, Full or Poker made at the first throw, and a Generala at the first throw winning at once while the Generala box is open. Only 1-2-3-4-5 and 2-3-4-5-6 are straights; five alike may also go in Full or Poker. The Double Generala (100, once a Generala is scored) is an option.
 - **Dara:** after Wikipedia and the Ludii game database: five rows of six, twelve pieces each, placed one at a time, then moved one step along a row or column. A move that makes exactly three in a row takes one enemy piece not in a three (any, if all are); two rows at once still take one. No placing or move may make four in a row. Rows of three made while placing take nothing; the rule of Niger that forbids them is under Options (off). A player down to two pieces loses. House rules: a player with no move loses, and sixty moves each without a capture is a draw.

@@ -4,7 +4,7 @@
 
 **Wing IV · Printed Boards and Parlour Tables** · early 1800s CE · Vienna, then all Europe · Glocke und Hammer
 
-[← Skat](skat.md) · [All games](README.md) · [Écarté →](ecarte.md)
+[← Skat](skat.md) · [All games](README.md) · [Crown and Anchor →](crown.md)
 
 | | |
 | --- | --- |

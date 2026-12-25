@@ -4,7 +4,7 @@
 
 **Wing VI · Games of the World** · rules written c. 1610 CE · China · Heaven and Nine
 
-[← Ma Diao](madiao.md) · [All games](README.md) · [Makruk →](makruk.md)
+[← Ma Diao](madiao.md) · [All games](README.md) · [Sic Bo →](sicbo.md)
 
 | | |
 | --- | --- |

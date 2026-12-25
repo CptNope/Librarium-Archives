@@ -49,7 +49,8 @@ mindmap
       Bell and Hammer, bidding up to each card's sampled worth
       Generala, keeping the dice worked out exactly over every throw
       Shut the Box, the exact score to expect from every set of tiles
-      Roulette, how much to risk
+      Pig, the exact chance of winning from every position
+      Roulette · Craps · Crown and Anchor · Sic Bo, how much to risk
     Nothing to choose
       the throw moves your one counter
       Game of the Goose · Snakes and Ladders · Mansion of Happiness · Zohn Ahl · Lotto
@@ -225,6 +226,11 @@ Every Scribe is checked by simulation, playing level against level with seats sw
 | Sungka | 17–3 | 12–8 | 20 each, seats swapped; Fair against Fair 9–11, the first seat winning 9, now that both open at once (taking turns from the start, the first seat won all 40) |
 | Shut the Box, 1 to 9 | 365–33, 2 tied | 209–183, 8 tied | 400 games each; Sharp averages 11.0 a round, Fair 11.1 and Gentle 20.6: shutting the highest tile is nearly perfect play |
 | Roulette | 456–140, 4 even (two zeros) | 395–186, 19 even | 600 games each |
+| Craps | 576–392, 32 even | 661–287, 52 even | 1,000 games each |
+| Crown and Anchor | 517–440, 43 even | 621–325, 54 even | 1,000 games each |
+| Sic Bo | 747–248, 5 even | 684–255, 61 even | 1,000 games each |
+| Pig, to 100 | 1339–661 | 4270–3730 | 2,000 games, and 8,000 with seats swapped: holding at twenty is close to the best play |
+| Baccarat | 1077–839, 84 even | 798–660, 42 even | 2,000 and 1,500 games |
 | Generala | 28–12 | 55–43, 2 tied | 40 and 100 games of two, seats swapped; Fair scores 134 a game to Gentle's 98, Sharp 146 to Fair's 143: the dice decide much |
 | Tien Gow (two seats at the level, two at the level below) | top score in 38 games to 23 | top score in 29 games to 12 | 60 and 40 games of four hands, seats swapped (a shared top counts for both) |
 | Kriegspiel | 13–5, 42 drawn | 7–4, 49 drawn | 60 games each, colours swapped; blind, both sides take pieces far more readily than they mate, and most games end by the fifty-move rule |
@@ -294,6 +300,9 @@ Known weak spots: in Brandubh the visitor's side still wins most games against S
 | Sprouts | The Scribe sees only the topology: the regions of the sheet, the spots round each and the lives they have left. A position is lost if no move leaves the other player lost; when the drawing falls into parts that share no live spot, their Grundy values are added as in Nim. From five spots the search takes about a second. Sharp always takes a winning line; Fair seven times in ten and Gentle three, otherwise any line |
 | Noughts and Crosses | The full grid is searched to the end, and a win counts for more the sooner it comes, so Sharp never loses. Three men's morris is solved once, backwards from every finished position; there the first player can force a win from the centre. Fair moves at random 15% of the time, Gentle 45% |
 | Shut the Box | The expected score of every set of open tiles is worked out exactly (11.009 for nine tiles, 35.075 for twelve). Sharp shuts the set that leaves the least, and throws one die or two by the same sums. Fair shuts the set with the highest tile; Gentle any set |
+| Craps, Crown and Anchor, Sic Bo | At Crown and Anchor every bet loses alike; at the other two Sharp keeps to the bets the bank gains least on (Pass and Don't Pass; Big and Small). It risks little while ahead, and in the last few rounds, when behind, bets just enough to pass you. Gentle bets anywhere |
+| Pig | The chance of winning is worked out for all 10,000 pairs of scores and every turn total, starting from the end of the race. Sharp throws or holds by it; Fair holds at 20, Gentle between 8 and 12 |
+| Baccarat | It never looks at your hand. With the bank, Sharp adds up every pair of cards you could still hold after what you did, leaving out the cards already played, and draws if that gains more. Against the bank, on 5, Sharp draws nine times in eleven (Kemeny and Snell, 1957) |
 | Roulette | Every bet loses to the bank at the same rate, so only the size of the stake matters. Sharp risks one counter while ahead and, in the last four spins, bets just enough to pass you |
 | Lotto | Nothing to decide, at any level |
 | Sim | The whole game is solved by memoised search when the table opens (112,096 positions, a few dozen milliseconds), and it agrees with the 1974 result: the second player wins. Sharp, and Fair with eight lines or fewer left, play a winning line whenever there is one. Otherwise the Scribe never closes its own triangle if it can help it, and keeps down the pairs of its own lines that a third would close; Gentle plays half its moves at random among the safe ones |

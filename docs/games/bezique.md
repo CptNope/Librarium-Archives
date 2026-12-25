@@ -4,7 +4,7 @@
 
 **Wing IV · Printed Boards and Parlour Tables** · 1847 CE · Paris and London · 19th century
 
-[← Snakes and Ladders](snakes.md) · [All games](README.md) · [Ludo →](ludo.md)
+[← Snakes and Ladders](snakes.md) · [All games](README.md) · [Baccarat →](baccarat.md)
 
 | | |
 | --- | --- |

@@ -341,9 +341,9 @@ const STOPS = [
     eyebrow: 'Wing IV · Librarium Archives', status: null, begin: 'foxgeese',
     body: [
       'Printing changed how people played. Rules were set down in books, boards were sold as printed sheets, and court games became family games at the kitchen table. This wing follows chess\'s new queen and the rise of draughts, and games that travelled from India and China into parlours around the world.',
-      'Thirty tables are open: Fox and Geese, where you play the fox; modern chess, at the New Queen; Draughts; Primero, the ancestor of poker; International draughts on its board of a hundred squares; Pachisi; the Game of the Goose; Vingt-et-un; Ombre, at its three-cornered table; Cribbage; Faro, against the bank; Peg Solitaire, a puzzle for one; Dominoes; Scopa; Tablut; Pope Joan, on its board of eight compartments; Whist, with a Scribe as your partner; Nain Jaune, the yellow dwarf; Lotto, the ancestor of bingo; Patience, played alone; Cassino; Roulette, on the wheel of Homburg or of Paris; Durak, where only the fool loses; Skat; Bell and Hammer, with its auction of five cards; Écarté; Snakes and Ladders; Bézique; Ludo; and Mahjong, with three Scribes.'
+      'Thirty-three tables are open: Fox and Geese, where you play the fox; modern chess, at the New Queen; Draughts; Primero, the ancestor of poker; International draughts on its board of a hundred squares; Pachisi; the Game of the Goose; Vingt-et-un; Ombre, at its three-cornered table; Cribbage; Faro, against the bank; Peg Solitaire, a puzzle for one; Dominoes; Scopa; Tablut; Pope Joan, on its board of eight compartments; Whist, with a Scribe as your partner; Nain Jaune, the yellow dwarf; Lotto, the ancestor of bingo; Patience, played alone; Cassino; Roulette, on the wheel of Homburg or of Paris; Durak, where only the fool loses; Craps, the child of Hazard; Skat; Bell and Hammer, with its auction of five cards; Crown and Anchor; Écarté; Snakes and Ladders; Bézique; Baccarat, at chemin de fer; Ludo; and Mahjong, with three Scribes.'
     ],
-    facts: [['Tables', 'Fox and Geese, Chess, Draughts, Primero, International draughts, Pachisi, the Goose, Vingt-et-un, Ombre, Cribbage, Faro, Peg Solitaire, Dominoes, Scopa, Tablut, Pope Joan, Whist, Nain Jaune, Lotto, Patience, Cassino, Roulette, Durak, Skat, Bell and Hammer, Écarté, Snakes and Ladders, Bézique, Ludo, Mahjong']],
+    facts: [['Tables', 'Fox and Geese, Chess, Draughts, Primero, International draughts, Pachisi, the Goose, Vingt-et-un, Ombre, Cribbage, Faro, Peg Solitaire, Dominoes, Scopa, Tablut, Pope Joan, Whist, Nain Jaune, Lotto, Patience, Cassino, Roulette, Durak, Craps, Skat, Bell and Hammer, Crown and Anchor, Écarté, Snakes and Ladders, Bézique, Baccarat, Ludo, Mahjong']],
   },
   { id: 'foxgeese', wing: 4, title: 'Fox and Geese', date: 'by c. 1300 CE', rail: 'Fox and Geese',
     eyebrow: 'Northern Europe · Middle Ages', status: ['known', 'Rules survive in tradition'], game: 'foxgeese',
@@ -577,6 +577,15 @@ const STOPS = [
     ],
     facts: [['Pack', '36 cards, six to ace'], ['Hand', 'Six, drawn back up after each attack'], ['Beat', 'A higher card of the suit, or a trump'], ['Lose', 'Be the last left holding cards']],
     build: buildDurak },
+  { id: 'craps', wing: 4, title: 'Craps', date: 'c. 1805 CE', rail: 'Craps',
+    eyebrow: 'New Orleans · Hazard made simple', status: ['known', 'Still played'], game: 'craps',
+    body: [
+      'Craps is Hazard with one rule taken out. In Hazard, at the first dice in Wing I, the caster may call any main from 5 to 9. In craps the main is always 7, which was the best one to call anyway. The change is credited to Bernard de Marigny, a young landowner who brought Hazard home to New Orleans from London in about 1805, and who later named a street in his new suburb Rue de Craps.',
+      'His own circle did not care for it. Field hands and deckhands did, and the game went up the Mississippi on the riverboats. In about 1907 John H. Winn, a dicemaker, drew a cloth on which players could also bet against the thrower. That made loaded dice useless to the house, and nearly every craps table since has been his.',
+      'The name is thought to come from crabs, the old word at Hazard for a throw of two aces.'
+    ],
+    facts: [['Players', 'Any number, against the bank'], ['Dice', 'Two'], ['Win', '7 or 11, or make your point'], ['The bank keeps', 'About 7 counters in 500']],
+    build: buildCraps },
   { id: 'skat', wing: 4, title: 'Skat', date: 'c. 1810 CE', rail: 'Skat',
     eyebrow: 'Altenburg, Saxony', status: ['known', 'Still played'], game: 'skat',
     note: 'The table plays the international rules of 1999, without the announced and open games.',
@@ -597,6 +606,15 @@ const STOPS = [
     ],
     facts: [['Dice', 'Eight, each marked on one face'], ['Cards', 'Bell, Hammer, Bell and Hammer, Schimmel, Inn'], ['Players', 'Two to six'], ['Win', 'Most counters when the pot is emptied exactly']],
     build: buildBellhammer },
+  { id: 'crown', wing: 4, title: 'Crown and Anchor', date: 'by 1821 CE', rail: 'Crown and Anchor',
+    eyebrow: 'Britain · the sailors\' and soldiers\' game', status: ['known', 'Still played'], game: 'crown',
+    body: [
+      'Three dice with a crown, an anchor and the four suits, and a cloth with the same six signs. The banker pays even money for one match, double for two and treble for three, and calls it fair.',
+      'It is usually said to be an 18th-century game of the Royal Navy, but nobody has found it there. The first sure sight of it is ashore, at the fair in Hyde Park for George IV\'s coronation in 1821, and with anchors and stars; the crown came later in the century. It was a favourite of British and Australian soldiers in the First World War, who played it in the trenches and on troopships, often against orders.',
+      'The callers had names for the signs. The crown was the sergeant-major, the anchor the mud-hook, the heart the jam tart, the diamond the curse, the spade the shovel and the club the shamrock. You will hear them at this table.'
+    ],
+    facts: [['Players', 'Any number, against the banker'], ['Dice', 'Three, with six signs'], ['Pays', '1, 2 or 3 to 1'], ['The bank keeps', '17 counters in 216']],
+    build: buildCrown },
   { id: 'ecarte', wing: 4, title: 'Écarté', date: '19th century CE', rail: 'Écarté',
     eyebrow: 'France, the salons and the clubs', status: ['known', 'Rules survive in print'], game: 'ecarte',
     note: 'Holding the king of trumps is announced for you.',
@@ -625,6 +643,15 @@ const STOPS = [
     ],
     facts: [['Pack', 'Two piquet packs, 64 cards'], ['Players', 'Two'], ['Bézique', 'Queen of spades and jack of diamonds'], ['Game', '1,000 points']],
     build: buildBezique },
+  { id: 'baccarat', wing: 4, title: 'Baccarat', date: '1847 CE', rail: 'Baccarat',
+    eyebrow: 'France · chemin de fer', status: ['known', 'Still played'], game: 'baccarat',
+    body: [
+      'Two hands, two or three cards each, and the nearer to nine wins. Many books send baccarat back to 15th-century Italy, but no one has found a mention of it before 1847, when Charles Van-Tenac described it in Paris as a game for French drawing rooms.',
+      'By 1880 there was a quicker kind in which the bank passes round the table, called chemin de fer, the railway. It is the one played here, because it leaves the players something to decide: whoever plays against the bank may choose on a hand of five, and the banker may always choose, having seen what the other did.',
+      'The casinos later took the choices away. Punto banco, played in Havana in the 1950s and at the Sands in Las Vegas from 1959, deals both hands by fixed rules and leaves the players only the bet. It is the baccarat most people know today.'
+    ],
+    facts: [['Players', 'Two, or a table round one bank'], ['Cards', 'One pack here; six in a casino'], ['Best hand', 'Nine, on two cards'], ['The edge', 'A little with the bank']],
+    build: buildBaccarat },
   { id: 'ludo', wing: 4, title: 'Ludo', date: '1896 CE', rail: 'Ludo',
     eyebrow: 'England, from India', status: ['known', 'Still played'], game: 'ludo',
     body: [
@@ -646,9 +673,9 @@ const STOPS = [
     eyebrow: 'Wing V · Librarium Archives', status: null, begin: 'mansion',
     body: [
       'With cheap colour printing, board games became products. Publishers in Salem, Springfield, London and Ravensburg sold games about virtue, money and getting ahead, and inventors patented their ideas. This wing runs from the first American board games to the ancestors of games still on the shelf, and ends with Librarium\'s own.',
-      'All twenty-two tables are open: the Mansion of Happiness, Poker, Euchre, Conquian, the Checkered Game of Life, Pinochle, Reversi, Halma, Hearts, Dots and Boxes, Chinese checkers, Kriegspiel, the Landlord\'s Game, Touring, L\'Attaque, Gin Rummy, Contract Bridge, Salvo, Spades, Kalah, Hex and Shut the Box.'
+      'All twenty-three tables are open: the Mansion of Happiness, Poker, Euchre, Conquian, the Checkered Game of Life, Pinochle, Reversi, Halma, Hearts, Dots and Boxes, Chinese checkers, Kriegspiel, the Landlord\'s Game, Touring, L\'Attaque, Gin Rummy, Contract Bridge, Salvo, Spades, Kalah, Hex, Pig and Shut the Box.'
     ],
-    facts: [['Tables', 'Mansion of Happiness, Poker, Euchre, Conquian, Checkered Game of Life, Pinochle, Reversi, Halma, Hearts, Dots and Boxes, Chinese checkers, Kriegspiel, the Landlord\'s Game, Touring, L\'Attaque, Gin Rummy, Contract Bridge, Salvo, Spades, Kalah, Hex, Shut the Box']],
+    facts: [['Tables', 'Mansion of Happiness, Poker, Euchre, Conquian, Checkered Game of Life, Pinochle, Reversi, Halma, Hearts, Dots and Boxes, Chinese checkers, Kriegspiel, the Landlord\'s Game, Touring, L\'Attaque, Gin Rummy, Contract Bridge, Salvo, Spades, Kalah, Hex, Pig, Shut the Box']],
   },
   { id: 'mansion', wing: 5, title: 'The Mansion of Happiness', date: '1843 CE', rail: 'Mansion of Happiness',
     eyebrow: 'Salem, Massachusetts', status: ['known', 'Rules survive in print'], game: 'mansion',
@@ -843,6 +870,15 @@ const STOPS = [
     ],
     facts: [['Invented', 'Piet Hein, 1942; John Nash, 1948–49'], ['Board', 'A rhombus of hexagons, 11 × 11 by tradition'], ['Draws', 'Impossible']],
     build: buildHex },
+  { id: 'pig', wing: 5, title: 'Pig', date: '1945 CE', rail: 'Pig',
+    eyebrow: 'United States · a folk dice game', status: ['known', 'Still played'], game: 'pig',
+    body: [
+      'One die, and one question: throw again, or stop while you are ahead? Every throw adds to the turn, and a one takes the whole turn away. John Scarne printed the rules in 1945 in Scarne on Dice, but Pig is a folk game and may well be older.',
+      'It looks like luck, and mostly it is. Stopping at twenty is a good rule of thumb. But the best play depends on both scores, and it was not known until Todd Neller and Clifton Presser of Gettysburg College worked it out by computer and published it in 2004. The player who starts wins just over 53 games in a hundred.',
+      'Many games since have been built on the same question, which Reiner Knizia calls jeopardy. Pass the Pigs, thrown with little plastic pigs in place of the die, is the best known.'
+    ],
+    facts: [['Players', 'Two or more'], ['Pieces', 'One die'], ['Goal', 'First to 100'], ['Beware', 'The one']],
+    build: buildPig },
   { id: 'shutbox', wing: 5, title: 'Shut the Box', date: 'by 1958 CE', rail: 'Shut the Box',
     eyebrow: 'The Channel Islands and England · pub game', status: ['known', 'Still played'], game: 'shutbox',
     body: [
@@ -856,9 +892,9 @@ const STOPS = [
     eyebrow: 'Wing VI · Librarium Archives', status: null, begin: 'mutorere',
     body: [
       'The other wings follow one long road, from Egypt and Mesopotamia through Europe to the shop shelf. But play has many homelands. This wing gathers games from the Pacific, Africa, Asia and the Americas: some ancient, some first written down by visitors, most still played today.',
-      'All twenty-nine tables are open: Mū tōrere from Aotearoa New Zealand, Shogi, Gomoku and Hanafuda from Japan, Ganjifa from Mughal India, Ma Diao, Tien Gow and Jungle from China, Zohn Ahl from the Kiowa, Puluc from the Maya, Liar\'s Dice from the Andes, Generala from Latin America, Adugo from the Bororo of Brazil, Nard from Iran and the Caucasus, Toguz Korgool from Kyrgyzstan, Makruk from Thailand, Bagh-chal from Nepal, Sixteen Soldiers from Sri Lanka and Bangladesh, Sungka from the Philippines, Surakarta from Java, Kōnane from Hawaiʻi, Yut Nori and Janggi from Korea, Fanorona from Madagascar, Bao from the Swahili coast, Morabaraba from southern Africa, Dara from Nigeria and Niger, and Seega and Tâb from Egypt.'
+      'All thirty tables are open: Mū tōrere from Aotearoa New Zealand, Shogi, Gomoku and Hanafuda from Japan, Ganjifa from Mughal India, Ma Diao, Tien Gow, Sic Bo and Jungle from China, Zohn Ahl from the Kiowa, Puluc from the Maya, Liar\'s Dice from the Andes, Generala from Latin America, Adugo from the Bororo of Brazil, Nard from Iran and the Caucasus, Toguz Korgool from Kyrgyzstan, Makruk from Thailand, Bagh-chal from Nepal, Sixteen Soldiers from Sri Lanka and Bangladesh, Sungka from the Philippines, Surakarta from Java, Kōnane from Hawaiʻi, Yut Nori and Janggi from Korea, Fanorona from Madagascar, Bao from the Swahili coast, Morabaraba from southern Africa, Dara from Nigeria and Niger, and Seega and Tâb from Egypt.'
     ],
-    facts: [['Tables', 'Mū tōrere, Shogi, Gomoku, Hanafuda, Ganjifa, Ma Diao, Tien Gow, Jungle, Zohn Ahl, Puluc, Liar\'s Dice, Generala, Adugo, Nard, Toguz Korgool, Makruk, Bagh-chal, Sixteen Soldiers, Sungka, Surakarta, Kōnane, Yut Nori, Janggi, Fanorona, Bao, Morabaraba, Dara, Seega, Tâb']],
+    facts: [['Tables', 'Mū tōrere, Shogi, Gomoku, Hanafuda, Ganjifa, Ma Diao, Tien Gow, Sic Bo, Jungle, Zohn Ahl, Puluc, Liar\'s Dice, Generala, Adugo, Nard, Toguz Korgool, Makruk, Bagh-chal, Sixteen Soldiers, Sungka, Surakarta, Kōnane, Yut Nori, Janggi, Fanorona, Bao, Morabaraba, Dara, Seega, Tâb']],
   },
   { id: 'mutorere', wing: 6, title: 'Mū tōrere', date: 'first described in 1917', rail: 'Mū tōrere',
     eyebrow: 'Aotearoa New Zealand · Māori', status: ['known', 'Still played'], game: 'mutorere',
@@ -922,6 +958,15 @@ const STOPS = [
     ],
     facts: [['Tiles', '32 Chinese dominoes, eight each'], ['Suits', 'Civil (22) and military (10)'], ['Highest', 'Heaven, 6-6, and the nines'], ['Win', 'Take the last trick']],
     build: buildTiengow },
+  { id: 'sicbo', wing: 6, title: 'Sic Bo', date: 'traditional', rail: 'Sic Bo',
+    eyebrow: 'China · dai siu, big and small', status: ['known', 'Still played'], game: 'sicbo',
+    body: [
+      'Three dice are shaken under a cover while the players bet on how they will fall: big or small, a pair, a triple, or the exact total. Sic bo means precious dice. Its other name, dai siu, big and small, is the one you hear most in Macau.',
+      'It is always called ancient, and three dice are old in China, but we have found no source that gives this game a date, and so the plaque does not. Chinese immigrants are said to have brought it to the United States early in the 20th century. England had three-dice games of its own, grand hazard and chuck-a-luck, and Crown and Anchor in Wing IV is the same idea with signs for numbers.',
+      'The cloth is a lesson in odds. The longer the shot, the better it pays and the more the bank keeps: under three counters in a hundred on Big and Small, but eighteen on a pair.'
+    ],
+    facts: [['Players', 'Any number, against the bank'], ['Dice', 'Three'], ['Big and Small', 'Pay 1 to 1, but lose to any triple'], ['Longest shot', 'A triple of your number, 180 to 1']],
+    build: buildSicbo },
   { id: 'makruk', wing: 6, title: 'Makruk', date: 'traditional', rail: 'Makruk',
     eyebrow: 'Thailand', status: ['known', 'Still played'], game: 'makruk',
     body: [

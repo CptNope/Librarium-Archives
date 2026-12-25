@@ -80,6 +80,9 @@ flowchart LR
 - **Pack:** at the card tables (Piquet, Whist, Cribbage, Scopa, Bézique), the Pack switch beside the board redraws the cards in French, German, Swiss or Latin suits; the messages and the rules panel name the cards to match. The game carries on as it was.
 - **Labels:** at Shogi, Xiangqi, Janggi, Ma Diao and Tarocchi, the Labels switch beside the board redraws the pieces and cards in English: 歩 becomes PAWN, 帥 GENERAL, Il Bagatto The Magician. On the pieces, the original stays small beneath the English name. **Original** brings back the characters or the Italian names. At Hanafuda the switch changes the captions along the foot of the cards: English by default, or in Japanese the month and its plant (一月 · 松) and the kind of card with its reading (光 hikari, 種 tane, 赤短 akatan, 青短 aotan, 短冊 tanzaku, カス kasu). The choice is kept for each table, the game carries on, and the exhibit on display keeps its usual labels.
 - **Shut the Box:** throw with the button, then click standing tiles that add up to the throw; only tiles that can still make it up can be clicked.
+- **Craps, Crown and Anchor and Sic Bo:** bet as at Roulette, by clicking the cloth; then whoever has the dice throws them with the button. At Craps a white marker shows the point.
+- **Pig:** the pale pig shows where holding now would put you.
+- **Baccarat:** your hand lies face up; the message gives its total, and the buttons what you may do.
 - **Roulette:** click the cloth to put a counter down, and again to add to it; **Take them back** clears your bets, and **No more bets** passes to the Scribe and then spins the wheel.
 - **Lotto:** draw with the button; when a number is on your ticket it is framed, and a click covers it.
 - **Generala:** click **Throw**; then click dice to keep them (they line up at the near edge of the tray) and throw again, up to three throws. Fill a box by clicking it on the score card, where each open box shows in pencil what the throw would score.
@@ -122,6 +125,7 @@ flowchart LR
 | Game | Noughts and Crosses | fill the grid (default) · three marks each, then slide (three men's morris) |
 | Tiles | Shut the Box | 1 to 9 (default) · 1 to 12 |
 | Wheel | Roulette | one zero (Homburg, 1843; default) · zero and double zero (Paris, 1796) |
+| Race | Pig | to 100 (default) · to 50 |
 | To win | Lotto | first to a row (default) · first to a full ticket |
 | Board | Peg Solitaire | English, 33 holes (default) · French, 37 holes |
 | Figure | Tangram | the square (default) · the triangle · the rectangle · the parallelogram · the trapezoid · a house · a boat · a tower |

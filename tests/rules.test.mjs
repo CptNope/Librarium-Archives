@@ -2882,7 +2882,7 @@ test('Patience: the Hint player keeps all 52 cards in play and sometimes wins', 
  * The hall saves an engine's plain data fields as JSON and restores them over a
  * fresh init(). Every game that offers saving must come back exactly. */
 
-const SAVED = ['noughts', 'shutbox', 'roulette', 'lotto', 'sprouts', 'tangram', 'icosian', 'nim', 'kayles', 'sim', 'hanoi', 'fifteen', 'hearts', 'pinochle', 'skat', 'karnoffel', 'ombre', 'conquian', 'cassino', 'chess', 'xiangqi', 'janggi', 'makruk', 'shatranj', 'chaturanga', 'lewischess', 'courier', 'rithmo', 'whist', 'piquet', 'bezique', 'scopa', 'euchre', 'patience', 'draughts', 'tablut', 'halma', 'reversi', 'idraughts', 'hnefatafl',
+const SAVED = ['craps', 'crown', 'sicbo', 'pig', 'baccarat', 'noughts', 'shutbox', 'roulette', 'lotto', 'sprouts', 'tangram', 'icosian', 'nim', 'kayles', 'sim', 'hanoi', 'fifteen', 'hearts', 'pinochle', 'skat', 'karnoffel', 'ombre', 'conquian', 'cassino', 'chess', 'xiangqi', 'janggi', 'makruk', 'shatranj', 'chaturanga', 'lewischess', 'courier', 'rithmo', 'whist', 'piquet', 'bezique', 'scopa', 'euchre', 'patience', 'draughts', 'tablut', 'halma', 'reversi', 'idraughts', 'hnefatafl',
   'jungle', 'mutorere', 'oware', 'kalah', 'go', 'morris', 'morabaraba', 'brandubh', 'foxgeese', 'dotsboxes', 'alquerque', 'konane', 'fanorona', 'shogi', 'bao', 'chinese', 'hex', 'gomoku', 'seega', 'baghchal', 'latrunculi', 'mahjong', 'surakarta', 'dara', 'adugo', 'toguz', 'sholo', 'sungka'];
 const dataFields = g => {
   const out = {}, d = Object.getOwnPropertyDescriptors(g);
@@ -5005,8 +5005,62 @@ test('Lotto: proper tickets, ninety numbers, a row of five wins, and a shared la
   for (const v of ['full', 'row']) { G.setVariant(v); for (let k = 0; k < 40; k++) { const r = playAll(G, 'fair', 'fair'); assert.equal(new Set(G.drawn).size, G.drawn.length); if (r.winner >= 0) assert.equal(G.toGo(r.winner), 0); } }
 });
 test('Every move the Scribe makes at these tables has words for the move list', () => { // (one without them once stopped it at Roulette)
-  for (const id of ['shutbox', 'roulette', 'lotto', 'noughts']) {
+  for (const id of ['shutbox', 'roulette', 'lotto', 'noughts', 'craps', 'crown', 'sicbo', 'pig', 'baccarat']) {
     const G = rules[id]; G.init(); rules.setLevel('fair');
     for (let k = 0, pl = 0; k < 60 && !G.result(pl); k++) { for (const m of G.aiPlan(pl)) { assert.ok(m.label || m.t || m.spot || m.kind === 'cover' || m.to !== undefined, id + JSON.stringify(m)); G.apply(m); } pl = G.passTurn ? G.passTurn() : 1 - pl; }
   }
+});
+
+/* ---------------------------------------------------------- Dice and stakes (0.92.0) */
+const SIDES = [1, 2, 3, 4, 5, 6];
+test('Crown and Anchor and Sic Bo: every bet loses to the bank at the published rate', () => {
+  const edge = (G, s) => { let e = 0; for (const a of SIDES) for (const b of SIDES) for (const c of SIDES) e += G.profit(s, [a, b, c], 0); return e; }; // of 216
+  for (const s of Object.keys(rules.crown.SPOTS)) assert.equal(edge(rules.crown, s), -17, s);
+  const want = { small: 2.78, big: 2.78, any: 13.89, d1: 18.52, t6: 16.2, s3: 7.87, n4: 15.28, n5: 13.89, n6: 12.04, n7: 9.72, n8: 12.5, n9: 7.41, n10: 12.5, n17: 15.28 };
+  for (const [s, w] of Object.entries(want)) assert.ok(Math.abs(-edge(rules.sicbo, s) / 2.16 - w) < 0.006, `${s}: ${-edge(rules.sicbo, s) / 2.16}`);
+});
+test('Craps: the odds to the last fraction; the point rides; the dice pass on a seven', () => {
+  const G = rules.craps;
+  const value = (s, pt = 0) => { let e = 0, stay = 0; for (const a of SIDES) for (const b of SIDES) { const p = G.profit(s, [a, b], pt); if (p !== null) e += p; else if (pt) stay++; else e += value(s, a + b); } return e / (36 - stay); };
+  for (const [s, v] of [['pass', -7 / 495], ['dont', -3 / 220], ['field', -1 / 18], ['seven', -1 / 6], ['craps', -1 / 9]]) assert.ok(Math.abs(value(s) - v) < 1e-12, s);
+  G.init(); G.apply({ pl: 0, kind: 'bet', spot: 'pass', n: 2 }); G.apply({ pl: 0, kind: 'bet', spot: 'field', n: 1 }); G.apply({ pl: 0, kind: 'done' }); G.apply({ pl: 1, kind: 'bet', spot: 'dont', n: 3 }); G.apply({ pl: 1, kind: 'done' });
+  assert.equal(G.passTurn(), 0, 'you have the dice'); G.apply({ pl: 0, kind: 'throw', faces: [2, 2] });
+  assert.equal(G.point, 4); assert.deepEqual(G.purse, [17 + 2, 17], 'the field is paid at once'); assert.equal(G.passTurn(), 0);
+  G.apply({ pl: 0, kind: 'throw', faces: [6, 5] }); assert.equal(G.point, 4, 'eleven means nothing now');
+  G.apply({ pl: 0, kind: 'throw', faces: [3, 4] }); assert.equal(G.point, 0); assert.deepEqual(G.purse, [19, 23]); assert.equal(G.thrower, 1, 'the dice pass');
+});
+test('Dice and stakes: counters are never made or lost on the way, and every game ends', () => {
+  for (const id of ['craps', 'crown', 'sicbo']) { const G = rules[id]; for (let k = 0; k < 60; k++) { assert.ok(playAll(G, ['gentle', 'fair', 'sharp'][k % 3], 'sharp')); assert.ok(G.round <= G.ROUNDS && G.purse.every(p => p >= 0) && !G.bets.length, id); } }
+  const G = rules.crown; G.init(); G.apply({ pl: 0, kind: 'bet', spot: 'anchor', n: 1 }); G.apply({ pl: 0, kind: 'bet', spot: 'heart', n: 1 }); G.apply({ pl: 0, kind: 'done' }); G.apply({ pl: 1, kind: 'done' });
+  G.apply({ pl: 0, kind: 'throw', faces: [5, 5, 2] }); assert.deepEqual(G.purse, [18 + 3, 20]); assert.equal(G.thrower, 1);
+});
+test('Pig: the solved game agrees with Neller and Presser; a one loses the turn', () => {
+  const G = rules.pig; G.setVariant('100'); G.init();
+  assert.ok(Math.abs(G.solve(100)[0][0] - 0.5306) < 0.0001, 'the first player wins 53.06% of the time');
+  G.apply({ pl: 0, kind: 'roll', face: 6 }); G.apply({ pl: 0, kind: 'roll', face: 5 }); assert.equal(G.turn, 11); G.apply({ pl: 0, kind: 'roll', face: 1 }); assert.deepEqual([G.turn, G.score[0], G.passTurn()], [0, 0, 1]);
+  G.score = [0, 0]; G.turn = 20; assert.equal(G.shouldHold(0), false, 'at the start the best play goes on to 21'); G.turn = 21; assert.equal(G.shouldHold(0), true);
+  G.score = [60, 99]; G.turn = 25; assert.equal(G.shouldHold(0), false, 'with the other pig one step from home, go for it'); G.score = [90, 0]; G.turn = 10; assert.equal(G.shouldHold(0), true);
+  for (let k = 0; k < 40; k++) { const r = playAll(G, 'fair', 'sharp'); assert.ok(G.score[r.winner] >= 100); }
+});
+test('Baccarat: naturals, the player\'s set play, the banker\'s best play, and the counters', () => {
+  const G = rules.baccarat, c = v => (v === 0 ? 9 : v - 1); // a card of value v (0: a ten)
+  const at = (stage, mine, third) => { G.init(); G.bank = 0; G.stage = stage; G.shown = false; G.stake = 1; if (stage === 'bank') { G.toMove = 0; G.hands = [mine, [40, 41]]; G.third = [-1, third]; } else { G.toMove = 1; G.hands = [[40, 41], mine]; } };
+  for (const [t, kinds] of [[4, ['draw']], [5, ['draw', 'stand']], [6, ['stand']]]) { at('punter', [c(0), 13 + c(t)], -1); assert.deepEqual(G.legal(1).map(m => m.kind), kinds, `on ${t}`); }
+  const draws = (t, third) => { at('bank', [c(0), 13 + c(t)], third < 0 ? -1 : 26 + c(third)); const g = G.bankGain(0); return g.draw > g.stand; };
+  // Where theory and the casino's fixed rules agree, whatever the pack: always on 2, on 3 but for an eight, on 5 against 5 to 7, on 6 against a 7.
+  assert.ok(draws(2, 8) && draws(3, 5) && draws(4, 6) && draws(5, 6) && draws(6, 7) && draws(5, -1)); assert.ok(!draws(4, 0) && !draws(5, 1) && !draws(5, 9) && !draws(6, 4) && !draws(7, 6) && !draws(7, -1));
+  for (let k = 0; k < 60; k++) { playAll(G, ['gentle', 'fair', 'sharp'][k % 3], 'sharp'); assert.equal(G.purse[0] + G.purse[1], 40); assert.ok(G.coup <= 16); }
+  let natural = 0; for (let k = 0; k < 300; k++) { G.init(); G.apply({ pl: 0, kind: 'stake', n: 1 }); if (G.shown) { natural++; assert.ok(Math.max(G.total(0), G.total(1)) >= 8 && G.third.every(x => x === -1)); } else assert.ok(Math.max(G.total(0), G.total(1)) < 8); }
+  assert.ok(natural > 60 && natural < 150, `naturals: ${natural} of 300`);
+});
+test('Baccarat: the Scribe does not look at your hand', () => {
+  const G = rules.baccarat; rules.setLevel('sharp'); let same = 0;
+  for (let k = 0; k < 60; k++) { G.init(); G.bank = 1; G.stage = 'bank'; G.toMove = 1; G.shown = false; G.hands = [[k % 13, 13 + (k * 5) % 13], [26 + k % 5, 26 + 11]]; G.third = [39 + k % 13, -1]; const a = G.aiPlan(1)[0].kind; G.hands[0] = [13 + 12 - k % 3, 5]; if (G.aiPlan(1)[0].kind === a) same++; }
+  assert.equal(same, 60);
+});
+test('the counts on the front page agree with the hall', async () => {
+  const { readFileSync } = await import('node:fs'), read = f => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
+  const [, all, play] = /\*\*(\d+) exhibits, (\d+) of them playable/.exec(read('docs/exhibits.md'));
+  assert.ok(read('index.html').includes(`${all} exhibits, ${play} of them`), 'index.html'); assert.ok(read('README.md').includes(`| ${all} exhibits | ${play} playable tables`), 'README'); assert.ok(read('wordpress/readme.txt').includes(`${all} exhibits, ${play} of them`), 'the plugin');
+  const stops = read('src/hall/09-exhibit-data.js'); assert.equal((stops.match(/\bgame: '/g) || []).length, +play, 'tables in the hall');
 });
