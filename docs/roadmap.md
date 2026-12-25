@@ -46,12 +46,13 @@ timeline
     0.91 : Lotto · Roulette · Shut the Box · Noughts and Crosses
     0.92 : Craps · Crown and Anchor · Baccarat · Pig · Sic Bo
     0.93 : Old Maid · Crazy Eights · Briscola · Truco
+    0.94 : Belote · Canasta · Teen Patti · Dou Dizhu
 ```
 
 ```mermaid
 pie showData
     title Exhibits
-    "Playable" : 126
+    "Playable" : 130
     "On display" : 4
 ```
 
@@ -65,6 +66,7 @@ pie showData
 
 ## Done
 
+- [x] 0.94: four national games: Belote (1921) in partnerships, Canasta (1939) with its double pack, Teen Patti, played blind or seen, and Dou Dizhu, one against two
 - [x] 0.93: four card games: Old Maid (1831), Crazy Eights (1930s), Briscola (18th century) and Truco, with its bets, bluffs and beans
 - [x] 0.92: five dice and betting games: Craps (c. 1805), Crown and Anchor (by 1821), Baccarat (1847) as chemin de fer, Pig (1945), whose Scribe plays the solved game, and Sic Bo
 - [x] 0.91: four games everybody knows: Lotto (1778), Roulette (1796) with a wheel that spins, Shut the Box (by 1958) and Noughts and Crosses (1858), with three men's morris beside it

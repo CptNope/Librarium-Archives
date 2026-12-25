@@ -31,6 +31,7 @@ mindmap
       Liar's Dice, from its own dice and the bids
       Durak, from its own hand and the table
       Crazy Eights · Briscola · Truco, from deals of the cards it cannot see
+      Belote · Dou Dizhu, the same way
       Kriegspiel, blind: from its own pieces and the umpire's words
     Sampling the unseen cards
       deals what it cannot see at random and plays each deal out, as Tarocchi's Sharp does
@@ -160,6 +161,10 @@ The Scribe never looks at the visitor's hand or the deck. Each game's Scribe wor
 | Generala | Works out exactly, over every way the dice can fall, which dice to keep and when to stop: Sharp looks across both throws to come, Fair only at the next. It fills the box that gains most over what the box is worth left open, so it crosses out Ones rather than waste a good Full. Gentle keeps its commonest face, takes the most points it can see, and now and then fills a box at random. |
 | Liar's Dice | Knows only its own dice and the bids. It counts the dice it cannot see as unknown, each showing the face bid (with ones, if they are wild) one time in three, or one in six for ones, and doubts a bid that is less likely than about even (Fair a little sooner than Sharp; Gentle at a guess). Otherwise it makes the raise most likely to be true, now and then a bluff. Sharp also reads the bids: it credits each other player with a die of every face they have bid. With the calza on, it calls a bid exact when that is likely enough |
 | Kriegspiel | Plays blind, as you do: it reads only its own pieces and what the umpire announces. It pictures the enemy army where it began, less every piece it has taken (Sharp also puts an enemy piece on each square where one of its own was taken), and keeps a list of the squares the enemy king may be on: after each enemy move the king may have stepped, and it cannot stand where the Scribe's pieces stand or attack; a check narrows it to the attacked squares, no check rules them out. It tries first a pawn capture when there is a Try, a recapture where it has just lost a piece, a way out of check, then the move that develops its pieces best against the pictured army, avoiding squares the pictured pawns attack. Late in the game it pushes pawns to queen, and with the enemy nearly bare (it knows how many men are left: sixteen less its captures) it hunts, spreading its heavy pieces over the squares the king may be on. Gentle tries any move, and a pawn capture when it hears Try. |
+| Belote | Fair leads trumps when its side took, cashes winners and gives its partner points. Sharp deals the unseen cards 60 ways, never giving a player a suit they have shown out of, and plays each deal to the end for every card; it judges a bid the same way. Gentle plays nearly half its cards at random |
+| Canasta | Natural melds first, wild cards kept to finish a canasta, and the discard that is least use to the other player. Sharp counts the unseen cards of each rank and leaves piles of fewer than five. Gentle often throws a card away at random |
+| Teen Patti | Blind while the stake is one chip, then the share of all 22,100 hands that its own beats, against the pot. Sharp takes rivals who have looked and stayed to be stronger, more so as the stake climbs, and bluffs now and then. Gentle guesses |
+| Dou Dizhu | Counts the fewest plays that would empty its hand and tries not to break them up; the peasants let each other's plays stand. Sharp deals the unseen cards 40 ways and plays each out for its seven likeliest plays. Gentle plays two times in five at random |
 | Old Maid | Nothing to choose: every back is as good as another |
 | Crazy Eights | Fair keeps its eights, sheds dear cards first and names its longest suit. Sharp deals the unseen cards 110 times, plays each deal out for every move by that same plain sense, and leaves the plain move only when another does clearly better over all the deals. Gentle plays any card that fits |
 | Briscola | Fair takes a trick when the points are worth the card, and leads what costs least. Sharp deals the unseen cards 90 ways and plays each out; with the stock gone it solves the ending. Gentle plays half its cards at random |
@@ -239,6 +244,10 @@ Every Scribe is checked by simulation, playing level against level with seats sw
 | Crazy Eights, two players | 988–12 | 221–179 | 1,000 and 400 games; with three players, Sharp against two at Fair won 152 of 401 |
 | Briscola | 739–241, 20 even | 613–366, 21 even | 1,000 games each, one deal |
 | Truco, to 15 | 461–39 | 579–421 | 500 and 1,000 games |
+| Belote, to 500 | 647–353 | 316–184 | 1,000 and 500 games, a side against a side |
+| Canasta, one hand | 741–259 | 1255–745 | 1,000 and 2,000 games |
+| Teen Patti, four players | 372 of 1,000 | 887 of 3,000 | one seat against three of the level below: a quarter would be even |
+| Dou Dizhu, four deals | 663 of 1,000 | 138 of 240 | one seat against two of the level below: a third would be even |
 | Generala | 28–12 | 55–43, 2 tied | 40 and 100 games of two, seats swapped; Fair scores 134 a game to Gentle's 98, Sharp 146 to Fair's 143: the dice decide much |
 | Tien Gow (two seats at the level, two at the level below) | top score in 38 games to 23 | top score in 29 games to 12 | 60 and 40 games of four hands, seats swapped (a shared top counts for both) |
 | Kriegspiel | 13–5, 42 drawn | 7–4, 49 drawn | 60 games each, colours swapped; blind, both sides take pieces far more readily than they mate, and most games end by the fifty-move rule |

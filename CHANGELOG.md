@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.94.0: four national games
+
+The second part of the third batch. All four are games that a whole country plays.
+
+- **Belote** (1921, Wing V): France's game for four, with a Scribe as your partner. The jack and nine of trumps are the best cards, and runs and fours are called at the first trick.
+- **Canasta** (1939, Wing V): Uruguay's rummy, in its form for two, with 108 cards, wild cards, and a pile worth fighting over. Play one hand, or on to 5,000.
+- **Teen Patti** (Wing VI): India's three-card game for two to six. Your cards lie face down until you choose to look, and betting blind costs half as much.
+- **Dou Dizhu** (Wing VI): China's game of one landlord against two peasants, with bombs and rockets. Choose your cards, or press a suggested play.
+- All four can be played online, with a friend here and saved, and have placards checked against sources, a chart of the cards or hands, game pages, and print and play.
+- The packs with two jokers have one in colour and one in black and white.
+
 ## 0.93.0: cards round the world
 
 The third batch of the games visitors would expect to find, in two parts. These are the first four.

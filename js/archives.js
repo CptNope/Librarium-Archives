@@ -1970,7 +1970,7 @@ const PACK_WORDS = {
   latin: { suits: ['swords', 'cups', 'coins', 'batons'], courts: [['knave', 'knaves'], ['knight', 'knights'], ['king', 'kings']] },
 };
 // The tables that offer the switch, and the pack each game is played with by default.
-const PACK_TABLES = { eights: 'french', briscola: 'latin', truco: 'latin', piquet: 'french', poker: 'french', vingtun: 'french', whist: 'french', cribbage: 'french', bezique: 'french', scopa: 'latin', euchre: 'french', karnoffel: 'german', ombre: 'french', conquian: 'french', cassino: 'french', hearts: 'french', pinochle: 'french', skat: 'french', primero: 'french', popejoan: 'french', nainjaune: 'french', ecarte: 'french', gin: 'french' };
+const PACK_TABLES = { belote: 'french', eights: 'french', briscola: 'latin', truco: 'latin', piquet: 'french', poker: 'french', vingtun: 'french', whist: 'french', cribbage: 'french', bezique: 'french', scopa: 'latin', euchre: 'french', karnoffel: 'german', ombre: 'french', conquian: 'french', cassino: 'french', hearts: 'french', pinochle: 'french', skat: 'french', primero: 'french', popejoan: 'french', nainjaune: 'french', ecarte: 'french', gin: 'french' };
 let packNow = 'french';
 const packFor = g => (PACK_TABLES[g.id] ? ((store.packs || {})[g.id] || PACK_TABLES[g.id]) : 'french');
 function packText(text, from, to) {
@@ -2054,7 +2054,8 @@ function packCourt(g, w, h, kind, k, style) {
 }
 const crFaceCache = new Map();
 // The Joker (card 52), the Best Bower of 1860s American euchre packs: a jester, the same in every pack.
-function jokerFace() {
+// (Packs with two jokers have one in colour, here 52, and one in black and white, 54.)
+function jokerFace(plain) {
   return cardTex((g, w, h) => {
     g.fillStyle = '#f7f2e6'; g.fillRect(0, 0, w, h); g.strokeStyle = '#3a2a1a'; g.lineWidth = 4; g.strokeRect(5, 5, w - 10, h - 10);
     g.fillStyle = '#8a1e14'; g.font = '700 15px "Montserrat",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
@@ -2071,6 +2072,7 @@ function jokerFace() {
     g.fillStyle = '#2f6b2a'; g.beginPath(); g.moveTo(cx + 16, cy - 28); g.quadraticCurveTo(cx + 34, cy - 58, cx + 46, cy - 40); g.quadraticCurveTo(cx + 26, cy - 44, cx, cy - 34); g.closePath(); g.fill(); g.stroke();
     g.fillStyle = '#e8b83a'; for (const x of [-46, 46]) { g.beginPath(); g.arc(cx + x, cy - 40, 5, 0, TAU); g.fill(); g.stroke(); }
     g.restore();
+    if (plain) { g.save(); g.globalCompositeOperation = 'saturation'; g.fillStyle = 'hsl(0,0%,50%)'; g.fillRect(0, 0, w, h); g.restore(); }
   }, 140, 210);
 }
 // Where the pips go on the French number cards, as on a real pack: x in columns (-1 left, 0 middle, 1 right),
@@ -2084,7 +2086,7 @@ const FRENCH_PIPS = (() => {
 function crFace(c, style = packNow) {
   const key = style + c;
   if (crFaceCache.has(key)) return crFaceCache.get(key);
-  if (c === 52) { const j = jokerFace(); for (const st of PACK_STYLES) crFaceCache.set(st + c, j); return j; }
+  if (c === 52 || c === 54) { const j = jokerFace(c === 54); for (const st of PACK_STYLES) crFaceCache.set(st + c, j); return j; }
   const rk = c % 13, su = (c / 13) | 0, kind = PACK_SUITS[style][su], court = rk >= 10 ? rk - 10 : -1;
   const french = style === 'french', col = french ? (su === 1 || su === 2 ? '#b3261e' : '#1c1c1c') : '#2a1a0c';
   const label = court >= 0 ? PACK_COURT[style][court] : rk === 0 ? 'A' : String(rk + 1);
@@ -6524,9 +6526,9 @@ const STOPS = [
     eyebrow: 'Wing V · Librarium Archives', status: null, begin: 'mansion',
     body: [
       'With cheap colour printing, board games became products. Publishers in Salem, Springfield, London and Ravensburg sold games about virtue, money and getting ahead, and inventors patented their ideas. This wing runs from the first American board games to the ancestors of games still on the shelf, and ends with Librarium\'s own.',
-      'All twenty-four tables are open: the Mansion of Happiness, Poker, Euchre, Conquian, the Checkered Game of Life, Pinochle, Reversi, Halma, Hearts, Dots and Boxes, Chinese checkers, Kriegspiel, the Landlord\'s Game, Touring, L\'Attaque, Gin Rummy, Contract Bridge, Salvo, Crazy Eights, Spades, Kalah, Hex, Pig and Shut the Box.'
+      'All twenty-six tables are open: the Mansion of Happiness, Poker, Euchre, Conquian, the Checkered Game of Life, Pinochle, Reversi, Halma, Hearts, Dots and Boxes, Chinese checkers, Kriegspiel, the Landlord\'s Game, Touring, L\'Attaque, Gin Rummy, Belote, Contract Bridge, Salvo, Crazy Eights, Spades, Canasta, Kalah, Hex, Pig and Shut the Box.'
     ],
-    facts: [['Tables', 'Mansion of Happiness, Poker, Euchre, Conquian, Checkered Game of Life, Pinochle, Reversi, Halma, Hearts, Dots and Boxes, Chinese checkers, Kriegspiel, the Landlord\'s Game, Touring, L\'Attaque, Gin Rummy, Contract Bridge, Salvo, Crazy Eights, Spades, Kalah, Hex, Pig, Shut the Box']],
+    facts: [['Tables', 'Mansion of Happiness, Poker, Euchre, Conquian, Checkered Game of Life, Pinochle, Reversi, Halma, Hearts, Dots and Boxes, Chinese checkers, Kriegspiel, the Landlord\'s Game, Touring, L\'Attaque, Gin Rummy, Belote, Contract Bridge, Salvo, Crazy Eights, Spades, Canasta, Kalah, Hex, Pig, Shut the Box']],
   },
   { id: 'mansion', wing: 5, title: 'The Mansion of Happiness', date: '1843 CE', rail: 'Mansion of Happiness',
     eyebrow: 'Salem, Massachusetts', status: ['known', 'Rules survive in print'], game: 'mansion',
@@ -6676,6 +6678,15 @@ const STOPS = [
     ],
     facts: [['Players', 'Two'], ['Deal', 'Ten cards each'], ['Knock', 'Deadwood 10 or less; gin with none'], ['Game', '100 points']],
     build: buildGin },
+  { id: 'belote', wing: 5, title: 'Belote', date: '1921 CE', rail: 'Belote',
+    eyebrow: 'France · the jack and the nine of trumps', status: ['known', 'Still played'], game: 'belote',
+    body: [
+      'France has played cards for six centuries, and its favourite game is only about a century old. The first two books of rules for belote were printed in Paris in 1921. Both call it a newcomer, and one says it was not much in vogue. By the Second World War it was among the most popular card games in the country.',
+      'It has relatives all round it. In klaverjas in the Netherlands, jass in Switzerland and the klaberjass of Jewish card players, the jack and the nine of trumps leap over the ace in just the same way. A Dutch book of 1821 already describes a game of the family.',
+      'The name is also a call. A player with the king and queen of trumps says "belote" on playing the first of them and "rebelote" with the second. In everyday French, "rebelote" now means "here we go again".'
+    ],
+    facts: [['Players', 'Four, in two partnerships'], ['Pack', 'Thirty-two cards'], ['Best card', 'The jack of trumps, 20 points'], ['Points', '162 in a deal']],
+    build: buildBelote },
   { id: 'bridge', wing: 5, title: 'Contract Bridge', date: '1925 CE', rail: 'Contract Bridge',
     eyebrow: 'From whist, by way of London and New York', status: ['known', 'Still played'], game: 'bridge',
     note: 'The Scribes bid a simple natural system of their own: points, five-card majors, 1NT on 15 to 17.',
@@ -6714,6 +6725,15 @@ const STOPS = [
     ],
     facts: [['Players', 'Four, in two partnerships'], ['Trumps', 'Always spades'], ['Score', '10 a trick bid; bags cost 100 at ten'], ['Game', '500 points']],
     build: buildSpades },
+  { id: 'canasta', wing: 5, title: 'Canasta', date: '1939 CE', rail: 'Canasta',
+    eyebrow: 'Uruguay · the basket', status: ['known', 'Still played'], game: 'canasta',
+    body: [
+      'Two bridge partners in Montevideo, the lawyer Segundo Santos and the architect Alberto Serrato, wanted a game that took less time than bridge and was as absorbing. What they made was a rummy with two packs, wild cards, and a pile that could swing the whole hand. Canasta means basket.',
+      'The usual date is 1939, though one history of playing cards puts it nearer 1947. It spread through South America, reached the United States about 1949, and for a few years was the craze of the age. The inventors never patented it, and earned nothing from it.',
+      'It left a mark on the pack itself. Canasta needs four jokers, and from about 1950 card makers began to put two in every pack where there had been one.'
+    ],
+    facts: [['Players', 'Two here; four in partnerships'], ['Pack', 'Two packs and four jokers: 108 cards'], ['Goal', 'Melds of seven or more'], ['Win', '5,000 points, or one hand']],
+    build: buildCanasta },
   { id: 'kalah', wing: 5, title: 'Kalah', date: '1940 CE', rail: 'Kalah',
     eyebrow: 'United States', status: ['known', 'Rules survive in print'], game: 'kalah',
     body: [
@@ -6752,9 +6772,9 @@ const STOPS = [
     eyebrow: 'Wing VI · Librarium Archives', status: null, begin: 'mutorere',
     body: [
       'The other wings follow one long road, from Egypt and Mesopotamia through Europe to the shop shelf. But play has many homelands. This wing gathers games from the Pacific, Africa, Asia and the Americas: some ancient, some first written down by visitors, most still played today.',
-      'All thirty-one tables are open: Mū tōrere from Aotearoa New Zealand, Shogi, Gomoku and Hanafuda from Japan, Ganjifa from Mughal India, Ma Diao, Tien Gow, Sic Bo and Jungle from China, Zohn Ahl from the Kiowa, Puluc from the Maya, Liar\'s Dice from the Andes, Generala from Latin America, Truco from Argentina and Uruguay, Adugo from the Bororo of Brazil, Nard from Iran and the Caucasus, Toguz Korgool from Kyrgyzstan, Makruk from Thailand, Bagh-chal from Nepal, Sixteen Soldiers from Sri Lanka and Bangladesh, Sungka from the Philippines, Surakarta from Java, Kōnane from Hawaiʻi, Yut Nori and Janggi from Korea, Fanorona from Madagascar, Bao from the Swahili coast, Morabaraba from southern Africa, Dara from Nigeria and Niger, and Seega and Tâb from Egypt.'
+      'All thirty-three tables are open: Mū tōrere from Aotearoa New Zealand, Shogi, Gomoku and Hanafuda from Japan, Ganjifa from Mughal India, Ma Diao, Tien Gow, Sic Bo, Dou Dizhu and Jungle from China, Teen Patti from India, Zohn Ahl from the Kiowa, Puluc from the Maya, Liar\'s Dice from the Andes, Generala from Latin America, Truco from Argentina and Uruguay, Adugo from the Bororo of Brazil, Nard from Iran and the Caucasus, Toguz Korgool from Kyrgyzstan, Makruk from Thailand, Bagh-chal from Nepal, Sixteen Soldiers from Sri Lanka and Bangladesh, Sungka from the Philippines, Surakarta from Java, Kōnane from Hawaiʻi, Yut Nori and Janggi from Korea, Fanorona from Madagascar, Bao from the Swahili coast, Morabaraba from southern Africa, Dara from Nigeria and Niger, and Seega and Tâb from Egypt.'
     ],
-    facts: [['Tables', 'Mū tōrere, Shogi, Gomoku, Hanafuda, Ganjifa, Ma Diao, Tien Gow, Sic Bo, Jungle, Zohn Ahl, Puluc, Liar\'s Dice, Truco, Generala, Adugo, Nard, Toguz Korgool, Makruk, Bagh-chal, Sixteen Soldiers, Sungka, Surakarta, Kōnane, Yut Nori, Janggi, Fanorona, Bao, Morabaraba, Dara, Seega, Tâb']],
+    facts: [['Tables', 'Mū tōrere, Shogi, Gomoku, Hanafuda, Ganjifa, Ma Diao, Tien Gow, Sic Bo, Teen Patti, Dou Dizhu, Jungle, Zohn Ahl, Puluc, Liar\'s Dice, Truco, Generala, Adugo, Nard, Toguz Korgool, Makruk, Bagh-chal, Sixteen Soldiers, Sungka, Surakarta, Kōnane, Yut Nori, Janggi, Fanorona, Bao, Morabaraba, Dara, Seega, Tâb']],
   },
   { id: 'mutorere', wing: 6, title: 'Mū tōrere', date: 'first described in 1917', rail: 'Mū tōrere',
     eyebrow: 'Aotearoa New Zealand · Māori', status: ['known', 'Still played'], game: 'mutorere',
@@ -6827,6 +6847,24 @@ const STOPS = [
     ],
     facts: [['Players', 'Any number, against the bank'], ['Dice', 'Three'], ['Big and Small', 'Pay 1 to 1, but lose to any triple'], ['Longest shot', 'A triple of your number, 180 to 1']],
     build: buildSicbo },
+  { id: 'teenpatti', wing: 6, title: 'Teen Patti', date: 'traditional', rail: 'Teen Patti',
+    eyebrow: 'India · three cards, seen or unseen', status: ['known', 'Still played'], game: 'teenpatti',
+    body: [
+      'The name is Hindi for "three cards", and that is all you get. The rest is nerve. You need not even look at them: a player who bets blind pays half as much as one who has seen their cards, and the others have to guess what that confidence is worth.',
+      'It is nearly the same game as British three-card brag, and is generally thought to come from it, though nobody has shown when or how it crossed over. Many families play it at Diwali. It is also called Flush, or Flash.',
+      'Its best moment is the sideshow. When everyone left has seen their cards, a player may ask the one before them for it: the two compare hands in private, and the worse one folds without a word to the rest of the table.'
+    ],
+    facts: [['Players', 'Two to six here'], ['Pack', 'Fifty-two cards, three each'], ['Best hand', 'Three aces'], ['Goal', 'Win the pot, with the cards or without']],
+    build: buildTeenPatti },
+  { id: 'doudizhu', wing: 6, title: 'Dou Dizhu', date: '20th century CE', rail: 'Dou Dizhu',
+    eyebrow: 'China · fight the landlord', status: ['known', 'Still played'], game: 'doudizhu',
+    body: [
+      'One player is the landlord, with twenty cards and the lead. The other two are peasants with seventeen each, and they win or lose together. The name, "fight the landlord", goes back to the land reform of the 1950s, when peasants were urged to rise against the people who owned their fields.',
+      'The game is said to have begun in Hubei, though some accounts say Anhui. In the last few decades it has spread all over China, and it is played by millions online. In 2016 the national sports body published rules for tournaments.',
+      'It is a climbing game: whatever is led, a pair or a run of eight, must be beaten by more of the same or let go. Four of a kind is a bomb, the two jokers are a rocket, and each one doubles the stakes. The peasants may not talk, so the art lies in passing at the right moment. Computer scientists use it to test programs that must cooperate without seeing everything.'
+    ],
+    facts: [['Players', 'Three'], ['Pack', 'Fifty-four cards, with both jokers'], ['Goal', 'Be first out of cards'], ['Strongest play', 'The rocket: both jokers']],
+    build: buildDouDizhu },
   { id: 'makruk', wing: 6, title: 'Makruk', date: 'traditional', rail: 'Makruk',
     eyebrow: 'Thailand', status: ['known', 'Still played'], game: 'makruk',
     body: [
@@ -7185,7 +7223,7 @@ const SENET = Object.assign(SENET_RULES, {
   pieceH: 0,
 });
 const R = window.LibrariumRules;
-const GAMES = { oldmaid: R.oldmaid, eights: R.eights, briscola: R.briscola, truco: R.truco, craps: R.craps, crown: R.crown, sicbo: R.sicbo, pig: R.pig, baccarat: R.baccarat, noughts: R.noughts, shutbox: R.shutbox, roulette: R.roulette, lotto: R.lotto, sprouts: R.sprouts, tangram: R.tangram, icosian: R.icosian, nim: R.nim, kayles: R.kayles, sim: R.sim, hanoi: R.hanoi, fifteen: R.fifteen, ur: UR, senet: SENET, morris: R.morris, oware: R.oware, brandubh: R.brandubh, tables: R.tables, shatranj: R.shatranj, foxgeese: R.foxgeese, draughts: R.draughts, goose: R.goose, reversi: R.reversi, dotsboxes: R.dotsboxes, halma: R.halma, go: R.go, alquerque: R.alquerque, xiangqi: R.xiangqi, snakes: R.snakes, tarocchi: R.tarocchi, mutorere: R.mutorere, konane: R.konane, fanorona: R.fanorona, chess: R.chess, shogi: R.shogi, yut: R.yut, pachisi: R.pachisi, mahjong: R.mahjong, bao: R.bao, landlord: R.landlord, chinese: R.chinese, hex: R.hex, gomoku: R.gomoku, dominoes: R.dominoes, tablut: R.tablut, makruk: R.makruk, kalah: R.kalah, cribbage: R.cribbage, morabaraba: R.morabaraba, ludo: R.ludo, janggi: R.janggi, chaturaji: R.chaturaji, seega: R.seega, tab: R.tab, baghchal: R.baghchal, fourseasons: R.fourseasons, hounds: R.hounds, latrunculi: R.latrunculi, patolli: R.patolli, mansion: R.mansion, lifegame: R.lifegame, jungle: R.jungle, chaturanga: R.chaturanga, whist: R.whist, rithmo: R.rithmo, lewischess: R.lewischess, courier: R.courier, hazard: R.hazard, piquet: R.piquet, bezique: R.bezique, scopa: R.scopa, euchre: R.euchre, patience: R.patience, karnoffel: R.karnoffel, ombre: R.ombre, conquian: R.conquian, cassino: R.cassino, hearts: R.hearts, pinochle: R.pinochle, skat: R.skat, nard: R.nard, xii: R.xii, koikoi: R.koikoi, idraughts: R.idraughts, hnefatafl: R.hnefatafl, primero: R.primero, madiao: R.madiao, popejoan: R.popejoan, nainjaune: R.nainjaune, bellhammer: R.bellhammer, lattaque: R.lattaque, ganjifa: R.ganjifa, zohnahl: R.zohnahl, faro: R.faro, ecarte: R.ecarte, gin: R.gin, spades: R.spades, bridge: R.bridge, touring: R.touring, puluc: R.puluc, salvo: R.salvo, poker: R.poker, mehen: R.mehen, surakarta: R.surakarta, vingtun: R.vingtun, liubo: R.liubo, pegs: R.pegs, dudo: R.dudo, dara: R.dara, adugo: R.adugo, toguz: R.toguz, sholo: R.sholo, sungka: R.sungka, durak: R.durak, generala: R.generala, tiengow: R.tiengow, kriegspiel: R.kriegspiel };
+const GAMES = { belote: R.belote, canasta: R.canasta, teenpatti: R.teenpatti, doudizhu: R.doudizhu, oldmaid: R.oldmaid, eights: R.eights, briscola: R.briscola, truco: R.truco, craps: R.craps, crown: R.crown, sicbo: R.sicbo, pig: R.pig, baccarat: R.baccarat, noughts: R.noughts, shutbox: R.shutbox, roulette: R.roulette, lotto: R.lotto, sprouts: R.sprouts, tangram: R.tangram, icosian: R.icosian, nim: R.nim, kayles: R.kayles, sim: R.sim, hanoi: R.hanoi, fifteen: R.fifteen, ur: UR, senet: SENET, morris: R.morris, oware: R.oware, brandubh: R.brandubh, tables: R.tables, shatranj: R.shatranj, foxgeese: R.foxgeese, draughts: R.draughts, goose: R.goose, reversi: R.reversi, dotsboxes: R.dotsboxes, halma: R.halma, go: R.go, alquerque: R.alquerque, xiangqi: R.xiangqi, snakes: R.snakes, tarocchi: R.tarocchi, mutorere: R.mutorere, konane: R.konane, fanorona: R.fanorona, chess: R.chess, shogi: R.shogi, yut: R.yut, pachisi: R.pachisi, mahjong: R.mahjong, bao: R.bao, landlord: R.landlord, chinese: R.chinese, hex: R.hex, gomoku: R.gomoku, dominoes: R.dominoes, tablut: R.tablut, makruk: R.makruk, kalah: R.kalah, cribbage: R.cribbage, morabaraba: R.morabaraba, ludo: R.ludo, janggi: R.janggi, chaturaji: R.chaturaji, seega: R.seega, tab: R.tab, baghchal: R.baghchal, fourseasons: R.fourseasons, hounds: R.hounds, latrunculi: R.latrunculi, patolli: R.patolli, mansion: R.mansion, lifegame: R.lifegame, jungle: R.jungle, chaturanga: R.chaturanga, whist: R.whist, rithmo: R.rithmo, lewischess: R.lewischess, courier: R.courier, hazard: R.hazard, piquet: R.piquet, bezique: R.bezique, scopa: R.scopa, euchre: R.euchre, patience: R.patience, karnoffel: R.karnoffel, ombre: R.ombre, conquian: R.conquian, cassino: R.cassino, hearts: R.hearts, pinochle: R.pinochle, skat: R.skat, nard: R.nard, xii: R.xii, koikoi: R.koikoi, idraughts: R.idraughts, hnefatafl: R.hnefatafl, primero: R.primero, madiao: R.madiao, popejoan: R.popejoan, nainjaune: R.nainjaune, bellhammer: R.bellhammer, lattaque: R.lattaque, ganjifa: R.ganjifa, zohnahl: R.zohnahl, faro: R.faro, ecarte: R.ecarte, gin: R.gin, spades: R.spades, bridge: R.bridge, touring: R.touring, puluc: R.puluc, salvo: R.salvo, poker: R.poker, mehen: R.mehen, surakarta: R.surakarta, vingtun: R.vingtun, liubo: R.liubo, pegs: R.pegs, dudo: R.dudo, dara: R.dara, adugo: R.adugo, toguz: R.toguz, sholo: R.sholo, sungka: R.sungka, durak: R.durak, generala: R.generala, tiengow: R.tiengow, kriegspiel: R.kriegspiel };
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
 
 /* --------------------------------------------------------- tweens */
@@ -8539,6 +8577,47 @@ function buildTruco(group) {
 const TR_BEAN = new THREE.SphereGeometry(0.0085, 14, 10), TR_BEAN_MAT = new THREE.MeshStandardMaterial({ color: 0x5e0f0a, roughness: 0.4 });
 function trBean() { const m = new THREE.Mesh(TR_BEAN, TR_BEAN_MAT); m.scale.set(1.35, 0.75, 0.85); return m; }
 function trBeans(n) { return Array.from({ length: n }, (_, k) => { const f = (k / 5) | 0, [a, b] = [[-1, -1], [1, -1], [-1, 1], [1, 1], [0, 0]][k % 5]; return [(f % 3) * 0.062 + a * 0.016, ((f / 3) | 0) * 0.06 + b * 0.014]; }); }
+/* --- Four national games: Belote and Canasta (Wing V), Teen Patti and Dou Dizhu (Wing VI). Each stands as a game in
+ * progress; the presenters are in table-national.js. */
+function buildBelote(group) {
+  const y = cardTable(group, ['#1f4a34', '#1a402c', '#26563d', '#143425'], 1.16, 0.94), put = parlourShow(group, y, 'french', 1.2);
+  for (const s of [1, 2, 3]) for (let i = 0; i < 7; i++) { const p = pfFan(s, 4, i, 7, 0, 0); put(0, p.x, p.z, pfYaw(s, 4), true); }
+  [6, 11, 12, 26, 13 + 9, 39 + 8, 39 + 10].forEach((c, i) => { const p = pfFan(0, 4, i, 7, 0, 0); put(c, p.x, p.z); });
+  [[39 + 0, 0, 0.1, 0], [39 + 7, 0.1, 0, Math.PI / 2], [39 + 9, 0, -0.1, Math.PI]].forEach(([c, x, z, ry]) => put(c, x, z, ry + 0.05));
+  return y;
+}
+function buildCanasta(group) {
+  const y = cardTable(group, ['#4f1f2a', '#461b25', '#5a2631', '#38151d'], 1.24, 1.0), put = parlourShow(group, y, 'french');
+  for (let i = 0; i < 9; i++) { const p = pfFan(1, 2, i, 9, 0, 0); put(0, p.x, p.z - 0.06, Math.PI, true); }
+  [3, 16, 7, 20, 13 + 10, 0, 13, 1, 52].forEach((c, i) => { const p = pfFan(0, 2, i, 9, 0, 0); put(c, p.x, p.z + 0.06); });
+  for (let k = 0; k < 14; k++) put(0, -0.05, 0, 0, true, k * 0.001);
+  [5, 21, 39 + 8].forEach((c, k) => put(c, 0.05, 0, k * 0.05 - 0.05));
+  [[12, 25, 38, 51, 1], [11, 24, 37], [4, 17, 30, 43]].forEach((m, k) => m.forEach((c, i) => put(c, -0.12 + k * 0.1, 0.13 + i * 0.018)));
+  [[9, 22, 35], [6, 19, 32, 54]].forEach((m, k) => m.forEach((c, i) => put(c, -0.05 + k * 0.1, -0.13 - i * 0.018, Math.PI)));
+  put(13 + 2, 0.48, 0.17); put(26 + 2, 0.48, -0.17, Math.PI);
+  return y;
+}
+function buildTeenPatti(group) {
+  const y = cardTable(group, ['#5a2e14', '#502811', '#653619', '#42200c'], 1.16, 0.94), put = parlourShow(group, y, 'french', 1.25);
+  for (const s of [1, 2, 3]) for (let i = 0; i < 3; i++) { const p = pfFan(s, 4, i, 3, 0, 0); put(0, p.x, p.z, pfYaw(s, 4), true); }
+  [13 + 0, 13 + 1, 13 + 2].forEach((c, i) => put(c, (i - 1) * 0.09, 0.32, (1 - i) * 0.08));
+  const chips = chipSet(group, 200); chips.userData.lay([{ x: 0, z: 0, n: 9, col: 1 }, { x: 0.036, z: 0.012, n: 7, col: 2 }, { x: -0.03, z: 0.026, n: 5, col: 3 }, { x: 0.012, z: 0.04, n: 6, col: 4 }, ...chipStacks(0.27, 0.27, 34, 2, 0.031)], y); group.userData.display.push(chips);
+  return y;
+}
+function buildDouDizhu(group) {
+  const y = cardTable(group, ['#5c1a18', '#521614', '#68201d', '#43110f'], 1.16, 0.94), put = parlourShow(group, y, 'french', 1.15);
+  for (const s of [1, 2]) for (let i = 0; i < 10; i++) { const p = pfFan(s, 3, i, 10, 0, 0); put(0, p.x, p.z, pfYaw(s, 3), true); }
+  [2, 15, 5, 7, 20, 10, 11, 24, 0, 1, 54, 52].forEach((c, i) => { const p = pfFan(0, 3, i, 12, 0, 0); put(c, p.x, p.z); });
+  [8, 21, 34, 47].forEach((c, i) => put(c, (i - 1.5) * 0.05, 0));
+  const m = ddzHat(); m.position.set(0.4, y + 0.004, 0.33); group.add(m); group.userData.display.push(m);
+  return y;
+}
+// The landlord's counter: 地主 on red.
+const DDZ_EDGE = new THREE.MeshStandardMaterial({ color: 0xc9a24a, roughness: 0.45, metalness: 0.4 }); let ddzTop = null;
+function ddzHat() {
+  if (!ddzTop) ddzTop = new THREE.MeshStandardMaterial({ roughness: 0.55, map: tex(160, 160, g => { g.fillStyle = '#a3201a'; g.fillRect(0, 0, 160, 160); g.strokeStyle = '#e8c46a'; g.lineWidth = 7; g.beginPath(); g.arc(80, 80, 70, 0, TAU); g.stroke(); g.fillStyle = '#f4dc9a'; g.font = '700 54px "Noto Serif CJK SC","Songti SC","SimSun","Noto Sans CJK SC",serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('地主', 80, 84); }) });
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(0.034, 0.034, 0.007, 40), [DDZ_EDGE, ddzTop, DDZ_EDGE]); m.rotation.y = Math.PI / 2; return m;
+}
 const FOXGEESE_P = {
   camW: 1.0,
   intro() { return 'You are the fox, in the centre. The geese move first.'; },
@@ -14669,7 +14748,7 @@ const pfSheet = (id, cfg) => ({
   setup(ex) { clsShow(ex, false); this.wipe(); this.ex = ex; ex.pieces = ex.pieces || []; this.meshes = new Map(); this.backs = []; this.sync(true); },
   wipe() { if (!this.ex) return; for (const m of [...(this.meshes || new Map()).values(), ...(this.backs || [])]) this.ex.group.remove(m); clsClear(this.ex); this.meshes = new Map(); this.backs = []; },
   leave(ex) { this.wipe(); clsShow(ex, true); },
-  card(c) { let m = this.meshes.get(c); if (!m) { m = crCard(c); const s = cfg.scale || 1; m.scale.set(s, 1, s); m.position.copy(cfg.from(this.y())); m.rotation.z = Math.PI; this.ex.group.add(m); this.meshes.set(c, m); } m.visible = true; return m; },
+  card(c) { let m = this.meshes.get(c); if (!m) { m = crCard(cfg.face && c >= 0 ? cfg.face(c) : c, c); const s = cfg.scale || 1; m.scale.set(s, 1, s); m.position.copy(cfg.from(this.y())); m.rotation.z = Math.PI; this.ex.group.add(m); this.meshes.set(c, m); } m.visible = true; return m; },
   turn(m, ry, up, instant) { const to = up ? 0 : Math.PI, was = m.rotation.z; m.rotation.y = ry; if (instant || Math.abs(was - to) < 0.01) { m.rotation.z = to; return; } tween(0.28, k => { m.rotation.z = was + (to - was) * k; }); },
   sync(instant) {
     const G = GAMES[id], y = this.y(), jobs = [], seen = new Set(), L = cfg.layout(G, y);
@@ -14687,6 +14766,7 @@ const pfSheet = (id, cfg) => ({
     for (const e of res.events || []) {
       if (tok !== play.token) return res;
       if (e.type === 'lay') { const [at, ry] = cfg.lay(G, e, this.y()), c = this.card(e.card); sfx.card(); this.turn(c, ry, true); await hop(c, at, 0.3, 0.04); }
+      else if (e.type === 'lays') { sfx.card(); await Promise.all(e.cards.map((x, i) => { const [at, ry] = cfg.lay(G, e, this.y(), i), c = this.card(x); this.turn(c, ry, true); return hop(c, at, 0.32, 0.05); })); if (e.bomb) await wait(500); }
       else if (e.type === 'drawn') { sfx.card(); // the card that comes away is chance: it changes places, unseen, with the one pointed at
         const a = this.meshes.get(e.card), b = this.meshes.get(before); if (a && b && a !== b && e.from !== ME()) { const p = a.position.clone(); a.position.copy(b.position); b.position.copy(p); }
         if (a) { const c = this.card(e.card), to = c.position.clone().multiplyScalar(0.55); to.y = this.y() + 0.05; await hop(c, to, 0.25, 0.02); } }
@@ -14759,7 +14839,84 @@ const TRUCO_P = pfSheet('truco', {
   extras(G, y, add) { G.score.forEach((n, pl) => { const near = pl === ME(); trBeans(n).forEach(([a, b]) => { const m = trBean(); m.position.set(0.34 + a, y + 0.006, near ? 0.26 + b : -0.36 + b); m.rotation.y = a * 90; add(m); }); }); },
   score(G) { return [['You', G.score[0]], ['Scribe', G.score[1]], `to ${G.T} · this hand is worth ${G.truco}`]; },
 });
-const PRES = { oldmaid: OLDMAID_P, eights: EIGHTS_P, briscola: BRISCOLA_P, truco: TRUCO_P, craps: CRAPS_P, crown: CROWN_P, sicbo: SICBO_P, pig: PIG_P, baccarat: BACCARAT_P, noughts: NOUGHTS_P, shutbox: SHUTBOX_P, roulette: ROULETTE_P, lotto: LOTTO_P, sprouts: SPROUTS_P, tangram: TANGRAM_P, icosian: ICOSIAN_P, nim: NIM_P, kayles: KAYLES_P, sim: SIM_P, hanoi: HANOI_P, fifteen: FIFTEEN_P, ur: racePresenter(UR), senet: racePresenter(SENET), morris: MORRIS_P, oware: OWARE_P, brandubh: BRANDUBH_P, tables: TABLES_P, shatranj: SHATRANJ_P, foxgeese: FOXGEESE_P, draughts: DRAUGHTS_P, goose: racePresenter(GOOSE), reversi: REVERSI_P, dotsboxes: DOTS_P, halma: HALMA_P, go: GO_P, alquerque: ALQUERQUE_P, xiangqi: XIANGQI_P, snakes: racePresenter(SNAKES), tarocchi: TAROCCHI_P, mutorere: MUTORERE_P, konane: KONANE_P, fanorona: FANORONA_P, chess: CHESS_P, shogi: SHOGI_P, yut: YUT_P, pachisi: PACHISI_P, mahjong: MAHJONG_P, bao: BAO_P, landlord: LANDLORD_P, chinese: CHINESE_P, hex: HEX_P, gomoku: GOMOKU_P, dominoes: DOMINOES_P, tablut: TABLUT_P, makruk: MAKRUK_P, kalah: KALAH_P, cribbage: CRIBBAGE_P, morabaraba: MORABARABA_P, ludo: LUDO_P, janggi: JANGGI_P, chaturaji: CHATURAJI_P, seega: SEEGA_P, tab: TAB_P, baghchal: BAGHCHAL_P, fourseasons: FOURSEASONS_P, hounds: HOUNDS_P, latrunculi: LATRUNCULI_P, patolli: PATOLLI_P, mansion: MANSION_P, lifegame: LIFEGAME_P, jungle: JUNGLE_P, chaturanga: CHATURANGA_P, whist: WHIST_P, rithmo: RITHMO_P, lewischess: LEWIS_P, courier: COURIER_P, hazard: HAZARD_P, piquet: PIQUET_P, bezique: BEZIQUE_P, scopa: SCOPA_P, euchre: EUCHRE_P, patience: PATIENCE_P, karnoffel: KARNOFFEL_P, ombre: OMBRE_P, conquian: CONQUIAN_P, cassino: CASSINO_P, hearts: HEARTS_P, pinochle: PINOCHLE_P, skat: SKAT_P, nard: NARD_P, xii: XII_P, koikoi: KOIKOI_P, idraughts: IDRAUGHTS_P, hnefatafl: HNEFATAFL_P, primero: PRIMERO_P, madiao: MADIAO_P, popejoan: POPEJOAN_P, nainjaune: NAINJAUNE_P, bellhammer: BELLHAMMER_P, lattaque: LATTAQUE_P, ganjifa: GANJIFA_P, zohnahl: ZOHNAHL_P, faro: FARO_P, ecarte: ECARTE_P, gin: GIN_P, spades: SPADES_P, bridge: BRIDGE_P, touring: TOURING_P, puluc: PULUC_P, salvo: SALVO_P, poker: POKER_P, mehen: MEHEN_P, surakarta: SURAKARTA_P, vingtun: VINGTUN_P, liubo: LIUBO_P, pegs: PEGS_P, dudo: DUDO_P, dara: DARA_P, adugo: ADUGO_P, toguz: TOGUZ_P, sholo: SHOLO_P, sungka: SUNGKA_P, durak: DURAK_P, generala: GENERALA_P, tiengow: TIENGOW_P, kriegspiel: KRIEGSPIEL_P };
+/* Presenters for Belote, Canasta, Teen Patti and Dou Dizhu, on the sheet of table-parlour.js: the state says where
+ * every card lies, and each move carries the cards there. */
+const BELOTE_P = pfSheet('belote', {
+  view: { camW: 1.1, camD: 0.9, camElev: 64 }, scale: 1.2,
+  intro: G => `You sit South; North, across the table, is your partner. ${G.who(G.dealer)} ${G.v(G.dealer, 'deal', 'deals')}. `,
+  from: y => V3(-0.2, y + 0.01, 0.02), away: (G, y) => V3(-0.45, y, 0.3),
+  lay: (G, e, y) => { const p = wsTrickSpot(e.seat, y + 0.002 + Math.max(0, (G.trick.length || 4) - 1) * 0.0006); return [p, wsYaw(e.seat) + Math.sin(e.card * 2.7) * 0.08]; },
+  layout(G, y) {
+    const cards = G.hands.flatMap((h, s) => h.map((c, i) => [c, pfFan(s, 4, i, h.length, y, 0), pfYaw(s, 4), s === ME()])); G.trick.forEach((t, k) => cards.push([t.card, wsTrickSpot(t.seat, y + 0.002 + k * 0.0006), wsYaw(t.seat) + Math.sin(t.card * 2.7) * 0.08, true]));
+    if (G.trump < 0) cards.push([G.up, V3(0.06, y + 0.001, 0), 0, G.need !== 'next']);
+    const pile = (n, x, z) => Array.from({ length: n }, (_, k) => [V3(x, y + 0.001 + k * 0.0011, z), Math.sin(k * 5) * 0.05]);
+    return { cards, backs: [...(G.trump < 0 ? pile(11, -0.05, 0) : []), ...[0, 1].flatMap(t => pile(G.tricks[t] * 4, 0.43, t === (ME() & 1) ? 0.3 : -0.3))] };
+  },
+  score(G) { const [a, b] = sideLabels(G, ['You and North', 'West and East']), T = G.trump >= 0 ? `${asPack(EU_SUIT_WORDS[G.trump])} trumps · tricks ${G.tricks[0]}–${G.tricks[1]}` : 'making trumps'; return [[a, G.score[0]], [b, G.score[1]], `to ${G.target} · ${T}`]; },
+});
+const EU_SUIT_WORDS = ['spades', 'hearts', 'diamonds', 'clubs'];
+
+// The second joker is the coloured one: faces 52 (colour) and 54 (black and white) in card-packs.js.
+const jokerPair = f => (f === 52 ? 54 : f === 53 ? 52 : f);
+const CNA_ORDER = [0, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3]; // melds left to right, aces first
+const CANASTA_P = pfSheet('canasta', {
+  view: { camW: 1.2, camD: 1.0, camElev: 66 }, scale: 1.14, face: c => jokerPair(c % 54),
+  intro: G => `${G.variant === 'one' ? 'One hand' : 'To 5,000'}, fifteen cards each. You need two canastas to go out. `,
+  from: y => V3(-0.05, y + 0.02, 0), away: (G, y) => V3(-0.05, y + 0.01, 0),
+  lay: (G, e, y) => [V3(0.05, y + 0.01, 0), 0],
+  layout(G, y) {
+    const cards = [], near = pl => pl === ME(), up = pl => near(pl) || G.stage === 'next' || !!G.over;
+    G.hands.forEach((h, pl) => h.forEach((c, i) => { const p = pfFan(pl, 2, i, h.length, y, 0); p.z += near(pl) ? 0.07 : -0.07; cards.push([c, p, near(pl) ? 0 : Math.PI, up(pl)]); }));
+    const loose = G.owed || []; // the rest of a pile being taken waits where it lay
+    G.pile.concat(loose).forEach((c, k) => cards.push([c, V3(0.05 + Math.sin(c * 1.9) * 0.004, y + 0.001 + k * 0.0006, 0), CANASTA_WILD(c) ? Math.PI / 2 : Math.sin(c * 3.1) * 0.06, true]));
+    G.melds.forEach((M, pl) => { // a finished canasta is squared up, a red card on top if it is natural and a black one if not
+      const rs = CNA_ORDER.filter(r => M[r].length), step = Math.min(0.104, 0.78 / Math.max(1, rs.length - 1)), sgn = near(pl) ? 1 : -1;
+      rs.forEach((r, k) => { const m = M[r], done = m.length > 6, wild = m.some(CANASTA_WILD), order = done ? m.slice().sort((a, b) => CANASTA_TOP(a, wild) - CANASTA_TOP(b, wild)) : m; order.forEach((c, i) => cards.push([c, V3(sgn * ((k - (rs.length - 1) / 2) * step - 0.03), y + 0.001 + i * 0.0006, sgn * (0.135 + (done ? 0 : Math.min(0.018, 0.075 / Math.max(1, m.length - 1)) * i))), near(pl) ? 0 : Math.PI, true])); });
+    });
+    G.reds.forEach((m, pl) => m.forEach((c, i) => cards.push([c, V3(near(pl) ? 0.45 : -0.45, y + 0.001 + i * 0.0006, (near(pl) ? 1 : -1) * (0.035 + i * 0.024)), near(pl) ? 0 : Math.PI, true])));
+    G.blacks.forEach((m, pl) => m.forEach((c, i) => cards.push([c, V3((near(pl) ? 1 : -1) * 0.44, y + 0.001 + i * 0.0006, (near(pl) ? 1 : -1) * (0.13 + i * 0.018)), near(pl) ? 0 : Math.PI, true])));
+    return { cards, backs: Array.from({ length: Math.min(40, Math.ceil(G.stock.length / 2)) }, (_, k) => [V3(-0.05, y + 0.001 + k * 0.001, 0), 0]) };
+  },
+  score(G) { const can = pl => G.melds[pl].filter(m => m.length > 6).length, now = pl => (G.stage === 'next' || G.over ? G.score[pl] : G.score[pl] + G.points(G.melds[pl].flat())); return [['You', now(0)], ['Scribe', now(1)], `canastas ${can(0)}–${can(1)} · cards ${G.hands[0].length}–${G.hands[1].length} · stock ${G.stock.length}`]; },
+});
+const CANASTA_WILD = c => GAMES.canasta.isWild(c), CANASTA_TOP = (c, wild) => { const f = c % 54, su = (f / 13) | 0, red = f < 52 && (su === 1 || su === 2); return !CANASTA_WILD(c) && red !== wild ? 1 : 0; };
+
+let tptChips = null; // one set of chips, laid afresh at each move
+const TEENPATTI_P = pfSheet('teenpatti', {
+  view: { camW: 1.12, camD: 0.92, camElev: 64 }, scale: 1.25,
+  intro: G => `${['', '', 'Two', 'Three', 'Four', 'Five', 'Six'][G.n]} players: you, ${pfNames(G)}. Everyone puts in one chip, and the cards are face down, yours too. `,
+  from: y => V3(0, y + 0.02, 0), away: (G, y) => V3(0, y, 0),
+  layout(G, y) {
+    const cards = []; G.hands.forEach((h, s) => h.forEach((c, i) => {
+      if (G.folded[s] && !G.shown.includes(s)) { cards.push([c, V3(-0.01 + i * 0.006, y + 0.001 + (s * 3 + i) * 0.0005, -0.03 + s * 0.01), 0.4 + s * 0.5, false]); return; }
+      cards.push([c, pfFan(s, G.n, i, 3, y, s === ME() ? 0 : 0.02), pfYaw(s, G.n), G.shown.includes(s) || (s === ME() && G.seen[s])]);
+    })); return { cards };
+  },
+  extras(G, y, add) {
+    if (!tptChips) tptChips = chipSet(new THREE.Group(), 900); const stacks = [];
+    for (const s of G.seatList()) { const p = rtSeat(s, G.n), near = p.rel === 0, a = near ? rtAt(p, 0, 0.33, 0.3, 0) : rtAt(p, G.n > 4 ? 0.3 : 0.4, G.n > 4 ? 0.22 : 0.33, G.n > 4 ? 0.14 : 0.23, 0), b = rtAt(p, 0.17, 0.13, 0, 0), col = near ? 2 : [1, 3, 4, 6, 0, 5][s % 6]; stacks.push(...chipStacks(a.x - 0.046, a.z - 0.03, G.purse[s], col, 0.031)); if (G.put[s]) stacks.push(...chipStacks(b.x, b.z, G.put[s], col, 0.031)); }
+    tptChips.userData.lay(stacks, y); add(tptChips);
+  },
+  score(G) { const n = seatLabels(G, G.SEATS.slice(0, G.n)); return G.purse.map((p, s) => [n[s], G.folded[s] && G.stage !== 'next' ? `${p} (out)` : `${p}${G.stage !== 'next' && G.seen[s] ? ' (seen)' : ''}`]).concat([`pot ${G.pot} · stake ${G.stake} · deal ${G.dealNo} of ${G.limit}`]); },
+});
+
+const DOUDIZHU_P = pfSheet('doudizhu', {
+  view: { camW: 1.12, camD: 0.92, camElev: 64 }, scale: 1.15, face: jokerPair,
+  intro: () => 'You, West and East, seventeen cards each. ',
+  from: y => V3(0, y + 0.02, -0.05), away: (G, y) => V3(-0.3, y, 0.02),
+  lay: (G, e, y, i) => ddzSpot(e.seat, i, e.cards.length, y),
+  layout(G, y) {
+    const cards = []; G.hands.forEach((h, s) => h.forEach((c, i) => { const p = pfFan(s, 3, i, h.length, y, 0); if (s === ME() && G.marked.includes(c)) { p.z -= 0.04; p.y += 0.005; } cards.push([c, p, pfYaw(s, 3), s === ME() || G.stage === 'next' || !!G.over]); }));
+    if (G.stage === 'bid') G.bottom.forEach((c, i) => cards.push([c, V3((i - 1) * 0.09, y + 0.001, -0.02), 0, false]));
+    if (G.last && G.stage !== 'bid') G.last.cards.slice().sort((a, b) => ddzTopOrder(b) - ddzTopOrder(a)).forEach((c, i, a) => { const [p, ry] = ddzSpot(G.last.seat, i, a.length, y); cards.push([c, p, ry, true]); });
+    const gone = G.pile.length - (G.last ? G.last.cards.length : 0); return { cards, backs: Array.from({ length: Math.max(0, gone) }, (_, k) => [V3(-0.3, y + 0.001 + k * 0.001, 0.02), 0.2]) };
+  },
+  extras(G, y, add) { if (G.lord < 0) return; const p = rtSeat(G.lord, 3), m = ddzHat(), at = p.rel === 0 ? V3(0.46, 0, 0.2) : rtAt(p, 0.3, 0.2, p.rel === 1 ? -0.2 : 0.2, 0); m.position.set(at.x, y + 0.004, at.z); add(m); },
+  score(G) { const n = seatLabels(G, G.SEATS); return G.score.map((x, s) => [n[s], `${x > 0 ? '+' : ''}${x}${G.stage === 'next' ? '' : ` (${G.hands[s].length})`}`]).concat([`points (cards) · deal ${G.dealNo} of ${G.limit}${G.bid ? ` · bid ${G.bid}${G.bombs ? ` ×${2 ** G.bombs}` : ''}` : ''}`]); },
+});
+const ddzTopOrder = c => { const n = GAMES.doudizhu.last.cards.filter(x => ddzFace(x) === ddzFace(c)).length; return n * 20 - ddzFace(c); }, ddzFace = c => (c > 51 ? c - 39 : (c % 13) + (c % 13 < 2 ? 11 : -2));
+const ddzSpot = (seat, i, n, y) => { const p = rtSeat(seat, 3), gap = Math.min(0.06, 0.5 / Math.max(1, n - 1)); const c = p.rel === 0 ? V3(0, 0, 0.09) : rtAt(p, 0.13, 0.1, 0, 0); return [V3(c.x + (i - (n - 1) / 2) * gap, y + 0.002 + i * 0.0006, c.z), 0]; };
+const PRES = { belote: BELOTE_P, canasta: CANASTA_P, teenpatti: TEENPATTI_P, doudizhu: DOUDIZHU_P, oldmaid: OLDMAID_P, eights: EIGHTS_P, briscola: BRISCOLA_P, truco: TRUCO_P, craps: CRAPS_P, crown: CROWN_P, sicbo: SICBO_P, pig: PIG_P, baccarat: BACCARAT_P, noughts: NOUGHTS_P, shutbox: SHUTBOX_P, roulette: ROULETTE_P, lotto: LOTTO_P, sprouts: SPROUTS_P, tangram: TANGRAM_P, icosian: ICOSIAN_P, nim: NIM_P, kayles: KAYLES_P, sim: SIM_P, hanoi: HANOI_P, fifteen: FIFTEEN_P, ur: racePresenter(UR), senet: racePresenter(SENET), morris: MORRIS_P, oware: OWARE_P, brandubh: BRANDUBH_P, tables: TABLES_P, shatranj: SHATRANJ_P, foxgeese: FOXGEESE_P, draughts: DRAUGHTS_P, goose: racePresenter(GOOSE), reversi: REVERSI_P, dotsboxes: DOTS_P, halma: HALMA_P, go: GO_P, alquerque: ALQUERQUE_P, xiangqi: XIANGQI_P, snakes: racePresenter(SNAKES), tarocchi: TAROCCHI_P, mutorere: MUTORERE_P, konane: KONANE_P, fanorona: FANORONA_P, chess: CHESS_P, shogi: SHOGI_P, yut: YUT_P, pachisi: PACHISI_P, mahjong: MAHJONG_P, bao: BAO_P, landlord: LANDLORD_P, chinese: CHINESE_P, hex: HEX_P, gomoku: GOMOKU_P, dominoes: DOMINOES_P, tablut: TABLUT_P, makruk: MAKRUK_P, kalah: KALAH_P, cribbage: CRIBBAGE_P, morabaraba: MORABARABA_P, ludo: LUDO_P, janggi: JANGGI_P, chaturaji: CHATURAJI_P, seega: SEEGA_P, tab: TAB_P, baghchal: BAGHCHAL_P, fourseasons: FOURSEASONS_P, hounds: HOUNDS_P, latrunculi: LATRUNCULI_P, patolli: PATOLLI_P, mansion: MANSION_P, lifegame: LIFEGAME_P, jungle: JUNGLE_P, chaturanga: CHATURANGA_P, whist: WHIST_P, rithmo: RITHMO_P, lewischess: LEWIS_P, courier: COURIER_P, hazard: HAZARD_P, piquet: PIQUET_P, bezique: BEZIQUE_P, scopa: SCOPA_P, euchre: EUCHRE_P, patience: PATIENCE_P, karnoffel: KARNOFFEL_P, ombre: OMBRE_P, conquian: CONQUIAN_P, cassino: CASSINO_P, hearts: HEARTS_P, pinochle: PINOCHLE_P, skat: SKAT_P, nard: NARD_P, xii: XII_P, koikoi: KOIKOI_P, idraughts: IDRAUGHTS_P, hnefatafl: HNEFATAFL_P, primero: PRIMERO_P, madiao: MADIAO_P, popejoan: POPEJOAN_P, nainjaune: NAINJAUNE_P, bellhammer: BELLHAMMER_P, lattaque: LATTAQUE_P, ganjifa: GANJIFA_P, zohnahl: ZOHNAHL_P, faro: FARO_P, ecarte: ECARTE_P, gin: GIN_P, spades: SPADES_P, bridge: BRIDGE_P, touring: TOURING_P, puluc: PULUC_P, salvo: SALVO_P, poker: POKER_P, mehen: MEHEN_P, surakarta: SURAKARTA_P, vingtun: VINGTUN_P, liubo: LIUBO_P, pegs: PEGS_P, dudo: DUDO_P, dara: DARA_P, adugo: ADUGO_P, toguz: TOGUZ_P, sholo: SHOLO_P, sungka: SUNGKA_P, durak: DURAK_P, generala: GENERALA_P, tiengow: TIENGOW_P, kriegspiel: KRIEGSPIEL_P };
 
 /* --------------------------------------------------------- camera */
 const cam = { pos: new THREE.Vector3(0, 1.62, 2.4), yaw: 0, pitch: -0.02 };
@@ -15343,7 +15500,7 @@ const HOTSEAT = new Set(['gin', 'ecarte', 'scopa', 'cassino', 'conquian', 'pique
   // Wing VII's games for two
   'nim', 'kayles', 'sprouts', 'sim',
   // the games everybody knows
-  'noughts', 'shutbox', 'roulette', 'lotto', 'craps', 'crown', 'sicbo', 'pig', 'baccarat', 'briscola', 'truco']);
+  'noughts', 'shutbox', 'roulette', 'lotto', 'craps', 'crown', 'sicbo', 'pig', 'baccarat', 'briscola', 'truco', 'canasta']);
 // (At Faro a second punter may be a friend; alone at the table there is nobody to choose.)
 const friendOn = g => HOTSEAT.has(g.id) && ((store.opponent || {})[g.id] === 'friend') && !(g.playersDefault && playersChosen(g).n < 2);
 /* Tables where the number of players is chosen (an engine with maxPlayers): how many play, and for each seat
@@ -15357,7 +15514,7 @@ const playersChosen = g => { const c = (store.players || {})[g.id] || {}; return
  * player's turn, behind a hand-off screen. With no friend seated, a table plays as it always has. The rules then
  * work by real seat, as online (g.people). */
 const PASS_FOUR = new Set(['chaturaji', 'fourseasons']);
-const HIDDEN_SEATS = new Set(['oldmaid', 'eights', 'hearts', 'spades', 'whist', 'euchre', 'bridge', 'karnoffel', 'madiao', 'popejoan', 'poker', 'vingtun', 'dudo', 'durak', 'nainjaune', 'skat', 'ombre', 'ganjifa', 'mahjong', 'generala', 'tiengow']); // (Generala hides nothing: it is here for its seats by place)
+const HIDDEN_SEATS = new Set(['belote', 'teenpatti', 'doudizhu', 'oldmaid', 'eights', 'hearts', 'spades', 'whist', 'euchre', 'bridge', 'karnoffel', 'madiao', 'popejoan', 'poker', 'vingtun', 'dudo', 'durak', 'nainjaune', 'skat', 'ombre', 'ganjifa', 'mahjong', 'generala', 'tiengow']); // (Generala hides nothing: it is here for its seats by place)
 const MORE_SEATS = new Set(['touring']); // a table for two that seats more when asked: with more, as HIDDEN_SEATS
 const seatedHere = g => PASS_FOUR.has(g.id) || HIDDEN_SEATS.has(g.id) || (MORE_SEATS.has(g.id) && g.seats > 2);
 // A seat's name as the rules give it with people seated (South, West… or an army's colour).
@@ -16034,7 +16191,7 @@ const UNDO_OK = new Set(['noughts', 'patience', 'pegs', 'tangram', 'icosian', 'h
 // At dice tables the Hint weighs the moves this throw allows; where the moves are fixed (the Goose, Snakes and
 // Ladders, the Mansion, Hazard's bets) there is nothing to weigh.
 const DICE_HINT = new Set(['ur', 'senet', 'tables', 'nard', 'xii', 'yut', 'pachisi', 'ludo', 'patolli', 'tab', 'hounds', 'lifegame', 'puluc', 'mehen', 'liubo']);
-const canHint = g => !!g.aiPlan && (g.dice ? DICE_HINT.has(g.id) : !['oldmaid', 'eights', 'briscola', 'truco', 'mahjong', 'landlord', 'cribbage', 'tarocchi', 'dominoes', 'piquet', 'bezique', 'scopa', 'euchre', 'karnoffel', 'ombre', 'ganjifa', 'conquian', 'cassino', 'hearts', 'pinochle', 'skat', 'primero', 'madiao', 'popejoan', 'nainjaune', 'poker', 'vingtun', 'bellhammer', 'faro', 'ecarte', 'gin', 'touring', 'spades', 'bridge', 'fourseasons', 'chaturaji'].includes(g.id));
+const canHint = g => !!g.aiPlan && (g.dice ? DICE_HINT.has(g.id) : !['belote', 'canasta', 'teenpatti', 'doudizhu', 'oldmaid', 'eights', 'briscola', 'truco', 'mahjong', 'landlord', 'cribbage', 'tarocchi', 'dominoes', 'piquet', 'bezique', 'scopa', 'euchre', 'karnoffel', 'ombre', 'ganjifa', 'conquian', 'cassino', 'hearts', 'pinochle', 'skat', 'primero', 'madiao', 'popejoan', 'nainjaune', 'poker', 'vingtun', 'bellhammer', 'faro', 'ecarte', 'gin', 'touring', 'spades', 'bridge', 'fourseasons', 'chaturaji'].includes(g.id));
 function copyState(g) {
   const out = {}, d = Object.getOwnPropertyDescriptors(g);
   for (const k of Object.keys(d)) if ('value' in d[k] && typeof d[k].value !== 'function' && k !== 'rules' && k !== 'source' && k !== 'surface') out[k] = d[k].value;
@@ -16417,6 +16574,60 @@ const SCORING = {
         { name: 'Game, hand, schneider (90), schwarz (every trick)', cards: [], pts: '+1 each' }] },
     ],
     foot: 'Lost, twice the value comes off. Worth less than the bid, it is lost anyway.',
+  },
+  belote: {
+    face: scFrench,
+    title: 'The cards at Belote, highest first',
+    sections: [
+      { head: 'Trumps', rows: [
+        { name: 'Jack', cards: [SC_FR(1, 10)], pts: '20' }, { name: 'Nine', cards: [SC_FR(1, 8)], pts: '14' }, { name: 'Ace', cards: [SC_FR(1, 0)], pts: '11' }, { name: 'Ten', cards: [SC_FR(1, 9)], pts: '10' },
+        { name: 'King', cards: [SC_FR(1, 12)], pts: '4' }, { name: 'Queen', cards: [SC_FR(1, 11)], pts: '3' }, { name: 'Eight, seven', cards: [SC_FR(1, 7), SC_FR(1, 6)], pts: '0' }] },
+      { head: 'Other suits', rows: [
+        { name: 'Ace', cards: [SC_FR(0, 0)], pts: '11' }, { name: 'Ten', cards: [SC_FR(0, 9)], pts: '10' }, { name: 'King', cards: [SC_FR(0, 12)], pts: '4' }, { name: 'Queen', cards: [SC_FR(0, 11)], pts: '3' },
+        { name: 'Jack', cards: [SC_FR(0, 10)], pts: '2' }, { name: 'Nine, eight, seven', cards: [SC_FR(0, 8), SC_FR(0, 7), SC_FR(0, 6)], pts: '0' }] },
+      { head: 'Called at the first trick', rows: [
+        { name: 'A run of three', cards: [SC_FR(2, 6), SC_FR(2, 7), SC_FR(2, 8)], pts: '20' }, { name: 'A run of four', cards: [SC_FR(2, 6), SC_FR(2, 7), SC_FR(2, 8), SC_FR(2, 9)], pts: '50' }, { name: 'A run of five or more', cards: [], pts: '100' },
+        { name: 'Four jacks', cards: [], pts: '200' }, { name: 'Four nines', cards: [], pts: '150' }, { name: 'Four aces, tens, kings or queens', cards: [], pts: '100' }, { name: 'Belote', note: 'king and queen of trumps in one hand', cards: [SC_FR(1, 12), SC_FR(1, 11)], pts: '20' }] }],
+    foot: 'The last trick is worth 10. A deal has 162 points, or 252 to a side that wins every trick.',
+  },
+  canasta: {
+    face: scFrench,
+    title: 'What counts at Canasta',
+    sections: [
+      { head: 'Cards', rows: [
+        { name: 'Joker', note: 'wild', cards: [52], pts: '50' }, { name: 'Two', note: 'wild', cards: [SC_FR(0, 1)], pts: '20' }, { name: 'Ace', cards: [SC_FR(0, 0)], pts: '20' }, { name: 'King to eight', cards: [SC_FR(0, 12), SC_FR(0, 9), SC_FR(0, 7)], pts: '10' },
+        { name: 'Seven to four, black three', cards: [SC_FR(0, 6), SC_FR(0, 3), SC_FR(0, 2)], pts: '5' }] },
+      { head: 'Added at the end of the hand', rows: [
+        { name: 'Natural canasta', note: 'seven or more, no wild cards', cards: [SC_FR(1, 12), SC_FR(0, 12), SC_FR(2, 12)], pts: '500' }, { name: 'Mixed canasta', cards: [SC_FR(0, 8), SC_FR(3, 8), 52], pts: '300' },
+        { name: 'Each red three', note: 'against you if you have not melded', cards: [SC_FR(1, 2), SC_FR(2, 2)], pts: '100' }, { name: 'All four red threes', cards: [], pts: '800' }, { name: 'Going out', note: '200 if you had not melded before that turn', cards: [], pts: '100' }] }],
+    foot: 'Cards left in the hand are taken off. The first melds must come to 50; in a longer game, 90 from a score of 1,500 and 120 from 3,000.',
+  },
+  teenpatti: {
+    face: scFrench,
+    title: 'The hands at Teen Patti, best first',
+    sections: [{ rows: [
+      { name: 'Trio', note: 'three alike', cards: [SC_FR(0, 0), SC_FR(1, 0), SC_FR(2, 0)], pts: '' },
+      { name: 'Pure run', note: 'three in a row in one suit', cards: [SC_FR(1, 0), SC_FR(1, 1), SC_FR(1, 2)], pts: '' },
+      { name: 'Run', note: 'three in a row', cards: [SC_FR(0, 0), SC_FR(2, 12), SC_FR(3, 11)], pts: '' },
+      { name: 'Colour', note: 'three of one suit', cards: [SC_FR(2, 12), SC_FR(2, 8), SC_FR(2, 3)], pts: '' },
+      { name: 'Pair', cards: [SC_FR(0, 10), SC_FR(1, 10), SC_FR(3, 5)], pts: '' },
+      { name: 'High card', cards: [SC_FR(0, 0), SC_FR(1, 8), SC_FR(3, 4)], pts: '' }] }],
+    foot: 'Ace, two, three is the best run, and then ace, king, queen. A blind player bets one or two times the stake, a player who has looked two or four times.',
+  },
+  doudizhu: {
+    face: scFrench,
+    title: 'What you may play at Dou Dizhu',
+    sections: [
+      { head: 'The order, from the top', rows: [{ name: 'Red joker, black joker, two, ace, king', note: '… and so on down to the three', cards: [52, 54, SC_FR(0, 1), SC_FR(0, 0), SC_FR(0, 12)], pts: '' }] },
+      { head: 'Plays', rows: [
+        { name: 'One card, a pair, three alike', cards: [SC_FR(0, 6), SC_FR(1, 6), SC_FR(2, 6)], pts: '' },
+        { name: 'Three with one, or with a pair', cards: [SC_FR(0, 9), SC_FR(1, 9), SC_FR(2, 9), SC_FR(3, 3)], pts: '' },
+        { name: 'A run', note: 'five or more, up to the ace', cards: [SC_FR(0, 4), SC_FR(1, 5), SC_FR(3, 6), SC_FR(0, 7), SC_FR(2, 8)], pts: '' },
+        { name: 'Pairs in a row', note: 'three or more', cards: [SC_FR(0, 3), SC_FR(1, 3), SC_FR(2, 4), SC_FR(3, 4), SC_FR(0, 5), SC_FR(1, 5)], pts: '' },
+        { name: 'Threes in a row', note: 'two or more, alone or with a card or a pair each', cards: [SC_FR(0, 7), SC_FR(1, 7), SC_FR(2, 7), SC_FR(0, 8), SC_FR(1, 8), SC_FR(3, 8)], pts: '' },
+        { name: 'Four with two', note: 'two different cards, or two different pairs', cards: [SC_FR(0, 5), SC_FR(1, 5), SC_FR(2, 5), SC_FR(3, 5), SC_FR(0, 2), SC_FR(1, 10)], pts: '' }] },
+      { head: 'Beats everything else', rows: [
+        { name: 'A bomb', note: 'four alike', cards: [SC_FR(0, 3), SC_FR(1, 3), SC_FR(2, 3), SC_FR(3, 3)], pts: '×2' }, { name: 'The rocket', cards: [52, 54], pts: '×2' }] }],
   },
   eights: {
     face: scFrench,
@@ -17390,7 +17601,7 @@ $('#lm-piecesBtn').addEventListener('click', () => { hudMenu(false); showPieces(
  * A long game against the Scribe is kept in this browser at the start of each of
  * your turns (between tricks, at card tables), and comes back when you sit down
  * again. Only the engine's own state is kept; the table is rebuilt from it. */
-const SAVE_OK = new Set(['oldmaid', 'eights', 'briscola', 'truco', 'craps', 'crown', 'sicbo', 'pig', 'baccarat', 'noughts', 'shutbox', 'roulette', 'lotto', 'tangram', 'icosian', 'hanoi', 'fifteen', 'nim', 'kayles', 'sprouts', 'sim', 'ecarte', 'gin', 'touring', 'spades', 'bridge', 'primero', 'madiao', 'popejoan', 'poker', 'vingtun', 'dudo', 'durak', 'generala', 'tiengow', 'kriegspiel', 'nainjaune', 'bellhammer', 'lattaque', 'salvo', 'faro', 'hearts', 'pinochle', 'skat', 'karnoffel', 'ombre', 'ganjifa', 'conquian', 'cassino', 'chess', 'xiangqi', 'janggi', 'makruk', 'shatranj', 'chaturanga', 'lewischess', 'courier', 'rithmo', 'whist', 'piquet', 'bezique', 'scopa', 'euchre', 'patience', 'draughts', 'tablut', 'halma', 'reversi', 'idraughts', 'hnefatafl', 'jungle', 'mutorere', 'oware', 'kalah', 'go', 'morris', 'morabaraba', 'brandubh', 'foxgeese', 'dotsboxes', 'alquerque', 'konane', 'fanorona', 'shogi', 'bao', 'chinese', 'hex', 'gomoku', 'seega', 'baghchal', 'latrunculi', 'mahjong', 'surakarta', 'dara', 'adugo', 'toguz', 'sholo', 'sungka']);
+const SAVE_OK = new Set(['belote', 'canasta', 'teenpatti', 'doudizhu', 'oldmaid', 'eights', 'briscola', 'truco', 'craps', 'crown', 'sicbo', 'pig', 'baccarat', 'noughts', 'shutbox', 'roulette', 'lotto', 'tangram', 'icosian', 'hanoi', 'fifteen', 'nim', 'kayles', 'sprouts', 'sim', 'ecarte', 'gin', 'touring', 'spades', 'bridge', 'primero', 'madiao', 'popejoan', 'poker', 'vingtun', 'dudo', 'durak', 'generala', 'tiengow', 'kriegspiel', 'nainjaune', 'bellhammer', 'lattaque', 'salvo', 'faro', 'hearts', 'pinochle', 'skat', 'karnoffel', 'ombre', 'ganjifa', 'conquian', 'cassino', 'chess', 'xiangqi', 'janggi', 'makruk', 'shatranj', 'chaturanga', 'lewischess', 'courier', 'rithmo', 'whist', 'piquet', 'bezique', 'scopa', 'euchre', 'patience', 'draughts', 'tablut', 'halma', 'reversi', 'idraughts', 'hnefatafl', 'jungle', 'mutorere', 'oware', 'kalah', 'go', 'morris', 'morabaraba', 'brandubh', 'foxgeese', 'dotsboxes', 'alquerque', 'konane', 'fanorona', 'shogi', 'bao', 'chinese', 'hex', 'gomoku', 'seega', 'baghchal', 'latrunculi', 'mahjong', 'surakarta', 'dara', 'adugo', 'toguz', 'sholo', 'sungka']);
 const SAVE_VERSION = 1;
 // Mahjong is kept only when it is your turn to discard: the table is laid out again from the hands, melds and discards.
 GAMES.mahjong.saveable = function () { return this.need.type === 'discard' && this.need.seat === 0 && this.winner === null; };
@@ -18300,13 +18511,13 @@ function clearHighlights() {
  * (?join=CODE). Each seat has a token, kept in this browser, so a dropped connection or a reload comes back to
  * the same seat. */
 // The tables the server will play: the same list as server/referee.mjs (a test keeps the two in step).
-const ONLINE_GAMES = new Set(['oldmaid', 'eights', 'briscola', 'truco', 'craps', 'crown', 'sicbo', 'pig', 'baccarat', 'noughts', 'shutbox', 'roulette', 'lotto', 'nim', 'kayles', 'sprouts', 'sim', 'go', 'morris', 'dara', 'adugo', 'toguz', 'sholo', 'sungka', 'oware', 'brandubh', 'shatranj', 'draughts', 'reversi', 'dotsboxes', 'halma', 'alquerque', 'xiangqi', 'mutorere', 'konane', 'surakarta', 'fanorona', 'chess', 'shogi', 'bao', 'hex', 'gomoku', 'tablut', 'makruk', 'kalah', 'morabaraba', 'janggi', 'chaturanga', 'seega', 'baghchal', 'latrunculi', 'rithmo', 'jungle', 'lewischess', 'courier', 'idraughts', 'hnefatafl', 'foxgeese', 'lattaque', 'salvo', 'kriegspiel',
+const ONLINE_GAMES = new Set(['belote', 'canasta', 'teenpatti', 'doudizhu', 'oldmaid', 'eights', 'briscola', 'truco', 'craps', 'crown', 'sicbo', 'pig', 'baccarat', 'noughts', 'shutbox', 'roulette', 'lotto', 'nim', 'kayles', 'sprouts', 'sim', 'go', 'morris', 'dara', 'adugo', 'toguz', 'sholo', 'sungka', 'oware', 'brandubh', 'shatranj', 'draughts', 'reversi', 'dotsboxes', 'halma', 'alquerque', 'xiangqi', 'mutorere', 'konane', 'surakarta', 'fanorona', 'chess', 'shogi', 'bao', 'hex', 'gomoku', 'tablut', 'makruk', 'kalah', 'morabaraba', 'janggi', 'chaturanga', 'seega', 'baghchal', 'latrunculi', 'rithmo', 'jungle', 'lewischess', 'courier', 'idraughts', 'hnefatafl', 'foxgeese', 'lattaque', 'salvo', 'kriegspiel',
   'ur', 'senet', 'tables', 'goose', 'snakes', 'yut', 'pachisi', 'ludo', 'tab', 'hounds', 'patolli', 'mansion', 'lifegame', 'nard', 'xii', 'hazard', 'landlord', 'chinese', 'bellhammer', 'zohnahl', 'puluc', 'mehen', 'liubo',
   'gin', 'touring', 'ecarte', 'scopa', 'cassino', 'conquian', 'piquet', 'dominoes', 'koikoi', 'tarocchi', 'cribbage', 'primero', 'bezique', 'pinochle', 'faro',
   'hearts', 'spades', 'whist', 'euchre', 'bridge', 'karnoffel', 'madiao', 'popejoan', 'poker', 'vingtun', 'dudo', 'durak', 'nainjaune', 'skat', 'ombre', 'ganjifa', 'chaturaji', 'fourseasons', 'mahjong', 'generala', 'tiengow']);
 // The tables laid out from the seat at this screen (ME()): each player's own hand is always the near one, so
 // the second player's view stays on the near side, where a board game's turns round to the far side.
-const SEAT_LAID = new Set(['oldmaid', 'eights', 'briscola', 'truco', 'baccarat', 'lattaque', 'salvo', 'gin', 'touring', 'ecarte', 'scopa', 'cassino', 'conquian', 'piquet', 'dominoes', 'koikoi', 'tarocchi', 'cribbage', 'primero', 'bezique', 'pinochle', 'hearts', 'spades', 'whist', 'euchre', 'bridge', 'karnoffel', 'madiao', 'popejoan', 'poker', 'vingtun', 'dudo', 'durak', 'nainjaune', 'skat', 'ombre', 'ganjifa', 'mahjong', 'tiengow', 'kriegspiel']);
+const SEAT_LAID = new Set(['belote', 'canasta', 'teenpatti', 'doudizhu', 'oldmaid', 'eights', 'briscola', 'truco', 'baccarat', 'lattaque', 'salvo', 'gin', 'touring', 'ecarte', 'scopa', 'cassino', 'conquian', 'piquet', 'dominoes', 'koikoi', 'tarocchi', 'cribbage', 'primero', 'bezique', 'pinochle', 'hearts', 'spades', 'whist', 'euchre', 'bridge', 'karnoffel', 'madiao', 'popejoan', 'poker', 'vingtun', 'dudo', 'durak', 'nainjaune', 'skat', 'ombre', 'ganjifa', 'mahjong', 'tiengow', 'kriegspiel']);
 // The seat at this screen: 0 against the Scribe, or online the seat this player took. A card table shows this
 // seat's hand face up, and the other face down (online, as card backs: the page is never sent those cards).
 // At this screen it is 0, or at a card table with friends here, the seat whose turn it is (play.view, changed

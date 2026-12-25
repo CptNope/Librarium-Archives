@@ -188,6 +188,27 @@ The patent and Wikipedia's card counts agree on the 1906 pack, and Wikipedia giv
 - [Touring](https://healthy.uwaterloo.ca/museum/VirtualExhibits/CardGames/Touring/index.html), University of Waterloo, Elliott Avedon Museum and Archive of Games
 - [Touring, 1947 rules](https://www.houseofgames.ca/Rules/Touring_1958_Rules.html), Parker Brothers, at House of Games
 
+## Belote, Canasta, Teen Patti, Dou Dizhu (0.94.0)
+
+| Placard | Claims | Source |
+| --- | --- | --- |
+| Belote | first books of rules, by Eugène Soullier and Jean Durandard, Paris 1921, both calling it recent and one "little in vogue" | a librarian's answer at guichetdusavoir.org, Bibliothèque municipale de Lyon; Wikipedia, Belote |
+| Belote | among France's most popular card games since before the Second World War | pagat.com, Clobyosh / Bela |
+| Belote | kin to klaverjas, jass and klaberjass, the last played in Jewish communities; a Dutch book of 1821 | Wikipedia, Klaberjass and Jack–nine games; Citizendium, Jass–Belote family |
+| Canasta | Segundo Santos, lawyer, and Alberto Serrato, architect; Montevideo, 1939; quicker than bridge; never patented; the United States about 1949 | Wikipedia, Canasta; pagat.com; Google Arts & Culture (The Strong) |
+| Canasta | the date about 1947; two jokers in a pack from about 1950 | World of Playing Cards, Canasta |
+| Teen Patti | "three cards"; Flush or Flash; almost the same as three-card brag; the sideshow | pagat.com, Teen Patti; Wikipedia, Teen patti |
+| Dou Dizhu | said to be from Hubei; popular over the last decades; tournament rules of 2016 | pagat.com, Dou Dizhu |
+| Dou Dizhu | the name and the land reform of the 1950s; Anhui as another place of origin | Wikipedia, Dou dizhu, and its talk page |
+| Dou Dizhu | millions of players; a test for programs that must cooperate | Zha and others, *DouZero* (arXiv 2106.06135) |
+
+What we could not settle. Canasta's date rests on its inventors' story, and one history of cards prefers 1947, so the plaque gives both. That teen patti comes from brag is likely and widely said, but we found no one who shows how, and the plaque says so. The link with Diwali is from Indian magazines, not from a study. Dou Dizhu has no agreed place or year of birth: "20th century" is as far as we can go. We have not seen the two French books of 1921 ourselves.
+
+- [Belote](https://en.wikipedia.org/wiki/Belote), Wikipedia; [Belote](https://www.pagat.com/jass/belote.html) and [Clobyosh / Bela](https://www.pagat.com/jass/bela.html), pagat.com; [Pourquoi l'ordre des cartes...](https://www.guichetdusavoir.org/question/voir/140047), Guichet du Savoir
+- [Canasta](https://en.wikipedia.org/wiki/Canasta), Wikipedia; [Canasta](https://www.pagat.com/rummy/canasta.html), pagat.com; [Canasta](https://wopc.co.uk/the-history-of-playing-cards/canasta), World of Playing Cards
+- [Teen Patti](https://www.pagat.com/vying/teen_patti.html), pagat.com
+- [Dou dizhu](https://en.wikipedia.org/wiki/Dou_dizhu), Wikipedia; [Dou Dizhu](https://www.pagat.com/climbing/doudizhu.html), pagat.com; [DouZero](https://arxiv.org/abs/2106.06135), arXiv
+
 ## Old Maid, Crazy Eights, Briscola, Truco (0.93.0)
 
 | Placard | Claims | Source |

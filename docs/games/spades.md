@@ -4,7 +4,7 @@
 
 **Wing V · The Modern Board Game** · late 1930s CE · Cincinnati, then the world
 
-[← Crazy Eights](eights.md) · [All games](README.md) · [Kalah →](kalah.md)
+[← Crazy Eights](eights.md) · [All games](README.md) · [Canasta →](canasta.md)
 
 | | |
 | --- | --- |

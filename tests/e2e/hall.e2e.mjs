@@ -30,7 +30,7 @@ const errors = [];
 
 // Held keys are tested by how far they move, with slack: headless frames are slow, and the loop caps each one at 0.05 s.
 // Every table a test touches is marked as seen, so its rules panel stays shut; the Scribe plays Gentle to keep it quick.
-const SEEN = ['oldmaid', 'eights', 'briscola', 'truco', 'craps', 'crown', 'sicbo', 'pig', 'baccarat', 'noughts', 'shutbox', 'roulette', 'lotto', 'sprouts', 'tangram', 'icosian', 'nim', 'kayles', 'sim', 'hanoi', 'fifteen', 'xiangqi', 'janggi', 'jungle', 'hnefatafl', 'generala', 'tiengow', 'kriegspiel', 'newqueen', 'chess', 'dotsboxes', 'ur', 'snakes', 'tables', 'zohnahl', 'chinese', 'chaturaji', 'gin', 'touring', 'bao', 'scopa', 'patience', 'cassino', 'faro', 'bridge', 'euchre', 'puluc', 'salvo', 'poker', 'mehen', 'surakarta', 'vingtun', 'liubo', 'pegs', 'dudo', 'dara', 'adugo', 'toguz', 'sholo', 'sungka', 'durak'];
+const SEEN = ['belote', 'canasta', 'teenpatti', 'doudizhu', 'oldmaid', 'eights', 'briscola', 'truco', 'craps', 'crown', 'sicbo', 'pig', 'baccarat', 'noughts', 'shutbox', 'roulette', 'lotto', 'sprouts', 'tangram', 'icosian', 'nim', 'kayles', 'sim', 'hanoi', 'fifteen', 'xiangqi', 'janggi', 'jungle', 'hnefatafl', 'generala', 'tiengow', 'kriegspiel', 'newqueen', 'chess', 'dotsboxes', 'ur', 'snakes', 'tables', 'zohnahl', 'chinese', 'chaturaji', 'gin', 'touring', 'bao', 'scopa', 'patience', 'cassino', 'faro', 'bridge', 'euchre', 'puluc', 'salvo', 'poker', 'mehen', 'surakarta', 'vingtun', 'liubo', 'pegs', 'dudo', 'dara', 'adugo', 'toguz', 'sholo', 'sungka', 'durak'];
 async function open(path = 'index.html') {
   page = await browser.newPage({ viewport: { width: 900, height: 560 } });
   page.on('pageerror', e => errors.push(String(e).slice(0, 300)));
@@ -855,6 +855,34 @@ test('cards round the world: Old Maid, Crazy Eights, Briscola and Truco', { time
   await leave();
 });
 
+test('national games: Belote, Canasta, Teen Patti and Dou Dizhu', { timeout: LONG * 3 }, async () => {
+  const pick = f => page.evaluate(f => { const M = window.__archives, m = M.play.moves.find(eval(f)); if (!m) throw new Error('no move ' + f + ' in ' + JSON.stringify(M.play.moves.slice(0, 4))); M.choose(m); }, f);
+  // A bid and a card at Belote.
+  await sit('belote'); await sleep(1500); await yourTurn();
+  for (let k = 0; k < 3; k++) { await page.evaluate(() => { const M = window.__archives; M.choose(M.play.moves[0]); }); await sleep(600); await yourTurn(); }
+  assert.equal(await page.evaluate(() => { const G = window.__archives.play.game; return G.hands.flat().length + G.stock.length + G.played.length + (G.trump < 0 ? 1 : 0); }), 32, 'the pack is whole');
+  await leave();
+  // Two cards drawn at Canasta, and one let go.
+  await sit('canasta'); await sleep(1500); await yourTurn();
+  await pick("m => m.kind === 'draw'"); await sleep(600); await yourTurn();
+  assert.equal(await page.evaluate(() => { const P = window.__archives.play; return P.moves.filter(m => m.kind === 'discard' && P.P.meshesFor(m)[0]).length; }), 17, 'any of seventeen cards may be clicked');
+  await pick("m => m.kind === 'discard'"); await sleep(600); await yourTurn();
+  assert.equal(await page.evaluate(() => window.__archives.play.game.hands[0].length), 16);
+  await leave();
+  // At Teen Patti your own cards are face down until you look.
+  await sit('teenpatti'); await sleep(1500); await yourTurn();
+  const faceUp = () => page.evaluate(() => { const P = window.__archives.play; return P.game.hands[0].filter(c => Math.abs(P.P.card(c).rotation.z) < 0.1).length; });
+  assert.equal(await faceUp(), 0, 'nobody has looked'); await pick("m => m.kind === 'look'"); await sleep(900); await yourTurn(); assert.equal(await faceUp(), 3, 'and now you have');
+  await leave();
+  // Two cards marked and put back at Dou Dizhu, and a suggestion played.
+  await sit('doudizhu'); await sleep(1500); await yourTurn();
+  for (let k = 0; k < 6 && await page.evaluate(() => window.__archives.play.game.stage !== 'play'); k++) { await page.evaluate(() => { const M = window.__archives, ms = M.play.moves; M.choose(ms.find(m => m.n === 3) || ms[0]); }); await sleep(600); await yourTurn(); }
+  await pick("m => m.kind === 'mark'"); await yourTurn(); await page.evaluate(() => { const M = window.__archives, G = M.play.game; M.choose(M.play.moves.find(m => m.kind === 'mark' && !G.marked.includes(m.card))); }); await yourTurn();
+  assert.equal(await page.evaluate(() => window.__archives.play.game.marked.length), 2); await pick("m => m.kind === 'clear'"); await yourTurn(); assert.equal(await page.evaluate(() => window.__archives.play.game.marked.length), 0);
+  await page.evaluate(() => { const M = window.__archives, ms = M.play.moves; M.choose(ms.find(m => m.kind === 'play') || ms.find(m => m.kind === 'pass')); }); await sleep(600); await yourTurn();
+  assert.ok(await page.evaluate(() => { const G = window.__archives.play.game; return G.pile.length + G.hands.flat().length === 54; }), 'the pack is whole');
+  await leave();
+});
 test('card tables: the second player has their own hand near them', { timeout: LONG * 3 }, async () => {
   // A card table is laid from the seat whose hand this screen shows: the second player's own hand is the near one, whichever seat it is.
   for (const id of ['ecarte', 'gin', 'conquian', 'bezique', 'baccarat']) {

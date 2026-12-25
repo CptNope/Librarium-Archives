@@ -97,9 +97,11 @@ const engine = page => page.evaluate(() => { const g = window.__archives.play.ga
 
 // Take turns until a number of the page's own moves are made, checking the page agrees with the server.
 async function playTurns(page, f, ownMoves) {
-  let mine = 0; const said = new Set();
+  let mine = 0;
+  // Every message as it comes: a quick friend can answer between two looks at the page.
+  await page.evaluate(() => { const m = document.getElementById('lm-msg'), said = window.__said = new Set([m.textContent]); new MutationObserver(() => said.add(m.textContent)).observe(m, { childList: true, characterData: true, subtree: true }); });
   for (let k = 0; k < 200 && mine < ownMoves && f.phase !== 'over'; k++) {
-    const s = await state(page); said.add(s.msg);
+    const s = await state(page);
     if ((s.phase === 'choose' || s.phase === 'throw') && s.cur === s.seat) {
       await page.evaluate(() => { const A = window.__archives, P = A.play; if (P.phase === 'throw') A.humanThrow(); else A.choose(P.moves[(Math.random() * P.moves.length) | 0]); });
       mine++;
@@ -110,7 +112,7 @@ async function playTurns(page, f, ownMoves) {
   await waitOn(page, () => { const P = window.__archives.play; return P.phase === 'over' || ['choose', 'throw'].includes(P.phase) && P.cur === P.online.seat; }, null, { polling: 500, timeout: LONG });
   const ours = JSON.parse(await engine(page));
   for (const k of Object.keys(f.state)) assert.deepEqual(ours[k], f.state[k], `the page's game is the server's (${k})`);
-  return [...said];
+  return page.evaluate(() => [...window.__said]);
 }
 
 test('online, as host: open a room at the chess table and play a friend on another device', { timeout: LONG * 3 }, async t => {

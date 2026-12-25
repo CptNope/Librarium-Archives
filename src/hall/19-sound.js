@@ -134,7 +134,7 @@ const HOTSEAT = new Set(['gin', 'ecarte', 'scopa', 'cassino', 'conquian', 'pique
   // Wing VII's games for two
   'nim', 'kayles', 'sprouts', 'sim',
   // the games everybody knows
-  'noughts', 'shutbox', 'roulette', 'lotto', 'craps', 'crown', 'sicbo', 'pig', 'baccarat', 'briscola', 'truco']);
+  'noughts', 'shutbox', 'roulette', 'lotto', 'craps', 'crown', 'sicbo', 'pig', 'baccarat', 'briscola', 'truco', 'canasta']);
 // (At Faro a second punter may be a friend; alone at the table there is nobody to choose.)
 const friendOn = g => HOTSEAT.has(g.id) && ((store.opponent || {})[g.id] === 'friend') && !(g.playersDefault && playersChosen(g).n < 2);
 /* Tables where the number of players is chosen (an engine with maxPlayers): how many play, and for each seat
@@ -148,7 +148,7 @@ const playersChosen = g => { const c = (store.players || {})[g.id] || {}; return
  * player's turn, behind a hand-off screen. With no friend seated, a table plays as it always has. The rules then
  * work by real seat, as online (g.people). */
 const PASS_FOUR = new Set(['chaturaji', 'fourseasons']);
-const HIDDEN_SEATS = new Set(['oldmaid', 'eights', 'hearts', 'spades', 'whist', 'euchre', 'bridge', 'karnoffel', 'madiao', 'popejoan', 'poker', 'vingtun', 'dudo', 'durak', 'nainjaune', 'skat', 'ombre', 'ganjifa', 'mahjong', 'generala', 'tiengow']); // (Generala hides nothing: it is here for its seats by place)
+const HIDDEN_SEATS = new Set(['belote', 'teenpatti', 'doudizhu', 'oldmaid', 'eights', 'hearts', 'spades', 'whist', 'euchre', 'bridge', 'karnoffel', 'madiao', 'popejoan', 'poker', 'vingtun', 'dudo', 'durak', 'nainjaune', 'skat', 'ombre', 'ganjifa', 'mahjong', 'generala', 'tiengow']); // (Generala hides nothing: it is here for its seats by place)
 const MORE_SEATS = new Set(['touring']); // a table for two that seats more when asked: with more, as HIDDEN_SEATS
 const seatedHere = g => PASS_FOUR.has(g.id) || HIDDEN_SEATS.has(g.id) || (MORE_SEATS.has(g.id) && g.seats > 2);
 // A seat's name as the rules give it with people seated (South, West… or an army's colour).

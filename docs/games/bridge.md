@@ -4,7 +4,7 @@
 
 **Wing V · The Modern Board Game** · 1925 CE · From whist, by way of London and New York
 
-[← Gin Rummy](gin.md) · [All games](README.md) · [Salvo →](salvo.md)
+[← Belote](belote.md) · [All games](README.md) · [Salvo →](salvo.md)
 
 | | |
 | --- | --- |

@@ -691,9 +691,9 @@ const STOPS = [
     eyebrow: 'Wing V · Librarium Archives', status: null, begin: 'mansion',
     body: [
       'With cheap colour printing, board games became products. Publishers in Salem, Springfield, London and Ravensburg sold games about virtue, money and getting ahead, and inventors patented their ideas. This wing runs from the first American board games to the ancestors of games still on the shelf, and ends with Librarium\'s own.',
-      'All twenty-four tables are open: the Mansion of Happiness, Poker, Euchre, Conquian, the Checkered Game of Life, Pinochle, Reversi, Halma, Hearts, Dots and Boxes, Chinese checkers, Kriegspiel, the Landlord\'s Game, Touring, L\'Attaque, Gin Rummy, Contract Bridge, Salvo, Crazy Eights, Spades, Kalah, Hex, Pig and Shut the Box.'
+      'All twenty-six tables are open: the Mansion of Happiness, Poker, Euchre, Conquian, the Checkered Game of Life, Pinochle, Reversi, Halma, Hearts, Dots and Boxes, Chinese checkers, Kriegspiel, the Landlord\'s Game, Touring, L\'Attaque, Gin Rummy, Belote, Contract Bridge, Salvo, Crazy Eights, Spades, Canasta, Kalah, Hex, Pig and Shut the Box.'
     ],
-    facts: [['Tables', 'Mansion of Happiness, Poker, Euchre, Conquian, Checkered Game of Life, Pinochle, Reversi, Halma, Hearts, Dots and Boxes, Chinese checkers, Kriegspiel, the Landlord\'s Game, Touring, L\'Attaque, Gin Rummy, Contract Bridge, Salvo, Crazy Eights, Spades, Kalah, Hex, Pig, Shut the Box']],
+    facts: [['Tables', 'Mansion of Happiness, Poker, Euchre, Conquian, Checkered Game of Life, Pinochle, Reversi, Halma, Hearts, Dots and Boxes, Chinese checkers, Kriegspiel, the Landlord\'s Game, Touring, L\'Attaque, Gin Rummy, Belote, Contract Bridge, Salvo, Crazy Eights, Spades, Canasta, Kalah, Hex, Pig, Shut the Box']],
   },
   { id: 'mansion', wing: 5, title: 'The Mansion of Happiness', date: '1843 CE', rail: 'Mansion of Happiness',
     eyebrow: 'Salem, Massachusetts', status: ['known', 'Rules survive in print'], game: 'mansion',
@@ -843,6 +843,15 @@ const STOPS = [
     ],
     facts: [['Players', 'Two'], ['Deal', 'Ten cards each'], ['Knock', 'Deadwood 10 or less; gin with none'], ['Game', '100 points']],
     build: buildGin },
+  { id: 'belote', wing: 5, title: 'Belote', date: '1921 CE', rail: 'Belote',
+    eyebrow: 'France · the jack and the nine of trumps', status: ['known', 'Still played'], game: 'belote',
+    body: [
+      'France has played cards for six centuries, and its favourite game is only about a century old. The first two books of rules for belote were printed in Paris in 1921. Both call it a newcomer, and one says it was not much in vogue. By the Second World War it was among the most popular card games in the country.',
+      'It has relatives all round it. In klaverjas in the Netherlands, jass in Switzerland and the klaberjass of Jewish card players, the jack and the nine of trumps leap over the ace in just the same way. A Dutch book of 1821 already describes a game of the family.',
+      'The name is also a call. A player with the king and queen of trumps says "belote" on playing the first of them and "rebelote" with the second. In everyday French, "rebelote" now means "here we go again".'
+    ],
+    facts: [['Players', 'Four, in two partnerships'], ['Pack', 'Thirty-two cards'], ['Best card', 'The jack of trumps, 20 points'], ['Points', '162 in a deal']],
+    build: buildBelote },
   { id: 'bridge', wing: 5, title: 'Contract Bridge', date: '1925 CE', rail: 'Contract Bridge',
     eyebrow: 'From whist, by way of London and New York', status: ['known', 'Still played'], game: 'bridge',
     note: 'The Scribes bid a simple natural system of their own: points, five-card majors, 1NT on 15 to 17.',
@@ -881,6 +890,15 @@ const STOPS = [
     ],
     facts: [['Players', 'Four, in two partnerships'], ['Trumps', 'Always spades'], ['Score', '10 a trick bid; bags cost 100 at ten'], ['Game', '500 points']],
     build: buildSpades },
+  { id: 'canasta', wing: 5, title: 'Canasta', date: '1939 CE', rail: 'Canasta',
+    eyebrow: 'Uruguay · the basket', status: ['known', 'Still played'], game: 'canasta',
+    body: [
+      'Two bridge partners in Montevideo, the lawyer Segundo Santos and the architect Alberto Serrato, wanted a game that took less time than bridge and was as absorbing. What they made was a rummy with two packs, wild cards, and a pile that could swing the whole hand. Canasta means basket.',
+      'The usual date is 1939, though one history of playing cards puts it nearer 1947. It spread through South America, reached the United States about 1949, and for a few years was the craze of the age. The inventors never patented it, and earned nothing from it.',
+      'It left a mark on the pack itself. Canasta needs four jokers, and from about 1950 card makers began to put two in every pack where there had been one.'
+    ],
+    facts: [['Players', 'Two here; four in partnerships'], ['Pack', 'Two packs and four jokers: 108 cards'], ['Goal', 'Melds of seven or more'], ['Win', '5,000 points, or one hand']],
+    build: buildCanasta },
   { id: 'kalah', wing: 5, title: 'Kalah', date: '1940 CE', rail: 'Kalah',
     eyebrow: 'United States', status: ['known', 'Rules survive in print'], game: 'kalah',
     body: [
@@ -919,9 +937,9 @@ const STOPS = [
     eyebrow: 'Wing VI · Librarium Archives', status: null, begin: 'mutorere',
     body: [
       'The other wings follow one long road, from Egypt and Mesopotamia through Europe to the shop shelf. But play has many homelands. This wing gathers games from the Pacific, Africa, Asia and the Americas: some ancient, some first written down by visitors, most still played today.',
-      'All thirty-one tables are open: Mū tōrere from Aotearoa New Zealand, Shogi, Gomoku and Hanafuda from Japan, Ganjifa from Mughal India, Ma Diao, Tien Gow, Sic Bo and Jungle from China, Zohn Ahl from the Kiowa, Puluc from the Maya, Liar\'s Dice from the Andes, Generala from Latin America, Truco from Argentina and Uruguay, Adugo from the Bororo of Brazil, Nard from Iran and the Caucasus, Toguz Korgool from Kyrgyzstan, Makruk from Thailand, Bagh-chal from Nepal, Sixteen Soldiers from Sri Lanka and Bangladesh, Sungka from the Philippines, Surakarta from Java, Kōnane from Hawaiʻi, Yut Nori and Janggi from Korea, Fanorona from Madagascar, Bao from the Swahili coast, Morabaraba from southern Africa, Dara from Nigeria and Niger, and Seega and Tâb from Egypt.'
+      'All thirty-three tables are open: Mū tōrere from Aotearoa New Zealand, Shogi, Gomoku and Hanafuda from Japan, Ganjifa from Mughal India, Ma Diao, Tien Gow, Sic Bo, Dou Dizhu and Jungle from China, Teen Patti from India, Zohn Ahl from the Kiowa, Puluc from the Maya, Liar\'s Dice from the Andes, Generala from Latin America, Truco from Argentina and Uruguay, Adugo from the Bororo of Brazil, Nard from Iran and the Caucasus, Toguz Korgool from Kyrgyzstan, Makruk from Thailand, Bagh-chal from Nepal, Sixteen Soldiers from Sri Lanka and Bangladesh, Sungka from the Philippines, Surakarta from Java, Kōnane from Hawaiʻi, Yut Nori and Janggi from Korea, Fanorona from Madagascar, Bao from the Swahili coast, Morabaraba from southern Africa, Dara from Nigeria and Niger, and Seega and Tâb from Egypt.'
     ],
-    facts: [['Tables', 'Mū tōrere, Shogi, Gomoku, Hanafuda, Ganjifa, Ma Diao, Tien Gow, Sic Bo, Jungle, Zohn Ahl, Puluc, Liar\'s Dice, Truco, Generala, Adugo, Nard, Toguz Korgool, Makruk, Bagh-chal, Sixteen Soldiers, Sungka, Surakarta, Kōnane, Yut Nori, Janggi, Fanorona, Bao, Morabaraba, Dara, Seega, Tâb']],
+    facts: [['Tables', 'Mū tōrere, Shogi, Gomoku, Hanafuda, Ganjifa, Ma Diao, Tien Gow, Sic Bo, Teen Patti, Dou Dizhu, Jungle, Zohn Ahl, Puluc, Liar\'s Dice, Truco, Generala, Adugo, Nard, Toguz Korgool, Makruk, Bagh-chal, Sixteen Soldiers, Sungka, Surakarta, Kōnane, Yut Nori, Janggi, Fanorona, Bao, Morabaraba, Dara, Seega, Tâb']],
   },
   { id: 'mutorere', wing: 6, title: 'Mū tōrere', date: 'first described in 1917', rail: 'Mū tōrere',
     eyebrow: 'Aotearoa New Zealand · Māori', status: ['known', 'Still played'], game: 'mutorere',
@@ -994,6 +1012,24 @@ const STOPS = [
     ],
     facts: [['Players', 'Any number, against the bank'], ['Dice', 'Three'], ['Big and Small', 'Pay 1 to 1, but lose to any triple'], ['Longest shot', 'A triple of your number, 180 to 1']],
     build: buildSicbo },
+  { id: 'teenpatti', wing: 6, title: 'Teen Patti', date: 'traditional', rail: 'Teen Patti',
+    eyebrow: 'India · three cards, seen or unseen', status: ['known', 'Still played'], game: 'teenpatti',
+    body: [
+      'The name is Hindi for "three cards", and that is all you get. The rest is nerve. You need not even look at them: a player who bets blind pays half as much as one who has seen their cards, and the others have to guess what that confidence is worth.',
+      'It is nearly the same game as British three-card brag, and is generally thought to come from it, though nobody has shown when or how it crossed over. Many families play it at Diwali. It is also called Flush, or Flash.',
+      'Its best moment is the sideshow. When everyone left has seen their cards, a player may ask the one before them for it: the two compare hands in private, and the worse one folds without a word to the rest of the table.'
+    ],
+    facts: [['Players', 'Two to six here'], ['Pack', 'Fifty-two cards, three each'], ['Best hand', 'Three aces'], ['Goal', 'Win the pot, with the cards or without']],
+    build: buildTeenPatti },
+  { id: 'doudizhu', wing: 6, title: 'Dou Dizhu', date: '20th century CE', rail: 'Dou Dizhu',
+    eyebrow: 'China · fight the landlord', status: ['known', 'Still played'], game: 'doudizhu',
+    body: [
+      'One player is the landlord, with twenty cards and the lead. The other two are peasants with seventeen each, and they win or lose together. The name, "fight the landlord", goes back to the land reform of the 1950s, when peasants were urged to rise against the people who owned their fields.',
+      'The game is said to have begun in Hubei, though some accounts say Anhui. In the last few decades it has spread all over China, and it is played by millions online. In 2016 the national sports body published rules for tournaments.',
+      'It is a climbing game: whatever is led, a pair or a run of eight, must be beaten by more of the same or let go. Four of a kind is a bomb, the two jokers are a rocket, and each one doubles the stakes. The peasants may not talk, so the art lies in passing at the right moment. Computer scientists use it to test programs that must cooperate without seeing everything.'
+    ],
+    facts: [['Players', 'Three'], ['Pack', 'Fifty-four cards, with both jokers'], ['Goal', 'Be first out of cards'], ['Strongest play', 'The rocket: both jokers']],
+    build: buildDouDizhu },
   { id: 'makruk', wing: 6, title: 'Makruk', date: 'traditional', rail: 'Makruk',
     eyebrow: 'Thailand', status: ['known', 'Still played'], game: 'makruk',
     body: [

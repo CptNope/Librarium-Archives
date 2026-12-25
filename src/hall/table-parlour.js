@@ -16,7 +16,7 @@ const pfSheet = (id, cfg) => ({
   setup(ex) { clsShow(ex, false); this.wipe(); this.ex = ex; ex.pieces = ex.pieces || []; this.meshes = new Map(); this.backs = []; this.sync(true); },
   wipe() { if (!this.ex) return; for (const m of [...(this.meshes || new Map()).values(), ...(this.backs || [])]) this.ex.group.remove(m); clsClear(this.ex); this.meshes = new Map(); this.backs = []; },
   leave(ex) { this.wipe(); clsShow(ex, true); },
-  card(c) { let m = this.meshes.get(c); if (!m) { m = crCard(c); const s = cfg.scale || 1; m.scale.set(s, 1, s); m.position.copy(cfg.from(this.y())); m.rotation.z = Math.PI; this.ex.group.add(m); this.meshes.set(c, m); } m.visible = true; return m; },
+  card(c) { let m = this.meshes.get(c); if (!m) { m = crCard(cfg.face && c >= 0 ? cfg.face(c) : c, c); const s = cfg.scale || 1; m.scale.set(s, 1, s); m.position.copy(cfg.from(this.y())); m.rotation.z = Math.PI; this.ex.group.add(m); this.meshes.set(c, m); } m.visible = true; return m; },
   turn(m, ry, up, instant) { const to = up ? 0 : Math.PI, was = m.rotation.z; m.rotation.y = ry; if (instant || Math.abs(was - to) < 0.01) { m.rotation.z = to; return; } tween(0.28, k => { m.rotation.z = was + (to - was) * k; }); },
   sync(instant) {
     const G = GAMES[id], y = this.y(), jobs = [], seen = new Set(), L = cfg.layout(G, y);
@@ -34,6 +34,7 @@ const pfSheet = (id, cfg) => ({
     for (const e of res.events || []) {
       if (tok !== play.token) return res;
       if (e.type === 'lay') { const [at, ry] = cfg.lay(G, e, this.y()), c = this.card(e.card); sfx.card(); this.turn(c, ry, true); await hop(c, at, 0.3, 0.04); }
+      else if (e.type === 'lays') { sfx.card(); await Promise.all(e.cards.map((x, i) => { const [at, ry] = cfg.lay(G, e, this.y(), i), c = this.card(x); this.turn(c, ry, true); return hop(c, at, 0.32, 0.05); })); if (e.bomb) await wait(500); }
       else if (e.type === 'drawn') { sfx.card(); // the card that comes away is chance: it changes places, unseen, with the one pointed at
         const a = this.meshes.get(e.card), b = this.meshes.get(before); if (a && b && a !== b && e.from !== ME()) { const p = a.position.clone(); a.position.copy(b.position); b.position.copy(p); }
         if (a) { const c = this.card(e.card), to = c.position.clone().multiplyScalar(0.55); to.y = this.y() + 0.05; await hop(c, to, 0.25, 0.02); } }
