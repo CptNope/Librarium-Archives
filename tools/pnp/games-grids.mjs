@@ -468,6 +468,7 @@ export const GAMES = {
       'Black moves first. Take turns placing one stone on any empty point where the lines cross.',
       'Make an unbroken line of five or more of your stones, across, up and down, or diagonally, and you win.',
       'Stones never move and are never taken. If the board fills with no line of five, the game is drawn.',
+      'For the serious game, renju, black must make exactly five, and may not make a line of six or more, two fours at once, or two open threes at once, unless the same stone makes five. White may do as it likes.',
     ],
   },
   hex: {

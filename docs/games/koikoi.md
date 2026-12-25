@@ -4,7 +4,7 @@
 
 **Wing VI · Games of the World** · by 1816 CE (Edo period) · Japan
 
-[← Gomoku](gomoku.md) · [All games](README.md) · [Ganjifa →](ganjifa.md)
+[← Sugoroku](sugoroku.md) · [All games](README.md) · [Ganjifa →](ganjifa.md)
 
 | | |
 | --- | --- |

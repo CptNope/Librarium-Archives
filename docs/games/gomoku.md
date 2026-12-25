@@ -4,7 +4,7 @@
 
 **Wing VI · Games of the World** · named renju in 1899 · Japan
 
-[← Shogi](shogi.md) · [All games](README.md) · [Hanafuda →](koikoi.md)
+[← Shogi](shogi.md) · [All games](README.md) · [Sugoroku →](sugoroku.md)
 
 | | |
 | --- | --- |
@@ -13,6 +13,7 @@
 | How we know them | Still played |
 | Family | [Alignment, connection and blocking](README.md#alignment-connection-and-blocking) |
 | Exhibit id | `gomoku`: `[librarium_archives start="gomoku"]` |
+| Rules | **Freestyle** · Renju |
 
 ## At a glance
 
@@ -39,7 +40,7 @@ mindmap
 
 Gomoku narabe, "five pieces in a row", is played with the stones and board of Go: whoever first sets five stones in an unbroken line wins. Games of getting five in a row are played across East Asia, as wuziqi in China, omok in Korea and caro in Vietnam.
 
-On 6 December 1899 the Japanese journalist Kuroiwa Ruikō gave the serious game the name renju, "connected pearls", in his newspaper Yorozu Chōhō. Renju later put restrictions on black, the first player, and with good reason: in 1994 Victor Allis showed by computer that in freestyle gomoku on a 15 × 15 board, black can always win.
+On 6 December 1899 the Japanese journalist Kuroiwa Ruikō gave the serious game the name renju, "connected pearls", in his newspaper Yorozu Chōhō. Renju later put restrictions on black, the first player, and with good reason: in 1994 Victor Allis showed by computer that in freestyle gomoku on a 15 × 15 board, black can always win. Both games are played at this table: choose Renju under Options.
 
 ## A turn
 
@@ -58,12 +59,22 @@ flowchart TD
 1. You play black and move first. Place one stone on any empty point, where the lines cross.
 2. Make an unbroken line of five or more of your stones, across, up and down, or diagonally, and you win.
 3. Stones never move and are never taken. If the board fills with no line of five, the game is drawn.
+4. For the serious game, choose Renju under Options: black, who goes first, then has some forbidden moves.
 
-**Source:** Freestyle gomoku on a 15 × 15 board: five or more in a row wins, with none of the restrictions renju later placed on black.
+**Source:** Freestyle gomoku on a 15 × 15 board: five or more in a row wins, with none of the restrictions renju places on black.
 
 ### Rule choices
 
-- **Gomoku:** freestyle: five or more in a row wins, with none of renju's restrictions on black.
+- **Gomoku:** freestyle by default: five or more in a row wins. **Renju**, under Options, follows the basic rules of the Renju International Federation: black needs exactly five, and may not make an overline, a double four or a double three (its clause 9.3, about threes that can never become open fours, is followed too). The forbidden points are closed to black here; in a match, playing on one loses. The opening rules of tournaments are left out.
+
+### Rules
+
+Chosen at the table under Options. Changing it restarts the game.
+
+| Choice | |
+| --- | --- |
+| Freestyle | the default |
+| Renju |  |
 
 ## At the table
 
@@ -87,9 +98,11 @@ Keys, the move list, replays and the guide are the same at every table: see [Vis
 | --- | --- | --- |
 | every game | 58–22 | 20, and 80 from varied openings |
 
-**Game by game:** Every point near the stones ranked by the lines it makes for each side. Sharp hunts for a win by continuous fours, blocks yours, and searches a few moves scored by five-point windows
-
 ## Sources
+
+Checked in [the placard fact-check](../fact-check.md):
+
+- **Claims:** renju's forbidden moves **Source:** Renju International Federation, *The International Rules of Renju*
 
 The sources for every placard are listed in [Historical notes and sources](../sources.md).
 

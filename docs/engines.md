@@ -252,6 +252,7 @@ Saved games store the engine's plain data fields as JSON. Typed-array boards, Se
 | Pope Joan | `popejoan` | Cards: four seats and a dead hand, runs, a staking board | Longest run and honours first; Sharp samples the unseen hands | `passTurn`, `variants`, a `first` getter; runs played out in one move |
 | Nain Jaune | `nainjaune` | Cards: three to eight seats, runs up the ranks in any suit, a board of five compartments | The longest run its hand can play, honours first; Sharp samples the unseen hands | `passTurn`, `seatCounts`, `variants`; runs played out in one move with the follow cards; `moveFacts` names who holds the next rank |
 | Faro | `faro` | Cards: betting against a bank that only deals | None (the bank does not choose) | `solo`, labelled bets on the layout's ranks, coppers and calls |
+| Asalto | `asalto` | Hunt, on the board of Fox and Geese with a fortress | Search (either side) | `variants` (must take, or the huff); `held()`, `STEPS` |
 | Écarté | `ecarte` | Cards: two players, proposals and exchange, a duty to head the trick | Hand worth; Sharp solves sampled deals exactly | a `first` getter, labelled proposals and a marked exchange |
 | Touring | `touring` | Cards: a race to an exact distance, with delays, remedies and a speed limit for every car; two to six seats (seatCounts), partners across sharing a car at four and six, a delay aimed at the car chosen (the move's `on`) | Moving again first, delays when they hurt, the longest mileage that keeps an exact finish (Sharp as Fair) | a `first` getter, a labelled throw-away mode like Gin's knock |
 | Gin Rummy | `gin` | Cards: rummy with knocking | Least deadwood, then a safe discard (Sharp as Fair) | `variants`, a `first` getter, a labelled knock that then takes a card |
@@ -264,6 +265,10 @@ Saved games store the engine's plain data fields as JSON. Typed-array boards, Se
 | The Fifteen Puzzle | `fifteen` | Solo: slide fifteen blocks into order; deals only solvable scrambles (inversions and the gap's row) | Hint only: weighted A* on the Manhattan distance, the path kept while you follow it | `solo`, `variants`, a giveup move; `solvable(t)`, `solve(t)` |
 | The Tower of Hanoi | `hanoi` | Solo: three pegs, three to eight discs | Hint only: the next move of the shortest solution from wherever the discs stand | `solo`, `variants`, a giveup move; `least`, `next()` |
 | Nim | `nim` | Take-away: any number from one heap; normal or misère | Bouton's nim-sum at Sharp, some of the time below | `variants`, `toggles` (misère), `best(pl)` |
+| Agon | `agon` | Placement on 91 hexagons: moves only inwards or round; captured pieces go back to the edge | Search; `distance(pl)` counts the steps still to go | `variants`; `out[pl]` lists captured pieces, put back by moves of kind `back` |
+| Four in a Row | `fourrow` | Dropping, seven by six | A search of its own with a table of positions met (`think`) | `h[col]` balls in a chute; `line` |
+| Bulls and Cows | `bulls` | Deduction: two secret numbers | The numbers that agree with every answer; Sharp splits them finest | `passTurn`, `variants`; `answer(a, b)`; answers come as `moveFacts` |
+| Sugoroku | `sugoroku` | Race, one die | None needed | `autoMove`, `skipTurn`, `extra`; `SPECIAL` |
 | Kayles | `kayles` | Take-away: one pin or two adjoining from a row | Grundy values of the runs (Guy and Smith) at Sharp | `variants`, `grundy(n)`, `value()`, `best(pl)` |
 | Sprouts | `sprouts` | A planar map of spots and polylines; every topologically different move, each routed on a grid (`sptRoutes`), then the drawing relaxed without crossings (`sptRelax`) | Win or loss by search on the topology alone, Grundy values where the game falls into parts | `variants` (2 to 5 spots), `study()`, `route(id)`, `drawn(id)`, `loses(n)`, `grundyOf(n)` |
 | Noughts and Crosses | `noughts` | Three in a row on nine squares; or three men's morris, three marks each and then sliding | Full search; three men's morris solved backwards from every finished position | `variants`, `solved(b, pl)` |
@@ -304,7 +309,7 @@ Saved games store the engine's plain data fields as JSON. Typed-array boards, Se
 | Hex | `hex` | Connection | MCTS with RAVE | `toggles` (the swap rule, off by default), `variants` |
 | Mū tōrere | `mutorere` | Blocking | Search | |
 | Shogi | `shogi` | Chess family | Search | drops |
-| Gomoku | `gomoku` | Placement | Threat search | |
+| Gomoku and Renju | `gomoku` | Placement | Threat search | `variants`; `forbidden(i)`, black's closed points at Renju |
 | Jungle | `jungle` | Animal ranks, rivers and dens | Search | threefold repetition is a draw |
 | Puluc | `puluc` | Race and fight, four maize kernels, stones running at each other from both ends, prisoners carried in towers | Prisoners, safety and the way home; Sharp looks one throw ahead | `steps` for a stack's road, `snapshot`/`restore` for the look ahead |
 | Zohn Ahl | `zohnahl` | Race, four staves, two awls going opposite ways, counters | None needed | `PLAYERS`, `extra` on rethrows, `final` when one side has every counter |

@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.95.0: boards and pencils
+
+The fourth batch of the games visitors would expect to find.
+
+- **Asalto** (19th century, Wing IV): the siege game on the board of Fox and Geese. You lead twenty-four soldiers against two officers in a fortress. The old penalty for a missed capture, the huff, is under Options.
+- **Agon** (1842, Wing V): the Queen's Guards, the first modern game known on hexagons. Bring your queen to the throne with six guards round her.
+- **Four in a Row** (Wing V): balls dropped down seven wooden chutes, and the truth, as far as it is known, about Captain Cook.
+- **Sugoroku** (Wing VI): a picture race for two to four along the fifty-three stations of the Tōkaidō, on a sheet drawn for the hall.
+- **Bulls and Cows** (Wing VII): a duel of secret numbers on squared paper.
+- **Renju** at the Gomoku table, under Options: black's forbidden moves, by the international rules.
+- All five new tables can be played online and with a friend here, and have placards checked against sources, game pages, and print and play.
+
 ## 0.94.0: four national games
 
 The second part of the third batch. All four are games that a whole country plays.

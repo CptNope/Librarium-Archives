@@ -51,7 +51,7 @@ function flyToPlay(stop, dur = 1.4) {
   const yaw = !mine ? 0 : P.seatYaw ? P.seatYaw(mine) : Math.PI, up = V3(0, 1, 0);
   // A card table's view is aimed a little toward the player's own side, so their hand clears the message at
   // the foot of the screen (there is room to spare above the far hand).
-  const center = V3(0, TOP + 0.05, 0.02 + (g.userData.cardTable ? CARD_TABLE_TOWARD : 0));
+  const center = V3(0, TOP + (P.camY || 0.05), 0.02 + (g.userData.cardTable ? CARD_TABLE_TOWARD : P.camZ || 0)); // (camY: a stand that rises from the table; camZ: a board that comes close to its player)
   const pos = center.clone().add(V3(0, Math.sin(elev) * dist, Math.cos(elev) * dist).applyAxisAngle(up, yaw));
   play.camDist = dist;
   return flyTo(g.localToWorld(pos), g.localToWorld(center.clone().add(V3(0, 0, -0.03).applyAxisAngle(up, yaw))), dur);

@@ -2,7 +2,7 @@
 
 # Game by game
 
-One page for each of the hall's **134 exhibits**, 130 of them playable, in the order you walk them. Each page has the placard's history, a diagram of a turn, the rules as the table plays them and where they come from, what the table offers (the Scribe, a friend, Undo, Hint, saved games), how the Scribe plays and how strong it is, and the files that make it.
+One page for each of the hall's **139 exhibits**, 135 of them playable, in the order you walk them. Each page has the placard's history, a diagram of a turn, the rules as the table plays them and where they come from, what the table offers (the Scribe, a friend, Undo, Hint, saved games), how the Scribe plays and how strong it is, and the files that make it.
 
 The pages are written from the code and the other guides by `tools/build-docs.mjs`, so they change when the games do. For the reasoning behind the rule choices see [the exhibits guide](../exhibits.md); for the AI, [the Scribe](../scribe.md).
 
@@ -29,6 +29,7 @@ mindmap
       puluc["Puluc (Bul)"]
     f1["Roll and move on a printed track"]
       goose["Game of the Goose"]
+      sugoroku["Sugoroku (the Tōkaidō)"]
       snakes["Snakes and Ladders"]
       mansion["The Mansion of Happiness"]
       lifegame["Checkered Game of Life"]
@@ -61,6 +62,7 @@ mindmap
       hnefatafl["Hnefatafl"]
       tablut["Tablut"]
       foxgeese["Fox and Geese"]
+      asalto["Asalto"]
       baghchal["Bagh-chal (Tigers and Goats)"]
       adugo["Adugo (Jaguar and Dogs)"]
     f5["Capture games"]
@@ -80,7 +82,9 @@ mindmap
       morabaraba["Morabaraba"]
       dara["Dara"]
       gomoku["Gomoku"]
+      fourrow["Four in a Row"]
       hex["Hex"]
+      agon["Agon (the Queen's Guards)"]
       mutorere["Mū tōrere"]
     f7["Territory and enclosure"]
       go["Weiqi (Go)"]
@@ -88,6 +92,7 @@ mindmap
       reversi["Reversi"]
     f8["Hidden positions"]
       salvo["Salvo"]
+      bulls["Bulls and Cows"]
       kriegspiel["Kriegspiel (chess in the dark)"]
     f9["Running and jumping races"]
       halma["Halma"]
@@ -173,7 +178,7 @@ Dice or sticks decide how far; the first home wins, or the first round the circl
 
 One counter each on a printed course, with squares that help or hinder.
 
-[The Game of the Goose](goose.md) · [Snakes and Ladders](snakes.md) · [The Mansion of Happiness](mansion.md) · [The Checkered Game of Life](lifegame.md) · [The Landlord's Game](landlord.md)
+[The Game of the Goose](goose.md) · [Sugoroku](sugoroku.md) · [Snakes and Ladders](snakes.md) · [The Mansion of Happiness](mansion.md) · [The Checkered Game of Life](lifegame.md) · [The Landlord's Game](landlord.md)
 
 ### Dice games
 
@@ -191,7 +196,7 @@ Armies with a king (or general) to trap, and their cousins: a den to reach, a fl
 
 Unequal sides: a king escaping a larger army, or hunters against a flock.
 
-[Brandubh](brandubh.md) · [Hnefatafl](hnefatafl.md) · [Tablut](tablut.md) · [Fox and Geese](foxgeese.md) · [Bagh-chal](baghchal.md) · [Adugo](adugo.md)
+[Brandubh](brandubh.md) · [Hnefatafl](hnefatafl.md) · [Tablut](tablut.md) · [Fox and Geese](foxgeese.md) · [Asalto](asalto.md) · [Bagh-chal](baghchal.md) · [Adugo](adugo.md)
 
 ### Capture games
 
@@ -203,7 +208,7 @@ Equal armies that take by jumping or by trapping between two.
 
 Make a line, join two edges, or leave the other side with no move.
 
-[Nine Men's Morris](morris.md) · [Noughts and Crosses](noughts.md) · [Morabaraba](morabaraba.md) · [Dara](dara.md) · [Gomoku](gomoku.md) · [Hex](hex.md) · [Mū tōrere](mutorere.md)
+[Nine Men's Morris](morris.md) · [Noughts and Crosses](noughts.md) · [Morabaraba](morabaraba.md) · [Dara](dara.md) · [Gomoku](gomoku.md) · [Four in a Row](fourrow.md) · [Hex](hex.md) · [Agon](agon.md) · [Mū tōrere](mutorere.md)
 
 ### Territory and enclosure
 
@@ -215,7 +220,7 @@ Surround, close in or flip to own the most of the board.
 
 Each side keeps something secret and finds out the other's by firing at it, or by trying moves against an umpire.
 
-[Salvo](salvo.md) · [Kriegspiel](kriegspiel.md)
+[Salvo](salvo.md) · [Bulls and Cows](bulls.md) · [Kriegspiel](kriegspiel.md)
 
 ### Running and jumping races
 
@@ -263,9 +268,9 @@ No dice and nothing hidden: take away, knock down or draw, with a theory that sa
 
 ```mermaid
 pie showData
-    title Rules status of the 134 exhibits
-    "Still played" : 58
-    "Rules survive in print" : 21
+    title Rules status of the 139 exhibits
+    "Still played" : 61
+    "Rules survive in print" : 23
     "Rules reconstructed" : 7
     "Rules survive in writing" : 7
     "Modern reconstruction" : 7
@@ -300,8 +305,8 @@ pie showData
 xychart-beta
     title "Playable tables with each feature"
     x-axis ["Scribe", "Pass-and-play", "Online", "Undo", "Hint", "Saved", "Pack"]
-    y-axis "Tables" 0 --> 130
-    bar [123, 122, 124, 53, 85, 102, 24]
+    y-axis "Tables" 0 --> 135
+    bar [128, 127, 129, 56, 88, 106, 24]
 ```
 
 ## Wing I: The Dawn of Play
@@ -435,11 +440,11 @@ flowchart TB
     end
     subgraph r6[" "]
         direction LR
-        crown["Crown and Anchor<br/>by 1821 CE"] --> oldmaid["Old Maid<br/>1831 CE"] --> ecarte["Écarté<br/>19th century CE"] --> snakes["Snakes and Ladders<br/>18th–19th century CE"] --> bezique["Bézique<br/>1847 CE"]
+        crown["Crown and Anchor<br/>by 1821 CE"] --> oldmaid["Old Maid<br/>1831 CE"] --> asalto["Asalto<br/>19th century CE"] --> ecarte["Écarté<br/>19th century CE"] --> snakes["Snakes and Ladders<br/>18th–19th century CE"]
     end
     subgraph r7[" "]
         direction LR
-        baccarat["Baccarat<br/>1847 CE"] --> ludo["Ludo<br/>1896 CE"] --> mahjong["Mahjong<br/>mid-1800s CE"] --> out(["On to Wing V"])
+        bezique["Bézique<br/>1847 CE"] --> baccarat["Baccarat<br/>1847 CE"] --> ludo["Ludo<br/>1896 CE"] --> mahjong["Mahjong<br/>mid-1800s CE"] --> out(["On to Wing V"])
     end
     r0 --> r1
     r1 --> r2
@@ -483,6 +488,7 @@ flowchart TB
 | [Bell and Hammer](bellhammer.md) | early 1800s CE | Rules survive in print | ✓ | · | ✓ | · | · | ✓ |
 | [Crown and Anchor](crown.md) | by 1821 CE | Still played | ✓ | ✓ | ✓ | · | ✓ | ✓ |
 | [Old Maid](oldmaid.md) | 1831 CE | Still played | ✓ | ✓ | ✓ | · | · | ✓ |
+| [Asalto](asalto.md) | 19th century CE | Rules survive in print | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | [Écarté](ecarte.md) | 19th century CE | Rules survive in print | ✓ | ✓ | ✓ | · | · | ✓ |
 | [Snakes and Ladders](snakes.md) | 18th–19th century CE | Still played today | ✓ | ✓ | ✓ | · | · | · |
 | [Bézique](bezique.md) | 1847 CE | Still played | ✓ | ✓ | ✓ | · | · | ✓ |
@@ -498,27 +504,27 @@ With cheap colour printing, board games became products. Publishers in Salem, Sp
 flowchart TB
     subgraph r0[" "]
         direction LR
-        in(["From Wing IV"]) --> mansion["The Mansion of Happiness<br/>1843 CE"] --> poker["Poker (Draw Poker)<br/>draw poker by 1850 CE"] --> euchre["Euchre<br/>1850s–60s CE"] --> conquian["Conquian<br/>1857 CE"]
+        in(["From Wing IV"]) --> agon["Agon (the Queen's Guards)<br/>1842 CE"] --> mansion["The Mansion of Happiness<br/>1843 CE"] --> poker["Poker (Draw Poker)<br/>draw poker by 1850 CE"] --> euchre["Euchre<br/>1850s–60s CE"]
     end
     subgraph r1[" "]
         direction LR
-        lifegame["Checkered Game of Life<br/>1860 CE"] --> pinochle["Pinochle<br/>late 1800s CE"] --> reversi["Reversi<br/>1883 CE"] --> halma["Halma<br/>1883–84 CE"] --> hearts["Hearts<br/>1880s CE"]
+        conquian["Conquian<br/>1857 CE"] --> lifegame["Checkered Game of Life<br/>1860 CE"] --> pinochle["Pinochle<br/>late 1800s CE"] --> reversi["Reversi<br/>1883 CE"] --> halma["Halma<br/>1883–84 CE"]
     end
     subgraph r2[" "]
         direction LR
-        dotsboxes["Dots and Boxes<br/>late 19th century CE"] --> chinese["Chinese Checkers<br/>1892 CE"] --> kriegspiel["Kriegspiel (chess in the dark)<br/>1899 CE"] --> landlord["The Landlord's Game<br/>1904 CE"] --> touring["Touring<br/>1906 CE"]
+        hearts["Hearts<br/>1880s CE"] --> dotsboxes["Dots and Boxes<br/>late 19th century CE"] --> chinese["Chinese Checkers<br/>1892 CE"] --> kriegspiel["Kriegspiel (chess in the dark)<br/>1899 CE"] --> landlord["The Landlord's Game<br/>1904 CE"]
     end
     subgraph r3[" "]
         direction LR
-        lattaque["L'Attaque<br/>1909 CE"] --> gin["Gin Rummy<br/>1909 CE"] --> belote["Belote<br/>1921 CE"] --> bridge["Contract Bridge<br/>1925 CE"] --> salvo["Salvo<br/>1931 CE"]
+        touring["Touring<br/>1906 CE"] --> lattaque["L'Attaque<br/>1909 CE"] --> gin["Gin Rummy<br/>1909 CE"] --> belote["Belote<br/>1921 CE"] --> bridge["Contract Bridge<br/>1925 CE"]
     end
     subgraph r4[" "]
         direction LR
-        eights["Crazy Eights<br/>1930s CE"] --> spades["Spades<br/>late 1930s CE"] --> canasta["Canasta<br/>1939 CE"] --> kalah["Kalah<br/>1940 CE"] --> hex["Hex<br/>1942 CE"]
+        salvo["Salvo<br/>1931 CE"] --> eights["Crazy Eights<br/>1930s CE"] --> spades["Spades<br/>late 1930s CE"] --> canasta["Canasta<br/>1939 CE"] --> kalah["Kalah<br/>1940 CE"]
     end
     subgraph r5[" "]
         direction LR
-        pig["Pig<br/>1945 CE"] --> shutbox["Shut the Box<br/>by 1958 CE"] --> out(["On to Wing VI"])
+        hex["Hex<br/>1942 CE"] --> pig["Pig<br/>1945 CE"] --> fourrow["Four in a Row<br/>a patent of 1946"] --> shutbox["Shut the Box<br/>by 1958 CE"] --> out(["On to Wing VI"])
     end
     r0 --> r1
     r1 --> r2
@@ -529,6 +535,7 @@ flowchart TB
 
 | Exhibit | Date | Rules | Scribe | Pass-and-play | Online | Undo | Hint | Saved |
 | --- | --- | --- | :---: | :---: | :---: | :---: | :---: | :---: |
+| [Agon](agon.md) | 1842 CE | Rules survive in print | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | [The Mansion of Happiness](mansion.md) | 1843 CE | Rules survive in print | ✓ | ✓ | ✓ | · | · | · |
 | [Poker](poker.md) | draw poker by 1850 CE | Rules survive in print | ✓ | ✓ | ✓ | · | · | ✓ |
 | [Euchre](euchre.md) | 1850s–60s CE | Still played | ✓ | ✓ | ✓ | · | · | ✓ |
@@ -554,6 +561,7 @@ flowchart TB
 | [Kalah](kalah.md) | 1940 CE | Rules survive in print | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | [Hex](hex.md) | 1942 CE | Rules survive in print | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | [Pig](pig.md) | 1945 CE | Still played | ✓ | ✓ | ✓ | · | ✓ | ✓ |
+| [Four in a Row](fourrow.md) | a patent of 1946 | Still played | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | [Shut the Box](shutbox.md) | by 1958 CE | Still played | ✓ | ✓ | ✓ | · | ✓ | ✓ |
 
 ## Wing VI: Games of the World
@@ -564,31 +572,35 @@ The other wings follow one long road, from Egypt and Mesopotamia through Europe 
 flowchart TB
     subgraph r0[" "]
         direction LR
-        in(["From Wing V"]) --> mutorere["Mū tōrere<br/>first described in 1917"] --> shogi["Shogi (Japanese Chess)<br/>oldest pieces c. 1058 CE"] --> gomoku["Gomoku<br/>named renju in 1899"] --> koikoi["Hanafuda (Koi-koi)<br/>by 1816 CE (Edo period)"]
+        in(["From Wing V"]) --> mutorere["Mū tōrere<br/>first described in 1917"] --> shogi["Shogi (Japanese Chess)<br/>oldest pieces c. 1058 CE"] --> gomoku["Gomoku<br/>named renju in 1899"] --> sugoroku["Sugoroku (the Tōkaidō)<br/>by c. 1700 CE"]
     end
     subgraph r1[" "]
         direction LR
-        ganjifa["Ganjifa<br/>16th century CE"] --> madiao["Ma Diao<br/>by c. 1600 CE"] --> tiengow["Tien Gow (Chinese dominoes)<br/>rules written c. 1610 CE"] --> sicbo["Sic Bo<br/>traditional"] --> teenpatti["Teen Patti<br/>traditional"]
+        koikoi["Hanafuda (Koi-koi)<br/>by 1816 CE (Edo period)"] --> ganjifa["Ganjifa<br/>16th century CE"] --> madiao["Ma Diao<br/>by c. 1600 CE"] --> tiengow["Tien Gow (Chinese dominoes)<br/>rules written c. 1610 CE"] --> sicbo["Sic Bo<br/>traditional"]
     end
     subgraph r2[" "]
         direction LR
-        doudizhu["Dou Dizhu<br/>20th century CE"] --> makruk["Makruk<br/>traditional"] --> sholo["Sixteen Soldiers (Sholo Guti)<br/>recorded in 1909"] --> baghchal["Bagh-chal (Tigers and Goats)<br/>traditional"] --> jungle["Jungle (Dou Shou Qi)<br/>20th century"]
+        teenpatti["Teen Patti<br/>traditional"] --> doudizhu["Dou Dizhu<br/>20th century CE"] --> makruk["Makruk<br/>traditional"] --> sholo["Sixteen Soldiers (Sholo Guti)<br/>recorded in 1909"] --> baghchal["Bagh-chal (Tigers and Goats)<br/>traditional"]
     end
     subgraph r3[" "]
         direction LR
-        zohnahl["Zohn Ahl<br/>recorded in the 1890s"] --> puluc["Puluc (Bul)<br/>recorded in 1906"] --> dudo["Liar's Dice (Dudo)<br/>traditional"] --> truco["Truco<br/>traditional"] --> generala["Generala<br/>traditional"]
+        jungle["Jungle (Dou Shou Qi)<br/>20th century"] --> zohnahl["Zohn Ahl<br/>recorded in the 1890s"] --> puluc["Puluc (Bul)<br/>recorded in 1906"] --> dudo["Liar's Dice (Dudo)<br/>traditional"] --> truco["Truco<br/>traditional"]
     end
     subgraph r4[" "]
         direction LR
-        adugo["Adugo (Jaguar and Dogs)<br/>traditional"] --> sungka["Sungka<br/>traditional"] --> konane["Kōnane<br/>by 1778–79"] --> surakarta["Surakarta<br/>first published in 1970"] --> yut["Yut Nori<br/>traditional"]
+        generala["Generala<br/>traditional"] --> adugo["Adugo (Jaguar and Dogs)<br/>traditional"] --> sungka["Sungka<br/>traditional"] --> konane["Kōnane<br/>by 1778–79"] --> surakarta["Surakarta<br/>first published in 1970"]
     end
     subgraph r5[" "]
         direction LR
-        janggi["Janggi<br/>traditional"] --> fanorona["Fanorona<br/>traditional"] --> bao["Bao<br/>in verse by the 1820s"] --> morabaraba["Morabaraba<br/>traditional"] --> dara["Dara<br/>traditional"]
+        yut["Yut Nori<br/>traditional"] --> janggi["Janggi<br/>traditional"] --> fanorona["Fanorona<br/>traditional"] --> bao["Bao<br/>in verse by the 1820s"] --> morabaraba["Morabaraba<br/>traditional"]
     end
     subgraph r6[" "]
         direction LR
-        seega["Seega<br/>recorded in the 1820s"] --> tab["Tâb<br/>recorded in the 1820s"] --> nard["Nard (Long Nardy)<br/>traditional"] --> toguz["Toguz Korgool<br/>traditional"] --> out(["The lectern"])
+        dara["Dara<br/>traditional"] --> seega["Seega<br/>recorded in the 1820s"] --> tab["Tâb<br/>recorded in the 1820s"] --> nard["Nard (Long Nardy)<br/>traditional"] --> toguz["Toguz Korgool<br/>traditional"]
+    end
+    subgraph r7[" "]
+        direction LR
+        out(["The lectern"])
     end
     r0 --> r1
     r1 --> r2
@@ -596,6 +608,7 @@ flowchart TB
     r3 --> r4
     r4 --> r5
     r5 --> r6
+    r6 --> r7
 ```
 
 | Exhibit | Date | Rules | Scribe | Pass-and-play | Online | Undo | Hint | Saved |
@@ -603,6 +616,7 @@ flowchart TB
 | [Mū tōrere](mutorere.md) | first described in 1917 | Still played | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | [Shogi](shogi.md) | oldest pieces c. 1058 CE | Still played | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | [Gomoku](gomoku.md) | named renju in 1899 | Still played | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| [Sugoroku](sugoroku.md) | by c. 1700 CE | Still played | ✓ | ✓ | ✓ | · | · | · |
 | [Hanafuda](koikoi.md) | by 1816 CE (Edo period) | Still played | ✓ | ✓ | ✓ | · | ✓ | · |
 | [Ganjifa](ganjifa.md) | 16th century CE | Rules partly reconstructed | ✓ | ✓ | ✓ | · | · | ✓ |
 | [Ma Diao](madiao.md) | by c. 1600 CE | Rules partly reconstructed | ✓ | ✓ | ✓ | · | · | ✓ |
@@ -646,11 +660,11 @@ flowchart TB
     end
     subgraph r1[" "]
         direction LR
-        hanoi["Tower of Hanoi<br/>1883 CE"] --> nim["Nim<br/>named 1901 CE"] --> kayles["Kayles<br/>1907 CE"] --> sprouts["Sprouts<br/>1967 CE"] --> sim["Sim<br/>1969 CE"]
+        hanoi["Tower of Hanoi<br/>1883 CE"] --> nim["Nim<br/>named 1901 CE"] --> kayles["Kayles<br/>1907 CE"] --> bulls["Bulls and Cows<br/>traditional"] --> sprouts["Sprouts<br/>1967 CE"]
     end
     subgraph r2[" "]
         direction LR
-        out(["On to Wing undefined"])
+        sim["Sim<br/>1969 CE"] --> out(["On to Wing undefined"])
     end
     r0 --> r1
     r1 --> r2
@@ -665,6 +679,7 @@ flowchart TB
 | [The Tower of Hanoi](hanoi.md) | 1883 CE | Still sold | · | · | · | ✓ | ✓ | ✓ |
 | [Nim](nim.md) | named 1901 CE | Still played | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | [Kayles](kayles.md) | 1907 CE | Rules survive in print | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| [Bulls and Cows](bulls.md) | traditional | Still played | ✓ | ✓ | ✓ | · | · | ✓ |
 | [Sprouts](sprouts.md) | 1967 CE | Still played | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | [Sim](sim.md) | 1969 CE | Still played | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 

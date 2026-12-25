@@ -5,14 +5,14 @@
 // Each exhibit (by its stop id) in one family. Display-only exhibits are included.
 export const FAMILIES = [
   ['Race games', 'Dice or sticks decide how far; the first home wins, or the first round the circle often enough.', ['senet', 'mehen', 'ur', 'hounds', 'liubo', 'xii', 'patolli', 'tables', 'nard', 'pachisi', 'ludo', 'yut', 'tab', 'zohnahl', 'puluc']],
-  ['Roll and move on a printed track', 'One counter each on a printed course, with squares that help or hinder.', ['goose', 'snakes', 'mansion', 'lifegame', 'landlord']],
+  ['Roll and move on a printed track', 'One counter each on a printed course, with squares that help or hinder.', ['goose', 'sugoroku', 'snakes', 'mansion', 'lifegame', 'landlord']],
   ['Dice games', 'The dice themselves, betting and bluffing on them, and filling a card with them.', ['basur', 'dice', 'bellhammer', 'dudo', 'generala', 'shutbox', 'pig']],
   ['The chess family', 'Armies with a king (or general) to trap, and their cousins: a den to reach, a flag to take.', ['chaturanga', 'shatranj', 'xiangqi', 'chaturaji', 'lewis', 'courier', 'fourseasons', 'newqueen', 'shogi', 'makruk', 'janggi', 'jungle', 'lattaque', 'rithmo']],
-  ['Hunt and tafl games', 'Unequal sides: a king escaping a larger army, or hunters against a flock.', ['brandubh', 'hnefatafl', 'tablut', 'foxgeese', 'baghchal', 'adugo']],
+  ['Hunt and tafl games', 'Unequal sides: a king escaping a larger army, or hunters against a flock.', ['brandubh', 'hnefatafl', 'tablut', 'foxgeese', 'asalto', 'baghchal', 'adugo']],
   ['Capture games', 'Equal armies that take by jumping or by trapping between two.', ['petteia', 'latrunculi', 'seega', 'sholo', 'alquerque', 'draughts', 'idraughts', 'fanorona', 'konane', 'surakarta']],
-  ['Alignment, connection and blocking', 'Make a line, join two edges, or leave the other side with no move.', ['morris', 'noughts', 'morabaraba', 'dara', 'gomoku', 'hex', 'mutorere']],
+  ['Alignment, connection and blocking', 'Make a line, join two edges, or leave the other side with no move.', ['morris', 'noughts', 'morabaraba', 'dara', 'gomoku', 'fourrow', 'hex', 'agon', 'mutorere']],
   ['Territory and enclosure', 'Surround, close in or flip to own the most of the board.', ['go', 'dotsboxes', 'reversi']],
-  ['Hidden positions', 'Each side keeps something secret and finds out the other\'s by firing at it, or by trying moves against an umpire.', ['salvo', 'kriegspiel']],
+  ['Hidden positions', 'Each side keeps something secret and finds out the other\'s by firing at it, or by trying moves against an umpire.', ['salvo', 'bulls', 'kriegspiel']],
   ['Running and jumping races', 'Move a whole army across the board by steps and chains of hops.', ['halma', 'chinese']],
   ['Mancala', 'Sow seeds round a row of pits and capture by count.', ['oware', 'kalah', 'bao', 'toguz', 'sungka']],
   ['Games against the luck of the draw', 'A wheel, three dice or a bag of numbers decides; the players only stake or listen.', ['roulette', 'craps', 'crown', 'sicbo', 'lotto']],
@@ -24,6 +24,7 @@ export const FAMILIES = [
 
 // Other names an exhibit goes by in docs/exhibits.md and docs/scribe.md, beyond its title and its engine's name.
 export const ALIASES = {
+  asalto: ['Asalto', 'Assault', 'German Tactics', 'Officers and Sepoys'], agon: ['Agon', 'Queen\'s Guard', 'Queen\'s Guards'], fourrow: ['Four in a Row', 'Captain\'s Mistress'], bulls: ['Bulls and Cows', 'MOO'], sugoroku: ['Sugoroku', 'E-sugoroku', '双六'],
   belote: ['Belote', 'Belotte'], canasta: ['Canasta'], teenpatti: ['Teen Patti', 'Flush', 'Flash'], doudizhu: ['Dou Dizhu', 'Fight the Landlord', '斗地主'],
   oldmaid: ['Old Maid', 'Black Peter', 'Schwarzer Peter', 'Vieux garçon'], eights: ['Crazy Eights', 'Mau-Mau', 'Switch'], briscola: ['Briscola'], truco: ['Truco'],
   craps: ['Craps'], crown: ['Crown and Anchor'], sicbo: ['Sic Bo', 'Dai siu', 'Tai sai'], pig: ['Pig'], baccarat: ['Baccarat', 'Chemin de fer', 'Punto banco'],
@@ -231,6 +232,48 @@ export const FLOWS = {
     S(["Two to five spots on a sheet"]) --> M{"Can you draw a line that crosses nothing, between spots with a life left?"}
     M -->|yes| L["Draw it, and put a new spot on it"] --> O["The other player's turn"] --> M
     M -->|no| X(["You lose: whoever drew the last line wins"])`,
+  asalto: `flowchart TD
+    S(["Your soldiers move first"]) --> G["A soldier steps towards the fortress"]
+    G --> P{"Nine points filled, or both officers shut in?"}
+    P -->|yes| SW(["The soldiers win"])
+    P -->|no| F{"Can an officer take?"}
+    F -->|"yes: it must"| J["It jumps, and may keep jumping"] --> T
+    F -->|no| M["An officer moves along any line"] --> T{"Fewer than nine soldiers, or none can move?"}
+    T -->|yes| OW(["The officers win"])
+    T -->|no| G`,
+  agon: `flowchart TD
+    S(["Your turn"]) --> C{"Is a piece of yours captured?"}
+    C -->|yes| B["Put one back: the queen first, anywhere; a guard at the edge"] --> K
+    C -->|no| M["Move one piece one step, inwards or round its ring"] --> K{"An enemy between two of yours, in line?"}
+    K -->|yes| T["It is captured"] --> W
+    K -->|no| W{"Your six guards round the throne?"}
+    W -->|"yes, and your queen on it"| X(["You win"])
+    W -->|"yes, but no queen"| L(["You lose"])
+    W -->|no| O["The other player's turn"] --> S`,
+  fourrow: `flowchart TD
+    S(["Your turn"]) --> D["Drop a ball down a chute with room"]
+    D --> F{"Four in a row?"}
+    F -->|yes| X(["You win"])
+    F -->|no| E{"All forty-two places full?"}
+    E -->|yes| N(["A draw"])
+    E -->|no| O["The other player's turn"] --> S`,
+  bulls: `flowchart TD
+    S(["Each side writes a secret number"]) --> G["Guess the other's number"]
+    G --> A["The answer: bulls for right places, cows for wrong ones"]
+    A --> O["The other side guesses"] --> R{"Was either right?"}
+    R -->|no| G
+    R -->|one| X(["Whoever found it wins"])
+    R -->|both| D(["A draw"])`,
+  sugoroku: `flowchart TD
+    S(["Your turn"]) --> W{"Held at a station?"}
+    W -->|yes| O["Miss this turn"] --> N["The next player"] --> S
+    W -->|no| T["Throw one die and move along the road"]
+    T --> K{"Where?"}
+    K -->|Mariko| T
+    K -->|"a ferry"| F["On to the next station"] --> N
+    K -->|"a barrier, a river, a wrong road"| B["Lose a turn, or go back"] --> N
+    K -->|"any other station"| N
+    K -->|"Kyoto, exactly"| X(["Agari: you win"])`,
   belote: `flowchart TD
     S(["Five cards each, and one turned up"]) --> B{"Does anyone take it?"}
     B -->|"take, or name another suit"| D["The rest are dealt: eight each"]
@@ -1035,6 +1078,7 @@ export const WIN = {
   makruk: 'Checkmate', yut: 'All four pieces home (at four, your team\'s)', janggi: 'Checkmate', fanorona: 'Every enemy stone taken', nard: 'All fifteen borne off',
   tab: 'Every Scribe piece taken', chaturanga: 'Checkmate, stalemate, or a bare raja',
   nim: 'The last counter (in the misère game, the Scribe takes it)', kayles: 'The last pin knocked down', sprouts: 'The last line drawn', sim: 'The Scribe closes a triangle of its own colour',
+  asalto: 'The fortress filled, or held', agon: 'Your queen on the throne, with six guards round her', fourrow: 'Four of your balls in a row', bulls: 'The secret number in fewer guesses', sugoroku: 'First to Kyoto',
   belote: 'First side to 500, or 1,000', canasta: 'The higher score after one hand, or first to 5,000', teenpatti: 'The most chips after ten deals, or twenty', doudizhu: 'The most points after four deals, or eight',
   oldmaid: 'Nobody: the one left with the odd queen loses', eights: 'The lowest score when someone reaches 100', briscola: 'More than 60 of the 120 points', truco: 'First to 15, or 30',
   crown: 'The fuller purse after twelve throws', sicbo: 'The fuller purse after twelve throws', craps: 'The fuller purse after ten games', pig: 'First to 100', baccarat: 'The fuller purse after sixteen deals',
@@ -1052,6 +1096,11 @@ export const NOTES = {
   nim: 'At Sharp the Scribe plays Bouton\'s rule exactly: it leaves the heaps with an even count in every binary column (the nim-sum zero), and near the misère end it leaves an odd number of single counters. Gentle and Fair play the rule some of the time.',
   kayles: 'At Sharp the Scribe adds up the Grundy values of the runs of pins (the theory Guy and Smith worked out in 1956) and knocks down the pin or pair that leaves zero, whenever it can. Gentle and Fair do so some of the time.',
   sprouts: 'The Scribe looks only at which spots can still reach which. That makes the whole game small enough to search to the end, even from five spots, so at Sharp it always draws a winning line when there is one. Fair does so seven times in ten and Gentle three, and otherwise they draw any line.',
+  asalto: 'The Scribe looks ahead, further the longer it is given to think. For the soldiers it counts men, ground gained and points held in the fortress. For the officers it counts soldiers taken, and how many stand where they could be. The officers have the easier side: with the Scribe at Fair on both, they won 45 games in 60. Take the soldiers for a challenge.',
+  agon: 'The Scribe counts the steps its queen and guards still have to go, each guard towards the place it is best put to fill. When an enemy guard holds one of those places it sends a guard round behind it, to capture it against its own queen. It looks a few turns ahead, and further at Sharp. Gentle plays one move in four without thinking.',
+  fourrow: 'Sharp has a search of its own, fast enough to see the end of the game from about the middle. Before that it values threes whose empty place it will be the one to fill. It may still be beaten from the first move, but only by faultless play. Fair looks four moves ahead, and Gentle drops three balls in ten at random.',
+  bulls: 'The Scribe knows only its own guesses and their answers. Fair guesses any number that agrees with all of them, and Gentle with the last two only. Sharp chooses the guess whose answers would split what is left into the most parts, even if that guess cannot be right. It does not look at your number.',
+  sugoroku: 'Nothing to decide: the die does it all, at every level.',
   belote: 'Sharp deals out the cards it cannot see sixty ways, leaving out any suit a player has shown they do not have, and plays each deal to the end for every card it could play. It judges its bids the same way. Fair leads trumps when its side took, cashes its winners and gives its partner points. Gentle plays nearly half its cards at random. The Scribe does not look at your hand, nor at your partner\'s.',
   canasta: 'The levels follow the same plan: natural melds first, wild cards kept to finish a canasta, and a discard that is least use to you. Sharp counts how many of each rank are still unseen before it lets one go, and leaves small piles alone, which won it 63 games in 100 against Fair. Gentle throws cards away without much thought.',
   teenpatti: 'The Scribe does not look at its own cards until it says so, and plays blind only while the stake is one chip. After that it weighs its hand against all 22,100 others. Sharp assumes that players who have looked and stayed hold better hands than most, more so as the stake climbs, and asks more before it calls; now and then it bluffs. Fair allows for less, and Gentle guesses.',

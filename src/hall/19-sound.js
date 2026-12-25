@@ -67,7 +67,7 @@ const sfx = (() => {
       if (!ready() || !m || m.pass || g.id === 'tarocchi') return;
       const caps = (res && ((res.caps && res.caps.length) || (res.boxes && res.boxes.length))) || 0;
       if (g.id === 'go') { burst(0, { dur: 0.04, freq: 3200, q: 5, gain: 0.45 }); tone(0, { freq: 1900, dur: 0.05, gain: 0.08 }); }
-      else if (g.id === 'dotsboxes' || (g.id === 'salvo' && m.kind === 'shot')) burst(0, { dur: 0.16, freq: 5000, q: 0.8, gain: 0.12, type: 'highpass' });
+      else if (g.id === 'dotsboxes' || (g.id === 'salvo' && m.kind === 'shot') || (g.id === 'bulls' && m.kind === 'ask')) burst(0, { dur: 0.16, freq: 5000, q: 0.8, gain: 0.12, type: 'highpass' });
       // A hit at Salvo: a dull boom under the pencil stroke.
       if (g.id === 'salvo' && res && res.shot && res.shot.hit) { tone(0.05, { freq: 70, dur: res.shot.sunk ? 0.7 : 0.35, gain: 0.3, type: 'sine', bend: 0.6 }); burst(0.05, { dur: res.shot.sunk ? 0.5 : 0.25, freq: 300, q: 0.7, gain: 0.35 }); }
       else if (g.id === 'reversi') { tone(0, { freq: 520, dur: 0.07, gain: 0.12, type: 'triangle' }); burst(0, { dur: 0.03, freq: 2600, q: 3, gain: 0.25 }); }
@@ -134,7 +134,9 @@ const HOTSEAT = new Set(['gin', 'ecarte', 'scopa', 'cassino', 'conquian', 'pique
   // Wing VII's games for two
   'nim', 'kayles', 'sprouts', 'sim',
   // the games everybody knows
-  'noughts', 'shutbox', 'roulette', 'lotto', 'craps', 'crown', 'sicbo', 'pig', 'baccarat', 'briscola', 'truco', 'canasta']);
+  'noughts', 'shutbox', 'roulette', 'lotto', 'craps', 'crown', 'sicbo', 'pig', 'baccarat', 'briscola', 'truco', 'canasta',
+  // boards and pencils
+  'asalto', 'agon', 'fourrow', 'bulls', 'sugoroku']);
 // (At Faro a second punter may be a friend; alone at the table there is nobody to choose.)
 const friendOn = g => HOTSEAT.has(g.id) && ((store.opponent || {})[g.id] === 'friend') && !(g.playersDefault && playersChosen(g).n < 2);
 /* Tables where the number of players is chosen (an engine with maxPlayers): how many play, and for each seat

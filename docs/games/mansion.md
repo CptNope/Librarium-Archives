@@ -4,7 +4,7 @@
 
 **Wing V · The Modern Board Game** · 1843 CE · Salem, Massachusetts
 
-[← Mahjong](mahjong.md) · [All games](README.md) · [Poker →](poker.md)
+[← Agon](agon.md) · [All games](README.md) · [Poker →](poker.md)
 
 | | |
 | --- | --- |

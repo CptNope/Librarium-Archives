@@ -4,7 +4,7 @@
 
 **Wing VII · Games of Reason** · 1907 CE · England · Henry Ernest Dudeney
 
-[← Nim](nim.md) · [All games](README.md) · [Sprouts →](sprouts.md)
+[← Nim](nim.md) · [All games](README.md) · [Bulls and Cows →](bulls.md)
 
 | | |
 | --- | --- |
