@@ -166,7 +166,7 @@ Its measurements drive the layout rules in the stylesheet:
 
 `node tools/build-pnp.mjs` writes a PDF for every playable table into `dist/print/`, on US Letter and on A4 (`<exhibit>-letter.pdf`, `<exhibit>-a4.pdf`). `node tools/build-pnp.mjs ur hearts` builds only those. Each placard's Print and play link points to them under `print/` beside the site, and so does each game page.
 
-Building them all takes about half an hour, so they have their own workflow, `print.yml`. It builds them, zips them, and publishes the zip on the GitHub Release named **print-and-play**, replacing the one before. Then it starts the Pages deploy, which downloads the zip and serves the PDFs under `print/`. Every other deploy downloads the same zip, so it takes a minute or two instead of forty.
+Building them all takes about half an hour, so they have their own workflow, `print.yml`. It builds them, zips them, and publishes the zip on the GitHub Release named **print-and-play**, replacing the one before. Then it starts the Pages deploy, which downloads the zip and serves the PDFs under `print/`. Every other deploy downloads the same zip, so it takes a minute or two instead of forty. That second deploy is of a commit that is live already, so `pages.yml` gives it a name of its own; without one, GitHub reports success and changes nothing.
 
 `print.yml` runs when the print tools change (`tools/pnp/`, `tools/build-pnp.mjs`, `tools/fetch-fonts.mjs`, `src/hall/26b-print-art.js`), every Monday, and by hand. After a change to how a table's cards, tiles or pieces are drawn, run it from the Actions tab (**Print-and-play PDFs › Run workflow**) so that the PDFs match the hall. Until the release first exists, the Pages deploy builds the PDFs itself, as it used to.
 
