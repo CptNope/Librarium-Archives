@@ -211,7 +211,7 @@ flowchart LR
     subgraph ci["ci.yml"]
         direction TB
         t1["Syntax check<br/>rules.js, archives.js"] --> t2["npm test"] --> t3["build:artifact"]
-        e1["fetch three.js r128"] --> e2["build:artifact"] --> e3["Playwright + Chromium"] --> e4["npm run test:e2e"] --> e5[["upload<br/>browser-screenshots"]]
+        e1["fetch three.js r128"] --> e2["build:artifact"] --> e3["Playwright + Chromium"] --> e4["npm run test:e2e<br/>in four shards"] --> e5[["upload<br/>browser-screenshots-1 to 4"]]
         p1["fetch three.js r128"] --> p2["build:wp"] --> p3["PHP lint"] --> p4["render and sanitise tests"] --> p5["three.js bundled?"] --> p6[["upload<br/>librarium-archives-plugin"]]
     end
     main(["push to main"]) --> pages
@@ -229,7 +229,7 @@ flowchart LR
 
 - **GitHub Pages** deploys `main` on every push. It doesn't run the tests itself: CI runs them on the same push. In the repository's **Settings › Pages**, set **Source** to **GitHub Actions** once.
 - **Print-and-play PDFs** (`print.yml`) builds the PDFs and publishes them on the **print-and-play** release, then deploys the site again with them. See [Print and play](#print-and-play).
-- **CI** runs on every push and pull request. It uploads the plugin zip as the `librarium-archives-plugin` artifact and the browser tests' screenshots as `browser-screenshots`.
+- **CI** runs on every push and pull request. It uploads the plugin zip as the `librarium-archives-plugin` artifact and the browser tests' screenshots as `browser-screenshots-1` to `-4`: the browser tests are split over four jobs (`E2E_SHARD=2/4`), so each test has to stand by itself.
 - **Online server** (`online.yml`) runs when the server, the rules or the online tests change: a local server and players as WebSockets (`npm run test:online`), in a few minutes.
 - **Online in the browser** (`online-browser.yml`) runs the hall in Chromium against a local server (`npm run test:online -- --e2e-only`). The tests are split across four jobs that run side by side, each taking every fourth test (`--shard=2/4`, which sets `E2E_SHARD`). It runs when the online page (`src/hall/23b-online.js`), the server or these tests change, every night on `main`, and by hand from the Actions tab. A change to a table's own drawing can still break online play, and the nightly run is what catches it.
 

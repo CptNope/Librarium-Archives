@@ -1,11 +1,12 @@
 // Browser tests for the Archives: the hall loads, and the systems that span every table still hold up.
 //
 //   npm run test:e2e            (needs Playwright and its Chromium: see docs/development.md)
+//   E2E_SHARD=2/4 npm run test:e2e   (a quarter of the tests, as CI runs them, one job for each)
 //
 // They drive the page through its debug API (index.html?debug exposes window.__archives) instead of
 // clicking the 3D view, and run in a software-rendered browser, so every wait is generous. Screenshots
 // land in test-results/ and are kept by CI.
-import { test, before, after } from 'node:test';
+import { test as nodeTest, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { readFileSync, existsSync, createReadStream, mkdirSync, statSync } from 'node:fs';
@@ -19,6 +20,9 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const OUT = join(ROOT, 'test-results'); mkdirSync(OUT, { recursive: true });
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.mp3': 'audio/mpeg' };
 const LONG = 300000;
+// CI splits the tests over several jobs (E2E_SHARD=2/4: the second of every four). Each test must stand by itself.
+const [SHARD, SHARDS] = (process.env.E2E_SHARD || '1/1').split('/').map(Number); let nth = 0;
+const test = (name, opts, fn) => (nth++ % SHARDS === SHARD - 1 ? nodeTest(name, opts, fn) : nodeTest.skip(`${name} (in shard ${((nth - 1) % SHARDS) + 1} of ${SHARDS})`, opts, fn));
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 let server, browser, page, base;
@@ -141,19 +145,24 @@ test('a placard has only its Play button below; print and play is in the lobby v
 });
 
 test('WASD walks and the arrows look; the controls can swap them for a southpaw', { timeout: LONG }, async () => {
-  const hold = async (key, ms = 400) => { await page.keyboard.down(key); await sleep(ms); await page.keyboard.up(key); await sleep(150); };
+  // A key is held until the view has turned or walked far enough, or ten seconds: on a busy machine the first frames are slow.
+  const hold = async key => {
+    const c = await at(); await page.keyboard.down(key);
+    await page.waitForFunction(c => { const k = window.__archives.cam; return Math.abs(k.yaw - c.yaw) > 0.06 || Math.hypot(k.pos.x - c.x, k.pos.z - c.z) > 0.12; }, c, { timeout: 10000 }).catch(() => {});
+    await page.keyboard.up(key); await sleep(150);
+  };
   const at = () => page.evaluate(() => { const c = window.__archives.cam; return { z: c.pos.z, x: c.pos.x, yaw: c.yaw }; });
   // Each check starts facing down the open aisle with nothing focused, so a wall or a desk never stops the walk.
   const reset = () => page.evaluate(() => { const A = window.__archives; A.cam.yaw = 0; A.cam.pitch = 0; A.cam.pos.x = 0; A.keys.clear(); document.activeElement && document.activeElement.blur(); });
   await page.evaluate(() => { const A = window.__archives; A.leaveGame(); A.jump('hall'); A.setControls({ keys: 'wasd' }); document.activeElement && document.activeElement.blur(); });
   await reset(); let a = await at(); await hold('ArrowLeft'); let b = await at();
   assert.ok(b.yaw > a.yaw + 0.05 && Math.abs(b.z - a.z) < 0.05, `the left arrow turns: ${JSON.stringify([a, b])}`);
-  await reset(); a = await at(); await hold('KeyW', 600); b = await at();
+  await reset(); a = await at(); await hold('KeyW'); b = await at();
   assert.ok(Math.hypot(b.x - a.x, b.z - a.z) > 0.1 && Math.abs(b.yaw - a.yaw) < 0.01, 'W walks');
   await page.evaluate(() => window.__archives.setControls({ keys: 'arrows' }));
   await reset(); a = await at(); await hold('KeyA'); b = await at();
   assert.ok(b.yaw > a.yaw + 0.05, 'southpaw: A turns');
-  await reset(); a = await at(); await hold('ArrowUp', 600); b = await at();
+  await reset(); a = await at(); await hold('ArrowUp'); b = await at();
   assert.ok(Math.hypot(b.x - a.x, b.z - a.z) > 0.1, 'southpaw: the up arrow walks');
   await page.evaluate(() => window.__archives.setControls({ keys: 'wasd' }));
 });
@@ -1065,4 +1074,4 @@ test('the published site works offline once it has loaded', { timeout: LONG * 2 
   await ctx.close();
 });
 
-test('no page errors along the way', () => { assert.deepEqual(errors, []); });
+nodeTest('no page errors along the way', () => { assert.deepEqual(errors, []); });
