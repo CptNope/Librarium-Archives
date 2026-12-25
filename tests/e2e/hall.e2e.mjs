@@ -927,7 +927,7 @@ test('boards and pencils: Asalto, Agon, Four in a Row, Bulls and Cows, Sugoroku,
     await page.evaluate(() => document.activeElement && document.activeElement.blur()); await page.keyboard.press('ArrowRight'); await page.keyboard.press('ArrowUp'); const key = await aim(); assert.ok(key[1] > was[1] && key[2] > was[2]);
     await page.evaluate(() => document.getElementById('lm-hintBtn').click()); await page.waitForFunction(() => /would aim like this/.test(document.getElementById('lm-msg').textContent), null, { polling: 200, timeout: LONG });
     await page.evaluate(() => document.getElementById('lm-flickGo').click()); await page.waitForFunction(() => { const G = window.__archives.play.game; return !!G.last; }, null, { polling: 200, timeout: LONG });
-    assert.ok(await page.evaluate(() => { const P = window.__archives.play, G = P.game; return P.P.list.length === (G.discs || G.men).length; })); await leave();
+    await page.waitForFunction(() => { const P = window.__archives.play, G = P.game; return P.P.list.length === (G.discs || G.men).length; }, null, { polling: 200, timeout: 20000 }); await leave(); // the table shows what the rules have, once the discs are still
   }
   // Renju, at the Gomoku table: a point black may not play has no ring.
   await sit('gomoku'); await sleep(1500); await yourTurn(); assert.ok(await page.evaluate(() => { const G = window.__archives.play.game; G.setVariant('renju'); G.b.fill(0); for (const [r, c] of [[7, 5], [7, 6], [5, 7], [6, 7]]) G.b[r * 15 + c] = 1; G.ply = 8; const ok = !G.legal(0).some(m => m.at === 7 * 15 + 7); G.setVariant('free'); return ok && G.legal(0).some(m => m.at === 7 * 15 + 7); })); await leave();
