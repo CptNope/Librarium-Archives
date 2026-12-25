@@ -4,7 +4,7 @@
 
 **Wing VI · Games of the World** · traditional · South America · the Andes
 
-[← Puluc](puluc.md) · [All games](README.md) · [Generala →](generala.md)
+[← Puluc](puluc.md) · [All games](README.md) · [Truco →](truco.md)
 
 | | |
 | --- | --- |

@@ -4,7 +4,7 @@
 
 **Wing IV · Printed Boards and Parlour Tables** · 19th century CE · France, the salons and the clubs
 
-[← Crown and Anchor](crown.md) · [All games](README.md) · [Snakes and Ladders →](snakes.md)
+[← Old Maid](oldmaid.md) · [All games](README.md) · [Snakes and Ladders →](snakes.md)
 
 | | |
 | --- | --- |

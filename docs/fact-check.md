@@ -188,6 +188,24 @@ The patent and Wikipedia's card counts agree on the 1906 pack, and Wikipedia giv
 - [Touring](https://healthy.uwaterloo.ca/museum/VirtualExhibits/CardGames/Touring/index.html), University of Waterloo, Elliott Avedon Museum and Archive of Games
 - [Touring, 1947 rules](https://www.houseofgames.ca/Rules/Touring_1958_Rules.html), Parker Brothers, at House of Games
 
+## Old Maid, Crazy Eights, Briscola, Truco (0.93.0)
+
+| Placard | Claims | Source |
+| --- | --- | --- |
+| Old Maid | rules in Eliza Leslie's book for girls, 1831; Old Bachelor when boys play; Black Peter's rules in a German book of 1821; vieux garçon; probably from older gambling games in which the loser paid for the drinks; the smudge of soot or burnt cork | Wikipedia, Old maid (card game) |
+| Old Maid, rules | one queen left out, pairs by rank, the draw from the next player | pagat.com, Old Maid |
+| Crazy Eights | Eights in the 1930s; "crazy" from the 1940s and the US Army's Section 8; its relatives' names | Wikipedia, Crazy Eights; pagat.com, Crazy Eights |
+| Briscola | closely related to Brusquembille, described in Paris in 1718, the first of the ace-ten games; the rules | Wikipedia, Briscola and Brusquembille; pagat.com, Briscola |
+| Truco | from truc of Valencia, Catalonia and the Balearic Islands; Argentina's and Uruguay's rules, the signals between partners | Wikipedia, Truco; pagat.com, Truco |
+| Truco, Borges | the poem "El truco" in *Fervor de Buenos Aires*, 1923 | the book's contents, as listed by Spanish-language sources |
+
+Two stories are told as stories. That "crazy" comes from Section 8 is the usual explanation, and no one has shown a document for it. Newspapers say truco came from the Arab world about 1440, and we have found nothing behind that either, so its plaque says "traditional". No one knows when briscola took its present form: the plaque's "18th century" rests on its French parent. We have not seen Leslie's book or the 1821 one ourselves.
+
+- [Old maid (card game)](https://en.wikipedia.org/wiki/Old_maid_(card_game)), Wikipedia, and [Old Maid](https://www.pagat.com/passing/oldmaid.html), pagat.com
+- [Crazy Eights](https://en.wikipedia.org/wiki/Crazy_Eights), Wikipedia, and [Crazy Eights](https://www.pagat.com/eights/crazy8s.html), pagat.com
+- [Briscola](https://en.wikipedia.org/wiki/Briscola), Wikipedia, and [Briscola](https://www.pagat.com/aceten/briscola.html), pagat.com
+- [Truco](https://en.wikipedia.org/wiki/Truco), Wikipedia, and [Truco](https://www.pagat.com/put/truco_ar.html), pagat.com
+
 ## Craps, Crown and Anchor, Baccarat, Pig, Sic Bo (0.92.0)
 
 | Placard | Claims | Source |

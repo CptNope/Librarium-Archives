@@ -2882,7 +2882,7 @@ test('Patience: the Hint player keeps all 52 cards in play and sometimes wins', 
  * The hall saves an engine's plain data fields as JSON and restores them over a
  * fresh init(). Every game that offers saving must come back exactly. */
 
-const SAVED = ['craps', 'crown', 'sicbo', 'pig', 'baccarat', 'noughts', 'shutbox', 'roulette', 'lotto', 'sprouts', 'tangram', 'icosian', 'nim', 'kayles', 'sim', 'hanoi', 'fifteen', 'hearts', 'pinochle', 'skat', 'karnoffel', 'ombre', 'conquian', 'cassino', 'chess', 'xiangqi', 'janggi', 'makruk', 'shatranj', 'chaturanga', 'lewischess', 'courier', 'rithmo', 'whist', 'piquet', 'bezique', 'scopa', 'euchre', 'patience', 'draughts', 'tablut', 'halma', 'reversi', 'idraughts', 'hnefatafl',
+const SAVED = ['oldmaid', 'eights', 'briscola', 'truco', 'craps', 'crown', 'sicbo', 'pig', 'baccarat', 'noughts', 'shutbox', 'roulette', 'lotto', 'sprouts', 'tangram', 'icosian', 'nim', 'kayles', 'sim', 'hanoi', 'fifteen', 'hearts', 'pinochle', 'skat', 'karnoffel', 'ombre', 'conquian', 'cassino', 'chess', 'xiangqi', 'janggi', 'makruk', 'shatranj', 'chaturanga', 'lewischess', 'courier', 'rithmo', 'whist', 'piquet', 'bezique', 'scopa', 'euchre', 'patience', 'draughts', 'tablut', 'halma', 'reversi', 'idraughts', 'hnefatafl',
   'jungle', 'mutorere', 'oware', 'kalah', 'go', 'morris', 'morabaraba', 'brandubh', 'foxgeese', 'dotsboxes', 'alquerque', 'konane', 'fanorona', 'shogi', 'bao', 'chinese', 'hex', 'gomoku', 'seega', 'baghchal', 'latrunculi', 'mahjong', 'surakarta', 'dara', 'adugo', 'toguz', 'sholo', 'sungka'];
 const dataFields = g => {
   const out = {}, d = Object.getOwnPropertyDescriptors(g);
@@ -5057,6 +5057,63 @@ test('Baccarat: the Scribe does not look at your hand', () => {
   const G = rules.baccarat; rules.setLevel('sharp'); let same = 0;
   for (let k = 0; k < 60; k++) { G.init(); G.bank = 1; G.stage = 'bank'; G.toMove = 1; G.shown = false; G.hands = [[k % 13, 13 + (k * 5) % 13], [26 + k % 5, 26 + 11]]; G.third = [39 + k % 13, -1]; const a = G.aiPlan(1)[0].kind; G.hands[0] = [13 + 12 - k % 3, 5]; if (G.aiPlan(1)[0].kind === a) same++; }
   assert.equal(same, 60);
+});
+/* ---------------------------------------------------------- Cards round the world (0.93.0) */
+const round = (G, lvl) => { const by = [].concat(lvl); for (let k = 0; k < 6000 && !G.over; k++) { const pl = G.passTurn(); rules.setLevel(by[(G.toMove || 0) % by.length]); const m = G.aiPlan(pl)[0]; assert.ok(G.legal(pl).some(x => x.kind === m.kind && x.card === m.card && x.i === m.i && x.suit === m.suit && x.e === m.e), `${G.id}: ${JSON.stringify(m)}`); G.apply(m); } assert.ok(G.over, G.id + ' ends'); return G.over; };
+test('Old Maid: one odd card is left over, and only its holder loses', () => {
+  const G = rules.oldmaid;
+  for (const [v, rank] of [['maid', 11], ['peter', 10]]) for (const n of G.seatCounts) for (let k = 0; k < 8; k++) {
+    G.setVariant(v); G.seats = n; G.init(); assert.equal(G.hands.flat().length + G.pairs.flat().length, 51);
+    for (const h of G.hands) assert.equal(new Set(h.map(c => c % 13)).size, h.length, 'no pair is left in a hand'); assert.ok(G.pairs.every(([a, b]) => a % 13 === b % 13));
+    round(G, 'fair'); assert.equal(G.pairs.length, 25); const left = G.hands.flat(); assert.equal(left.length, 1); assert.equal(left[0] % 13, rank); assert.equal(G.over.seats.length, n - 1); assert.ok(!G.over.seats.includes(G.hands.findIndex(h => h.length)));
+  }
+  G.setVariant('maid'); G.seats = 3; G.init(); // the draw is from the player on the right, and a card that pairs goes down
+  G.hands = [[3], [4], [16, 11]]; G.pairs = []; G.outs = []; G.toMove = 0; G.from = 2;
+  let res = G.apply({ pl: 0, seat: 0, kind: 'draw', from: 2, i: 0, card: 11 }); assert.deepEqual([G.hands, G.pairs, G.toMove, G.from], [[[3, 11], [4], [16]], [], 1, 0]); assert.match(res.note, /queen of spades/); assert.doesNotMatch(res.publicNote, /queen/);
+  res = G.apply({ pl: 1, seat: 1, kind: 'draw', from: 0, i: 1, card: 3 }); assert.deepEqual([G.hands[1], G.toMove, G.from], [[3, 4], 2, 1]); assert.doesNotMatch(res.publicNote, /four/);
+  res = G.apply({ pl: 1, seat: 2, kind: 'draw', from: 1, i: 0, card: 3 }); assert.deepEqual([G.hands, G.pairs.length, G.toMove, G.from], [[[11], [4], []], 1, 0, 1]); assert.match(res.publicNote, /pair of fours/);
+});
+test('Crazy Eights: matching, wild eights, drawing, action cards and the count', () => {
+  const G = rules.eights, set = (hands, top, over = {}) => { G.init(); G.hands = hands; G.pile = [top]; G.suit = (top / 13) | 0; G.toMove = 0; Object.assign(G, over); };
+  G.setVariant('plain'); G.seats = 3; set([[1, 13 + 4, 26 + 7, 39 + 9], [2], [3]], 13 + 9); // the ten of hearts is up
+  assert.deepEqual(G.legal(0).map(m => m.card ?? m.kind), [17, 33, 48, 'draw'], 'a heart, an eight or a ten, or draw');
+  G.apply({ pl: 0, seat: 0, kind: 'play', card: 33 }); assert.equal(G.stage, 'suit'); assert.equal(G.legal(0).length, 4); G.apply({ pl: 0, seat: 0, kind: 'suit', suit: 0 }); assert.deepEqual([G.suit, G.toMove], [0, 1]); assert.ok(G.fits(2) && !G.fits(39 + 2) && !G.fits(13));
+  set([[1, 2], [3], [4]], 40, { stock: [5, 43] }); G.apply({ pl: 0, seat: 0, kind: 'draw' }); assert.deepEqual([G.stage, G.drew, G.toMove], ['drawn', 43, 0], 'a card that fits may be played at once'); assert.deepEqual(G.legal(0).map(m => m.card ?? m.kind), [43, 'keep']); G.apply(G.legal(0)[1]); assert.equal(G.toMove, 1);
+  set([[7], [7 + 13, 9, 12], [0, 5]], 3); G.apply({ pl: 0, seat: 0, kind: 'play', card: 7 }); assert.deepEqual(G.total, [0, 50 + 10 + 10, 1 + 6]); assert.equal(G.stage, 'next');
+  G.setVariant('action'); set([[1, 20], [14, 30], [31, 32], [33]].slice(0, 3), 3); G.apply({ pl: 0, seat: 0, kind: 'play', card: 1 }); assert.equal(G.owed, 2); assert.deepEqual(G.legal(1).map(m => m.card ?? m.kind), [14, 'draw']); G.apply({ pl: 1, seat: 1, kind: 'play', card: 14 }); assert.equal(G.owed, 4); G.apply({ pl: 1, seat: 2, kind: 'draw' }); assert.deepEqual([G.hands[2].length, G.owed, G.toMove], [6, 0, 0]);
+  set([[11, 20], [14, 30], [31, 32]], 3); G.apply({ pl: 0, seat: 0, kind: 'play', card: 11 }); assert.equal(G.toMove, 2, 'a queen skips'); set([[0, 20], [14, 30], [31, 32]], 3); G.apply({ pl: 0, seat: 0, kind: 'play', card: 0 }); assert.deepEqual([G.dir, G.toMove], [-1, 2], 'an ace turns the play round');
+  for (const v of ['plain', 'action']) for (const n of G.seatCounts) { G.setVariant(v); G.seats = n; for (let k = 0; k < 3; k++) { G.init(); while (!G.over) { rules.setLevel(['gentle', 'fair'][k % 2]); G.apply(G.aiPlan(G.passTurn())[0]); const all = [...G.hands.flat(), ...G.stock, ...G.pile]; assert.equal(new Set(all).size, 52); assert.equal(all.length, 52); } assert.ok(Math.max(...G.total) >= 100 && G.over.seats.every(s => G.total[s] === Math.min(...G.total))); } }
+  G.setVariant('plain'); G.seats = 3;
+});
+test('Briscola: tricks, trumps, the last draw, and 120 points', () => {
+  const G = rules.briscola; G.setVariant('one');
+  assert.equal(G.pts([...Array(40).keys()].map(i => ((i / 10) | 0) * 13 + [0, 1, 2, 3, 4, 5, 6, 10, 11, 12][i % 10])), 120);
+  assert.ok(G.beats(0, 2, 1) && G.beats(2, 12, 1) && G.beats(12, 11, 1) && G.beats(10, 6, 1), 'ace, three, king, knight, knave, seven'); assert.ok(G.beats(14, 0, 1), 'the two of trumps takes an ace'); assert.ok(!G.beats(26, 1, 1), 'an ace of another suit does not take a two');
+  for (let k = 0; k < 40; k++) { G.init(); const up = G.turnUp; let n = 0; while (!G.over) { rules.setLevel(['gentle', 'fair', 'sharp'][k % 3]); const stock = G.stock.length + (G.turnUp !== null); G.apply(G.aiPlan(G.toMove)[0]); if (stock === 2 && G.turnUp === null) { assert.ok(G.hands.flat().includes(up)); n++; } } assert.equal(n, 1, 'the turned-up trump is drawn last'); assert.equal(G.pts(G.piles.flat()), 120); assert.equal(G.piles.flat().length, 40); const [a, b] = G.piles.map(G.pts); assert.equal(G.over.winner, a > b ? 0 : b > a ? 1 : -1); }
+  G.setVariant('three'); G.init(); round(G, 'fair'); assert.equal(Math.max(...G.wins), 2); G.setVariant('one');
+});
+test('Truco: the order of the cards, envido, ties, refusals and raises', () => {
+  const G = rules.truco, order = [[0], [39], [6], [32], [2, 15, 28, 41], [1, 14, 27, 40], [13, 26], [12, 25], [11, 24], [10, 23], [19, 45], [5, 18], [4, 17], [3, 16]].map(g => g.map(G.power));
+  for (let i = 0; i < order.length; i++) { assert.equal(new Set(order[i]).size, 1); if (i) assert.ok(order[i - 1][0] > order[i][0], 'group ' + i); }
+  assert.equal(G.envido([18, 19, 0]), 33); assert.equal(G.envido([10, 11, 40]), 20); assert.equal(G.envido([4, 10, 40]), 25); assert.equal(G.envido([3, 19, 38]), 7);
+  for (const [t, mano, w] of [[[0, 0], 1, 0], [[0, 1], 0, undefined], [[0, 1, -1], 1, 0], [[-1, 1], 0, 1], [[1, -1], 0, 1], [[-1, -1], 0, undefined], [[-1, -1, 0], 1, 0], [[-1, -1, -1], 1, 1]]) assert.equal(G.handWinner(t, mano), w, JSON.stringify(t));
+  const deal = (a, b) => { G.setVariant('15'); G.init(); G.hands = [a, b]; };
+  deal([18, 19, 3], [12, 11, 40]); G.apply({ pl: 0, kind: 'envido', e: 'envido' }); assert.deepEqual(G.legal(1).filter(m => m.e).map(m => m.e), ['envido', 'real', 'falta']); G.apply({ pl: 1, kind: 'yes' }); assert.deepEqual(G.score, [2, 0]); assert.equal(G.toMove, 0); assert.ok(!G.legal(0).some(m => m.kind === 'envido'));
+  deal([18, 19, 3], [12, 11, 40]); G.apply({ pl: 0, kind: 'envido', e: 'envido' }); G.apply({ pl: 1, kind: 'envido', e: 'real' }); G.apply({ pl: 0, kind: 'no' }); assert.deepEqual(G.score, [0, 2], 'refusing the raise gives what was on the table');
+  deal([18, 19, 3], [12, 11, 40]); G.score = [9, 4]; G.apply({ pl: 0, kind: 'envido', e: 'falta' }); G.apply({ pl: 1, kind: 'yes' }); assert.equal(G.score[0], 15); assert.equal(G.stage, 'next', 'falta envido can win the game');
+  deal([18, 19, 3], [12, 11, 40]); G.apply({ pl: 0, kind: 'truco' }); assert.ok(G.legal(1).some(m => m.kind === 'envido'), 'the envido comes first'); G.apply({ pl: 1, kind: 'envido', e: 'envido' }); G.apply({ pl: 0, kind: 'no' }); assert.deepEqual(G.score, [0, 1]); assert.equal(G.toMove, 1); G.apply({ pl: 1, kind: 'raise' }); assert.equal(G.truco, 2); G.apply({ pl: 0, kind: 'no' }); assert.deepEqual(G.score, [0, 3], 'retruco refused: 2');
+  deal([18, 19, 3], [12, 11, 40]); G.apply({ pl: 0, kind: 'truco' }); G.apply({ pl: 1, kind: 'yes' }); assert.equal(G.holder, 1); assert.ok(!G.legal(0).some(m => m.kind === 'truco'), 'only the one who accepted may raise');
+  for (const v of ['15', '30']) for (let k = 0; k < 20; k++) { G.setVariant(v); G.init(); round(G, ['gentle', 'fair', 'sharp'][k % 3]); assert.equal(Math.max(...G.score), +v); }
+  G.setVariant('15');
+});
+test('Cards round the world: the Scribe does not look at a hand it cannot see', () => {
+  const was = Math.random, seeded = f => { let x = 12345; Math.random = () => ((x = (x * 1103515245 + 12345) & 0x7fffffff) / 0x80000000); try { return JSON.stringify(f()); } finally { Math.random = was; } };
+  for (const lvl of ['fair', 'sharp']) for (let k = 0; k < 12; k++) {
+    rules.setLevel(lvl); let G = rules.truco; G.setVariant('15'); G.init(); G.toMove = G.turn = 1; const t = seeded(() => G.aiPlan(1)); const gone = new Set(G.hands.flat()); G.hands[0] = [0, 39, 6, 32, 2, 15, 28].filter(c => !gone.has(c)).slice(0, 3); assert.equal(seeded(() => G.aiPlan(1)), t, 'truco');
+    G = rules.briscola; G.init(); G.toMove = 1; const b = seeded(() => G.aiPlan(1)); G.hands[0].push(...G.stock.splice(0, 3)); G.stock.push(...G.hands[0].splice(0, 3)); assert.equal(seeded(() => G.aiPlan(1)), b, 'briscola');
+    if (lvl === 'sharp' && k > 3) continue;
+    G = rules.eights; G.seats = 2; G.init(); G.toMove = 1; const e = seeded(() => G.aiPlan(1)); G.hands[0].push(...G.stock.splice(0, 7)); G.stock.push(...G.hands[0].splice(0, 7)); assert.equal(seeded(() => G.aiPlan(1)), e, 'crazy eights'); G.seats = 3;
+  }
 });
 test('the counts on the front page agree with the hall', async () => {
   const { readFileSync } = await import('node:fs'), read = f => readFileSync(new URL('../' + f, import.meta.url), 'utf8');

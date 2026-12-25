@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.93.0: cards round the world
+
+The third batch of the games visitors would expect to find, in two parts. These are the first four.
+
+- **Old Maid** (1831, Wing IV): draw from a hand held out to you, and don't be left with the odd queen. Black Peter is under Options.
+- **Briscola** (18th century, Wing IV): Italy's three-card game, in which nobody has to follow suit. When the stock is gone, Sharp plays the ending perfectly.
+- **Crazy Eights** (1930s, Wing V): match, shed, and name a suit, for two to six, with the commonest action cards as an option.
+- **Truco** (Wing VI): the Argentine game for two, with envido, truco, bluffs, and dried beans for the score.
+- All four can be played online, with a friend here and saved, and have placards checked against sources, game pages, and print and play. Crazy Eights, Briscola and Truco have a chart of the cards.
+
 ## 0.92.0: dice and stakes
 
 The second batch of the games visitors would expect to find.

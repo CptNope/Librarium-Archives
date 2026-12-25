@@ -12,7 +12,8 @@ In December 2026 we listed the well-known games the hall lacks and planned them 
 | --- | --- | --- | --- |
 | 1, **built in 0.91.0** | Lotto, Roulette, Shut the Box, Noughts and Crosses | IV, IV, V, VII | |
 | 2, **built in 0.92.0** | Craps, Crown and Anchor, Baccarat, Pig, Sic Bo | IV, IV, IV, V, VI | |
-| 3, cards round the world | Old Maid, Crazy Eights, Briscola, Truco, Belote (or Jass), Canasta, Teen Patti, Dou Dizhu | IV to VI | Which of the many Truco and Belote rules to follow |
+| 3a, **built in 0.93.0** | Old Maid, Crazy Eights, Briscola, Truco | IV, V, IV, VI | |
+| 3b, more cards round the world | Belote (or Jass), Canasta, Teen Patti, Dou Dizhu | IV to VI | Which of the many Belote rules to follow |
 | 4, boards and pencils | Asalto, Agon, Renju, four in a row, Bulls and Cows, Sugoroku | IV to VII | Renju's forbidden moves could be an option at the Gomoku table. Four in a row needs a form nobody owns, not the modern product |
 | 5, games of touch | Crokinole, Carrom | V, VI | A new kind of play: aiming and flicking, with discs that collide. The Scribe has to aim, and online play needs both pages to see the same shot |
 | 6, where sources are thin | Hare and Hounds, Dablot, Sáhkku, Karuta, more from South America | IV, VI | A reliable board and rules for each before anything is built. Karuta needs its hundred poems, with translations free to use |

@@ -322,6 +322,48 @@ const SCORING = {
     ],
     foot: 'Lost, twice the value comes off. Worth less than the bid, it is lost anyway.',
   },
+  eights: {
+    face: scFrench,
+    title: 'What the cards left in a hand cost at Crazy Eights',
+    sections: [{ rows: [
+      { name: 'An eight', cards: [SC_FR(0, 7), SC_FR(1, 7)], pts: '50' },
+      { name: 'A ten or a court card', cards: [SC_FR(1, 9), SC_FR(1, 10), SC_FR(1, 11), SC_FR(1, 12)], pts: '10' },
+      { name: 'Any other card', note: 'its number, with 1 for an ace', cards: [SC_FR(2, 0), SC_FR(2, 1), SC_FR(2, 8)], pts: '1–9' }] },
+    { head: 'With action cards', rows: [
+      { name: 'Queen', note: 'the next player misses a turn', cards: [SC_FR(3, 11)], pts: '' },
+      { name: 'Ace', note: 'the play turns the other way', cards: [SC_FR(3, 0)], pts: '' },
+      { name: 'Two', note: 'the next player takes two cards, or answers with another two', cards: [SC_FR(3, 1)], pts: '' }] }],
+    foot: 'Points are bad. At 100 the game ends and the lowest score wins.',
+  },
+  briscola: {
+    face: scFrench,
+    title: 'The cards at Briscola, highest first',
+    sections: [{ rows: [
+      { name: 'Ace', cards: [SC_FR(2, 0)], pts: '11' },
+      { name: 'Three', cards: [SC_FR(2, 2)], pts: '10' },
+      { name: 'King', cards: [SC_FR(2, 12)], pts: '4' },
+      { name: 'Knight', cards: [SC_FR(2, 11)], pts: '3' },
+      { name: 'Knave', cards: [SC_FR(2, 10)], pts: '2' },
+      { name: 'Seven, six, five, four, two', cards: [SC_FR(2, 6), SC_FR(2, 5), SC_FR(2, 4), SC_FR(2, 3), SC_FR(2, 1)], pts: '0' }] }],
+    foot: 'There are 120 points in the pack, and more than 60 wins.',
+  },
+  truco: {
+    face: scFrench,
+    title: 'The cards at Truco, highest first',
+    sections: [
+      { head: 'The four that beat all others', rows: [
+        { name: 'Ace of swords, ace of batons, seven of swords, seven of coins', cards: [SC_FR(0, 0), SC_FR(3, 0), SC_FR(0, 6), SC_FR(2, 6)], pts: '' }] },
+      { head: 'Then, whatever the suit', rows: [
+        { name: 'Threes, then twos', cards: [SC_FR(0, 2), SC_FR(0, 1)], pts: '' },
+        { name: 'The other two aces', cards: [SC_FR(1, 0), SC_FR(2, 0)], pts: '' },
+        { name: 'Kings, knights, knaves', cards: [SC_FR(0, 12), SC_FR(0, 11), SC_FR(0, 10)], pts: '' },
+        { name: 'The other two sevens', cards: [SC_FR(1, 6), SC_FR(3, 6)], pts: '' },
+        { name: 'Sixes, fives, fours', cards: [SC_FR(0, 5), SC_FR(0, 4), SC_FR(0, 3)], pts: '' }] },
+      { head: 'Envido', rows: [
+        { name: 'Two of one suit', note: '20 and their numbers: here 20 + 6 + 7', cards: [SC_FR(1, 5), SC_FR(1, 6)], pts: '33' },
+        { name: 'Court cards count nothing', note: 'here 20 + 5', cards: [SC_FR(2, 4), SC_FR(2, 12)], pts: '25' }] }],
+    foot: 'Truco makes the hand worth 2, retruco 3 and vale cuatro 4.',
+  },
   tarocchi: {
     face: c => tcFace(c),
     title: 'Counting your cards at Tarocchi',

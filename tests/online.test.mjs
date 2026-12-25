@@ -121,7 +121,7 @@ test('tables where the number is chosen, for three or more: people and the Scrib
 
 test('card tables whose seats are chosen: every size, with people and the Scribe', { timeout: 900000 }, () => {
   const tables = [...ONLINE].filter(id => R[id].seatCounts);
-  assert.deepEqual(tables.sort(), ['dudo', 'durak', 'generala', 'hearts', 'nainjaune', 'poker', 'popejoan', 'touring', 'vingtun']);
+  assert.deepEqual(tables.sort(), ['dudo', 'durak', 'eights', 'generala', 'hearts', 'nainjaune', 'oldmaid', 'poker', 'popejoan', 'touring', 'vingtun']);
   for (const id of tables) for (const t of R[id].seatCounts) for (const k of [...new Set([2, t])]) {
     const { ref } = playOut(id, { settings: { seats: t, players: k }, maxActions: 1500 });
     assert.equal(ref.n, t, `${id}: the table's size`);
@@ -257,7 +257,8 @@ test('card tables: no card a seat has not seen ever reaches it, and its page kee
     }
     report.push(`${id}: ${games}/4 finished, ${checked} messages checked, page in step after ${Math.round(100 * inStep / moves)}% of ${moves} moves`);
     if (process.env.ONLY) console.log(report[report.length - 1]);
-    assert.ok(inStep / moves > 0.8, `${id}: the page should play most moves itself`);
+    // (A new deal is a shuffle no page can foresee. At Truco, where hands are short and chance players go to the deck at once, deals are up to a quarter of the moves.)
+    assert.ok(inStep / moves > (id === 'truco' ? 0.7 : 0.8), `${id}: the page should play most moves itself`);
   }
   console.log(report.join('\n'));
 });

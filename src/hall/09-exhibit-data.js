@@ -341,9 +341,9 @@ const STOPS = [
     eyebrow: 'Wing IV · Librarium Archives', status: null, begin: 'foxgeese',
     body: [
       'Printing changed how people played. Rules were set down in books, boards were sold as printed sheets, and court games became family games at the kitchen table. This wing follows chess\'s new queen and the rise of draughts, and games that travelled from India and China into parlours around the world.',
-      'Thirty-three tables are open: Fox and Geese, where you play the fox; modern chess, at the New Queen; Draughts; Primero, the ancestor of poker; International draughts on its board of a hundred squares; Pachisi; the Game of the Goose; Vingt-et-un; Ombre, at its three-cornered table; Cribbage; Faro, against the bank; Peg Solitaire, a puzzle for one; Dominoes; Scopa; Tablut; Pope Joan, on its board of eight compartments; Whist, with a Scribe as your partner; Nain Jaune, the yellow dwarf; Lotto, the ancestor of bingo; Patience, played alone; Cassino; Roulette, on the wheel of Homburg or of Paris; Durak, where only the fool loses; Craps, the child of Hazard; Skat; Bell and Hammer, with its auction of five cards; Crown and Anchor; Écarté; Snakes and Ladders; Bézique; Baccarat, at chemin de fer; Ludo; and Mahjong, with three Scribes.'
+      'Thirty-five tables are open: Fox and Geese, where you play the fox; modern chess, at the New Queen; Draughts; Primero, the ancestor of poker; International draughts on its board of a hundred squares; Pachisi; the Game of the Goose; Vingt-et-un; Ombre, at its three-cornered table; Cribbage; Faro, against the bank; Peg Solitaire, a puzzle for one; Dominoes; Scopa; Briscola; Tablut; Pope Joan, on its board of eight compartments; Whist, with a Scribe as your partner; Nain Jaune, the yellow dwarf; Lotto, the ancestor of bingo; Patience, played alone; Cassino; Roulette, on the wheel of Homburg or of Paris; Durak, where only the fool loses; Craps, the child of Hazard; Skat; Bell and Hammer, with its auction of five cards; Crown and Anchor; Old Maid; Écarté; Snakes and Ladders; Bézique; Baccarat, at chemin de fer; Ludo; and Mahjong, with three Scribes.'
     ],
-    facts: [['Tables', 'Fox and Geese, Chess, Draughts, Primero, International draughts, Pachisi, the Goose, Vingt-et-un, Ombre, Cribbage, Faro, Peg Solitaire, Dominoes, Scopa, Tablut, Pope Joan, Whist, Nain Jaune, Lotto, Patience, Cassino, Roulette, Durak, Craps, Skat, Bell and Hammer, Crown and Anchor, Écarté, Snakes and Ladders, Bézique, Baccarat, Ludo, Mahjong']],
+    facts: [['Tables', 'Fox and Geese, Chess, Draughts, Primero, International draughts, Pachisi, the Goose, Vingt-et-un, Ombre, Cribbage, Faro, Peg Solitaire, Dominoes, Scopa, Briscola, Tablut, Pope Joan, Whist, Nain Jaune, Lotto, Patience, Cassino, Roulette, Durak, Craps, Skat, Bell and Hammer, Crown and Anchor, Old Maid, Écarté, Snakes and Ladders, Bézique, Baccarat, Ludo, Mahjong']],
   },
   { id: 'foxgeese', wing: 4, title: 'Fox and Geese', date: 'by c. 1300 CE', rail: 'Fox and Geese',
     eyebrow: 'Northern Europe · Middle Ages', status: ['known', 'Rules survive in tradition'], game: 'foxgeese',
@@ -492,6 +492,15 @@ const STOPS = [
     ],
     facts: [['Pack', '40 Italian cards'], ['Players', 'Two, or four as scopone'], ['Game', 'First to 11 points'], ['Scopa', 'A point for each sweep']],
     build: buildScopa },
+  { id: 'briscola', wing: 4, title: 'Briscola', date: '18th century CE', rail: 'Briscola',
+    eyebrow: 'Italy · three cards and a trump', status: ['known', 'Still played'], game: 'briscola',
+    body: [
+      'With scopa, briscola is the card game of Italy, played in bars and on beaches with whichever regional pack is to hand. It asks for three cards, a turned-up trump, and a good memory, because nobody has to follow suit and there is almost nothing to stop you playing exactly what you like.',
+      'It is close kin to brusquembille, a French game whose rules were printed in Paris in 1718, and probably comes from it. Brusquembille\'s rules are the oldest we have for the family of games in which an ace counts eleven and the next card ten. Bézique, further along this wing, and skat belong to it too.',
+      'Aces and threes are what you are after, and the skill is in not letting one go. Low cards worth nothing are treasures: they are what you lead while you wait.'
+    ],
+    facts: [['Players', 'Two here; three, four or more'], ['Pack', 'Forty Italian cards'], ['Points', '120 in the pack'], ['Win', 'More than 60']],
+    build: buildBriscola },
   { id: 'tablut', wing: 4, title: 'Tablut', date: '1732 CE', rail: 'Tablut',
     eyebrow: 'Lapland · recorded by Linnaeus', status: ['recon', 'Rules partly read'], game: 'tablut',
     body: [
@@ -615,6 +624,15 @@ const STOPS = [
     ],
     facts: [['Players', 'Any number, against the banker'], ['Dice', 'Three, with six signs'], ['Pays', '1, 2 or 3 to 1'], ['The bank keeps', '17 counters in 216']],
     build: buildCrown },
+  { id: 'oldmaid', wing: 4, title: 'Old Maid', date: '1831 CE', rail: 'Old Maid',
+    eyebrow: 'United States and Europe · the odd one out', status: ['known', 'Still played'], game: 'oldmaid',
+    body: [
+      'Take a queen out of the pack, pair off the rest, and somebody is left holding the odd one. Eliza Leslie of Philadelphia printed the rules in 1831 in a book of amusements for girls. When boys played, she said, it should be called Old Bachelor.',
+      'It was not new. The Germans had Schwarzer Peter, Black Peter, whose rules are in a book of 1821, and the French vieux garçon. All of them may go back to an older tavern game, played to decide who paid for the drinks. In many countries whoever is left with Peter gets a smudge of soot or burnt cork on the face.',
+      'The name was a joke at the expense of unmarried women, and it has aged badly. The game has not: children still love it, because nobody wins and only one person loses.'
+    ],
+    facts: [['Players', 'Two to six here'], ['Pack', 'Fifty-one cards'], ['Goal', 'Not to be left with the odd queen'], ['Skill', 'Keeping a straight face']],
+    build: buildOldMaid },
   { id: 'ecarte', wing: 4, title: 'Écarté', date: '19th century CE', rail: 'Écarté',
     eyebrow: 'France, the salons and the clubs', status: ['known', 'Rules survive in print'], game: 'ecarte',
     note: 'Holding the king of trumps is announced for you.',
@@ -673,9 +691,9 @@ const STOPS = [
     eyebrow: 'Wing V · Librarium Archives', status: null, begin: 'mansion',
     body: [
       'With cheap colour printing, board games became products. Publishers in Salem, Springfield, London and Ravensburg sold games about virtue, money and getting ahead, and inventors patented their ideas. This wing runs from the first American board games to the ancestors of games still on the shelf, and ends with Librarium\'s own.',
-      'All twenty-three tables are open: the Mansion of Happiness, Poker, Euchre, Conquian, the Checkered Game of Life, Pinochle, Reversi, Halma, Hearts, Dots and Boxes, Chinese checkers, Kriegspiel, the Landlord\'s Game, Touring, L\'Attaque, Gin Rummy, Contract Bridge, Salvo, Spades, Kalah, Hex, Pig and Shut the Box.'
+      'All twenty-four tables are open: the Mansion of Happiness, Poker, Euchre, Conquian, the Checkered Game of Life, Pinochle, Reversi, Halma, Hearts, Dots and Boxes, Chinese checkers, Kriegspiel, the Landlord\'s Game, Touring, L\'Attaque, Gin Rummy, Contract Bridge, Salvo, Crazy Eights, Spades, Kalah, Hex, Pig and Shut the Box.'
     ],
-    facts: [['Tables', 'Mansion of Happiness, Poker, Euchre, Conquian, Checkered Game of Life, Pinochle, Reversi, Halma, Hearts, Dots and Boxes, Chinese checkers, Kriegspiel, the Landlord\'s Game, Touring, L\'Attaque, Gin Rummy, Contract Bridge, Salvo, Spades, Kalah, Hex, Pig, Shut the Box']],
+    facts: [['Tables', 'Mansion of Happiness, Poker, Euchre, Conquian, Checkered Game of Life, Pinochle, Reversi, Halma, Hearts, Dots and Boxes, Chinese checkers, Kriegspiel, the Landlord\'s Game, Touring, L\'Attaque, Gin Rummy, Contract Bridge, Salvo, Crazy Eights, Spades, Kalah, Hex, Pig, Shut the Box']],
   },
   { id: 'mansion', wing: 5, title: 'The Mansion of Happiness', date: '1843 CE', rail: 'Mansion of Happiness',
     eyebrow: 'Salem, Massachusetts', status: ['known', 'Rules survive in print'], game: 'mansion',
@@ -845,6 +863,15 @@ const STOPS = [
     ],
     facts: [['Sea', '10 × 10 squares, A to J and 1 to 10'], ['Fleet', 'Nine ships, 20 squares'], ['Salvo', 'One shot for each ship afloat'], ['Descendant', 'Battleship (1967)']],
     build: buildSalvo },
+  { id: 'eights', wing: 5, title: 'Crazy Eights', date: '1930s CE', rail: 'Crazy Eights',
+    eyebrow: 'United States · match and shed', status: ['known', 'Still played'], game: 'eights',
+    body: [
+      'Match the suit or match the number, and when you can do neither, hope for an eight. The game turns up in American card books in the 1930s as plain Eights. The "crazy" came in the 1940s, and is usually explained by Section 8, the rule under which the US Army discharged men it judged mentally unfit.',
+      'Few games have so many forms. It is Mau-Mau in Germany, Tschausepp in Switzerland, Pesten in the Netherlands and Switch in Britain, and nearly every family adds its own cards that skip a player or make the next one draw two. The commonest of those are here under Options.',
+      'Since the 1970s the same idea has also been sold in packs made specially for it.'
+    ],
+    facts: [['Players', 'Two to six here'], ['Pack', 'Fifty-two cards'], ['Goal', 'Be first out of cards'], ['Wild', 'Every eight']],
+    build: buildEights },
   { id: 'spades', wing: 5, title: 'Spades', date: 'late 1930s CE', rail: 'Spades',
     eyebrow: 'Cincinnati, then the world', status: ['known', 'Still played'], game: 'spades',
     body: [
@@ -892,9 +919,9 @@ const STOPS = [
     eyebrow: 'Wing VI · Librarium Archives', status: null, begin: 'mutorere',
     body: [
       'The other wings follow one long road, from Egypt and Mesopotamia through Europe to the shop shelf. But play has many homelands. This wing gathers games from the Pacific, Africa, Asia and the Americas: some ancient, some first written down by visitors, most still played today.',
-      'All thirty tables are open: Mū tōrere from Aotearoa New Zealand, Shogi, Gomoku and Hanafuda from Japan, Ganjifa from Mughal India, Ma Diao, Tien Gow, Sic Bo and Jungle from China, Zohn Ahl from the Kiowa, Puluc from the Maya, Liar\'s Dice from the Andes, Generala from Latin America, Adugo from the Bororo of Brazil, Nard from Iran and the Caucasus, Toguz Korgool from Kyrgyzstan, Makruk from Thailand, Bagh-chal from Nepal, Sixteen Soldiers from Sri Lanka and Bangladesh, Sungka from the Philippines, Surakarta from Java, Kōnane from Hawaiʻi, Yut Nori and Janggi from Korea, Fanorona from Madagascar, Bao from the Swahili coast, Morabaraba from southern Africa, Dara from Nigeria and Niger, and Seega and Tâb from Egypt.'
+      'All thirty-one tables are open: Mū tōrere from Aotearoa New Zealand, Shogi, Gomoku and Hanafuda from Japan, Ganjifa from Mughal India, Ma Diao, Tien Gow, Sic Bo and Jungle from China, Zohn Ahl from the Kiowa, Puluc from the Maya, Liar\'s Dice from the Andes, Generala from Latin America, Truco from Argentina and Uruguay, Adugo from the Bororo of Brazil, Nard from Iran and the Caucasus, Toguz Korgool from Kyrgyzstan, Makruk from Thailand, Bagh-chal from Nepal, Sixteen Soldiers from Sri Lanka and Bangladesh, Sungka from the Philippines, Surakarta from Java, Kōnane from Hawaiʻi, Yut Nori and Janggi from Korea, Fanorona from Madagascar, Bao from the Swahili coast, Morabaraba from southern Africa, Dara from Nigeria and Niger, and Seega and Tâb from Egypt.'
     ],
-    facts: [['Tables', 'Mū tōrere, Shogi, Gomoku, Hanafuda, Ganjifa, Ma Diao, Tien Gow, Sic Bo, Jungle, Zohn Ahl, Puluc, Liar\'s Dice, Generala, Adugo, Nard, Toguz Korgool, Makruk, Bagh-chal, Sixteen Soldiers, Sungka, Surakarta, Kōnane, Yut Nori, Janggi, Fanorona, Bao, Morabaraba, Dara, Seega, Tâb']],
+    facts: [['Tables', 'Mū tōrere, Shogi, Gomoku, Hanafuda, Ganjifa, Ma Diao, Tien Gow, Sic Bo, Jungle, Zohn Ahl, Puluc, Liar\'s Dice, Truco, Generala, Adugo, Nard, Toguz Korgool, Makruk, Bagh-chal, Sixteen Soldiers, Sungka, Surakarta, Kōnane, Yut Nori, Janggi, Fanorona, Bao, Morabaraba, Dara, Seega, Tâb']],
   },
   { id: 'mutorere', wing: 6, title: 'Mū tōrere', date: 'first described in 1917', rail: 'Mū tōrere',
     eyebrow: 'Aotearoa New Zealand · Māori', status: ['known', 'Still played'], game: 'mutorere',
@@ -1033,6 +1060,15 @@ const STOPS = [
     ],
     facts: [['Dice', 'Five each, under a cup'], ['Wild', 'Ones (aces) count as any face'], ['Call', '"Dudo!": I doubt it'], ['Win', 'Be the last with dice']],
     build: buildDudo },
+  { id: 'truco', wing: 6, title: 'Truco', date: 'traditional', rail: 'Truco',
+    eyebrow: 'Argentina and Uruguay · from the truc of eastern Spain', status: ['known', 'Still played'], game: 'truco',
+    body: [
+      'Three cards, a run of dares, and a great deal of talk. Truco is perhaps the favourite card game of Argentina, and Uruguay has its own rules for it. It is played with a Spanish pack and often scored in dried beans. The cards matter less than the voice: you can win a hand with nothing, by saying "truco" as if you meant it.',
+      'It comes from truc, or truque, of Valencia, Catalonia and the Balearic Islands, and crossed the Atlantic with the Spanish pack. Newspapers sometimes trace it to the Arab world of 1440, but we have found nothing to show for that. Jorge Luis Borges put a poem called "El truco" in his first book, in 1923.',
+      'There are two bets in every hand. The envido is on the two best cards of one suit; the truco is on the tricks. Each can be raised, and neither ever has to be honest. With partners there are winks and grimaces to pass on what you hold, all of them within the rules.'
+    ],
+    facts: [['Players', 'Two here; four or six in partnerships'], ['Pack', 'Forty Spanish cards'], ['Best card', 'The ace of swords'], ['Win', '15 points, or 30']],
+    build: buildTruco },
   { id: 'generala', wing: 6, title: 'Generala', date: 'traditional', rail: 'Generala',
     eyebrow: 'Latin America · poker dice', status: ['known', 'Still played'], game: 'generala',
     note: 'The dice, tray and card are made for the hall. The table plays Generala as it is commonly played, with Escalera as 1-2-3-4-5 or 2-3-4-5-6 only and the bonus of 5 for a hand made on the first throw; the Double Generala is under Options.',
