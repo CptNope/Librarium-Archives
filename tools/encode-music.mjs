@@ -6,7 +6,7 @@
 // The masters are the MP3s downloaded from Suno, renamed to the names below (lobby-a.mp3, wing1-a.mp3 and
 // so on); any that are missing are skipped, so one piece can be added or replaced on its own. They are
 // about 190 kbps; the hall's copies are VBR MP3 at LAME's -V 7 (about 100 kbps), which halves the size (all
-// sixteen come to about 24 MB) without anything you would hear through laptop speakers. Each track is first measured
+// eighteen come to about 29 MB) without anything you would hear through laptop speakers. Each track is first measured
 // and then turned up or down to the same loudness, so walking from one wing into the next never jumps in
 // volume. The entrance hall's music sits a decibel lower, as quiet as the room it plays in; the main theme,
 // which plays under the credits, a decibel hotter. Needs ffmpeg on the PATH.
@@ -30,6 +30,7 @@ const TRACKS = [
   ['wing4-a', 'Wing IV: Printed Boards and Parlour Tables', -16], ['wing4-b', 'Wing IV: Printed Boards and Parlour Tables (second take)', -16],
   ['wing5-a', 'Wing V: The Modern Board Game', -16], ['wing5-b', 'Wing V: The Modern Board Game (second take)', -16],
   ['wing6-a', 'Wing VI: Games of the World', -16], ['wing6-b', 'Wing VI: Games of the World (second take)', -16],
+  ['wing7-a', 'Wing VII: Games of Reason', -16], ['wing7-b', 'Wing VII: Games of Reason (second take)', -16],
   ['credits-a', 'Librarium (Main Theme)', -15], ['credits-b', 'Librarium (Main Theme, reprise)', -15],
 ];
 
@@ -41,6 +42,10 @@ for (const [name, title, target] of TRACKS) {
   const meter = spawnSync('ffmpeg', ['-hide_banner', '-nostats', '-i', master, '-af', 'ebur128', '-f', 'null', '-'], { encoding: 'utf8' });
   const lufs = parseFloat(([...meter.stderr.matchAll(/^\s+I:\s+(-?[\d.]+) LUFS/gm)].pop() || [])[1]);
   if (!Number.isFinite(lufs)) throw new Error(`could not measure ${master}`);
+  // A piece cut off in mid-phrase is still loud in its last half second; one that ends properly has died away.
+  const tail = spawnSync('ffmpeg', ['-hide_banner', '-nostats', '-sseof', '-0.5', '-i', master, '-af', 'volumedetect', '-f', 'null', '-'], { encoding: 'utf8' });
+  const end = parseFloat((tail.stderr.match(/mean_volume: (-?[\d.]+)/) || [])[1]);
+  if (end > -30) console.warn(`${name}: still at ${end} dB at the end. Is it cut off?`);
   const gain = (target - lufs).toFixed(1);
   const file = join(out, `${name}.mp3`);
   execFileSync('ffmpeg', ['-y', '-hide_banner', '-loglevel', 'error', '-i', master, '-vn', '-map_metadata', '-1',

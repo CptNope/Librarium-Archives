@@ -12,9 +12,10 @@
  * button goes away. */
 const MUSIC_WINGS = ['The First Boards', 'Strategy Takes the Table', 'Kings, Cards and Courts', 'Printed Boards and Parlour Tables', 'The Modern Board Game', 'Games of the World', 'Games of Reason'];
 // Every piece in list order, with its length (seconds) so the list can show it before anything has loaded.
-// Each piece's set: 'lobby' (the entrance hall), 'w0' to 'w5' (the wings), or 'credits'.
+// Each piece's set: 'lobby' (the entrance hall), 'w0' to 'w6' (the wings), or 'credits'.
 const MUSIC_TRACKS = [['lobby-a', 215], ['lobby-b', 208], ['wing1-a', 103], ['wing1-b', 139], ['wing2-a', 174], ['wing2-b', 188],
-  ['wing3-a', 158], ['wing3-b', 152], ['wing4-a', 135], ['wing4-b', 127], ['wing5-a', 145], ['wing5-b', 149], ['wing6-a', 166], ['wing6-b', 60],
+  ['wing3-a', 158], ['wing3-b', 152], ['wing4-a', 135], ['wing4-b', 127], ['wing5-a', 145], ['wing5-b', 149], ['wing6-a', 166], ['wing6-b', 195],
+  ['wing7-a', 152], ['wing7-b', 155],
   ['credits-a', 107], ['credits-b', 98]]
   .map(([name, len]) => {
     const kind = name.replace(/-.$/, ''), w = kind.startsWith('wing') ? +kind[4] - 1 : -1;
@@ -55,7 +56,7 @@ const music = (() => {
     if (AC) { try { ctx = new AC(); } catch (e) { ctx = null; } }
     decks = [deck(), deck()];
   }
-  const zone = () => { const w = wingOf(cam.pos.z); return w === 0 ? 'lobby' : 'w' + Math.min(5, w - 1); }; // Hall L has the entrance hall's music
+  const zone = () => { const w = wingOf(cam.pos.z); return w === 0 ? 'lobby' : 'w' + Math.min(6, w - 1); }; // Hall L has the entrance hall's music
   // Start one piece, crossfading from the last.
   function play(name, { quick = false } = {}) {
     if (broken || !on || !unlocked) return;
