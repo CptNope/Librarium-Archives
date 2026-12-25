@@ -166,7 +166,7 @@ Its measurements drive the layout rules in the stylesheet:
 
 `node tools/build-pnp.mjs` writes a PDF for every playable table into `dist/print/`, on US Letter and on A4 (`<exhibit>-letter.pdf`, `<exhibit>-a4.pdf`). `node tools/build-pnp.mjs ur hearts` builds only those. Each placard's Print and play link points to them under `print/` beside the site, and so does each game page.
 
-Building them all takes about half an hour, so they have their own workflow, `print.yml`. It builds them, zips them, and publishes the zip on the GitHub Release named **print-and-play**, replacing the one before. Then it starts the Pages deploy, which downloads the zip and serves the PDFs under `print/`. Every other deploy downloads the same zip, so it takes a minute or two instead of forty. That second deploy is of a commit that is live already, so `pages.yml` gives it a name of its own; without one, GitHub reports success and changes nothing.
+Building them all takes about half an hour, so they have their own workflow, `print.yml`. It builds them, zips them, and publishes the zip on the GitHub Release named **print-and-play**, replacing the one before. Then it starts the Pages deploy, which downloads the zip and serves the PDFs under `print/`. Every other deploy downloads the same zip, so it takes a minute or two instead of forty.
 
 `print.yml` runs when the print tools change (`tools/pnp/`, `tools/build-pnp.mjs`, `tools/fetch-fonts.mjs`, `src/hall/26b-print-art.js`), every Monday, and by hand. After a change to how a table's cards, tiles or pieces are drawn, run it from the Actions tab (**Print-and-play PDFs › Run workflow**) so that the PDFs match the hall. Until the release first exists, the Pages deploy builds the PDFs itself, as it used to.
 
@@ -228,6 +228,7 @@ flowchart LR
 ```
 
 - **GitHub Pages** deploys `main` on every push. It doesn't run the tests itself: CI runs them on the same push. In the repository's **Settings › Pages**, set **Source** to **GitHub Actions** once.
+- **Two deploys on every push.** While the repository's Pages setting is "Deploy from a branch", GitHub puts up its own plain copy of the repository as well, which has no `print/`. `pages.yml` waits for that copy to finish, so ours is the one that stays. Setting Pages to "GitHub Actions" stops the other one.
 - **Print-and-play PDFs** (`print.yml`) builds the PDFs and publishes them on the **print-and-play** release, then deploys the site again with them. See [Print and play](#print-and-play).
 - **CI** runs on every push and pull request. It uploads the plugin zip as the `librarium-archives-plugin` artifact and the browser tests' screenshots as `browser-screenshots-1` to `-4`: the browser tests are split over four jobs (`E2E_SHARD=2/4`), so each test has to stand by itself.
 - **Online server** (`online.yml`) runs when the server, the rules or the online tests change: a local server and players as WebSockets (`npm run test:online`), in a few minutes.
