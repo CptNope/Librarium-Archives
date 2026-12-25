@@ -9,6 +9,7 @@ permissions:
   contents: read # also lets it download the PDFs from the release
   pages: write
   id-token: write
+  actions: read # to find the uploaded site by its name, for a second deploy of the same commit
 
 concurrency:
   group: pages
@@ -19,7 +20,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: https://cptnope.github.io/Librarium-Archives/
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -65,4 +66,27 @@ jobs:
         with:
           path: _site
       - id: deployment
+        if: github.event_name == 'push'
         uses: actions/deploy-pages@v4
+      # Started by hand or by print.yml, this is a second deploy of a commit that is live already. deploy-pages names
+      # a deployment by its commit alone, so GitHub answers "success" for the first one and leaves the site as it was.
+      # Here the run's own number makes the name new.
+      - name: Deploy the same commit again
+        if: github.event_name != 'push'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { owner, repo } = context.repo, version = `${context.sha}-${context.runId}-${process.env.GITHUB_RUN_ATTEMPT}`;
+            const found = await github.rest.actions.listWorkflowRunArtifacts({ owner, repo, run_id: context.runId, name: 'github-pages' });
+            const artifact = found.data.artifacts.sort((a, b) => b.id - a.id)[0];
+            if (!artifact) return core.setFailed('The site was not uploaded.');
+            const made = await github.request('POST /repos/{owner}/{repo}/pages/deployments', { owner, repo, artifact_id: artifact.id, pages_build_version: version, oidc_token: await core.getIDToken() });
+            const id = made.data.id || version;
+            for (let k = 0; k < 60; k++) {
+              await new Promise(done => setTimeout(done, 5000));
+              const { data } = await github.request('GET /repos/{owner}/{repo}/pages/deployments/{id}', { owner, repo, id });
+              core.info(data.status);
+              if (data.status === 'succeed') return;
+              if (/fail|cancel|error|lost/.test(data.status)) return core.setFailed(`The deployment ended as ${data.status}.`);
+            }
+            core.setFailed('The deployment did not finish in five minutes.');

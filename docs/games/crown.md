@@ -4,7 +4,7 @@
 
 **Wing IV · Printed Boards and Parlour Tables** · by 1821 CE · Britain · the sailors' and soldiers' game
 
-[← Bell and Hammer](bellhammer.md) · [All games](README.md) · [Écarté →](ecarte.md)
+[← Bell and Hammer](bellhammer.md) · [All games](README.md) · [Old Maid →](oldmaid.md)
 
 | | |
 | --- | --- |

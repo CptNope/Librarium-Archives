@@ -4,7 +4,7 @@
 
 **Wing V · The Modern Board Game** · 1931 CE · United States, from an older game on paper
 
-[← Contract Bridge](bridge.md) · [All games](README.md) · [Spades →](spades.md)
+[← Contract Bridge](bridge.md) · [All games](README.md) · [Crazy Eights →](eights.md)
 
 | | |
 | --- | --- |

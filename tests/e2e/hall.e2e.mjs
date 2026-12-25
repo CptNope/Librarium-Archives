@@ -30,7 +30,7 @@ const errors = [];
 
 // Held keys are tested by how far they move, with slack: headless frames are slow, and the loop caps each one at 0.05 s.
 // Every table a test touches is marked as seen, so its rules panel stays shut; the Scribe plays Gentle to keep it quick.
-const SEEN = ['craps', 'crown', 'sicbo', 'pig', 'baccarat', 'noughts', 'shutbox', 'roulette', 'lotto', 'sprouts', 'tangram', 'icosian', 'nim', 'kayles', 'sim', 'hanoi', 'fifteen', 'xiangqi', 'janggi', 'jungle', 'hnefatafl', 'generala', 'tiengow', 'kriegspiel', 'newqueen', 'chess', 'dotsboxes', 'ur', 'snakes', 'tables', 'zohnahl', 'chinese', 'chaturaji', 'gin', 'touring', 'bao', 'scopa', 'patience', 'cassino', 'faro', 'bridge', 'euchre', 'puluc', 'salvo', 'poker', 'mehen', 'surakarta', 'vingtun', 'liubo', 'pegs', 'dudo', 'dara', 'adugo', 'toguz', 'sholo', 'sungka', 'durak'];
+const SEEN = ['oldmaid', 'eights', 'briscola', 'truco', 'craps', 'crown', 'sicbo', 'pig', 'baccarat', 'noughts', 'shutbox', 'roulette', 'lotto', 'sprouts', 'tangram', 'icosian', 'nim', 'kayles', 'sim', 'hanoi', 'fifteen', 'xiangqi', 'janggi', 'jungle', 'hnefatafl', 'generala', 'tiengow', 'kriegspiel', 'newqueen', 'chess', 'dotsboxes', 'ur', 'snakes', 'tables', 'zohnahl', 'chinese', 'chaturaji', 'gin', 'touring', 'bao', 'scopa', 'patience', 'cassino', 'faro', 'bridge', 'euchre', 'puluc', 'salvo', 'poker', 'mehen', 'surakarta', 'vingtun', 'liubo', 'pegs', 'dudo', 'dara', 'adugo', 'toguz', 'sholo', 'sungka', 'durak'];
 async function open(path = 'index.html') {
   page = await browser.newPage({ viewport: { width: 900, height: 560 } });
   page.on('pageerror', e => errors.push(String(e).slice(0, 300)));
@@ -828,6 +828,30 @@ test('luck and stakes: Shut the Box, Roulette, Lotto, the three betting cloths, 
   await page.evaluate(() => { const M = window.__archives; M.choose(M.play.moves[0]); }); await sleep(600); await yourTurn();
   for (let k = 0; k < 4 && !(await page.evaluate(() => window.__archives.play.game.shown)); k++) { await page.evaluate(() => { const M = window.__archives; M.choose(M.play.moves[0]); }); await sleep(600); await yourTurn(); }
   assert.ok(await page.evaluate(() => window.__archives.play.game.coup >= 1 && window.__archives.play.game.purse[0] + window.__archives.play.game.purse[1] === 40), 'a deal played, and the counters all there');
+  await leave();
+});
+
+test('cards round the world: Old Maid, Crazy Eights, Briscola and Truco', { timeout: LONG * 3 }, async () => {
+  // Cards round the world: a back clicked at Old Maid; an eight and its suit; a trick at Briscola; an envido at Truco.
+  await sit('oldmaid'); await sleep(1500); await yourTurn();
+  const held = await page.evaluate(() => { const G = window.__archives.play.game; return G.hands[G.from].length; });
+  assert.equal(await page.evaluate(() => { const P = window.__archives.play; return P.moves.filter(m => P.P.meshesFor(m)[0]).length; }), held, 'every back held out can be taken');
+  await page.evaluate(() => { const M = window.__archives; M.choose(M.play.moves[0]); }); await sleep(600); await yourTurn();
+  assert.equal(await page.evaluate(() => { const G = window.__archives.play.game; return G.hands.flat().length + G.pairs.flat().length; }), 51, 'the pack is whole');
+  await leave();
+  await sit('eights'); await sleep(1500); await yourTurn();
+  await page.evaluate(() => { const P = window.__archives.play, G = P.game; if (!G.hands[0].some(c => c % 13 === 7)) { const from = G.stock.findIndex(c => c % 13 === 7), h = from < 0 && G.hands.findIndex(x => x.some(c => c % 13 === 7)); const src = from < 0 ? G.hands[h] : G.stock, i = src.findIndex(c => c % 13 === 7), c = src[i]; src[i] = G.hands[0][0]; G.hands[0][0] = c; } P.P.setup(P.ex); const M = window.__archives, c = G.hands[0].find(c => c % 13 === 7); M.choose({ pl: 0, seat: 0, kind: 'play', card: c }); });
+  await page.waitForFunction(() => window.__archives.play.game.stage === 'suit' && window.__archives.play.phase === 'choose', null, { timeout: LONG });
+  await page.evaluate(() => { const M = window.__archives; M.choose(M.play.moves.find(m => m.suit === 2)); }); await yourTurn();
+  assert.ok(await page.evaluate(() => { const G = window.__archives.play.game; return new Set([...G.hands.flat(), ...G.stock, ...G.pile]).size === 52; }), 'the pack is whole');
+  await leave();
+  await sit('briscola'); await sleep(1500); await yourTurn();
+  for (let k = 0; k < 2; k++) { await page.evaluate(() => { const M = window.__archives; M.choose(M.play.moves[0]); }); await sleep(600); await yourTurn(); }
+  assert.ok(await page.evaluate(() => window.__archives.play.game.piles.flat().length >= 2), 'a trick taken');
+  await leave();
+  await sit('truco'); await sleep(1500); await yourTurn();
+  await page.evaluate(() => { const M = window.__archives, ms = M.play.moves; M.choose(ms.find(m => m.kind === 'envido') || ms.find(m => m.kind === 'yes') || ms[0]); }); await sleep(600); await yourTurn();
+  assert.ok(await page.evaluate(() => { const G = window.__archives.play.game; return G.envDone || G.score[0] + G.score[1] > 0 || G.played.flat().length > 0; }), 'the bet is answered');
   await leave();
 });
 

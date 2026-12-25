@@ -4,7 +4,7 @@
 
 **Wing IV · Printed Boards and Parlour Tables** · 18th century CE · Naples and all Italy
 
-[← Dominoes](dominoes.md) · [All games](README.md) · [Tablut →](tablut.md)
+[← Dominoes](dominoes.md) · [All games](README.md) · [Briscola →](briscola.md)
 
 | | |
 | --- | --- |

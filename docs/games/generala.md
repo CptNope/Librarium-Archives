@@ -4,7 +4,7 @@
 
 **Wing VI · Games of the World** · traditional · Latin America · poker dice
 
-[← Liar's Dice](dudo.md) · [All games](README.md) · [Adugo →](adugo.md)
+[← Truco](truco.md) · [All games](README.md) · [Adugo →](adugo.md)
 
 | | |
 | --- | --- |
