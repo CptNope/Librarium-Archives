@@ -269,7 +269,7 @@ export class Room extends DurableObject {
     try {
       const me = this.gs(seat);
       if (msg.t === 'throw') events = this.ref.throw(me);
-      else if (msg.t === 'choose') events = this.ref.choose(me, msg.i | 0, false);
+      else if (msg.t === 'choose') events = this.ref.choose(me, msg.i | 0, false, msg.aim);
       else if (msg.t === 'pass') events = this.ref.choose(me, 0, true);
       else if (msg.t === 'again') {
         if (this.ref.phase !== 'over') throw new Error('the game is still going');

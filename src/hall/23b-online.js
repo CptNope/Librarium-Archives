@@ -536,7 +536,7 @@ function onlineLeave() {
 function onlineChoose(m) {
   const i = play.moves.indexOf(m);
   play.phase = 'sent'; clearHighlights(); $('#lm-choices').hidden = true; $('#lm-passBtn').disabled = true;
-  if (!netSend(i >= 0 ? { t: 'choose', i } : { t: 'pass' })) { play.phase = 'choose'; highlight(play.moves); }
+  if (!netSend(m.free ? { t: 'choose', i: 0, aim: { p: m.p, d: m.d, v: m.v } } : i >= 0 ? { t: 'choose', i } : { t: 'pass' })) { play.phase = 'choose'; highlight(play.moves); if (m.free) flickStart(m); }
 }
 function onlineThrow() {
   play.phase = 'sent'; $('#lm-throwBtn').disabled = true;

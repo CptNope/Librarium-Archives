@@ -27,6 +27,8 @@ canvas.addEventListener('pointerdown', e => {
   pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
   try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* pointer already gone */ }
   if (e.pointerType === 'touch' && !touchUI) { touchUI = true; touchCopy(); updateJoy(); }
+  if (pointers.size === 1 && flickDown(e)) { down = null; return; }
+  if (pointers.size === 2 && flick.drag) flickUp(e, true); // a second finger is a pinch, not a shot
   if (pointers.size === 1) { down = { x: e.clientX, y: e.clientY, lx: e.clientX, ly: e.clientY, moved: false }; return; }
   if (pointers.size === 2) {
     const st = pinchState();
@@ -45,6 +47,7 @@ canvas.addEventListener('pointermove', e => {
     pinch.cx = st.cx; pinch.cy = st.cy;
     return;
   }
+  if (flick.drag && pt) { flickDrag(e); return; }
   if (down && pt) {
     const dx = e.clientX - down.x, dy = e.clientY - down.y;
     if (!down.moved && Math.hypot(dx, dy) > 6) down.moved = true;
@@ -82,6 +85,7 @@ function releasePointer(e) {
   return true;
 }
 canvas.addEventListener('pointerup', e => {
+  if (flick.drag && pointers.has(e.pointerId)) { pointers.delete(e.pointerId); flickUp(e); return; }
   if (releasePointer(e)) return;
   const d = down; down = null;
   if (!d || d.moved || pointers.size) return;
@@ -97,7 +101,7 @@ canvas.addEventListener('pointerup', e => {
   const floorHit = floorMesh && pickAt(e.clientX, e.clientY, [floorMesh]);
   if (floorHit) walkTo(floorHit.point);
 });
-canvas.addEventListener('pointercancel', e => { releasePointer(e); pinch = pointers.size >= 2 ? pinch : null; down = null; });
+canvas.addEventListener('pointercancel', e => { if (flick.drag) flickUp(e, true); releasePointer(e); pinch = pointers.size >= 2 ? pinch : null; down = null; });
 canvas.addEventListener('wheel', e => {
   // Embedded in a page, a plain wheel scrolls the page; Ctrl + wheel (and a trackpad pinch) zooms.
   if (embedded && !e.ctrlKey && document.fullscreenElement !== root) return;
@@ -191,6 +195,7 @@ window.addEventListener('keydown', e => {
   if (mode === 'play') {
     if (e.code === 'Space' && play.phase === 'throw' && document.activeElement !== $('#lm-throwBtn')) { e.preventDefault(); humanThrow(); }
     const onButton = document.activeElement && /^(BUTTON|A)$/.test(document.activeElement.tagName);
+    if (flick.on && !(onButton && (e.code === 'Enter' || e.code === 'Space')) && flickKey(e)) { e.preventDefault(); return; }
     if (play.phase === 'choose' && /^Arrow/.test(e.code) && kbPlay(e.code)) { e.preventDefault(); return; }
     if (play.phase === 'choose' && !onButton && (e.code === 'Enter' || e.code === 'Space') && kbPlay(e.code)) { e.preventDefault(); return; }
     if (e.code === 'KeyM' && !e.ctrlKey && !e.metaKey && !e.altKey) { setMarks(!marksOn()); e.preventDefault(); return; }

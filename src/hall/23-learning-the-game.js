@@ -536,6 +536,7 @@ function offer(moves, text, raw) {
   renderChoices(moves);
   $('#lm-passBtn').disabled = !(play.game.canPass || moves.some(m => m.pass));
   highlight(moves);
+  if (play.game.flick && moves[0]) flickStart(moves[0]);
   setMsg(turnName(), text, raw);
   refreshAids();
   coachCheck();

@@ -50,7 +50,7 @@
   const CRK_W = { drag: 1500, e: 0.82, pegs: CRK.pegs, pegE: 0.72, gone: (o, s) => { const q = o.x * o.x + o.z * o.z; if (q > CRK.edge * CRK.edge) return 'ditch'; if (q < 81 && s < 290 && Math.sqrt(q) + s * 0.01 < 9) return 'twenty'; if (!s && q > (CRK.R5 - CRK.r) * (CRK.R5 - CRK.r)) return 'line'; return ''; } };
   const crkRing = (x, z) => { const q = Math.sqrt(x * x + z * z) + CRK.r; return q <= CRK.R15 ? 15 : q <= CRK.R10 ? 10 : 5; }; // on a line: the lower
   const CROKINOLE = {
-    id: 'crokinole', name: 'Crokinole', dice: false, first: 0, flick: true, DIM: CRK, PMAX: 1000, VMIN: 300, VMAX: 3600,
+    id: 'crokinole', name: 'Crokinole', dice: false, first: 0, flick: true, DIM: CRK, dir: dscDir, VMIN: 300, VMAX: 3600,
     variants: [{ id: 'one', label: 'One round' }, { id: 'four', label: 'Four rounds' }, { id: 'hundred', label: 'First to 100' }], variant: 'one', variantLabel: 'Length',
     setVariant(id) { this.variant = id === 'four' || id === 'hundred' ? id : 'one'; },
     get rules() {
@@ -144,7 +144,7 @@
     return out;
   })();
   const CARROM = {
-    id: 'carrom', name: 'Carrom', dice: false, first: 0, flick: true, DIM: CRM, VMIN: 300, VMAX: 5200,
+    id: 'carrom', name: 'Carrom', dice: false, first: 0, flick: true, DIM: CRM, START: CRM_START, dir: dscDir, VMIN: 300, VMAX: 5200,
     variants: [{ id: 'board', label: 'One board' }, { id: 'game', label: 'To 25 points' }], variant: 'board', variantLabel: 'Length',
     setVariant(id) { this.variant = id === 'game' ? 'game' : 'board'; },
     get rules() {

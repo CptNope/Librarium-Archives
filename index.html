@@ -204,6 +204,12 @@
       <div class="dice" id="lm-dice" aria-hidden="true"></div>
       <div class="msg" id="lm-msg" aria-live="polite"></div>
       <div class="choices" id="lm-choices" role="group" aria-label="Choices" hidden></div>
+      <div class="flick" id="lm-flick" role="group" aria-label="Aim your shot" hidden>
+        <label><span>Place</span><input type="range" id="lm-flickPlace" min="-1000" max="1000" step="10" value="0"></label>
+        <label><span>Aim</span><input type="range" id="lm-flickAim" min="-1400" max="1400" step="4" value="0"></label>
+        <label><span>Strength <b id="lm-flickPc">0%</b></span><input type="range" id="lm-flickPower" min="300" max="3600" step="5" value="900"></label>
+        <button class="btn primary" id="lm-flickGo">Flick</button>
+      </div>
       <button class="btn primary" id="lm-throwBtn">Throw</button>
       <button class="btn primary" id="lm-nextBtn" hidden title="On to the next message (Enter)">Next</button>
       <button class="btn" id="lm-passBtn" hidden>Pass</button>
