@@ -4,7 +4,7 @@
 
 **Wing V · The Modern Board Game** · 1945 CE · United States · a folk dice game
 
-[← Hex](hex.md) · [All games](README.md) · [Shut the Box →](shutbox.md)
+[← Hex](hex.md) · [All games](README.md) · [Four in a Row →](fourrow.md)
 
 | | |
 | --- | --- |

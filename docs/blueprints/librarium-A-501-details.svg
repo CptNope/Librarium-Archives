@@ -321,7 +321,7 @@
 <text x="28.700" y="35.200" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.4" fill="#eaf3ff" text-anchor="middle" font-weight="normal" letter-spacing="0.144" >A-101</text>
 <text x="37.700" y="29.700" font-family="'Liberation Sans','Arial','DejaVu Sans',sans-serif" font-size="5" fill="#eaf3ff" text-anchor="start" font-weight="bold" letter-spacing="0.250" >EXHIBIT PLINTH</text>
 <line x1="37.700" y1="31.900" x2="76.900" y2="31.900" stroke="#eaf3ff" stroke-width="0.5" stroke-linecap="round" />
-<text x="37.700" y="36.700" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.8" fill="#a9c8ee" text-anchor="start" font-weight="normal" letter-spacing="0.280" >SCALE 1:10 · ONE PER EXHIBIT, 134 IN ALL</text>
+<text x="37.700" y="36.700" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.8" fill="#a9c8ee" text-anchor="start" font-weight="normal" letter-spacing="0.280" >SCALE 1:10 · ONE PER EXHIBIT, 139 IN ALL</text>
 <text x="434.700" y="217.700" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.4" fill="#a9c8ee" text-anchor="start" font-weight="normal" letter-spacing="0.144" >CENTRE 2.550 FROM THE HALL AXIS; THE AISLE FACE 1.900 FROM IT.</text>
 <text x="434.700" y="222.200" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.4" fill="#a9c8ee" text-anchor="start" font-weight="normal" letter-spacing="0.144" >STONE, CAPPED. A SPOTLIGHT 3.900 ABOVE, 0.900 TOWARD THE AISLE.</text>
 <text x="434.700" y="226.700" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.4" fill="#a9c8ee" text-anchor="start" font-weight="normal" letter-spacing="0.144" >THE TAG IS THE WING AND THE STOP: 401 = WING IV, FIRST EXHIBIT.</text>
@@ -454,7 +454,7 @@
 <line x1="803.700" y1="166.700" x2="899.700" y2="166.700" stroke="#eaf3ff" stroke-width="0.35" stroke-linecap="round" />
 <text x="808.700" y="112.700" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.2" fill="#a9c8ee" text-anchor="start" font-weight="normal" letter-spacing="0.440" >GENERAL NOTES</text>
 <text x="808.700" y="118.200" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.5" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.150" >1. Drawn from the hall as built in the 3D model,</text>
-<text x="808.700" y="122.100" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.5" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.150" >   release v0.94.0 (layoutHall, 05-hall.js).</text>
+<text x="808.700" y="122.100" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.5" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.150" >   release v0.95.0 (layoutHall, 05-hall.js).</text>
 <text x="808.700" y="126.000" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.5" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.150" >2. 1 model unit = 1 metre. Dimensions in metres</text>
 <text x="808.700" y="129.900" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.5" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.150" >   unless noted; levels from finished floor 0.000.</text>
 <text x="808.700" y="133.800" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.5" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.150" >3. Exhibit positions follow the stop order:</text>
@@ -467,33 +467,33 @@
 <text x="808.700" y="161.100" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.5" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.150" >5. Overhead items (beams, banners, arches) dashed.</text>
 <line x1="803.700" y1="200.700" x2="899.700" y2="200.700" stroke="#eaf3ff" stroke-width="0.35" stroke-linecap="round" />
 <text x="808.700" y="172.700" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.2" fill="#a9c8ee" text-anchor="start" font-weight="normal" letter-spacing="0.440" >REVISIONS</text>
-<text x="808.700" y="178.700" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.6" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.156" >0.92.0</text>
-<text x="821.700" y="178.700" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.6" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.156" >Dice and stakes</text>
+<text x="808.700" y="178.700" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.6" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.156" >0.93.0</text>
+<text x="821.700" y="178.700" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.6" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.156" >Cards round the world</text>
 <line x1="806.700" y1="180.700" x2="896.700" y2="180.700" stroke="#2d5d98" stroke-width="0.12" stroke-linecap="round" />
-<text x="808.700" y="184.700" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.6" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.156" >0.93.0</text>
-<text x="821.700" y="184.700" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.6" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.156" >Cards round the world</text>
+<text x="808.700" y="184.700" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.6" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.156" >0.94.0</text>
+<text x="821.700" y="184.700" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.6" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.156" >Four national games</text>
 <line x1="806.700" y1="186.700" x2="896.700" y2="186.700" stroke="#2d5d98" stroke-width="0.12" stroke-linecap="round" />
-<text x="808.700" y="190.700" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.6" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.156" >0.94.0</text>
-<text x="821.700" y="190.700" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.6" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.156" >Four national games</text>
+<text x="808.700" y="190.700" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.6" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.156" >0.95.0</text>
+<text x="821.700" y="190.700" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.6" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.156" >Boards and pencils</text>
 <line x1="806.700" y1="192.700" x2="896.700" y2="192.700" stroke="#2d5d98" stroke-width="0.12" stroke-linecap="round" />
 <line x1="803.700" y1="234.700" x2="899.700" y2="234.700" stroke="#eaf3ff" stroke-width="0.35" stroke-linecap="round" />
 <text x="808.700" y="206.700" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.2" fill="#a9c8ee" text-anchor="start" font-weight="normal" letter-spacing="0.440" >KEY PLAN</text>
-<rect x="808.700" y="212.700" width="1.845" height="5.000" rx="0" fill="url(#poche)" stroke="#eaf3ff" stroke-width="0.3" />
-<text x="809.623" y="221.700" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.3" fill="#ffd27a" text-anchor="middle" font-weight="bold" letter-spacing="0.138" >L</text>
-<rect x="810.545" y="212.700" width="4.613" height="5.000" rx="0" fill="url(#poche)" stroke="#eaf3ff" stroke-width="0.3" />
-<text x="812.851" y="221.700" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.3" fill="#ffd27a" text-anchor="middle" font-weight="bold" letter-spacing="0.138" >I</text>
-<rect x="815.158" y="212.700" width="7.431" height="5.000" rx="0" fill="url(#poche)" stroke="#eaf3ff" stroke-width="0.3" />
-<text x="818.873" y="221.700" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.3" fill="#ffd27a" text-anchor="middle" font-weight="bold" letter-spacing="0.138" >II</text>
-<rect x="822.589" y="212.700" width="7.995" height="5.000" rx="0" fill="url(#poche)" stroke="#eaf3ff" stroke-width="0.3" />
-<text x="826.587" y="221.700" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.3" fill="#ffd27a" text-anchor="middle" font-weight="bold" letter-spacing="0.138" >III</text>
-<rect x="830.584" y="212.700" width="22.089" height="5.000" rx="0" fill="url(#poche)" stroke="#eaf3ff" stroke-width="0.3" />
-<text x="841.629" y="221.700" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.3" fill="#ffd27a" text-anchor="middle" font-weight="bold" letter-spacing="0.138" >IV</text>
-<rect x="852.674" y="212.700" width="15.888" height="5.000" rx="0" fill="url(#poche)" stroke="#eaf3ff" stroke-width="0.3" />
-<text x="860.618" y="221.700" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.3" fill="#ffd27a" text-anchor="middle" font-weight="bold" letter-spacing="0.138" >V</text>
-<rect x="868.562" y="212.700" width="19.834" height="5.000" rx="0" fill="url(#poche)" stroke="#eaf3ff" stroke-width="0.3" />
-<text x="878.479" y="221.700" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.3" fill="#ffd27a" text-anchor="middle" font-weight="bold" letter-spacing="0.138" >VI</text>
-<rect x="888.396" y="212.700" width="6.304" height="5.000" rx="0" fill="url(#poche)" stroke="#eaf3ff" stroke-width="0.3" />
-<text x="891.548" y="221.700" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.3" fill="#ffd27a" text-anchor="middle" font-weight="bold" letter-spacing="0.138" >VII</text>
+<rect x="808.700" y="212.700" width="1.786" height="5.000" rx="0" fill="url(#poche)" stroke="#eaf3ff" stroke-width="0.3" />
+<text x="809.593" y="221.700" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.3" fill="#ffd27a" text-anchor="middle" font-weight="bold" letter-spacing="0.138" >L</text>
+<rect x="810.486" y="212.700" width="4.466" height="5.000" rx="0" fill="url(#poche)" stroke="#eaf3ff" stroke-width="0.3" />
+<text x="812.720" y="221.700" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.3" fill="#ffd27a" text-anchor="middle" font-weight="bold" letter-spacing="0.138" >I</text>
+<rect x="814.953" y="212.700" width="7.196" height="5.000" rx="0" fill="url(#poche)" stroke="#eaf3ff" stroke-width="0.3" />
+<text x="818.551" y="221.700" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.3" fill="#ffd27a" text-anchor="middle" font-weight="bold" letter-spacing="0.138" >II</text>
+<rect x="822.148" y="212.700" width="7.741" height="5.000" rx="0" fill="url(#poche)" stroke="#eaf3ff" stroke-width="0.3" />
+<text x="826.019" y="221.700" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.3" fill="#ffd27a" text-anchor="middle" font-weight="bold" letter-spacing="0.138" >III</text>
+<rect x="829.890" y="212.700" width="21.934" height="5.000" rx="0" fill="url(#poche)" stroke="#eaf3ff" stroke-width="0.3" />
+<text x="840.857" y="221.700" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.3" fill="#ffd27a" text-anchor="middle" font-weight="bold" letter-spacing="0.138" >IV</text>
+<rect x="851.824" y="212.700" width="16.475" height="5.000" rx="0" fill="url(#poche)" stroke="#eaf3ff" stroke-width="0.3" />
+<text x="860.062" y="221.700" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.3" fill="#ffd27a" text-anchor="middle" font-weight="bold" letter-spacing="0.138" >V</text>
+<rect x="868.300" y="212.700" width="19.751" height="5.000" rx="0" fill="url(#poche)" stroke="#eaf3ff" stroke-width="0.3" />
+<text x="878.175" y="221.700" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.3" fill="#ffd27a" text-anchor="middle" font-weight="bold" letter-spacing="0.138" >VI</text>
+<rect x="888.050" y="212.700" width="6.650" height="5.000" rx="0" fill="url(#poche)" stroke="#eaf3ff" stroke-width="0.3" />
+<text x="891.375" y="221.700" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.3" fill="#ffd27a" text-anchor="middle" font-weight="bold" letter-spacing="0.138" >VII</text>
 <text x="808.700" y="227.700" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="1.9" fill="#a9c8ee" text-anchor="start" font-weight="normal" letter-spacing="0.285" >ENTRANCE</text>
 <text x="894.700" y="227.700" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="1.9" fill="#a9c8ee" text-anchor="end" font-weight="normal" letter-spacing="0.285" >CLOSED ARCH</text>
 <line x1="803.700" y1="254.700" x2="899.700" y2="254.700" stroke="#eaf3ff" stroke-width="0.35" stroke-linecap="round" />
@@ -514,7 +514,7 @@
 <text x="808.700" y="553.900" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.2" fill="#a9c8ee" text-anchor="start" font-weight="normal" letter-spacing="0.440" >DRAWN</text>
 <text x="808.700" y="558.900" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.8" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.168" >J. ANDERSON / CLAUDE</text>
 <text x="855.700" y="553.900" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.2" fill="#a9c8ee" text-anchor="start" font-weight="normal" letter-spacing="0.440" >RELEASE</text>
-<text x="855.700" y="558.900" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.8" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.168" >v0.94.0</text>
+<text x="855.700" y="558.900" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.8" fill="#eaf3ff" text-anchor="start" font-weight="normal" letter-spacing="0.168" >v0.95.0</text>
 <line x1="803.700" y1="560.900" x2="899.700" y2="560.900" stroke="#eaf3ff" stroke-width="0.5" stroke-linecap="round" />
 <text x="808.700" y="566.900" font-family="'Liberation Sans Narrow','Arial Narrow','DejaVu Sans Condensed',sans-serif" font-size="2.2" fill="#a9c8ee" text-anchor="start" font-weight="normal" letter-spacing="0.440" >SHEET</text>
 <text x="851.700" y="586.900" font-family="'Liberation Sans','Arial','DejaVu Sans',sans-serif" font-size="17" fill="#ffd27a" text-anchor="middle" font-weight="bold" letter-spacing="0.340" >A-501</text>

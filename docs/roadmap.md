@@ -47,12 +47,13 @@ timeline
     0.92 : Craps · Crown and Anchor · Baccarat · Pig · Sic Bo
     0.93 : Old Maid · Crazy Eights · Briscola · Truco
     0.94 : Belote · Canasta · Teen Patti · Dou Dizhu
+    0.95 : Asalto · Agon · Four in a Row · Sugoroku · Bulls and Cows · Renju
 ```
 
 ```mermaid
 pie showData
     title Exhibits
-    "Playable" : 130
+    "Playable" : 135
     "On display" : 4
 ```
 
@@ -66,6 +67,7 @@ pie showData
 
 ## Done
 
+- [x] 0.95: boards and pencils: Asalto, two officers against twenty-four soldiers; Agon (1842), the first modern game on hexagons; Four in a Row, with chutes and balls; the Tōkaidō sugoroku; Bulls and Cows; and Renju at the Gomoku table
 - [x] 0.94: four national games: Belote (1921) in partnerships, Canasta (1939) with its double pack, Teen Patti, played blind or seen, and Dou Dizhu, one against two
 - [x] 0.93: four card games: Old Maid (1831), Crazy Eights (1930s), Briscola (18th century) and Truco, with its bets, bluffs and beans
 - [x] 0.92: five dice and betting games: Craps (c. 1805), Crown and Anchor (by 1821), Baccarat (1847) as chemin de fer, Pig (1945), whose Scribe plays the solved game, and Sic Bo

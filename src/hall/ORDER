@@ -104,6 +104,7 @@ build-classics.js
 build-stakes.js
 build-parlour.js
 build-national.js
+build-boards.js
 table-foxgeese.js
 table-draughts.js
 table-goose-pieces.js
@@ -200,6 +201,7 @@ table-classics.js
 table-stakes.js
 table-parlour.js
 table-national.js
+table-boards.js
 table-registry.js
 13-camera.js
 14-visitor-progress.js

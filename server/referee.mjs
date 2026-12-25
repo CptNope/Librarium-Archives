@@ -23,7 +23,7 @@
 
 // The tables two people can play online: those that seat two at one screen, and the card tables that have a
 // view (VIEWS, below) keeping each player's hidden cards from the other.
-export const ONLINE = new Set(['belote', 'canasta', 'teenpatti', 'doudizhu', 'oldmaid', 'eights', 'briscola', 'truco', 'craps', 'crown', 'sicbo', 'pig', 'baccarat', 'noughts', 'shutbox', 'roulette', 'lotto', 'nim', 'kayles', 'sprouts', 'sim', 'go', 'morris', 'dara', 'adugo', 'toguz', 'sholo', 'sungka', 'oware', 'brandubh', 'shatranj', 'draughts', 'reversi', 'dotsboxes', 'halma', 'alquerque', 'xiangqi', 'mutorere', 'konane', 'surakarta', 'fanorona', 'chess', 'shogi', 'bao', 'hex', 'gomoku', 'tablut', 'makruk', 'kalah', 'morabaraba', 'janggi', 'chaturanga', 'seega', 'baghchal', 'latrunculi', 'rithmo', 'jungle', 'lewischess', 'courier', 'idraughts', 'hnefatafl', 'foxgeese', 'lattaque', 'salvo', 'kriegspiel',
+export const ONLINE = new Set(['asalto', 'agon', 'fourrow', 'bulls', 'sugoroku', 'belote', 'canasta', 'teenpatti', 'doudizhu', 'oldmaid', 'eights', 'briscola', 'truco', 'craps', 'crown', 'sicbo', 'pig', 'baccarat', 'noughts', 'shutbox', 'roulette', 'lotto', 'nim', 'kayles', 'sprouts', 'sim', 'go', 'morris', 'dara', 'adugo', 'toguz', 'sholo', 'sungka', 'oware', 'brandubh', 'shatranj', 'draughts', 'reversi', 'dotsboxes', 'halma', 'alquerque', 'xiangqi', 'mutorere', 'konane', 'surakarta', 'fanorona', 'chess', 'shogi', 'bao', 'hex', 'gomoku', 'tablut', 'makruk', 'kalah', 'morabaraba', 'janggi', 'chaturanga', 'seega', 'baghchal', 'latrunculi', 'rithmo', 'jungle', 'lewischess', 'courier', 'idraughts', 'hnefatafl', 'foxgeese', 'lattaque', 'salvo', 'kriegspiel',
   'ur', 'senet', 'tables', 'goose', 'snakes', 'yut', 'pachisi', 'ludo', 'tab', 'hounds', 'patolli', 'mansion', 'lifegame', 'nard', 'xii', 'hazard', 'landlord', 'chinese', 'bellhammer', 'zohnahl', 'puluc', 'mehen', 'liubo',
   // Card tables, each with a view below that keeps the other hand and the stock face down.
   'gin', 'touring', 'ecarte', 'scopa', 'cassino', 'conquian', 'piquet', 'dominoes', 'koikoi', 'tarocchi', 'cribbage', 'primero', 'bezique', 'pinochle', 'faro',
@@ -382,6 +382,15 @@ function cardCounts(st, paths) {
 const FRENCH = Array.from({ length: 52 }, (_, i) => i);
 const ITALIAN = [0, 1, 2, 3].flatMap(su => [0, 1, 2, 3, 4, 5, 6, 10, 11, 12].map(rk => su * 13 + rk)); // Scopa's forty
 export const VIEWS = {
+  // Bulls and Cows: each secret number, kept as cards (10 * owner + digit), is sent to the other side only as backs until
+  // the end. The guesses and their answers are public, and the answer comes with the move (said).
+  bulls: {
+    deck: Array.from({ length: 20 }, (_, i) => i), epoch: () => 0,
+    cards: () => [['secret', 0], ['secret', 1]],
+    hidden: (seat, st) => (st.over ? [] : [['secret', 1 - seat]]),
+    public: ['variant', 'n', 'ready', 'guess', 'tries', 'stage', 'toMove', 'found', 'over'],
+    moveCards: ['card', 'cards'],
+  },
   // Belote: the hands and the undealt cards are secret. What a player calls at the first trick comes with their card (say).
   belote: {
     deck: [0, 1, 2, 3].flatMap(su => [0, 6, 7, 8, 9, 10, 11, 12].map(r => su * 13 + r)), epoch: st => st.hand,

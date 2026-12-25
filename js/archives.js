@@ -6176,9 +6176,9 @@ const STOPS = [
     eyebrow: 'Wing IV · Librarium Archives', status: null, begin: 'foxgeese',
     body: [
       'Printing changed how people played. Rules were set down in books, boards were sold as printed sheets, and court games became family games at the kitchen table. This wing follows chess\'s new queen and the rise of draughts, and games that travelled from India and China into parlours around the world.',
-      'Thirty-five tables are open: Fox and Geese, where you play the fox; modern chess, at the New Queen; Draughts; Primero, the ancestor of poker; International draughts on its board of a hundred squares; Pachisi; the Game of the Goose; Vingt-et-un; Ombre, at its three-cornered table; Cribbage; Faro, against the bank; Peg Solitaire, a puzzle for one; Dominoes; Scopa; Briscola; Tablut; Pope Joan, on its board of eight compartments; Whist, with a Scribe as your partner; Nain Jaune, the yellow dwarf; Lotto, the ancestor of bingo; Patience, played alone; Cassino; Roulette, on the wheel of Homburg or of Paris; Durak, where only the fool loses; Craps, the child of Hazard; Skat; Bell and Hammer, with its auction of five cards; Crown and Anchor; Old Maid; Écarté; Snakes and Ladders; Bézique; Baccarat, at chemin de fer; Ludo; and Mahjong, with three Scribes.'
+      'Thirty-six tables are open: Fox and Geese, where you play the fox; modern chess, at the New Queen; Draughts; Primero, the ancestor of poker; International draughts on its board of a hundred squares; Pachisi; the Game of the Goose; Vingt-et-un; Ombre, at its three-cornered table; Cribbage; Faro, against the bank; Peg Solitaire, a puzzle for one; Dominoes; Scopa; Briscola; Tablut; Pope Joan, on its board of eight compartments; Whist, with a Scribe as your partner; Nain Jaune, the yellow dwarf; Lotto, the ancestor of bingo; Patience, played alone; Cassino; Roulette, on the wheel of Homburg or of Paris; Durak, where only the fool loses; Craps, the child of Hazard; Skat; Bell and Hammer, with its auction of five cards; Crown and Anchor; Old Maid; Asalto, where two officers hold a fortress; Écarté; Snakes and Ladders; Bézique; Baccarat, at chemin de fer; Ludo; and Mahjong, with three Scribes.'
     ],
-    facts: [['Tables', 'Fox and Geese, Chess, Draughts, Primero, International draughts, Pachisi, the Goose, Vingt-et-un, Ombre, Cribbage, Faro, Peg Solitaire, Dominoes, Scopa, Briscola, Tablut, Pope Joan, Whist, Nain Jaune, Lotto, Patience, Cassino, Roulette, Durak, Craps, Skat, Bell and Hammer, Crown and Anchor, Old Maid, Écarté, Snakes and Ladders, Bézique, Baccarat, Ludo, Mahjong']],
+    facts: [['Tables', 'Fox and Geese, Chess, Draughts, Primero, International draughts, Pachisi, the Goose, Vingt-et-un, Ombre, Cribbage, Faro, Peg Solitaire, Dominoes, Scopa, Briscola, Tablut, Pope Joan, Whist, Nain Jaune, Lotto, Patience, Cassino, Roulette, Durak, Craps, Skat, Bell and Hammer, Crown and Anchor, Old Maid, Asalto, Écarté, Snakes and Ladders, Bézique, Baccarat, Ludo, Mahjong']],
   },
   { id: 'foxgeese', wing: 4, title: 'Fox and Geese', date: 'by c. 1300 CE', rail: 'Fox and Geese',
     eyebrow: 'Northern Europe · Middle Ages', status: ['known', 'Rules survive in tradition'], game: 'foxgeese',
@@ -6468,6 +6468,15 @@ const STOPS = [
     ],
     facts: [['Players', 'Two to six here'], ['Pack', 'Fifty-one cards'], ['Goal', 'Not to be left with the odd queen'], ['Skill', 'Keeping a straight face']],
     build: buildOldMaid },
+  { id: 'asalto', wing: 4, title: 'Asalto', date: '19th century CE', rail: 'Asalto',
+    eyebrow: 'Germany · the siege game', status: ['known', 'Rules survive in print'], game: 'asalto',
+    body: [
+      'Take the board of Fox and Geese, turn one arm of the cross into a fortress, and put two officers in it. Outside stand twenty-four soldiers, who can only go forward and cannot take. The officers can take as fast as they can jump, but they cannot be everywhere.',
+      'It seems to have begun in Germany around 1800, and German printers sold it all over Europe in boxes with the title in three or four languages and a battle on the lid. The battle changed with the news: Sebastopol in the 1850s, Ladysmith in the Boer War. In Britain it was German Tactics, and then Officers and Sepoys, after the Indian rising of 1857.',
+      'In the old rule, an officer that missed a capture was huffed, taken off the board. You can play it that way under Options. The red lines are the ones a soldier may not use.'
+    ],
+    facts: [['Players', 'Two, with unequal sides'], ['Pieces', '24 soldiers against 2 officers'], ['Soldiers win', 'By filling the fortress'], ['Also called', 'Assault, Siege, German Tactics']],
+    build: buildAsalto },
   { id: 'ecarte', wing: 4, title: 'Écarté', date: '19th century CE', rail: 'Écarté',
     eyebrow: 'France, the salons and the clubs', status: ['known', 'Rules survive in print'], game: 'ecarte',
     note: 'Holding the king of trumps is announced for you.',
@@ -6526,10 +6535,19 @@ const STOPS = [
     eyebrow: 'Wing V · Librarium Archives', status: null, begin: 'mansion',
     body: [
       'With cheap colour printing, board games became products. Publishers in Salem, Springfield, London and Ravensburg sold games about virtue, money and getting ahead, and inventors patented their ideas. This wing runs from the first American board games to the ancestors of games still on the shelf, and ends with Librarium\'s own.',
-      'All twenty-six tables are open: the Mansion of Happiness, Poker, Euchre, Conquian, the Checkered Game of Life, Pinochle, Reversi, Halma, Hearts, Dots and Boxes, Chinese checkers, Kriegspiel, the Landlord\'s Game, Touring, L\'Attaque, Gin Rummy, Belote, Contract Bridge, Salvo, Crazy Eights, Spades, Canasta, Kalah, Hex, Pig and Shut the Box.'
+      'All twenty-eight tables are open: Agon, the Mansion of Happiness, Poker, Euchre, Conquian, the Checkered Game of Life, Pinochle, Reversi, Halma, Hearts, Dots and Boxes, Chinese checkers, Kriegspiel, the Landlord\'s Game, Touring, L\'Attaque, Gin Rummy, Belote, Contract Bridge, Salvo, Crazy Eights, Spades, Canasta, Kalah, Hex, Pig, Four in a Row and Shut the Box.'
     ],
-    facts: [['Tables', 'Mansion of Happiness, Poker, Euchre, Conquian, Checkered Game of Life, Pinochle, Reversi, Halma, Hearts, Dots and Boxes, Chinese checkers, Kriegspiel, the Landlord\'s Game, Touring, L\'Attaque, Gin Rummy, Belote, Contract Bridge, Salvo, Crazy Eights, Spades, Canasta, Kalah, Hex, Pig, Shut the Box']],
+    facts: [['Tables', 'Agon, Mansion of Happiness, Poker, Euchre, Conquian, Checkered Game of Life, Pinochle, Reversi, Halma, Hearts, Dots and Boxes, Chinese checkers, Kriegspiel, the Landlord\'s Game, Touring, L\'Attaque, Gin Rummy, Belote, Contract Bridge, Salvo, Crazy Eights, Spades, Canasta, Kalah, Hex, Pig, Four in a Row, Shut the Box']],
   },
+  { id: 'agon', wing: 5, title: 'Agon', short: 'Agon (the Queen\'s Guards)', date: '1842 CE', rail: 'Agon',
+    eyebrow: 'London · the Queen\'s Guards', status: ['known', 'Rules survive in print'], game: 'agon',
+    body: [
+      'Ninety-one hexagons, a queen and six guards for each side, and one aim: your queen on the throne in the middle with her guards all round her. Nothing ever moves outwards, except a captured piece, which goes back to the edge to begin again.',
+      'Many books say that Agon was played in France in the 1780s, on the strength of a gaming table by the Paris firm of Adam Vaugeois. The historian Adrian Seville, who owns such a table, dates it to 1812 at the earliest. The first account of the game itself is a pamphlet printed in London in 1842. It names no inventor, but tells the reader to write to a Mr Peacock, and Edward Copisarow has found him: Anthony Peacock, who taught mathematics at the East London Mechanics\' Institution.',
+      'That makes it the first modern game known on a board of hexagons, a hundred years before Hex, a few tables along, and all the war games that came after.'
+    ],
+    facts: [['Players', 'Two'], ['Board', '91 hexagons in rings'], ['Pieces', 'A queen and six guards each'], ['Beware', 'Closing the ring without your queen']],
+    build: buildAgon },
   { id: 'mansion', wing: 5, title: 'The Mansion of Happiness', date: '1843 CE', rail: 'Mansion of Happiness',
     eyebrow: 'Salem, Massachusetts', status: ['known', 'Rules survive in print'], game: 'mansion',
     note: 'Note the teetotum: dice were thought too close to gambling.',
@@ -6759,6 +6777,15 @@ const STOPS = [
     ],
     facts: [['Players', 'Two or more'], ['Pieces', 'One die'], ['Goal', 'First to 100'], ['Beware', 'The one']],
     build: buildPig },
+  { id: 'fourrow', wing: 5, title: 'Four in a Row', date: 'a patent of 1946', rail: 'Four in a Row',
+    eyebrow: 'The Captain\'s Mistress, and other tales', status: ['known', 'Still played'], game: 'fourrow',
+    body: [
+      'Drop a ball down a chute and it falls as far as it can. That is all that separates this from Noughts and Crosses, and it changes everything: each ball you drop gives the other player the place above it.',
+      'The old name for it is the Captain\'s Mistress. Captain Cook, they say, spent so many evenings in his cabin over the game that his crew guessed at another reason. It is a good story, and nobody has found any evidence for it. The earliest proof of a game of dropped pieces and lines is an American patent filed by Theodore Duncan in 1946. A wooden set with chutes and balls was once dated to about 1905, but it carries the name of a cognac that was advertising the same set in the 1970s.',
+      'The plastic form that most people know came out in 1974. In 1988 James D. Allen and Victor Allis, working separately, showed that whoever goes first can always win, beginning in the middle.'
+    ],
+    facts: [['Players', 'Two'], ['Board', 'Seven chutes, six deep'], ['Balls', '21 each'], ['Solved', 'A win for the first player (1988)']],
+    build: buildFourRow },
   { id: 'shutbox', wing: 5, title: 'Shut the Box', date: 'by 1958 CE', rail: 'Shut the Box',
     eyebrow: 'The Channel Islands and England · pub game', status: ['known', 'Still played'], game: 'shutbox',
     body: [
@@ -6772,9 +6799,9 @@ const STOPS = [
     eyebrow: 'Wing VI · Librarium Archives', status: null, begin: 'mutorere',
     body: [
       'The other wings follow one long road, from Egypt and Mesopotamia through Europe to the shop shelf. But play has many homelands. This wing gathers games from the Pacific, Africa, Asia and the Americas: some ancient, some first written down by visitors, most still played today.',
-      'All thirty-three tables are open: Mū tōrere from Aotearoa New Zealand, Shogi, Gomoku and Hanafuda from Japan, Ganjifa from Mughal India, Ma Diao, Tien Gow, Sic Bo, Dou Dizhu and Jungle from China, Teen Patti from India, Zohn Ahl from the Kiowa, Puluc from the Maya, Liar\'s Dice from the Andes, Generala from Latin America, Truco from Argentina and Uruguay, Adugo from the Bororo of Brazil, Nard from Iran and the Caucasus, Toguz Korgool from Kyrgyzstan, Makruk from Thailand, Bagh-chal from Nepal, Sixteen Soldiers from Sri Lanka and Bangladesh, Sungka from the Philippines, Surakarta from Java, Kōnane from Hawaiʻi, Yut Nori and Janggi from Korea, Fanorona from Madagascar, Bao from the Swahili coast, Morabaraba from southern Africa, Dara from Nigeria and Niger, and Seega and Tâb from Egypt.'
+      'All thirty-four tables are open: Mū tōrere from Aotearoa New Zealand, Shogi, Gomoku, Sugoroku and Hanafuda from Japan, Ganjifa from Mughal India, Ma Diao, Tien Gow, Sic Bo, Dou Dizhu and Jungle from China, Teen Patti from India, Zohn Ahl from the Kiowa, Puluc from the Maya, Liar\'s Dice from the Andes, Generala from Latin America, Truco from Argentina and Uruguay, Adugo from the Bororo of Brazil, Nard from Iran and the Caucasus, Toguz Korgool from Kyrgyzstan, Makruk from Thailand, Bagh-chal from Nepal, Sixteen Soldiers from Sri Lanka and Bangladesh, Sungka from the Philippines, Surakarta from Java, Kōnane from Hawaiʻi, Yut Nori and Janggi from Korea, Fanorona from Madagascar, Bao from the Swahili coast, Morabaraba from southern Africa, Dara from Nigeria and Niger, and Seega and Tâb from Egypt.'
     ],
-    facts: [['Tables', 'Mū tōrere, Shogi, Gomoku, Hanafuda, Ganjifa, Ma Diao, Tien Gow, Sic Bo, Teen Patti, Dou Dizhu, Jungle, Zohn Ahl, Puluc, Liar\'s Dice, Truco, Generala, Adugo, Nard, Toguz Korgool, Makruk, Bagh-chal, Sixteen Soldiers, Sungka, Surakarta, Kōnane, Yut Nori, Janggi, Fanorona, Bao, Morabaraba, Dara, Seega, Tâb']],
+    facts: [['Tables', 'Mū tōrere, Shogi, Gomoku, Sugoroku, Hanafuda, Ganjifa, Ma Diao, Tien Gow, Sic Bo, Teen Patti, Dou Dizhu, Jungle, Zohn Ahl, Puluc, Liar\'s Dice, Truco, Generala, Adugo, Nard, Toguz Korgool, Makruk, Bagh-chal, Sixteen Soldiers, Sungka, Surakarta, Kōnane, Yut Nori, Janggi, Fanorona, Bao, Morabaraba, Dara, Seega, Tâb']],
   },
   { id: 'mutorere', wing: 6, title: 'Mū tōrere', date: 'first described in 1917', rail: 'Mū tōrere',
     eyebrow: 'Aotearoa New Zealand · Māori', status: ['known', 'Still played'], game: 'mutorere',
@@ -6796,10 +6823,19 @@ const STOPS = [
     eyebrow: 'Japan', status: ['known', 'Still played'], game: 'gomoku',
     body: [
       'Gomoku narabe, "five pieces in a row", is played with the stones and board of Go: whoever first sets five stones in an unbroken line wins. Games of getting five in a row are played across East Asia, as wuziqi in China, omok in Korea and caro in Vietnam.',
-      'On 6 December 1899 the Japanese journalist Kuroiwa Ruikō gave the serious game the name renju, "connected pearls", in his newspaper Yorozu Chōhō. Renju later put restrictions on black, the first player, and with good reason: in 1994 Victor Allis showed by computer that in freestyle gomoku on a 15 × 15 board, black can always win.'
+      'On 6 December 1899 the Japanese journalist Kuroiwa Ruikō gave the serious game the name renju, "connected pearls", in his newspaper Yorozu Chōhō. Renju later put restrictions on black, the first player, and with good reason: in 1994 Victor Allis showed by computer that in freestyle gomoku on a 15 × 15 board, black can always win. Both games are played at this table: choose Renju under Options.'
     ],
     facts: [['Board', '15 × 15, or a Go board'], ['Renju', 'Named by Kuroiwa Ruikō, 1899'], ['Solved', 'A first-player win (Allis, 1994)']],
     build: buildGomoku },
+  { id: 'sugoroku', wing: 6, title: 'Sugoroku', short: 'Sugoroku (the Tōkaidō)', date: 'by c. 1700 CE', rail: 'Sugoroku',
+    eyebrow: 'Japan · a picture race to Kyoto', status: ['known', 'Still played'], game: 'sugoroku',
+    body: [
+      'A sheet of woodblock pictures, one die, and a road. E-sugoroku, picture sugoroku, is a cousin of the Goose and of Snakes and Ladders, and in Edo-period Japan it was sold by the sheet. By about 1700 the favourite kind was a journey, and the favourite journey was the Tōkaidō, the highway from Edo, now Tokyo, to Kyoto, with its fifty-three stations. Nearly every sheet begins at the bridge of Nihonbashi. The finish is called agari.',
+      'The great print designers drew them. Hiroshige, whose views of the fifty-three stations are among the best-known prints in the world, made Tōkaidō boards in the 1850s, one of them after a comic novel about two hopeless travellers. Other sheets follow a career, a kitchen, a theatre or the gods.',
+      'The name is borrowed. An older game, ban-sugoroku, was a kind of backgammon, and had nearly died out by then. The pictures on this sheet are the hall\'s own.'
+    ],
+    facts: [['Players', 'Two to four'], ['Pieces', 'One die, one piece each'], ['The road', '53 stations, Edo to Kyoto'], ['Finish', 'Agari, by an exact throw']],
+    build: buildSugoroku },
   { id: 'koikoi', wing: 6, title: 'Hanafuda', short: 'Hanafuda (Koi-koi)', date: 'by 1816 CE (Edo period)', rail: 'Hanafuda',
     eyebrow: 'Japan', status: ['known', 'Still played'], game: 'koikoi',
     body: [
@@ -7077,9 +7113,9 @@ const STOPS = [
     eyebrow: 'Wing VII · Librarium Archives', status: null, begin: 'tangram',
     body: [
       'Every game in the other wings was made for play, and some later fell into a mathematician\'s hands. These were made, solved or named by the mathematicians themselves: puzzles for one that hide a proof, and games for two where one side can always win, if only you knew how.',
-      'Nine tables: Tangram, the Icosian Game, Noughts and Crosses, the Fifteen Puzzle, the Tower of Hanoi, Nim, Kayles, Sprouts and Sim. The Scribe plays the games for two as their theories say they should be played, and at Sharp it cannot be beaten where the theory says it cannot.'
+      'Ten tables: Tangram, the Icosian Game, Noughts and Crosses, the Fifteen Puzzle, the Tower of Hanoi, Nim, Kayles, Bulls and Cows, Sprouts and Sim. The Scribe plays the games for two as their theories say they should be played, and at Sharp it cannot be beaten where the theory says it cannot.'
     ],
-    facts: [['Tables', 'Tangram, the Icosian Game, Noughts and Crosses, the Fifteen Puzzle, the Tower of Hanoi, Nim, Kayles, Sprouts, Sim']],
+    facts: [['Tables', 'Tangram, the Icosian Game, Noughts and Crosses, the Fifteen Puzzle, the Tower of Hanoi, Nim, Kayles, Bulls and Cows, Sprouts, Sim']],
   },
   { id: 'tangram', wing: 7, title: 'Tangram', date: 'by 1813 CE', rail: 'Tangram',
     eyebrow: 'China · then the world', status: ['known', 'Still played'], game: 'tangram',
@@ -7144,6 +7180,15 @@ const STOPS = [
     ],
     facts: [['Players', 'Two'], ['Pins', 'Thirteen, the second down'], ['Move', 'One pin, or two side by side'], ['Win', 'Knock down the last pin']],
     build: buildKayles },
+  { id: 'bulls', wing: 7, title: 'Bulls and Cows', date: 'traditional', rail: 'Bulls and Cows',
+    eyebrow: 'Britain · a duel of secret numbers', status: ['known', 'Still played'], game: 'bulls',
+    body: [
+      'Each player writes down a number of four different digits and hides it. A bull is a digit you have guessed in its right place, a cow one that belongs somewhere else. From those two words you work out the rest.',
+      'British schoolchildren played it on paper for a long time. It is often said to be a century old, but we have found nothing to prove it. What is certain is its second life. In the late 1960s Frank King wrote a version called MOO for Titan, the great computer at Cambridge, with a league table of the best players, and it grew so popular that the managers had to stop it swamping the machine. It crossed to MIT and to Bell Labs, where Ken Thompson wrote one for the first Unix.',
+      'At about the same time Mordecai Meirowitz, in Israel, worked out a game with coloured pegs on the same idea, which became Mastermind. There are 5,040 numbers to choose from. Played perfectly, seven guesses are always enough, and the average is a little over five.'
+    ],
+    facts: [['Players', 'Two'], ['Needs', 'Paper and pencil'], ['Numbers', '5,040 of four different digits'], ['Always enough', 'Seven guesses, played perfectly']],
+    build: buildBulls },
   { id: 'sprouts', wing: 7, title: 'Sprouts', date: '1967 CE', rail: 'Sprouts',
     eyebrow: 'Cambridge · John Conway and Michael Paterson', status: ['known', 'Still played'], game: 'sprouts',
     body: [
@@ -7223,7 +7268,7 @@ const SENET = Object.assign(SENET_RULES, {
   pieceH: 0,
 });
 const R = window.LibrariumRules;
-const GAMES = { belote: R.belote, canasta: R.canasta, teenpatti: R.teenpatti, doudizhu: R.doudizhu, oldmaid: R.oldmaid, eights: R.eights, briscola: R.briscola, truco: R.truco, craps: R.craps, crown: R.crown, sicbo: R.sicbo, pig: R.pig, baccarat: R.baccarat, noughts: R.noughts, shutbox: R.shutbox, roulette: R.roulette, lotto: R.lotto, sprouts: R.sprouts, tangram: R.tangram, icosian: R.icosian, nim: R.nim, kayles: R.kayles, sim: R.sim, hanoi: R.hanoi, fifteen: R.fifteen, ur: UR, senet: SENET, morris: R.morris, oware: R.oware, brandubh: R.brandubh, tables: R.tables, shatranj: R.shatranj, foxgeese: R.foxgeese, draughts: R.draughts, goose: R.goose, reversi: R.reversi, dotsboxes: R.dotsboxes, halma: R.halma, go: R.go, alquerque: R.alquerque, xiangqi: R.xiangqi, snakes: R.snakes, tarocchi: R.tarocchi, mutorere: R.mutorere, konane: R.konane, fanorona: R.fanorona, chess: R.chess, shogi: R.shogi, yut: R.yut, pachisi: R.pachisi, mahjong: R.mahjong, bao: R.bao, landlord: R.landlord, chinese: R.chinese, hex: R.hex, gomoku: R.gomoku, dominoes: R.dominoes, tablut: R.tablut, makruk: R.makruk, kalah: R.kalah, cribbage: R.cribbage, morabaraba: R.morabaraba, ludo: R.ludo, janggi: R.janggi, chaturaji: R.chaturaji, seega: R.seega, tab: R.tab, baghchal: R.baghchal, fourseasons: R.fourseasons, hounds: R.hounds, latrunculi: R.latrunculi, patolli: R.patolli, mansion: R.mansion, lifegame: R.lifegame, jungle: R.jungle, chaturanga: R.chaturanga, whist: R.whist, rithmo: R.rithmo, lewischess: R.lewischess, courier: R.courier, hazard: R.hazard, piquet: R.piquet, bezique: R.bezique, scopa: R.scopa, euchre: R.euchre, patience: R.patience, karnoffel: R.karnoffel, ombre: R.ombre, conquian: R.conquian, cassino: R.cassino, hearts: R.hearts, pinochle: R.pinochle, skat: R.skat, nard: R.nard, xii: R.xii, koikoi: R.koikoi, idraughts: R.idraughts, hnefatafl: R.hnefatafl, primero: R.primero, madiao: R.madiao, popejoan: R.popejoan, nainjaune: R.nainjaune, bellhammer: R.bellhammer, lattaque: R.lattaque, ganjifa: R.ganjifa, zohnahl: R.zohnahl, faro: R.faro, ecarte: R.ecarte, gin: R.gin, spades: R.spades, bridge: R.bridge, touring: R.touring, puluc: R.puluc, salvo: R.salvo, poker: R.poker, mehen: R.mehen, surakarta: R.surakarta, vingtun: R.vingtun, liubo: R.liubo, pegs: R.pegs, dudo: R.dudo, dara: R.dara, adugo: R.adugo, toguz: R.toguz, sholo: R.sholo, sungka: R.sungka, durak: R.durak, generala: R.generala, tiengow: R.tiengow, kriegspiel: R.kriegspiel };
+const GAMES = { asalto: R.asalto, agon: R.agon, fourrow: R.fourrow, bulls: R.bulls, sugoroku: R.sugoroku, belote: R.belote, canasta: R.canasta, teenpatti: R.teenpatti, doudizhu: R.doudizhu, oldmaid: R.oldmaid, eights: R.eights, briscola: R.briscola, truco: R.truco, craps: R.craps, crown: R.crown, sicbo: R.sicbo, pig: R.pig, baccarat: R.baccarat, noughts: R.noughts, shutbox: R.shutbox, roulette: R.roulette, lotto: R.lotto, sprouts: R.sprouts, tangram: R.tangram, icosian: R.icosian, nim: R.nim, kayles: R.kayles, sim: R.sim, hanoi: R.hanoi, fifteen: R.fifteen, ur: UR, senet: SENET, morris: R.morris, oware: R.oware, brandubh: R.brandubh, tables: R.tables, shatranj: R.shatranj, foxgeese: R.foxgeese, draughts: R.draughts, goose: R.goose, reversi: R.reversi, dotsboxes: R.dotsboxes, halma: R.halma, go: R.go, alquerque: R.alquerque, xiangqi: R.xiangqi, snakes: R.snakes, tarocchi: R.tarocchi, mutorere: R.mutorere, konane: R.konane, fanorona: R.fanorona, chess: R.chess, shogi: R.shogi, yut: R.yut, pachisi: R.pachisi, mahjong: R.mahjong, bao: R.bao, landlord: R.landlord, chinese: R.chinese, hex: R.hex, gomoku: R.gomoku, dominoes: R.dominoes, tablut: R.tablut, makruk: R.makruk, kalah: R.kalah, cribbage: R.cribbage, morabaraba: R.morabaraba, ludo: R.ludo, janggi: R.janggi, chaturaji: R.chaturaji, seega: R.seega, tab: R.tab, baghchal: R.baghchal, fourseasons: R.fourseasons, hounds: R.hounds, latrunculi: R.latrunculi, patolli: R.patolli, mansion: R.mansion, lifegame: R.lifegame, jungle: R.jungle, chaturanga: R.chaturanga, whist: R.whist, rithmo: R.rithmo, lewischess: R.lewischess, courier: R.courier, hazard: R.hazard, piquet: R.piquet, bezique: R.bezique, scopa: R.scopa, euchre: R.euchre, patience: R.patience, karnoffel: R.karnoffel, ombre: R.ombre, conquian: R.conquian, cassino: R.cassino, hearts: R.hearts, pinochle: R.pinochle, skat: R.skat, nard: R.nard, xii: R.xii, koikoi: R.koikoi, idraughts: R.idraughts, hnefatafl: R.hnefatafl, primero: R.primero, madiao: R.madiao, popejoan: R.popejoan, nainjaune: R.nainjaune, bellhammer: R.bellhammer, lattaque: R.lattaque, ganjifa: R.ganjifa, zohnahl: R.zohnahl, faro: R.faro, ecarte: R.ecarte, gin: R.gin, spades: R.spades, bridge: R.bridge, touring: R.touring, puluc: R.puluc, salvo: R.salvo, poker: R.poker, mehen: R.mehen, surakarta: R.surakarta, vingtun: R.vingtun, liubo: R.liubo, pegs: R.pegs, dudo: R.dudo, dara: R.dara, adugo: R.adugo, toguz: R.toguz, sholo: R.sholo, sungka: R.sungka, durak: R.durak, generala: R.generala, tiengow: R.tiengow, kriegspiel: R.kriegspiel };
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
 
 /* --------------------------------------------------------- tweens */
@@ -8617,6 +8662,179 @@ const DDZ_EDGE = new THREE.MeshStandardMaterial({ color: 0xc9a24a, roughness: 0.
 function ddzHat() {
   if (!ddzTop) ddzTop = new THREE.MeshStandardMaterial({ roughness: 0.55, map: tex(160, 160, g => { g.fillStyle = '#a3201a'; g.fillRect(0, 0, 160, 160); g.strokeStyle = '#e8c46a'; g.lineWidth = 7; g.beginPath(); g.arc(80, 80, 70, 0, TAU); g.stroke(); g.fillStyle = '#f4dc9a'; g.font = '700 54px "Noto Serif CJK SC","Songti SC","SimSun","Noto Sans CJK SC",serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('地主', 80, 84); }) });
   const m = new THREE.Mesh(new THREE.CylinderGeometry(0.034, 0.034, 0.007, 40), [DDZ_EDGE, ddzTop, DDZ_EDGE]); m.rotation.y = Math.PI / 2; return m;
+}
+/* --- Boards and pencils (0.95.0): Asalto (Wing IV), Four in a Row (Wing V), Agon (Wing V), the Tōkaidō sugoroku
+ * (Wing VI) and Bulls and Cows (Wing VII). Each build function lays the table as it stands on display; the
+ * presenters are in table-boards.js. */
+const GAMES_R = window.LibrariumRules; // the engines, before the hall's own list of games is made
+
+// ---- Asalto: a printed siege board. The lines a soldier may not use are in red, as the old sheets print them.
+const AST_S = 0.122;
+const astAt = i => ({ x: (i % 7 - 3) * AST_S, z: (((i / 7) | 0) - 3) * AST_S });
+function astBoard(g, W) {
+  const c = W / 2, u = W / 0.98 * AST_S, P = i => [c + (i % 7 - 3) * u, c + (((i / 7) | 0) - 3) * u], arm = 1.5 * u, len = 3.5 * u;
+  g.fillStyle = '#a99a66'; g.fillRect(0, 0, W, W); speckle(g, W, W, 3200, ['#9a8b58', '#b8a974'], 1.5);
+  // The ground: fields round about, and a cross of pale earth.
+  g.save(); g.globalAlpha = 0.6; for (let i = 0; i < 150; i++) { const x = rand(0, W), y = rand(0, W); if (Math.abs(x - c) < arm + 20 || Math.abs(y - c) < arm + 20) continue; g.fillStyle = ['#5f7040', '#6c7a44', '#7f8450'][i % 3]; g.beginPath(); g.ellipse(x, y, rand(14, 34), rand(6, 13), 0, 0, TAU); g.fill(); } g.restore();
+  g.fillStyle = '#d8c596'; g.fillRect(c - arm, c - len, 2 * arm, 2 * len); g.fillRect(c - len, c - arm, 2 * len, 2 * arm);
+  g.strokeStyle = '#5a4326'; g.lineWidth = 4; g.beginPath(); for (const [x, y] of [[-arm, -len], [arm, -len], [arm, -arm], [len, -arm], [len, arm], [arm, arm], [arm, len], [-arm, len], [-arm, arm], [-len, arm], [-len, -arm], [-arm, -arm]]) g.lineTo(c + x, c + y); g.closePath(); g.stroke();
+  // The fortress: a star of ramparts round the far arm, with its ditch.
+  const fy = c - 2 * u, R = 1.62 * u; g.save(); g.beginPath(); g.rect(c - 2.05 * u, 0, 4.1 * u, c - 0.5 * u); g.clip();
+  for (const [k, col] of [[1.12, '#4f6470'], [1, '#8a5a38'], [0.88, '#c79a58']]) { g.beginPath(); for (let i = 0; i < 16; i++) { const a = i / 16 * TAU + Math.PI / 16, r = R * k * (i % 2 ? 0.98 : 1.24); g.lineTo(c + Math.cos(a) * r, fy + Math.sin(a) * r); } g.closePath(); g.fillStyle = col; g.fill(); g.strokeStyle = '#5a4326'; g.lineWidth = 3; g.stroke(); } g.restore();
+  g.lineCap = 'round';
+  const line = (a, b, no) => { g.strokeStyle = no ? '#a3200f' : '#22170d'; g.lineWidth = no ? 5 : 6; g.beginPath(); g.moveTo(...P(a)); g.lineTo(...P(b)); g.stroke(); };
+  const { STEPS, inFort } = GAMES_R.asalto;
+  for (let i = 0; i < 49; i++) for (const j of STEPS[i]) if (j > i) { const flat = ((i / 7) | 0) === ((j / 7) | 0), top = ((i / 7) | 0) === 2 && (i % 7 < 2 || i % 7 > 3); line(i, j, flat && !top); }
+  for (let i = 0; i < 49; i++) if (STEPS[i].length) { const [x, y] = P(i); g.fillStyle = '#33261a'; g.beginPath(); g.arc(x, y, 15, 0, TAU); g.fill(); g.fillStyle = inFort(i) ? '#f0c860' : '#e6d6ac'; g.beginPath(); g.arc(x, y, 10, 0, TAU); g.fill(); }
+  g.strokeStyle = '#5a4326'; g.lineWidth = 6; g.strokeRect(16, 16, W - 32, W - 32); g.lineWidth = 2; g.strokeRect(27, 27, W - 54, W - 54);
+}
+function astMan(officer) { // a turned tin soldier: a coat, a face and a shako
+  const o = new THREE.Group(), coat = new THREE.MeshStandardMaterial({ color: officer ? 0x0f2350 : 0x7d140c, roughness: 0.45 }), dark = new THREE.MeshStandardMaterial({ color: 0x1c1a1c, roughness: 0.5 }), skin = new THREE.MeshStandardMaterial({ color: 0xe0b48c, roughness: 0.6 }), gold = new THREE.MeshStandardMaterial({ color: 0xd9a63c, roughness: 0.3, metalness: 0.7 }), k = officer ? 1.3 : 1;
+  const turn = (pts, mat) => { const m = new THREE.Mesh(new THREE.LatheGeometry(pts.map(([x, y]) => new THREE.Vector2(x, y)), 22), mat); o.add(m); return m; };
+  turn([[0, 0], [0.021, 0], [0.021, 0.005], [0.012, 0.008], [0.011, 0.02], [0.0155, 0.034], [0.012, 0.042], [0, 0.044]], coat);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.0085, 14, 10), skin); head.position.y = 0.05; o.add(head);
+  turn([[0, 0.055], [0.0095, 0.055], [0.0085, 0.062], [0.0105, 0.074], [0, 0.075]], dark);
+  if (officer) { turn([[0.0125, 0.0335], [0.0166, 0.0345], [0.0125, 0.037]], gold); const plume = new THREE.Mesh(new THREE.SphereGeometry(0.0055, 10, 8), new THREE.MeshStandardMaterial({ color: 0xf2efe6, roughness: 0.8 })); plume.scale.y = 1.7; plume.position.y = 0.081; o.add(plume); }
+  o.scale.setScalar(k); o.userData.mats = [coat]; return o;
+}
+function buildAsalto(group) {
+  const W = 0.98, slab = new THREE.Mesh(new THREE.BoxGeometry(W + 0.05, 0.024, W + 0.05), new THREE.MeshStandardMaterial({ map: tex(512, 128, (g, w, h) => woodGrain(g, w, h, '#4a2f1a', 'rgba(20,8,2,.4)')), roughness: 0.55 })); slab.position.y = TOP + 0.012; group.add(slab);
+  const y = TOP + 0.0248; topPlane(group, W, W, y, tex(1200, 1200, g => astBoard(g, 1200)), { roughness: 0.8 });
+  const shown = [];
+  for (const [i, off] of [[9, 1], [18, 1], [16, 0], [17, 0], [23, 0], [24, 0], [25, 0], [15, 0], [22, 0], [29, 0], [30, 0], [31, 0], [32, 0], [33, 0], [27, 0], [20, 0], [37, 0], [38, 0], [39, 0], [45, 0]]) { const m = astMan(off), p = astAt(i); m.position.set(p.x, y, p.z); group.add(m); shown.push(m); }
+  group.userData.display = shown;
+  return y;
+}
+
+// ---- Agon: ninety-one hexagons, the rings in turn dark and light, the throne gilt.
+const AGN_S = 0.0545, agnXZ = i => { const [q, r] = GAMES_R.agon.CELLS[i]; return { x: 1.5 * AGN_S * q, z: Math.sqrt(3) * AGN_S * (r + q / 2) }; };
+function agnBoard(g, W) {
+  const c = W / 2, sc = W / 1.08, hex = (x, y, R) => { g.beginPath(); for (let k = 0; k < 6; k++) g.lineTo(x + Math.cos(k * Math.PI / 3) * R, y + Math.sin(k * Math.PI / 3) * R); g.closePath(); };
+  g.clearRect(0, 0, W, W); g.save(); g.beginPath(); for (let k = 0; k < 6; k++) g.lineTo(c + Math.cos(Math.PI / 6 + k * Math.PI / 3) * W * 0.499, c + Math.sin(Math.PI / 6 + k * Math.PI / 3) * W * 0.499); g.closePath(); g.clip();
+  woodGrain(g, W, W, '#4c2a18', 'rgba(20,6,2,.45)');
+  const G = GAMES_R.agon, R = AGN_S * sc, col = ['#cf9a2a', '#d9c69a', '#5e2616', '#d9c69a', '#5e2616', '#d9c69a'];
+  for (let i = 0; i < 91; i++) { const p = agnXZ(i), x = c + p.x * sc, y = c + p.z * sc, ring = G.RING[i]; hex(x, y, R * 0.965); g.fillStyle = col[ring]; g.fill(); g.strokeStyle = 'rgba(50,20,8,.8)'; g.lineWidth = 3; g.stroke(); hex(x, y, R * 0.84); g.strokeStyle = ring % 2 ? 'rgba(124,63,42,.35)' : 'rgba(240,220,180,.35)'; g.lineWidth = 2; g.stroke(); }
+  g.save(); g.translate(c, c); g.fillStyle = '#7a2418'; g.beginPath(); for (let k = 0; k < 12; k++) { const a = k * Math.PI / 6, r = R * (k % 2 ? 0.26 : 0.6); g.lineTo(Math.cos(a) * r, Math.sin(a) * r); } g.closePath(); g.fill(); g.restore();
+  g.restore();
+}
+function agnPiece(pl, queen) {
+  const o = new THREE.Group(), mat = new THREE.MeshStandardMaterial({ color: pl ? 0x7d100a : 0xe4dac0, roughness: 0.35 }), gold = new THREE.MeshStandardMaterial({ color: 0xd9a63c, roughness: 0.3, metalness: 0.7 });
+  const pts = queen ? [[0, 0], [0.031, 0], [0.031, 0.006], [0.022, 0.013], [0.0135, 0.026], [0.0115, 0.055], [0.018, 0.066], [0.0135, 0.071], [0.02, 0.088], [0.014, 0.088], [0, 0.082]] : [[0, 0], [0.026, 0], [0.026, 0.006], [0.018, 0.012], [0.011, 0.022], [0.0095, 0.036], [0.0145, 0.041], [0.0095, 0.045], [0.0125, 0.052], [0.0095, 0.061], [0, 0.064]];
+  o.add(new THREE.Mesh(new THREE.LatheGeometry(pts.map(([x, y]) => new THREE.Vector2(x, y)), 28), mat));
+  if (queen) { for (let k = 0; k < 8; k++) { const b = new THREE.Mesh(new THREE.SphereGeometry(0.0034, 8, 6), gold); b.position.set(Math.cos(k * Math.PI / 4) * 0.0185, 0.0905, Math.sin(k * Math.PI / 4) * 0.0185); o.add(b); } const top = new THREE.Mesh(new THREE.SphereGeometry(0.0062, 12, 10), gold); top.position.y = 0.09; o.add(top); }
+  o.userData.mats = [mat]; return o;
+}
+function buildAgon(group) {
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.54, 0.55, 0.03, 6), new THREE.MeshStandardMaterial({ color: 0x341c10, roughness: 0.5 })); base.position.y = TOP + 0.015; group.add(base); // its corners point at the players, like the rings'
+  const y = TOP + 0.0305; topPlane(group, 1.08, 1.08, y, tex(1400, 1400, g => agnBoard(g, 1400)), { roughness: 0.55, transparent: true });
+  const G = GAMES_R.agon, I = G.INNER, shown = [], put = (pl, q, i) => { const m = agnPiece(pl, q), p = agnXZ(i); m.position.set(p.x, y, p.z); group.add(m); shown.push(m); };
+  put(0, 1, G.THRONE); I.slice(0, 5).forEach(i => put(0, 0, i)); // white one step from home; red's guards scattered
+  const ring = n => G.CELLS.map((_, i) => i).filter(i => G.RING[i] === n), r2 = ring(2), r3 = ring(3), r5 = G.OUTER;
+  put(0, 0, r3[14]); put(1, 1, r2[3]); [r2[1], r2[8], r3[2], r3[9], r5[7], r5[22]].forEach(i => put(1, 0, i));
+  group.userData.display = shown;
+  return y;
+}
+
+// ---- Four in a Row: a wooden stand with seven chutes, and balls of dark and pale wood dropped into them.
+const FIR = { u: 0.082, r: 0.0365, y: 0.05, z: -0.05 };
+const firAt = (col, row) => V3((col - 3) * FIR.u, TOP + FIR.y + FIR.r + row * (FIR.r * 2 + 0.0005), FIR.z);
+function firBall(pl) { return new THREE.Mesh(new THREE.SphereGeometry(FIR.r, 26, 18), firMats()[pl]); }
+let firMat = null; const firMats = () => firMat || (firMat = [['#4a1e10', 'rgba(20,5,0,.5)', 0.35], ['#d8bd84', 'rgba(140,95,45,.4)', 0.4]].map(([a, b, roughness]) => new THREE.MeshStandardMaterial({ map: tex(256, 128, (g, w, h) => woodGrain(g, w, h, a, b)), roughness })));
+function firTray(pl, k) { const row = k % 11, line = (k / 11) | 0; return V3((pl ? -1 : 1) * (0.45 + line * 0.078), TOP + FIR.r, -0.36 + row * 0.0735); }
+function buildFourRow(group) {
+  const wood = new THREE.MeshStandardMaterial({ map: tex(512, 256, (g, w, h) => woodGrain(g, w, h, '#9a5a2c', 'rgba(60,25,8,.45)')), roughness: 0.45 }), slat = new THREE.MeshStandardMaterial({ map: tex(128, 512, (g, w, h) => woodGrain(g, w, h, '#b87a42', 'rgba(80,40,12,.4)')), roughness: 0.5 }), brass = new THREE.MeshStandardMaterial({ color: 0xc9a14a, roughness: 0.3, metalness: 0.8 });
+  const box = (w, h, d, x, y, z, m = wood) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, TOP + y, z); group.add(o); return o; };
+  const H = 6 * (FIR.r * 2 + 0.0005) + 0.022, W = 7 * FIR.u;
+  box(W + 0.12, 0.022, 0.3, 0, 0.011, FIR.z + 0.05); box(W + 0.04, FIR.y - 0.022, 0.1, 0, 0.022 + (FIR.y - 0.022) / 2, FIR.z);
+  for (let k = 0; k <= 7; k++) box(0.0068, H, 0.05, (k - 3.5) * FIR.u, FIR.y + H / 2, FIR.z, slat);
+  for (const s of [-1, 1]) { box(0.022, H + 0.045, 0.09, s * (W / 2 + 0.0145), FIR.y + H / 2 - 0.005, FIR.z); const knob = new THREE.Mesh(new THREE.SphereGeometry(0.014, 16, 12), brass); knob.position.set(s * (W / 2 + 0.0145), TOP + FIR.y + H + 0.03, FIR.z); group.add(knob); }
+  for (const z of [-1, 1]) for (const h of [0.35, 0.72]) { const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.0022, 0.0022, W, 8), brass); rod.rotation.z = Math.PI / 2; rod.position.set(0, TOP + FIR.y + H * h, FIR.z + z * 0.029); group.add(rod); } // wires that keep the balls in
+  const shown = [], n = [0, 0], put = (pl, p) => { const b = firBall(pl); b.position.copy(p); b.rotation.set(rand(0, 6), rand(0, 6), 0); group.add(b); shown.push(b); };
+  [[3, 0], [2, 1], [3, 1, 1], [3, 0], [2, 0], [4, 1], [4, 0], [1, 1], [5, 1], [2, 1], [1, 0], [5, 0]].reduce((h, [c, pl]) => { put(pl, firAt(c, h[c] = (h[c] || 0) + 1, 0).setY(firAt(c, h[c] - 1).y)); n[pl]++; return h; }, {});
+  for (const pl of [0, 1]) for (let k = 0; k < 21 - n[pl]; k++) put(pl, firTray(pl, k));
+  group.userData.display = shown;
+  return TOP + 0.022;
+}
+
+// ---- Bulls and Cows: a sheet of squared paper, a pencil, and ten wooden digits to choose from.
+const BUL = { w: 0.86, d: 0.5, z: -0.075, px: 1184, py: 688, row: 0.265 };
+const bulTileAt = d => V3((d - 4.5) * 0.078, TOP + 0.002, BUL.row);
+let bulTiles = null;
+function bulTile(d) {
+  if (!bulTiles) bulTiles = Array.from({ length: 10 }, (_, n) => tex(128, 128, (g, w, h) => { woodGrain(g, w, h, '#dcbc84', 'rgba(120,80,35,.28)'); g.strokeStyle = 'rgba(90,55,20,.6)'; g.lineWidth = 5; g.strokeRect(7, 7, w - 14, h - 14); g.fillStyle = '#3a2010'; g.font = '700 88px Georgia, serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(n), w / 2, h / 2 + 5); }));
+  const side = new THREE.MeshStandardMaterial({ color: 0xb58a4e, roughness: 0.6 }), face = new THREE.MeshStandardMaterial({ map: bulTiles[d], roughness: 0.55 });
+  const m = new THREE.Mesh(new THREE.BoxGeometry(0.066, 0.014, 0.066), [side, side, face, side, side, side]); m.userData.mats = [face, side]; return m;
+}
+function bulHead(g, x, y, s, bull) { // a little head in pencil: horns for a bull, ears for a cow
+  g.save(); g.translate(x, y); g.lineWidth = Math.max(2.4, s * 0.085); g.strokeStyle = bull ? '#8a1408' : '#123462'; g.fillStyle = bull ? 'rgba(170,40,24,.4)' : 'rgba(44,84,140,.22)'; g.lineCap = 'round';
+  g.beginPath(); g.moveTo(-s * 0.3, -s * 0.24); g.quadraticCurveTo(-s * 0.26, s * 0.5, 0, s * 0.52); g.quadraticCurveTo(s * 0.26, s * 0.5, s * 0.3, -s * 0.24); g.closePath(); g.fill(); g.stroke();
+  for (const k of [-1, 1]) { g.beginPath(); if (bull) { g.moveTo(k * s * 0.28, -s * 0.22); g.quadraticCurveTo(k * s * 0.62, -s * 0.2, k * s * 0.56, -s * 0.56); } else g.ellipse(k * s * 0.44, -s * 0.16, s * 0.16, s * 0.085, k * 0.4, 0, TAU); g.stroke(); g.beginPath(); g.arc(k * s * 0.12, 0, s * 0.04, 0, TAU); g.stroke(); }
+  g.beginPath(); g.ellipse(0, s * 0.36, s * 0.13, s * 0.08, 0, 0, TAU); g.stroke(); g.restore();
+}
+/* The sheet as one player keeps it. mine: the digits of their own number (-1 for one not shown); left: their guesses;
+ * right: the other side's; now: the guess being written. */
+function bulPaper(g, w, h, s) {
+  g.fillStyle = '#e2d8bd'; g.fillRect(0, 0, w, h); g.strokeStyle = 'rgba(80,120,170,.3)'; g.lineWidth = 1.2; for (let x = 0; x <= w; x += 32) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); } for (let y = 0; y <= h; y += 32) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); }
+  const ink = '#15151b', hand = 'Georgia, serif', N = s.n; g.textBaseline = 'middle'; g.strokeStyle = 'rgba(160,50,40,.55)'; g.lineWidth = 2.4; g.beginPath(); g.moveTo(w / 2, 24); g.lineTo(w / 2, h - 24); g.stroke();
+  const put = (t, x, y, px, col = ink, font = '') => { g.fillStyle = col; g.font = `${font} ${px}px ${hand}`; g.fillText(t, x, y); };
+  const digits = (d, x, y, px) => { g.textAlign = 'center'; d.forEach((v, i) => put(v < 0 ? '?' : String(v), x + i * px * 0.92, y, px, ink, '700')); g.textAlign = 'left'; };
+  [[36, s.leftTitle, s.left, s.top], [w / 2 + 36, s.rightTitle, s.right, s.mine]].forEach(([x, title, tries, head], side) => {
+    g.textAlign = 'left'; put(title, x, 42, 34, ink, 'italic 600');
+    for (let i = 0; i < N; i++) { g.strokeStyle = '#2c2c34'; g.lineWidth = 3.4; g.strokeRect(x + 2 + i * 72, 74, 64, 74); if (head[i] !== undefined) { g.textAlign = 'center'; put(head[i] < 0 ? '?' : String(head[i]), x + 34 + i * 72, 114, 60, side ? '#5a2c08' : ink, '700'); } }
+    const from = Math.max(0, tries.length - 8); tries.slice(from).forEach((t, k) => { const y = 196 + k * 61; g.textAlign = 'left'; put(`${from + k + 1}`, x, y, 28, '#5c5c64'); digits(t.d, x + 66, y, 50); let hx = x + 66 + N * 46 + 26; for (let b = 0; b < t.bulls; b++, hx += 58) bulHead(g, hx, y, 44, true); for (let c = 0; c < t.cows; c++, hx += 58) bulHead(g, hx, y, 44, false); if (!(t.bulls + t.cows)) { g.textAlign = 'left'; put('none', hx - 14, y, 34, '#5c5c64', 'italic'); } });
+  });
+}
+function buildBulls(group) {
+  const y = TOP + 0.002; topPlane(group, 1.0, 0.8, TOP + 0.001, tex(256, 205, (g, w, h) => { g.fillStyle = '#3a2c3c'; g.fillRect(0, 0, w, h); speckle(g, w, h, 900, ['#33263a', '#443448'], 1.2); }), { roughness: 0.95 });
+  const T = (d, a) => { const [bulls, cows] = GAMES_R.bulls.answer(d, a); return { d, bulls, cows }; }, shown = [];
+  const sheet = topPlane(group, BUL.w, BUL.d, y + 0.0015, tex(BUL.px, BUL.py, (g, w, h) => bulPaper(g, w, h, { n: 4, leftTitle: 'My guesses', rightTitle: 'My number, and the guesses at it', top: [], mine: [4, 2, 7, 1], left: [[0, 1, 2, 3], [4, 5, 6, 7], [1, 4, 5, 8], [5, 1, 8, 6]].map(d => T(d, [5, 1, 8, 9])), right: [[9, 8, 7, 6], [1, 2, 3, 4], [2, 5, 7, 1]].map(d => T(d, [4, 2, 7, 1])) })), { roughness: 0.88 }); sheet.position.z = BUL.z; shown.push(sheet);
+  for (let d = 0; d < 10; d++) { const m = bulTile(d), p = bulTileAt(d); m.position.set(p.x, TOP + 0.009, p.z); group.add(m); shown.push(m); }
+  const pen = svPencil(); pen.position.set(BUL.w / 2 + 0.05, y + 0.005, BUL.z + 0.04); pen.rotation.y = 0.35; group.add(pen);
+  group.userData.display = shown;
+  return y;
+}
+
+// ---- Sugoroku: a woodblock sheet of the Tōkaidō, from Nihonbashi at the lower right, round and in to Kyoto.
+const SGK = { u: 0.122, nx: 9, ny: 7 };
+const SGK_CELLS = (() => { // [column, row] of each station, row 0 at the far side
+  const out = [], seen = new Set(), at = (c, r) => { out.push([c, r]); seen.add(c + ',' + r); }; let c = 8, r = 6, d = 0; const D = [[-1, 0], [0, -1], [1, 0], [0, 1]]; at(c, r);
+  while (out.length < 48) { let a = c + D[d][0], b = r + D[d][1]; if (a < 0 || a > 8 || b < 0 || b > 6 || seen.has(a + ',' + b)) { d = (d + 1) % 4; a = c + D[d][0]; b = r + D[d][1]; } c = a; r = b; at(c, r); }
+  for (const [a, b] of [[6, 4], [6, 3], [6, 2], [5, 2], [5, 3], [5, 4]]) at(a, b); // in by the last few stations
+  out.push([3, 3]); return out; // Kyoto, three cells by three
+})();
+const sgkXZ = n => { const [c, r] = SGK_CELLS[n]; return { x: (c - 4) * SGK.u, z: (r - 3) * SGK.u }; };
+function sgkScene(g, n, w, h) { // a small landscape for each station, in the flat colours of a print
+  const R = seeded(700 + n * 13), sky = g.createLinearGradient(0, 0, 0, h * 0.6); sky.addColorStop(0, ['#2f6288', '#b8562c', '#3a7a7c', '#8f5a62'][n % 4]); sky.addColorStop(0.55, '#d9c290'); g.fillStyle = sky; g.fillRect(0, 0, w, h);
+  const sea = [1, 2, 3, 7, 8, 16, 17, 18, 30, 31, 32, 41, 42, 43].includes(n), pass = [10, 11, 25, 47, 48, 49].includes(n), fuji = [6, 12, 13, 14, 15, 18].includes(n), river = [23, 24, 28, 34, 52].includes(n);
+  const hill = (x, y, a, b, col) => { g.fillStyle = col; g.beginPath(); g.moveTo(x - a, y); g.quadraticCurveTo(x - a * 0.35, y - b * 0.9, x, y - b); g.quadraticCurveTo(x + a * 0.35, y - b * 0.9, x + a, y); g.fill(); };
+  if (fuji) { hill(w * 0.55, h * 0.62, w * 0.5, h * 0.42, '#2a4868'); g.fillStyle = '#f7f3e8'; g.beginPath(); g.moveTo(w * 0.43, h * 0.32); g.lineTo(w * 0.55, h * 0.2); g.lineTo(w * 0.67, h * 0.32); g.lineTo(w * 0.61, h * 0.29); g.lineTo(w * 0.56, h * 0.35); g.lineTo(w * 0.5, h * 0.29); g.fill(); }
+  else for (let k = 0; k < 2; k++) hill(w * (0.25 + 0.5 * k + R() * 0.1), h * 0.62, w * (0.3 + R() * 0.15), h * ((pass ? 0.4 : 0.16) + R() * 0.12), ['#4f7355', '#3a5f58'][k]);
+  g.fillStyle = sea ? '#1f4f78' : '#a39c56'; g.fillRect(0, h * 0.6, w, h * 0.4);
+  if (sea) { g.strokeStyle = 'rgba(240,240,230,.7)'; g.lineWidth = 1.6; for (let k = 0; k < 5; k++) { const y = h * (0.66 + k * 0.05); g.beginPath(); for (let x = 0; x <= w; x += 8) g.lineTo(x, y + Math.sin(x * 0.18 + k * 2) * 1.6); g.stroke(); } const bx = w * (0.3 + R() * 0.35), by = h * 0.7; g.fillStyle = '#5a3a22'; g.beginPath(); g.moveTo(bx - 15, by); g.quadraticCurveTo(bx, by + 10, bx + 17, by - 2); g.fill(); g.fillStyle = '#f5efdc'; g.fillRect(bx - 4, by - 24, 14, 20); g.strokeStyle = '#5a3a22'; g.beginPath(); g.moveTo(bx + 3, by); g.lineTo(bx + 3, by - 26); g.stroke(); }
+  if (river) { g.fillStyle = '#27648c'; g.beginPath(); g.moveTo(0, h * 0.7); g.quadraticCurveTo(w * 0.5, h * 0.62, w, h * 0.72); g.lineTo(w, h * 0.86); g.quadraticCurveTo(w * 0.5, h * 0.76, 0, h * 0.84); g.fill(); }
+  if (!sea && !river) for (let k = 0; k < 2; k++) { const x = w * (0.2 + 0.42 * k + R() * 0.12), y = h * 0.74; g.fillStyle = '#6a4a30'; g.fillRect(x - 11, y - 10, 22, 11); g.fillStyle = '#7d5f2c'; g.beginPath(); g.moveTo(x - 17, y - 9); g.lineTo(x, y - 22); g.lineTo(x + 17, y - 9); g.fill(); }
+  const px = w * (n % 2 ? 0.86 : 0.12), py = h * 0.84; g.strokeStyle = '#4a3220'; g.lineWidth = 4; g.beginPath(); g.moveTo(px, py); g.quadraticCurveTo(px + 5, py - 20, px - 3, py - 40); g.stroke(); g.fillStyle = '#17402c'; for (const [a, b, s] of [[-6, -40, 13], [6, -31, 11], [-9, -25, 9]]) { g.beginPath(); g.ellipse(px + a, py + b, s, s * 0.45, 0, 0, TAU); g.fill(); }
+}
+function sgkSheet(g, W, H) {
+  const sc = W / (SGK.nx * SGK.u + 0.1), u = SGK.u * sc, G = GAMES_R.sugoroku, ox = W / 2 - 4.5 * u, oy = H / 2 - 3.5 * u;
+  g.fillStyle = '#cdb98a'; g.fillRect(0, 0, W, H); speckle(g, W, H, 2600, ['#bba673', '#dccaa0'], 1.4);
+  const label = (n, x, y, w, big) => { const s = G.SPECIAL[n], px = big ? 56 : G.NAMES[n].length > 9 ? 23 : 28, bh = px * 1.45; g.fillStyle = s ? (s.again || (s.to && s.to > n) ? '#17573a' : '#8a1a0c') : '#e6d9b4'; g.fillRect(x + 5, y + u * (big ? 3 : 1) - bh - 5, w - 10, bh); g.fillStyle = s ? '#fbf4e0' : '#2a1c12'; g.font = `600 ${px}px "Libre Franklin", Georgia, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(G.NAMES[n], x + w / 2, y + u * (big ? 3 : 1) - bh / 2 - 4); };
+  for (let n = 0; n < 54; n++) {
+    const [c, r] = SGK_CELLS[n], x = ox + c * u, y = oy + r * u; g.save(); g.beginPath(); g.rect(x, y, u, u); g.clip(); g.translate(x, y); sgkScene(g, n, u, u); g.restore();
+    if (n === 0) { g.strokeStyle = '#7a3a1c'; g.lineWidth = 7; g.beginPath(); g.moveTo(x + 14, y + u * 0.62); g.quadraticCurveTo(x + u / 2, y + u * 0.36, x + u - 14, y + u * 0.62); g.stroke(); g.lineWidth = 3; for (const k of [0.25, 0.42, 0.58, 0.75]) { g.beginPath(); g.moveTo(x + u * k, y + u * 0.5); g.lineTo(x + u * k, y + u * 0.72); g.stroke(); } }
+    g.strokeStyle = '#2a1c12'; g.lineWidth = 3; g.strokeRect(x, y, u, u); label(n, x, y, u);
+    g.fillStyle = '#fbf4e0'; g.beginPath(); g.arc(x + 19, y + 19, 14, 0, TAU); g.fill(); g.strokeStyle = '#2a1c12'; g.lineWidth = 1.5; g.stroke(); g.fillStyle = '#2a1c12'; g.font = '700 16px "Libre Franklin", Georgia, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(n), x + 19, y + 20);
+  }
+  // Kyoto: a pagoda and the hills behind it.
+  const x = ox + 2 * u, y = oy + 2 * u, w = 3 * u; g.save(); g.beginPath(); g.rect(x, y, w, w); g.clip(); const sky = g.createLinearGradient(0, y, 0, y + w * 0.7); sky.addColorStop(0, '#9c2814'); sky.addColorStop(0.45, '#d9924a'); sky.addColorStop(1, '#e2cc94'); g.fillStyle = sky; g.fillRect(x, y, w, w);
+  g.fillStyle = '#f7ecd0'; g.beginPath(); g.arc(x + w * 0.76, y + w * 0.22, w * 0.085, 0, TAU); g.fill(); for (const [a, b, s, t, col] of [[0.2, 0.68, 0.42, 0.3, '#3f5868'], [0.85, 0.7, 0.45, 0.24, '#4f6a55'], [0.5, 0.74, 0.6, 0.16, '#33563f']]) { g.fillStyle = col; g.beginPath(); g.moveTo(x + w * (a - s), y + w * b); g.quadraticCurveTo(x + w * a, y + w * (b - 2 * t), x + w * (a + s), y + w * b); g.fill(); } g.fillStyle = '#8f8546'; g.fillRect(x, y + w * 0.7, w, w * 0.3);
+  for (let k = 0; k < 5; k++) { const cy = y + w * (0.74 - k * 0.105), half = w * (0.16 - k * 0.018), cx = x + w * 0.4; g.fillStyle = '#5e160a'; g.fillRect(cx - half * 0.55, cy - w * 0.07, half * 1.1, w * 0.075); g.fillStyle = '#2c2a2e'; g.beginPath(); g.moveTo(cx - half * 1.25, cy - w * 0.052); g.quadraticCurveTo(cx - half * 0.6, cy - w * 0.075, cx - half * 0.4, cy - w * 0.108); g.lineTo(cx + half * 0.4, cy - w * 0.108); g.quadraticCurveTo(cx + half * 0.6, cy - w * 0.075, cx + half * 1.25, cy - w * 0.052); g.fill(); } g.strokeStyle = '#2c2a2e'; g.lineWidth = 5; g.beginPath(); g.moveTo(x + w * 0.4, y + w * 0.22); g.lineTo(x + w * 0.4, y + w * 0.1); g.stroke(); g.restore();
+  g.strokeStyle = '#2a1c12'; g.lineWidth = 6; g.strokeRect(x, y, w, w); label(54, x, y, w, true); g.lineWidth = 7; g.strokeRect(ox - 9, oy - 9, 9 * u + 18, 7 * u + 18);
+}
+function buildSugoroku(group) {
+  const W = SGK.nx * SGK.u + 0.1, D = SGK.ny * SGK.u + 0.1, mat = new THREE.Mesh(new THREE.BoxGeometry(W + 0.05, 0.012, D + 0.05), new THREE.MeshStandardMaterial({ color: 0x12203a, roughness: 0.9 })); mat.position.y = TOP + 0.006; group.add(mat);
+  const y = TOP + 0.0128, PW = 1920; topPlane(group, W, D, y, tex(PW, Math.round(PW * D / W), (g, w, h) => sgkSheet(g, w, h)), { roughness: 0.85 });
+  return y;
 }
 const FOXGEESE_P = {
   camW: 1.0,
@@ -14916,7 +15134,135 @@ const DOUDIZHU_P = pfSheet('doudizhu', {
 });
 const ddzTopOrder = c => { const n = GAMES.doudizhu.last.cards.filter(x => ddzFace(x) === ddzFace(c)).length; return n * 20 - ddzFace(c); }, ddzFace = c => (c > 51 ? c - 39 : (c % 13) + (c % 13 < 2 ? 11 : -2));
 const ddzSpot = (seat, i, n, y) => { const p = rtSeat(seat, 3), gap = Math.min(0.06, 0.5 / Math.max(1, n - 1)); const c = p.rel === 0 ? V3(0, 0, 0.09) : rtAt(p, 0.13, 0.1, 0, 0); return [V3(c.x + (i - (n - 1) / 2) * gap, y + 0.002 + i * 0.0006, c.z), 0]; };
-const PRES = { belote: BELOTE_P, canasta: CANASTA_P, teenpatti: TEENPATTI_P, doudizhu: DOUDIZHU_P, oldmaid: OLDMAID_P, eights: EIGHTS_P, briscola: BRISCOLA_P, truco: TRUCO_P, craps: CRAPS_P, crown: CROWN_P, sicbo: SICBO_P, pig: PIG_P, baccarat: BACCARAT_P, noughts: NOUGHTS_P, shutbox: SHUTBOX_P, roulette: ROULETTE_P, lotto: LOTTO_P, sprouts: SPROUTS_P, tangram: TANGRAM_P, icosian: ICOSIAN_P, nim: NIM_P, kayles: KAYLES_P, sim: SIM_P, hanoi: HANOI_P, fifteen: FIFTEEN_P, ur: racePresenter(UR), senet: racePresenter(SENET), morris: MORRIS_P, oware: OWARE_P, brandubh: BRANDUBH_P, tables: TABLES_P, shatranj: SHATRANJ_P, foxgeese: FOXGEESE_P, draughts: DRAUGHTS_P, goose: racePresenter(GOOSE), reversi: REVERSI_P, dotsboxes: DOTS_P, halma: HALMA_P, go: GO_P, alquerque: ALQUERQUE_P, xiangqi: XIANGQI_P, snakes: racePresenter(SNAKES), tarocchi: TAROCCHI_P, mutorere: MUTORERE_P, konane: KONANE_P, fanorona: FANORONA_P, chess: CHESS_P, shogi: SHOGI_P, yut: YUT_P, pachisi: PACHISI_P, mahjong: MAHJONG_P, bao: BAO_P, landlord: LANDLORD_P, chinese: CHINESE_P, hex: HEX_P, gomoku: GOMOKU_P, dominoes: DOMINOES_P, tablut: TABLUT_P, makruk: MAKRUK_P, kalah: KALAH_P, cribbage: CRIBBAGE_P, morabaraba: MORABARABA_P, ludo: LUDO_P, janggi: JANGGI_P, chaturaji: CHATURAJI_P, seega: SEEGA_P, tab: TAB_P, baghchal: BAGHCHAL_P, fourseasons: FOURSEASONS_P, hounds: HOUNDS_P, latrunculi: LATRUNCULI_P, patolli: PATOLLI_P, mansion: MANSION_P, lifegame: LIFEGAME_P, jungle: JUNGLE_P, chaturanga: CHATURANGA_P, whist: WHIST_P, rithmo: RITHMO_P, lewischess: LEWIS_P, courier: COURIER_P, hazard: HAZARD_P, piquet: PIQUET_P, bezique: BEZIQUE_P, scopa: SCOPA_P, euchre: EUCHRE_P, patience: PATIENCE_P, karnoffel: KARNOFFEL_P, ombre: OMBRE_P, conquian: CONQUIAN_P, cassino: CASSINO_P, hearts: HEARTS_P, pinochle: PINOCHLE_P, skat: SKAT_P, nard: NARD_P, xii: XII_P, koikoi: KOIKOI_P, idraughts: IDRAUGHTS_P, hnefatafl: HNEFATAFL_P, primero: PRIMERO_P, madiao: MADIAO_P, popejoan: POPEJOAN_P, nainjaune: NAINJAUNE_P, bellhammer: BELLHAMMER_P, lattaque: LATTAQUE_P, ganjifa: GANJIFA_P, zohnahl: ZOHNAHL_P, faro: FARO_P, ecarte: ECARTE_P, gin: GIN_P, spades: SPADES_P, bridge: BRIDGE_P, touring: TOURING_P, puluc: PULUC_P, salvo: SALVO_P, poker: POKER_P, mehen: MEHEN_P, surakarta: SURAKARTA_P, vingtun: VINGTUN_P, liubo: LIUBO_P, pegs: PEGS_P, dudo: DUDO_P, dara: DARA_P, adugo: ADUGO_P, toguz: TOGUZ_P, sholo: SHOLO_P, sungka: SUNGKA_P, durak: DURAK_P, generala: GENERALA_P, tiengow: TIENGOW_P, kriegspiel: KRIEGSPIEL_P };
+/* Presenters for Asalto, Agon, Four in a Row, Bulls and Cows and Sugoroku (the tables are in build-boards.js). */
+const ASALTO_P = {
+  camW: 0.96, camElev: 62,
+  intro() { return ME() === 1 ? 'You have the two officers in the fortress. The soldiers move first.' : 'Your soldiers move first. ' + this.prompt(); },
+  prompt: () => (ME() === 1 ? 'Choose an officer, then a ring. A ring beyond a soldier takes it.' : 'Choose a soldier, then a ring nearer the fortress.'),
+  setup(ex) {
+    const G = GAMES.asalto; clsShow(ex, false); clsClear(ex); this.ex = ex; this.cell = Array(49).fill(null); this.lost = 0;
+    for (let i = 0; i < 49; i++) if (G.b[i]) { const m = this.cell[i] = astMan(G.b[i] === 2); ex.group.add(m); ex.pieces.push(m); m.position.copy(this.pos(i)); }
+    for (let k = G.soldiers; k < 24; k++) { const m = astMan(false); ex.group.add(m); ex.pieces.push(m); m.position.copy(this.lostSpot(this.lost++)); }
+  },
+  leave(ex) { clsClear(ex); clsShow(ex, true); },
+  pos(i) { const p = astAt(i); return V3(p.x, GAMES.asalto.surface, p.z); },
+  lostSpot(k) { return V3(0.56 + (k % 2) * 0.055, TOP, -0.36 + ((k / 2) | 0) * 0.06); },
+  meshesFor(m) { return [this.cell[m.from]]; },
+  ringFor(m) { return this.pos(m.to); },
+  fromFor(m) { return this.pos(m.from); },
+  async play(m) {
+    const G = GAMES.asalto, tok = play.token, man = this.cell[m.from], gone = m.caps.map(c => this.cell[c]);
+    this.cell[m.from] = null; m.caps.forEach(c => { this.cell[c] = null; }); this.cell[m.to] = man;
+    const res = G.apply(m); let k = 0;
+    for (const sq of m.path) { if (tok !== play.token) return res; await hop(man, this.pos(sq), m.caps.length ? 0.3 : 0.24, m.caps.length ? 0.1 : 0.02); const v = gone[k++]; if (v) hop(v, this.lostSpot(this.lost++), 0.4, 0.14); }
+    for (const i of res.huffed || []) { const o = this.cell[i]; this.cell[i] = null; if (o) { await wait(200); await hop(o, V3(-0.58, TOP, -0.3 + (G.officers ? 0 : 0.08)), 0.5, 0.18); } }
+    await wait(120); return res;
+  },
+  score: () => { const G = GAMES.asalto; return [['Soldiers', G.soldiers], ['In the fortress', G.held() + ' of 9'], '']; },
+};
+
+const AGON_P = {
+  camW: 1.12, camD: 0.76, camZ: 0.05, camElev: 64, ringScale: 0.95,
+  intro() { return (ME() === 1 ? 'You have the red queen, at the far corner. ' : 'You have the white queen, at the corner nearest you, and go first. ') + this.prompt(); },
+  prompt() {
+    const G = GAMES.agon, s = ME();
+    if (G.hand[s]) return `Place a guard: ${G.hand[s]} to go.`;
+    if (G.out[s].length) { const q = G.out[s].some(i => i >= 0 && (G.b[i] === 2 || G.b[i] === 4)); return q ? 'Your queen is captured. Put her back on any ring.' : `${G.out[s].length > 1 ? `${G.out[s].length} of your guards are` : 'Your guard is'} captured. Put ${G.out[s].length > 1 ? 'one' : 'it'} back on the outer ring.`; }
+    return 'Choose a piece, then a ring: one step inwards or round.';
+  },
+  choosePrompt() { return this.prompt(); },
+  setup(ex) {
+    const G = GAMES.agon; clsShow(ex, false); clsClear(ex); this.ex = ex; this.cell = Array(91).fill(null);
+    G.b.forEach((v, i) => { if (v) this.cell[i] = this.add(v > 2 ? 1 : 0, v === 2 || v === 4, this.pos(i)); });
+    this.spare = [0, 1].map(pl => Array.from({ length: G.hand[pl] }, (_, k) => this.add(pl, false, this.spareAt(pl, k)))); this.tip(true);
+  },
+  add(pl, queen, at) { const m = agnPiece(pl, queen); m.position.copy(at); this.ex.group.add(m); this.ex.pieces.push(m); return m; },
+  spareAt(pl, k) { return V3((pl ? -1 : 1) * 0.57, TOP, (pl ? -1 : 1) * (0.1 + k * 0.066)); },
+  leave(ex) { clsClear(ex); clsShow(ex, true); },
+  pos(i) { const p = agnXZ(i); return V3(p.x, GAMES.agon.surface, p.z); },
+  tip(now) { // a captured piece leans until it is put back
+    const G = GAMES.agon; this.cell.forEach((m, i) => { if (!m) return; const lean = G.out[0].includes(i) || G.out[1].includes(i) ? 0.62 : 0, a = m.rotation.z; if (Math.abs(a - lean) < 0.01) return; const lift = x => { m.rotation.z = x; m.position.y = G.surface + Math.sin(x) * 0.022; }; if (now) lift(lean); else tween(0.3, k => lift(a + (lean - a) * k)); });
+  },
+  meshesFor(m) { return m.from !== undefined ? [this.cell[m.from]] : []; },
+  ringFor(m) { return this.pos(m.to); },
+  fromFor(m) { return m.from !== undefined ? this.pos(m.from) : null; },
+  async play(m) {
+    const G = GAMES.agon, res = G.apply(m), man = m.kind === 'place' ? this.spare[m.pl].pop() : this.cell[m.from];
+    if (m.from !== undefined) this.cell[m.from] = null; this.cell[m.to] = man; man.rotation.z = 0;
+    await hop(man, this.pos(m.to), m.kind ? 0.5 : 0.28, m.kind ? 0.16 : 0.025); this.tip(); if (res.caps.length) await wait(300);
+    return res;
+  },
+  score: () => { const G = GAMES.agon, home = pl => G.INNER.filter(i => G.b[i] === pl * 2 + 1).length; return [['You', home(0) + ' of 6'], ['Scribe', home(1) + ' of 6'], 'guards round the throne']; },
+};
+
+const FOURROW_P = {
+  camW: 1.14, camD: 0.66, camY: 0.2, camElev: 36, ringScale: 0.62, oneClick: true, oneSide: true, // both players sit at the front of it
+  intro() { return ME() === 1 ? 'You have the light balls. The dark balls go first.' : 'You have the dark balls and go first. ' + this.prompt(); },
+  prompt: () => 'Choose a chute to drop a ball down.',
+  choosePrompt: () => 'Choose a chute to drop a ball down.',
+  setup(ex) {
+    const G = GAMES.fourrow; clsShow(ex, false); clsClear(ex); this.ex = ex; this.at = Array(42).fill(null); this.tray = [[], []];
+    const add = (pl, p) => { const b = firBall(pl); b.position.copy(p); b.rotation.set(rand(0, 6), rand(0, 6), 0); ex.group.add(b); ex.pieces.push(b); return b; };
+    const side = pl => (ME() === 1 ? 1 - pl : pl); this.used = [0, 0];
+    G.b.forEach((v, q) => { if (v) { this.at[q] = add(v - 1, firAt((q / 6) | 0, q % 6)); this.used[v - 1]++; } });
+    for (const pl of [0, 1]) for (let k = 0; k < 21 - this.used[pl]; k++) this.tray[pl].push(add(pl, firTray(side(pl), k)));
+    if (G.line) this.light(G.line);
+  },
+  leave(ex) { clsClear(ex); clsShow(ex, true); },
+  meshesFor: () => [],
+  ringFor(m) { return V3((m.col - 3) * FIR.u, GAMES.fourrow.surface + 0.002, FIR.z + 0.115); },
+  fromFor: () => null,
+  light(line) { line.forEach(q => { const b = this.at[q]; if (!b) return; b.material = b.material.clone(); b.material.emissive = new THREE.Color(0xf6a01a); b.material.emissiveIntensity = 0.45; }); },
+  async play(m) {
+    const G = GAMES.fourrow, res = G.apply(m), b = this.tray[m.pl].pop(), q = res.cell !== undefined ? res.cell : G.last, to = firAt((q / 6) | 0, q % 6), top = firAt(m.col, 6).setY(firAt(m.col, 6).y + 0.02), h = top.y - to.y;
+    this.at[q] = b; await hop(b, top, 0.42, 0.12);
+    await tween(0.16 + Math.sqrt(h) * 0.42, k => { const f = k / 0.72, y = f < 1 ? 1 - f * f : 0.055 * Math.sin((k - 0.72) / 0.28 * Math.PI) * Math.min(1, h * 4); b.position.y = to.y + h * Math.max(0, y); b.rotation.x += 0.03; }, k => k); // it falls, and knocks once
+    b.position.copy(to); if (G.line) this.light(G.line); return res;
+  },
+  score: () => { const G = GAMES.fourrow; return [['Balls', G.ply], ['Places left', 42 - G.ply], 'four in a row wins']; },
+};
+
+/* Bulls and Cows: the sheet of the seat at this screen, with its guesses on the left and its own number, and the guesses
+ * at it, on the right. The other side's number is never drawn before the end, and online never reaches the page. */
+const BULLS_P = {
+  camW: 0.88, camD: 0.6, camElev: 68, oneClick: true,
+  intro() { return this.prompt(); },
+  prompt() { return GAMES.bulls.prompt0(ME()); },
+  choosePrompt() { return GAMES.bulls.prompt0(ME()); },
+  setup(ex) {
+    clsShow(ex, false); clsClear(ex); this.ex = ex;
+    if (!this.canvas) { this.canvas = document.createElement('canvas'); this.canvas.width = BUL.px; this.canvas.height = BUL.py; this.map = new THREE.CanvasTexture(this.canvas); this.map.encoding = THREE.sRGBEncoding; this.map.anisotropy = MAX_ANISO; }
+    const sheet = topPlane(ex.group, BUL.w, BUL.d, GAMES.bulls.surface + 0.0015, this.map, { roughness: 0.88 }); sheet.position.z = BUL.z; ex.pieces.push(sheet);
+    this.tiles = Array.from({ length: 10 }, (_, d) => { const m = bulTile(d); ex.group.add(m); ex.pieces.push(m); return m; }); this.draw(true);
+  },
+  leave(ex) { clsClear(ex); clsShow(ex, true); },
+  taken() { const G = GAMES.bulls, s = ME(); return G.over ? [] : G.stage === 'hide' ? (G.ready[s] ? [] : G.digits(s)) : G.toMove === s ? G.guess : []; },
+  draw(now) {
+    const G = GAMES.bulls, s = ME(), o = 1 - s, used = this.taken(), them = play.online ? 'Your friend\'s' : asFriend('The Scribe\'s');
+    bulPaper(this.canvas.getContext('2d'), BUL.px, BUL.py, { n: G.n, leftTitle: G.over ? `${them} number` : 'Your guesses', rightTitle: 'Your number, and the guesses at it', left: G.tries[s], right: G.tries[o], top: G.over ? G.digits(o) : G.stage === 'guess' && G.toMove === s ? G.guess : [], mine: G.digits(s) });
+    this.map.needsUpdate = true;
+    this.tiles.forEach((m, d) => { const p = bulTileAt(d), up = used.includes(d), z = p.z - (up ? 0.045 : 0), y = TOP + 0.009; if (now) m.position.set(p.x, y, z); else if (Math.abs(m.position.z - z) > 0.001) { const a = m.position.z; tween(0.14, k => { m.position.z = a + (z - a) * k; }); } });
+  },
+  meshesFor(m) { return m.kind === 'hide' ? [this.tiles[m.card % 10]] : m.kind === 'digit' ? [this.tiles[m.d]] : []; },
+  ringFor: () => null,
+  fromFor: () => null,
+  async play(m) { const G = GAMES.bulls, res = G.apply(m); this.draw(); await wait(m.kind === 'ask' ? 420 : m.pl === ME() ? 130 : 90); return res; },
+  onFinish() { this.draw(); },
+  score: () => { const G = GAMES.bulls; return [['You', G.tries[0].length], ['Scribe', G.tries[1].length], G.tries[0].length === 1 && G.tries[1].length === 1 ? 'guess each' : 'guesses']; },
+};
+
+// Sugoroku is a race game: it borrows the race presenter, with the Goose's pawns and its own sheet.
+const SUGOROKU = Object.assign(window.LibrariumRules.sugoroku, {
+  sides: ['red pawn', 'blue pawn'],
+  camW: 1.2, pieceH: 0,
+  makePieces(group) { return [0xb0302a, 0x2a4a8a, 0x2f7a3a, 0xd9a520].map(c => [goosePawn(c)]).map(a => { a.forEach(m => group.add(m)); return a; }); },
+  local(pl, sq) { const c = sgkXZ(sq), [ox, oz] = SEAT_OFF[pl], k = sq === 54 ? 2.4 : 1; return V3(c.x + ox * 0.024 * k, this.surface, c.z + oz * 0.014 * k); },
+  bigHop: (m, s) => s === m.to && m.path.length > 1 && Math.abs(m.path[m.path.length - 1] - m.path[m.path.length - 2]) > 1,
+  score() { return [['You', this.NAMES[this.pos[0][0]]], ['Scribe', this.NAMES[this.pos[1][0]]], '· Kyoto is 54']; },
+  scores() { return multiScores(s => this.pos[s][0], 'stations of 54'); },
+  winText(pl) { return pl === 0 && !this.names ? 'You came to Kyoto first.' : `${this.who(pl)} came to Kyoto first.`; },
+});
+const PRES = { asalto: ASALTO_P, agon: AGON_P, fourrow: FOURROW_P, bulls: BULLS_P, sugoroku: racePresenter(SUGOROKU), belote: BELOTE_P, canasta: CANASTA_P, teenpatti: TEENPATTI_P, doudizhu: DOUDIZHU_P, oldmaid: OLDMAID_P, eights: EIGHTS_P, briscola: BRISCOLA_P, truco: TRUCO_P, craps: CRAPS_P, crown: CROWN_P, sicbo: SICBO_P, pig: PIG_P, baccarat: BACCARAT_P, noughts: NOUGHTS_P, shutbox: SHUTBOX_P, roulette: ROULETTE_P, lotto: LOTTO_P, sprouts: SPROUTS_P, tangram: TANGRAM_P, icosian: ICOSIAN_P, nim: NIM_P, kayles: KAYLES_P, sim: SIM_P, hanoi: HANOI_P, fifteen: FIFTEEN_P, ur: racePresenter(UR), senet: racePresenter(SENET), morris: MORRIS_P, oware: OWARE_P, brandubh: BRANDUBH_P, tables: TABLES_P, shatranj: SHATRANJ_P, foxgeese: FOXGEESE_P, draughts: DRAUGHTS_P, goose: racePresenter(GOOSE), reversi: REVERSI_P, dotsboxes: DOTS_P, halma: HALMA_P, go: GO_P, alquerque: ALQUERQUE_P, xiangqi: XIANGQI_P, snakes: racePresenter(SNAKES), tarocchi: TAROCCHI_P, mutorere: MUTORERE_P, konane: KONANE_P, fanorona: FANORONA_P, chess: CHESS_P, shogi: SHOGI_P, yut: YUT_P, pachisi: PACHISI_P, mahjong: MAHJONG_P, bao: BAO_P, landlord: LANDLORD_P, chinese: CHINESE_P, hex: HEX_P, gomoku: GOMOKU_P, dominoes: DOMINOES_P, tablut: TABLUT_P, makruk: MAKRUK_P, kalah: KALAH_P, cribbage: CRIBBAGE_P, morabaraba: MORABARABA_P, ludo: LUDO_P, janggi: JANGGI_P, chaturaji: CHATURAJI_P, seega: SEEGA_P, tab: TAB_P, baghchal: BAGHCHAL_P, fourseasons: FOURSEASONS_P, hounds: HOUNDS_P, latrunculi: LATRUNCULI_P, patolli: PATOLLI_P, mansion: MANSION_P, lifegame: LIFEGAME_P, jungle: JUNGLE_P, chaturanga: CHATURANGA_P, whist: WHIST_P, rithmo: RITHMO_P, lewischess: LEWIS_P, courier: COURIER_P, hazard: HAZARD_P, piquet: PIQUET_P, bezique: BEZIQUE_P, scopa: SCOPA_P, euchre: EUCHRE_P, patience: PATIENCE_P, karnoffel: KARNOFFEL_P, ombre: OMBRE_P, conquian: CONQUIAN_P, cassino: CASSINO_P, hearts: HEARTS_P, pinochle: PINOCHLE_P, skat: SKAT_P, nard: NARD_P, xii: XII_P, koikoi: KOIKOI_P, idraughts: IDRAUGHTS_P, hnefatafl: HNEFATAFL_P, primero: PRIMERO_P, madiao: MADIAO_P, popejoan: POPEJOAN_P, nainjaune: NAINJAUNE_P, bellhammer: BELLHAMMER_P, lattaque: LATTAQUE_P, ganjifa: GANJIFA_P, zohnahl: ZOHNAHL_P, faro: FARO_P, ecarte: ECARTE_P, gin: GIN_P, spades: SPADES_P, bridge: BRIDGE_P, touring: TOURING_P, puluc: PULUC_P, salvo: SALVO_P, poker: POKER_P, mehen: MEHEN_P, surakarta: SURAKARTA_P, vingtun: VINGTUN_P, liubo: LIUBO_P, pegs: PEGS_P, dudo: DUDO_P, dara: DARA_P, adugo: ADUGO_P, toguz: TOGUZ_P, sholo: SHOLO_P, sungka: SUNGKA_P, durak: DURAK_P, generala: GENERALA_P, tiengow: TIENGOW_P, kriegspiel: KRIEGSPIEL_P };
 
 /* --------------------------------------------------------- camera */
 const cam = { pos: new THREE.Vector3(0, 1.62, 2.4), yaw: 0, pitch: -0.02 };
@@ -14971,7 +15317,7 @@ function flyToPlay(stop, dur = 1.4) {
   const yaw = !mine ? 0 : P.seatYaw ? P.seatYaw(mine) : Math.PI, up = V3(0, 1, 0);
   // A card table's view is aimed a little toward the player's own side, so their hand clears the message at
   // the foot of the screen (there is room to spare above the far hand).
-  const center = V3(0, TOP + 0.05, 0.02 + (g.userData.cardTable ? CARD_TABLE_TOWARD : 0));
+  const center = V3(0, TOP + (P.camY || 0.05), 0.02 + (g.userData.cardTable ? CARD_TABLE_TOWARD : P.camZ || 0)); // (camY: a stand that rises from the table; camZ: a board that comes close to its player)
   const pos = center.clone().add(V3(0, Math.sin(elev) * dist, Math.cos(elev) * dist).applyAxisAngle(up, yaw));
   play.camDist = dist;
   return flyTo(g.localToWorld(pos), g.localToWorld(center.clone().add(V3(0, 0, -0.03).applyAxisAngle(up, yaw))), dur);
@@ -15433,7 +15779,7 @@ const sfx = (() => {
       if (!ready() || !m || m.pass || g.id === 'tarocchi') return;
       const caps = (res && ((res.caps && res.caps.length) || (res.boxes && res.boxes.length))) || 0;
       if (g.id === 'go') { burst(0, { dur: 0.04, freq: 3200, q: 5, gain: 0.45 }); tone(0, { freq: 1900, dur: 0.05, gain: 0.08 }); }
-      else if (g.id === 'dotsboxes' || (g.id === 'salvo' && m.kind === 'shot')) burst(0, { dur: 0.16, freq: 5000, q: 0.8, gain: 0.12, type: 'highpass' });
+      else if (g.id === 'dotsboxes' || (g.id === 'salvo' && m.kind === 'shot') || (g.id === 'bulls' && m.kind === 'ask')) burst(0, { dur: 0.16, freq: 5000, q: 0.8, gain: 0.12, type: 'highpass' });
       // A hit at Salvo: a dull boom under the pencil stroke.
       if (g.id === 'salvo' && res && res.shot && res.shot.hit) { tone(0.05, { freq: 70, dur: res.shot.sunk ? 0.7 : 0.35, gain: 0.3, type: 'sine', bend: 0.6 }); burst(0.05, { dur: res.shot.sunk ? 0.5 : 0.25, freq: 300, q: 0.7, gain: 0.35 }); }
       else if (g.id === 'reversi') { tone(0, { freq: 520, dur: 0.07, gain: 0.12, type: 'triangle' }); burst(0, { dur: 0.03, freq: 2600, q: 3, gain: 0.25 }); }
@@ -15500,7 +15846,9 @@ const HOTSEAT = new Set(['gin', 'ecarte', 'scopa', 'cassino', 'conquian', 'pique
   // Wing VII's games for two
   'nim', 'kayles', 'sprouts', 'sim',
   // the games everybody knows
-  'noughts', 'shutbox', 'roulette', 'lotto', 'craps', 'crown', 'sicbo', 'pig', 'baccarat', 'briscola', 'truco', 'canasta']);
+  'noughts', 'shutbox', 'roulette', 'lotto', 'craps', 'crown', 'sicbo', 'pig', 'baccarat', 'briscola', 'truco', 'canasta',
+  // boards and pencils
+  'asalto', 'agon', 'fourrow', 'bulls', 'sugoroku']);
 // (At Faro a second punter may be a friend; alone at the table there is nobody to choose.)
 const friendOn = g => HOTSEAT.has(g.id) && ((store.opponent || {})[g.id] === 'friend') && !(g.playersDefault && playersChosen(g).n < 2);
 /* Tables where the number of players is chosen (an engine with maxPlayers): how many play, and for each seat
@@ -16187,11 +16535,11 @@ async function startGame(ex) {
  * move. Undo takes the table back to the start of your previous turn. Both copy
  * the engine's data fields first, so nothing the Scribe tries can leak out. */
 // Only tables whose pieces are rebuilt entirely from the engine's state can be taken back.
-const UNDO_OK = new Set(['noughts', 'patience', 'pegs', 'tangram', 'icosian', 'hanoi', 'fifteen', 'nim', 'kayles', 'sprouts', 'sim', 'dara', 'adugo', 'toguz', 'sholo', 'sungka', 'chess', 'xiangqi', 'janggi', 'makruk', 'shatranj', 'chaturanga', 'lewischess', 'courier', 'rithmo', 'draughts', 'tablut', 'halma', 'reversi', 'jungle', 'mutorere', 'oware', 'kalah', 'idraughts', 'hnefatafl', 'go', 'morris', 'morabaraba', 'brandubh', 'foxgeese', 'dotsboxes', 'alquerque', 'konane', 'fanorona', 'shogi', 'bao', 'chinese', 'hex', 'gomoku', 'seega', 'baghchal', 'latrunculi', 'surakarta']);
+const UNDO_OK = new Set(['asalto', 'agon', 'fourrow', 'noughts', 'patience', 'pegs', 'tangram', 'icosian', 'hanoi', 'fifteen', 'nim', 'kayles', 'sprouts', 'sim', 'dara', 'adugo', 'toguz', 'sholo', 'sungka', 'chess', 'xiangqi', 'janggi', 'makruk', 'shatranj', 'chaturanga', 'lewischess', 'courier', 'rithmo', 'draughts', 'tablut', 'halma', 'reversi', 'jungle', 'mutorere', 'oware', 'kalah', 'idraughts', 'hnefatafl', 'go', 'morris', 'morabaraba', 'brandubh', 'foxgeese', 'dotsboxes', 'alquerque', 'konane', 'fanorona', 'shogi', 'bao', 'chinese', 'hex', 'gomoku', 'seega', 'baghchal', 'latrunculi', 'surakarta']);
 // At dice tables the Hint weighs the moves this throw allows; where the moves are fixed (the Goose, Snakes and
 // Ladders, the Mansion, Hazard's bets) there is nothing to weigh.
 const DICE_HINT = new Set(['ur', 'senet', 'tables', 'nard', 'xii', 'yut', 'pachisi', 'ludo', 'patolli', 'tab', 'hounds', 'lifegame', 'puluc', 'mehen', 'liubo']);
-const canHint = g => !!g.aiPlan && (g.dice ? DICE_HINT.has(g.id) : !['belote', 'canasta', 'teenpatti', 'doudizhu', 'oldmaid', 'eights', 'briscola', 'truco', 'mahjong', 'landlord', 'cribbage', 'tarocchi', 'dominoes', 'piquet', 'bezique', 'scopa', 'euchre', 'karnoffel', 'ombre', 'ganjifa', 'conquian', 'cassino', 'hearts', 'pinochle', 'skat', 'primero', 'madiao', 'popejoan', 'nainjaune', 'poker', 'vingtun', 'bellhammer', 'faro', 'ecarte', 'gin', 'touring', 'spades', 'bridge', 'fourseasons', 'chaturaji'].includes(g.id));
+const canHint = g => !!g.aiPlan && (g.dice ? DICE_HINT.has(g.id) : !['bulls', 'belote', 'canasta', 'teenpatti', 'doudizhu', 'oldmaid', 'eights', 'briscola', 'truco', 'mahjong', 'landlord', 'cribbage', 'tarocchi', 'dominoes', 'piquet', 'bezique', 'scopa', 'euchre', 'karnoffel', 'ombre', 'ganjifa', 'conquian', 'cassino', 'hearts', 'pinochle', 'skat', 'primero', 'madiao', 'popejoan', 'nainjaune', 'poker', 'vingtun', 'bellhammer', 'faro', 'ecarte', 'gin', 'touring', 'spades', 'bridge', 'fourseasons', 'chaturaji'].includes(g.id));
 function copyState(g) {
   const out = {}, d = Object.getOwnPropertyDescriptors(g);
   for (const k of Object.keys(d)) if ('value' in d[k] && typeof d[k].value !== 'function' && k !== 'rules' && k !== 'source' && k !== 'surface') out[k] = d[k].value;
@@ -17601,7 +17949,7 @@ $('#lm-piecesBtn').addEventListener('click', () => { hudMenu(false); showPieces(
  * A long game against the Scribe is kept in this browser at the start of each of
  * your turns (between tricks, at card tables), and comes back when you sit down
  * again. Only the engine's own state is kept; the table is rebuilt from it. */
-const SAVE_OK = new Set(['belote', 'canasta', 'teenpatti', 'doudizhu', 'oldmaid', 'eights', 'briscola', 'truco', 'craps', 'crown', 'sicbo', 'pig', 'baccarat', 'noughts', 'shutbox', 'roulette', 'lotto', 'tangram', 'icosian', 'hanoi', 'fifteen', 'nim', 'kayles', 'sprouts', 'sim', 'ecarte', 'gin', 'touring', 'spades', 'bridge', 'primero', 'madiao', 'popejoan', 'poker', 'vingtun', 'dudo', 'durak', 'generala', 'tiengow', 'kriegspiel', 'nainjaune', 'bellhammer', 'lattaque', 'salvo', 'faro', 'hearts', 'pinochle', 'skat', 'karnoffel', 'ombre', 'ganjifa', 'conquian', 'cassino', 'chess', 'xiangqi', 'janggi', 'makruk', 'shatranj', 'chaturanga', 'lewischess', 'courier', 'rithmo', 'whist', 'piquet', 'bezique', 'scopa', 'euchre', 'patience', 'draughts', 'tablut', 'halma', 'reversi', 'idraughts', 'hnefatafl', 'jungle', 'mutorere', 'oware', 'kalah', 'go', 'morris', 'morabaraba', 'brandubh', 'foxgeese', 'dotsboxes', 'alquerque', 'konane', 'fanorona', 'shogi', 'bao', 'chinese', 'hex', 'gomoku', 'seega', 'baghchal', 'latrunculi', 'mahjong', 'surakarta', 'dara', 'adugo', 'toguz', 'sholo', 'sungka']);
+const SAVE_OK = new Set(['asalto', 'agon', 'fourrow', 'bulls', 'belote', 'canasta', 'teenpatti', 'doudizhu', 'oldmaid', 'eights', 'briscola', 'truco', 'craps', 'crown', 'sicbo', 'pig', 'baccarat', 'noughts', 'shutbox', 'roulette', 'lotto', 'tangram', 'icosian', 'hanoi', 'fifteen', 'nim', 'kayles', 'sprouts', 'sim', 'ecarte', 'gin', 'touring', 'spades', 'bridge', 'primero', 'madiao', 'popejoan', 'poker', 'vingtun', 'dudo', 'durak', 'generala', 'tiengow', 'kriegspiel', 'nainjaune', 'bellhammer', 'lattaque', 'salvo', 'faro', 'hearts', 'pinochle', 'skat', 'karnoffel', 'ombre', 'ganjifa', 'conquian', 'cassino', 'chess', 'xiangqi', 'janggi', 'makruk', 'shatranj', 'chaturanga', 'lewischess', 'courier', 'rithmo', 'whist', 'piquet', 'bezique', 'scopa', 'euchre', 'patience', 'draughts', 'tablut', 'halma', 'reversi', 'idraughts', 'hnefatafl', 'jungle', 'mutorere', 'oware', 'kalah', 'go', 'morris', 'morabaraba', 'brandubh', 'foxgeese', 'dotsboxes', 'alquerque', 'konane', 'fanorona', 'shogi', 'bao', 'chinese', 'hex', 'gomoku', 'seega', 'baghchal', 'latrunculi', 'mahjong', 'surakarta', 'dara', 'adugo', 'toguz', 'sholo', 'sungka']);
 const SAVE_VERSION = 1;
 // Mahjong is kept only when it is your turn to discard: the table is laid out again from the hands, melds and discards.
 GAMES.mahjong.saveable = function () { return this.need.type === 'discard' && this.need.seat === 0 && this.winner === null; };
@@ -17672,7 +18020,7 @@ function clearSave(id) { if (store.saves && store.saves[id]) { delete store.save
  * every hint, and a guide that walks a first game at the hardest tables. */
 // Boards laid out on a square grid, where a square can take a name from the visitor's side: files a, b, c… from the
 // left, ranks 1, 2, 3… from the near edge. The names come from where each square is drawn, so every board agrees.
-const GRID_NAMES = new Set(['dara', 'adugo', 'sholo', 'kriegspiel', 'chess', 'shatranj', 'chaturanga', 'lewischess', 'makruk', 'courier', 'xiangqi', 'janggi', 'shogi', 'draughts', 'tablut', 'brandubh', 'hnefatafl', 'jungle', 'rithmo', 'reversi', 'halma', 'go', 'gomoku', 'latrunculi', 'seega', 'alquerque', 'konane', 'fanorona', 'baghchal', 'foxgeese', 'morris', 'morabaraba', 'surakarta']);
+const GRID_NAMES = new Set(['dara', 'adugo', 'sholo', 'kriegspiel', 'chess', 'shatranj', 'chaturanga', 'lewischess', 'makruk', 'courier', 'xiangqi', 'janggi', 'shogi', 'draughts', 'tablut', 'brandubh', 'hnefatafl', 'jungle', 'rithmo', 'reversi', 'halma', 'go', 'gomoku', 'latrunculi', 'seega', 'alquerque', 'konane', 'fanorona', 'baghchal', 'foxgeese', 'asalto', 'agon', 'morris', 'morabaraba', 'surakarta']);
 const squareNames = {};
 function squareName(g, i) {
   const key = g.id + ':' + (g.variant || '');
@@ -17704,6 +18052,8 @@ function moveText(g, m) {
     if (g.id === 'shutbox') return `shut the ${m.t}`;
     if (m.spot) return `${m.n} on ${g.spotName(m.spot)}`;
     if (g.id === 'lotto') return `cover ${m.n}`;
+    if (m.col !== undefined && g.id === 'fourrow') return `chute ${m.col + 1}`;
+    if (g.id === 'bulls') return m.kind === 'digit' ? `digit ${m.d}` : m.kind === 'hide' && m.pl === ME() ? `digit ${m.card % 10}` : '';
     return '';
   }
   const sq = i => squareName(g, i);
@@ -18511,13 +18861,13 @@ function clearHighlights() {
  * (?join=CODE). Each seat has a token, kept in this browser, so a dropped connection or a reload comes back to
  * the same seat. */
 // The tables the server will play: the same list as server/referee.mjs (a test keeps the two in step).
-const ONLINE_GAMES = new Set(['belote', 'canasta', 'teenpatti', 'doudizhu', 'oldmaid', 'eights', 'briscola', 'truco', 'craps', 'crown', 'sicbo', 'pig', 'baccarat', 'noughts', 'shutbox', 'roulette', 'lotto', 'nim', 'kayles', 'sprouts', 'sim', 'go', 'morris', 'dara', 'adugo', 'toguz', 'sholo', 'sungka', 'oware', 'brandubh', 'shatranj', 'draughts', 'reversi', 'dotsboxes', 'halma', 'alquerque', 'xiangqi', 'mutorere', 'konane', 'surakarta', 'fanorona', 'chess', 'shogi', 'bao', 'hex', 'gomoku', 'tablut', 'makruk', 'kalah', 'morabaraba', 'janggi', 'chaturanga', 'seega', 'baghchal', 'latrunculi', 'rithmo', 'jungle', 'lewischess', 'courier', 'idraughts', 'hnefatafl', 'foxgeese', 'lattaque', 'salvo', 'kriegspiel',
+const ONLINE_GAMES = new Set(['asalto', 'agon', 'fourrow', 'bulls', 'sugoroku', 'belote', 'canasta', 'teenpatti', 'doudizhu', 'oldmaid', 'eights', 'briscola', 'truco', 'craps', 'crown', 'sicbo', 'pig', 'baccarat', 'noughts', 'shutbox', 'roulette', 'lotto', 'nim', 'kayles', 'sprouts', 'sim', 'go', 'morris', 'dara', 'adugo', 'toguz', 'sholo', 'sungka', 'oware', 'brandubh', 'shatranj', 'draughts', 'reversi', 'dotsboxes', 'halma', 'alquerque', 'xiangqi', 'mutorere', 'konane', 'surakarta', 'fanorona', 'chess', 'shogi', 'bao', 'hex', 'gomoku', 'tablut', 'makruk', 'kalah', 'morabaraba', 'janggi', 'chaturanga', 'seega', 'baghchal', 'latrunculi', 'rithmo', 'jungle', 'lewischess', 'courier', 'idraughts', 'hnefatafl', 'foxgeese', 'lattaque', 'salvo', 'kriegspiel',
   'ur', 'senet', 'tables', 'goose', 'snakes', 'yut', 'pachisi', 'ludo', 'tab', 'hounds', 'patolli', 'mansion', 'lifegame', 'nard', 'xii', 'hazard', 'landlord', 'chinese', 'bellhammer', 'zohnahl', 'puluc', 'mehen', 'liubo',
   'gin', 'touring', 'ecarte', 'scopa', 'cassino', 'conquian', 'piquet', 'dominoes', 'koikoi', 'tarocchi', 'cribbage', 'primero', 'bezique', 'pinochle', 'faro',
   'hearts', 'spades', 'whist', 'euchre', 'bridge', 'karnoffel', 'madiao', 'popejoan', 'poker', 'vingtun', 'dudo', 'durak', 'nainjaune', 'skat', 'ombre', 'ganjifa', 'chaturaji', 'fourseasons', 'mahjong', 'generala', 'tiengow']);
 // The tables laid out from the seat at this screen (ME()): each player's own hand is always the near one, so
 // the second player's view stays on the near side, where a board game's turns round to the far side.
-const SEAT_LAID = new Set(['belote', 'canasta', 'teenpatti', 'doudizhu', 'oldmaid', 'eights', 'briscola', 'truco', 'baccarat', 'lattaque', 'salvo', 'gin', 'touring', 'ecarte', 'scopa', 'cassino', 'conquian', 'piquet', 'dominoes', 'koikoi', 'tarocchi', 'cribbage', 'primero', 'bezique', 'pinochle', 'hearts', 'spades', 'whist', 'euchre', 'bridge', 'karnoffel', 'madiao', 'popejoan', 'poker', 'vingtun', 'dudo', 'durak', 'nainjaune', 'skat', 'ombre', 'ganjifa', 'mahjong', 'tiengow', 'kriegspiel']);
+const SEAT_LAID = new Set(['bulls', 'belote', 'canasta', 'teenpatti', 'doudizhu', 'oldmaid', 'eights', 'briscola', 'truco', 'baccarat', 'lattaque', 'salvo', 'gin', 'touring', 'ecarte', 'scopa', 'cassino', 'conquian', 'piquet', 'dominoes', 'koikoi', 'tarocchi', 'cribbage', 'primero', 'bezique', 'pinochle', 'hearts', 'spades', 'whist', 'euchre', 'bridge', 'karnoffel', 'madiao', 'popejoan', 'poker', 'vingtun', 'dudo', 'durak', 'nainjaune', 'skat', 'ombre', 'ganjifa', 'mahjong', 'tiengow', 'kriegspiel']);
 // The seat at this screen: 0 against the Scribe, or online the seat this player took. A card table shows this
 // seat's hand face up, and the other face down (online, as card backs: the page is never sent those cards).
 // At this screen it is 0, or at a card table with friends here, the seat whose turn it is (play.view, changed

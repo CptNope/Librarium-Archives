@@ -246,6 +246,11 @@ Every Scribe is checked by simulation, playing level against level with seats sw
 | Truco, to 15 | 461–39 | 579–421 | 500 and 1,000 games |
 | Belote, to 500 | 647–353 | 316–184 | 1,000 and 500 games, a side against a side |
 | Canasta, one hand | 741–259 | 1255–745 | 1,000 and 2,000 games |
+| Asalto | 31–9 | 14–2 | 40 and 16 games, sides swapped. The officers have the easier side: at Fair on both sides they won 45 of 60 |
+| Agon | 28–0, 2 drawn | 12–0 | 30 and 12 games; at Fair on both sides 12 of 40 were drawn |
+| Four in a Row | 40–0 | 19–0, 1 drawn | 40 and 20 games |
+| Bulls and Cows | 340–37, 23 drawn | 251–167, 182 drawn | 400 and 600 games; there is little left to gain on a careful guesser |
+| Renju | 30–0 | 12–0 | 30 and 12 games. Fair against itself is always drawn, where at freestyle black always wins |
 | Teen Patti, four players | 372 of 1,000 | 887 of 3,000 | one seat against three of the level below: a quarter would be even |
 | Dou Dizhu, four deals | 663 of 1,000 | 138 of 240 | one seat against two of the level below: a third would be even |
 | Generala | 28–12 | 55–43, 2 tied | 40 and 100 games of two, seats swapped; Fair scores 134 a game to Gentle's 98, Sharp 146 to Fair's 143: the dice decide much |
@@ -296,7 +301,11 @@ Known weak spots: in Brandubh the visitor's side still wins most games against S
 | International draughts | Men and flying kings (a king is worth over three men), advance, the centre and the back row; the longest-capture rule keeps the search narrow |
 | Bao | Seeds, the inner row, and the best capture on offer; cheap to search, so Sharp looks twelve plies ahead |
 | Kalah | Stores and seeds on each side; chains of extra moves searched as one turn |
-| Gomoku | Every point near the stones ranked by the lines it makes for each side. Sharp hunts for a win by continuous fours, blocks yours, and searches a few moves scored by five-point windows |
+| Asalto | The shared search, for either side. Fair stops at four moves ahead, Sharp goes as deep as its time allows. The soldiers are judged by their number, the ground they have gained and the points they hold; the officers by what they have taken, what stands where it can be taken, and room to move |
+| Agon | The shared search. Fair stops at three moves ahead. A position is worth the steps the queen and guards have still to go, each guard sent to the place it can best fill, or behind an enemy that holds one, to capture it. Gentle plays one move in four without thinking |
+| Four in a Row | A search of its own that remembers positions already met and answers a threat at once, so that Sharp sees to the end from about the middle of the game. Before that, threes count most when their empty place is on a row that player will be the one to reach. Fair looks four moves ahead; Gentle drops three balls in ten at random |
+| Bulls and Cows | Keeps every number that agrees with the answers (Gentle, with the last two). Sharp asks the question whose answers would split them into the most parts |
+| Gomoku and Renju | Every point near the stones ranked by the lines it makes for each side. At Renju black passes over its forbidden points, and white plays to make black need one. Sharp hunts for a win by continuous fours, blocks yours, and searches a few moves scored by five-point windows |
 | Ludo | Captures, coming out, getting home. Sharp counts how many enemy tokens could reach a square in one throw |
 | The Landlord's Game | Lot tickets, buy or rent, luxuries, the jail fine, railroad rides. Sharp buys every lot it can afford, since land pays |
 | Yut Nori, Pachisi | Progress, captures, safety, and castles in Pachisi |

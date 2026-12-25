@@ -3,7 +3,7 @@
  * every hint, and a guide that walks a first game at the hardest tables. */
 // Boards laid out on a square grid, where a square can take a name from the visitor's side: files a, b, c… from the
 // left, ranks 1, 2, 3… from the near edge. The names come from where each square is drawn, so every board agrees.
-const GRID_NAMES = new Set(['dara', 'adugo', 'sholo', 'kriegspiel', 'chess', 'shatranj', 'chaturanga', 'lewischess', 'makruk', 'courier', 'xiangqi', 'janggi', 'shogi', 'draughts', 'tablut', 'brandubh', 'hnefatafl', 'jungle', 'rithmo', 'reversi', 'halma', 'go', 'gomoku', 'latrunculi', 'seega', 'alquerque', 'konane', 'fanorona', 'baghchal', 'foxgeese', 'morris', 'morabaraba', 'surakarta']);
+const GRID_NAMES = new Set(['dara', 'adugo', 'sholo', 'kriegspiel', 'chess', 'shatranj', 'chaturanga', 'lewischess', 'makruk', 'courier', 'xiangqi', 'janggi', 'shogi', 'draughts', 'tablut', 'brandubh', 'hnefatafl', 'jungle', 'rithmo', 'reversi', 'halma', 'go', 'gomoku', 'latrunculi', 'seega', 'alquerque', 'konane', 'fanorona', 'baghchal', 'foxgeese', 'asalto', 'agon', 'morris', 'morabaraba', 'surakarta']);
 const squareNames = {};
 function squareName(g, i) {
   const key = g.id + ':' + (g.variant || '');
@@ -35,6 +35,8 @@ function moveText(g, m) {
     if (g.id === 'shutbox') return `shut the ${m.t}`;
     if (m.spot) return `${m.n} on ${g.spotName(m.spot)}`;
     if (g.id === 'lotto') return `cover ${m.n}`;
+    if (m.col !== undefined && g.id === 'fourrow') return `chute ${m.col + 1}`;
+    if (g.id === 'bulls') return m.kind === 'digit' ? `digit ${m.d}` : m.kind === 'hide' && m.pl === ME() ? `digit ${m.card % 10}` : '';
     return '';
   }
   const sq = i => squareName(g, i);

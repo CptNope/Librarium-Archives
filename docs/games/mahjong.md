@@ -4,7 +4,7 @@
 
 **Wing IV · Printed Boards and Parlour Tables** · mid-1800s CE · China · Qing dynasty
 
-[← Ludo](ludo.md) · [All games](README.md) · [The Mansion of Happiness →](mansion.md)
+[← Ludo](ludo.md) · [All games](README.md) · [Agon →](agon.md)
 
 | | |
 | --- | --- |

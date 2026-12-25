@@ -2,7 +2,7 @@
 
 The Archives are one long hall in seven wings, walked in date order from the first board games to games still played around the world today. Each exhibit has a placard (history, dates and how sure we are of the rules) and, where the rules are known well enough, a table where the visitor plays the Scribe.
 
-**134 exhibits, 130 of them playable.** Each one also has [a page of its own](games/README.md), with a turn diagram, the rules as played and the Scribe's notes. The hall ends at a lectern featuring Librarium's own games (Phoenix Farm, Calendra, The Great Chase and Royal Threadcount) under an arch signed *Different fables for different tables*.
+**139 exhibits, 135 of them playable.** Each one also has [a page of its own](games/README.md), with a turn diagram, the rules as played and the Scribe's notes. The hall ends at a lectern featuring Librarium's own games (Phoenix Farm, Calendra, The Great Chase and Royal Threadcount) under an arch signed *Different fables for different tables*.
 
 ```mermaid
 pie showData
@@ -10,10 +10,10 @@ pie showData
     "Wing I · 5 of 6" : 6
     "Wing II · 10 of 11" : 11
     "Wing III · 12 of 12" : 12
-    "Wing IV · 35 of 37" : 37
-    "Wing V · 26 of 26" : 26
-    "Wing VI · 33 of 33" : 33
-    "Wing VII · 9 of 9" : 9
+    "Wing IV · 36 of 38" : 38
+    "Wing V · 28 of 28" : 28
+    "Wing VI · 34 of 34" : 34
+    "Wing VII · 10 of 10" : 10
 ```
 
 ```mermaid
@@ -180,7 +180,8 @@ timeline
     early 1800s CE : Bell and Hammer
     by 1821 CE : Crown and Anchor
     1831 CE : Old Maid
-    19th century CE : Écarté
+    19th century CE : Asalto
+                    : Écarté
     1847 CE : Bézique : Baccarat
     mid-1800s CE : Mahjong
     1896 CE : Ludo
@@ -216,6 +217,7 @@ timeline
 | Durak | late 18th century CE (said; Russia) | Still played | Playable: two to six, podkidnoy (throw-in) durak |
 | Skat | c. 1810 CE (Altenburg) | Still played; international rules of 1999 | Playable: three-handed, bidding, the skat, suit, grand and null |
 | Old Maid | 1831 CE (Eliza Leslie, for the rules in English) | Still played | Playable: two to six, or Black Peter with the odd jack |
+| Asalto | 19th century CE (Germany) | Survive in print | Playable: 24 soldiers against 2 officers; officers must take, or may be huffed |
 | Écarté | 19th century CE (Paris); Cavendish 1886 | Survive in print | Playable: two-handed, proposals and the exchange, to 5 |
 | Patience | 1788 CE (first in print, Germany) | Still played | Playable: Klondike, draw one or three, played alone, without the Scribe |
 | Snakes and Ladders (gyan chaupar) | 18th–19th century CE | Still played | Playable, with virtues and vices from an old Indian board |
@@ -258,6 +260,7 @@ Rule choices:
 - **Bell and Hammer:** Ravensburger's rules of 1974, after Glonnegger and the German Wikipedia: 36 counters each, 4 each into the pot; the five cards auctioned in a random order, the highest bid paying into the pot (if nobody bids, the hall gives the card to the auctioneer for one counter); then eight dice thrown in turn, each marked on one face (1 to 6 pips, a bell, a hammer). Pips take from the pot, for the thrower or the owner of the symbol shown (the Bell and Hammer for both); no pips pay the Schimmel one counter, from the thrower or the symbol's owner; the first throw worth more than the pot opens the Inn, which is paid the difference from then on; nobody pays themselves. The game ends when a throw empties the pot exactly, or is called after 400 throws. Buckland's English rules of 1816, with an Auctioneer, Mine Host and rounds until one player holds every counter, are told but not played. Two to six players, chosen in Options.
 - **Old Maid:** the queen of clubs is taken out and pairs are made by rank alone, as pagat.com has it for a standard pack; Leslie took out three queens and left one. Pairs are laid down for you, and whichever back you click, the card that comes away is chance.
 - **Briscola:** for two, after pagat.com. The points taken are shown, which at a table you would have to remember. Four-handed play in partnerships, with its signals, is left out.
+- **Asalto:** the German form, in which soldiers may not use the level lines except at the top of the side arms (the red lines on the board). The officers always begin on the same two points, where players may choose. An officer must take when it can; the old penalty, the huff, is under Options. Accounts differ on who moves first; here the soldiers do.
 - **Écarté:** after Wikipedia: 32 cards ranking king, queen, jack, ace, ten down to seven; five each, a turned king scoring 1 for the dealer; the non-dealer proposes or plays, the dealer accepts or refuses, and after an accepted proposal the proposer exchanges first and the dealer must take at least one card; the king of trumps is announced for its holder. Follow suit and head the trick if you can, trump if you cannot follow. The point 1, the vole 2, and 2 against a player who played without proposing, or refused the first proposal, and lost. Game to 5.
 - **Ludo:** two players, red and yellow, from opposite corners. A six brings a token out or moves one, and earns another throw; landing on an enemy token sends it to its yard; your home column is safe; the finish needs the exact throw. There are no blocks or safe squares on the track. Three or four can play, from the other corners.
 - **Mahjong:** a basic Chinese game with the 136 tiles (no flowers or seasons). Go out with four sets and a pair, seven pairs or the thirteen orphans. You may claim a discard for a pung or kong from anyone, a chow only from the player on your left, and a win from anyone; a win beats a pung or kong, which beats a chow. A kong draws a replacement tile. There is no scoring: whoever goes out first wins the hand, and an empty wall is a draw.
@@ -267,6 +270,7 @@ Rule choices:
 ```mermaid
 timeline
     title Wing V · The Modern Board Game
+    1842 CE : Agon
     1843 CE : The Mansion of Happiness
     1850 CE : Draw poker in print
     1850s–60s CE : Euchre and the Joker
@@ -290,11 +294,13 @@ timeline
     1940 CE : Kalah
     1942 CE : Hex
     1945 CE : Pig
+    a patent of 1946 : Four in a Row
     by 1958 CE : Shut the Box
 ```
 
 | Exhibit | Date | Rules | In the Archives |
 | --- | --- | --- | --- |
+| Agon (the Queen's Guards) | 1842 CE (London) | Survive in print | Playable: set out at the edge, or with the guards placed by turns |
 | The Mansion of Happiness | 1843 CE | Survive in print | Playable: all 67 squares of the 1843 Ives board, with a teetotum |
 | Poker | draw poker by 1850 CE (Bohn's Handbook) | Still played | Playable: draw poker for three to six with chips, two rounds of betting and a draw, side pots for a player all in |
 | Euchre | 1850s–60s CE (the Joker) | Still played | Playable: four seats in partnerships, with the Joker as Best Bower or with 24 cards |
@@ -320,8 +326,10 @@ timeline
 | Kalah | 1940 CE | Survive in print | Playable, with 3, 4 or 6 seeds a pit |
 | Hex | 1942 CE | Still played | Playable on 7 × 7, 9 × 9 or 11 × 11; the swap rule is optional |
 | Pig | 1945 CE (Scarne) | Still played | Playable: one die, to 100 or to 50 |
+| Four in a Row | a patent of 1946 | Still played | Playable: seven chutes, six deep |
 | Shut the Box | by 1958 CE (the Channel Islands to England) | Still played | Playable: tiles 1 to 9 or 1 to 12, three rounds each, lowest total wins |
 
+- **Agon:** the starting places are as the Ludii project records them, and match the picture CSIRO's magazine prints. A captured queen may go back to any empty hexagon, as in the oldest accounts; some later books let the opponent choose. A piece put back can itself capture. The draws, after forty idle turns each or a hundred and twenty in all, are the hall's.
 - **The Mansion of Happiness:** every square read from a scan of the 1843 W. & S. B. Ives board, played by the seventeen rules printed with the game (as reprinted for the 1894 edition). A teetotum of 1 to 6. Poverty, the Whipping Post, the Pillory, the Stocks, Prison and Ruin are not counted when moving. The thirteen virtues advance six squares; Audacity, Cruelty, Immodesty and Ingratitude send you back to where you were; the Water (6) carries you to 10 and the Inn (9) to 12. Passion goes to the Water, Idleness to Poverty, the Road to Folly back to Prudence, a Sabbath Breaker to the Whipping Post, a Perjurer to the Pillory, a Drunkard to the Stocks and the Summit of Dissipation to Ruin; a Cheat spends one turn in the House of Correction and a Robber two in Prison, then begin again, unless freed by another player guilty of the same crime. Landing on another counter sends it back to where you came from. Exact count to 67; an overshoot goes to the Seat of Expectation (60), a second one to the start. Left out: two clauses of the rule for crimes on an occupied square. The squares reached by a virtue's six do not act again. You play the red counter against one Scribe.
 - **The Checkered Game of Life:** the board of the Milton Bradley Co. edition of about 1911, read from a scan, with Bradley's rules from his patent of 1866 (U.S. 53,561). Only the 32 pale squares are played on. Both counters start at Infancy. A square with a pointing hand cannot be stopped on and carries you to its target (School to College, Industry to Wealth, Gambling to Ruin, Crime to Prison and the rest). Numbered squares score each time you land: Happy Old Age 50, Wealth 10, and 5 each for Happiness, Success, Congress, Honor, College and Fat Office. Landing on the other counter sends it to Jail; Prison costs a move; the square marked Suicide puts a player out. First to 100 wins. The patent does not list what each number of the teetotum allows, so the table follows a modern reproduction (Baldwin Games, 2024): 1 one square up or down, 2 left or right, 3 diagonally, 4 to 6 the same by one or two squares, counting only squares in play; and from Speculation a 3 or 6 goes to Wealth, anything else to Ruin. You play red against one Scribe.
 
@@ -343,6 +351,7 @@ Rule choices:
 - **Kalah:** sow anticlockwise past your own store but never the Scribe's; a last seed in your store moves again, and one in your own empty pit captures the pit opposite (if it holds seeds). When a side is empty, the other side keeps its seeds.
 - **Kriegspiel:** the Chess Variant Pages' rules: a move refused is answered "No" (heard by both, the move tried by neither), a capture announced by its square only, a check by its line (file, rank, the long or the short diagonal through the king's square, or a knight), and "Any?" answered for the player to move every turn, without the duty to try a pawn capture. Promotion is always to a queen and not announced; no draw by repetition. The Scribe plays blind too, from its own pieces and the announcements.
 - **Pig:** one die, and a one loses the turn's points. The race to 50 is the hall's; two-dice versions are left out.
+- **Four in a Row:** a wooden stand with chutes and balls, drawn for the hall, and not the modern plastic product. The Captain Cook story is on the placard as a story.
 - **Shut the Box:** three rounds each and scoring by adding the open tiles are the hall's choices; some read the open tiles off as one number. One die may be thrown once 7 and everything above it is shut.
 - **Hex:** red (you) joins the near and far edges, blue the sides, and you always move first. The swap rule is off by default, so the first move's advantage is yours; turn it on above the board and the Scribe may take your first stone, reflected across the board into blue, after which you move again.
 - **Gin Rummy:** Wikipedia's standard game: ten cards each, the upcard offered first to the non-dealer, a draw and a discard each turn (not the card just taken from the pile), a knock at 10 or less, gin with none. The defender lays off on the knocker's melds (found for you, and never on a gin). The knocker scores the difference; gin scores 25 more; an undercut scores the difference and 25. A hand with two cards left in the stock is void. To 100 (or 50), with 100 for the game and 25 for each hand won.
@@ -359,6 +368,7 @@ mindmap
     East Asia
       Shogi
       Gomoku
+      Sugoroku
       Hanafuda
       Ma Diao
       Tien Gow
@@ -408,7 +418,8 @@ mindmap
 | --- | --- | --- | --- |
 | Mū tōrere | first described in 1917 (Elsdon Best) | Accounts differ | Playable |
 | Shogi | oldest pieces c. 1058 CE (Kōfuku-ji) | Unbroken tradition | Playable, with drops |
-| Gomoku | named renju in 1899 | Still played | Playable, freestyle on 15 × 15 |
+| Gomoku | named renju in 1899 | Still played | Playable on 15 × 15: freestyle, or renju with its forbidden moves |
+| Sugoroku (the Tōkaidō) | by c. 1700 CE | Still played | Playable: two to four, fifty-three stations from Edo to Kyoto |
 | Hanafuda (koi-koi) | by 1816 (Edo period; hana-awase banned that year) | Still played | Playable: koi-koi, with the cards painted after the traditional designs |
 | Ganjifa | 16th century CE (Mughal India) | Partly reconstructed (Chatto, Wilkins, McLeod) | Playable: three players with the 96-card Mughal pack, by day or by night |
 | Ma Diao | by c. 1600 CE (late Ming) | Partly reconstructed (Andrew Lo, after Pan Zhiheng and Feng Menglong) | Playable: a banker against three, eight tricks, with money cards drawn in our own style |
@@ -444,7 +455,7 @@ Rule choices:
 
 - **Mū tōrere:** a man may move into the centre only from an arm next to an enemy man, the rule most often given today (without it the first player can win at once). House rule: thirty moves each is a draw; perfect play draws anyway.
 - **Shogi:** drops follow the full rules (no second unpromoted pawn on a file, no dead pieces, no pawn-drop mate). Promotion is automatic whenever it is allowed, and a 150-move limit replaces the repetition rule.
-- **Gomoku:** freestyle: five or more in a row wins, with none of renju's restrictions on black.
+- **Gomoku:** freestyle by default: five or more in a row wins. **Renju**, under Options, follows the basic rules of the Renju International Federation: black needs exactly five, and may not make an overline, a double four or a double three (its clause 9.3, about threes that can never become open fours, is followed too). The forbidden points are closed to black here; in a match, playing on one loses. The opening rules of tournaments are left out.
 - **Ganjifa:** a modern reconstruction after the accounts Wikipedia gathers (Chatto 1848, Wilkins 2002, McLeod, Maudranalay): three players, 32 cards each from the 96-card Mughal pack, no trumps. Mir and wazir top every suit; the numerals run ten down to one in slaves, crowns, swords and white gold, and one down to ten in red gold, harps, bills and cloth. The holder of the mir of red gold (by day) or white gold (by night) plays it with a card of their choice, and the others throw two each to it, as the first trick. A leader holding a hukm (the highest unplayed card of a suit) must lead one; with none, the lead is drawn at random from their hand, as the player on their right draws it unseen. A player who can beat the winning card must; otherwise any card may be played. Each deal, every player pays each player with more tricks the difference; four deals. The deni lead, the akheri and the final challenge game are left out.
 - **Ma Diao:** after the summaries of Andrew Lo's work on Wikipedia and The World of Playing Cards: four players with the 40 money cards, eight each and eight in the stock, counter-clockwise play, a banker who must take two tricks, and each player banking once. No need to follow suit; a card of the suit led that beats the trick is played face up, any other face down. The payments kept are the banker's minimum, three or more tricks, tricks taken with a suit's top card, the Hundred Myriads taking exactly two tricks, and all eight; the hands that end a deal at once, and the card under the stock, are left out.
 - **Jungle:** modern Chinese rules. Blue moves first; animals step one square orthogonally and take equal or lower ranks; the rat takes the elephant (only from land), swims, and blocks leaps; the lion and the tiger both leap the rivers along rows and columns (some sets allow only the lion sideways). An animal in an enemy trap has no rank. Win by entering the den or taking every animal. A threefold repetition, a side with no move, or 50 moves each without a capture is a draw.
@@ -473,6 +484,7 @@ Rule choices:
 - **Bao la Kujifunza:** every pit starts with two seeds and the house is an ordinary pit. A move sows a pit of two or more seeds either way round your own sixteen pits. If you can capture you must: a last seed landing in an occupied pit of your inner row takes the Scribe's seeds opposite, which are sown from an end of your row (the nearer end for a capture in the two pits at either end, otherwise the end that keeps your direction). Landing in any other occupied pit picks it up and sows on; a turn ends in an empty pit. A turn that cannot capture must start from the inner row if it can, and never captures. An empty inner row, or no move, loses. House rule: after a hundred moves each, the side with more seeds wins.
 - **Bagh-chal:** four tigers on the corners against twenty goats placed one a turn, goats first; goats move only once all are down. A tiger takes one goat a turn by jumping it along a line; capture is never compulsory. Tigers win with five goats, goats by leaving the tigers no move. Once all goats are placed no position may repeat. A side with no move loses; a hundred moves each without a result is a draw (house rule). You choose your side.
 - **Seega:** Lane's five-cup board: twelve pieces each, placed two at a time, never on the centre; the first move must enter the centre. A piece trapped between the mover and another enemy piece along a row or column is taken (several at once if so), moving between two enemies is safe, and a player who has captured keeps moving while another capture is open. A player whose move leaves the other side no move must lift one of their own pieces to open a way, as Lane describes for the opening. Taking every enemy piece wins; twenty moves each without a capture end the game in favour of the larger side (house rule).
+- **Sugoroku:** the road and its fifty-three stations are historical, and so are the barriers, ferries and river. Which of them help and hinder, and how, is the hall's choice, as every printed sheet had its own. The pictures were drawn for the hall; no old sheet is copied.
 - **Hanafuda (koi-koi):** eight cards each and eight face up; match by month, then turn up the pile's top card and match again (two matches, you choose; three, you take all four). Yaku: five brights 10, four 8 (with the rain man 7), three without him 5; moon and sake, cherry and sake 5 each; boar, deer and butterflies 5; red poem ribbons 5, blue ribbons 5; five animals, five ribbons or ten chaff 1 plus 1 for each beyond. After a new yaku, stop or call koi-koi; if the other side then stops first it scores double. 7 or more doubles. No yaku with the hands empty: the dealer scores 1. Four of a month or four pairs dealt to a hand scores 6; on the table, a redeal. The sake cup counts only as an animal.
 - **Nard:** long nard after bkgm.com and Wikipedia: all fifteen on the head, counterclockwise for both, no hitting, one checker off the head a turn (two on a first throw of 3-3, 4-4 or 6-6), no six-point wall unless an enemy checker is already past it, both dice used where possible (the larger if only one), bearing off as in backgammon. A win before the loser bears off any checker is a mars.
 - **Tâb:** four rows of nine. Four palm sticks: 1 (a tâb), 2, 3, 4, or 6 for no white face; a tâb, 4 or 6 throws again. A piece needs a tâb to start. Pieces run along their own row, back along the next, out along the third, then round the two middle rows; once in its life a piece may go through the enemy's home row instead, and it cannot move there while its owner has pieces at home. Landing on an enemy piece takes it; you may not land on your own. Each throw is moved at once, and Lane's stacking is left out. Taking every enemy piece wins; after 150 throws each the side with more pieces wins (house rule).
@@ -494,6 +506,7 @@ mindmap
       Noughts and Crosses
       Nim
       Kayles
+      Bulls and Cows
       Sprouts
       Sim
 ```
@@ -507,6 +520,7 @@ mindmap
 | The Tower of Hanoi | 1883 CE | Still sold | Playable with three to eight discs, against the fewest moves |
 | Nim | named 1901 CE (Bouton) | Still played | Playable: Bouton's heaps, Marienbad's rows or four larger heaps, normal or misère |
 | Kayles | 1907 CE (Dudeney) | Rules survive in print | Playable: Dudeney's row of thirteen with the second down, a full row, or ten |
+| Bulls and Cows | traditional | Still played | Playable: secret numbers of four digits, or three |
 | Sprouts | 1967 CE (Conway and Paterson) | Still played | Playable from two to five spots |
 | Sim | 1969 CE (Simmons) | Still played | Playable: six dots and fifteen lines in red and blue |
 
@@ -519,6 +533,7 @@ Rule choices:
 - **The Tower of Hanoi:** the tower starts on the left-hand peg and is finished on the right-hand one, as Lucas's box asks. Five discs by default; eight, as sold in 1883, is a choice.
 - **Nim:** Bouton's three heaps of 3, 4 and 5 are the hall's choice (Bouton gives no fixed start), as are the four heaps of 5, 7, 9 and 11; the rows of 1, 3, 5 and 7 are the film's. The misère switch is Bouton's own variant.
 - **Kayles:** Dudeney's own set-up, the second pin down, is the default; the full row and the row of ten are the hall's.
+- **Bulls and Cows:** both sides have a number, and take the same number of guesses, so a round is always finished. A number may begin with 0.
 - **Sprouts:** lines are chosen, not drawn freehand. The hall works out every line that makes a difference to the game (which spots it joins, and which it shuts away from which) and offers one drawing of each; now and then, on a crowded sheet, it cannot find room to draw one of them, and leaves it out, but it never ends a game while a line could still be drawn. After each move the drawing shifts a little to leave room.
 - **Sim:** red, the visitor, draws first, so against the Scribe at Sharp the visitor cannot win; at a friend's table the second player has the edge.
 

@@ -4,7 +4,7 @@
 
 **Wing V · The Modern Board Game** · by 1958 CE · The Channel Islands and England · pub game
 
-[← Pig](pig.md) · [All games](README.md) · [Mū tōrere →](mutorere.md)
+[← Four in a Row](fourrow.md) · [All games](README.md) · [Mū tōrere →](mutorere.md)
 
 | | |
 | --- | --- |

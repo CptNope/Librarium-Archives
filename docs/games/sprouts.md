@@ -4,7 +4,7 @@
 
 **Wing VII · Games of Reason** · 1967 CE · Cambridge · John Conway and Michael Paterson
 
-[← Kayles](kayles.md) · [All games](README.md) · [Sim →](sim.md)
+[← Bulls and Cows](bulls.md) · [All games](README.md) · [Sim →](sim.md)
 
 | | |
 | --- | --- |

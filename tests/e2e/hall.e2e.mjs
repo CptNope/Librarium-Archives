@@ -30,7 +30,7 @@ const errors = [];
 
 // Held keys are tested by how far they move, with slack: headless frames are slow, and the loop caps each one at 0.05 s.
 // Every table a test touches is marked as seen, so its rules panel stays shut; the Scribe plays Gentle to keep it quick.
-const SEEN = ['belote', 'canasta', 'teenpatti', 'doudizhu', 'oldmaid', 'eights', 'briscola', 'truco', 'craps', 'crown', 'sicbo', 'pig', 'baccarat', 'noughts', 'shutbox', 'roulette', 'lotto', 'sprouts', 'tangram', 'icosian', 'nim', 'kayles', 'sim', 'hanoi', 'fifteen', 'xiangqi', 'janggi', 'jungle', 'hnefatafl', 'generala', 'tiengow', 'kriegspiel', 'newqueen', 'chess', 'dotsboxes', 'ur', 'snakes', 'tables', 'zohnahl', 'chinese', 'chaturaji', 'gin', 'touring', 'bao', 'scopa', 'patience', 'cassino', 'faro', 'bridge', 'euchre', 'puluc', 'salvo', 'poker', 'mehen', 'surakarta', 'vingtun', 'liubo', 'pegs', 'dudo', 'dara', 'adugo', 'toguz', 'sholo', 'sungka', 'durak'];
+const SEEN = ['asalto', 'agon', 'fourrow', 'bulls', 'sugoroku', 'belote', 'canasta', 'teenpatti', 'doudizhu', 'oldmaid', 'eights', 'briscola', 'truco', 'craps', 'crown', 'sicbo', 'pig', 'baccarat', 'noughts', 'shutbox', 'roulette', 'lotto', 'sprouts', 'tangram', 'icosian', 'nim', 'kayles', 'sim', 'hanoi', 'fifteen', 'xiangqi', 'janggi', 'jungle', 'hnefatafl', 'generala', 'tiengow', 'kriegspiel', 'newqueen', 'chess', 'dotsboxes', 'ur', 'snakes', 'tables', 'zohnahl', 'chinese', 'chaturaji', 'gin', 'touring', 'bao', 'scopa', 'patience', 'cassino', 'faro', 'bridge', 'euchre', 'puluc', 'salvo', 'poker', 'mehen', 'surakarta', 'vingtun', 'liubo', 'pegs', 'dudo', 'dara', 'adugo', 'toguz', 'sholo', 'sungka', 'durak'];
 async function open(path = 'index.html') {
   page = await browser.newPage({ viewport: { width: 900, height: 560 } });
   page.on('pageerror', e => errors.push(String(e).slice(0, 300)));
@@ -882,6 +882,32 @@ test('national games: Belote, Canasta, Teen Patti and Dou Dizhu', { timeout: LON
   await page.evaluate(() => { const M = window.__archives, ms = M.play.moves; M.choose(ms.find(m => m.kind === 'play') || ms.find(m => m.kind === 'pass')); }); await sleep(600); await yourTurn();
   assert.ok(await page.evaluate(() => { const G = window.__archives.play.game; return G.pile.length + G.hands.flat().length === 54; }), 'the pack is whole');
   await leave();
+});
+test('boards and pencils: Asalto, Agon, Four in a Row, Bulls and Cows and Sugoroku', { timeout: LONG * 3 }, async () => {
+  const pick = f => page.evaluate(f => { const M = window.__archives, m = M.play.moves.find(eval(f)); if (!m) throw new Error('no move ' + f + ' in ' + JSON.stringify(M.play.moves.slice(0, 4))); M.choose(m); }, f);
+  const game = f => page.evaluate(f => eval(f)(window.__archives.play.game), f);
+  // Asalto: a soldier steps up, and an officer answers.
+  await sit('asalto'); await sleep(1500); await yourTurn(); await pick('m => m.to < m.from'); await sleep(600); await yourTurn();
+  assert.equal(await game('G => G.ply'), 2); assert.ok(await game('G => G.soldiers + window.__archives.play.ex.pieces.length > 40')); await leave();
+  // Agon: a captured guard leans, and may only go back to the edge.
+  await sit('agon'); await sleep(1500); await yourTurn();
+  assert.equal(await page.evaluate(() => { const M = window.__archives, P = M.play, G = P.game, at = (q, r) => G.CELLS.findIndex(c => c[0] === q && c[1] === r); G.b.fill(0); [[0, 5, 2], [0, -5, 4], [2, 0, 1], [1, 0, 3], [3, 0, 3]].forEach(([q, r, v]) => { G.b[at(q, r)] = v; }); G.out = [[at(2, 0)], []]; P.P.setup(P.ex); return Math.round(P.P.cell[at(2, 0)].rotation.z * 100); }), 62, 'the guard leans');
+  assert.ok(await game('G => G.legal(0).every(m => m.kind === "back" && G.RING[m.to] === 5)')); await leave();
+  // Four in a Row: the ball lies where it fell.
+  await sit('fourrow'); await sleep(1500); await yourTurn(); await pick('m => m.col === 3'); await sleep(900); await yourTurn();
+  assert.ok(await page.evaluate(() => { const P = window.__archives.play, G = P.game; return G.b[18] === 1 && G.ply === 2 && Math.abs(P.P.at[18].position.x) < 1e-6; }), 'at the foot of the middle chute'); await leave();
+  // Bulls and Cows: a number written with the tiles, a guess, and an answer on the sheet.
+  await sit('bulls'); await sleep(1500); await yourTurn();
+  for (const d of [4, 2, 7, 1]) { assert.ok(await page.evaluate(d => { const P = window.__archives.play, m = P.moves.find(m => m.card === d); return P.P.meshesFor(m)[0] === P.P.tiles[d]; }, d)); await pick(`m => m.card === ${d}`); await sleep(350); await yourTurn(); }
+  await pick("m => m.kind === 'ready'"); await sleep(600); await yourTurn(); assert.equal(await game('G => G.stage'), 'guess');
+  for (const d of [0, 1, 2, 3]) { await pick(`m => m.d === ${d}`); await sleep(350); await yourTurn(); }
+  await pick("m => m.kind === 'ask'"); await sleep(900); await yourTurn(); assert.deepEqual(await game('G => G.tries.map(t => t.length)'), [1, 1]);
+  assert.ok(!/[0-9]{4}/.test(await page.evaluate(() => document.getElementById('lm-msg').textContent.replace(/guesses \d{4}/g, ''))), 'the message does not give the number away'); await leave();
+  // Sugoroku: a throw moves the pawn along the road.
+  await sit('sugoroku'); await sleep(1500); await page.waitForFunction(() => window.__archives.play.phase === 'throw' && window.__archives.play.cur === 0, null, { polling: 300, timeout: LONG });
+  await page.evaluate(() => window.__archives.humanThrow()); await page.waitForFunction(() => window.__archives.play.game.pos[0][0] > 0, null, { polling: 300, timeout: LONG }); await leave();
+  // Renju, at the Gomoku table: a point black may not play has no ring.
+  await sit('gomoku'); await sleep(1500); await yourTurn(); assert.ok(await page.evaluate(() => { const G = window.__archives.play.game; G.setVariant('renju'); G.b.fill(0); for (const [r, c] of [[7, 5], [7, 6], [5, 7], [6, 7]]) G.b[r * 15 + c] = 1; G.ply = 8; const ok = !G.legal(0).some(m => m.at === 7 * 15 + 7); G.setVariant('free'); return ok && G.legal(0).some(m => m.at === 7 * 15 + 7); })); await leave();
 });
 test('card tables: the second player has their own hand near them', { timeout: LONG * 3 }, async () => {
   // A card table is laid from the seat whose hand this screen shows: the second player's own hand is the near one, whichever seat it is.

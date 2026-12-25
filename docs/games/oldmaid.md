@@ -4,7 +4,7 @@
 
 **Wing IV · Printed Boards and Parlour Tables** · 1831 CE · United States and Europe · the odd one out
 
-[← Crown and Anchor](crown.md) · [All games](README.md) · [Écarté →](ecarte.md)
+[← Crown and Anchor](crown.md) · [All games](README.md) · [Asalto →](asalto.md)
 
 | | |
 | --- | --- |

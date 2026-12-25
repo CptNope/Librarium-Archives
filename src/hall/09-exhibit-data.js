@@ -341,9 +341,9 @@ const STOPS = [
     eyebrow: 'Wing IV · Librarium Archives', status: null, begin: 'foxgeese',
     body: [
       'Printing changed how people played. Rules were set down in books, boards were sold as printed sheets, and court games became family games at the kitchen table. This wing follows chess\'s new queen and the rise of draughts, and games that travelled from India and China into parlours around the world.',
-      'Thirty-five tables are open: Fox and Geese, where you play the fox; modern chess, at the New Queen; Draughts; Primero, the ancestor of poker; International draughts on its board of a hundred squares; Pachisi; the Game of the Goose; Vingt-et-un; Ombre, at its three-cornered table; Cribbage; Faro, against the bank; Peg Solitaire, a puzzle for one; Dominoes; Scopa; Briscola; Tablut; Pope Joan, on its board of eight compartments; Whist, with a Scribe as your partner; Nain Jaune, the yellow dwarf; Lotto, the ancestor of bingo; Patience, played alone; Cassino; Roulette, on the wheel of Homburg or of Paris; Durak, where only the fool loses; Craps, the child of Hazard; Skat; Bell and Hammer, with its auction of five cards; Crown and Anchor; Old Maid; Écarté; Snakes and Ladders; Bézique; Baccarat, at chemin de fer; Ludo; and Mahjong, with three Scribes.'
+      'Thirty-six tables are open: Fox and Geese, where you play the fox; modern chess, at the New Queen; Draughts; Primero, the ancestor of poker; International draughts on its board of a hundred squares; Pachisi; the Game of the Goose; Vingt-et-un; Ombre, at its three-cornered table; Cribbage; Faro, against the bank; Peg Solitaire, a puzzle for one; Dominoes; Scopa; Briscola; Tablut; Pope Joan, on its board of eight compartments; Whist, with a Scribe as your partner; Nain Jaune, the yellow dwarf; Lotto, the ancestor of bingo; Patience, played alone; Cassino; Roulette, on the wheel of Homburg or of Paris; Durak, where only the fool loses; Craps, the child of Hazard; Skat; Bell and Hammer, with its auction of five cards; Crown and Anchor; Old Maid; Asalto, where two officers hold a fortress; Écarté; Snakes and Ladders; Bézique; Baccarat, at chemin de fer; Ludo; and Mahjong, with three Scribes.'
     ],
-    facts: [['Tables', 'Fox and Geese, Chess, Draughts, Primero, International draughts, Pachisi, the Goose, Vingt-et-un, Ombre, Cribbage, Faro, Peg Solitaire, Dominoes, Scopa, Briscola, Tablut, Pope Joan, Whist, Nain Jaune, Lotto, Patience, Cassino, Roulette, Durak, Craps, Skat, Bell and Hammer, Crown and Anchor, Old Maid, Écarté, Snakes and Ladders, Bézique, Baccarat, Ludo, Mahjong']],
+    facts: [['Tables', 'Fox and Geese, Chess, Draughts, Primero, International draughts, Pachisi, the Goose, Vingt-et-un, Ombre, Cribbage, Faro, Peg Solitaire, Dominoes, Scopa, Briscola, Tablut, Pope Joan, Whist, Nain Jaune, Lotto, Patience, Cassino, Roulette, Durak, Craps, Skat, Bell and Hammer, Crown and Anchor, Old Maid, Asalto, Écarté, Snakes and Ladders, Bézique, Baccarat, Ludo, Mahjong']],
   },
   { id: 'foxgeese', wing: 4, title: 'Fox and Geese', date: 'by c. 1300 CE', rail: 'Fox and Geese',
     eyebrow: 'Northern Europe · Middle Ages', status: ['known', 'Rules survive in tradition'], game: 'foxgeese',
@@ -633,6 +633,15 @@ const STOPS = [
     ],
     facts: [['Players', 'Two to six here'], ['Pack', 'Fifty-one cards'], ['Goal', 'Not to be left with the odd queen'], ['Skill', 'Keeping a straight face']],
     build: buildOldMaid },
+  { id: 'asalto', wing: 4, title: 'Asalto', date: '19th century CE', rail: 'Asalto',
+    eyebrow: 'Germany · the siege game', status: ['known', 'Rules survive in print'], game: 'asalto',
+    body: [
+      'Take the board of Fox and Geese, turn one arm of the cross into a fortress, and put two officers in it. Outside stand twenty-four soldiers, who can only go forward and cannot take. The officers can take as fast as they can jump, but they cannot be everywhere.',
+      'It seems to have begun in Germany around 1800, and German printers sold it all over Europe in boxes with the title in three or four languages and a battle on the lid. The battle changed with the news: Sebastopol in the 1850s, Ladysmith in the Boer War. In Britain it was German Tactics, and then Officers and Sepoys, after the Indian rising of 1857.',
+      'In the old rule, an officer that missed a capture was huffed, taken off the board. You can play it that way under Options. The red lines are the ones a soldier may not use.'
+    ],
+    facts: [['Players', 'Two, with unequal sides'], ['Pieces', '24 soldiers against 2 officers'], ['Soldiers win', 'By filling the fortress'], ['Also called', 'Assault, Siege, German Tactics']],
+    build: buildAsalto },
   { id: 'ecarte', wing: 4, title: 'Écarté', date: '19th century CE', rail: 'Écarté',
     eyebrow: 'France, the salons and the clubs', status: ['known', 'Rules survive in print'], game: 'ecarte',
     note: 'Holding the king of trumps is announced for you.',
@@ -691,10 +700,19 @@ const STOPS = [
     eyebrow: 'Wing V · Librarium Archives', status: null, begin: 'mansion',
     body: [
       'With cheap colour printing, board games became products. Publishers in Salem, Springfield, London and Ravensburg sold games about virtue, money and getting ahead, and inventors patented their ideas. This wing runs from the first American board games to the ancestors of games still on the shelf, and ends with Librarium\'s own.',
-      'All twenty-six tables are open: the Mansion of Happiness, Poker, Euchre, Conquian, the Checkered Game of Life, Pinochle, Reversi, Halma, Hearts, Dots and Boxes, Chinese checkers, Kriegspiel, the Landlord\'s Game, Touring, L\'Attaque, Gin Rummy, Belote, Contract Bridge, Salvo, Crazy Eights, Spades, Canasta, Kalah, Hex, Pig and Shut the Box.'
+      'All twenty-eight tables are open: Agon, the Mansion of Happiness, Poker, Euchre, Conquian, the Checkered Game of Life, Pinochle, Reversi, Halma, Hearts, Dots and Boxes, Chinese checkers, Kriegspiel, the Landlord\'s Game, Touring, L\'Attaque, Gin Rummy, Belote, Contract Bridge, Salvo, Crazy Eights, Spades, Canasta, Kalah, Hex, Pig, Four in a Row and Shut the Box.'
     ],
-    facts: [['Tables', 'Mansion of Happiness, Poker, Euchre, Conquian, Checkered Game of Life, Pinochle, Reversi, Halma, Hearts, Dots and Boxes, Chinese checkers, Kriegspiel, the Landlord\'s Game, Touring, L\'Attaque, Gin Rummy, Belote, Contract Bridge, Salvo, Crazy Eights, Spades, Canasta, Kalah, Hex, Pig, Shut the Box']],
+    facts: [['Tables', 'Agon, Mansion of Happiness, Poker, Euchre, Conquian, Checkered Game of Life, Pinochle, Reversi, Halma, Hearts, Dots and Boxes, Chinese checkers, Kriegspiel, the Landlord\'s Game, Touring, L\'Attaque, Gin Rummy, Belote, Contract Bridge, Salvo, Crazy Eights, Spades, Canasta, Kalah, Hex, Pig, Four in a Row, Shut the Box']],
   },
+  { id: 'agon', wing: 5, title: 'Agon', short: 'Agon (the Queen\'s Guards)', date: '1842 CE', rail: 'Agon',
+    eyebrow: 'London · the Queen\'s Guards', status: ['known', 'Rules survive in print'], game: 'agon',
+    body: [
+      'Ninety-one hexagons, a queen and six guards for each side, and one aim: your queen on the throne in the middle with her guards all round her. Nothing ever moves outwards, except a captured piece, which goes back to the edge to begin again.',
+      'Many books say that Agon was played in France in the 1780s, on the strength of a gaming table by the Paris firm of Adam Vaugeois. The historian Adrian Seville, who owns such a table, dates it to 1812 at the earliest. The first account of the game itself is a pamphlet printed in London in 1842. It names no inventor, but tells the reader to write to a Mr Peacock, and Edward Copisarow has found him: Anthony Peacock, who taught mathematics at the East London Mechanics\' Institution.',
+      'That makes it the first modern game known on a board of hexagons, a hundred years before Hex, a few tables along, and all the war games that came after.'
+    ],
+    facts: [['Players', 'Two'], ['Board', '91 hexagons in rings'], ['Pieces', 'A queen and six guards each'], ['Beware', 'Closing the ring without your queen']],
+    build: buildAgon },
   { id: 'mansion', wing: 5, title: 'The Mansion of Happiness', date: '1843 CE', rail: 'Mansion of Happiness',
     eyebrow: 'Salem, Massachusetts', status: ['known', 'Rules survive in print'], game: 'mansion',
     note: 'Note the teetotum: dice were thought too close to gambling.',
@@ -924,6 +942,15 @@ const STOPS = [
     ],
     facts: [['Players', 'Two or more'], ['Pieces', 'One die'], ['Goal', 'First to 100'], ['Beware', 'The one']],
     build: buildPig },
+  { id: 'fourrow', wing: 5, title: 'Four in a Row', date: 'a patent of 1946', rail: 'Four in a Row',
+    eyebrow: 'The Captain\'s Mistress, and other tales', status: ['known', 'Still played'], game: 'fourrow',
+    body: [
+      'Drop a ball down a chute and it falls as far as it can. That is all that separates this from Noughts and Crosses, and it changes everything: each ball you drop gives the other player the place above it.',
+      'The old name for it is the Captain\'s Mistress. Captain Cook, they say, spent so many evenings in his cabin over the game that his crew guessed at another reason. It is a good story, and nobody has found any evidence for it. The earliest proof of a game of dropped pieces and lines is an American patent filed by Theodore Duncan in 1946. A wooden set with chutes and balls was once dated to about 1905, but it carries the name of a cognac that was advertising the same set in the 1970s.',
+      'The plastic form that most people know came out in 1974. In 1988 James D. Allen and Victor Allis, working separately, showed that whoever goes first can always win, beginning in the middle.'
+    ],
+    facts: [['Players', 'Two'], ['Board', 'Seven chutes, six deep'], ['Balls', '21 each'], ['Solved', 'A win for the first player (1988)']],
+    build: buildFourRow },
   { id: 'shutbox', wing: 5, title: 'Shut the Box', date: 'by 1958 CE', rail: 'Shut the Box',
     eyebrow: 'The Channel Islands and England · pub game', status: ['known', 'Still played'], game: 'shutbox',
     body: [
@@ -937,9 +964,9 @@ const STOPS = [
     eyebrow: 'Wing VI · Librarium Archives', status: null, begin: 'mutorere',
     body: [
       'The other wings follow one long road, from Egypt and Mesopotamia through Europe to the shop shelf. But play has many homelands. This wing gathers games from the Pacific, Africa, Asia and the Americas: some ancient, some first written down by visitors, most still played today.',
-      'All thirty-three tables are open: Mū tōrere from Aotearoa New Zealand, Shogi, Gomoku and Hanafuda from Japan, Ganjifa from Mughal India, Ma Diao, Tien Gow, Sic Bo, Dou Dizhu and Jungle from China, Teen Patti from India, Zohn Ahl from the Kiowa, Puluc from the Maya, Liar\'s Dice from the Andes, Generala from Latin America, Truco from Argentina and Uruguay, Adugo from the Bororo of Brazil, Nard from Iran and the Caucasus, Toguz Korgool from Kyrgyzstan, Makruk from Thailand, Bagh-chal from Nepal, Sixteen Soldiers from Sri Lanka and Bangladesh, Sungka from the Philippines, Surakarta from Java, Kōnane from Hawaiʻi, Yut Nori and Janggi from Korea, Fanorona from Madagascar, Bao from the Swahili coast, Morabaraba from southern Africa, Dara from Nigeria and Niger, and Seega and Tâb from Egypt.'
+      'All thirty-four tables are open: Mū tōrere from Aotearoa New Zealand, Shogi, Gomoku, Sugoroku and Hanafuda from Japan, Ganjifa from Mughal India, Ma Diao, Tien Gow, Sic Bo, Dou Dizhu and Jungle from China, Teen Patti from India, Zohn Ahl from the Kiowa, Puluc from the Maya, Liar\'s Dice from the Andes, Generala from Latin America, Truco from Argentina and Uruguay, Adugo from the Bororo of Brazil, Nard from Iran and the Caucasus, Toguz Korgool from Kyrgyzstan, Makruk from Thailand, Bagh-chal from Nepal, Sixteen Soldiers from Sri Lanka and Bangladesh, Sungka from the Philippines, Surakarta from Java, Kōnane from Hawaiʻi, Yut Nori and Janggi from Korea, Fanorona from Madagascar, Bao from the Swahili coast, Morabaraba from southern Africa, Dara from Nigeria and Niger, and Seega and Tâb from Egypt.'
     ],
-    facts: [['Tables', 'Mū tōrere, Shogi, Gomoku, Hanafuda, Ganjifa, Ma Diao, Tien Gow, Sic Bo, Teen Patti, Dou Dizhu, Jungle, Zohn Ahl, Puluc, Liar\'s Dice, Truco, Generala, Adugo, Nard, Toguz Korgool, Makruk, Bagh-chal, Sixteen Soldiers, Sungka, Surakarta, Kōnane, Yut Nori, Janggi, Fanorona, Bao, Morabaraba, Dara, Seega, Tâb']],
+    facts: [['Tables', 'Mū tōrere, Shogi, Gomoku, Sugoroku, Hanafuda, Ganjifa, Ma Diao, Tien Gow, Sic Bo, Teen Patti, Dou Dizhu, Jungle, Zohn Ahl, Puluc, Liar\'s Dice, Truco, Generala, Adugo, Nard, Toguz Korgool, Makruk, Bagh-chal, Sixteen Soldiers, Sungka, Surakarta, Kōnane, Yut Nori, Janggi, Fanorona, Bao, Morabaraba, Dara, Seega, Tâb']],
   },
   { id: 'mutorere', wing: 6, title: 'Mū tōrere', date: 'first described in 1917', rail: 'Mū tōrere',
     eyebrow: 'Aotearoa New Zealand · Māori', status: ['known', 'Still played'], game: 'mutorere',
@@ -961,10 +988,19 @@ const STOPS = [
     eyebrow: 'Japan', status: ['known', 'Still played'], game: 'gomoku',
     body: [
       'Gomoku narabe, "five pieces in a row", is played with the stones and board of Go: whoever first sets five stones in an unbroken line wins. Games of getting five in a row are played across East Asia, as wuziqi in China, omok in Korea and caro in Vietnam.',
-      'On 6 December 1899 the Japanese journalist Kuroiwa Ruikō gave the serious game the name renju, "connected pearls", in his newspaper Yorozu Chōhō. Renju later put restrictions on black, the first player, and with good reason: in 1994 Victor Allis showed by computer that in freestyle gomoku on a 15 × 15 board, black can always win.'
+      'On 6 December 1899 the Japanese journalist Kuroiwa Ruikō gave the serious game the name renju, "connected pearls", in his newspaper Yorozu Chōhō. Renju later put restrictions on black, the first player, and with good reason: in 1994 Victor Allis showed by computer that in freestyle gomoku on a 15 × 15 board, black can always win. Both games are played at this table: choose Renju under Options.'
     ],
     facts: [['Board', '15 × 15, or a Go board'], ['Renju', 'Named by Kuroiwa Ruikō, 1899'], ['Solved', 'A first-player win (Allis, 1994)']],
     build: buildGomoku },
+  { id: 'sugoroku', wing: 6, title: 'Sugoroku', short: 'Sugoroku (the Tōkaidō)', date: 'by c. 1700 CE', rail: 'Sugoroku',
+    eyebrow: 'Japan · a picture race to Kyoto', status: ['known', 'Still played'], game: 'sugoroku',
+    body: [
+      'A sheet of woodblock pictures, one die, and a road. E-sugoroku, picture sugoroku, is a cousin of the Goose and of Snakes and Ladders, and in Edo-period Japan it was sold by the sheet. By about 1700 the favourite kind was a journey, and the favourite journey was the Tōkaidō, the highway from Edo, now Tokyo, to Kyoto, with its fifty-three stations. Nearly every sheet begins at the bridge of Nihonbashi. The finish is called agari.',
+      'The great print designers drew them. Hiroshige, whose views of the fifty-three stations are among the best-known prints in the world, made Tōkaidō boards in the 1850s, one of them after a comic novel about two hopeless travellers. Other sheets follow a career, a kitchen, a theatre or the gods.',
+      'The name is borrowed. An older game, ban-sugoroku, was a kind of backgammon, and had nearly died out by then. The pictures on this sheet are the hall\'s own.'
+    ],
+    facts: [['Players', 'Two to four'], ['Pieces', 'One die, one piece each'], ['The road', '53 stations, Edo to Kyoto'], ['Finish', 'Agari, by an exact throw']],
+    build: buildSugoroku },
   { id: 'koikoi', wing: 6, title: 'Hanafuda', short: 'Hanafuda (Koi-koi)', date: 'by 1816 CE (Edo period)', rail: 'Hanafuda',
     eyebrow: 'Japan', status: ['known', 'Still played'], game: 'koikoi',
     body: [
@@ -1242,9 +1278,9 @@ const STOPS = [
     eyebrow: 'Wing VII · Librarium Archives', status: null, begin: 'tangram',
     body: [
       'Every game in the other wings was made for play, and some later fell into a mathematician\'s hands. These were made, solved or named by the mathematicians themselves: puzzles for one that hide a proof, and games for two where one side can always win, if only you knew how.',
-      'Nine tables: Tangram, the Icosian Game, Noughts and Crosses, the Fifteen Puzzle, the Tower of Hanoi, Nim, Kayles, Sprouts and Sim. The Scribe plays the games for two as their theories say they should be played, and at Sharp it cannot be beaten where the theory says it cannot.'
+      'Ten tables: Tangram, the Icosian Game, Noughts and Crosses, the Fifteen Puzzle, the Tower of Hanoi, Nim, Kayles, Bulls and Cows, Sprouts and Sim. The Scribe plays the games for two as their theories say they should be played, and at Sharp it cannot be beaten where the theory says it cannot.'
     ],
-    facts: [['Tables', 'Tangram, the Icosian Game, Noughts and Crosses, the Fifteen Puzzle, the Tower of Hanoi, Nim, Kayles, Sprouts, Sim']],
+    facts: [['Tables', 'Tangram, the Icosian Game, Noughts and Crosses, the Fifteen Puzzle, the Tower of Hanoi, Nim, Kayles, Bulls and Cows, Sprouts, Sim']],
   },
   { id: 'tangram', wing: 7, title: 'Tangram', date: 'by 1813 CE', rail: 'Tangram',
     eyebrow: 'China · then the world', status: ['known', 'Still played'], game: 'tangram',
@@ -1309,6 +1345,15 @@ const STOPS = [
     ],
     facts: [['Players', 'Two'], ['Pins', 'Thirteen, the second down'], ['Move', 'One pin, or two side by side'], ['Win', 'Knock down the last pin']],
     build: buildKayles },
+  { id: 'bulls', wing: 7, title: 'Bulls and Cows', date: 'traditional', rail: 'Bulls and Cows',
+    eyebrow: 'Britain · a duel of secret numbers', status: ['known', 'Still played'], game: 'bulls',
+    body: [
+      'Each player writes down a number of four different digits and hides it. A bull is a digit you have guessed in its right place, a cow one that belongs somewhere else. From those two words you work out the rest.',
+      'British schoolchildren played it on paper for a long time. It is often said to be a century old, but we have found nothing to prove it. What is certain is its second life. In the late 1960s Frank King wrote a version called MOO for Titan, the great computer at Cambridge, with a league table of the best players, and it grew so popular that the managers had to stop it swamping the machine. It crossed to MIT and to Bell Labs, where Ken Thompson wrote one for the first Unix.',
+      'At about the same time Mordecai Meirowitz, in Israel, worked out a game with coloured pegs on the same idea, which became Mastermind. There are 5,040 numbers to choose from. Played perfectly, seven guesses are always enough, and the average is a little over five.'
+    ],
+    facts: [['Players', 'Two'], ['Needs', 'Paper and pencil'], ['Numbers', '5,040 of four different digits'], ['Always enough', 'Seven guesses, played perfectly']],
+    build: buildBulls },
   { id: 'sprouts', wing: 7, title: 'Sprouts', date: '1967 CE', rail: 'Sprouts',
     eyebrow: 'Cambridge · John Conway and Michael Paterson', status: ['known', 'Still played'], game: 'sprouts',
     body: [

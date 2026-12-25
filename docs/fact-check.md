@@ -188,6 +188,33 @@ The patent and Wikipedia's card counts agree on the 1906 pack, and Wikipedia giv
 - [Touring](https://healthy.uwaterloo.ca/museum/VirtualExhibits/CardGames/Touring/index.html), University of Waterloo, Elliott Avedon Museum and Archive of Games
 - [Touring, 1947 rules](https://www.houseofgames.ca/Rules/Touring_1958_Rules.html), Parker Brothers, at House of Games
 
+## Asalto, Agon, Four in a Row, Sugoroku, Bulls and Cows, Renju (0.95.0)
+
+| Placard | Claims | Source |
+| --- | --- | --- |
+| Asalto | a 19th-century German siege game, made in Germany for sale across Europe, with titles in several languages and scenes of war on the box | Princeton University Library, digital collections |
+| Asalto | earliest mentions by name in Germany in the late 18th century | Board and Pieces, Asalto |
+| Asalto | Sebastopol and Ladysmith on the boxes; German Tactics; Officers and Sepoys after 1857; the huff | University of Waterloo, Elliott Avedon Museum; Mats Winther; Wikipedia, Asalto |
+| Asalto | the lines a soldier may not use; the officers win at eight soldiers left | Dave Porges, Assault |
+| Agon | the 1842 pamphlet printed by Thomas Sherwin; no inventor named; "Mr Peacock", found by Edward Copisarow to be Anthony Peacock of the East London Mechanics' Institution; the table by Adam Vaugeois, dated by Adrian Seville to 1812 at the earliest; the first modern game on hexagons | Tabletop Gaming magazine, January 2021, "Tabletop Time Machine" |
+| Four in a Row | no evidence for the Captain Cook story; Theodore R. Duncan's patent, filed 6 August 1946; the Remy Martin set and its advertisement of the 1970s | James Masters, Online Guide to Traditional Games, Four in a Row |
+| Four in a Row | the plastic form of 1974; solved by James D. Allen and Victor Allis | Wikipedia, Connect Four |
+| Sugoroku | travel boards popular from about the end of the 17th century; Nihonbashi to Kyoto; agari; Hiroshige's boards of 1855 and 1857, the first after Jippensha Ikku's novel; the older ban-sugoroku | National Diet Library, "Sugoroku Board Games from the Edo Period" |
+| Sugoroku | the stations and their order | JAANUS; Wikipedia, 53 Stations of the Tōkaidō |
+| Sugoroku | the barriers at Hakone and Arai, no bridge over the Ōi, the sea crossing from Miya to Kuwana | Japan Search, Tōkaidō gallery |
+| Bulls and Cows | Frank King's MOO at Cambridge; the managers' limits on it; Multics and Unix | Wikipedia, Bulls and cows; Ken Thompson's manual page |
+| Bulls and Cows | played on Titan in 1968, with a table of the best players | John Francis, *Strategies for playing MOO* (2010) |
+| Bulls and Cows | seven guesses always enough; an average of 5.21 | Wikipedia, Bulls and cows |
+| Gomoku | renju's forbidden moves | Renju International Federation, *The International Rules of Renju* |
+
+What we could not settle. Asalto's first years are poorly recorded, so the date is the century of the surviving sets. Nobody has found a dropping form of four in a row before 1946, though one may have existed. Bulls and Cows is widely said to be a century old or more, and we found no source from before the computer versions; Wikipedia puts King's program "before the summer of 1970" and John Francis remembers it in 1968, so the plaque says the late 1960s. We have not seen the Agon pamphlet itself: its starting array is taken from the Ludii project, which agrees with the picture in CSIRO's *Double Helix*.
+
+- [Asalto](https://en.wikipedia.org/wiki/Asalto), Wikipedia; [Asalto](https://mats-winther.github.io/bg/asalto.htm), Mats Winther; [Assault](https://games.porg.es/games/assault), Dave Porges; [a German set](https://dpul.princeton.edu/wa/catalog/6t053k92g), Princeton
+- [Agon](https://en.wikipedia.org/wiki/Agon_(game)), Wikipedia; [Returning to Agon](https://www.pressreader.com/uk/tabletop-gaming/20210122/281595243255623), Tabletop Gaming; [Queen's Guard](https://blog.doublehelix.csiro.au/queens-guard), CSIRO; [Ludii](https://github.com/Ludeme/Ludii)
+- [Four in a Row](https://tradgames.org.uk/games/Four-in-a-row.htm), Online Guide to Traditional Games
+- [Sugoroku Board Games from the Edo Period](https://www.ndl.go.jp/kaleido/e/entry/12/index.html), National Diet Library; [Tōkaidō gojūsantsugi](https://projects.mcah.columbia.edu/jaanus/node/586), JAANUS
+- [Bulls and cows](https://en.wikipedia.org/wiki/Bulls_and_cows), Wikipedia; [Rules of Renju](https://www.renju.se/rif/rifrules.htm), RIF
+
 ## Belote, Canasta, Teen Patti, Dou Dizhu (0.94.0)
 
 | Placard | Claims | Source |

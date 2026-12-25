@@ -14,7 +14,7 @@ In December 2026 we listed the well-known games the hall lacks and planned them 
 | 2, **built in 0.92.0** | Craps, Crown and Anchor, Baccarat, Pig, Sic Bo | IV, IV, IV, V, VI | |
 | 3a, **built in 0.93.0** | Old Maid, Crazy Eights, Briscola, Truco | IV, V, IV, VI | |
 | 3b, **built in 0.94.0** | Belote, Canasta, Teen Patti, Dou Dizhu | V, V, VI, VI | |
-| 4, boards and pencils | Asalto, Agon, Renju, four in a row, Bulls and Cows, Sugoroku | IV to VII | Renju's forbidden moves could be an option at the Gomoku table. Four in a row needs a form nobody owns, not the modern product |
+| 4, **built in 0.95.0** | Asalto, Agon, Four in a Row, Sugoroku, Bulls and Cows, and Renju as an option at the Gomoku table | IV, V, V, VI, VII, VI | |
 | 5, games of touch | Crokinole, Carrom | V, VI | A new kind of play: aiming and flicking, with discs that collide. The Scribe has to aim, and online play needs both pages to see the same shot |
 | 6, where sources are thin | Hare and Hounds, Dablot, Sáhkku, Karuta, more from South America | IV, VI | A reliable board and rules for each before anything is built. Karuta needs its hundred poems, with translations free to use |
 
