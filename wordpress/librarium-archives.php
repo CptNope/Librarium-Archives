@@ -72,6 +72,7 @@ function librarium_archives_exhibits() {
 		'dominoes'   => __( 'Dominoes', 'librarium-archives' ),
 		'tablut'     => __( 'Tablut', 'librarium-archives' ),
 		'whist'      => __( 'Whist', 'librarium-archives' ),
+		'hope'       => __( 'The Game of Hope', 'librarium-archives' ),
 		'asalto'     => __( 'Asalto', 'librarium-archives' ),
 		'agon'       => __( 'Agon', 'librarium-archives' ),
 		'fourrow'    => __( 'Four in a Row', 'librarium-archives' ),

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.96.0: the Game of Hope
+
+- **The Game of Hope** (Das Spiel der Hofnung, Nuremberg, c. 1799, Wing IV): a race for two to four over thirty-six picture cards laid six by six, suggested by Alexander Massar. It is played by the leaflet sold with the cards. The same pictures later became the Lenormand fortune-telling pack.
+- The thirty-six cards were drawn for the hall, and the print and play sheet can be cut into a pack.
+
 ## 0.95.0: boards and pencils
 
 The fourth batch of the games visitors would expect to find.

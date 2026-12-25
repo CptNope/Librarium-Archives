@@ -14,12 +14,12 @@ A walkable 3D archive of the oldest board and card games, with tables visitors c
 
 Visitors walk a candlelit library hall in seven wings, read the history of each game on its placard, and sit down to play:
 
-139 exhibits, 135 of them playable:
+140 exhibits, 136 of them playable:
 
 * Wing I, The Dawn of Play: Senet, Mehen, the Royal Game of Ur, Hazard at the first dice, and Hounds and Jackals (playable, Senet and Hounds and Jackals as modern reconstructions, Mehen as a reconstruction of our own); the Başur Höyük pieces.
 * Wing II, Strategy Takes the Table: Go, Ludus latrunculorum, Duodecim scripta, Patolli, Liubo, Nine Men's Morris, Oware, Alquerque, Brandubh and Hnefatafl (playable; latrunculi, duodecim scripta, patolli and hnefatafl as modern reconstructions, Liubo as a reconstruction of our own); Petteia.
 * Wing III, Kings, Cards and Courts: Tables (backgammon), Chaturanga, Shatranj, Xiangqi, Chaturaji, Rithmomachia, medieval chess on the Lewis Chessmen, Courier chess, Four Seasons chess, Piquet at the playing cards, Karnöffel and tarocchi (all playable; Karnöffel partly reconstructed; Chaturanga, Rithmomachia and medieval chess as modern reconstructions).
-* Wing IV, Printed Boards and Parlour Tables: Fox and Geese, chess, Draughts, Primero, International draughts, Pachisi, the Game of the Goose, Vingt-et-un, Ombre, Cribbage, Faro, Peg Solitaire, Dominoes, Scopa, Briscola, Tablut, Pope Joan, Whist, Nain Jaune, Lotto, Patience, Cassino, Roulette, Durak, Craps, Skat, Bell and Hammer, Crown and Anchor, Old Maid, Asalto, Écarté, Snakes and Ladders, Bézique, Baccarat, Ludo and Mahjong (playable); Court Cards and Cards Not for Playing (on display).
+* Wing IV, Printed Boards and Parlour Tables: Fox and Geese, chess, Draughts, Primero, International draughts, Pachisi, the Game of the Goose, Vingt-et-un, Ombre, Cribbage, Faro, Peg Solitaire, Dominoes, Scopa, Briscola, Tablut, Pope Joan, Whist, Nain Jaune, Lotto, Patience, Cassino, Roulette, the Game of Hope, Durak, Craps, Skat, Bell and Hammer, Crown and Anchor, Old Maid, Asalto, Écarté, Snakes and Ladders, Bézique, Baccarat, Ludo and Mahjong (playable); Court Cards and Cards Not for Playing (on display).
 * Wing V, The Modern Board Game: Agon, the Mansion of Happiness, Poker, Euchre, Conquian, the Checkered Game of Life, Pinochle, Reversi, Halma, Hearts, Dots and Boxes, Chinese checkers, the Landlord's Game, Touring, L'Attaque, Gin Rummy, Belote, Contract Bridge, Salvo, Crazy Eights, Spades, Canasta, Kalah, Hex, Pig, Four in a Row and Shut the Box (all playable).
 * Wing VI, Games of the World: Mū tōrere, Shogi, Gomoku and Renju, Sugoroku, Hanafuda (koi-koi), Ganjifa, Ma Diao, Sic Bo, Teen Patti, Dou Dizhu, Jungle, Zohn Ahl, Puluc, Liar's Dice, Truco, Adugo, Nard, Toguz Korgool, Makruk, Bagh-chal, Sixteen Soldiers, Sungka, Kōnane, Surakarta, Yut Nori, Janggi, Fanorona, Bao, Morabaraba, Dara, Seega and Tâb (all playable; Ganjifa as a modern reconstruction).
 * Wing VII, Games of Reason: Tangram, the Icosian Game, the Fifteen Puzzle and the Tower of Hanoi to solve alone, and Noughts and Crosses, Nim, Kayles, Bulls and Cows, Sprouts and Sim, which the Scribe plays by their theories (all playable).
@@ -60,6 +60,9 @@ Online play is off unless you set the shortcode's online attribute (or the widge
 (A development build made without the bundled files falls back to three.js from cdnjs.cloudflare.com and the fonts from fonts.googleapis.com.)
 
 == Changelog ==
+
+= 0.96.0 =
+* The Game of Hope (Nuremberg, c. 1799), the race whose cards became the Lenormand pack, with print and play, and online.
 
 = 0.95.0 =
 * Boards and pencils: Asalto, Agon, Four in a Row, Sugoroku and Bulls and Cows, with print and play, and online; and Renju at the Gomoku table.

@@ -4,7 +4,7 @@
 
 **Wing IV · Printed Boards and Parlour Tables** · 1796 CE · France · the little wheel
 
-[← Cassino](cassino.md) · [All games](README.md) · [Durak →](durak.md)
+[← Cassino](cassino.md) · [All games](README.md) · [The Game of Hope →](hope.md)
 
 | | |
 | --- | --- |

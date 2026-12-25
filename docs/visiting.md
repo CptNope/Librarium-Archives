@@ -81,6 +81,7 @@ flowchart LR
 - **Labels:** at Shogi, Xiangqi, Janggi, Ma Diao and Tarocchi, the Labels switch beside the board redraws the pieces and cards in English: 歩 becomes PAWN, 帥 GENERAL, Il Bagatto The Magician. On the pieces, the original stays small beneath the English name. **Original** brings back the characters or the Italian names. At Hanafuda the switch changes the captions along the foot of the cards: English by default, or in Japanese the month and its plant (一月 · 松) and the kind of card with its reading (光 hikari, 種 tane, 赤短 akatan, 青短 aotan, 短冊 tanzaku, カス kasu). The choice is kept for each table, the game carries on, and the exhibit on display keeps its usual labels.
 - **Asalto and Agon:** click a piece, then a ring. At Agon a captured piece leans over; put it back before anything else.
 - **Four in a Row:** click the ring in front of a chute to drop a ball down it.
+- **The Game of Hope:** throw the dice; your pawn walks by itself. At the Rod and the Heart, choose with the buttons. Cards edged in green help you and those in red hinder.
 - **Bulls and Cows:** click the wooden digits to write your secret number, then Ready. After that, click four digits and press Guess. Your guesses are on the left of the sheet, each with its bulls (red, horned) and cows (blue).
 - **Sugoroku:** throw the die; your piece walks the road by itself.
 - **Shut the Box:** throw with the button, then click standing tiles that add up to the throw; only tiles that can still make it up can be clicked.
