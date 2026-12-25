@@ -2,7 +2,7 @@
 
 The Archives are one long hall in seven wings, walked in date order from the first board games to games still played around the world today. Each exhibit has a placard (history, dates and how sure we are of the rules) and, where the rules are known well enough, a table where the visitor plays the Scribe.
 
-**130 exhibits, 126 of them playable.** Each one also has [a page of its own](games/README.md), with a turn diagram, the rules as played and the Scribe's notes. The hall ends at a lectern featuring Librarium's own games (Phoenix Farm, Calendra, The Great Chase and Royal Threadcount) under an arch signed *Different fables for different tables*.
+**134 exhibits, 130 of them playable.** Each one also has [a page of its own](games/README.md), with a turn diagram, the rules as played and the Scribe's notes. The hall ends at a lectern featuring Librarium's own games (Phoenix Farm, Calendra, The Great Chase and Royal Threadcount) under an arch signed *Different fables for different tables*.
 
 ```mermaid
 pie showData
@@ -11,8 +11,8 @@ pie showData
     "Wing II · 10 of 11" : 11
     "Wing III · 12 of 12" : 12
     "Wing IV · 35 of 37" : 37
-    "Wing V · 24 of 24" : 24
-    "Wing VI · 31 of 31" : 31
+    "Wing V · 26 of 26" : 26
+    "Wing VI · 33 of 33" : 33
     "Wing VII · 9 of 9" : 9
 ```
 
@@ -239,7 +239,7 @@ Rule choices:
 - **Whist:** short whist as on pagat.com: thirteen cards each, the dealer's last card turned for trumps, a point for every trick over six, honours (4 for all four, 2 for three; not for a side at four), tricks before honours, and one game to 5 points rather than a rubber. Gentle and Fair Scribes play some cards carelessly; Sharp plays every card by the book (cash winners, second hand low, third hand high, ruff when an opponent is winning).
 - **Scopa:** two players with the 40-card Italian pack, as on pagat.com. A card must take a single card of its value if there is one, otherwise any set adding up to it; clearing the table is a scopa except on the last play. A table dealt with three or four kings is dealt again. Hands score cards, coins, the settebello and the primiera; the first to 11 (or 21) wins, and a tie at the target plays another hand. Three play each for themselves; four play scopone, partners across, nine cards each and four on the table, one deal to a hand.
 - **Bézique:** two-handed Bézique with 64 cards, as on pagat.com: one meld after each trick won while the stock lasts, chosen from a list; a card may count again in another kind of meld but never the same kind, a marriage cannot be taken out of a sequence, and every meld needs a card from the hand. The seven of trumps scores 10 when turned up, swapped or shown. After the stock, melds return to the hand and you must follow suit, win if you can, and trump if void. Brisques and the last trick score 10 each; a game is to 1,000, or one deal.
-- **The Pack switch** at Piquet, Karnöffel, Primero, Whist, Cribbage, Scopa, Bézique, Euchre, Ombre, Cassino, Conquian, Skat, Pinochle, Pope Joan, Nain Jaune, Hearts, Vingt-et-un, Briscola, Crazy Eights and Truco redraws the cards in French, German, Swiss or Latin suits, and the messages name them to match (leaves, bells and acorns; Ober and Unter; cups, coins and swords). The suits are matched as players matched them: spades with leaves, shields and swords; hearts with hearts, roses and cups; diamonds with bells and coins; clubs with acorns and batons. The game does not change.
+- **The Pack switch** at Piquet, Karnöffel, Primero, Whist, Cribbage, Scopa, Bézique, Euchre, Ombre, Cassino, Conquian, Skat, Pinochle, Pope Joan, Nain Jaune, Hearts, Vingt-et-un, Briscola, Crazy Eights, Truco and Belote redraws the cards in French, German, Swiss or Latin suits, and the messages name them to match (leaves, bells and acorns; Ober and Unter; cups, coins and swords). The suits are matched as players matched them: spades with leaves, shields and swords; hearts with hearts, roses and cups; diamonds with bells and coins; clubs with acorns and batons. The game does not change.
 - **Vingt-et-un:** the French rules of 1817, with Hoyle's passing of the bank (1800). A 52-card pack; the court cards count 10, an ace 1 or 11. Every punter stakes 1 to 5 chips; the banker, chosen by lot, then deals two cards each, one at a time. A natural (ace and ten-card) is paid double at once; a banker's natural takes double from every punter except one with a natural, between whom nothing changes hands. Each punter sticks or draws in turn, and one who goes over 21 pays at once; the banker then turns up and plays: over 21, it pays every punter still in; otherwise it pays each higher hand and is paid by each lower one, and a tie stands off (in both the French rules and Hoyle). The first punter with a natural takes the bank at the next deal, or, with that rule off under Options, the bank passes to the left every deal. Each player starts with 50 chips; twelve or twenty-four deals. Later additions, such as the five-card trick of Pontoon and the doubling and splitting of blackjack, are left out.
 - **Peg Solitaire:** the English board of 33 holes, the centre empty, or the French of 37, the hole in the middle of the second row empty (the French board cannot be solved from an empty centre). Jump a peg over a neighbour, along a row or column, into an empty hole, and take the peg jumped over. One peg left solves it; one in the centre, on the English board, is the classic finish. There is no Scribe; Undo and Hint are open (Hint follows a known solution, or searches one out from where you are), and Give up ends the game.
 - **Durak:** podkidnoy durak after pagat.com and Wikipedia: 36 cards, six each, the turned-up trump drawn last, the lowest trump attacking first, beating with a higher card of the suit or any trump, throwing in on ranks already played (six at most, and no more than the defender held), picking up after any last throw-ins, drawing attacker first and defender last, and the last with cards the fool. Two to six players under Options. Our choices: only the principal attacker and the defender's other neighbour throw in, at every size of table, one card at a time, each beaten before the next; and a game whose cards only go round, with the talon gone, stops after thirty attacks with none beaten off and no one going out, the player holding most cards being the fool.
@@ -281,10 +281,12 @@ timeline
     1904 CE : The Landlord's Game
     1906 CE : Touring
     1909 CE : L'Attaque : Gin Rummy
+    1921 CE : Belote
     1925 CE : Contract Bridge
     1931 CE : Salvo
     1930s CE : Crazy Eights
     late 1930s CE : Spades
+    1939 CE : Canasta
     1940 CE : Kalah
     1942 CE : Hex
     1945 CE : Pig
@@ -309,10 +311,12 @@ timeline
 | Touring | 1906 CE (United States) | Survive in the patent | Playable: the 1906 pack of 100 cards, a 50-mile trip finished exactly, for two, three, four (two pairs) or six (three pairs), against the Scribe, with friends at one screen, or online |
 | L'Attaque | 1909 CE (Edan's patent) | Survive in print | Playable: 36 pieces a side with hidden ranks, against the Scribe, with a friend at this screen, or online |
 | Gin Rummy | 1909 CE (New York) | Still played | Playable: two-handed, knocking, gin and undercuts, to 100 or 50 |
+| Belote | 1921 CE (first rules, Paris) | Still played | Playable: four seats, you and North against West and East, to 500 or 1,000 |
 | Contract Bridge | 1925 CE (Vanderbilt's scoring) | Still played | Playable: four seats, a full auction, dummy, Chicago or a rubber |
 | Salvo | 1931 CE (Starex's pads; older on paper) | Survive in print | Playable: nine ships a side on 10 × 10 seas, a salvo of one shot for each ship afloat, against the Scribe, with a friend at this screen, or online |
 | Crazy Eights | 1930s CE, as Eights | Still played | Playable: two to six, to 100, with or without action cards |
 | Spades | late 1930s CE (Cincinnati) | Still played | Playable: four seats in partnerships, bidding with nil, bags, to 500 or 250 |
+| Canasta | 1939 CE (Montevideo) | Still played | Playable: for two, one hand or to 5,000 |
 | Kalah | 1940 CE | Survive in print | Playable, with 3, 4 or 6 seeds a pit |
 | Hex | 1942 CE | Still played | Playable on 7 × 7, 9 × 9 or 11 × 11; the swap rule is optional |
 | Pig | 1945 CE (Scarne) | Still played | Playable: one die, to 100 or to 50 |
@@ -391,6 +395,8 @@ mindmap
       Liar's Dice
     Latin America
       Truco
+      Teen Patti
+      Dou Dizhu
       Generala
     Brazil
       Adugo
@@ -415,6 +421,8 @@ mindmap
 | Generala | traditional | Still played | Playable: two to four players, five dice, ten boxes, with an optional Double Generala |
 | Adugo (jaguar and dogs) | traditional | Still played | Playable as either side: one jaguar against fourteen dogs, on the alquerque square with the den |
 | Zohn Ahl | recorded in the 1890s (Culin) | Recorded by Culin (1898, 1907) | Playable: two awls round forty stones, with eight or sixteen counters |
+| Teen Patti | traditional | Still played | Playable: two to six, ten or twenty deals |
+| Dou Dizhu | 20th century CE | Still played | Playable: three seats, four or eight deals |
 | Makruk | traditional | Still played | Playable, with the counting rules kept for you |
 | Bagh-chal | traditional | Still played | Playable as either side |
 | Kōnane | by 1778–79 (Cook's expedition) | Still played | Playable on an 8 × 8 papamū |
@@ -445,6 +453,10 @@ Rule choices:
 - **Liar's Dice:** Dudo as commonly played: five dice and a cup each; bids on how many of one face lie under all the cups together, ones wild and no opening on ones (both can be turned off: Ones are wild under Options). A raise is more of any face, or as many of a higher face; to ones, half as many rounded up; back from ones, more than twice as many. The table offers each face at the lowest raise and one above it. Dudo lifts every cup: a short bid costs the bidder a die, one that stands costs the doubter. The calza (calling the bid exact, to win a die back or lose one) is under Options, off by default. The loser starts the next round; the last with dice wins. Palifico, the special round at one die, is left out. Against the Scribe, losing your last die ends the game.
 - **Sic Bo:** the odds are those Wikipedia gives for the United Kingdom; Macau pays less on most of the long shots. Odd and even, and bets on two numbers together, are left out.
 - **Tien Gow:** after pagat.com and Wikipedia: 22 civil tiles (eleven kinds, two each) and 10 military; play counter-clockwise; a lead of one tile, a civil or military pair, a mixed pair (Heaven with a nine, Earth with an eight, Man with a seven, Harmony with a five, after Wikipedia), the Supreme pair (wins only when led), or three or four tiles of those families; a play beats only a higher one of the very same kind, otherwise tiles go face down; the last single trick cannot be won by a player with no tricks before it. The last trick's winner wins the hand and settles with each player against four tricks (no tricks pays 5), the banker's payments doubled and all doubled again for all eight; 2 from each for a trick won with the Supreme pair, 4 for a set of four. The doubling for how the last trick is won and the banker's growing stakes are left out; four or eight hands are our choice.
+- **Belote:** the French game after pagat.com. The cards are shuffled, where French players only cut them; runs and fours are called for you; the takers win a tie; and if both sides pass the target on one deal the higher score wins. The game to 500 is the hall's.
+- **Canasta:** classic canasta in its form for two, after pagat.com: fifteen cards, two drawn at a time, and two canastas to go out. One hand is the default. A game to 5,000 stops after twelve hands. Four-handed play in partnerships is left out.
+- **Teen Patti:** after pagat.com, with ace, two, three as the best run. Bets are the least or the most allowed. The purse of 100 chips, the pot limit of 120 and the show when a purse runs out are the hall's.
+- **Dou Dizhu:** the three-player game after pagat.com. The landlord's three cards are shown to all. The four-player game with two packs is left out.
 - **Truco:** Argentine truco for two, after pagat.com, without flor. Real envido may be called once. Both hands are laid down at the end of every deal, where a real table shows only the winner's envido. Four and six play it in partnerships, with signals, which are left out.
 - **Generala:** after Wikipedia: five dice, three throws a turn, ten boxes; Escalera 20, Full 30, Poker 40, Generala 50, 5 more for an Escalera, Full or Poker made at the first throw, and a Generala at the first throw winning at once while the Generala box is open. Only 1-2-3-4-5 and 2-3-4-5-6 are straights; five alike may also go in Full or Poker. The Double Generala (100, once a Generala is scored) is an option.
 - **Dara:** after Wikipedia and the Ludii game database: five rows of six, twelve pieces each, placed one at a time, then moved one step along a row or column. A move that makes exactly three in a row takes one enemy piece not in a three (any, if all are); two rows at once still take one. No placing or move may make four in a row. Rows of three made while placing take nothing; the rule of Niger that forbids them is under Options (off). A player down to two pieces loses. House rules: a player with no move loses, and sixty moves each without a capture is a draw.

@@ -16,7 +16,7 @@ const PACK_WORDS = {
   latin: { suits: ['swords', 'cups', 'coins', 'batons'], courts: [['knave', 'knaves'], ['knight', 'knights'], ['king', 'kings']] },
 };
 // The tables that offer the switch, and the pack each game is played with by default.
-const PACK_TABLES = { eights: 'french', briscola: 'latin', truco: 'latin', piquet: 'french', poker: 'french', vingtun: 'french', whist: 'french', cribbage: 'french', bezique: 'french', scopa: 'latin', euchre: 'french', karnoffel: 'german', ombre: 'french', conquian: 'french', cassino: 'french', hearts: 'french', pinochle: 'french', skat: 'french', primero: 'french', popejoan: 'french', nainjaune: 'french', ecarte: 'french', gin: 'french' };
+const PACK_TABLES = { belote: 'french', eights: 'french', briscola: 'latin', truco: 'latin', piquet: 'french', poker: 'french', vingtun: 'french', whist: 'french', cribbage: 'french', bezique: 'french', scopa: 'latin', euchre: 'french', karnoffel: 'german', ombre: 'french', conquian: 'french', cassino: 'french', hearts: 'french', pinochle: 'french', skat: 'french', primero: 'french', popejoan: 'french', nainjaune: 'french', ecarte: 'french', gin: 'french' };
 let packNow = 'french';
 const packFor = g => (PACK_TABLES[g.id] ? ((store.packs || {})[g.id] || PACK_TABLES[g.id]) : 'french');
 function packText(text, from, to) {
@@ -100,7 +100,8 @@ function packCourt(g, w, h, kind, k, style) {
 }
 const crFaceCache = new Map();
 // The Joker (card 52), the Best Bower of 1860s American euchre packs: a jester, the same in every pack.
-function jokerFace() {
+// (Packs with two jokers have one in colour, here 52, and one in black and white, 54.)
+function jokerFace(plain) {
   return cardTex((g, w, h) => {
     g.fillStyle = '#f7f2e6'; g.fillRect(0, 0, w, h); g.strokeStyle = '#3a2a1a'; g.lineWidth = 4; g.strokeRect(5, 5, w - 10, h - 10);
     g.fillStyle = '#8a1e14'; g.font = '700 15px "Montserrat",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
@@ -117,6 +118,7 @@ function jokerFace() {
     g.fillStyle = '#2f6b2a'; g.beginPath(); g.moveTo(cx + 16, cy - 28); g.quadraticCurveTo(cx + 34, cy - 58, cx + 46, cy - 40); g.quadraticCurveTo(cx + 26, cy - 44, cx, cy - 34); g.closePath(); g.fill(); g.stroke();
     g.fillStyle = '#e8b83a'; for (const x of [-46, 46]) { g.beginPath(); g.arc(cx + x, cy - 40, 5, 0, TAU); g.fill(); g.stroke(); }
     g.restore();
+    if (plain) { g.save(); g.globalCompositeOperation = 'saturation'; g.fillStyle = 'hsl(0,0%,50%)'; g.fillRect(0, 0, w, h); g.restore(); }
   }, 140, 210);
 }
 // Where the pips go on the French number cards, as on a real pack: x in columns (-1 left, 0 middle, 1 right),
@@ -130,7 +132,7 @@ const FRENCH_PIPS = (() => {
 function crFace(c, style = packNow) {
   const key = style + c;
   if (crFaceCache.has(key)) return crFaceCache.get(key);
-  if (c === 52) { const j = jokerFace(); for (const st of PACK_STYLES) crFaceCache.set(st + c, j); return j; }
+  if (c === 52 || c === 54) { const j = jokerFace(c === 54); for (const st of PACK_STYLES) crFaceCache.set(st + c, j); return j; }
   const rk = c % 13, su = (c / 13) | 0, kind = PACK_SUITS[style][su], court = rk >= 10 ? rk - 10 : -1;
   const french = style === 'french', col = french ? (su === 1 || su === 2 ? '#b3261e' : '#1c1c1c') : '#2a1a0c';
   const label = court >= 0 ? PACK_COURT[style][court] : rk === 0 ? 'A' : String(rk + 1);

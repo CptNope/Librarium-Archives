@@ -322,6 +322,60 @@ const SCORING = {
     ],
     foot: 'Lost, twice the value comes off. Worth less than the bid, it is lost anyway.',
   },
+  belote: {
+    face: scFrench,
+    title: 'The cards at Belote, highest first',
+    sections: [
+      { head: 'Trumps', rows: [
+        { name: 'Jack', cards: [SC_FR(1, 10)], pts: '20' }, { name: 'Nine', cards: [SC_FR(1, 8)], pts: '14' }, { name: 'Ace', cards: [SC_FR(1, 0)], pts: '11' }, { name: 'Ten', cards: [SC_FR(1, 9)], pts: '10' },
+        { name: 'King', cards: [SC_FR(1, 12)], pts: '4' }, { name: 'Queen', cards: [SC_FR(1, 11)], pts: '3' }, { name: 'Eight, seven', cards: [SC_FR(1, 7), SC_FR(1, 6)], pts: '0' }] },
+      { head: 'Other suits', rows: [
+        { name: 'Ace', cards: [SC_FR(0, 0)], pts: '11' }, { name: 'Ten', cards: [SC_FR(0, 9)], pts: '10' }, { name: 'King', cards: [SC_FR(0, 12)], pts: '4' }, { name: 'Queen', cards: [SC_FR(0, 11)], pts: '3' },
+        { name: 'Jack', cards: [SC_FR(0, 10)], pts: '2' }, { name: 'Nine, eight, seven', cards: [SC_FR(0, 8), SC_FR(0, 7), SC_FR(0, 6)], pts: '0' }] },
+      { head: 'Called at the first trick', rows: [
+        { name: 'A run of three', cards: [SC_FR(2, 6), SC_FR(2, 7), SC_FR(2, 8)], pts: '20' }, { name: 'A run of four', cards: [SC_FR(2, 6), SC_FR(2, 7), SC_FR(2, 8), SC_FR(2, 9)], pts: '50' }, { name: 'A run of five or more', cards: [], pts: '100' },
+        { name: 'Four jacks', cards: [], pts: '200' }, { name: 'Four nines', cards: [], pts: '150' }, { name: 'Four aces, tens, kings or queens', cards: [], pts: '100' }, { name: 'Belote', note: 'king and queen of trumps in one hand', cards: [SC_FR(1, 12), SC_FR(1, 11)], pts: '20' }] }],
+    foot: 'The last trick is worth 10. A deal has 162 points, or 252 to a side that wins every trick.',
+  },
+  canasta: {
+    face: scFrench,
+    title: 'What counts at Canasta',
+    sections: [
+      { head: 'Cards', rows: [
+        { name: 'Joker', note: 'wild', cards: [52], pts: '50' }, { name: 'Two', note: 'wild', cards: [SC_FR(0, 1)], pts: '20' }, { name: 'Ace', cards: [SC_FR(0, 0)], pts: '20' }, { name: 'King to eight', cards: [SC_FR(0, 12), SC_FR(0, 9), SC_FR(0, 7)], pts: '10' },
+        { name: 'Seven to four, black three', cards: [SC_FR(0, 6), SC_FR(0, 3), SC_FR(0, 2)], pts: '5' }] },
+      { head: 'Added at the end of the hand', rows: [
+        { name: 'Natural canasta', note: 'seven or more, no wild cards', cards: [SC_FR(1, 12), SC_FR(0, 12), SC_FR(2, 12)], pts: '500' }, { name: 'Mixed canasta', cards: [SC_FR(0, 8), SC_FR(3, 8), 52], pts: '300' },
+        { name: 'Each red three', note: 'against you if you have not melded', cards: [SC_FR(1, 2), SC_FR(2, 2)], pts: '100' }, { name: 'All four red threes', cards: [], pts: '800' }, { name: 'Going out', note: '200 if you had not melded before that turn', cards: [], pts: '100' }] }],
+    foot: 'Cards left in the hand are taken off. The first melds must come to 50; in a longer game, 90 from a score of 1,500 and 120 from 3,000.',
+  },
+  teenpatti: {
+    face: scFrench,
+    title: 'The hands at Teen Patti, best first',
+    sections: [{ rows: [
+      { name: 'Trio', note: 'three alike', cards: [SC_FR(0, 0), SC_FR(1, 0), SC_FR(2, 0)], pts: '' },
+      { name: 'Pure run', note: 'three in a row in one suit', cards: [SC_FR(1, 0), SC_FR(1, 1), SC_FR(1, 2)], pts: '' },
+      { name: 'Run', note: 'three in a row', cards: [SC_FR(0, 0), SC_FR(2, 12), SC_FR(3, 11)], pts: '' },
+      { name: 'Colour', note: 'three of one suit', cards: [SC_FR(2, 12), SC_FR(2, 8), SC_FR(2, 3)], pts: '' },
+      { name: 'Pair', cards: [SC_FR(0, 10), SC_FR(1, 10), SC_FR(3, 5)], pts: '' },
+      { name: 'High card', cards: [SC_FR(0, 0), SC_FR(1, 8), SC_FR(3, 4)], pts: '' }] }],
+    foot: 'Ace, two, three is the best run, and then ace, king, queen. A blind player bets one or two times the stake, a player who has looked two or four times.',
+  },
+  doudizhu: {
+    face: scFrench,
+    title: 'What you may play at Dou Dizhu',
+    sections: [
+      { head: 'The order, from the top', rows: [{ name: 'Red joker, black joker, two, ace, king', note: '… and so on down to the three', cards: [52, 54, SC_FR(0, 1), SC_FR(0, 0), SC_FR(0, 12)], pts: '' }] },
+      { head: 'Plays', rows: [
+        { name: 'One card, a pair, three alike', cards: [SC_FR(0, 6), SC_FR(1, 6), SC_FR(2, 6)], pts: '' },
+        { name: 'Three with one, or with a pair', cards: [SC_FR(0, 9), SC_FR(1, 9), SC_FR(2, 9), SC_FR(3, 3)], pts: '' },
+        { name: 'A run', note: 'five or more, up to the ace', cards: [SC_FR(0, 4), SC_FR(1, 5), SC_FR(3, 6), SC_FR(0, 7), SC_FR(2, 8)], pts: '' },
+        { name: 'Pairs in a row', note: 'three or more', cards: [SC_FR(0, 3), SC_FR(1, 3), SC_FR(2, 4), SC_FR(3, 4), SC_FR(0, 5), SC_FR(1, 5)], pts: '' },
+        { name: 'Threes in a row', note: 'two or more, alone or with a card or a pair each', cards: [SC_FR(0, 7), SC_FR(1, 7), SC_FR(2, 7), SC_FR(0, 8), SC_FR(1, 8), SC_FR(3, 8)], pts: '' },
+        { name: 'Four with two', note: 'two different cards, or two different pairs', cards: [SC_FR(0, 5), SC_FR(1, 5), SC_FR(2, 5), SC_FR(3, 5), SC_FR(0, 2), SC_FR(1, 10)], pts: '' }] },
+      { head: 'Beats everything else', rows: [
+        { name: 'A bomb', note: 'four alike', cards: [SC_FR(0, 3), SC_FR(1, 3), SC_FR(2, 3), SC_FR(3, 3)], pts: '×2' }, { name: 'The rocket', cards: [52, 54], pts: '×2' }] }],
+  },
   eights: {
     face: scFrench,
     title: 'What the cards left in a hand cost at Crazy Eights',

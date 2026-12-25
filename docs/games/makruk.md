@@ -4,7 +4,7 @@
 
 **Wing VI · Games of the World** · traditional · Thailand
 
-[← Sic Bo](sicbo.md) · [All games](README.md) · [Sixteen Soldiers →](sholo.md)
+[← Dou Dizhu](doudizhu.md) · [All games](README.md) · [Sixteen Soldiers →](sholo.md)
 
 | | |
 | --- | --- |

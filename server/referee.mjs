@@ -23,7 +23,7 @@
 
 // The tables two people can play online: those that seat two at one screen, and the card tables that have a
 // view (VIEWS, below) keeping each player's hidden cards from the other.
-export const ONLINE = new Set(['oldmaid', 'eights', 'briscola', 'truco', 'craps', 'crown', 'sicbo', 'pig', 'baccarat', 'noughts', 'shutbox', 'roulette', 'lotto', 'nim', 'kayles', 'sprouts', 'sim', 'go', 'morris', 'dara', 'adugo', 'toguz', 'sholo', 'sungka', 'oware', 'brandubh', 'shatranj', 'draughts', 'reversi', 'dotsboxes', 'halma', 'alquerque', 'xiangqi', 'mutorere', 'konane', 'surakarta', 'fanorona', 'chess', 'shogi', 'bao', 'hex', 'gomoku', 'tablut', 'makruk', 'kalah', 'morabaraba', 'janggi', 'chaturanga', 'seega', 'baghchal', 'latrunculi', 'rithmo', 'jungle', 'lewischess', 'courier', 'idraughts', 'hnefatafl', 'foxgeese', 'lattaque', 'salvo', 'kriegspiel',
+export const ONLINE = new Set(['belote', 'canasta', 'teenpatti', 'doudizhu', 'oldmaid', 'eights', 'briscola', 'truco', 'craps', 'crown', 'sicbo', 'pig', 'baccarat', 'noughts', 'shutbox', 'roulette', 'lotto', 'nim', 'kayles', 'sprouts', 'sim', 'go', 'morris', 'dara', 'adugo', 'toguz', 'sholo', 'sungka', 'oware', 'brandubh', 'shatranj', 'draughts', 'reversi', 'dotsboxes', 'halma', 'alquerque', 'xiangqi', 'mutorere', 'konane', 'surakarta', 'fanorona', 'chess', 'shogi', 'bao', 'hex', 'gomoku', 'tablut', 'makruk', 'kalah', 'morabaraba', 'janggi', 'chaturanga', 'seega', 'baghchal', 'latrunculi', 'rithmo', 'jungle', 'lewischess', 'courier', 'idraughts', 'hnefatafl', 'foxgeese', 'lattaque', 'salvo', 'kriegspiel',
   'ur', 'senet', 'tables', 'goose', 'snakes', 'yut', 'pachisi', 'ludo', 'tab', 'hounds', 'patolli', 'mansion', 'lifegame', 'nard', 'xii', 'hazard', 'landlord', 'chinese', 'bellhammer', 'zohnahl', 'puluc', 'mehen', 'liubo',
   // Card tables, each with a view below that keeps the other hand and the stock face down.
   'gin', 'touring', 'ecarte', 'scopa', 'cassino', 'conquian', 'piquet', 'dominoes', 'koikoi', 'tarocchi', 'cribbage', 'primero', 'bezique', 'pinochle', 'faro',
@@ -382,6 +382,41 @@ function cardCounts(st, paths) {
 const FRENCH = Array.from({ length: 52 }, (_, i) => i);
 const ITALIAN = [0, 1, 2, 3].flatMap(su => [0, 1, 2, 3, 4, 5, 6, 10, 11, 12].map(rk => su * 13 + rk)); // Scopa's forty
 export const VIEWS = {
+  // Belote: the hands and the undealt cards are secret. What a player calls at the first trick comes with their card (say).
+  belote: {
+    deck: [0, 1, 2, 3].flatMap(su => [0, 6, 7, 8, 9, 10, 11, 12].map(r => su * 13 + r)), epoch: st => st.hand,
+    cards: st => [0, 1, 2, 3].map(s => ['hands', s]).concat([['stock'], ['up'], ['played']], st.trick.map((t, i) => ['trick', i, 'card']), st.lastTrick ? [['lastTrick', 'cards']] : []),
+    hidden: (seat, st) => [0, 1, 2, 3].filter(s => s !== seat).map(s => ['hands', s]).concat([['stock']]),
+    sortHidden: ['hands'], sort: (G, h) => { const t = Object.create(G); t.hands = [h]; t.sortAll(); },
+    public: ['variant', 'score', 'over', 'decided', 'dealer', 'hand', 'notes', 'trump', 'maker', 'trick', 'lastTrick', 'tricks', 'pts', 'said', 'called', 'bel', 'kq', 'void', 'need', 'made', 'add', 'toMove', 'people', 'seat'],
+    moveCards: ['card'],
+  },
+  // Canasta: the hands and the stock are secret until the hand is over. The pile, the melds and the red threes are open.
+  canasta: {
+    deck: Array.from({ length: 108 }, (_, i) => i), epoch: st => st.handNo,
+    cards: st => [['hands', 0], ['hands', 1], ['stock'], ['pile'], ['keep'], ['taken']].concat([0, 1].flatMap(pl => [['reds', pl], ['blacks', pl], ...st.melds[pl].map((m, r) => ['melds', pl, r])]), [['owed']]),
+    hidden: (seat, st) => [['stock']].concat(st.stage === 'next' || st.over ? [] : [['hands', 1 - seat]]),
+    sortHidden: ['hands'], sort: (G, h) => { const t = Object.create(G); t.hands = [h]; t.sortAll(); },
+    public: ['variant', 'score', 'dealer', 'handNo', 'over', 'decided', 'notes', 'frozen', 'wasFrozen', 'opened', 'fresh', 'began', 'stage', 'toMove', 'sums'],
+    moveCards: ['card', 'cards', 'with'],
+  },
+  // Teen Patti: a hand is secret even from its owner until they look at it (seen), and from the others until it is shown.
+  teenpatti: {
+    deck: FRENCH, epoch: st => st.dealNo,
+    cards: st => st.hands.map((h, s) => ['hands', s]),
+    hidden: (seat, st) => st.hands.map((h, s) => s).filter(s => !st.shown.includes(s) && !(s === seat && st.seen[s])).map(s => ['hands', s]),
+    public: ['variant', 'n', 'seats', 'purse', 'dealer', 'dealNo', 'over', 'decided', 'notes', 'out', 'folded', 'seen', 'shown', 'put', 'stake', 'turns', 'asker', 'asked', 'won', 'stage', 'toMove', 'people', 'seat'],
+    moveCards: ['laid'],
+  },
+  // Dou Dizhu: the hands are secret, and the three cards on the table until someone is the landlord. Marked cards are the player's own.
+  doudizhu: {
+    deck: Array.from({ length: 54 }, (_, i) => i), epoch: st => st.dealNo,
+    cards: st => [0, 1, 2].map(s => ['hands', s]).concat([['bottom'], ['pile'], ['marked']], st.last ? [['last', 'cards']] : []),
+    hidden: (seat, st) => (st.stage === 'next' || st.over ? [] : [0, 1, 2].filter(s => s !== seat).map(s => ['hands', s])).concat(st.stage === 'bid' ? [['bottom']] : [], st.toMove === seat ? [] : [['marked']]),
+    sortHidden: ['hands'], sort: (G, h) => { const t = Object.create(G); t.hands = [h]; t.sortAll(); },
+    public: ['variant', 'score', 'over', 'decided', 'dealNo', 'notes', 'lord', 'bid', 'high', 'passes', 'last', 'plays', 'bombs', 'stage', 'toMove', 'people', 'seat'],
+    moveCards: ['card', 'cards'],
+  },
   // Old Maid: every hand is secret but its owner's until the game is over; pairs lie face up. A move carries the card that changed hands.
   oldmaid: {
     deck: FRENCH, epoch: () => 1,

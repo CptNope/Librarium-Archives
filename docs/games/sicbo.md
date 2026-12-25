@@ -4,7 +4,7 @@
 
 **Wing VI · Games of the World** · traditional · China · dai siu, big and small
 
-[← Tien Gow](tiengow.md) · [All games](README.md) · [Makruk →](makruk.md)
+[← Tien Gow](tiengow.md) · [All games](README.md) · [Teen Patti →](teenpatti.md)
 
 | | |
 | --- | --- |

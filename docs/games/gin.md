@@ -4,7 +4,7 @@
 
 **Wing V · The Modern Board Game** · 1909 CE · New York, then Hollywood
 
-[← L'Attaque](lattaque.md) · [All games](README.md) · [Contract Bridge →](bridge.md)
+[← L'Attaque](lattaque.md) · [All games](README.md) · [Belote →](belote.md)
 
 | | |
 | --- | --- |

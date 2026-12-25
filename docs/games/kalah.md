@@ -4,7 +4,7 @@
 
 **Wing V · The Modern Board Game** · 1940 CE · United States
 
-[← Spades](spades.md) · [All games](README.md) · [Hex →](hex.md)
+[← Canasta](canasta.md) · [All games](README.md) · [Hex →](hex.md)
 
 | | |
 | --- | --- |

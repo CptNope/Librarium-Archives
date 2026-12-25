@@ -88,6 +88,10 @@ flowchart LR
 - **Generala:** click **Throw**; then click dice to keep them (they line up at the near edge of the tray) and throw again, up to three throws. Fill a box by clicking it on the score card, where each open box shows in pencil what the throw would score.
 - **Tien Gow:** your tiles lie at the near edge, face up. Click a tile to lead it or to play it (a single that can win is played face up, any other face down); a set is led, or beats, by its button. To follow a lead of several tiles without beating it, click tiles one at a time: they go face down.
 - **Kriegspiel:** only your own army stands on your board. Pick a piece, then a ring, as at chess: the umpire makes the move or says "No", and you try again. His words come in the message line; a capture is marked on its square in red. With a friend at this screen, the device changes hands between turns.
+- **Belote:** the turned card lies in the middle until someone takes it. Your runs and fours are called for you.
+- **Canasta:** every meld you can make is a button; click a card to discard it. Until your first melds are enough, you can take them back. A finished canasta is squared up, with a red card on top if it is natural.
+- **Teen Patti:** your own cards lie face down until you press Look at your cards. The message then names your hand.
+- **Dou Dizhu:** click cards to choose them and press Play, or press one of the plays suggested. The red counter marks the landlord.
 - **Old Maid:** the hand you draw from is held out towards you. Click any back.
 - **Crazy Eights:** click a card to play it. After an eight, buttons name the suit, and a counter beside the pile shows it to everyone. With action cards, an arrow shows which way the play goes.
 - **Briscola:** the trump lies under the stock, and the score shows the points taken so far.
