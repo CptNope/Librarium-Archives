@@ -312,6 +312,7 @@ $('#lm-scene').addEventListener('pointerdown', () => hudMenu(false)); // a touch
 function layoutHud() {
   const w = root.clientWidth || innerWidth, h = root.clientHeight || innerHeight, compact = w <= 720 || h <= 500;
   if (root.classList.contains('lm-compact') !== compact) { root.classList.toggle('lm-compact', compact); if (!compact) hudMenu(false); }
+  root.classList.toggle('lm-flickside', mode === 'play' && !!play.game.flick && w > h * 1.2); // the aiming panel stands beside the board, not over your own disc
   // The bar of wings and exhibits along the bottom: the placard, the index, the passport and the walking pad sit above it.
   if (!rail.hidden) { const app = root.getBoundingClientRect(); root.style.setProperty('--rail-h', Math.round(app.bottom - rail.getBoundingClientRect().top) + 'px'); }
   if (mode !== 'play') return;

@@ -4,6 +4,7 @@ function flickPresenter(G, o) {
   const at = (x, z, y = 0.0008) => V3(x * o.S, o.y + y, z * o.S);
   return {
     camW: o.camW, camD: o.camD, camElev: 64, get camZ() { return camera.aspect < 0.95 ? 0.2 : 0.05; }, // on a phone the board stands higher, clear of the sliders
+    get camX() { return camera.aspect > 1.2 ? 0.14 : 0; }, // and on a wide screen a little to the left, clear of the panel
     scale: o.S, surface: o.y, G,
     intro() { return (o.intro ? o.intro() + ' ' : '') + this.prompt(); },
     // How to flick, for the first two shots; after that, what the shot has to do.

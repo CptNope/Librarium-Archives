@@ -15437,6 +15437,7 @@ function flickPresenter(G, o) {
   const at = (x, z, y = 0.0008) => V3(x * o.S, o.y + y, z * o.S);
   return {
     camW: o.camW, camD: o.camD, camElev: 64, get camZ() { return camera.aspect < 0.95 ? 0.2 : 0.05; }, // on a phone the board stands higher, clear of the sliders
+    get camX() { return camera.aspect > 1.2 ? 0.14 : 0; }, // and on a wide screen a little to the left, clear of the panel
     scale: o.S, surface: o.y, G,
     intro() { return (o.intro ? o.intro() + ' ' : '') + this.prompt(); },
     // How to flick, for the first two shots; after that, what the shot has to do.
@@ -15548,6 +15549,7 @@ function flyToPlay(stop, dur = 1.4) {
   // A card table's view is aimed a little toward the player's own side, so their hand clears the message at
   // the foot of the screen (there is room to spare above the far hand).
   const center = V3(0, TOP + (P.camY || 0.05), 0.02 + (g.userData.cardTable ? CARD_TABLE_TOWARD : P.camZ || 0)); // (camY: a stand that rises from the table; camZ: a board that comes close to its player)
+  if (P.camX) center.add(V3(P.camX, 0, 0).applyAxisAngle(up, yaw)); // (camX: a board that makes room for a panel beside it)
   const pos = center.clone().add(V3(0, Math.sin(elev) * dist, Math.cos(elev) * dist).applyAxisAngle(up, yaw));
   play.camDist = dist;
   return flyTo(g.localToWorld(pos), g.localToWorld(center.clone().add(V3(0, 0, -0.03).applyAxisAngle(up, yaw))), dur);
@@ -16726,7 +16728,7 @@ async function startGame(ex) {
   play.turnNo = 0; play.coachSeen = new Set(); $('#lm-coach').hidden = true; $('#lm-choices').classList.remove('replaybar');
   $('#lm-replayBtn').hidden = true; startHistory();
   showPlacard(false); $('#lm-hint').style.opacity = 0; rail.hidden = true; index.hidden = true; indexBtn.setAttribute('aria-expanded', 'false');
-  root.classList.add('playing'); root.classList.toggle('lm-flickgame', !!g.flick);
+  root.classList.add('playing');
   resetView(true); updateJoy();
   $('#lm-hud').hidden = false; $('#lm-win').hidden = true; $('#lm-rules').hidden = true;
   $('#lm-hudTitle').textContent = g.name + (on ? ' · online' : '');
@@ -18591,6 +18593,7 @@ $('#lm-scene').addEventListener('pointerdown', () => hudMenu(false)); // a touch
 function layoutHud() {
   const w = root.clientWidth || innerWidth, h = root.clientHeight || innerHeight, compact = w <= 720 || h <= 500;
   if (root.classList.contains('lm-compact') !== compact) { root.classList.toggle('lm-compact', compact); if (!compact) hudMenu(false); }
+  root.classList.toggle('lm-flickside', mode === 'play' && !!play.game.flick && w > h * 1.2); // the aiming panel stands beside the board, not over your own disc
   // The bar of wings and exhibits along the bottom: the placard, the index, the passport and the walking pad sit above it.
   if (!rail.hidden) { const app = root.getBoundingClientRect(); root.style.setProperty('--rail-h', Math.round(app.bottom - rail.getBoundingClientRect().top) + 'px'); }
   if (mode !== 'play') return;
