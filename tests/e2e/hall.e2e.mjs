@@ -871,6 +871,7 @@ test('national games: Belote, Canasta, Teen Patti and Dou Dizhu', { timeout: LON
   await leave();
   // At Teen Patti your own cards are face down until you look.
   await sit('teenpatti'); await sleep(1500); await yourTurn();
+  for (let k = 0; k < 8 && await page.evaluate(() => window.__archives.play.moves[0].kind === 'next'); k++) { await pick("m => m.kind === 'next'"); await sleep(900); await yourTurn(); } // the Scribes may all pack before your turn comes
   const faceUp = () => page.evaluate(() => { const P = window.__archives.play; return P.game.hands[0].filter(c => Math.abs(P.P.card(c).rotation.z) < 0.1).length; });
   assert.equal(await faceUp(), 0, 'nobody has looked'); await pick("m => m.kind === 'look'"); await sleep(900); await yourTurn(); assert.equal(await faceUp(), 3, 'and now you have');
   await leave();
