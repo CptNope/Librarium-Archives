@@ -78,6 +78,7 @@ flowchart LR
 - **Hints on or off:** the Hints button beside Rules (or the M key) hides the marks for a bare board. Point at a square and its ring still appears if it is a move; Hint still suggests one. The choice is remembered.
 - **Pace: auto or step:** messages that come one after another (the Scribe's moves, an auction, a deal) go on by themselves, each long enough to read. Pace: step holds each one until you press Next (or Enter). One setting for every table, remembered; online play always runs on auto.
 - **Pack:** at the card tables (Piquet, Whist, Cribbage, Scopa, Bézique), the Pack switch beside the board redraws the cards in French, German, Swiss or Latin suits; the messages and the rules panel name the cards to match. The game carries on as it was.
+- **Karuta:** look the cards over first; a click on one shows its whole poem. Then press Begin the reading. Touch the card with the poem's closing words as soon as you know it. Hint shows where it is. With the keyboard, the arrows move over the cards, Enter touches one, and N says the card is not on the mat. The clock waits while the rules or the options are open. The Labels switch leaves only the kana, as on a real card.
 - **Labels:** at Shogi, Xiangqi, Janggi, Ma Diao and Tarocchi, the Labels switch beside the board redraws the pieces and cards in English: 歩 becomes PAWN, 帥 GENERAL, Il Bagatto The Magician. On the pieces, the original stays small beneath the English name. **Original** brings back the characters or the Italian names. At Hanafuda the switch changes the captions along the foot of the cards: English by default, or in Japanese the month and its plant (一月 · 松) and the kind of card with its reading (光 hikari, 種 tane, 赤短 akatan, 青短 aotan, 短冊 tanzaku, カス kasu). The choice is kept for each table, the game carries on, and the exhibit on display keeps its usual labels.
 - **Sáhkku:** throw, then spend each die on one piece: pick it, then its ring. Soldiers lying down are asleep, and only an X wakes them. The line at the foot says which dice are left.
 - **Asalto and Agon:** click a piece, then a ring. At Agon a captured piece leans over; put it back before anything else.
@@ -139,6 +140,7 @@ flowchart LR
 | | Sungka | one round (default) · rounds, with burnt holes |
 | | Tien Gow | four hands (default) · eight |
 | | Generala | ten boxes (default) · with a Double Generala |
+| Match | Karuta | ten cards each (default) · ten each, unhurried · twenty-five each |
 | Rules | Gomoku | freestyle (default) · renju, with black's forbidden moves |
 | Missed captures | Asalto | officers must take (default) · officers may be huffed |
 | Opening | Agon | set out at the edge (default) · place the guards |

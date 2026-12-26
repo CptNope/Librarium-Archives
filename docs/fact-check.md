@@ -188,6 +188,23 @@ The patent and Wikipedia's card counts agree on the 1906 pack, and Wikipedia giv
 - [Touring](https://healthy.uwaterloo.ca/museum/VirtualExhibits/CardGames/Touring/index.html), University of Waterloo, Elliott Avedon Museum and Archive of Games
 - [Touring, 1947 rules](https://www.houseofgames.ca/Rules/Touring_1958_Rules.html), Parker Brothers, at House of Games
 
+## Karuta (0.99.0)
+
+| Claim | Source |
+| --- | --- |
+| The rules: twenty-five cards each, fifteen minutes to learn them, a valid take, touches at the same moment, faults, sending, what cancels out, winning | Competition regulations of the All Japan Karuta Association, in English (through RulesPal); the association's page of rules |
+| The Hyakunin Isshu gathered by Fujiwara no Teika in the 13th century | Wikipedia, Uta-garuta; Porter (1909), who gives 1235 |
+| Played by lords and nobles, then by everyone once woodblock printing made cards cheap, in the Edo period | All Japan Karuta Association, history of the cards |
+| Brought out at New Year | Wikipedia, Uta-garuta |
+| The journalist Kuroiwa Ruikō and the first Tokyo competition, 11 February 1904 | All Japan Karuta Association, history of the cards |
+| 1942: the hundred poems put aside for their love poems, and a patriotic hundred in their place | All Japan Karuta Association, the appearance of official karuta |
+| The Meijin and Queen matches each January at Ōmi Shrine, Ōtsu; seven poems told by one syllable | Wikipedia, Competitive karuta |
+
+The poems. The kana are from a public-domain file. The readings were written for the hall and checked against the kana one syllable at a time; the only differences are the usual changes of sound (*tefu* read *chō*, *kefu* read *kyō*, *afu* read *ō*) and one voiced *go*. As a second check, the number of syllables that tell each poem from the rest comes out as players give it: 7 poems by one, 42 by two, 37 by three, 6 by four, 2 by five and 6 by six. The English lines are our own reading of poems whose meaning is sometimes argued over, and are kept short.
+
+- [Competition regulations](https://rulespal.com/karuta/rulebook), RulesPal; [Rules of kyogi karuta](https://www.karuta.or.jp/2020/karuta2020/en/rule/index.html), [history of the cards](https://karuta.or.jp/2020/karuta2020/en/retro/index.html), [years](https://karuta.or.jp/2020/karuta2020/en/retro/years.html) and [official karuta](https://karuta.or.jp/2020/karuta2020/en/retro/history.html), All Japan Karuta Association
+- [Competitive karuta](https://en.wikipedia.org/wiki/Competitive_karuta) and [Uta-garuta](https://en.wikipedia.org/wiki/Uta-garuta), Wikipedia; [A Hundred Verses from Old Japan](https://en.wikisource.org/wiki/A_Hundred_Verses_from_Old_Japan), W. N. Porter; [Ogura_Hyakunin_Isshu.csv](https://github.com/nyoronjp/Ogura_Hyakunin_Isshu.csv)
+
 ## Hare and Hounds, Dablot, Sáhkku and Komikan (0.98.0)
 
 | Claim | Source |

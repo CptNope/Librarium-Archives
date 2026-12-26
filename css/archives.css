@@ -272,6 +272,17 @@
 #lm-app .msg{flex:1 1 158px;min-width:0;font-size:14px;line-height:1.35}
 #lm-app .choices{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;max-width:78%}
 #lm-app .choices[hidden]{display:none}
+#lm-app .verse{flex:1 1 100%;order:-1;text-align:center;border-bottom:1px solid rgba(246,196,90,.22);padding:0 0 8px}
+#lm-app .verse[hidden]{display:none}
+#lm-app .verse p{margin:0;line-height:1.3}
+#lm-app .verse b{display:block;font-weight:600;font-size:17px;color:#f3e7cf}
+#lm-app .verse .low b{font-size:20px;color:#f6c45a}
+#lm-app .verse i{display:block;font-style:normal;font-size:13px;letter-spacing:.08em;color:#cdbb99;font-family:"Noto Serif CJK JP","Noto Serif JP","Hiragino Mincho ProN","Yu Mincho",serif}
+#lm-app .verse .yet{visibility:hidden}
+#lm-app .verse .says{margin-top:6px;font-size:15px;color:#f3e7cf}
+#lm-app .verse .poet{font-size:12.5px;color:#cdbb99}
+#lm-app.lm-compact .verse b{font-size:15px}#lm-app.lm-compact .verse .low b{font-size:17px}#lm-app.lm-compact .verse .says{font-size:14px}#lm-app.lm-compact .verse i{font-size:12px}
+#lm-app.lm-race .hudbottom{width:min(900px,calc(100vw - 32px))}#lm-app.lm-race .verse p.up,#lm-app.lm-race .verse p.low{display:flex;justify-content:center;align-items:baseline;gap:18px;white-space:nowrap}
 #lm-app .flick{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:flex-end;flex:1 1 100%}
 #lm-app .flick[hidden]{display:none}
 #lm-app .flick label{flex:1 1 120px;min-width:0;display:flex;flex-direction:column;gap:2px;font-size:12px}

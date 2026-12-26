@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.99.0: the hundred poems
+
+- **Karuta** (Wing VI), the Japanese race to take cards by their poems. A poem is read a syllable at a time, and the first to touch the card with its closing words takes it. Ten cards each, ten without the hurry, or the full twenty-five.
+- All hundred poems of the Hyakunin Isshu are here, in kana, as they are read, and in a line of English written for the hall. Click a card before the match to see its poem; after each round the whole poem stays up with its poet.
+- Beginners can wait for the closing words, which are printed on the cards in our letters. The Labels switch takes those away and leaves the kana.
+- Faults, sending cards and what cancels out follow the All Japan Karuta Association.
+- Print and play: a hundred cards to take and a hundred to read from.
+- **Agon** no longer stops dead when a side is shut in with no move at all: it passes.
+- The test of Teen Patti no longer fails when every Scribe packs before your turn.
+
 ## 0.98.0: hounds, dablot and sáhkku
 
 - **Hare and Hounds** (Wing IV), the French Military Game of 1886: three hounds, one hare, eleven points. Play either side. The Scribe has the whole game worked out, so at Sharp its hounds never lose.

@@ -120,6 +120,7 @@ function librarium_archives_exhibits() {
 		'mutorere'   => __( 'Mū tōrere', 'librarium-archives' ),
 		'shogi'      => 'Shogi',
 		'gomoku'     => __( 'Gomoku', 'librarium-archives' ),
+		'karuta'     => __( 'Karuta (the hundred poems)', 'librarium-archives' ),
 		'koikoi'     => __( 'Hanafuda (koi-koi)', 'librarium-archives' ),
 		'tiengow'    => __( 'Tien Gow (Chinese dominoes)', 'librarium-archives' ),
 		'sicbo'      => __( 'Sic Bo', 'librarium-archives' ),

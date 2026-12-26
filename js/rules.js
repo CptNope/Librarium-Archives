@@ -20299,7 +20299,7 @@
       'A piece is captured when two enemy pieces stand on opposite sides of it, all three in a straight line. You may not move a piece of your own into such a place.',
       'A captured piece is not lost, but its owner must spend a turn putting it back: a guard on any empty hexagon of the outer ring, a queen on any empty hexagon at all. If several are captured they come back one a turn, the queen first.',
       'If your six guards surround the throne and your queen is not on it, you lose at once, for then nobody could ever finish.',
-      'Under Options you can start with the queens alone and place the guards by turns, anywhere but the throne, as the first rules also allowed. House rule: the game is drawn after forty turns each with nobody moving inwards and nobody captured, or after a hundred and twenty turns each.'
+      'Under Options you can start with the queens alone and place the guards by turns, anywhere but the throne, as the first rules also allowed. House rule: the game is drawn after forty turns each with nobody moving inwards and nobody captured, or after a hundred and twenty turns each. A side with no move passes.'
     ],
     source: 'Agon, or the Queen\'s Guards, first printed by Thomas Sherwin in London in 1842, as described by Wikipedia and Tabletop Gaming magazine (2021). The starting places are as the Ludii project records them. That a piece put back can itself make a capture, and the draw, are the hall\'s readings.',
     init() {
@@ -20311,7 +20311,7 @@
     caught(i, pl) { const nb = AGN_NB[i], foe = 1 - pl; for (let d = 0; d < 3; d++) { const a = nb[d], b = nb[d + 3]; if (a >= 0 && b >= 0 && agnSide(this.b[a]) === foe && agnSide(this.b[b]) === foe) return true; } return false; },
     legal(pl) {
       if (this.win) return []; const out = [], b = this.b;
-      if (this.hand[pl]) { for (let i = 0; i < 91; i++) if (!b[i] && i !== AGN_THRONE && !this.caught(i, pl)) out.push({ pl, kind: 'place', to: i }); return out; }
+      if (this.hand[pl]) { for (let i = 0; i < 91; i++) if (!b[i] && i !== AGN_THRONE && !this.caught(i, pl)) out.push({ pl, kind: 'place', to: i }); return this.orPass(out, pl); }
       if (this.out[pl].length) {
         const q = this.out[pl].find(i => agnQueen(b[i]));
         for (const f of q !== undefined ? [q] : this.out[pl]) {
@@ -20319,16 +20319,18 @@
           for (const i of q !== undefined ? b.keys() : AGN_OUTER) if (!b[i] && i !== f && !this.caught(i, pl)) out.push({ pl, kind: 'back', from: f, to: i });
           b[f] = v;
         }
-        return out;
+        return this.orPass(out, pl);
       }
       for (let f = 0; f < 91; f++) {
         const v = b[f]; if (agnSide(v) !== pl) continue; b[f] = 0;
         for (const t of AGN_GO[f]) if (!b[t] && (t !== AGN_THRONE || agnQueen(v)) && !this.caught(t, pl)) out.push({ pl, from: f, to: t });
         b[f] = v;
       }
-      return out;
+      return this.orPass(out, pl);
     },
+    orPass: (moves, pl) => (moves.length ? moves : [{ pl, kind: 'pass', pass: true, label: 'Pass' }]), // a side shut in altogether lets its turn go
     apply(m) {
+      if (m.pass) { this.quiet++; this.ply++; this.last = null; return { note: m.pl === 0 ? 'You have no move, and pass.' : 'The Scribe has no move, and passes.', caps: [] }; }
       const b = this.b, pl = m.pl, foe = 1 - pl, me = pl === 0, notes = [], caps = [];
       if (m.kind === 'place') { b[m.to] = pl * 2 + 1; this.hand[pl]--; }
       else { b[m.to] = b[m.from]; b[m.from] = 0; if (m.kind === 'back') { this.out[pl] = this.out[pl].filter(i => i !== m.from); notes.push(`${me ? 'You put your' : 'The Scribe puts its'} ${agnQueen(b[m.to]) ? 'queen' : 'guard'} back.`); } }
@@ -21140,6 +21142,217 @@
     ai(moves) { return this.aiPlan(moves[0].pl, moves)[0]; },
   };
 
+  /* The hundred poems of the Ogura Hyakunin Isshu, gathered by Fujiwara no Teika about 1235. Each line: the poet | the opening
+   * three phrases in kana | the closing two, as they stand on the card that is taken | how all five are read | what it says.
+   * The kana, in the historical spelling, are from the public-domain file at github.com/nyoronjp/Ogura_Hyakunin_Isshu.csv; the
+   * readings and the English lines were written for the hall. */
+  const KRT_POEMS = [
+    "Emperor Tenji|あきのたのかりほのいほのとまをあらみ|わがころもではつゆにぬれつつ|aki no ta no/kariho no io no/toma o arami/waga koromode wa/tsuyu ni nuretsutsu|The thatch of my harvest hut is coarse, and my sleeves grow wetter and wetter with dew.",
+    "Empress Jitō|はるすぎてなつきにけらししろたへの|ころもほすてふあまのかぐやま|haru sugite/natsu kinikerashi/shirotae no/koromo hosu chō/ama no kaguyama|Spring is over and summer must be here: white robes hang out to dry on the heavenly hill of Kagu.",
+    "Kakinomoto no Hitomaro|あしびきのやまどりのをのしだりをの|ながながしよをひとりかもねむ|ashibiki no/yamadori no o no/shidari o no/naganagashi yo o/hitori kamo nen|Long as the trailing tail of the mountain pheasant is this night. Must I sleep through it alone?",
+    "Yamabe no Akahito|たごのうらにうちいでてみればしろたへの|ふじのたかねにゆきはふりつつ|tago no ura ni/uchi idete mireba/shirotae no/fuji no takane ni/yuki wa furitsutsu|I come out on the shore at Tago and see it: snow falling, white on white, on the peak of Fuji.",
+    "Sarumaru Dayū|おくやまにもみぢふみわけなくしかの|こゑきくときぞあきはかなしき|okuyama ni/momiji fumiwake/naku shika no/koe kiku toki zo/aki wa kanashiki|Deep in the hills a stag treads the red leaves and cries. That is when autumn is sad.",
+    "Ōtomo no Yakamochi|かささぎのわたせるはしにおくしもの|しろきをみればよぞふけにける|kasasagi no/wataseru hashi ni/oku shimo no/shiroki o mireba/yo zo fukenikeru|Frost lies white on the bridge the magpies made across the sky. How late the night has grown.",
+    "Abe no Nakamaro|あまのはらふりさけみればかすがなる|みかさのやまにいでしつきかも|ama no hara/furisake mireba/kasuga naru/mikasa no yama ni/ideshi tsuki kamo|I look far across the sky. Is that the moon that rose over Mount Mikasa at home in Kasuga?",
+    "The monk Kisen|わがいほはみやこのたつみしかぞすむ|よをうぢやまとひとはいふなり|waga io wa/miyako no tatsumi/shika zo sumu/yo o ujiyama to/hito wa iu nari|My hut is south-east of the capital, and I live here content. People say I fled the world to Mount Gloom.",
+    "Ono no Komachi|はなのいろはうつりにけりないたづらに|わがみよにふるながめせしまに|hana no iro wa/utsurinikeri na/itazura ni/waga mi yo ni furu/nagame seshi ma ni|The colour of the flowers has faded, and so have I, gazing at the long rain while my years went by for nothing.",
+    "Semimaru|これやこのゆくもかへるもわかれては|しるもしらぬもあふさかのせき|kore ya kono/yuku mo kaeru mo/wakarete wa/shiru mo shiranu mo/ōsaka no seki|This is the place! Those who go and those who come back, friends and strangers, part and meet at Osaka Gate.",
+    "Ono no Takamura|わたのはらやそしまかけてこぎいでぬと|ひとにはつげよあまのつりぶね|wata no hara/yasoshima kakete/kogi idenu to/hito ni wa tsugeyo/ama no tsuribune|Fishing boats, tell them at home that I have rowed out over the wide sea, towards the eighty islands.",
+    "Archbishop Henjō|あまつかぜくものかよひぢふきとぢよ|をとめのすがたしばしとどめむ|amatsu kaze/kumo no kayoiji/fukitojiyo/otome no sugata/shibashi todomen|Winds of heaven, blow shut the path through the clouds, and keep these dancing maidens here a little longer.",
+    "Retired Emperor Yōzei|つくばねのみねよりおつるみなのがは|こひぞつもりてふちとなりぬる|tsukubane no/mine yori otsuru/minanogawa/koi zo tsumorite/fuchi to narinuru|The stream that falls from Tsukuba's peak becomes a deep pool, and so has my love.",
+    "Minamoto no Tōru|みちのくのしのぶもぢずりたれゆゑに|みだれそめにしわれならなくに|michinoku no/shinobu mojizuri/tare yue ni/midare somenishi/ware nara naku ni|My heart is as tangled as the printed cloth of the far north. Whose fault is that? Not mine.",
+    "Emperor Kōkō|きみがためはるののにいでてわかなつむ|わがころもでにゆきはふりつつ|kimi ga tame/haru no no ni idete/wakana tsumu/waga koromode ni/yuki wa furitsutsu|For you I went out into the spring fields to pick young herbs, while snow fell and fell on my sleeves.",
+    "Ariwara no Yukihira|たちわかれいなばのやまのみねにおふる|まつとしきかばいまかへりこむ|tachiwakare/inaba no yama no/mine ni ouru/matsu to shi kikaba/ima kaeri kon|I leave for Inaba. But if I hear that you pine for me, like the pines on its peak, I will come straight back.",
+    "Ariwara no Narihira|ちはやぶるかみよもきかずたつたがは|からくれなゐにみづくくるとは|chihayaburu/kamiyo mo kikazu/tatsutagawa/kara kurenai ni/mizu kukuru to wa|Even in the age of the gods nobody heard of this: the river Tatsuta dyed deep red with leaves.",
+    "Fujiwara no Toshiyuki|すみのえのきしによるなみよるさへや|ゆめのかよひぢひとめよくらむ|sumi no e no/kishi ni yoru nami/yoru sae ya/yume no kayoiji/hitome yokuran|Waves come to the shore at Suminoe even by night. Why do you hide from people's eyes even on the road of dreams?",
+    "Lady Ise|なにはがたみじかきあしのふしのまも|あはでこのよをすぐしてよとや|naniwagata/mijikaki ashi no/fushi no ma mo/awade kono yo o/sugushite yo to ya|Not even for a moment, short as the joints of the reeds at Naniwa? Do you mean me to live my life without seeing you?",
+    "Prince Motoyoshi|わびぬればいまはたおなじなにはなる|みをつくしてもあはむとぞおもふ|wabinureba/ima hata onaji/naniwa naru/mi o tsukushite mo/awan to zo omou|I am so wretched that nothing matters now. Though it costs me my life, I will see you.",
+    "The monk Sosei|いまこむといひしばかりにながつきの|ありあけのつきをまちいでつるかな|ima kon to/iishi bakari ni/nagatsuki no/ariake no tsuki o/machi idetsuru kana|You only said, \"I'm coming now.\" I waited through the long autumn night, and what came was the dawn moon.",
+    "Fun'ya no Yasuhide|ふくからにあきのくさきのしをるれば|むべやまかぜをあらしといふらむ|fuku kara ni/aki no kusaki no/shiorureba/mube yamakaze o/arashi to iuran|As soon as it blows, the autumn grass and trees wither. No wonder mountain wind is written \"storm\".",
+    "Ōe no Chisato|つきみればちぢにものこそかなしけれ|わがみひとつのあきにはあらねど|tsuki mireba/chiji ni mono koso/kanashikere/waga mi hitotsu no/aki ni wa aranedo|I look at the moon and a thousand things make me sad, though autumn does not come for me alone.",
+    "Sugawara no Michizane|このたびはぬさもとりあへずたむけやま|もみぢのにしきかみのまにまに|kono tabi wa/nusa mo toriaezu/tamukeyama/momiji no nishiki/kami no mani mani|On this journey I had no time to bring an offering. Gods of Tamuke, take this brocade of red leaves as you please.",
+    "Fujiwara no Sadakata|なにしおはばあふさかやまのさねかづら|ひとにしられでくるよしもがな|na ni shi owaba/ōsakayama no/sanekazura/hito ni shirarede/kuru yoshi mogana|If the vine of \"Meeting Hill\" is true to its name, is there no way to draw you to me with nobody knowing?",
+    "Fujiwara no Tadahira|をぐらやまみねのもみぢばこころあらば|いまひとたびのみゆきまたなむ|ogurayama/mine no momijiba/kokoro araba/ima hitotabi no/miyuki matanan|Red leaves on the peak of Ogura, if you have a heart, wait for one more royal visit.",
+    "Fujiwara no Kanesuke|みかのはらわきてながるるいづみがは|いつみきとてかこひしかるらむ|mika no hara/wakite nagaruru/izumigawa/itsu miki tote ka/koishikaruran|The Izumi river wells up and divides the plain of Mika. When did I ever see you, that I should love you so?",
+    "Minamoto no Muneyuki|やまざとはふゆぞさびしさまさりける|ひとめもくさもかれぬとおもへば|yamazato wa/fuyu zo sabishisa/masarikeru/hitome mo kusa mo/karenu to omoeba|A mountain village is loneliest in winter, when the visitors and the grass have both gone.",
+    "Ōshikōchi no Mitsune|こころあてにをらばやをらむはつしもの|おきまどはせるしらぎくのはな|kokoroate ni/orabaya oran/hatsushimo no/okimadowaseru/shiragiku no hana|If I pick one, I shall have to guess: the first frost has hidden the white chrysanthemums.",
+    "Mibu no Tadamine|ありあけのつれなくみえしわかれより|あかつきばかりうきものはなし|ariake no/tsurenaku mieshi/wakare yori/akatsuki bakari/uki mono wa nashi|Since we parted under a cold morning moon, nothing is as hard to bear as daybreak.",
+    "Sakanoue no Korenori|あさぼらけありあけのつきとみるまでに|よしののさとにふれるしらゆき|asaborake/ariake no tsuki to/miru made ni/yoshino no sato ni/fureru shirayuki|At first light I took it for the moon still shining: white snow, fallen on the village of Yoshino.",
+    "Harumichi no Tsuraki|やまがはにかぜのかけたるしがらみは|ながれもあへぬもみぢなりけり|yamagawa ni/kaze no kaketaru/shigarami wa/nagare mo aenu/momiji narikeri|The wind has built a weir across the mountain stream. It is made of red leaves that could not get past.",
+    "Ki no Tomonori|ひさかたのひかりのどけきはるのひに|しづこころなくはなのちるらむ|hisakata no/hikari nodokeki/haru no hi ni/shizugokoro naku/hana no chiruran|The light is so gentle on this spring day. Why do the cherry blossoms fall with such unquiet hearts?",
+    "Fujiwara no Okikaze|たれをかもしるひとにせむたかさごの|まつもむかしのともならなくに|tare o ka mo/shiru hito ni sen/takasago no/matsu mo mukashi no/tomo nara naku ni|Whom shall I call a friend now? Even the old pines of Takasago were not my companions long ago.",
+    "Ki no Tsurayuki|ひとはいさこころもしらずふるさとは|はなぞむかしのかににほひける|hito wa isa/kokoro mo shirazu/furusato wa/hana zo mukashi no/ka ni nioikeru|I cannot tell what is in your heart. But in this village I knew, the plum flowers smell just as they used to.",
+    "Kiyohara no Fukayabu|なつのよはまだよひながらあけぬるを|くものいづこにつきやどるらむ|natsu no yo wa/mada yoi nagara/akenuru o/kumo no izuko ni/tsuki yadoruran|The summer night turned to dawn while it was still evening. In which of the clouds has the moon found lodging?",
+    "Fun'ya no Asayasu|しらつゆにかぜのふきしくあきののは|つらぬきとめぬたまぞちりける|shiratsuyu ni/kaze no fukishiku/aki no no wa/tsuranuki tomenu/tama zo chirikeru|Wind sweeps the white dew off the autumn fields, like pearls scattering from a broken string.",
+    "Lady Ukon|わすらるるみをばおもはずちかひてし|ひとのいのちのをしくもあるかな|wasuraruru/mi o ba omowazu/chikaiteshi/hito no inochi no/oshiku mo aru kana|I do not mind being forgotten. I fear for you, who swore before the gods.",
+    "Minamoto no Hitoshi|あさぢふのをののしのはらしのぶれど|あまりてなどかひとのこひしき|asajiu no/ono no shinohara/shinoburedo/amarite nado ka/hito no koishiki|I hide it like bamboo among the low reeds, but it is too much for me. Why do I love you so?",
+    "Taira no Kanemori|しのぶれどいろにいでにけりわがこひは|ものやおもふとひとのとふまで|shinoburedo/iro ni idenikeri/waga koi wa/mono ya omou to/hito no tou made|I hid it, but my love has come out in my face, until people ask me what is on my mind.",
+    "Mibu no Tadami|こひすてふわがなはまだきたちにけり|ひとしれずこそおもひそめしか|koi su chō/waga na wa madaki/tachinikeri/hito shirezu koso/omoi someshi ka|Already they are saying that I am in love, and I had only just begun, and told nobody.",
+    "Kiyohara no Motosuke|ちぎりきなかたみにそでをしぼりつつ|すゑのまつやまなみこさじとは|chigiriki na/katami ni sode o/shiboritsutsu/sue no matsuyama/nami kosaji to wa|We swore it, wringing the tears from our sleeves: no wave would ever cross the pines of Sue.",
+    "Fujiwara no Atsutada|あひみてののちのこころにくらぶれば|むかしはものをおもはざりけり|aimite no/nochi no kokoro ni/kurabureba/mukashi wa mono o/omowazarikeri|Now that we have met, I know: compared with this, I had no feelings at all before.",
+    "Fujiwara no Asatada|あふことのたえてしなくはなかなかに|ひとをもみをもうらみざらまし|ō koto no/taete shi naku wa/nakanaka ni/hito o mo mi o mo/uramizaramashi|If we could never meet at all, I should have no cause to blame you, or myself.",
+    "Fujiwara no Koretada|あはれともいふべきひとはおもほえで|みのいたづらになりぬべきかな|aware to mo/iu beki hito wa/omōede/mi no itazura ni/narinu beki kana|I can think of nobody who would pity me. It seems I shall die of this for nothing.",
+    "Sone no Yoshitada|ゆらのとをわたるふなびとかぢをたえ|ゆくへもしらぬこひのみちかな|yura no to o/wataru funabito/kaji o tae/yukue mo shiranu/koi no michi kana|A boatman crossing the straits of Yura has lost his oar. I know no better where this love will take me.",
+    "The monk Egyō|やへむぐらしげれるやどのさびしきに|ひとこそみえねあきはきにけり|yaemugura/shigereru yado no/sabishiki ni/hito koso miene/aki wa kinikeri|Weeds have overgrown this lonely house. Nobody comes here any more, but autumn has.",
+    "Minamoto no Shigeyuki|かぜをいたみいはうつなみのおのれのみ|くだけてものをおもふころかな|kaze o itami/iwa utsu nami no/onore nomi/kudakete mono o/omou koro kana|The wind is fierce, and waves break on a rock that does not move. I am the one in pieces.",
+    "Ōnakatomi no Yoshinobu|みかきもりゑじのたくひのよるはもえ|ひるはきえつつものをこそおもへ|mikakimori/eji no taku hi no/yoru wa moe/hiru wa kietsutsu/mono o koso omoe|Like the watch fires of the palace guards I burn by night, and by day I die away.",
+    "Fujiwara no Yoshitaka|きみがためをしからざりしいのちさへ|ながくもがなとおもひけるかな|kimi ga tame/oshikarazarishi/inochi sae/nagaku mogana to/omoikeru kana|I would have given my life to meet you. Now that we have met, I want it to be long.",
+    "Fujiwara no Sanekata|かくとだにえやはいぶきのさしもぐさ|さしもしらじなもゆるおもひを|kaku to dani/e ya wa ibuki no/sashimogusa/sashimo shiraji na/moyuru omoi o|How could I tell you? You do not know that I burn, like the mugwort of Mount Ibuki.",
+    "Fujiwara no Michinobu|あけぬればくるるものとはしりながら|なほうらめしきあさぼらけかな|akenureba/kururu mono to wa/shirinagara/nao urameshiki/asaborake kana|I know that night will follow every dawn, and even so I hate the daybreak.",
+    "Mother of Michitsuna|なげきつつひとりぬるよのあくるまは|いかにひさしきものとかはしる|nagekitsutsu/hitori nuru yo no/akuru ma wa/ika ni hisashiki/mono to ka wa shiru|Do you know how long it is until dawn, for someone who lies alone and sighs?",
+    "Takashina no Takako|わすれじのゆくすゑまではかたければ|けふをかぎりのいのちともがな|wasureji no/yukusue made wa/katakereba/kyō o kagiri no/inochi to mogana|You say you will never forget. That is hard to promise for ever, so I would gladly die today.",
+    "Fujiwara no Kintō|たきのおとはたえてひさしくなりぬれど|なこそながれてなほきこえけれ|taki no oto wa/taete hisashiku/narinuredo/na koso nagarete/nao kikoekere|The sound of the waterfall stopped long ago, but its name still flows on, and is still heard.",
+    "Izumi Shikibu|あらざらむこのよのほかのおもひでに|いまひとたびのあふこともがな|arazaran/kono yo no hoka no/omoide ni/ima hitotabi no/ō koto mogana|I shall soon be gone. Let me see you once more, to have the memory with me beyond this world.",
+    "Murasaki Shikibu|めぐりあひてみしやそれともわかぬまに|くもがくれにしよはのつきかな|meguriaite/mishi ya sore to mo/wakanu ma ni/kumogakurenishi/yowa no tsuki kana|We met by chance, and before I was sure it was you, you were gone, like the moon behind midnight cloud.",
+    "Daini no Sanmi|ありまやまゐなのささはらかぜふけば|いでそよひとをわすれやはする|arimayama/ina no sasahara/kaze fukeba/ide soyo hito o/wasure ya wa suru|Wind rustles in the bamboo grass of Ina, by Mount Arima. So tell me, how could I forget you?",
+    "Akazome Emon|やすらはでねなましものをさよふけて|かたぶくまでのつきをみしかな|yasurawade/nenamashi mono o/sayo fukete/katabuku made no/tsuki o mishi kana|I should have gone to bed. Instead I sat up late for you, and watched the moon go down.",
+    "Koshikibu no Naishi|おほえやまいくののみちのとほければ|まだふみもみずあまのはしだて|ōeyama/ikuno no michi no/tōkereba/mada fumi mo mizu/ama no hashidate|The road by Mount Oe and Ikuno is long. I have not set foot on Heaven's Bridge, nor seen a letter from there.",
+    "Ise no Taifu|いにしへのならのみやこのやへざくら|けふここのへににほひぬるかな|inishie no/nara no miyako no/yaezakura/kyō kokonoe ni/nioinuru kana|The double cherry blossoms of Nara, the ancient capital, are glowing today in our ninefold palace.",
+    "Sei Shōnagon|よをこめてとりのそらねははかるとも|よにあふさかのせきはゆるさじ|yo o komete/tori no sorane wa/hakaru to mo/yo ni ōsaka no/seki wa yurusaji|A false cock-crow before dawn may fool some gatekeepers, but it will never open the gate of Osaka, or mine.",
+    "Fujiwara no Michimasa|いまはただおもひたえなむとばかりを|ひとづてならでいふよしもがな|ima wa tada/omoi taenan/to bakari o/hitozute nara de/iu yoshi mogana|All I want now is a way to tell you myself, and not through others, that I must give you up.",
+    "Fujiwara no Sadayori|あさぼらけうぢのかはぎりたえだえに|あらはれわたるせぜのあじろぎ|asaborake/uji no kawagiri/taedae ni/araware wataru/seze no ajirogi|At dawn the mist on the Uji river thins and breaks, and one by one the fishing stakes appear.",
+    "Lady Sagami|うらみわびほさぬそでだにあるものを|こひにくちなむなこそをしけれ|urami wabi/hosanu sode dani/aru mono o/koi ni kuchinan/na koso oshikere|My sleeves never dry, but what I grieve for is my good name, rotting away through this love.",
+    "The monk Gyōson|もろともにあはれとおもへやまざくら|はなよりほかにしるひともなし|morotomo ni/aware to omoe/yamazakura/hana yori hoka ni/shiru hito mo nashi|Mountain cherry, let us feel for one another. Apart from your flowers, there is nobody here who knows me.",
+    "Suō no Naishi|はるのよのゆめばかりなるたまくらに|かひなくたたむなこそをしけれ|haru no yo no/yume bakari naru/tamakura ni/kainaku tatan/na koso oshikere|To rest on your arm for a dream as short as a spring night, and lose my name for it: that would be a pity.",
+    "Emperor Sanjō|こころにもあらでうきよにながらへば|こひしかるべきよはのつきかな|kokoro ni mo/arade ukiyo ni/nagaraeba/koishikaru beki/yowa no tsuki kana|If I must live on in this sad world against my will, how I shall miss this midnight moon.",
+    "The monk Nōin|あらしふくみむろのやまのもみぢばは|たつたのかはのにしきなりけり|arashi fuku/mimuro no yama no/momijiba wa/tatsuta no kawa no/nishiki narikeri|Storms blow the red leaves from Mount Mimuro, and they become brocade on the river Tatsuta.",
+    "The monk Ryōzen|さびしさにやどをたちいでてながむれば|いづこもおなじあきのゆふぐれ|sabishisa ni/yado o tachi idete/nagamureba/izuko mo onaji/aki no yūgure|I was so lonely that I left my hut and looked about. It is the same everywhere: autumn dusk.",
+    "Minamoto no Tsunenobu|ゆふさればかどたのいなばおとづれて|あしのまろやにあきかぜぞふく|yū sareba/kadota no inaba/otozurete/ashi no maroya ni/akikaze zo fuku|At evening the autumn wind calls at the rice by the gate, then blows through my reed-thatched hut.",
+    "Lady Kii|おとにきくたかしのはまのあだなみは|かけじやそでのぬれもこそすれ|oto ni kiku/takashi no hama no/adanami wa/kakeji ya sode no/nure mo koso sure|I have heard about the fickle waves of Takashi beach. I will keep my sleeves clear of them, and dry.",
+    "Ōe no Masafusa|たかさごのをのへのさくらさきにけり|とやまのかすみたたずもあらなむ|takasago no/onoe no sakura/sakinikeri/toyama no kasumi/tatazu mo aranan|The cherries have flowered on the high peak. Mist of the nearer hills, please do not rise.",
+    "Minamoto no Toshiyori|うかりけるひとをはつせのやまおろしよ|はげしかれとはいのらぬものを|ukarikeru/hito o hatsuse no/yamaoroshi yo/hageshikare to wa/inoranu mono o|She was cold to me, wind of Hatsuse. I prayed there for her heart, not for it to blow harder.",
+    "Fujiwara no Mototoshi|ちぎりおきしさせもがつゆをいのちにて|あはれことしのあきもいぬめり|chigiri okishi/sasemo ga tsuyu o/inochi nite/aware kotoshi no/aki mo inumeri|I lived on your promise as mugwort lives on dew, and now this year's autumn is going too.",
+    "Fujiwara no Tadamichi|わたのはらこぎいでてみればひさかたの|くもゐにまがふおきつしらなみ|wata no hara/kogi idete mireba/hisakata no/kumoi ni magau/okitsu shiranami|I row out on the wide sea and look: far off, the white waves could be clouds.",
+    "Retired Emperor Sutoku|せをはやみいはにせかるるたきがはの|われてもすゑにあはむとぞおもふ|se o hayami/iwa ni sekaruru/takigawa no/warete mo sue ni/awan to zo omou|A swift stream is split by a rock and joins again below. We are parted, but we shall meet.",
+    "Minamoto no Kanemasa|あはぢしまかよふちどりのなくこゑに|いくよねざめぬすまのせきもり|awajishima/kayou chidori no/naku koe ni/ikuyo nezamenu/suma no sekimori|How many nights have the plovers from Awaji island woken the gatekeeper of Suma with their crying?",
+    "Fujiwara no Akisuke|あきかぜにたなびくくものたえまより|もれいづるつきのかげのさやけさ|akikaze ni/tanabiku kumo no/taema yori/more izuru tsuki no/kage no sayakesa|Autumn wind draws the clouds out thin, and through a gap spills the moon. How clear its light is.",
+    "Horikawa of Taikenmon-in|ながからむこころもしらずくろかみの|みだれてけさはものをこそおもへ|nagakaran/kokoro mo shirazu/kurokami no/midarete kesa wa/mono o koso omoe|Will your heart last? I do not know. This morning my thoughts are as tangled as my black hair.",
+    "Fujiwara no Sanesada|ほととぎすなきつるかたをながむれば|ただありあけのつきぞのこれる|hototogisu/nakitsuru kata o/nagamureba/tada ariake no/tsuki zo nokoreru|A cuckoo called, and I looked towards it. Only the moon of early morning was there.",
+    "The monk Dōin|おもひわびさてもいのちはあるものを|うきにたへぬはなみだなりけり|omoi wabi/sate mo inochi wa/aru mono o/uki ni taenu wa/namida narikeri|Unhappy as I am, my life goes on. It is my tears that cannot bear it.",
+    "Fujiwara no Shunzei|よのなかよみちこそなけれおもひいる|やまのおくにもしかぞなくなる|yo no naka yo/michi koso nakere/omoi iru/yama no oku ni mo/shika zo naku naru|There is no way out of this world. Even deep in the mountains, where I meant to hide, a deer is crying.",
+    "Fujiwara no Kiyosuke|ながらへばまたこのごろやしのばれむ|うしとみしよぞいまはこひしき|nagaraeba/mata konogoro ya/shinobaren/ushi to mishi yo zo/ima wa koishiki|If I live long enough I may miss even these days, as I now miss times that seemed bitter.",
+    "The monk Shun'e|よもすがらものおもふころはあけやらで|ねやのひまさへつれなかりけり|yo mo sugara/mono omou koro wa/ake yarade/neya no hima sae/tsurenakarikeri|I lie thinking all night long and the dawn will not come. Even the gap in the shutters is unkind.",
+    "The monk Saigyō|なげけとてつきやはものをおもはする|かこちがほなるわがなみだかな|nageke tote/tsuki ya wa mono o/omowasuru/kakochigao naru/waga namida kana|Does the moon tell me to grieve? No, but my tears fall as if it were to blame.",
+    "The monk Jakuren|むらさめのつゆもまだひぬまきのはに|きりたちのぼるあきのゆふぐれ|murasame no/tsuyu mo mada hinu/maki no ha ni/kiri tachinoboru/aki no yūgure|The shower has not yet dried on the leaves of the great trees, and mist is rising: autumn dusk.",
+    "Bettō of Kōkamon-in|なにはえのあしのかりねのひとよゆゑ|みをつくしてやこひわたるべき|naniwae no/ashi no karine no/hitoyo yue/mi o tsukushite ya/koi wataru beki|For one night's sleep, short as a cut reed at Naniwa, must I spend my life in longing?",
+    "Princess Shikishi|たまのをよたえなばたえねながらへば|しのぶることのよわりもぞする|tama no o yo/taenaba taene/nagaraeba/shinoburu koto no/yowari mo zo suru|Thread of my life, if you must break, break now. If I live on, I may no longer be able to hide this.",
+    "Taifu of Inpumon-in|みせばやなをじまのあまのそでだにも|ぬれにぞぬれしいろはかはらず|misebaya na/ojima no ama no/sode dani mo/nure ni zo nureshi/iro wa kawarazu|I wish I could show you. The sleeves of the Ojima fishermen are soaked and soaked, but their colour never ran.",
+    "Fujiwara no Yoshitsune|きりぎりすなくやしもよのさむしろに|ころもかたしきひとりかもねむ|kirigirisu/naku ya shimoyo no/samushiro ni/koromo katashiki/hitori kamo nen|A cricket sings in the frosty night. Must I spread my robe on this cold mat and sleep alone?",
+    "Lady Sanuki of Nijō-in|わがそではしほひにみえぬおきのいしの|ひとこそしらねかわくまもなし|waga sode wa/shiohi ni mienu/oki no ishi no/hito koso shirane/kawaku ma mo nashi|My sleeves are like a rock far out that no low tide uncovers. Nobody knows, but they are never dry.",
+    "Minamoto no Sanetomo|よのなかはつねにもがもななぎさこぐ|あまのをぶねのつなでかなしも|yo no naka wa/tsune ni mogamo na/nagisa kogu/ama no obune no/tsunade kanashi mo|If only the world would stay as it is. How dear it is, a small fishing boat towed along the shore.",
+    "Fujiwara no Masatsune|みよしののやまのあきかぜさよふけて|ふるさとさむくころもうつなり|miyoshino no/yama no akikaze/sayo fukete/furusato samuku/koromo utsu nari|Autumn wind from the mountains of Yoshino. It is late and cold in the old village, and someone is beating cloth.",
+    "The monk Jien|おほけなくうきよのたみにおほふかな|わがたつそまにすみぞめのそで|ōkenaku/ukiyo no tami ni/ōu kana/waga tatsu soma ni/sumizome no sode|Unworthy as I am, I would spread these black sleeves, worn on this wooded hill, over the people of a sad world.",
+    "Fujiwara no Kintsune|はなさそふあらしのにはのゆきならで|ふりゆくものはわがみなりけり|hana sasou/arashi no niwa no/yuki narade/furiyuku mono wa/waga mi narikeri|The storm strews the garden with blossom like falling snow. But the one whose years are falling is me.",
+    "Fujiwara no Teika|こぬひとをまつほのうらのゆふなぎに|やくやもしほのみもこがれつつ|konu hito o/matsuho no ura no/yūnagi ni/yaku ya moshio no/mi mo kogaretsutsu|Like the salt-weed that burns in the evening calm at Matsuho, I burn for someone who does not come.",
+    "Fujiwara no Ietaka|かぜそよぐならのをがはのゆふぐれは|みそぎぞなつのしるしなりける|kaze soyogu/nara no ogawa no/yūgure wa/misogi zo natsu no/shirushi narikeru|Wind stirs the oaks by the Nara stream at dusk, cool as autumn. Only the bathing rite says it is still summer.",
+    "Retired Emperor Go-Toba|ひともをしひともうらめしあぢきなく|よをおもふゆゑにものおもふみは|hito mo oshi/hito mo urameshi/ajikinaku/yo o omou yue ni/mono omou mi wa|Some people I love, and some I hate. The world disappoints me, and so I brood.",
+    "Retired Emperor Juntoku|ももしきやふるきのきばのしのぶにも|なほあまりあるむかしなりけり|momoshiki ya/furuki nokiba no/shinobu ni mo/nao amari aru/mukashi narikeri|Ferns grow on the old eaves of the palace. There is no end to what I remember of days gone by.",
+  ].map(l => { const [poet, up, low, read, says] = l.split('|'); return { poet, up, low, read: read.split('/'), says }; });
+  /* ------------------------------------------------------------- Karuta (0.99.0)
+   * Competitive karuta on the hundred poems. The reader reads a poem, and both players race to touch the card with its closing
+   * phrases. Here the reading is a clock: every syllable (mora) of a poem has its moment, in thousandths of a second from the
+   * start (moment), a touch is { card, t }, and the Scribe's hand is settled when the reading begins (foe). Whoever touches the
+   * right card first has it. mat[0] and mat[1] are the two sides, cards (poems 0-99) in places, null where one has gone. */
+  const krtSyll = s => { // a phrase as it is counted: 'koromo hosu chō' is ko ro mo ho su cho o
+    const out = []; let r = s, gap = '';
+    while (r) { const sp = r.match(/^[\s']+/); if (sp) { gap = sp[0]; r = r.slice(gap.length); continue; } const m = r.match(/^(?:(?:ky|ch|sh|ts|[b-df-hj-np-tv-z])?[aiueo]|(?:ky|ch|sh|ts|[b-df-hj-np-tv-z])?[āīūēō]|n)/i); if (!m) { r = r.slice(1); continue; } out.push(gap + m[0]); if (/[āīūēō]/i.test(m[0])) out.push(''); gap = ''; r = r.slice(m[0].length); }
+    return out;
+  };
+  KRT_POEMS.forEach(p => { p.syl = p.read.map(krtSyll); p.key = p.syl.slice(0, 3).flat().map((s, k, a) => (s.trim() || a[k - 1].trim().slice(-1)).replace(/[āīūēō]/g, c => 'aiueo'['āīūēō'.indexOf(c)])); });
+  const KRT_START = 900, KRT_BEAT = 280, KRT_LINE = 340, KRT_HALF = 700, KRT_TIE = 40;
+  const krtMix = a => { for (let i = a.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const KARUTA = {
+    id: 'karuta', name: 'Karuta', dice: false, race: true, first: 0, POEMS: KRT_POEMS,
+    variants: [{ id: 'short', label: 'Ten cards each' }, { id: 'calm', label: 'Ten each, unhurried' }, { id: 'full', label: 'Twenty-five each' }], variant: 'short', variantLabel: 'Match',
+    setVariant(id) { this.variant = id === 'full' || id === 'calm' ? id : 'short'; },
+    get size() { return this.variant === 'full' ? 25 : 10; },
+    get rules() {
+      return [
+        `Each side has ${this.size === 25 ? 'twenty-five' : 'ten'} cards, face up. Each shows the closing words of one of the hundred poems. ${this.size === 25 ? 'The other fifty poems are read too, though their cards are not on the mat.' : 'Ten poems more are read whose cards are not on the mat.'} Look the cards over for as long as you like, then begin.`,
+        'The reader reads a poem from its first line. Touch the card with its closing words before the Scribe does, on either side of the mat, and it leaves the game. If you do not know the poem, wait: the closing words are read as well.',
+        'The first side with no cards left wins.',
+        'Take a card from the Scribe\'s side and you send one of your own across in its place. The Scribe does the same to you.',
+        'Touch a card on the wrong side, or any card when the poem\'s card is not on the mat, and it is a fault: the other player sends you a card. Touching a wrong card on the right side costs nothing.',
+        'If you both have cards to send, they cancel out. A touch at the same moment goes to the player whose side the card is on.',
+        'If you think the card is not on the mat, keep your hands still, or press Not on the mat to hear no more.'
+      ];
+    },
+    source: 'After the competition regulations of the All Japan Karuta Association. A match there has twenty-five cards each, fifteen minutes to learn where they lie, a voice in place of words on a screen, and a limit on how the cards are set out. The match of ten, the button and the Scribe\'s pace are the hall\'s.',
+    init() {
+      const n = this.size, all = krtMix(Array.from({ length: 100 }, (_, i) => i)); this.mat = [all.slice(0, n), all.slice(n, 2 * n)]; this.order = krtMix(all.slice(0, n === 25 ? 100 : 3 * n));
+      this.at = -1; this.stage = 'study'; this.poem = -1; this.foe = []; this.fault = [0, 0]; this.send = 0; this.taken = [0, 0]; this.last = null; this.over = null;
+    },
+    count(pl) { return this.mat[pl].reduce((a, c) => a + (c === null ? 0 : 1), 0); },
+    side(card) { return this.mat[0].includes(card) ? 0 : this.mat[1].includes(card) ? 1 : -1; },
+    // When the nth syllable of a poem has been read, and how many there are.
+    length(p) { return KRT_POEMS[p].syl.reduce((a, l) => a + l.length, 0); },
+    moment(p, n) { let t = KRT_START, k = 0; const L = KRT_POEMS[p].syl; for (let i = 0; i < 5; i++) { if (i) t += i === 3 ? KRT_HALF : KRT_LINE; for (let j = 0; j < L[i].length; j++) { t += KRT_BEAT; if (++k >= n) return t; } } return t; },
+    heard(p, t) { let n = 0; const all = this.length(p); while (n < all && this.moment(p, n + 1) <= t) n++; return n; },
+    half(p) { const L = KRT_POEMS[p].syl; return L[0].length + L[1].length + L[2].length; },
+    // How many syllables tell a poem from every other still to be read: fewer as the match goes on.
+    decides(p) { const a = KRT_POEMS[p].key, rest = this.order.slice(Math.max(0, this.at)).filter(q => q !== p); let k = 1; while (k < a.length && rest.some(q => { const b = KRT_POEMS[q].key; for (let j = 0; j < k; j++) if (a[j] !== b[j]) return false; return true; })) k++; return k; },
+    // The Scribe's hand for the poem now to be read. Sharp knows them all by their first syllables; Fair knows some; Gentle waits for the closing words.
+    reach(p) {
+      const level = LEVEL.name, r = Math.random, half = this.moment(p, this.half(p)), full = this.size === 25 ? 1.35 : 1, out = [], where = this.side(p); let t;
+      if (level === 'sharp') t = this.moment(p, this.decides(p)) + 420 + r() * 480 + (where === 0 ? 160 : 0);
+      else if (level === 'gentle') t = half + KRT_HALF + (3800 + r() * 4200) * full;
+      else t = r() < 0.3 ? half + 600 + r() * 1200 : half + KRT_HALF + (2400 + r() * 3000) * full;
+      if (this.variant === 'calm') t += 7000 + (level === 'sharp' ? 3000 : 6000) * r();
+      if (r() < pick(0.09, 0.05, 0.025)) { // now and then the wrong card: one that begins alike, if there is one
+        const wrong = this.mat[0].concat(this.mat[1]).filter(c => c !== null && c !== p && (where < 0 || this.side(c) !== where)), alike = wrong.filter(c => KRT_POEMS[c].key[0] === KRT_POEMS[p].key[0]), from = alike.length ? alike : wrong;
+        if (from.length) out.push({ t: Math.round(t * 0.92), card: from[(r() * from.length) | 0] });
+      }
+      if (where >= 0) out.push({ t: Math.round(t), card: p }); return out;
+    },
+    draw() { this.at++; this.poem = this.order[this.at]; this.stage = 'read'; this.fault = [0, 0]; this.last = null; this.foe = this.reach(this.poem); },
+    legal(pl) {
+      if (this.over || pl) return [];
+      if (this.stage === 'study') return [{ pl, kind: 'begin', label: 'Begin the reading' }];
+      if (this.stage === 'after') return [{ pl, kind: 'next', label: 'Next poem' }];
+      if (this.stage === 'send') return this.mat[0].filter(c => c !== null).map(card => ({ pl, kind: 'send', card }));
+      return [{ pl, kind: 'pass', label: 'Not on the mat' }].concat(this.mat[0].concat(this.mat[1]).filter(c => c !== null).map(card => ({ pl, kind: 'touch', card, t: 0 })));
+    },
+    passTurn() { return 0; }, result() { return this.over; },
+    // A move, with the time it was made. Whatever the Scribe did before then comes first.
+    apply(m) {
+      if (m.kind === 'begin' || m.kind === 'next') { this.draw(); return {}; }
+      if (m.kind === 'send') { this.pass(0, m.card); this.send--; const sent = [{ pl: 0, card: m.card }]; return this.settle(sent, this.send && !this.over ? '' : 'Sent across.'); }
+      const p = this.poem, mine = m.kind === 'touch', until = mine ? m.t : m.kind === 'late' ? m.t : Infinity, say = [], acts = [];
+      const scribe = lim => { while (this.foe.length && this.foe[0].t <= lim) { const f = this.foe.shift(); acts.push({ pl: 1, card: f.card }); if (f.card === p) return true; this.fault[1]++; say.push('The Scribe touches a wrong card: a fault.'); } return false; };
+      const own = this.side(m.card) === 0;
+      if (scribe(mine && m.card === p ? until - (own ? KRT_TIE : -KRT_TIE) : until)) return this.end(1, say, acts);
+      if (!mine) return m.kind === 'late' ? { note: say.join(' '), acts, followUp: this.legal(0) } : this.end(-1, say, acts);
+      acts.push({ pl: 0, card: m.card }); if (m.card === p) return this.end(0, say, acts);
+      const live = this.side(p); if (live === this.side(m.card)) { say.push('Not that one, but it is on this side. Go on.'); return { note: say.join(' '), acts, followUp: this.legal(0) }; }
+      this.fault[0]++; if (live < 0) { say.push('That poem\'s card was not on the mat: a fault.'); return this.end(-1, say, acts, true); }
+      if (this.fault[0] > 1) this.fault[0] = 1; say.push('Wrong side: a fault. The card is still to be taken.'); return { note: say.join(' '), acts, followUp: this.legal(0) };
+    },
+    pass(from, card) { const a = this.mat[from], b = this.mat[1 - from], k = b.indexOf(null); a[a.indexOf(card)] = null; if (k >= 0) b[k] = card; else b.push(card); },
+    // The poem is done: the card goes, and what each side owes the other is set against the rest.
+    end(who, say, acts, faulted) {
+      const p = this.poem, where = this.side(p), sent = []; let owe = (this.fault[1] - this.fault[0]); // cards you send, less those the Scribe sends
+      if (who >= 0) { this.mat[where][this.mat[where].indexOf(p)] = null; this.taken[who]++; if (where !== who) owe += who ? -1 : 1; say.push(who ? `The Scribe takes it${where ? '' : ' from your side'}.` : `Yours${where ? ', from the Scribe\'s side' : ''}!`); }
+      else if (where < 0 && !faulted) say.push('Its card was not on the mat.'); else if (where >= 0) say.push('Nobody took it.');
+      this.last = { p, who, where }; this.send = Math.max(0, Math.min(owe, this.count(0)));
+      if (!this.count(0) || !this.count(1)) this.settleWin();
+      for (let k = Math.min(-owe, this.count(1)); k > 0 && !this.over; k--) { const card = this.gift(1); this.pass(1, card); sent.push({ pl: 1, card }); if (!this.count(1)) this.settleWin(); }
+      if (sent.length) say.push(sent.length > 1 ? `The Scribe sends you ${sent.length} cards.` : 'The Scribe sends you a card.');
+      return Object.assign(this.settle(sent, say.join(' ')), { acts, end: true });
+    },
+    settle(sent, note) {
+      if (!this.over && !this.count(0)) this.settleWin(); if (this.over) { this.stage = 'over'; return { note, sent }; }
+      this.stage = this.send ? 'send' : 'after'; return { note, sent, followUp: this.legal(0) };
+    },
+    settleWin() { const w = this.count(0) ? 1 : 0; this.send = 0; this.over = { winner: w, text: w ? `The Scribe's side is empty, with ${this.count(0)} of your cards left.` : `Your side is empty, with ${this.count(1)} of the Scribe's cards left.` }; },
+    // The card the Scribe parts with: at Sharp, one that takes the most syllables to know.
+    gift(pl) { const own = this.mat[pl].filter(c => c !== null); if (LEVEL.name !== 'sharp') return own[(Math.random() * own.length) | 0]; return own.reduce((a, c) => (this.decides(c) > this.decides(a) ? c : a)); },
+    get followPrompt() { return this.stage === 'send' ? `Choose a card of yours to send across${this.send > 1 ? ` (${this.send} to go)` : ''}.` : ''; },
+    // What a visitor's seat would do: the right card, or the button when it is not there.
+    aiPlan(pl) {
+      const L = this.legal(pl); if (!L.length) return []; if (this.stage === 'send') { const card = this.gift(0); return [L.find(m => m.card === card)]; } if (this.stage !== 'read') return [L[0]];
+      return this.side(this.poem) < 0 ? [L[0]] : [{ pl, kind: 'touch', card: this.poem, t: this.reach(this.poem).pop().t }];
+    },
+  };
   /* Saved games go to JSON. Boards kept in typed arrays, and the odd Set or Map,
    * are tagged on the way out and rebuilt on the way back. */
   const TYPED = { Int8Array, Uint8Array, Int16Array, Uint16Array, Int32Array, Uint32Array, Float32Array, Float64Array };
@@ -21160,7 +21373,7 @@
     const out = {}; for (const k of Object.keys(v)) out[k] = unpackState(v[k]); return out;
   }
 
-  const api = { hares: HARES, dablot: DABLOT, sahkku: SAHKKU, crokinole: CROKINOLE, carrom: CARROM, hope: HOPE, DICE_P, LEVELS, setLevel, packState, unpackState, level: () => LEVEL.name, nim: NIM, kayles: KAYLES, sim: SIM, hanoi: HANOI, fifteen: FIFTEEN, icosian: ICOSIAN, tangram: TANGRAM, sprouts: SPROUTS, asalto: ASALTO, agon: AGON, fourrow: FOURROW, bulls: BULLS, sugoroku: SUGOROKU, oldmaid: OLDMAID, eights: EIGHTS, briscola: BRISCOLA, truco: TRUCO, belote: BELOTE, doudizhu: DOUDIZHU, teenpatti: TEENPATTI, canasta: CANASTA, craps: CRAPS, crown: CROWN, sicbo: SICBO, pig: PIG, baccarat: BACCARAT, noughts: NOUGHTS, shutbox: SHUTBOX, roulette: ROULETTE, lotto: LOTTO, ur: UR, senet: SENET, morris: MORRIS, oware: OWARE, brandubh: BRANDUBH, tables: TABLES, shatranj: SHATRANJ, foxgeese: FOXGEESE, draughts: DRAUGHTS, goose: GOOSE, reversi: REVERSI, dotsboxes: DOTSBOXES, halma: HALMA, go: GO, alquerque: ALQUERQUE, snakes: SNAKES, xiangqi: XIANGQI, tarocchi: TAROCCHI, mutorere: MUTORERE, konane: KONANE, fanorona: FANORONA, chess: CHESS, shogi: SHOGI, yut: YUT, pachisi: PACHISI, mahjong: MAHJONG, bao: BAO, landlord: LANDLORD, chinese: CHINESE, hex: HEX, gomoku: GOMOKU, dominoes: DOMINOES, tablut: TABLUT, makruk: MAKRUK, kalah: KALAH, cribbage: CRIBBAGE, morabaraba: MORABARABA, ludo: LUDO, janggi: JANGGI, chaturaji: CHATURAJI, seega: SEEGA, tab: TAB, baghchal: BAGHCHAL, fourseasons: FOURSEASONS, hounds: HOUNDS, latrunculi: LATRUNCULI, patolli: PATOLLI, mansion: MANSION, lifegame: LIFEGAME, jungle: JUNGLE, chaturanga: CHATURANGA, whist: WHIST, euchre: EUCHRE, patience: PATIENCE, karnoffel: KARNOFFEL, ombre: OMBRE, conquian: CONQUIAN, cassino: CASSINO, hearts: HEARTS, pinochle: PINOCHLE, skat: SKAT, rithmo: RITHMO, lewischess: LEWISCHESS, courier: COURIER, hazard: HAZARD, piquet: PIQUET, bezique: BEZIQUE, scopa: SCOPA, nard: NARD, xii: XII, koikoi: KOIKOI, idraughts: IDRAUGHTS, hnefatafl: HNEFATAFL, primero: PRIMERO, madiao: MADIAO, popejoan: POPEJOAN, nainjaune: NAINJAUNE, bellhammer: BELLHAMMER, lattaque: LATTAQUE, ganjifa: GANJIFA, zohnahl: ZOHNAHL, faro: FARO, gin: GIN, ecarte: ECARTE, spades: SPADES, bridge: BRIDGE, touring: TOURING, puluc: PULUC, salvo: SALVO, poker: POKER, mehen: MEHEN, surakarta: SURAKARTA, vingtun: VINGTUN, liubo: LIUBO, pegs: PEGS, dudo: DUDO, dara: DARA, adugo: ADUGO, toguz: TOGUZ, sholo: SHOLO, sungka: SUNGKA, durak: DURAK, generala: GENERALA, tiengow: TIENGOW, kriegspiel: KRIEGSPIEL };
+  const api = { hares: HARES, dablot: DABLOT, sahkku: SAHKKU, karuta: KARUTA, crokinole: CROKINOLE, carrom: CARROM, hope: HOPE, DICE_P, LEVELS, setLevel, packState, unpackState, level: () => LEVEL.name, nim: NIM, kayles: KAYLES, sim: SIM, hanoi: HANOI, fifteen: FIFTEEN, icosian: ICOSIAN, tangram: TANGRAM, sprouts: SPROUTS, asalto: ASALTO, agon: AGON, fourrow: FOURROW, bulls: BULLS, sugoroku: SUGOROKU, oldmaid: OLDMAID, eights: EIGHTS, briscola: BRISCOLA, truco: TRUCO, belote: BELOTE, doudizhu: DOUDIZHU, teenpatti: TEENPATTI, canasta: CANASTA, craps: CRAPS, crown: CROWN, sicbo: SICBO, pig: PIG, baccarat: BACCARAT, noughts: NOUGHTS, shutbox: SHUTBOX, roulette: ROULETTE, lotto: LOTTO, ur: UR, senet: SENET, morris: MORRIS, oware: OWARE, brandubh: BRANDUBH, tables: TABLES, shatranj: SHATRANJ, foxgeese: FOXGEESE, draughts: DRAUGHTS, goose: GOOSE, reversi: REVERSI, dotsboxes: DOTSBOXES, halma: HALMA, go: GO, alquerque: ALQUERQUE, snakes: SNAKES, xiangqi: XIANGQI, tarocchi: TAROCCHI, mutorere: MUTORERE, konane: KONANE, fanorona: FANORONA, chess: CHESS, shogi: SHOGI, yut: YUT, pachisi: PACHISI, mahjong: MAHJONG, bao: BAO, landlord: LANDLORD, chinese: CHINESE, hex: HEX, gomoku: GOMOKU, dominoes: DOMINOES, tablut: TABLUT, makruk: MAKRUK, kalah: KALAH, cribbage: CRIBBAGE, morabaraba: MORABARABA, ludo: LUDO, janggi: JANGGI, chaturaji: CHATURAJI, seega: SEEGA, tab: TAB, baghchal: BAGHCHAL, fourseasons: FOURSEASONS, hounds: HOUNDS, latrunculi: LATRUNCULI, patolli: PATOLLI, mansion: MANSION, lifegame: LIFEGAME, jungle: JUNGLE, chaturanga: CHATURANGA, whist: WHIST, euchre: EUCHRE, patience: PATIENCE, karnoffel: KARNOFFEL, ombre: OMBRE, conquian: CONQUIAN, cassino: CASSINO, hearts: HEARTS, pinochle: PINOCHLE, skat: SKAT, rithmo: RITHMO, lewischess: LEWISCHESS, courier: COURIER, hazard: HAZARD, piquet: PIQUET, bezique: BEZIQUE, scopa: SCOPA, nard: NARD, xii: XII, koikoi: KOIKOI, idraughts: IDRAUGHTS, hnefatafl: HNEFATAFL, primero: PRIMERO, madiao: MADIAO, popejoan: POPEJOAN, nainjaune: NAINJAUNE, bellhammer: BELLHAMMER, lattaque: LATTAQUE, ganjifa: GANJIFA, zohnahl: ZOHNAHL, faro: FARO, gin: GIN, ecarte: ECARTE, spades: SPADES, bridge: BRIDGE, touring: TOURING, puluc: PULUC, salvo: SALVO, poker: POKER, mehen: MEHEN, surakarta: SURAKARTA, vingtun: VINGTUN, liubo: LIUBO, pegs: PEGS, dudo: DUDO, dara: DARA, adugo: ADUGO, toguz: TOGUZ, sholo: SHOLO, sungka: SUNGKA, durak: DURAK, generala: GENERALA, tiengow: TIENGOW, kriegspiel: KRIEGSPIEL };
   // Where this file came from, so the hall can start a worker that loads the very same rules:
   // its address when it is a file of its own, its text when it is written into the page.
   const here = typeof document !== 'undefined' && document.currentScript;

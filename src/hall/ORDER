@@ -107,6 +107,7 @@ build-national.js
 build-boards.js
 build-discs.js
 build-north.js
+build-karuta.js
 hope-art.js
 build-hope.js
 table-foxgeese.js
@@ -208,6 +209,7 @@ table-national.js
 table-boards.js
 table-discs.js
 table-north.js
+table-karuta.js
 table-hope.js
 table-registry.js
 13-camera.js
@@ -231,6 +233,7 @@ table-registry.js
 23c-chat.js
 24-input.js
 23d-flick.js
+23e-race.js
 24b-pit-counts.js
 25-touch-zoom.js
 25b-controls.js

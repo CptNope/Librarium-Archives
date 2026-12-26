@@ -99,6 +99,7 @@ Each exhibit's page in [games/](games/README.md) repeats its placard, the rules 
 - Piette, Rougetet, Crist and others, *A Ludii analysis of the French Military Game* (Board Game Studies Colloquium, 2021), on Lucas (La Nature, 1887); Wikipedia: Hare games
 - Peter Michaelsen, *Dablo: a Sámi game* (Variant Chess 64, 2010), on Keyland (1921) and Wiklund (1892); Wikipedia: Dablot Prejjesne
 - Alan Borvo, *Sáhkku, the Devil's Game* (Board Game Studies 4, 2001), through Ludii; Wikipedia: Sáhkku; Ludii: Komikan, after Matus (1918–19)
+- All Japan Karuta Association (karuta.or.jp): competition regulations in English, rules of kyogi karuta, history of the cards; Wikipedia: Competitive karuta, Uta-garuta; poems: nyoronjp, Ogura_Hyakunin_Isshu.csv (public domain)
 - Wikipedia: Adugo; Ludii: Adugo, after Lima (2004) and Ferreira and others (2008); Ludoteca São Paulo Leituras: Regras do jogo da onça
 - Wikipedia: Toguz korgool, after the Toguz Korgool Federation
 - Wikipedia: Madiao, after Andrew Lo's studies of Pan Zhiheng and Feng Menglong; The World of Playing Cards: Madiao

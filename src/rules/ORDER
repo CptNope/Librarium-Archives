@@ -118,4 +118,6 @@ boards.js
 discs.js
 north.js
 hope.js
+karuta-poems.js
+karuta.js
 zz-api.js

@@ -121,7 +121,7 @@
       'A piece is captured when two enemy pieces stand on opposite sides of it, all three in a straight line. You may not move a piece of your own into such a place.',
       'A captured piece is not lost, but its owner must spend a turn putting it back: a guard on any empty hexagon of the outer ring, a queen on any empty hexagon at all. If several are captured they come back one a turn, the queen first.',
       'If your six guards surround the throne and your queen is not on it, you lose at once, for then nobody could ever finish.',
-      'Under Options you can start with the queens alone and place the guards by turns, anywhere but the throne, as the first rules also allowed. House rule: the game is drawn after forty turns each with nobody moving inwards and nobody captured, or after a hundred and twenty turns each.'
+      'Under Options you can start with the queens alone and place the guards by turns, anywhere but the throne, as the first rules also allowed. House rule: the game is drawn after forty turns each with nobody moving inwards and nobody captured, or after a hundred and twenty turns each. A side with no move passes.'
     ],
     source: 'Agon, or the Queen\'s Guards, first printed by Thomas Sherwin in London in 1842, as described by Wikipedia and Tabletop Gaming magazine (2021). The starting places are as the Ludii project records them. That a piece put back can itself make a capture, and the draw, are the hall\'s readings.',
     init() {
@@ -133,7 +133,7 @@
     caught(i, pl) { const nb = AGN_NB[i], foe = 1 - pl; for (let d = 0; d < 3; d++) { const a = nb[d], b = nb[d + 3]; if (a >= 0 && b >= 0 && agnSide(this.b[a]) === foe && agnSide(this.b[b]) === foe) return true; } return false; },
     legal(pl) {
       if (this.win) return []; const out = [], b = this.b;
-      if (this.hand[pl]) { for (let i = 0; i < 91; i++) if (!b[i] && i !== AGN_THRONE && !this.caught(i, pl)) out.push({ pl, kind: 'place', to: i }); return out; }
+      if (this.hand[pl]) { for (let i = 0; i < 91; i++) if (!b[i] && i !== AGN_THRONE && !this.caught(i, pl)) out.push({ pl, kind: 'place', to: i }); return this.orPass(out, pl); }
       if (this.out[pl].length) {
         const q = this.out[pl].find(i => agnQueen(b[i]));
         for (const f of q !== undefined ? [q] : this.out[pl]) {
@@ -141,16 +141,18 @@
           for (const i of q !== undefined ? b.keys() : AGN_OUTER) if (!b[i] && i !== f && !this.caught(i, pl)) out.push({ pl, kind: 'back', from: f, to: i });
           b[f] = v;
         }
-        return out;
+        return this.orPass(out, pl);
       }
       for (let f = 0; f < 91; f++) {
         const v = b[f]; if (agnSide(v) !== pl) continue; b[f] = 0;
         for (const t of AGN_GO[f]) if (!b[t] && (t !== AGN_THRONE || agnQueen(v)) && !this.caught(t, pl)) out.push({ pl, from: f, to: t });
         b[f] = v;
       }
-      return out;
+      return this.orPass(out, pl);
     },
+    orPass: (moves, pl) => (moves.length ? moves : [{ pl, kind: 'pass', pass: true, label: 'Pass' }]), // a side shut in altogether lets its turn go
     apply(m) {
+      if (m.pass) { this.quiet++; this.ply++; this.last = null; return { note: m.pl === 0 ? 'You have no move, and pass.' : 'The Scribe has no move, and passes.', caps: [] }; }
       const b = this.b, pl = m.pl, foe = 1 - pl, me = pl === 0, notes = [], caps = [];
       if (m.kind === 'place') { b[m.to] = pl * 2 + 1; this.hand[pl]--; }
       else { b[m.to] = b[m.from]; b[m.from] = 0; if (m.kind === 'back') { this.out[pl] = this.out[pl].filter(i => i !== m.from); notes.push(`${me ? 'You put your' : 'The Scribe puts its'} ${agnQueen(b[m.to]) ? 'queen' : 'guard'} back.`); } }

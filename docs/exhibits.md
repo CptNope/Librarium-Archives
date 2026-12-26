@@ -2,7 +2,7 @@
 
 The Archives are one long hall in seven wings, walked in date order from the first board games to games still played around the world today. Each exhibit has a placard (history, dates and how sure we are of the rules) and, where the rules are known well enough, a table where the visitor plays the Scribe.
 
-**145 exhibits, 141 of them playable.** Each one also has [a page of its own](games/README.md), with a turn diagram, the rules as played and the Scribe's notes. The hall ends at a lectern featuring Librarium's own games (Phoenix Farm, Calendra, The Great Chase and Royal Threadcount) under an arch signed *Different fables for different tables*.
+**146 exhibits, 142 of them playable.** Each one also has [a page of its own](games/README.md), with a turn diagram, the rules as played and the Scribe's notes. The hall ends at a lectern featuring Librarium's own games (Phoenix Farm, Calendra, The Great Chase and Royal Threadcount) under an arch signed *Different fables for different tables*.
 
 ```mermaid
 pie showData
@@ -12,7 +12,7 @@ pie showData
     "Wing III · 12 of 12" : 12
     "Wing IV · 38 of 40" : 40
     "Wing V · 29 of 29" : 29
-    "Wing VI · 37 of 37" : 37
+    "Wing VI · 38 of 38" : 38
     "Wing VII · 10 of 10" : 10
 ```
 
@@ -379,6 +379,7 @@ mindmap
       Gomoku
       Sugoroku
       Hanafuda
+      Karuta
       Ma Diao
       Tien Gow
       Sic Bo
@@ -433,6 +434,7 @@ mindmap
 | Gomoku | named renju in 1899 | Still played | Playable on 15 × 15: freestyle, or renju with its forbidden moves |
 | Sugoroku (the Tōkaidō) | by c. 1700 CE | Still played | Playable: two to four, fifty-three stations from Edo to Kyoto |
 | Hanafuda (koi-koi) | by 1816 (Edo period; hana-awase banned that year) | Still played | Playable: koi-koi, with the cards painted after the traditional designs |
+| Karuta | competitions since 1904 | Still played | Playable: ten or twenty-five cards each of the Hyakunin Isshu, against the clock and the Scribe |
 | Ganjifa | 16th century CE (Mughal India) | Partly reconstructed (Chatto, Wilkins, McLeod) | Playable: three players with the 96-card Mughal pack, by day or by night |
 | Ma Diao | by c. 1600 CE (late Ming) | Partly reconstructed (Andrew Lo, after Pan Zhiheng and Feng Menglong) | Playable: a banker against three, eight tricks, with money cards drawn in our own style |
 | Sic Bo | traditional; no date we could find | Still played | Playable: Big and Small, numbers, pairs, triples and totals, over twelve throws |
@@ -501,6 +503,7 @@ Rule choices:
 - **Seega:** Lane's five-cup board: twelve pieces each, placed two at a time, never on the centre; the first move must enter the centre. A piece trapped between the mover and another enemy piece along a row or column is taken (several at once if so), moving between two enemies is safe, and a player who has captured keeps moving while another capture is open. A player whose move leaves the other side no move must lift one of their own pieces to open a way, as Lane describes for the opening. Taking every enemy piece wins; twenty moves each without a capture end the game in favour of the larger side (house rule).
 - **Sugoroku:** the road and its fifty-three stations are historical, and so are the barriers, ferries and river. Which of them help and hinder, and how, is the hall's choice, as every printed sheet had its own. The pictures were drawn for the hall; no old sheet is copied.
 - **Hanafuda (koi-koi):** eight cards each and eight face up; match by month, then turn up the pile's top card and match again (two matches, you choose; three, you take all four). Yaku: five brights 10, four 8 (with the rain man 7), three without him 5; moon and sake, cherry and sake 5 each; boar, deer and butterflies 5; red poem ribbons 5, blue ribbons 5; five animals, five ribbons or ten chaff 1 plus 1 for each beyond. After a new yaku, stop or call koi-koi; if the other side then stops first it scores double. 7 or more doubles. No yaku with the hands empty: the dealer scores 1. Four of a month or four pairs dealt to a hand scores 6; on the table, a redeal. The sake cup counts only as an animal.
+- **Karuta:** the regulations of the All Japan Karuta Association for taking, faults, sending and what cancels out, with a fault counted once for each poem. The poem comes up on the screen a syllable at a time, at about the pace of a reader; there is no voice yet. Ours are the match of ten, with ten poems read whose cards are not on the mat; the unhurried match; the Not on the mat button; both sides' cards facing you; two long rows a side on a wide screen, or one for the match of ten, where the regulations have three; and touches within 40 thousandths of a second counted as together. A match is against the Scribe: it is not offered online or for two at one screen. The kana are in the historical spelling, with the voicing marks that competition cards leave out. The English line for each poem was written for the hall.
 - **Nard:** long nard after bkgm.com and Wikipedia: all fifteen on the head, counterclockwise for both, no hitting, one checker off the head a turn (two on a first throw of 3-3, 4-4 or 6-6), no six-point wall unless an enemy checker is already past it, both dice used where possible (the larger if only one), bearing off as in backgammon. A win before the loser bears off any checker is a mars.
 - **Dablot Prejjesne:** Keyland's board and set from Frostviken: thirty squares with both diagonals, 72 points, twenty-eight soldiers, a prince and a king a side. No piece may take one above its own rank, and nobody is promoted. Three goals: take the king (an agreement Wiklund noted in 1892, and the default, for a board of 41 points, and the default here, since the long game is often drawn), take everyone, or take everyone with taking a choice, as Keyland has it. Fifty moves each without a capture is our rule. Keyland's single combat between two last pieces is left out.
 - **Sáhkku:** one version of many, from Alan Borvo (2001). Throwing three X's to begin is left out. That a die must be used if it can be, and the end after 120 throws each, are ours. Sleeping soldiers are laid on their sides here so that they are easy to tell.
