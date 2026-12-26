@@ -255,6 +255,7 @@ Saved games store the engine's plain data fields as JSON. Typed-array boards, Se
 | Crokinole | `crokinole` | Flicked discs, one a turn | Many shots tried by the shared physics (`dscRun`), the best again with a shake | `free` moves: `aimed(pl, {p, d, v})` makes one; `run` plays it out without changing anything |
 | Carrom | `carrom` | Flicked striker, playing on while you pocket | Ghost-ball shots worked back from each pocket, then as Crokinole | `men`, `queen` (null, `wait`, 0 or 1), `due`, `pot` |
 | The Game of Hope | `hope` | Race, two dice, thirty-six cards | Two choices, by the average number of turns still to come (`waits`) | `held`, `purse`, `pot`; `SPECIAL`, `CARDS` |
+| Hare and Hounds | `hares` | Hunt on eleven points | Solved: every position is worked out and kept | `variants` choose your side; `harePl`, `still` |
 | Asalto | `asalto` | Hunt, on the board of Fox and Geese with a fortress | Search (either side) | `variants` (must take, or the huff); `held()`, `STEPS` |
 | Écarté | `ecarte` | Cards: two players, proposals and exchange, a duty to head the trick | Hand worth; Sharp solves sampled deals exactly | a `first` getter, labelled proposals and a marked exchange |
 | Touring | `touring` | Cards: a race to an exact distance, with delays, remedies and a speed limit for every car; two to six seats (seatCounts), partners across sharing a car at four and six, a delay aimed at the car chosen (the move's `on`) | Moving again first, delays when they hurt, the longest mileage that keeps an exact finish (Sharp as Fair) | a `first` getter, a labelled throw-away mode like Gin's knock |
@@ -345,6 +346,8 @@ Saved games store the engine's plain data fields as JSON. Typed-array boards, Se
 | Seega | `seega` | Placement, then custodian captures | Search over capture chains | `followUp` for the second placement, chains and opening a way; `skipTurn` |
 | Nard | `nard` | Race, dice, blocking | Full-turn scoring | extends `tables`; `final` for a mars |
 | Hanafuda (koi-koi) | `koikoi` | Cards: matching by month | Greedy card choice; Sharp presses koi-koi only when safe | labelled stop / koi-koi and Next month moves, `variants` |
+| Dablot Prejjesne | `dablot` | Capture by rank, jump chains | Search, with a hunt for the last pieces | `variants` (king, must, free); `b` holds ranks 1 to 3, below nought for the Scribe; a chain carries `path` and `caps` |
+| Sáhkku | `sahkku` | Race and capture, three dice each spent singly | Every plan for the dice weighed; Sharp also looks at replies | `left` holds the dice still to use, `kingOf` whom the king serves; `followUp` until they are used |
 | Tâb | `tab` | Race and capture, sticks | Heuristic with danger | `extra` on 1, 4 and 6; `steps` |
 
 ## Adding a game

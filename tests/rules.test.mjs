@@ -2882,7 +2882,7 @@ test('Patience: the Hint player keeps all 52 cards in play and sometimes wins', 
  * The hall saves an engine's plain data fields as JSON and restores them over a
  * fresh init(). Every game that offers saving must come back exactly. */
 
-const SAVED = ['crokinole', 'carrom', 'asalto', 'agon', 'fourrow', 'bulls', 'belote', 'canasta', 'teenpatti', 'doudizhu', 'oldmaid', 'eights', 'briscola', 'truco', 'craps', 'crown', 'sicbo', 'pig', 'baccarat', 'noughts', 'shutbox', 'roulette', 'lotto', 'sprouts', 'tangram', 'icosian', 'nim', 'kayles', 'sim', 'hanoi', 'fifteen', 'hearts', 'pinochle', 'skat', 'karnoffel', 'ombre', 'conquian', 'cassino', 'chess', 'xiangqi', 'janggi', 'makruk', 'shatranj', 'chaturanga', 'lewischess', 'courier', 'rithmo', 'whist', 'piquet', 'bezique', 'scopa', 'euchre', 'patience', 'draughts', 'tablut', 'halma', 'reversi', 'idraughts', 'hnefatafl',
+const SAVED = ['hares', 'dablot', 'crokinole', 'carrom', 'asalto', 'agon', 'fourrow', 'bulls', 'belote', 'canasta', 'teenpatti', 'doudizhu', 'oldmaid', 'eights', 'briscola', 'truco', 'craps', 'crown', 'sicbo', 'pig', 'baccarat', 'noughts', 'shutbox', 'roulette', 'lotto', 'sprouts', 'tangram', 'icosian', 'nim', 'kayles', 'sim', 'hanoi', 'fifteen', 'hearts', 'pinochle', 'skat', 'karnoffel', 'ombre', 'conquian', 'cassino', 'chess', 'xiangqi', 'janggi', 'makruk', 'shatranj', 'chaturanga', 'lewischess', 'courier', 'rithmo', 'whist', 'piquet', 'bezique', 'scopa', 'euchre', 'patience', 'draughts', 'tablut', 'halma', 'reversi', 'idraughts', 'hnefatafl',
   'jungle', 'mutorere', 'oware', 'kalah', 'go', 'morris', 'morabaraba', 'brandubh', 'foxgeese', 'dotsboxes', 'alquerque', 'konane', 'fanorona', 'shogi', 'bao', 'chinese', 'hex', 'gomoku', 'seega', 'baghchal', 'latrunculi', 'mahjong', 'surakarta', 'dara', 'adugo', 'toguz', 'sholo', 'sungka'];
 const dataFields = g => {
   const out = {}, d = Object.getOwnPropertyDescriptors(g);
@@ -5279,6 +5279,39 @@ test('Carrom: the turn, the due, the queen and her cover, and the last man', () 
   set([[1, -200, -200], ...Array.from({ length: 9 }, (_, k) => [0, -300 + k * 30, 100])]); G.men = G.men.filter(m => m[1] < 0); G.pot[0] = 0; foul(); assert.equal(G.due[0], 1);
   G.init(); for (let k = 0; k < 3; k++) { assert.equal(G.passTurn(), 0); G.apply(G.shot(0, 1000, 1990, 300)); } assert.equal(G.passTurn(), 1, 'three tries at the break');
   for (const v of ['board', 'game']) { G.setVariant(v); G.init(); rules.setLevel('gentle'); let n = 0; while (!G.ended()) { assert.ok(n++ < 2600); const pl = G.passTurn(); G.apply(G.aiPlan(pl)[0]); if (!G.ended()) { assert.deepEqual([0, 1].map(s => G.onBoard(s) + G.pot[s]), [9, 9]); assert.equal(G.men.filter(m => m[0] === 2).length, G.queen === null ? 1 : 0); } } } G.setVariant('board'); rules.setLevel('fair');
+});
+test('Hare and Hounds: the board, the moves, both ways to win, and the whole game worked out', () => {
+  const G = rules.hares; G.setVariant('hounds'); G.init(); assert.equal(G.first, 0); assert.equal(G.ADJ.flat().length, 44, 'twenty-two lines');
+  assert.deepEqual(G.legal(0).filter(m => m.from === 0).map(m => m.to), [2], 'the two beside it are taken'); assert.ok(G.legal(0).every(m => G.COL[m.to] >= G.COL[m.from]), 'hounds never go back');
+  G.hounds = [7, 8, 9]; G.hare = 10; assert.equal(G.legal(1).length, 0); assert.equal(G.result(1).winner, 0, 'hemmed in');
+  G.init(); G.hounds = [4, 5, 7]; G.hare = 3; G.apply(G.legal(1).find(m => m.to === 2)); assert.equal(G.result(0).winner, 1, 'past them all');
+  G.init(); G.hounds = [1, 2, 0]; G.hare = 10; for (let k = 0; !G.over; k++) { assert.ok(k < 10); G.apply(G.legal(0).find(m => G.COL[m.to] === G.COL[m.from])); G.hare = 10; if (k < 9) assert.equal(G.over, null); else assert.equal(G.over.winner, 1, 'ten without an advance'); }
+  rules.setLevel('sharp'); for (const v of ['hounds', 'hare']) { G.setVariant(v); G.init(); let pl = G.first, n = 0, r; while (!(r = G.result(pl))) { assert.ok(n++ < 24, 'Lucas: at most twelve moves'); G.apply(G.aiPlan(pl)[0]); pl = 1 - pl; } assert.equal(G.side(r.winner), 'hounds', 'with the best play the hounds win'); }
+  G.setVariant('hounds'); rules.setLevel('fair');
+});
+test('Dablot: who may take whom, chains, compulsion, and the three goals', () => {
+  const G = rules.dablot, at = (r, x) => G.AT.findIndex(p => p[0] === r && p[1] === x), set = (v, men) => { G.setVariant(v); G.init(); G.b.fill(0); for (const [r, x, k] of men) G.b[at(r, x)] = k; };
+  G.setVariant('king'); G.init(); assert.equal(G.AT.length, 72); assert.deepEqual([G.count(0), G.count(1)], [30, 30]); assert.equal(G.legal(0).length, 15);
+  for (let a = 1; a <= 3; a++) for (let d = 1; d <= 3; d++) { set('must', [[4, 4, a], [5, 5, -d], [12, 0, -1]]); assert.equal(G.legal(0).some(m => m.cap), a >= d, `${a} takes ${d}`); }
+  set('must', [[4, 4, 1], [5, 5, -1], [7, 7, -1], [0, 0, 1], [12, 0, -1]]); let L = G.legal(0); assert.ok(L.length && L.every(m => m.caps && m.from === at(4, 4)), 'it must take'); assert.deepEqual(L.map(m => m.caps.length).sort(), [1, 2], 'and may stop'); const m = L.find(q => q.caps.length === 2); G.apply(m); assert.equal(G.b[at(8, 8)], 1); assert.equal(G.count(1), 1);
+  set('free', [[4, 4, 1], [5, 5, -1], [12, 0, -1]]); L = G.legal(0); assert.ok(L.some(q => q.cap) && L.some(q => !q.cap));
+  for (const [v, over] of [['king', true], ['must', false]]) { set(v, [[4, 4, 3], [5, 5, -3], [12, 0, -1]]); G.apply(G.legal(0).find(q => q.cap)); assert.equal(!!G.over, over, v); if (over) assert.equal(G.over.winner, 0); }
+  set('must', [[4, 4, 3], [5, 5, -1]]); G.apply(G.legal(0).find(q => q.cap)); assert.equal(G.result(1).winner, 0, 'nothing left');
+  G.setVariant('king'); G.init(); let pl = 0, n = 0; while (!G.result(pl) && n++ < 40) { G.apply(G.aiPlan(pl, 1)[0]); pl = 1 - pl; } assert.equal(rules.dablot.b.length, 72);
+});
+test('Sáhkku: sleeping and waking, the round, taking, and the king who changes sides', () => {
+  const G = rules.sahkku, throwing = (...f) => { const v = f.reduce((a, b) => a + b, 0); return G.legal(0, v, { faces: f, value: v }); }; G.init();
+  assert.equal(new Set(G.CELL[0]).size, 45); for (let t = 0; t < 60; t++) assert.equal(G.CELL[1][t], 44 - G.CELL[0][t], 'the same round, from the other side');
+  assert.equal(throwing(2, 3, 0).length, 0, 'all asleep'); let L = throwing(1, 3, 0); assert.deepEqual(L.map(m => [G.pc[m.i].t, m.to]), [[14, 29]], 'only the last has room'); let r = G.apply(L[0]); assert.ok(G.pc[14].on); assert.ok(r.followUp.every(m => m.i === 14 && m.die === 3)); r = G.apply(r.followUp[0]); assert.equal(G.cell(G.pc[14]), 26); assert.ok(!r.followUp || !r.followUp.length);
+  // Onto the king: he joins; and he is won back by an enemy who reaches him.
+  G.init(); Object.assign(G.pc[14], { t: 21, on: true }); assert.equal(G.CELL[0][21], 23); r = G.apply(throwing(1, 0, 0).find(m => m.i === 14)); assert.equal(G.kingOf, 0);
+  L = throwing(2, 0, 0).filter(m => m.king); assert.ok(L.length >= 2); assert.ok(L.every(m => { const d = Math.abs(m.to - 22); return d === 2; }), 'straight, along the row; a row up and down is too near for two');
+  // A woken enemy is taken; a sleeping one bars the way.
+  G.init(); Object.assign(G.pc[14], { t: 29, on: true }); const cell = G.CELL[0][30]; assert.equal(throwing(1, 0, 0).some(m => m.i === 14), false, 'asleep: safe'); const e = G.pc.findIndex(p => p.pl === 1 && G.cell(p) === cell); G.pc[e].on = true; const cap = throwing(1, 0, 0).find(m => m.i === 14); assert.ok(cap.cap); r = G.apply(cap); assert.equal(G.pc[e].alive, false); assert.equal(G.count(1), 14);
+  for (const lv of ['gentle', 'fair']) { rules.setLevel(lv); G.init(); let pl = 0, n = 0; while (!G.over) { assert.ok(n++ < 300); const x = G.roll(), ms = G.legal(pl, x.value, x); if (ms.length) for (const m of G.aiPlan(pl, ms)) G.apply(m); assert.ok(G.pc.every(p => p.alive || true)); const c = G.pc.filter(p => p.alive).map(p => G.cell(p)); assert.equal(new Set(c).size, c.length, 'one soldier to a line'); pl = 1 - pl; } } rules.setLevel('fair');
+});
+test('Komikan: a puma beyond the middle, twelve dogs, and five to win', () => {
+  const G = rules.adugo; for (const v of ['kdogs', 'kpuma']) { G.setVariant(v); G.init(); assert.equal(G.b.filter(x => x === 1 || x === 2).length, 13); assert.ok(/puma/.test(G.rules.join(' ')) && !/The jaguar/.test(G.rules.join(' '))); } G.setVariant('dogs'); G.init(); assert.ok(/fourteen/.test(G.rules[0]));
 });
 test('the counts on the front page agree with the hall', async () => {
   const { readFileSync } = await import('node:fs'), read = f => readFileSync(new URL('../' + f, import.meta.url), 'utf8');

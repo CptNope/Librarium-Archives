@@ -13,7 +13,7 @@
 | How we know them | Still played |
 | Family | [Hunt and tafl games](README.md#hunt-and-tafl-games) |
 | Exhibit id | `adugo`: `[librarium_archives start="adugo"]` |
-| Side | **You lead the dogs** · You play the jaguar |
+| Side | **You lead the dogs** · You play the jaguar · Komikan: you lead the dogs · Komikan: you play the puma |
 
 ## At a glance
 
@@ -45,7 +45,7 @@ Adugo, "jaguar" in the Bororo language, is a hunt game from Brazil: one jaguar a
 
 The board is an alquerque square of five by five points with a triangle on one side, the jaguar's den. The jaguar takes dogs by jumping them, as in draughts, and may take several in one turn; the dogs cannot take at all, and must hem the jaguar in. Five dogs taken wins for the jaguar.
 
-The alquerque board is thought to have come to the Americas with the Spanish, and hunt games on it are played across South America: komikan, played by the Mapuche of Chile, may be the same game. Bagh-chal, the tiger game of Nepal in this wing, is a cousin on the same board.
+The alquerque board is thought to have come to the Americas with the Spanish, and hunt games on it are played across South America. Komikan, played by the Mapuche of Chile with a puma and twelve dogs, may be the same game, and you can choose it here. Bagh-chal, the tiger game of Nepal in this wing, is a cousin on the same board.
 
 > The board and stones are made for the hall after boards scratched in the earth. The jaguar's chains of jumps follow the Brazilian rules of the jogo da onça; the draw after a hundred moves each is our house rule.
 
@@ -66,13 +66,13 @@ flowchart TD
 
 ## The rules as played here
 
-1. You lead the fourteen dogs and the Scribe plays the jaguar. You can swap sides above. The jaguar starts in the middle of the square, the dogs on the half of it away from the den, and the jaguar moves first.
+1. You lead the fourteen dogs and the Scribe plays the jaguar. You can change sides, or games, above. The jaguar starts in the middle of the square, the dogs on the half of it away from the den. The jaguar moves first.
 2. Pieces move along a line to the next empty point, the den's lines included. Diagonals run only through some points.
 3. The jaguar takes a dog by jumping over it along a line to the empty point just beyond, and may go on jumping, taking a dog with each jump, as long as it can. Taking is never compulsory, and the jaguar may stop whenever it likes. Dogs never take.
 4. The jaguar wins by taking five dogs. The dogs win by hemming the jaguar in, so that it has no move.
 5. After a hundred moves each without a result, the game is drawn.
 
-**Source:** Adugo as the Bororo and other peoples of Brazil play it, after Wikipedia, the Ludii game database and the Brazilian school rules of the jogo da onça: one jaguar and fourteen dogs, the jaguar first, jumps that may go on, five dogs to win. The draw after a hundred moves each is our house rule.
+**Source:** Adugo as the Bororo and other peoples of Brazil play it, after Wikipedia, the Ludii game database and the Brazilian school rules of the jogo da onça: one jaguar and fourteen dogs, the jaguar first, jumps that may go on, five dogs to win. The draw after a hundred moves each is our house rule. Komikan is after Matus (1918–19) and the Ludii game database, with the dogs free to move any way, as it is played now; Matus has the puma take every dog; here five are enough, as at Adugo.
 
 ### Rule choices
 
@@ -86,6 +86,8 @@ Chosen at the table under Options. Changing it restarts the game.
 | --- | --- |
 | You lead the dogs | the default |
 | You play the jaguar |  |
+| Komikan: you lead the dogs |  |
+| Komikan: you play the puma |  |
 
 ## At the table
 

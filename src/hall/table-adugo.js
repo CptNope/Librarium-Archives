@@ -2,8 +2,8 @@
 // far side. A jump chain is played hop by hop, each dog taken laid beside the board as the jaguar passes over it.
 const ADUGO_P = {
   camW: 0.52, camD: 0.66, camElev: 64, ringScale: 0.8,
-  intro() { const G = GAMES.adugo; return G.jagPl === 1 ? 'You lead the fourteen pale dogs; the jaguar moves first. Hem it in so it cannot move. It wins if it takes five.' : 'You play the jaguar and move first. Take five dogs by jumping them; don\'t let them hem you in.'; },
-  prompt() { const G = GAMES.adugo; return G.jagPl === 0 ? 'Pick the jaguar, then a ring. Jump a dog to take it; a ring further on takes more in one go.' : 'Pick a dog, then a ring.'; },
+  intro() { const G = GAMES.adugo; return G.puma ? (G.jagPl ? 'You lead the twelve pale dogs; the puma moves first. Hem it in so it cannot move. It wins if it takes five.' : 'You play the puma and move first. Take five dogs by jumping them; don\'t let them hem you in.') : G.jagPl === 1 ? 'You lead the fourteen pale dogs; the jaguar moves first. Hem it in so it cannot move. It wins if it takes five.' : 'You play the jaguar and move first. Take five dogs by jumping them; don\'t let them hem you in.'; },
+  prompt() { const G = GAMES.adugo; return G.jagPl === 0 ? `Pick the ${G.cat}, then a ring. Jump a dog to take it; a ring further on takes more in one go.` : 'Pick a dog, then a ring.'; },
   setup(ex) {
     const G = GAMES.adugo;
     ex.group.userData.display.forEach(m => { m.visible = false; });
@@ -15,7 +15,7 @@ const ADUGO_P = {
       if (G.b[i] === 2) { ex.pieces.jag.position.copy(this.pos(i)); this.cell[i] = ex.pieces.jag; }
       else if (G.b[i] === 1) { const d = dogs.shift(); d.position.copy(this.pos(i)); this.cell[i] = d; }
     }
-    dogs.forEach(d => d.position.copy(this.lostSpot(this.lost++)));
+    dogs.forEach((d, k) => { if (k < G.taken) d.position.copy(this.lostSpot(this.lost++)); else d.visible = false; });
   },
   leave(ex) { ex.group.userData.display.forEach(m => { m.visible = true; }); if (ex.pieces) [ex.pieces.jag, ...ex.pieces.dogs].forEach(m => { m.visible = false; }); },
   pos(i) { const c = adPoint(i); return V3(c.x, GAMES.adugo.surface, c.z); },
@@ -37,5 +37,5 @@ const ADUGO_P = {
     }
     return res;
   },
-  score: () => { const G = GAMES.adugo; return [['Dogs taken', `${G.taken} of 5`], ['Dogs left', G.dogs()], G.jagPl === 0 ? 'you are the jaguar' : 'you lead the dogs']; },
+  score: () => { const G = GAMES.adugo; return [['Dogs taken', `${G.taken} of 5`], ['Dogs left', G.dogs()], G.jagPl === 0 ? `you are the ${G.cat}` : 'you lead the dogs']; },
 };

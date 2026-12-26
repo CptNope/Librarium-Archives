@@ -202,6 +202,8 @@ Every Scribe is checked by simulation, playing level against level with seats sw
 | Four Seasons chess (one seat against three) | 67% against Gentle | 47% against Fair | 60 each; an even seat wins about 1 in 4 |
 | Bagh-chal | 19–0, 1 draw | 16–4 | 20 each, sides swapped |
 | Seega | 7–2, 3 draws | 4–2, 6 draws | 12 each; many games end on the 20-move count |
+| Dablot Prejjesne | 11–1 | 9–1 | 12 and 10 games, sides swapped, with the king as the goal. A slip near the kings ends a game in about fifteen moves each; between equals it runs to a hundred or more |
+| Sáhkku | 183–17 | 171–29 | 200 each, seats swapped; about 40 throws each |
 | Tâb | 85% | 61% | 400 and 600 |
 | Hounds and Jackals | 75% | 55% | 400 and 1,000; the two tracks never meet, so luck decides most games |
 | Patolli | 91% | 73% | 400 and 600 |
@@ -246,6 +248,7 @@ Every Scribe is checked by simulation, playing level against level with seats sw
 | Truco, to 15 | 461–39 | 579–421 | 500 and 1,000 games |
 | Belote, to 500 | 647–353 | 316–184 | 1,000 and 500 games, a side against a side |
 | Canasta, one hand | 741–259 | 1255–745 | 1,000 and 2,000 games |
+| Hare and Hounds | 144–56 | 175–25 | 200 each, sides swapped. The hounds win with the best play, so Sharp only loses as the hare |
 | Asalto | 31–9 | 14–2 | 40 and 16 games, sides swapped. The officers have the easier side: at Fair on both sides they won 45 of 60 |
 | Agon | 28–0, 2 drawn | 12–0 | 30 and 12 games; at Fair on both sides 12 of 40 were drawn |
 | Four in a Row | 40–0 | 19–0, 1 drawn | 40 and 20 games |
@@ -304,6 +307,7 @@ Known weak spots: in Brandubh the visitor's side still wins most games against S
 | Crokinole | Tries many shots by the same physics that plays them, then the best again with a shaking finger. Its finger is as steady as yours at Sharp, twice as shaky at Fair, four times at Gentle |
 | Carrom | Works back from each pocket through each of its men to the striker; sweeps the cushions for a man behind its own base line |
 | The Game of Hope | Chooses at the Rod and the Heart by the average number of turns still to come from each card, worked out once. Gentle tosses a coin. The dice settle nearly everything |
+| Hare and Hounds | Nothing to search: the whole game is worked out as it is needed and kept. The hounds always win with the best play. Fair and Gentle make a chance move now and then |
 | Asalto | The shared search, for either side. Fair stops at four moves ahead, Sharp goes as deep as its time allows. The soldiers are judged by their number, the ground they have gained and the points they hold; the officers by what they have taken, what stands where it can be taken, and room to move |
 | Agon | The shared search. Fair stops at three moves ahead. A position is worth the steps the queen and guards have still to go, each guard sent to the place it can best fill, or behind an enemy that holds one, to capture it. Gentle plays one move in four without thinking |
 | Four in a Row | A search of its own that remembers positions already met and answers a threat at once, so that Sharp sees to the end from about the middle of the game. Before that, threes count most when their empty place is on a row that player will be the one to reach. Fair looks four moves ahead; Gentle drops three balls in ten at random |
@@ -315,6 +319,8 @@ Known weak spots: in Brandubh the visitor's side still wins most games against S
 | Hounds and Jackals | Progress, reaching the goal, the "good" holes, and keeping off the holes that slide back. The two tracks never meet, so luck decides most games |
 | Latrunculi | Placing: counters next to friends and away from the corners. Moving: counters taken, threats and room to move |
 | Patolli | Bringing markers home, captures in the centre, entering, the red tips, and avoiding the dark houses. Sharp also weighs the odds of being hit on a centre house |
+| Dablot Prejjesne | Pieces by rank, those it could take next, ground gained and keeping together; once the board has thinned out the stronger side closes in on what is left. With the king as the goal, he counts for more than all the rest |
+| Sáhkku | Every plan for the dice still to be used: soldiers taken and woken, the king, and who could be hit next. Sharp tries its best seven against twelve throws of the reply |
 | Tâb | Captures, starting pieces, raids on the home row, and the chance an enemy can land on a square with one throw. Sharp weighs every piece on the board that way after each move |
 | Puluc | Prisoners taken and carried home, its own stones freed, and how far each tower has still to go; against that, the chance the other side can land on each of its towers with one throw, weighted by what the tower holds. Sharp also looks one throw ahead, at the other side's best answer to each throw |
 | Mehen | Marbles home, how far the rest have come, and, for the side whose lion is to move, the chance it pounces on each marble it can reach with one throw; a lion near enemy marbles and facing them is worth a little more. Sharp looks two throws ahead, the other side's and its own, taking the best move for each throw |

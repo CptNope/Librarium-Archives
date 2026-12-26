@@ -17,7 +17,8 @@ In December 2026 we listed the well-known games the hall lacks and planned them 
 | asked for, **built in 0.96.0** | The Game of Hope (Alexander Massar's suggestion) | IV | |
 | 4, **built in 0.95.0** | Asalto, Agon, Four in a Row, Sugoroku, Bulls and Cows, and Renju as an option at the Gomoku table | IV, V, V, VI, VII, VI | |
 | 5, games of touch, **built in 0.97.0** | Crokinole, Carrom | V, VI | A new kind of play: aiming and flicking, with discs that collide. The Scribe has to aim, and online play needs both pages to see the same shot |
-| 6, where sources are thin | Hare and Hounds, Dablot, Sáhkku, Karuta, more from South America | IV, VI | A reliable board and rules for each before anything is built. Karuta needs its hundred poems, with translations free to use |
+| 6, where sources are thin, **built in 0.98.0** | Hare and Hounds, Dablot, Sáhkku, and Komikan as an option at the Adugo table | IV, VI | |
+| 7, still to build | Karuta | VI | It needs its hundred poems, with translations free to use |
 
 Left out on purpose: Monopoly, Scrabble, Risk, Clue and Catan, which companies still own. The hall has the older games behind a few modern brands.
 

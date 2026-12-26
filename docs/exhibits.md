@@ -2,7 +2,7 @@
 
 The Archives are one long hall in seven wings, walked in date order from the first board games to games still played around the world today. Each exhibit has a placard (history, dates and how sure we are of the rules) and, where the rules are known well enough, a table where the visitor plays the Scribe.
 
-**142 exhibits, 138 of them playable.** Each one also has [a page of its own](games/README.md), with a turn diagram, the rules as played and the Scribe's notes. The hall ends at a lectern featuring Librarium's own games (Phoenix Farm, Calendra, The Great Chase and Royal Threadcount) under an arch signed *Different fables for different tables*.
+**145 exhibits, 141 of them playable.** Each one also has [a page of its own](games/README.md), with a turn diagram, the rules as played and the Scribe's notes. The hall ends at a lectern featuring Librarium's own games (Phoenix Farm, Calendra, The Great Chase and Royal Threadcount) under an arch signed *Different fables for different tables*.
 
 ```mermaid
 pie showData
@@ -10,9 +10,9 @@ pie showData
     "Wing I · 5 of 6" : 6
     "Wing II · 10 of 11" : 11
     "Wing III · 12 of 12" : 12
-    "Wing IV · 37 of 39" : 39
+    "Wing IV · 38 of 40" : 40
     "Wing V · 29 of 29" : 29
-    "Wing VI · 35 of 35" : 35
+    "Wing VI · 37 of 37" : 37
     "Wing VII · 10 of 10" : 10
 ```
 
@@ -185,6 +185,7 @@ timeline
                     : Écarté
     1847 CE : Bézique : Baccarat
     mid-1800s CE : Mahjong
+    1886 CE : Hare and Hounds
     1896 CE : Ludo
 ```
 
@@ -227,6 +228,7 @@ timeline
 | Crown and Anchor | by 1821 CE (Hyde Park) | Still played | Playable: six signs, three dice, two purses against the bank over twelve throws |
 | Baccarat | 1847 CE (Van-Tenac) | Still played | Playable: chemin de fer for two, sixteen deals |
 | Bézique | 1847 CE (Paris); England 1861 | Still played | Playable: two-handed Bézique with two packs, to 1,000 or one deal |
+| Hare and Hounds | 1886 CE (France) | Survive in print | Playable as either side: three hounds against a hare |
 | Ludo | 1896 CE | Still played | Playable: two to four, from the corners, one die |
 | Mahjong | mid-1800s CE | Still played | Playable at a table of four: you and three Scribes |
 
@@ -264,6 +266,7 @@ Rule choices:
 - **Bell and Hammer:** Ravensburger's rules of 1974, after Glonnegger and the German Wikipedia: 36 counters each, 4 each into the pot; the five cards auctioned in a random order, the highest bid paying into the pot (if nobody bids, the hall gives the card to the auctioneer for one counter); then eight dice thrown in turn, each marked on one face (1 to 6 pips, a bell, a hammer). Pips take from the pot, for the thrower or the owner of the symbol shown (the Bell and Hammer for both); no pips pay the Schimmel one counter, from the thrower or the symbol's owner; the first throw worth more than the pot opens the Inn, which is paid the difference from then on; nobody pays themselves. The game ends when a throw empties the pot exactly, or is called after 400 throws. Buckland's English rules of 1816, with an Auctioneer, Mine Host and rounds until one player holds every counter, are told but not played. Two to six players, chosen in Options.
 - **Old Maid:** the queen of clubs is taken out and pairs are made by rank alone, as pagat.com has it for a standard pack; Leslie took out three queens and left one. Pairs are laid down for you, and whichever back you click, the card that comes away is chance.
 - **Briscola:** for two, after pagat.com. The points taken are shown, which at a table you would have to remember. Four-handed play in partnerships, with its signals, is left out.
+- **Hare and Hounds:** the French Military Game of eleven points and twenty-two lines, from Lucas (1887). The hounds start at one end and move first; ten hound moves in a row without an advance lose, the usual limit now, where Lucas lets the players agree a number of moves. The Scribe has the whole game worked out, and the numbers match his: the side with three wins in at most twelve moves.
 - **Asalto:** the German form, in which soldiers may not use the level lines except at the top of the side arms (the red lines on the board). The officers always begin on the same two points, where players may choose. An officer must take when it can; the old penalty, the huff, is under Options. Accounts differ on who moves first; here the soldiers do.
 - **Écarté:** after Wikipedia: 32 cards ranking king, queen, jack, ace, ten down to seven; five each, a turned king scoring 1 for the dealer; the non-dealer proposes or plays, the dealer accepts or refuses, and after an accepted proposal the proposer exchanges first and the dealer must take at least one card; the king of trumps is announced for its holder. Follow suit and head the trick if you can, trump if you cannot follow. The point 1, the vole 2, and 2 against a player who played without proposing, or refused the first proposal, and lost. Game to 5.
 - **Ludo:** two players, red and yellow, from opposite corners. A six brings a token out or moves one, and earns another throw; landing on an enemy token sends it to its yard; your home column is safe; the finish needs the exact throw. There are no blocks or safe squares on the track. Three or four can play, from the other corners.
@@ -399,6 +402,9 @@ mindmap
     North Africa
       Seega
       Tâb
+    Sápmi
+      Dablot Prejjesne
+      Sáhkku
     Iran and the Caucasus
       Nard
     Central Asia
@@ -436,7 +442,7 @@ mindmap
 | Liar's Dice (Dudo) | traditional | Still played | Playable: three to six players, five dice each under a cup, ones wild, calza optional |
 | Truco | traditional | Still played | Playable: the Argentine game for two, without flor, to 15 or 30 |
 | Generala | traditional | Still played | Playable: two to four players, five dice, ten boxes, with an optional Double Generala |
-| Adugo (jaguar and dogs) | traditional | Still played | Playable as either side: one jaguar against fourteen dogs, on the alquerque square with the den |
+| Adugo (jaguar and dogs) | traditional | Still played | Playable as either side: one jaguar against fourteen dogs, on the alquerque square with the den; or komikan, a puma against twelve |
 | Zohn Ahl | recorded in the 1890s (Culin) | Recorded by Culin (1898, 1907) | Playable: two awls round forty stones, with eight or sixteen counters |
 | Teen Patti | traditional | Still played | Playable: two to six, ten or twenty deals |
 | Carrom | traditional (India); laws of 1988 | Still played | Playable: two sides, one board or to 25 |
@@ -456,6 +462,8 @@ mindmap
 | Seega | recorded in the 1820s (Lane, 1836) | Survive in writing | Playable on the five-cup board |
 | Tâb | recorded in the 1820s (Lane, 1836) | Survive in writing | Playable on four rows of nine, without stacking |
 | Nard (long nardy) | traditional | Still played | Playable on a tables board |
+| Dablot Prejjesne | recorded in 1921 (Keyland) | Survive in print; revived since 2018 | Playable: thirty pieces a side; take the king, or everyone |
+| Sáhkku | by 1841 CE | Still played | Playable: fifteen soldiers a side, a king and three stick dice |
 | Toguz Korgool | traditional | Still played (Toguz Korgool Federation, 1993) | Playable: nine holes a side, 162 stones, with the tuzdyk |
 
 Rule choices:
@@ -494,6 +502,8 @@ Rule choices:
 - **Sugoroku:** the road and its fifty-three stations are historical, and so are the barriers, ferries and river. Which of them help and hinder, and how, is the hall's choice, as every printed sheet had its own. The pictures were drawn for the hall; no old sheet is copied.
 - **Hanafuda (koi-koi):** eight cards each and eight face up; match by month, then turn up the pile's top card and match again (two matches, you choose; three, you take all four). Yaku: five brights 10, four 8 (with the rain man 7), three without him 5; moon and sake, cherry and sake 5 each; boar, deer and butterflies 5; red poem ribbons 5, blue ribbons 5; five animals, five ribbons or ten chaff 1 plus 1 for each beyond. After a new yaku, stop or call koi-koi; if the other side then stops first it scores double. 7 or more doubles. No yaku with the hands empty: the dealer scores 1. Four of a month or four pairs dealt to a hand scores 6; on the table, a redeal. The sake cup counts only as an animal.
 - **Nard:** long nard after bkgm.com and Wikipedia: all fifteen on the head, counterclockwise for both, no hitting, one checker off the head a turn (two on a first throw of 3-3, 4-4 or 6-6), no six-point wall unless an enemy checker is already past it, both dice used where possible (the larger if only one), bearing off as in backgammon. A win before the loser bears off any checker is a mars.
+- **Dablot Prejjesne:** Keyland's board and set from Frostviken: thirty squares with both diagonals, 72 points, twenty-eight soldiers, a prince and a king a side. No piece may take one above its own rank, and nobody is promoted. Three goals: take the king (an agreement Wiklund noted in 1892, and the default, for a board of 41 points, and the default here, since the long game is often drawn), take everyone, or take everyone with taking a choice, as Keyland has it. Fifty moves each without a capture is our rule. Keyland's single combat between two last pieces is left out.
+- **Sáhkku:** one version of many, from Alan Borvo (2001). Throwing three X's to begin is left out. That a die must be used if it can be, and the end after 120 throws each, are ours. Sleeping soldiers are laid on their sides here so that they are easy to tell.
 - **Tâb:** four rows of nine. Four palm sticks: 1 (a tâb), 2, 3, 4, or 6 for no white face; a tâb, 4 or 6 throws again. A piece needs a tâb to start. Pieces run along their own row, back along the next, out along the third, then round the two middle rows; once in its life a piece may go through the enemy's home row instead, and it cannot move there while its owner has pieces at home. Landing on an enemy piece takes it; you may not land on your own. Each throw is moved at once, and Lane's stacking is left out. Taking every enemy piece wins; after 150 throws each the side with more pieces wins (house rule).
 - **Morabaraba:** Mind Sports South Africa's rules on the board with diagonals: twelve cows each, mills along any line including the diagonals, flying at three, and a draw when both sides have three and no cow is shot in ten moves each. The rule that a broken mill cannot be remade at once is left out, and a mill always shoots.
 

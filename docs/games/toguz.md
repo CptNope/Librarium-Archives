@@ -4,7 +4,7 @@
 
 **Wing VI · Games of the World** · traditional · Kyrgyzstan and Kazakhstan
 
-[← Nard](nard.md) · [All games](README.md) · [Tangram →](tangram.md)
+[← Nard](nard.md) · [All games](README.md) · [Dablot Prejjesne →](dablot.md)
 
 | | |
 | --- | --- |

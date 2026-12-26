@@ -188,6 +188,26 @@ The patent and Wikipedia's card counts agree on the 1906 pack, and Wikipedia giv
 - [Touring](https://healthy.uwaterloo.ca/museum/VirtualExhibits/CardGames/Touring/index.html), University of Waterloo, Elliott Avedon Museum and Archive of Games
 - [Touring, 1947 rules](https://www.houseofgames.ca/Rules/Touring_1958_Rules.html), Parker Brothers, at House of Games
 
+## Hare and Hounds, Dablot, Sáhkku and Komikan (0.98.0)
+
+| Claim | Source |
+| --- | --- |
+| Hare and Hounds: the officers' journal of August 1886; Lucas in La Nature, 1887; Louis Dyen, a retired officer; eleven points, twenty-two lines; three brigades and an army corps; a win for the three in at most twelve moves; the computer study of 2021 | Piette, Rougetet, Crist and others, *A Ludii analysis of the French Military Game* |
+| Hare games in Scandinavia and the Baltic; older boards of the kind, some perhaps medieval, with no rules known | Ludii, Haretavl, after Michaelsen (2014); Wikipedia, Hare games |
+| Dablot: Frostviken; the plank, thirty squares and 72 points; twenty-eight soldiers, prince and king; the colours and rings; no promotion; who may take whom; smaller boards without a prince | Michaelsen (2010), on Keyland (1921) |
+| Dablot: taking the king may win, by agreement, on a board of 41 points | Michaelsen (2010), on Wiklund (1892) |
+| Dablot: the Sámi and the landowner's party; taking compulsory in modern play | Wikipedia, Dablot Prejjesne |
+| Dablot: thought to be no longer played in 2010; a network for Sámi board games since 2018, with sets that can be printed | Michaelsen (2010); Hnefatafl forum, quoting Mikkel Berg-Nordlie |
+| Sáhkku: from Lyngen to Pechenga; the first mention of 1841; the board of 1876; dice described in 1673; condemned by preachers; the losses of 1944 and 1945; play in secret in the 1960s; the revival, and cups since 2018 at Oslo and Unjárga | Wikipedia, Sáhkku |
+| Sáhkku: the rules here | Ludii, Sáhkku, after Borvo (2001) |
+| Komikan: Mapuche, Chile; twelve dogs and a puma; perhaps the same game as adugo | Ludii, Komikan, after Matus (1918–19); Wikipedia, Adugo |
+
+What we could not settle. Hare and Hounds is far older as an idea than as this board, so the date is that of the first account of it. Sáhkku has no single set of rules: we follow one published version and say so on the placard. Matus has the puma take every dog; we stop at five, as at Adugo. Lucas's twelve moves agree with our own solver.
+
+- [A Ludii analysis of the French Military Game](https://ludii.games/publications/BGS2021-1.pdf); [Hare games](https://en.wikipedia.org/wiki/Hare_games), Wikipedia; [Haretavl](https://ludii.games/details.php?keyword=Haretavl), Ludii
+- [Dablo: a Sámi game](http://aagenielsen.dk/michaelsen/dablo_a_sami_game.pdf), Peter Michaelsen; [Dablot Prejjesne](https://en.wikipedia.org/wiki/Dablot_Prejjesne), Wikipedia; [Tafl in Sápmi](http://w.aagenielsen.dk/hnefataflforum/phpBB3/viewtopic.php?t=109), Hnefatafl forum
+- [Sáhkku](https://en.wikipedia.org/wiki/S%C3%A1hkku), Wikipedia; [Sáhkku](https://ludii.games/details.php?keyword=Sahkku) and [Komikan](https://ludii.games/details.php?keyword=Komikan), Ludii
+
 ## Crokinole and Carrom (0.97.0)
 
 | Claim | Source |

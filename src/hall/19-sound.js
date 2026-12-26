@@ -136,7 +136,7 @@ const HOTSEAT = new Set(['gin', 'ecarte', 'scopa', 'cassino', 'conquian', 'pique
   // the games everybody knows
   'noughts', 'shutbox', 'roulette', 'lotto', 'craps', 'crown', 'sicbo', 'pig', 'baccarat', 'briscola', 'truco', 'canasta',
   // boards and pencils
-  'asalto', 'agon', 'fourrow', 'bulls', 'sugoroku', 'hope', 'crokinole', 'carrom']);
+  'asalto', 'agon', 'fourrow', 'bulls', 'sugoroku', 'hope', 'crokinole', 'carrom', 'hares', 'dablot', 'sahkku']);
 // (At Faro a second punter may be a friend; alone at the table there is nobody to choose.)
 const friendOn = g => HOTSEAT.has(g.id) && ((store.opponent || {})[g.id] === 'friend') && !(g.playersDefault && playersChosen(g).n < 2);
 /* Tables where the number of players is chosen (an engine with maxPlayers): how many play, and for each seat

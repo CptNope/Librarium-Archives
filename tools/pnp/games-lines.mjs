@@ -76,7 +76,7 @@ function adugoBoard() {
   const at = i => { if (i < 25) { const r = (i / 5) | 0, c = i % 5; return [m + c * sp, m + (6 - r) * sp]; } const [r, c] = [[5, 1], [5, 2], [5, 3], [6, 0], [6, 2], [6, 4]][i - 25]; return [m + c * sp, m + (6 - r) * sp]; };
   const segs = []; for (const l of R.adugo.LINES) for (let k = 0; k + 1 < l.length; k++) segs.push([at(l[k]), at(l[k + 1])]);
   const dots = Array.from({ length: 31 }, (_, i) => at(i));
-  const extra = [...Array(15).keys()].filter(i => i !== 12).map(i => ghost(...at(i), 10, '#8a8a8a')).join('') + ghost(...at(12), 13, RED) + text(m + 2 * sp, m - 7, 'the den', 4.2);
+  const extra = [...Array(15).keys()].filter(i => i !== 12).map(i => ghost(...at(i), 10, '#8a8a8a')).join('') + ghost(...at(12), 13, RED) + text(at(17)[0] + 6, at(17)[1] - 6, 'P', 5) + text(m + 2 * sp, m - 7, 'the den', 4.2);
   return B.lines({ w, h, segs, dots, extra, r: 2.2 });
 }
 // Toguz Korgool: two rows of nine holes, numbered from each player's left, and the two kazans between them.
@@ -254,7 +254,7 @@ export const GAMES = {
   adugo: {
     players: 'For two players',
     board: adugoBoard,
-    boardNote: 'The dogs start on the fourteen grey points, the jaguar on the red one; the den is the triangle at the top.',
+    boardNote: 'The dogs start on the fourteen grey points, the jaguar on the red one; the den is the triangle at the top. The point marked P is for the puma of Komikan.',
     pieces: () => [{ label: 'The jaguar', d: 24, items: [disc(24, 'yellow', 'J', { size: 11, dy: -1.5, weight: 700, sub: 'jaguar' })] }, { label: 'Dogs: 14', d: 20, items: repeat(14, disc(20, 'light', '', { sub: 'dog' })) }],
     needs: ['Nothing else (or fourteen pale pebbles and one dark stone)'],
     rules: [
@@ -262,6 +262,7 @@ export const GAMES = {
       'Pieces move along a line to the next empty point, the den\'s lines included. Diagonals run only through some points.',
       'The jaguar takes a dog by jumping over it along a line to the empty point just beyond, and may go on jumping, taking a dog each time, as long as it can. Taking is never compulsory. Dogs never take.',
       'The jaguar wins by taking five dogs. The dogs win by hemming the jaguar in so it cannot move.',
+      'Komikan, the Mapuche game: use the jaguar as a puma, starting on P, and twelve dogs, leaving the two points on either side of the middle empty. The rest is the same.',
     ],
   },
   sholo: {

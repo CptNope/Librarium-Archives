@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.98.0: hounds, dablot and sáhkku
+
+- **Hare and Hounds** (Wing IV), the French Military Game of 1886: three hounds, one hare, eleven points. Play either side. The Scribe has the whole game worked out, so at Sharp its hounds never lose.
+- **Dablot Prejjesne** (Wing VI), a Sámi war game written down at Frostviken in 1921: thirty pieces a side on 72 points, where no piece can take one above its own rank. Take the king to win, or play the long game and take everyone.
+- **Sáhkku** (Wing VI), from the Sámi of the Arctic coast: fifteen soldiers a side, all asleep until an X wakes them, three stick dice, and a king who serves whoever reached him last.
+- **Komikan**, a Mapuche hunt from Chile with a puma and twelve dogs, joins the Adugo table.
+- All with print and play, and online. Karuta, the last game on the list, will come by itself: it needs its hundred poems.
+
 ## 0.97.1: music for Wing VII
 
 - **Wing VI's second piece** stopped short at exactly one minute, in full flow. Suno had made it that way, so there was no longer original to go back to. A new second take of 3:15 replaces it.
