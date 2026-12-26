@@ -8,7 +8,7 @@
 
 | | |
 | --- | --- |
-| In the Archives | Playable against the Scribe |
+| In the Archives | Playable against the Scribe, or with a friend online |
 | Rules | Still played |
 | How we know them | Still played |
 | Family | [Games of touch](README.md#games-of-touch) |
@@ -81,7 +81,7 @@ flowchart TD
 
 ### Rule choices
 
-- **Karuta:** the regulations of the All Japan Karuta Association for taking, faults, sending and what cancels out, with a fault counted once for each poem. The poem comes up on the screen a syllable at a time, at about the pace of a reader; there is no voice yet. Ours are the match of ten, with ten poems read whose cards are not on the mat; the unhurried match; the Not on the mat button; both sides' cards facing you; two long rows a side on a wide screen, or one for the match of ten, where the regulations have three; and touches within 40 thousandths of a second counted as together. A match is against the Scribe: it is not offered online or for two at one screen. The kana are in the historical spelling, with the voicing marks that competition cards leave out. The English line for each poem was written for the hall.
+- **Karuta:** the regulations of the All Japan Karuta Association for taking, faults, sending and what cancels out, with a fault counted once for each poem. The poem comes up on the screen a syllable at a time, at about the pace of a reader; there is no voice yet. Ours are the match of ten, with ten poems read whose cards are not on the mat; the unhurried match; the Not on the mat button; both sides' cards facing you; two long rows a side on a wide screen, or one for the match of ten, where the regulations have three; and touches within 40 thousandths of a second counted as together. Two people can play online, each hearing the poem on their own device; a card nobody takes is then read again later, which is ours too. It is not offered for two at one screen. The unhurried match is unhurried only against the Scribe. The kana are in the historical spelling, with the voicing marks that competition cards leave out. The English line for each poem was written for the hall.
 
 ### Match
 
@@ -99,7 +99,7 @@ Chosen at the table under Options. Changing it restarts the game.
 | --- | --- |
 | The Scribe | Gentle, Fair or Sharp (see [the Scribe](../scribe.md#levels)) |
 | Pass-and-play with a friend | No |
-| Online with friends | No |
+| Online with friends | Yes, for 2 people, on their own devices (see [Online play](../online.md)) |
 | Undo | No |
 | Hint | Yes |
 | Saved and resumed | Yes |

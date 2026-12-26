@@ -43,6 +43,7 @@ async function startGame(ex) {
   if (!on) delete g.people; // the seats people played online, at a table for three or four, stay online
   if (g.maxPlayers) { g.players = on ? on.n : seats ? seats.length : playersChosen(g).n; g.names = null; } // online, the room's count (its names come with the state)
   if (seatedHere(g) && !on) { g.names = null; if (seats) g.people = seats.map(k => k !== 'scribe'); } // friends here: every seat by its name, as online
+  if ('online' in g) g.online = !!on; // engines that play a little differently online: not after leaving the room
   play.view = 0; // the seat whose hand this screen shows (it changes hands at a card table with friends here)
   g.init();
   if (seats && PASS_FOUR.has(g.id)) { // the rules name each army by its colour; the hall names a Scribe's as such

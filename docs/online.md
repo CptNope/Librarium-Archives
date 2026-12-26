@@ -2,11 +2,11 @@
 
 Friends can play a table together from their own phones or computers: two people at most tables, and up to eight at the biggest. One opens a room, at the **Augur's Desk** by the entrance or at a table, and the others join it with the room's six-letter code or a link. The game itself is kept on a small server on Cloudflare's free plan. The server throws the dice, deals the cards, checks every move against the rules, and sends each player the game as they may see it. The Scribe plays any seat no person takes, on the server.
 
-Online play is offered at 135 tables, every one but the six puzzles for one (Patience, Peg Solitaire, Tangram, the Icosian Game, the Fifteen Puzzle and the Tower of Hanoi):
+Online play is offered at 136 tables, every one but the six puzzles for one (Patience, Peg Solitaire, Tangram, the Icosian Game, the Fifteen Puzzle and the Tower of Hanoi):
 
 | Who plays | Tables |
 | --- | --- |
-| Two people | 55 boards: Hare and Hounds, Dablot, Sáhkku, Crokinole, Carrom, Asalto, Agon, Four in a Row, Noughts and Crosses, Nim, Kayles, Sprouts and Sim, the chess family, Go, both draughts, Shogi, the tafl games, the mancala games (Toguz Korgool and Sungka among them), Morris, Dara, Sixteen Soldiers, Surakarta and the rest, **Kriegspiel**, where neither player sees the other's pieces, **Adugo**, where one player takes the jaguar and the other the dogs, **Fox and Geese**, where one player takes the fox and the other the geese, **L'Attaque**, where each army's ranks stay on its own device until a fight shows them, and **Salvo**, where each fleet stays on its own device until it is hit. **Bulls and Cows**, where each secret number stays on its own device until the end, and the server gives the answers. Eleven race games: Ur, Senet, Mehen, Hounds and Jackals, Liubo, Duodecim scripta, Tables, Nard, Tâb, Zohn Ahl and Puluc. **Shut the Box**, **Pig**, **Craps**, **Crown and Anchor**, **Sic Bo**, **Roulette** and **Lotto**, where the server throws the dice, spins the wheel and draws the numbers. Twelve card tables, where each hand stays on its own device: **Gin Rummy**, **Touring**, **Écarté**, **Conquian**, **Piquet**, **Koi-koi**, **Tarocchi**, **Bézique**, **Baccarat**, **Briscola**, **Truco** and **Canasta** |
+| Two people | 56 boards and races: Karuta, Hare and Hounds, Dablot, Sáhkku, Crokinole, Carrom, Asalto, Agon, Four in a Row, Noughts and Crosses, Nim, Kayles, Sprouts and Sim, the chess family, Go, both draughts, Shogi, the tafl games, the mancala games (Toguz Korgool and Sungka among them), Morris, Dara, Sixteen Soldiers, Surakarta and the rest, **Kriegspiel**, where neither player sees the other's pieces, **Adugo**, where one player takes the jaguar and the other the dogs, **Fox and Geese**, where one player takes the fox and the other the geese, **L'Attaque**, where each army's ranks stay on its own device until a fight shows them, and **Salvo**, where each fleet stays on its own device until it is hit. **Bulls and Cows**, where each secret number stays on its own device until the end, and the server gives the answers. Eleven race games: Ur, Senet, Mehen, Hounds and Jackals, Liubo, Duodecim scripta, Tables, Nard, Tâb, Zohn Ahl and Puluc. **Shut the Box**, **Pig**, **Craps**, **Crown and Anchor**, **Sic Bo**, **Roulette** and **Lotto**, where the server throws the dice, spins the wheel and draws the numbers. Twelve card tables, where each hand stays on its own device: **Gin Rummy**, **Touring**, **Écarté**, **Conquian**, **Piquet**, **Koi-koi**, **Tarocchi**, **Bézique**, **Baccarat**, **Briscola**, **Truco** and **Canasta** |
 | As many as at one screen (see [Choosing how many sit at the table](#choosing-how-many-sit-at-the-table)) | **Chinese checkers** (2, 3, 4 or 6), **Halma** (2 or 4), **Dots and Boxes** (2 to 4); the Game of the Goose, the Game of Hope, Sugoroku, Snakes and Ladders, the Mansion of Happiness, the Checkered Game of Life, Ludo, Hazard, Patolli and the Landlord's Game (2 to 4); **Pachisi** and **Yut Nori** (2, or 4 in two teams); **Dominoes**, **Scopa**, **Cassino**, **Cribbage** and **Pinochle** (2 to 4, four in partnerships); **Primero** (2 to 6); **Faro** (up to six punters against the bank); **Hearts**, **Poker**, **Vingt-et-un** and **Liar's Dice** (3 to 6), **Durak** (2 to 6), **Pope Joan** and **Nain Jaune** (3 to 8); **Bell and Hammer** (2 to 6) |
 | Tables for three or four (see [Tables for three or four](#tables-for-three-or-four)) | **Contract Bridge**, **Spades**, **Whist**, **Euchre**, **Karnöffel** and **Ma Diao** for four; **Skat**, **Ombre** and **Ganjifa** for three; the boards for four, **Chaturaji** and **Four Seasons Chess**; and **Mahjong** |
 
@@ -54,7 +54,7 @@ An online game's file is **sealed**: the server compresses the whole game, both 
 | **Leave the table**, or **Leave the room** in Options | You give up your seat, and your friend is told |
 
 - **The far seat.** The friend who joins sits across the table: their camera looks from the other side, and the messages are turned round for them ("You capture…", "Your friend throws…").
-- **At a card table, your hand is always the near one.** The card tables are laid out from each player's own seat (`ME()`), so the friend's view stays on the near side, with their own hand in front of them (`SEAT_LAID` in `src/hall/23b-online.js`, the same tables as `VIEWS`).
+- **At a card table, your hand is always the near one.** The card tables are laid out from each player's own seat (`ME()`), so the friend's view stays on the near side, with their own hand in front of them (`SEAT_LAID` in `src/hall/23b-online.js`, the same tables as `VIEWS`, and Karuta, whose own cards lie nearest each player).
 - **What the other player did stays on screen.** Their move's note is shown, then kept above "Waiting for your friend…" or your own prompt. At the end of a hand both players read the scores, once.
 - **Dice.** Each player throws for themselves with the Throw button, and the server throws the dice. Neither page can choose or change a throw.
 - **A dropped connection.** The page tries again by itself. A reload with the link, or typing the code again, comes back to the same seat: each seat has a token, kept in that browser. The other player is told when their friend drops and comes back.
@@ -186,12 +186,26 @@ Each card table lists, in `VIEWS` in `server/referee.mjs`, where its cards can b
 
 On the page, a card back is drawn as a card with a back on both sides (`crCard` with a negative card). The two card tables draw your own hand face up from either seat: `ME()` is the seat at this screen.
 
+### A race on two clocks
+
+At Karuta both players act at once, and the first hand wins. If the server went by when a message arrived, the better connection would win. So each page runs the reading by its own clock, and a touch is sent with the moment it was made, in thousandths of a second from the start of the poem.
+
+1. You touch the card at 3.00 seconds. Your page sends `aim: {at, card, t: 3000}` (`at` is the number of the poem).
+2. The server doesn't yet know what your friend's hand did up to then, so it sends their page `ask`, with a time and no card. Their page says nothing to them. When its own reading passes that time, it answers `aim: {at, still}`. If they had touched before, that touch has already been sent.
+3. Now both hands are known. The server settles the poem (`judge` in `src/rules/karuta.js`) and sends both pages one `race` move, with every touch that counted. Within 40 thousandths of a second is a tie, and goes to the side the card lies on.
+
+- **A lost connection** holds a poem up for about five seconds. After that, the server no longer takes a word about so long ago (`RACE_LAG`), and the touch stands. The next poem waits until both players have pressed **Next poem**.
+- **What a page may claim.** A touch can't be made in the future, nor more than five seconds before it was heard of, nor before something the page has already said. Within those limits the server takes the page's word for the time, so someone who changed their page could cheat a friend by a few seconds. So could someone who looks inside the page for the rest of the poem, which it has from the start.
+- **A fault** is told only to the player who made it, until the poem is settled.
+- **A saved game** carried on begins its poem again.
+
 ### Messages
 
 | From the page | Meaning |
 | --- | --- |
 | `{t:'throw'}` | Throw the dice (when it is your turn to throw) |
 | `{t:'choose', i}` | The move at place `i` in the list you were offered |
+| `{t:'choose', aim}` | A shot at Crokinole or Carrom, or a word about the poem being read at Karuta (see [A race on two clocks](#a-race-on-two-clocks)) |
 | `{t:'pass'}` | Pass, at a table where you may |
 | `{t:'again'}` | A new game of the same, once this one is over |
 | `{t:'propose', game, variant, toggles}` | Suggest a game (a Augur's Desk room only) |
@@ -211,7 +225,7 @@ On the page, a card back is drawn as a card with a back on both sides (`crCard` 
 | `proposal` | The suggestion on the table (or none), and who `declined` or `withdrew` the last |
 | `saved` | Your saved game: the sealed text, with the game, your seat and when |
 | `chat` | A chat message, to everyone in the room: `msg` is `{id, seat, gameSeat, text, at}`, with the writer's room `seat`, their `gameSeat` once a game is on, the cleaned `text` and the time (`at`, in milliseconds) |
-| `events` | What happened, in order: `roll`, `move` (with the state before and after), `turn` (whose, and your moves if yours), `skip`, `nomove`, `over` |
+| `events` | What happened, in order: `roll`, `move` (with the state before and after), `turn` (whose, and your moves if yours), `skip`, `nomove`, `over`; and at Karuta `ask`, to one page alone |
 | `presence`, `left` | Someone's connection dropped or came back, or they left: their room `seat`, their `gameSeat` once a game is on, and the roster |
 | `error` | A move out of turn or not offered: refused, and a fresh `snapshot` follows. A chat message sent too fast is refused with `about: 'chat'` |
 | `full`, `gone`, `replaced` | Every seat in the room is taken; there is no such room; this seat was opened in another tab |
@@ -260,4 +274,5 @@ Figures from Cloudflare's [Durable Objects pricing](https://developers.cloudflar
 
 ## What comes next
 
+- **A reader's voice at Karuta.**
 - **Matchmaking.** Rooms are private: there's no list of open rooms or of people waiting.
