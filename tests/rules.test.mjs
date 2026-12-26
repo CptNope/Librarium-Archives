@@ -2882,7 +2882,7 @@ test('Patience: the Hint player keeps all 52 cards in play and sometimes wins', 
  * The hall saves an engine's plain data fields as JSON and restores them over a
  * fresh init(). Every game that offers saving must come back exactly. */
 
-const SAVED = ['hares', 'dablot', 'crokinole', 'carrom', 'asalto', 'agon', 'fourrow', 'bulls', 'belote', 'canasta', 'teenpatti', 'doudizhu', 'oldmaid', 'eights', 'briscola', 'truco', 'craps', 'crown', 'sicbo', 'pig', 'baccarat', 'noughts', 'shutbox', 'roulette', 'lotto', 'sprouts', 'tangram', 'icosian', 'nim', 'kayles', 'sim', 'hanoi', 'fifteen', 'hearts', 'pinochle', 'skat', 'karnoffel', 'ombre', 'conquian', 'cassino', 'chess', 'xiangqi', 'janggi', 'makruk', 'shatranj', 'chaturanga', 'lewischess', 'courier', 'rithmo', 'whist', 'piquet', 'bezique', 'scopa', 'euchre', 'patience', 'draughts', 'tablut', 'halma', 'reversi', 'idraughts', 'hnefatafl',
+const SAVED = ['karuta', 'hares', 'dablot', 'crokinole', 'carrom', 'asalto', 'agon', 'fourrow', 'bulls', 'belote', 'canasta', 'teenpatti', 'doudizhu', 'oldmaid', 'eights', 'briscola', 'truco', 'craps', 'crown', 'sicbo', 'pig', 'baccarat', 'noughts', 'shutbox', 'roulette', 'lotto', 'sprouts', 'tangram', 'icosian', 'nim', 'kayles', 'sim', 'hanoi', 'fifteen', 'hearts', 'pinochle', 'skat', 'karnoffel', 'ombre', 'conquian', 'cassino', 'chess', 'xiangqi', 'janggi', 'makruk', 'shatranj', 'chaturanga', 'lewischess', 'courier', 'rithmo', 'whist', 'piquet', 'bezique', 'scopa', 'euchre', 'patience', 'draughts', 'tablut', 'halma', 'reversi', 'idraughts', 'hnefatafl',
   'jungle', 'mutorere', 'oware', 'kalah', 'go', 'morris', 'morabaraba', 'brandubh', 'foxgeese', 'dotsboxes', 'alquerque', 'konane', 'fanorona', 'shogi', 'bao', 'chinese', 'hex', 'gomoku', 'seega', 'baghchal', 'latrunculi', 'mahjong', 'surakarta', 'dara', 'adugo', 'toguz', 'sholo', 'sungka'];
 const dataFields = g => {
   const out = {}, d = Object.getOwnPropertyDescriptors(g);
@@ -5312,6 +5312,30 @@ test('Sáhkku: sleeping and waking, the round, taking, and the king who changes 
 });
 test('Komikan: a puma beyond the middle, twelve dogs, and five to win', () => {
   const G = rules.adugo; for (const v of ['kdogs', 'kpuma']) { G.setVariant(v); G.init(); assert.equal(G.b.filter(x => x === 1 || x === 2).length, 13); assert.ok(/puma/.test(G.rules.join(' ')) && !/The jaguar/.test(G.rules.join(' '))); } G.setVariant('dogs'); G.init(); assert.ok(/fourteen/.test(G.rules[0]));
+});
+test('Karuta: a hundred poems whose readings agree with their kana, told apart as players tell them', () => {
+  const P = rules.karuta.POEMS, G = rules.karuta; assert.equal(P.length, 100); const n = {};
+  P.forEach((p, i) => {
+    const L = p.syl.map(l => l.length); assert.equal(L.length, 5); assert.equal(L[0] + L[1] + L[2], [...p.up].length, `poem ${i + 1}, the opening`); assert.equal(L[3] + L[4], [...p.low].length, `poem ${i + 1}, the closing`);
+    assert.equal(p.syl.map(l => l.join('')).join('/').toLowerCase(), p.read.join('/').toLowerCase()); assert.ok(p.says.length > 30 && p.poet);
+    let k = 1; while (P.some((q, j) => j !== i && p.key.slice(0, k).every((x, h) => q.key[h] === x))) k++; n[k] = (n[k] || 0) + 1;
+  });
+  assert.deepEqual(n, { 1: 7, 2: 42, 3: 37, 4: 6, 5: 2, 6: 6 }, 'the deciding syllables, as players count them'); assert.equal(new Set(P.map(p => p.low)).size, 100);
+  for (const p of [0, 57]) { let was = 0; for (let k = 1; k <= G.length(p); k++) { const t = G.moment(p, k); assert.ok(t > was); assert.equal(G.heard(p, t), k); assert.equal(G.heard(p, t - 1), k - 1); was = t; } }
+});
+test('Karuta: who was first, faults, what cancels out, and the end', () => {
+  const G = rules.karuta, set = (a, b, poem, foe = []) => { G.setVariant('short'); G.init(); G.mat = [a.slice(), b.slice()]; G.order = [poem, ...Array.from({ length: 40 }, (_, i) => 50 + i)]; G.at = 0; G.poem = poem; G.stage = 'read'; G.foe = foe.map(([t, card]) => ({ t, card })); }, touch = (card, t) => G.apply({ pl: 0, kind: 'touch', card, t }), n = () => [G.count(0), G.count(1)];
+  G.setVariant('full'); G.init(); assert.deepEqual([G.count(0), G.count(1), G.order.length], [25, 25, 100]); G.setVariant('short'); G.init(); assert.deepEqual([G.count(0), G.count(1), G.order.length], [10, 10, 30]); assert.ok(G.mat.flat().every(c => G.order.includes(c)));
+  set([1, 2, 3], [4, 5, 6], 1, [[5000, 1]]); touch(1, 4000); assert.deepEqual(n(), [2, 3]); assert.equal(G.stage, 'after');
+  set([1, 2, 3], [4, 5, 6], 1, [[4000, 1]]); let r = touch(1, 4300); assert.deepEqual(n(), [3, 2], 'the Scribe first, and a card sent to you'); assert.equal(r.sent.length, 1); assert.equal(G.side(1), -1);
+  set([1, 2, 3], [4, 5, 6], 1, [[4000, 1]]); touch(1, 4030); assert.equal(G.taken[0], 1, 'together, on your side: yours'); set([1, 2, 3], [4, 5, 6], 4, [[4000, 4]]); touch(4, 3980); assert.equal(G.taken[1], 1, 'together, on the Scribe\'s: the Scribe\'s');
+  set([1, 2, 3], [4, 5, 6], 4); touch(4, 100); assert.equal(G.stage, 'send'); assert.deepEqual(G.legal(0).map(m => m.card), [1, 2, 3]); G.apply(G.legal(0)[1]); assert.deepEqual(n(), [2, 3]); assert.equal(G.side(2), 1);
+  set([1, 2, 3], [4, 5, 6], 4, [[9000, 4]]); r = touch(6, 100); assert.deepEqual(G.fault, [0, 0]); assert.ok(r.followUp); r = touch(2, 200); assert.deepEqual(G.fault, [1, 0], 'the wrong side'); touch(3, 300); assert.deepEqual(G.fault, [1, 0], 'one fault a poem'); touch(4, 400); assert.equal(G.stage, 'after', 'the card you may send and the one you are owed cancel out'); assert.deepEqual(n(), [3, 2]);
+  set([1, 2, 3], [4, 5, 6], 9); touch(2, 100); assert.deepEqual(n(), [4, 2], 'its card is not on the mat'); set([1, 2, 3], [4, 5, 6], 9, [[500, 5]]); G.apply({ pl: 0, kind: 'pass' }); assert.equal(G.stage, 'send', 'a fault of the Scribe\'s');
+  set([1, 2, 3], [4, 5, 6], 1, [[500, 5], [900, 1]]); r = G.apply({ pl: 0, kind: 'late', t: 600 }); assert.equal(G.fault[1], 1); assert.ok(r.followUp); G.apply({ pl: 0, kind: 'late', t: 950 }); assert.deepEqual(n(), [2, 3], 'taken by the Scribe from your side, less its fault'); assert.equal(G.stage, 'after');
+  set([1], [4, 5, 6], 1); touch(1, 100); assert.equal(G.result(0).winner, 0); set([1, 2], [4], 4, [[100, 4]]); G.apply({ pl: 0, kind: 'late', t: 150 }); assert.equal(G.result(0).winner, 1); set([1], [4, 5], 4); touch(4, 100); G.apply(G.legal(0)[0]); assert.equal(G.result(0).winner, 0, 'the last card sent across');
+  for (const v of ['short', 'calm', 'full']) for (const lv of ['gentle', 'fair', 'sharp']) { rules.setLevel(lv); G.setVariant(v); G.init(); let k = 0; while (!G.over) { assert.ok(k++ < 900); const all = new Set(G.mat.flat().filter(c => c !== null)); assert.equal(all.size, G.count(0) + G.count(1)); G.apply(G.aiPlan(0)[0]); } }
+  G.order = Array.from({ length: 100 }, (_, i) => i); G.at = 0; assert.equal(G.decides(16), 3 - 1); G.order = [16]; assert.equal(G.decides(16), 1, 'fewer syllables as fewer poems are left'); G.setVariant('short'); rules.setLevel('fair');
 });
 test('the counts on the front page agree with the hall', async () => {
   const { readFileSync } = await import('node:fs'), read = f => readFileSync(new URL('../' + f, import.meta.url), 'utf8');

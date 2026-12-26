@@ -22,6 +22,7 @@ function moveText(g, m) {
   if (m.label) return m.label;
   // Kriegspiel: only one's own moves, and never at one screen shared by two (the list is seen by both).
   if (g.id === 'kriegspiel' && (m.hidden || m.pl !== ME() || (play.hotseat && !play.online))) return 'a move, unseen';
+  if (g.id === 'karuta') return m.kind === 'late' ? 'the Scribe is first' : (m.kind === 'send' ? 'sends ' : '') + g.POEMS[m.card].read[3];
   if (m.pass) return 'Pass';
   if (g.id === 'idraughts') return [m.from, ...m.path].map(idNumber).join(m.caps.length ? '×' : '–') + (m.crown ? ', crowned' : ''); // the board's own numbers, as the FMJD writes them
   if (g.id === 'hex') { const n = g.n; return 'abcdefghijk'[m.at % n] + (((m.at / n) | 0) + 1); }
@@ -312,6 +313,7 @@ $('#lm-scene').addEventListener('pointerdown', () => hudMenu(false)); // a touch
 function layoutHud() {
   const w = root.clientWidth || innerWidth, h = root.clientHeight || innerHeight, compact = w <= 720 || h <= 500;
   if (root.classList.contains('lm-compact') !== compact) { root.classList.toggle('lm-compact', compact); if (!compact) hudMenu(false); }
+  root.classList.toggle('lm-race', mode === 'play' && !!play.game.race && w > h); // the words of the poem in one wide, low panel
   root.classList.toggle('lm-flickside', mode === 'play' && !!play.game.flick && w > h * 1.2); // the aiming panel stands beside the board, not over your own disc
   // The bar of wings and exhibits along the bottom: the placard, the index, the passport and the walking pad sit above it.
   if (!rail.hidden) { const app = root.getBoundingClientRect(); root.style.setProperty('--rail-h', Math.round(app.bottom - rail.getBoundingClientRect().top) + 'px'); }
@@ -541,6 +543,7 @@ function offer(moves, text, raw) {
   $('#lm-passBtn').disabled = !(play.game.canPass || moves.some(m => m.pass));
   highlight(moves);
   if (play.game.flick && moves[0]) flickStart(moves[0]);
+  if (play.game.race) raceStart();
   setMsg(turnName(), text, raw);
   refreshAids();
   coachCheck();

@@ -994,9 +994,9 @@ const STOPS = [
     eyebrow: 'Wing VI · Librarium Archives', status: null, begin: 'mutorere',
     body: [
       'The other wings follow one long road, from Egypt and Mesopotamia through Europe to the shop shelf. But play has many homelands. This wing gathers games from the Pacific, Africa, Asia and the Americas: some ancient, some first written down by visitors, most still played today.',
-      'All thirty-seven tables are open: Mū tōrere from Aotearoa New Zealand, Shogi, Gomoku, Sugoroku and Hanafuda from Japan, Ganjifa from Mughal India, Ma Diao, Tien Gow, Sic Bo, Dou Dizhu and Jungle from China, Teen Patti and Carrom from India, Zohn Ahl from the Kiowa, Puluc from the Maya, Liar\'s Dice from the Andes, Generala from Latin America, Truco from Argentina and Uruguay, Adugo from the Bororo of Brazil, Nard from Iran and the Caucasus, Toguz Korgool from Kyrgyzstan, Makruk from Thailand, Bagh-chal from Nepal, Sixteen Soldiers from Sri Lanka and Bangladesh, Sungka from the Philippines, Surakarta from Java, Kōnane from Hawaiʻi, Yut Nori and Janggi from Korea, Fanorona from Madagascar, Bao from the Swahili coast, Morabaraba from southern Africa, Dara from Nigeria and Niger, Seega and Tâb from Egypt, and Dablot and Sáhkku from the Sámi of the far north.'
+      'All thirty-eight tables are open: Mū tōrere from Aotearoa New Zealand, Shogi, Gomoku, Sugoroku, Hanafuda and Karuta from Japan, Ganjifa from Mughal India, Ma Diao, Tien Gow, Sic Bo, Dou Dizhu and Jungle from China, Teen Patti and Carrom from India, Zohn Ahl from the Kiowa, Puluc from the Maya, Liar\'s Dice from the Andes, Generala from Latin America, Truco from Argentina and Uruguay, Adugo from the Bororo of Brazil, Nard from Iran and the Caucasus, Toguz Korgool from Kyrgyzstan, Makruk from Thailand, Bagh-chal from Nepal, Sixteen Soldiers from Sri Lanka and Bangladesh, Sungka from the Philippines, Surakarta from Java, Kōnane from Hawaiʻi, Yut Nori and Janggi from Korea, Fanorona from Madagascar, Bao from the Swahili coast, Morabaraba from southern Africa, Dara from Nigeria and Niger, Seega and Tâb from Egypt, and Dablot and Sáhkku from the Sámi of the far north.'
     ],
-    facts: [['Tables', 'Mū tōrere, Shogi, Gomoku, Sugoroku, Hanafuda, Ganjifa, Ma Diao, Tien Gow, Sic Bo, Teen Patti, Carrom, Dou Dizhu, Jungle, Zohn Ahl, Puluc, Liar\'s Dice, Truco, Generala, Adugo, Nard, Toguz Korgool, Makruk, Bagh-chal, Sixteen Soldiers, Sungka, Surakarta, Kōnane, Yut Nori, Janggi, Fanorona, Bao, Morabaraba, Dara, Seega, Tâb, Dablot Prejjesne, Sáhkku']],
+    facts: [['Tables', 'Mū tōrere, Shogi, Gomoku, Sugoroku, Hanafuda, Karuta, Ganjifa, Ma Diao, Tien Gow, Sic Bo, Teen Patti, Carrom, Dou Dizhu, Jungle, Zohn Ahl, Puluc, Liar\'s Dice, Truco, Generala, Adugo, Nard, Toguz Korgool, Makruk, Bagh-chal, Sixteen Soldiers, Sungka, Surakarta, Kōnane, Yut Nori, Janggi, Fanorona, Bao, Morabaraba, Dara, Seega, Tâb, Dablot Prejjesne, Sáhkku']],
   },
   { id: 'mutorere', wing: 6, title: 'Mū tōrere', date: 'first described in 1917', rail: 'Mū tōrere',
     eyebrow: 'Aotearoa New Zealand · Māori', status: ['known', 'Still played'], game: 'mutorere',
@@ -1040,6 +1040,16 @@ const STOPS = [
     ],
     facts: [['Cards', '48, four for each month'], ['Kinds', 'Brights, animals, ribbons, plain'], ['Maker', 'Nintendo, founded 1889 for hanafuda'], ['Game here', 'Koi-koi, for two']],
     build: buildKoikoi },
+  { id: 'karuta', wing: 6, title: 'Karuta', short: 'Karuta (the Hundred Poems)', date: 'competitions since 1904 CE', rail: 'Karuta',
+    eyebrow: 'Japan · Hyakunin Isshu', status: ['known', 'Still played'], game: 'karuta',
+    body: [
+      'Someone reads a poem aloud. Two players kneel over fifty cards, each with the last words of a poem, and the first to touch the right one takes it. The best do not wait for the last words, or even the second line. Seven of the hundred poems can be told from all the others by a single syllable.',
+      'The poems are the Hyakunin Isshu, one each by a hundred poets, gathered by Fujiwara no Teika in the 13th century. Cards of them were a pastime of lords and nobles, until woodblock printing made them cheap enough for everyone in the Edo period. They are still brought out at New Year.',
+      'In 1904 the journalist Kuroiwa Ruikō held a competition in Tokyo, and the modern sport grew from it. In 1942 the poems were put aside, since so many are about love, and a patriotic hundred took their place until the war was over. Now the champions, the Meijin and the Queen, are decided every January at Ōmi Shrine in Ōtsu.'
+    ],
+    facts: [['Poems', 'One hundred, by a hundred poets'], ['On the mat', 'Fifty cards; fifty more are read'], ['Told by one syllable', 'Seven poems'], ['Wins', 'The first side with no cards left']],
+    note: 'On a competition card there are only kana, without the marks that turn ka into ga. Here the reading is printed too, and the Labels switch takes it away. Both sides\' cards face you. The English lines are the hall\'s own.',
+    build: buildKaruta },
   { id: 'ganjifa', wing: 6, title: 'Ganjifa', date: '16th century CE', rail: 'Ganjifa',
     eyebrow: 'Persia and Mughal India', status: ['recon', 'Rules partly reconstructed'], game: 'ganjifa',
     note: 'Our own paintings after the style of Mughal packs. The game at this table is a modern reconstruction from English and Indian accounts of the 19th to the 21st centuries: the order of the cards, the opening by the mir, the hukm and the rule of following are theirs, but how they scored and some of the leads are not recorded well, and the hall fills those gaps.',

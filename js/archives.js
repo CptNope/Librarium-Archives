@@ -107,12 +107,12 @@ const runnerTex = () => tex(256, 1024, (g, w, h) => {
 /* Original or English labels. At the tables whose pieces and cards carry words in another script or language,
  * a switch beside the table redraws them: 歩 becomes PAWN, 帥 GENERAL, Il Bagatto The Magician, and Hanafuda's
  * captions read in Japanese or in English. The choice is kept for each table. Each table has its own default
- * (LABEL_DEFAULT): the original, except Hanafuda, whose cards were made with English captions.
+ * (LABEL_DEFAULT): the original, except Hanafuda and Karuta, whose cards were made with captions in our letters.
  * Outside a game labelsNow is null, and every face is drawn in its table's default. A face drawn for either setting
  * registers how to draw itself again (labelled), so relabel() can swap every face on a table in place, as the Pack
  * switch does for cards. */
-const LABEL_TABLES = new Set(['shogi', 'xiangqi', 'janggi', 'madiao', 'tarocchi', 'koikoi']);
-const LABEL_DEFAULT = { koikoi: 'en' };
+const LABEL_TABLES = new Set(['shogi', 'xiangqi', 'janggi', 'madiao', 'tarocchi', 'koikoi', 'karuta']);
+const LABEL_DEFAULT = { koikoi: 'en', karuta: 'en' };
 let labelsNow = null;
 const labelsEn = (dflt = 'orig') => (labelsNow || dflt) === 'en';
 const labelsFor = g => (LABEL_TABLES.has(g.id) ? (store.labels && store.labels[g.id]) || LABEL_DEFAULT[g.id] || 'orig' : null);
@@ -6829,9 +6829,9 @@ const STOPS = [
     eyebrow: 'Wing VI · Librarium Archives', status: null, begin: 'mutorere',
     body: [
       'The other wings follow one long road, from Egypt and Mesopotamia through Europe to the shop shelf. But play has many homelands. This wing gathers games from the Pacific, Africa, Asia and the Americas: some ancient, some first written down by visitors, most still played today.',
-      'All thirty-seven tables are open: Mū tōrere from Aotearoa New Zealand, Shogi, Gomoku, Sugoroku and Hanafuda from Japan, Ganjifa from Mughal India, Ma Diao, Tien Gow, Sic Bo, Dou Dizhu and Jungle from China, Teen Patti and Carrom from India, Zohn Ahl from the Kiowa, Puluc from the Maya, Liar\'s Dice from the Andes, Generala from Latin America, Truco from Argentina and Uruguay, Adugo from the Bororo of Brazil, Nard from Iran and the Caucasus, Toguz Korgool from Kyrgyzstan, Makruk from Thailand, Bagh-chal from Nepal, Sixteen Soldiers from Sri Lanka and Bangladesh, Sungka from the Philippines, Surakarta from Java, Kōnane from Hawaiʻi, Yut Nori and Janggi from Korea, Fanorona from Madagascar, Bao from the Swahili coast, Morabaraba from southern Africa, Dara from Nigeria and Niger, Seega and Tâb from Egypt, and Dablot and Sáhkku from the Sámi of the far north.'
+      'All thirty-eight tables are open: Mū tōrere from Aotearoa New Zealand, Shogi, Gomoku, Sugoroku, Hanafuda and Karuta from Japan, Ganjifa from Mughal India, Ma Diao, Tien Gow, Sic Bo, Dou Dizhu and Jungle from China, Teen Patti and Carrom from India, Zohn Ahl from the Kiowa, Puluc from the Maya, Liar\'s Dice from the Andes, Generala from Latin America, Truco from Argentina and Uruguay, Adugo from the Bororo of Brazil, Nard from Iran and the Caucasus, Toguz Korgool from Kyrgyzstan, Makruk from Thailand, Bagh-chal from Nepal, Sixteen Soldiers from Sri Lanka and Bangladesh, Sungka from the Philippines, Surakarta from Java, Kōnane from Hawaiʻi, Yut Nori and Janggi from Korea, Fanorona from Madagascar, Bao from the Swahili coast, Morabaraba from southern Africa, Dara from Nigeria and Niger, Seega and Tâb from Egypt, and Dablot and Sáhkku from the Sámi of the far north.'
     ],
-    facts: [['Tables', 'Mū tōrere, Shogi, Gomoku, Sugoroku, Hanafuda, Ganjifa, Ma Diao, Tien Gow, Sic Bo, Teen Patti, Carrom, Dou Dizhu, Jungle, Zohn Ahl, Puluc, Liar\'s Dice, Truco, Generala, Adugo, Nard, Toguz Korgool, Makruk, Bagh-chal, Sixteen Soldiers, Sungka, Surakarta, Kōnane, Yut Nori, Janggi, Fanorona, Bao, Morabaraba, Dara, Seega, Tâb, Dablot Prejjesne, Sáhkku']],
+    facts: [['Tables', 'Mū tōrere, Shogi, Gomoku, Sugoroku, Hanafuda, Karuta, Ganjifa, Ma Diao, Tien Gow, Sic Bo, Teen Patti, Carrom, Dou Dizhu, Jungle, Zohn Ahl, Puluc, Liar\'s Dice, Truco, Generala, Adugo, Nard, Toguz Korgool, Makruk, Bagh-chal, Sixteen Soldiers, Sungka, Surakarta, Kōnane, Yut Nori, Janggi, Fanorona, Bao, Morabaraba, Dara, Seega, Tâb, Dablot Prejjesne, Sáhkku']],
   },
   { id: 'mutorere', wing: 6, title: 'Mū tōrere', date: 'first described in 1917', rail: 'Mū tōrere',
     eyebrow: 'Aotearoa New Zealand · Māori', status: ['known', 'Still played'], game: 'mutorere',
@@ -6875,6 +6875,16 @@ const STOPS = [
     ],
     facts: [['Cards', '48, four for each month'], ['Kinds', 'Brights, animals, ribbons, plain'], ['Maker', 'Nintendo, founded 1889 for hanafuda'], ['Game here', 'Koi-koi, for two']],
     build: buildKoikoi },
+  { id: 'karuta', wing: 6, title: 'Karuta', short: 'Karuta (the Hundred Poems)', date: 'competitions since 1904 CE', rail: 'Karuta',
+    eyebrow: 'Japan · Hyakunin Isshu', status: ['known', 'Still played'], game: 'karuta',
+    body: [
+      'Someone reads a poem aloud. Two players kneel over fifty cards, each with the last words of a poem, and the first to touch the right one takes it. The best do not wait for the last words, or even the second line. Seven of the hundred poems can be told from all the others by a single syllable.',
+      'The poems are the Hyakunin Isshu, one each by a hundred poets, gathered by Fujiwara no Teika in the 13th century. Cards of them were a pastime of lords and nobles, until woodblock printing made them cheap enough for everyone in the Edo period. They are still brought out at New Year.',
+      'In 1904 the journalist Kuroiwa Ruikō held a competition in Tokyo, and the modern sport grew from it. In 1942 the poems were put aside, since so many are about love, and a patriotic hundred took their place until the war was over. Now the champions, the Meijin and the Queen, are decided every January at Ōmi Shrine in Ōtsu.'
+    ],
+    facts: [['Poems', 'One hundred, by a hundred poets'], ['On the mat', 'Fifty cards; fifty more are read'], ['Told by one syllable', 'Seven poems'], ['Wins', 'The first side with no cards left']],
+    note: 'On a competition card there are only kana, without the marks that turn ka into ga. Here the reading is printed too, and the Labels switch takes it away. Both sides\' cards face you. The English lines are the hall\'s own.',
+    build: buildKaruta },
   { id: 'ganjifa', wing: 6, title: 'Ganjifa', date: '16th century CE', rail: 'Ganjifa',
     eyebrow: 'Persia and Mughal India', status: ['recon', 'Rules partly reconstructed'], game: 'ganjifa',
     note: 'Our own paintings after the style of Mughal packs. The game at this table is a modern reconstruction from English and Indian accounts of the 19th to the 21st centuries: the order of the cards, the opening by the mir, the hukm and the rule of following are theirs, but how they scored and some of the leads are not recorded well, and the hall fills those gaps.',
@@ -7328,7 +7338,7 @@ const SENET = Object.assign(SENET_RULES, {
   pieceH: 0,
 });
 const R = window.LibrariumRules;
-const GAMES = { hares: R.hares, dablot: R.dablot, sahkku: R.sahkku, crokinole: R.crokinole, carrom: R.carrom, hope: R.hope, asalto: R.asalto, agon: R.agon, fourrow: R.fourrow, bulls: R.bulls, sugoroku: R.sugoroku, belote: R.belote, canasta: R.canasta, teenpatti: R.teenpatti, doudizhu: R.doudizhu, oldmaid: R.oldmaid, eights: R.eights, briscola: R.briscola, truco: R.truco, craps: R.craps, crown: R.crown, sicbo: R.sicbo, pig: R.pig, baccarat: R.baccarat, noughts: R.noughts, shutbox: R.shutbox, roulette: R.roulette, lotto: R.lotto, sprouts: R.sprouts, tangram: R.tangram, icosian: R.icosian, nim: R.nim, kayles: R.kayles, sim: R.sim, hanoi: R.hanoi, fifteen: R.fifteen, ur: UR, senet: SENET, morris: R.morris, oware: R.oware, brandubh: R.brandubh, tables: R.tables, shatranj: R.shatranj, foxgeese: R.foxgeese, draughts: R.draughts, goose: R.goose, reversi: R.reversi, dotsboxes: R.dotsboxes, halma: R.halma, go: R.go, alquerque: R.alquerque, xiangqi: R.xiangqi, snakes: R.snakes, tarocchi: R.tarocchi, mutorere: R.mutorere, konane: R.konane, fanorona: R.fanorona, chess: R.chess, shogi: R.shogi, yut: R.yut, pachisi: R.pachisi, mahjong: R.mahjong, bao: R.bao, landlord: R.landlord, chinese: R.chinese, hex: R.hex, gomoku: R.gomoku, dominoes: R.dominoes, tablut: R.tablut, makruk: R.makruk, kalah: R.kalah, cribbage: R.cribbage, morabaraba: R.morabaraba, ludo: R.ludo, janggi: R.janggi, chaturaji: R.chaturaji, seega: R.seega, tab: R.tab, baghchal: R.baghchal, fourseasons: R.fourseasons, hounds: R.hounds, latrunculi: R.latrunculi, patolli: R.patolli, mansion: R.mansion, lifegame: R.lifegame, jungle: R.jungle, chaturanga: R.chaturanga, whist: R.whist, rithmo: R.rithmo, lewischess: R.lewischess, courier: R.courier, hazard: R.hazard, piquet: R.piquet, bezique: R.bezique, scopa: R.scopa, euchre: R.euchre, patience: R.patience, karnoffel: R.karnoffel, ombre: R.ombre, conquian: R.conquian, cassino: R.cassino, hearts: R.hearts, pinochle: R.pinochle, skat: R.skat, nard: R.nard, xii: R.xii, koikoi: R.koikoi, idraughts: R.idraughts, hnefatafl: R.hnefatafl, primero: R.primero, madiao: R.madiao, popejoan: R.popejoan, nainjaune: R.nainjaune, bellhammer: R.bellhammer, lattaque: R.lattaque, ganjifa: R.ganjifa, zohnahl: R.zohnahl, faro: R.faro, ecarte: R.ecarte, gin: R.gin, spades: R.spades, bridge: R.bridge, touring: R.touring, puluc: R.puluc, salvo: R.salvo, poker: R.poker, mehen: R.mehen, surakarta: R.surakarta, vingtun: R.vingtun, liubo: R.liubo, pegs: R.pegs, dudo: R.dudo, dara: R.dara, adugo: R.adugo, toguz: R.toguz, sholo: R.sholo, sungka: R.sungka, durak: R.durak, generala: R.generala, tiengow: R.tiengow, kriegspiel: R.kriegspiel };
+const GAMES = { karuta: R.karuta, hares: R.hares, dablot: R.dablot, sahkku: R.sahkku, crokinole: R.crokinole, carrom: R.carrom, hope: R.hope, asalto: R.asalto, agon: R.agon, fourrow: R.fourrow, bulls: R.bulls, sugoroku: R.sugoroku, belote: R.belote, canasta: R.canasta, teenpatti: R.teenpatti, doudizhu: R.doudizhu, oldmaid: R.oldmaid, eights: R.eights, briscola: R.briscola, truco: R.truco, craps: R.craps, crown: R.crown, sicbo: R.sicbo, pig: R.pig, baccarat: R.baccarat, noughts: R.noughts, shutbox: R.shutbox, roulette: R.roulette, lotto: R.lotto, sprouts: R.sprouts, tangram: R.tangram, icosian: R.icosian, nim: R.nim, kayles: R.kayles, sim: R.sim, hanoi: R.hanoi, fifteen: R.fifteen, ur: UR, senet: SENET, morris: R.morris, oware: R.oware, brandubh: R.brandubh, tables: R.tables, shatranj: R.shatranj, foxgeese: R.foxgeese, draughts: R.draughts, goose: R.goose, reversi: R.reversi, dotsboxes: R.dotsboxes, halma: R.halma, go: R.go, alquerque: R.alquerque, xiangqi: R.xiangqi, snakes: R.snakes, tarocchi: R.tarocchi, mutorere: R.mutorere, konane: R.konane, fanorona: R.fanorona, chess: R.chess, shogi: R.shogi, yut: R.yut, pachisi: R.pachisi, mahjong: R.mahjong, bao: R.bao, landlord: R.landlord, chinese: R.chinese, hex: R.hex, gomoku: R.gomoku, dominoes: R.dominoes, tablut: R.tablut, makruk: R.makruk, kalah: R.kalah, cribbage: R.cribbage, morabaraba: R.morabaraba, ludo: R.ludo, janggi: R.janggi, chaturaji: R.chaturaji, seega: R.seega, tab: R.tab, baghchal: R.baghchal, fourseasons: R.fourseasons, hounds: R.hounds, latrunculi: R.latrunculi, patolli: R.patolli, mansion: R.mansion, lifegame: R.lifegame, jungle: R.jungle, chaturanga: R.chaturanga, whist: R.whist, rithmo: R.rithmo, lewischess: R.lewischess, courier: R.courier, hazard: R.hazard, piquet: R.piquet, bezique: R.bezique, scopa: R.scopa, euchre: R.euchre, patience: R.patience, karnoffel: R.karnoffel, ombre: R.ombre, conquian: R.conquian, cassino: R.cassino, hearts: R.hearts, pinochle: R.pinochle, skat: R.skat, nard: R.nard, xii: R.xii, koikoi: R.koikoi, idraughts: R.idraughts, hnefatafl: R.hnefatafl, primero: R.primero, madiao: R.madiao, popejoan: R.popejoan, nainjaune: R.nainjaune, bellhammer: R.bellhammer, lattaque: R.lattaque, ganjifa: R.ganjifa, zohnahl: R.zohnahl, faro: R.faro, ecarte: R.ecarte, gin: R.gin, spades: R.spades, bridge: R.bridge, touring: R.touring, puluc: R.puluc, salvo: R.salvo, poker: R.poker, mehen: R.mehen, surakarta: R.surakarta, vingtun: R.vingtun, liubo: R.liubo, pegs: R.pegs, dudo: R.dudo, dara: R.dara, adugo: R.adugo, toguz: R.toguz, sholo: R.sholo, sungka: R.sungka, durak: R.durak, generala: R.generala, tiengow: R.tiengow, kriegspiel: R.kriegspiel };
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
 
 /* --------------------------------------------------------- tweens */
@@ -9023,6 +9033,58 @@ function buildSahkku(group) {
   const shown = [], put = (k, c) => { const m = sahPiece(k), p = sahPt(c); m.position.set(p.x, SHKB.y, p.z); group.add(m); shown.push(m); }; for (let c = 0; c < 15; c++) { put(0, c); put(1, 30 + c); } put(2, 22);
   group.userData.dice = [1, 3, 2].map((f, k) => { const d = sahDie(); d.position.copy(sahDieAt(k)); d.rotation.x = SAH_TURN[f]; group.add(d); return d; });
   group.userData.display = shown; return SHKB.y;
+}
+/* --- Karuta (Wing VI, 0.99.0): the hundred poems on two packs of cards. A torifuda, the card that is taken, bears only a
+ * poem's closing words: in kana, as printed, or (the usual setting here) with how they are read above them. A yomifuda, the
+ * reader's card, has the whole poem and its poet. They lie on a tatami mat, green-backed as the competition's cards are. */
+const KA_CJK = '"Noto Serif CJK JP","Noto Serif JP","Hiragino Mincho ProN","Yu Mincho","MS Mincho","Noto Sans CJK JP",serif', KA_W = 0.104, KA_H = 0.146, KA_Y = TOP + 0.0125;
+const kaFaces = new Map(), kaPoem = c => window.LibrariumRules.karuta.POEMS[c];
+// Kana in columns, from the right, as the cards have them.
+function kaColumns(g, text, right, top, per, size, gap, lead) {
+  g.font = `600 ${size}px ${KA_CJK}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  [...text].forEach((ch, k) => g.fillText(ch, right - size / 2 - ((k / per) | 0) * gap, top + size / 2 + (k % per) * lead));
+}
+// Words set in lines no wider than w: the last phrase begins a line of its own, and a word too long for a line is parted after a syllable.
+function kaLines(g, phrases, w) {
+  const out = [], fits = t => g.measureText(t).width <= w;
+  phrases.forEach((ph, i) => { let line = ''; for (let word of ph.split(' ')) { if (line && fits(line + ' ' + word)) { line += ' ' + word; continue; } if (line) out.push([line, i]); while (!fits(word)) { let k = word.length - 1; while (k > 2 && !(/[aiueoāīūēō]/.test(word[k - 1]) && fits(word.slice(0, k) + '-'))) k--; out.push([word.slice(0, k) + '-', i]); word = word.slice(k); } line = word; } out.push([line, i]); });
+  return out;
+}
+function kaFace(c) {
+  const en = labelsEn('en'), key = (en ? 'e' : 'j') + c; if (kaFaces.has(key)) return kaFaces.get(key);
+  const p = kaPoem(c), map = cardTex((g, w, h) => {
+    g.fillStyle = '#cdbf9e'; g.fillRect(0, 0, w, h); g.strokeStyle = '#2f5238'; g.lineWidth = 9; g.strokeRect(4.5, 4.5, w - 9, h - 9); g.fillStyle = '#1b130c';
+    if (!en) { kaColumns(g, p.low, w - 20, 26, 5, 48, 60, 51); return; }
+    let size = 40, L; const face = n => `700 ${n}px "EB Garamond","Alegreya",Georgia,serif`, room = w - 30; g.textAlign = 'left'; g.textBaseline = 'middle';
+    do { g.font = face(size); L = kaLines(g, p.read.slice(3), room); size--; } while ((L.length * size > 172 || (size > 31 && L.some(l => l[0].endsWith('-')))) && size > 20); size++;
+    const lead = Math.min(43, 172 / L.length), top = 12 + (172 - L.length * lead) / 2; g.font = face(size); L.forEach(([t, i], k) => { g.fillStyle = i ? '#5a2410' : '#1b130c'; g.fillText(t, 16, top + lead * (k + 0.5)); });
+    g.fillStyle = '#3c4a3c'; g.fillRect(16, 181, w - 32, 1.5); g.fillStyle = '#1b130c'; kaColumns(g, p.low, w - 38, 190, 5, 19, 40, 19.4);
+  }, 210, 295);
+  kaFaces.set(key, labelled(map, () => kaFace(c))); return map;
+}
+const kaGeo = new THREE.BoxGeometry(KA_W, 0.0026, KA_H), kaEdge = new THREE.MeshStandardMaterial({ color: 0x244a30, roughness: 0.8 });
+function kaCard(c) { const face = new THREE.MeshStandardMaterial({ map: kaFace(c), roughness: 0.62 }), m = new THREE.Mesh(kaGeo, [kaEdge, kaEdge, face, kaEdge, kaEdge, kaEdge]); m.userData.mats = [face]; m.userData.c = c; return m; }
+// The reader's card: the poet, the whole poem in kana, and a band of cloud, as old sets have.
+function kaReading(c) {
+  const p = kaPoem(c); return new THREE.MeshStandardMaterial({ roughness: 0.6, map: tex(210, 295, (g, w, h) => {
+    g.fillStyle = '#d6c08a'; g.fillRect(0, 0, w, h); g.strokeStyle = '#8a6a22'; g.lineWidth = 8; g.strokeRect(4, 4, w - 8, h - 8); g.fillStyle = 'rgba(178,132,40,.35)'; for (let k = 0; k < 4; k++) { g.beginPath(); g.ellipse(40 + k * 48, 224 + (k % 2) * 12, 46, 17, 0, 0, TAU); g.fill(); }
+    g.fillStyle = '#1b130c'; kaColumns(g, p.up, w - 22, 22, 9, 21, 30, 22); kaColumns(g, p.low, w - 104, 34, 8, 21, 30, 22); g.textAlign = 'center'; g.font = `700 15px "Montserrat",sans-serif`; kaLines(g, [p.poet], w - 40).forEach(([t], k, a) => g.fillText(t, w / 2, 262 + (k - (a.length - 1) / 2) * 17));
+  }) });
+}
+function kaMat(group, W, D) { // a tatami: rush, woven across, with cloth along its long edges
+  const m = new THREE.Group(), slab = new THREE.Mesh(new THREE.BoxGeometry(W, 0.01, D), new THREE.MeshStandardMaterial({ color: 0x3d4022, roughness: 0.95 })); slab.position.y = TOP + 0.0055; m.add(slab);
+  topPlane(m, W, D, TOP + 0.0108, tex(1200, Math.round(1200 * D / W), (g, w, h) => {
+    g.fillStyle = '#4a4d28'; g.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 3) { g.fillStyle = `rgba(${y % 2 ? '40,42,16' : '112,112,66'},${0.08 + Math.random() * 0.12})`; g.fillRect(0, y, w, 1.6); } for (let x = 0; x < w; x += 24) { g.fillStyle = 'rgba(30,32,10,.12)'; g.fillRect(x, 0, 1.5, h); }
+    for (const y of [0, h - 20]) { g.fillStyle = '#1d2a22'; g.fillRect(0, y, w, 20); g.fillStyle = 'rgba(190,160,80,.4)'; for (let x = 6; x < w; x += 22) { g.beginPath(); g.arc(x, y + 10, 3, 0, TAU); g.fill(); } }
+  }), { roughness: 0.95 }); group.add(m); return m;
+}
+function buildKaruta(group) {
+  const shown = [], put = m => { group.add(m); shown.push(m); return m; }; shown.push(kaMat(group, 1.24, 0.78));
+  const some = [16, 1, 8, 34, 66, 21, 98, 56, 80, 4, 86, 32]; some.forEach((c, k) => { const m = put(kaCard(c)), far = k >= 6; m.position.set((k % 6 - 2.5) * 0.112 - 0.17, KA_Y, far ? -0.165 : 0.165); });
+  const box = new THREE.MeshStandardMaterial({ color: 0x24110a, roughness: 0.35 }), tray = new THREE.Mesh(new THREE.BoxGeometry(0.19, 0.03, 0.24), box); tray.position.set(0.44, TOP + 0.026, 0.13); put(tray);
+  const pack = put(new THREE.Mesh(new THREE.BoxGeometry(KA_W, 0.05, KA_H), kaEdge)); pack.position.set(0.44, TOP + 0.062, 0.13);
+  [0, 9, 16].forEach((c, k) => { const m = put(new THREE.Mesh(kaGeo, [kaEdge, kaEdge, kaReading(c), kaEdge, kaEdge, kaEdge])); m.position.set(0.36 + k * 0.075, KA_Y + k * 0.003, -0.17); m.rotation.y = 0.24 - k * 0.24; });
+  group.userData.display = shown; return KA_Y;
 }
 /* The thirty-six pictures of the Game of Hope, drawn for the hall in the manner of a hand-coloured print (no old card
  * is copied). HOPE_ART[n] is a list of [fill, path, line width, line colour] in a box 100 by 100, as SVG path data, so
@@ -15643,6 +15705,39 @@ const SAHKKU_P = {
   },
   score: () => { const G = GAMES.sahkku, t = pl => `${G.count(pl)}${G.kingOf === pl ? ' and the king' : ''}`; return [['You', t(0)], ['Scribe', t(1)], G.kingOf < 0 ? 'the king is free' : 'soldiers left']; },
 };
+// Karuta: two sides of cards on a mat. The touches, the clock and the words as they are read are in 23e-race.js.
+const KARUTA_P = {
+  get wide() { return camera.aspect > 0.95; },
+  get camW() { return this.wide ? (GAMES.karuta.size === 25 ? 1.5 : 1.16) : GAMES.karuta.size === 25 ? 0.82 : 0.6; }, get camD() { return this.wide ? 0.38 : 0.5; }, camElev: 74, get camZ() { return this.wide ? 0.12 : 0.21; }, ringScale: 0.8,
+  intro() { return this.prompt(); },
+  prompt() {
+    const G = GAMES.karuta;
+    if (G.stage === 'study') return 'Your cards are the near ones. Look them over first: ' + (touchUI ? 'tap' : 'click') + ' any card to see its poem.';
+    return G.stage !== 'read' ? G.followPrompt : G.at < 2 ? 'Touch the card with this poem\'s closing words, on either side. They are read last.' : 'Listen…';
+  },
+  cols() { const n = GAMES.karuta.size; return this.wide ? (n === 25 ? 13 : 10) : n === 25 ? 7 : 5; },
+  scale() { return !this.wide && GAMES.karuta.size === 25 ? 0.98 : 1; },
+  setup(ex) {
+    clsShow(ex, false); clsClear(ex); this.ex = ex; this.card = new Map(); this.lay = { cols: this.cols() }; this.piles = [0, 0]; const G = GAMES.karuta, rows = Math.ceil(G.size / this.lay.cols) + 1;
+    const mat = kaMat(ex.group, this.lay.cols * (KA_W + 0.007) + 0.1, 2 * rows * (KA_H + 0.008) + 0.06); ex.group.remove(mat); ex.group.add(mat); ex.pieces.push(mat);
+    for (const pl of [0, 1]) G.mat[pl].forEach((c, k) => { if (c === null) return; const m = kaCard(c); m.position.copy(this.place(pl, k)); ex.group.add(m); ex.pieces.push(m); this.card.set(c, m); });
+  },
+  leave(ex) { raceStop(true); clsClear(ex); clsShow(ex, true); },
+  // Places run in rows out from the middle of the mat, a side to each player.
+  place(pl, k) { const n = this.lay.cols, r = (k / n) | 0, s = pl ? -1 : 1; return V3((k % n - (n - 1) / 2) * (KA_W + 0.007), KA_Y, s * (0.013 + KA_H / 2 + r * (KA_H + 0.008))); },
+  pileAt(pl) { const k = this.piles[pl]++, x = this.lay.cols * (KA_W + 0.007) / 2 + 0.12; return V3(x + (k % 3) * 0.004, TOP + 0.003 + k * 0.0028, (pl ? -1 : 1) * 0.2); },
+  meshesFor(m) { return m.kind === 'send' ? [this.card.get(m.card)] : []; }, ringFor: () => null,
+  // A frame round a card for a moment: gold for you, red for the Scribe or a fault.
+  flash(c, tone, ms = 420) { const m = this.card.get(c); if (!m) return; const f = cardFrame(KA_W, KA_H); f.material.color.set(RING_COLOR[tone]); f.position.copy(m.position); f.position.y += 0.004; this.ex.group.add(f); setTimeout(() => { f.parent && f.parent.remove(f); f.material.dispose(); }, ms); },
+  async play(m) {
+    const G = GAMES.karuta, tok = play.token, res = G.apply(m), end = res.end, L = G.last; if (m.kind === 'begin' || m.kind === 'next') return res;
+    for (const a of res.acts || []) { const right = L && end && a.card === L.p; this.flash(a.card, a.pl ? 'ember' : 'gold', right ? 700 : 520); if (sfx.slap) sfx.slap(right); }
+    if (end) { raceStop(); raceVerse(L.p, true); if (L.who >= 0) { const o = this.card.get(L.p); await wait(260); if (tok !== play.token) return res; await hop(o, this.pileAt(L.who), 0.4, 0.12); if (tok !== play.token) return res; } }
+    for (const s of res.sent || []) { const k = G.mat[1 - s.pl].indexOf(s.card), o = this.card.get(s.card); if (o && k >= 0) { this.flash(s.card, s.pl ? 'ember' : 'gold', 700); await hop(o, this.place(1 - s.pl, k), 0.5, 0.09); if (tok !== play.token) return res; } }
+    return res;
+  },
+  score: () => { const G = GAMES.karuta; return [['You', G.count(0)], ['Scribe', G.count(1)], 'cards left']; },
+};
 // The Game of Hope borrows the race presenter, with its own cards, the box of marks, and buttons for its two choices.
 const HOPE = Object.assign(window.LibrariumRules.hope, {
   camW: 0.98, pieceH: 0, sides: ['red pawn', 'blue pawn'],
@@ -15659,7 +15754,7 @@ const HOPE = Object.assign(window.LibrariumRules.hope, {
   winText(pl) { return pl === 0 && !this.names ? 'You reached the Anchor of Hope and take the box.' : `${this.who(pl)} reached the Anchor of Hope and takes the box.`; },
 });
 const HOPE_P = (() => { const P = racePresenter(HOPE), pawn = P.meshesFor; return { ...P, meshesFor(m) { return m.label ? [] : pawn.call(this, m); }, prompt: () => 'Throw when you are ready.', choosePrompt: () => 'The throw offers a choice: which will it be?' }; })();
-const PRES = { hares: HARES_P, dablot: DABLOT_P, sahkku: SAHKKU_P, crokinole: CROKINOLE_P, carrom: CARROM_P, hope: HOPE_P, asalto: ASALTO_P, agon: AGON_P, fourrow: FOURROW_P, bulls: BULLS_P, sugoroku: racePresenter(SUGOROKU), belote: BELOTE_P, canasta: CANASTA_P, teenpatti: TEENPATTI_P, doudizhu: DOUDIZHU_P, oldmaid: OLDMAID_P, eights: EIGHTS_P, briscola: BRISCOLA_P, truco: TRUCO_P, craps: CRAPS_P, crown: CROWN_P, sicbo: SICBO_P, pig: PIG_P, baccarat: BACCARAT_P, noughts: NOUGHTS_P, shutbox: SHUTBOX_P, roulette: ROULETTE_P, lotto: LOTTO_P, sprouts: SPROUTS_P, tangram: TANGRAM_P, icosian: ICOSIAN_P, nim: NIM_P, kayles: KAYLES_P, sim: SIM_P, hanoi: HANOI_P, fifteen: FIFTEEN_P, ur: racePresenter(UR), senet: racePresenter(SENET), morris: MORRIS_P, oware: OWARE_P, brandubh: BRANDUBH_P, tables: TABLES_P, shatranj: SHATRANJ_P, foxgeese: FOXGEESE_P, draughts: DRAUGHTS_P, goose: racePresenter(GOOSE), reversi: REVERSI_P, dotsboxes: DOTS_P, halma: HALMA_P, go: GO_P, alquerque: ALQUERQUE_P, xiangqi: XIANGQI_P, snakes: racePresenter(SNAKES), tarocchi: TAROCCHI_P, mutorere: MUTORERE_P, konane: KONANE_P, fanorona: FANORONA_P, chess: CHESS_P, shogi: SHOGI_P, yut: YUT_P, pachisi: PACHISI_P, mahjong: MAHJONG_P, bao: BAO_P, landlord: LANDLORD_P, chinese: CHINESE_P, hex: HEX_P, gomoku: GOMOKU_P, dominoes: DOMINOES_P, tablut: TABLUT_P, makruk: MAKRUK_P, kalah: KALAH_P, cribbage: CRIBBAGE_P, morabaraba: MORABARABA_P, ludo: LUDO_P, janggi: JANGGI_P, chaturaji: CHATURAJI_P, seega: SEEGA_P, tab: TAB_P, baghchal: BAGHCHAL_P, fourseasons: FOURSEASONS_P, hounds: HOUNDS_P, latrunculi: LATRUNCULI_P, patolli: PATOLLI_P, mansion: MANSION_P, lifegame: LIFEGAME_P, jungle: JUNGLE_P, chaturanga: CHATURANGA_P, whist: WHIST_P, rithmo: RITHMO_P, lewischess: LEWIS_P, courier: COURIER_P, hazard: HAZARD_P, piquet: PIQUET_P, bezique: BEZIQUE_P, scopa: SCOPA_P, euchre: EUCHRE_P, patience: PATIENCE_P, karnoffel: KARNOFFEL_P, ombre: OMBRE_P, conquian: CONQUIAN_P, cassino: CASSINO_P, hearts: HEARTS_P, pinochle: PINOCHLE_P, skat: SKAT_P, nard: NARD_P, xii: XII_P, koikoi: KOIKOI_P, idraughts: IDRAUGHTS_P, hnefatafl: HNEFATAFL_P, primero: PRIMERO_P, madiao: MADIAO_P, popejoan: POPEJOAN_P, nainjaune: NAINJAUNE_P, bellhammer: BELLHAMMER_P, lattaque: LATTAQUE_P, ganjifa: GANJIFA_P, zohnahl: ZOHNAHL_P, faro: FARO_P, ecarte: ECARTE_P, gin: GIN_P, spades: SPADES_P, bridge: BRIDGE_P, touring: TOURING_P, puluc: PULUC_P, salvo: SALVO_P, poker: POKER_P, mehen: MEHEN_P, surakarta: SURAKARTA_P, vingtun: VINGTUN_P, liubo: LIUBO_P, pegs: PEGS_P, dudo: DUDO_P, dara: DARA_P, adugo: ADUGO_P, toguz: TOGUZ_P, sholo: SHOLO_P, sungka: SUNGKA_P, durak: DURAK_P, generala: GENERALA_P, tiengow: TIENGOW_P, kriegspiel: KRIEGSPIEL_P };
+const PRES = { karuta: KARUTA_P, hares: HARES_P, dablot: DABLOT_P, sahkku: SAHKKU_P, crokinole: CROKINOLE_P, carrom: CARROM_P, hope: HOPE_P, asalto: ASALTO_P, agon: AGON_P, fourrow: FOURROW_P, bulls: BULLS_P, sugoroku: racePresenter(SUGOROKU), belote: BELOTE_P, canasta: CANASTA_P, teenpatti: TEENPATTI_P, doudizhu: DOUDIZHU_P, oldmaid: OLDMAID_P, eights: EIGHTS_P, briscola: BRISCOLA_P, truco: TRUCO_P, craps: CRAPS_P, crown: CROWN_P, sicbo: SICBO_P, pig: PIG_P, baccarat: BACCARAT_P, noughts: NOUGHTS_P, shutbox: SHUTBOX_P, roulette: ROULETTE_P, lotto: LOTTO_P, sprouts: SPROUTS_P, tangram: TANGRAM_P, icosian: ICOSIAN_P, nim: NIM_P, kayles: KAYLES_P, sim: SIM_P, hanoi: HANOI_P, fifteen: FIFTEEN_P, ur: racePresenter(UR), senet: racePresenter(SENET), morris: MORRIS_P, oware: OWARE_P, brandubh: BRANDUBH_P, tables: TABLES_P, shatranj: SHATRANJ_P, foxgeese: FOXGEESE_P, draughts: DRAUGHTS_P, goose: racePresenter(GOOSE), reversi: REVERSI_P, dotsboxes: DOTS_P, halma: HALMA_P, go: GO_P, alquerque: ALQUERQUE_P, xiangqi: XIANGQI_P, snakes: racePresenter(SNAKES), tarocchi: TAROCCHI_P, mutorere: MUTORERE_P, konane: KONANE_P, fanorona: FANORONA_P, chess: CHESS_P, shogi: SHOGI_P, yut: YUT_P, pachisi: PACHISI_P, mahjong: MAHJONG_P, bao: BAO_P, landlord: LANDLORD_P, chinese: CHINESE_P, hex: HEX_P, gomoku: GOMOKU_P, dominoes: DOMINOES_P, tablut: TABLUT_P, makruk: MAKRUK_P, kalah: KALAH_P, cribbage: CRIBBAGE_P, morabaraba: MORABARABA_P, ludo: LUDO_P, janggi: JANGGI_P, chaturaji: CHATURAJI_P, seega: SEEGA_P, tab: TAB_P, baghchal: BAGHCHAL_P, fourseasons: FOURSEASONS_P, hounds: HOUNDS_P, latrunculi: LATRUNCULI_P, patolli: PATOLLI_P, mansion: MANSION_P, lifegame: LIFEGAME_P, jungle: JUNGLE_P, chaturanga: CHATURANGA_P, whist: WHIST_P, rithmo: RITHMO_P, lewischess: LEWIS_P, courier: COURIER_P, hazard: HAZARD_P, piquet: PIQUET_P, bezique: BEZIQUE_P, scopa: SCOPA_P, euchre: EUCHRE_P, patience: PATIENCE_P, karnoffel: KARNOFFEL_P, ombre: OMBRE_P, conquian: CONQUIAN_P, cassino: CASSINO_P, hearts: HEARTS_P, pinochle: PINOCHLE_P, skat: SKAT_P, nard: NARD_P, xii: XII_P, koikoi: KOIKOI_P, idraughts: IDRAUGHTS_P, hnefatafl: HNEFATAFL_P, primero: PRIMERO_P, madiao: MADIAO_P, popejoan: POPEJOAN_P, nainjaune: NAINJAUNE_P, bellhammer: BELLHAMMER_P, lattaque: LATTAQUE_P, ganjifa: GANJIFA_P, zohnahl: ZOHNAHL_P, faro: FARO_P, ecarte: ECARTE_P, gin: GIN_P, spades: SPADES_P, bridge: BRIDGE_P, touring: TOURING_P, puluc: PULUC_P, salvo: SALVO_P, poker: POKER_P, mehen: MEHEN_P, surakarta: SURAKARTA_P, vingtun: VINGTUN_P, liubo: LIUBO_P, pegs: PEGS_P, dudo: DUDO_P, dara: DARA_P, adugo: ADUGO_P, toguz: TOGUZ_P, sholo: SHOLO_P, sungka: SUNGKA_P, durak: DURAK_P, generala: GENERALA_P, tiengow: TIENGOW_P, kriegspiel: KRIEGSPIEL_P };
 
 /* --------------------------------------------------------- camera */
 const cam = { pos: new THREE.Vector3(0, 1.62, 2.4), yaw: 0, pitch: -0.02 };
@@ -16163,6 +16258,7 @@ const sfx = (() => {
   const api = {
     get on() { return on; },
     unlock() { if (on) startRoom(); },
+    slap(clean) { if (!ready()) return; burst(0, { dur: 0.05, freq: 900, q: 1.2, gain: 0.55 }); burst(0.004, { dur: 0.09, freq: 260, q: 1, gain: 0.5 }); if (clean) burst(0.05, { dur: 0.16, freq: 3200, q: 0.8, gain: 0.12 }); }, // a hand on the mat, and the card that flies
     set(v) { on = v; store.sound = v; save(); if (v) startRoom(); else stopRoom(); },
     // Senet's throwing sticks clatter; dice rattle and settle.
     roll(g) {
@@ -16973,6 +17069,7 @@ $('#lm-undoBtn').addEventListener('click', () => {
 });
 $('#lm-hintBtn').addEventListener('click', async () => {
   if (play.phase !== 'choose') return;
+  if (play.game.race) { raceHint(); return; }
   const g = play.game, tok = play.token, pl = play.hotseat || play.seats ? play.cur : 0, level = R.level();
   const moves = play.moves, before = copyState(g);
   setMsg(turnName(), 'The Scribe looks over your position…');
@@ -18392,7 +18489,7 @@ $('#lm-piecesBtn').addEventListener('click', () => { hudMenu(false); showPieces(
  * A long game against the Scribe is kept in this browser at the start of each of
  * your turns (between tricks, at card tables), and comes back when you sit down
  * again. Only the engine's own state is kept; the table is rebuilt from it. */
-const SAVE_OK = new Set(['hares', 'dablot', 'crokinole', 'carrom', 'asalto', 'agon', 'fourrow', 'bulls', 'belote', 'canasta', 'teenpatti', 'doudizhu', 'oldmaid', 'eights', 'briscola', 'truco', 'craps', 'crown', 'sicbo', 'pig', 'baccarat', 'noughts', 'shutbox', 'roulette', 'lotto', 'tangram', 'icosian', 'hanoi', 'fifteen', 'nim', 'kayles', 'sprouts', 'sim', 'ecarte', 'gin', 'touring', 'spades', 'bridge', 'primero', 'madiao', 'popejoan', 'poker', 'vingtun', 'dudo', 'durak', 'generala', 'tiengow', 'kriegspiel', 'nainjaune', 'bellhammer', 'lattaque', 'salvo', 'faro', 'hearts', 'pinochle', 'skat', 'karnoffel', 'ombre', 'ganjifa', 'conquian', 'cassino', 'chess', 'xiangqi', 'janggi', 'makruk', 'shatranj', 'chaturanga', 'lewischess', 'courier', 'rithmo', 'whist', 'piquet', 'bezique', 'scopa', 'euchre', 'patience', 'draughts', 'tablut', 'halma', 'reversi', 'idraughts', 'hnefatafl', 'jungle', 'mutorere', 'oware', 'kalah', 'go', 'morris', 'morabaraba', 'brandubh', 'foxgeese', 'dotsboxes', 'alquerque', 'konane', 'fanorona', 'shogi', 'bao', 'chinese', 'hex', 'gomoku', 'seega', 'baghchal', 'latrunculi', 'mahjong', 'surakarta', 'dara', 'adugo', 'toguz', 'sholo', 'sungka']);
+const SAVE_OK = new Set(['karuta', 'hares', 'dablot', 'crokinole', 'carrom', 'asalto', 'agon', 'fourrow', 'bulls', 'belote', 'canasta', 'teenpatti', 'doudizhu', 'oldmaid', 'eights', 'briscola', 'truco', 'craps', 'crown', 'sicbo', 'pig', 'baccarat', 'noughts', 'shutbox', 'roulette', 'lotto', 'tangram', 'icosian', 'hanoi', 'fifteen', 'nim', 'kayles', 'sprouts', 'sim', 'ecarte', 'gin', 'touring', 'spades', 'bridge', 'primero', 'madiao', 'popejoan', 'poker', 'vingtun', 'dudo', 'durak', 'generala', 'tiengow', 'kriegspiel', 'nainjaune', 'bellhammer', 'lattaque', 'salvo', 'faro', 'hearts', 'pinochle', 'skat', 'karnoffel', 'ombre', 'ganjifa', 'conquian', 'cassino', 'chess', 'xiangqi', 'janggi', 'makruk', 'shatranj', 'chaturanga', 'lewischess', 'courier', 'rithmo', 'whist', 'piquet', 'bezique', 'scopa', 'euchre', 'patience', 'draughts', 'tablut', 'halma', 'reversi', 'idraughts', 'hnefatafl', 'jungle', 'mutorere', 'oware', 'kalah', 'go', 'morris', 'morabaraba', 'brandubh', 'foxgeese', 'dotsboxes', 'alquerque', 'konane', 'fanorona', 'shogi', 'bao', 'chinese', 'hex', 'gomoku', 'seega', 'baghchal', 'latrunculi', 'mahjong', 'surakarta', 'dara', 'adugo', 'toguz', 'sholo', 'sungka']);
 const SAVE_VERSION = 1;
 // Mahjong is kept only when it is your turn to discard: the table is laid out again from the hands, melds and discards.
 GAMES.mahjong.saveable = function () { return this.need.type === 'discard' && this.need.seat === 0 && this.winner === null; };
@@ -18482,6 +18579,7 @@ function moveText(g, m) {
   if (m.label) return m.label;
   // Kriegspiel: only one's own moves, and never at one screen shared by two (the list is seen by both).
   if (g.id === 'kriegspiel' && (m.hidden || m.pl !== ME() || (play.hotseat && !play.online))) return 'a move, unseen';
+  if (g.id === 'karuta') return m.kind === 'late' ? 'the Scribe is first' : (m.kind === 'send' ? 'sends ' : '') + g.POEMS[m.card].read[3];
   if (m.pass) return 'Pass';
   if (g.id === 'idraughts') return [m.from, ...m.path].map(idNumber).join(m.caps.length ? '×' : '–') + (m.crown ? ', crowned' : ''); // the board's own numbers, as the FMJD writes them
   if (g.id === 'hex') { const n = g.n; return 'abcdefghijk'[m.at % n] + (((m.at / n) | 0) + 1); }
@@ -18772,6 +18870,7 @@ $('#lm-scene').addEventListener('pointerdown', () => hudMenu(false)); // a touch
 function layoutHud() {
   const w = root.clientWidth || innerWidth, h = root.clientHeight || innerHeight, compact = w <= 720 || h <= 500;
   if (root.classList.contains('lm-compact') !== compact) { root.classList.toggle('lm-compact', compact); if (!compact) hudMenu(false); }
+  root.classList.toggle('lm-race', mode === 'play' && !!play.game.race && w > h); // the words of the poem in one wide, low panel
   root.classList.toggle('lm-flickside', mode === 'play' && !!play.game.flick && w > h * 1.2); // the aiming panel stands beside the board, not over your own disc
   // The bar of wings and exhibits along the bottom: the placard, the index, the passport and the walking pad sit above it.
   if (!rail.hidden) { const app = root.getBoundingClientRect(); root.style.setProperty('--rail-h', Math.round(app.bottom - rail.getBoundingClientRect().top) + 'px'); }
@@ -19001,6 +19100,7 @@ function offer(moves, text, raw) {
   $('#lm-passBtn').disabled = !(play.game.canPass || moves.some(m => m.pass));
   highlight(moves);
   if (play.game.flick && moves[0]) flickStart(moves[0]);
+  if (play.game.race) raceStart();
   setMsg(turnName(), text, raw);
   refreshAids();
   coachCheck();
@@ -20200,6 +20300,67 @@ flickIn.v.addEventListener('input', () => { if (flick.on) { flick.a.v = +flickIn
 $('#lm-flickGo').addEventListener('click', flickFire);
 // Where a point of the board (the rules' millimetres) is on the screen (for the tests).
 function flickXY(x, z) { const P = play.P, r = canvas.getBoundingClientRect(), v = play.ex.group.localToWorld(V3(x * P.scale, P.surface, z * P.scale)).project(camera); return { x: r.left + (v.x + 1) / 2 * r.width, y: r.top + (1 - v.y) / 2 * r.height }; }
+/* ------------------------------------------------------------- a race on the clock
+ * Karuta is played against the time a poem takes to read. The words come up a syllable at a time (raceVerse), and a touch
+ * counts from the moment the finger or button goes down. The clock stands still while the page is hidden or a panel is open.
+ * Arrows move over the cards and Enter touches one; N says the card is not on the mat. */
+const race = { on: false, gone: 0, last: 0, at: -1, token: -1, timer: 0, down: null, kb: -1, frame: null };
+const raceBox = $('#lm-verse');
+const raceHeld = () => document.hidden || !$('#lm-rules').hidden || hudMore.classList.contains('open') || !index.hidden;
+function raceStart() {
+  const G = play.game; if (G.stage !== 'read') { raceStop(); if (G.stage === 'study') raceBox.hidden = true; return; }
+  if (!race.on || race.at !== G.at || race.token !== play.token) { race.gone = 0; race.at = G.at; race.token = play.token; race.last = performance.now(); race.shown = -1; $('#lm-rules').hidden = true; const p = G.POEMS[G.poem]; srBox.textContent = `${p.read.slice(0, 3).join(' ')}; ${p.read.slice(3).join(' ')}`; }
+  race.on = true; clearInterval(race.timer); race.timer = setInterval(raceTick, 40); raceTick();
+}
+function raceStop(hide) { race.on = false; race.down = null; clearInterval(race.timer); raceMark(null); if (hide) raceBox.hidden = true; }
+function raceTick() {
+  const now = performance.now(), G = play.game; if (!race.on) return; if (race.token !== play.token || mode !== 'play' || !G.race) { raceStop(true); return; }
+  if (!raceHeld()) race.gone += Math.min(1000, now - race.last); race.last = now;
+  const n = G.heard(G.poem, race.gone); if (n !== race.shown) { race.shown = n; raceVerse(G.poem, false, n); }
+  if (play.phase !== 'choose' || (race.down && race.down.card !== undefined && now - race.down.when < 350)) return; // a finger is on a card: it has its say first
+  if (G.foe.length) { if (race.gone >= G.foe[0].t) choose({ pl: 0, kind: 'late', t: Math.round(race.gone) }); }
+  else if (n >= G.length(G.poem) && race.gone > G.moment(G.poem, n) + 2200) choose(G.legal(0)[0]); // nobody's card: the reader goes on
+}
+// The poem in the panel: as far as it has been heard, or whole, with its poet and what it says.
+function raceVerse(c, whole, n = 1e9) {
+  const p = play.game.POEMS[c], half = play.game.half(c), put = (cls, text, on = true) => { const s = document.createElement('span'); s.className = cls + (on ? '' : ' yet'); s.textContent = text; return s; };
+  raceBox.innerHTML = ''; raceBox.hidden = false; raceBox.classList.toggle('whole', !!whole); let k = 0;
+  for (const part of [0, 1]) {
+    const row = document.createElement('p'); row.className = part ? 'low' : 'up'; const ph = document.createElement('b');
+    (part ? [3, 4] : [0, 1, 2]).forEach((i, a) => { if (a) ph.appendChild(put('dot', ' · ', k < n)); const S = p.syl[i]; let said = ''; let rest = ''; S.forEach(s => { if (++k <= n) said += s; else rest += s; }); ph.appendChild(put('said', said)); if (rest) ph.appendChild(put('said', rest, false)); });
+    const kana = part ? p.low : p.up, m = Math.max(0, Math.min(kana.length, n - (part ? half : 0))), ja = document.createElement('i'); ja.lang = 'ja'; ja.append(put('said', kana.slice(0, m)), put('said', kana.slice(m), false)); row.append(ph, ja); raceBox.appendChild(row);
+  }
+  if (whole) { const q = document.createElement('p'); q.className = 'says'; q.textContent = p.says; const w = document.createElement('p'); w.className = 'poet'; w.textContent = `${p.poet} · poem ${c + 1}`; raceBox.append(q, w); }
+}
+const raceCards = () => [...play.P.card.values()].filter(m => play.game.side(m.userData.c) >= 0);
+const raceAt = e => { const h = pickAt(e.clientX, e.clientY, raceCards()); return h ? h.object.userData.c : undefined; };
+function raceTouch(card, t) { if (race.on && play.phase === 'choose' && play.game.side(card) >= 0) choose({ pl: 0, kind: 'touch', card, t: Math.round(t) }); }
+function raceLook(card) { const G = play.game; raceVerse(card, true); srBox.textContent = `${G.side(card) ? 'The Scribe\'s side' : 'Your side'}: ${G.POEMS[card].read.join(' ')}. ${G.POEMS[card].says}`; play.P.flash(card, 'gold', 900); }
+// Down and up on the mat. A mouse button touches at once; a finger when it lifts, if it has not slid, at the time it came down.
+function raceDown(e) {
+  if (mode !== 'play' || !play.game || !play.game.race || play.phase !== 'choose') return false; const st = play.game.stage; if (st !== 'read' && st !== 'study') return false;
+  const card = raceAt(e); if (card === undefined) return false; if (e.pointerType === 'touch') { race.down = { card, t: race.gone, when: performance.now() }; return false; }
+  if (st === 'study') raceLook(card); else raceTouch(card, race.gone); return true;
+}
+function raceUp(e, tap) { const d = race.down; race.down = null; if (!d || !tap || !play.game || !play.game.race) return !!d; if (play.game.stage === 'study') raceLook(d.card); else raceTouch(d.card, d.t); return true; }
+function raceMark(m) { if (race.frame) { race.frame.parent && race.frame.parent.remove(race.frame); race.frame.material.dispose(); race.frame = null; } if (!m) { race.kb = -1; return; } race.kb = m.userData.c; race.frame = cardFrame(KA_W, KA_H); race.frame.position.copy(m.position); race.frame.position.y += 0.005; play.ex.group.add(race.frame); }
+function raceKey(e, onButton) {
+  const G = play.game; if (!G || !G.race || play.phase !== 'choose' || G.stage === 'send') return false; const go = e.code === 'Enter' || e.code === 'Space';
+  if (go && onButton) return false; if (G.stage === 'after') { if (!go) return false; choose(play.moves[0]); return true; }
+  if (e.code === 'KeyN' && G.stage === 'read' && !e.ctrlKey && !e.metaKey && !e.altKey) { choose(play.moves[0]); return true; }
+  if (go) { if (race.kb < 0 || G.side(race.kb) < 0) return G.stage === 'read'; if (G.stage === 'read') raceTouch(race.kb, race.gone); else raceLook(race.kb); return true; }
+  const d = { ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.code]; if (!d) return false;
+  const all = raceCards(), from = all.find(m => m.userData.c === race.kb); let best = null, far = 1e9;
+  if (!from) best = all.reduce((a, m) => (m.position.z + Math.abs(m.position.x) * 0.2 > a.position.z + Math.abs(a.position.x) * 0.2 ? a : m));
+  else for (const m of all) { if (m === from) continue; const x = m.position.x - from.position.x, z = m.position.z - from.position.z, on = x * d[0] + z * d[1], off = Math.abs(d[0] ? z : x); if (on > 0.01 && on + off * 3 < far) { far = on + off * 3; best = m; } }
+  if (best) { raceMark(best); srBox.textContent = `${G.side(best.userData.c) ? 'The Scribe\'s side' : 'Your side'}: ${G.POEMS[best.userData.c].read.slice(3).join(' ')}. Enter to touch it.`; } return true;
+}
+// Hint: where the card is.
+function raceHint() {
+  const G = play.game; play.hintCount++; if (G.stage === 'study') { setMsg(turnName(), 'Start with your own side: learn where a few cards lie, and which poems open them.'); return; }
+  const c = G.stage === 'send' ? G.gift(0) : G.poem; if (G.stage === 'after' || G.side(c) < 0) { setMsg(turnName(), G.stage === 'after' ? G.followPrompt : 'This poem\'s card is not on the mat. Keep your hands still.'); return; }
+  play.P.flash(c, 'gold', 1600); setMsg(turnName(), G.stage === 'send' ? 'You could send this one.' : G.side(c) ? 'There, on the Scribe\'s side.' : 'There, on your own side.');
+}
 /* ------------------------------------------------------------- how many in a pit
  * At the sowing games the number in a pit decides everything, and a heap of seeds is hard to count by eye. Point at any
  * pit or store, on either side, and a small label says how many it holds; on a touch screen the first tap on a pit shows
@@ -20277,7 +20438,7 @@ canvas.addEventListener('pointerdown', e => {
   pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
   try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* pointer already gone */ }
   if (e.pointerType === 'touch' && !touchUI) { touchUI = true; touchCopy(); updateJoy(); }
-  if (pointers.size === 1 && flickDown(e)) { down = null; return; }
+  if (pointers.size === 1 && (flickDown(e) || raceDown(e))) { down = null; return; }
   if (pointers.size === 2 && flick.drag) flickUp(e, true); // a second finger is a pinch, not a shot
   if (pointers.size === 1) { down = { x: e.clientX, y: e.clientY, lx: e.clientX, ly: e.clientY, moved: false }; return; }
   if (pointers.size === 2) {
@@ -20314,6 +20475,7 @@ canvas.addEventListener('pointermove', e => {
     return;
   }
   if (coarse) return;
+  if (mode === 'play' && play.game.race && (play.game.stage === 'read' || play.game.stage === 'study')) { canvas.style.cursor = play.phase === 'choose' && raceAt(e) !== undefined ? 'pointer' : 'default'; return; }
   if (mode === 'play') {
     play.hover = play.phase === 'choose' ? resolveTarget(pickAt(e.clientX, e.clientY, playTargets())) : null;
     canvas.style.cursor = play.hover ? 'pointer' : 'default';
@@ -20336,8 +20498,8 @@ function releasePointer(e) {
 }
 canvas.addEventListener('pointerup', e => {
   if (flick.drag && pointers.has(e.pointerId)) { pointers.delete(e.pointerId); flickUp(e); return; }
-  if (releasePointer(e)) return;
-  const d = down; down = null;
+  if (releasePointer(e)) { raceUp(e, false); return; }
+  const d = down; down = null; if (raceUp(e, d && !d.moved && !pointers.size)) return;
   if (!d || d.moved || pointers.size) return;
   if (mode === 'play') {
     if (e.pointerType === 'touch' && pitTip.tap(e.clientX, e.clientY)) return; // the first tap on a pit says how many it holds
@@ -20445,6 +20607,7 @@ window.addEventListener('keydown', e => {
   if (mode === 'play') {
     if (e.code === 'Space' && play.phase === 'throw' && document.activeElement !== $('#lm-throwBtn')) { e.preventDefault(); humanThrow(); }
     const onButton = document.activeElement && /^(BUTTON|A)$/.test(document.activeElement.tagName);
+    if (raceKey(e, onButton)) { e.preventDefault(); return; }
     if (flick.on && !(onButton && (e.code === 'Enter' || e.code === 'Space')) && flickKey(e)) { e.preventDefault(); return; }
     if (play.phase === 'choose' && /^Arrow/.test(e.code) && kbPlay(e.code)) { e.preventDefault(); return; }
     if (play.phase === 'choose' && !onButton && (e.code === 'Enter' || e.code === 'Space') && kbPlay(e.code)) { e.preventDefault(); return; }
@@ -20705,7 +20868,7 @@ async function boot() {
 }
 // Inspect the live state from the console with ?debug in the address.
 if (/[?&]debug\b/.test(location.search)) {
-  window.__archives = { flick, flickXY, crFace, art: printArt, pieceMoves: PIECE_MOVES, components: COMPONENTS,
+  window.__archives = { race, flick, flickXY, crFace, art: printArt, pieceMoves: PIECE_MOVES, components: COMPONENTS,
     renderer, scene, RES, mergeStats, play, GAMES, PRES, STOPS, cam, view, joy, camera, choose, humanThrow, startGame, leaveGame, goStop, scribe, bootTimes, select, music, store, openVault, setControls, keys,
     // Put the camera at an exhibit straight away, without the glide (for slow test machines).
     jump(id) {

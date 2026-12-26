@@ -27,7 +27,7 @@ canvas.addEventListener('pointerdown', e => {
   pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
   try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* pointer already gone */ }
   if (e.pointerType === 'touch' && !touchUI) { touchUI = true; touchCopy(); updateJoy(); }
-  if (pointers.size === 1 && flickDown(e)) { down = null; return; }
+  if (pointers.size === 1 && (flickDown(e) || raceDown(e))) { down = null; return; }
   if (pointers.size === 2 && flick.drag) flickUp(e, true); // a second finger is a pinch, not a shot
   if (pointers.size === 1) { down = { x: e.clientX, y: e.clientY, lx: e.clientX, ly: e.clientY, moved: false }; return; }
   if (pointers.size === 2) {
@@ -64,6 +64,7 @@ canvas.addEventListener('pointermove', e => {
     return;
   }
   if (coarse) return;
+  if (mode === 'play' && play.game.race && (play.game.stage === 'read' || play.game.stage === 'study')) { canvas.style.cursor = play.phase === 'choose' && raceAt(e) !== undefined ? 'pointer' : 'default'; return; }
   if (mode === 'play') {
     play.hover = play.phase === 'choose' ? resolveTarget(pickAt(e.clientX, e.clientY, playTargets())) : null;
     canvas.style.cursor = play.hover ? 'pointer' : 'default';
@@ -86,8 +87,8 @@ function releasePointer(e) {
 }
 canvas.addEventListener('pointerup', e => {
   if (flick.drag && pointers.has(e.pointerId)) { pointers.delete(e.pointerId); flickUp(e); return; }
-  if (releasePointer(e)) return;
-  const d = down; down = null;
+  if (releasePointer(e)) { raceUp(e, false); return; }
+  const d = down; down = null; if (raceUp(e, d && !d.moved && !pointers.size)) return;
   if (!d || d.moved || pointers.size) return;
   if (mode === 'play') {
     if (e.pointerType === 'touch' && pitTip.tap(e.clientX, e.clientY)) return; // the first tap on a pit says how many it holds
@@ -195,6 +196,7 @@ window.addEventListener('keydown', e => {
   if (mode === 'play') {
     if (e.code === 'Space' && play.phase === 'throw' && document.activeElement !== $('#lm-throwBtn')) { e.preventDefault(); humanThrow(); }
     const onButton = document.activeElement && /^(BUTTON|A)$/.test(document.activeElement.tagName);
+    if (raceKey(e, onButton)) { e.preventDefault(); return; }
     if (flick.on && !(onButton && (e.code === 'Enter' || e.code === 'Space')) && flickKey(e)) { e.preventDefault(); return; }
     if (play.phase === 'choose' && /^Arrow/.test(e.code) && kbPlay(e.code)) { e.preventDefault(); return; }
     if (play.phase === 'choose' && !onButton && (e.code === 'Enter' || e.code === 'Space') && kbPlay(e.code)) { e.preventDefault(); return; }

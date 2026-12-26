@@ -42,6 +42,7 @@ $('#lm-undoBtn').addEventListener('click', () => {
 });
 $('#lm-hintBtn').addEventListener('click', async () => {
   if (play.phase !== 'choose') return;
+  if (play.game.race) { raceHint(); return; }
   const g = play.game, tok = play.token, pl = play.hotseat || play.seats ? play.cur : 0, level = R.level();
   const moves = play.moves, before = copyState(g);
   setMsg(turnName(), 'The Scribe looks over your position…');

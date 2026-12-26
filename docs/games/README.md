@@ -2,7 +2,7 @@
 
 # Game by game
 
-One page for each of the hall's **145 exhibits**, 141 of them playable, in the order you walk them. Each page has the placard's history, a diagram of a turn, the rules as the table plays them and where they come from, what the table offers (the Scribe, a friend, Undo, Hint, saved games), how the Scribe plays and how strong it is, and the files that make it.
+One page for each of the hall's **146 exhibits**, 142 of them playable, in the order you walk them. Each page has the placard's history, a diagram of a turn, the rules as the table plays them and where they come from, what the table offers (the Scribe, a friend, Undo, Hint, saved games), how the Scribe plays and how strong it is, and the files that make it.
 
 The pages are written from the code and the other guides by `tools/build-docs.mjs`, so they change when the games do. For the reasoning behind the rule choices see [the exhibits guide](../exhibits.md); for the AI, [the Scribe](../scribe.md).
 
@@ -158,6 +158,7 @@ mindmap
     f13["Games of touch"]
       crokinole["Crokinole"]
       carrom["Carrom"]
+      karuta["Karuta (the Hundred Poems)"]
     f14["Tiles"]
       dominoes["Dominoes"]
       tiengow["Tien Gow (Chinese dominoes)"]
@@ -255,9 +256,9 @@ Tricks, bidding, melds, rummy, fishing, combinations and patience, and cards mad
 
 ### Games of touch
 
-Discs flicked with a finger, at a target or into a pocket.
+Discs flicked with a finger, at a target or into a pocket, and cards to be touched first.
 
-[Crokinole](crokinole.md) · [Carrom](carrom.md)
+[Crokinole](crokinole.md) · [Carrom](carrom.md) · [Karuta](karuta.md)
 
 ### Tiles
 
@@ -281,8 +282,8 @@ No dice and nothing hidden: take away, knock down or draw, with a theory that sa
 
 ```mermaid
 pie showData
-    title Rules status of the 145 exhibits
-    "Still played" : 64
+    title Rules status of the 146 exhibits
+    "Still played" : 65
     "Rules survive in print" : 26
     "Rules reconstructed" : 7
     "Rules survive in writing" : 7
@@ -318,8 +319,8 @@ pie showData
 xychart-beta
     title "Playable tables with each feature"
     x-axis ["Scribe", "Pass-and-play", "Online", "Undo", "Hint", "Saved", "Pack"]
-    y-axis "Tables" 0 --> 141
-    bar [134, 133, 135, 58, 92, 110, 24]
+    y-axis "Tables" 0 --> 142
+    bar [135, 133, 135, 58, 93, 111, 24]
 ```
 
 ## Wing I: The Dawn of Play
@@ -602,31 +603,31 @@ flowchart TB
     end
     subgraph r1[" "]
         direction LR
-        koikoi["Hanafuda (Koi-koi)<br/>by 1816 CE (Edo period)"] --> ganjifa["Ganjifa<br/>16th century CE"] --> madiao["Ma Diao<br/>by c. 1600 CE"] --> tiengow["Tien Gow (Chinese dominoes)<br/>rules written c. 1610 CE"] --> sicbo["Sic Bo<br/>traditional"]
+        koikoi["Hanafuda (Koi-koi)<br/>by 1816 CE (Edo period)"] --> karuta["Karuta (the Hundred Poems)<br/>competitions since 1904 CE"] --> ganjifa["Ganjifa<br/>16th century CE"] --> madiao["Ma Diao<br/>by c. 1600 CE"] --> tiengow["Tien Gow (Chinese dominoes)<br/>rules written c. 1610 CE"]
     end
     subgraph r2[" "]
         direction LR
-        teenpatti["Teen Patti<br/>traditional"] --> carrom["Carrom<br/>traditional"] --> doudizhu["Dou Dizhu<br/>20th century CE"] --> makruk["Makruk<br/>traditional"] --> sholo["Sixteen Soldiers (Sholo Guti)<br/>recorded in 1909"]
+        sicbo["Sic Bo<br/>traditional"] --> teenpatti["Teen Patti<br/>traditional"] --> carrom["Carrom<br/>traditional"] --> doudizhu["Dou Dizhu<br/>20th century CE"] --> makruk["Makruk<br/>traditional"]
     end
     subgraph r3[" "]
         direction LR
-        baghchal["Bagh-chal (Tigers and Goats)<br/>traditional"] --> jungle["Jungle (Dou Shou Qi)<br/>20th century"] --> zohnahl["Zohn Ahl<br/>recorded in the 1890s"] --> puluc["Puluc (Bul)<br/>recorded in 1906"] --> dudo["Liar's Dice (Dudo)<br/>traditional"]
+        sholo["Sixteen Soldiers (Sholo Guti)<br/>recorded in 1909"] --> baghchal["Bagh-chal (Tigers and Goats)<br/>traditional"] --> jungle["Jungle (Dou Shou Qi)<br/>20th century"] --> zohnahl["Zohn Ahl<br/>recorded in the 1890s"] --> puluc["Puluc (Bul)<br/>recorded in 1906"]
     end
     subgraph r4[" "]
         direction LR
-        truco["Truco<br/>traditional"] --> generala["Generala<br/>traditional"] --> adugo["Adugo (Jaguar and Dogs)<br/>traditional"] --> sungka["Sungka<br/>traditional"] --> konane["Kōnane<br/>by 1778–79"]
+        dudo["Liar's Dice (Dudo)<br/>traditional"] --> truco["Truco<br/>traditional"] --> generala["Generala<br/>traditional"] --> adugo["Adugo (Jaguar and Dogs)<br/>traditional"] --> sungka["Sungka<br/>traditional"]
     end
     subgraph r5[" "]
         direction LR
-        surakarta["Surakarta<br/>first published in 1970"] --> yut["Yut Nori<br/>traditional"] --> janggi["Janggi<br/>traditional"] --> fanorona["Fanorona<br/>traditional"] --> bao["Bao<br/>in verse by the 1820s"]
+        konane["Kōnane<br/>by 1778–79"] --> surakarta["Surakarta<br/>first published in 1970"] --> yut["Yut Nori<br/>traditional"] --> janggi["Janggi<br/>traditional"] --> fanorona["Fanorona<br/>traditional"]
     end
     subgraph r6[" "]
         direction LR
-        morabaraba["Morabaraba<br/>traditional"] --> dara["Dara<br/>traditional"] --> seega["Seega<br/>recorded in the 1820s"] --> tab["Tâb<br/>recorded in the 1820s"] --> nard["Nard (Long Nardy)<br/>traditional"]
+        bao["Bao<br/>in verse by the 1820s"] --> morabaraba["Morabaraba<br/>traditional"] --> dara["Dara<br/>traditional"] --> seega["Seega<br/>recorded in the 1820s"] --> tab["Tâb<br/>recorded in the 1820s"]
     end
     subgraph r7[" "]
         direction LR
-        toguz["Toguz Korgool<br/>traditional"] --> dablot["Dablot Prejjesne<br/>recorded in 1921"] --> sahkku["Sáhkku<br/>by 1841 CE"] --> out(["The lectern"])
+        nard["Nard (Long Nardy)<br/>traditional"] --> toguz["Toguz Korgool<br/>traditional"] --> dablot["Dablot Prejjesne<br/>recorded in 1921"] --> sahkku["Sáhkku<br/>by 1841 CE"] --> out(["The lectern"])
     end
     r0 --> r1
     r1 --> r2
@@ -644,6 +645,7 @@ flowchart TB
 | [Gomoku](gomoku.md) | named renju in 1899 | Still played | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | [Sugoroku](sugoroku.md) | by c. 1700 CE | Still played | ✓ | ✓ | ✓ | · | · | · |
 | [Hanafuda](koikoi.md) | by 1816 CE (Edo period) | Still played | ✓ | ✓ | ✓ | · | ✓ | · |
+| [Karuta](karuta.md) | competitions since 1904 CE | Still played | ✓ | · | · | · | ✓ | ✓ |
 | [Ganjifa](ganjifa.md) | 16th century CE | Rules partly reconstructed | ✓ | ✓ | ✓ | · | · | ✓ |
 | [Ma Diao](madiao.md) | by c. 1600 CE | Rules partly reconstructed | ✓ | ✓ | ✓ | · | · | ✓ |
 | [Tien Gow](tiengow.md) | rules written c. 1610 CE | Still played | ✓ | ✓ | ✓ | · | ✓ | ✓ |

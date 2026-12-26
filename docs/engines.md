@@ -345,6 +345,7 @@ Saved games store the engine's plain data fields as JSON. Typed-array boards, Se
 | Toguz Korgool | `toguz` | Sowing, nine holes a side, the tuzdyk | Search | a `trace` of every stone for the table, `tuz`, `canTuz` |
 | Seega | `seega` | Placement, then custodian captures | Search over capture chains | `followUp` for the second placement, chains and opening a way; `skipTurn` |
 | Nard | `nard` | Race, dice, blocking | Full-turn scoring | extends `tables`; `final` for a mars |
+| Karuta | `karuta` | A race on a clock: the first touch takes the card | The time it would take the Scribe to know the poem and reach the card (`reach`) | `race: true`; a touch is `{card, t}`, with `t` in milliseconds from the start of the reading; `moment(p, n)` says when the nth syllable is read; `stage` is study, read, send or after; `foe` holds the Scribe's touches still to come; `mat`, `order`; the poems are in `POEMS` |
 | Hanafuda (koi-koi) | `koikoi` | Cards: matching by month | Greedy card choice; Sharp presses koi-koi only when safe | labelled stop / koi-koi and Next month moves, `variants` |
 | Dablot Prejjesne | `dablot` | Capture by rank, jump chains | Search, with a hunt for the last pieces | `variants` (king, must, free); `b` holds ranks 1 to 3, below nought for the Scribe; a chain carries `path` and `caps` |
 | Sáhkku | `sahkku` | Race and capture, three dice each spent singly | Every plan for the dice weighed; Sharp also looks at replies | `left` holds the dice still to use, `kingOf` whom the king serves; `followUp` until they are used |

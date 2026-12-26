@@ -25,7 +25,8 @@ import { GAMES as BOARDS } from './pnp/games-boards.mjs';
 import { GAMES as HOPE } from './pnp/games-hope.mjs';
 import { GAMES as DISCS } from './pnp/games-discs.mjs';
 import { GAMES as NORTH } from './pnp/games-north.mjs';
-const GAMES = { ...BASE, ...GRIDS, ...LINES, ...RACE, ...CARDS, ...REASON, ...CLASSICS, ...STAKES, ...PARLOUR, ...NATIONAL, ...BOARDS, ...HOPE, ...DISCS, ...NORTH };
+import { GAMES as KARUTA } from './pnp/games-karuta.mjs';
+const GAMES = { ...BASE, ...GRIDS, ...LINES, ...RACE, ...CARDS, ...REASON, ...CLASSICS, ...STAKES, ...PARLOUR, ...NATIONAL, ...BOARDS, ...HOPE, ...DISCS, ...NORTH, ...KARUTA };
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = join(ROOT, 'dist', 'print');

@@ -17,7 +17,7 @@ export const FAMILIES = [
   ['Mancala', 'Sow seeds round a row of pits and capture by count.', ['oware', 'kalah', 'bao', 'toguz', 'sungka']],
   ['Games against the luck of the draw', 'A wheel, three dice or a bag of numbers decides; the players only stake or listen.', ['roulette', 'craps', 'crown', 'sicbo', 'lotto']],
   ['Cards', 'Tricks, bidding, melds, rummy, fishing, combinations and patience, and cards made for other uses.', ['cards', 'karnoffel', 'tarot', 'primero', 'courtcards', 'vingtun', 'ombre', 'cribbage', 'notforplay', 'faro', 'scopa', 'popejoan', 'whist', 'nainjaune', 'patience', 'cassino', 'durak', 'skat', 'ecarte', 'bezique', 'baccarat', 'oldmaid', 'eights', 'briscola', 'truco', 'belote', 'canasta', 'teenpatti', 'doudizhu', 'poker', 'euchre', 'conquian', 'pinochle', 'hearts', 'touring', 'gin', 'bridge', 'spades', 'koikoi', 'ganjifa', 'madiao']],
-  ['Games of touch', 'Discs flicked with a finger, at a target or into a pocket.', ['crokinole', 'carrom']],
+  ['Games of touch', 'Discs flicked with a finger, at a target or into a pocket, and cards to be touched first.', ['crokinole', 'carrom', 'karuta']],
   ['Tiles', 'Dominoes, Chinese dominoes and mahjong.', ['dominoes', 'tiengow', 'mahjong']],
   ['Puzzles for one', 'A board to clear alone, by jumping, or a tray or tower to put in order.', ['pegs', 'tangram', 'icosian', 'fifteen', 'hanoi']],
   ['Games of pure reason', 'No dice and nothing hidden: take away, knock down or draw, with a theory that says who wins.', ['nim', 'kayles', 'sprouts', 'sim']],
@@ -25,6 +25,7 @@ export const FAMILIES = [
 
 // Other names an exhibit goes by in docs/exhibits.md and docs/scribe.md, beyond its title and its engine's name.
 export const ALIASES = {
+  karuta: ['Karuta', 'Hyakunin Isshu', 'Uta-garuta', 'かるた', '百人一首'],
   hares: ['Hare and Hounds', 'The French Military Game', 'Le jeu militaire'], dablot: ['Dablot Prejjesne', 'Dablot', 'Daabloe', 'Dábllo'], sahkku: ['Sáhkku', 'Sahkku'],
   crokinole: ['Crokinole'], carrom: ['Carrom', 'Karom', 'Carroms'],
   hope: ['The Game of Hope', 'Das Spiel der Hoffnung', 'Das Spiel der Hofnung', 'Lenormand'],
@@ -236,6 +237,19 @@ export const FLOWS = {
     S(["Two to five spots on a sheet"]) --> M{"Can you draw a line that crosses nothing, between spots with a life left?"}
     M -->|yes| L["Draw it, and put a new spot on it"] --> O["The other player's turn"] --> M
     M -->|no| X(["You lose: whoever drew the last line wins"])`,
+  karuta: `flowchart TD
+    S(["A poem is read"]) --> Q{"Who touches first, and what?"}
+    Q -->|"the right card, on your own side"| A["It leaves the mat"]
+    Q -->|"the right card, on the other side"| B["It leaves the mat, and you send one of yours across"]
+    Q -->|"a wrong card, on the side where the right one is"| R["Nothing: the reading goes on"] --> Q
+    Q -->|"a card on the wrong side, or its card is not on the mat"| F["A fault: the other player sends you a card"]
+    F --> L{"Is the right card still there to take?"}
+    L -->|"yes"| Q
+    L -->|"no"| E
+    A --> E{"Has a side no cards left?"}
+    B --> E
+    E -->|"no"| S
+    E -->|"yes"| W(["That side wins"])`,
   hares: `flowchart TD
     S(["The hounds move first"]) --> H["Move one hound along a line, forwards or sideways"]
     H --> B{"Can the hare move?"}
@@ -1153,6 +1167,7 @@ export const WIN = {
   makruk: 'Checkmate', yut: 'All four pieces home (at four, your team\'s)', janggi: 'Checkmate', fanorona: 'Every enemy stone taken', nard: 'All fifteen borne off',
   tab: 'Every Scribe piece taken', chaturanga: 'Checkmate, stalemate, or a bare raja',
   nim: 'The last counter (in the misère game, the Scribe takes it)', kayles: 'The last pin knocked down', sprouts: 'The last line drawn', sim: 'The Scribe closes a triangle of its own colour',
+  karuta: 'No cards left on your side',
   hares: 'The hare hemmed in, or past the hounds', dablot: 'The enemy king taken, or everyone', sahkku: 'Every enemy soldier taken',
   crokinole: 'The better count of rings and twenties', carrom: 'All nine men in, and the queen covered',
   hope: 'First to the Anchor of Hope, on 35', asalto: 'The fortress filled, or held', agon: 'Your queen on the throne, with six guards round her', fourrow: 'Four of your balls in a row', bulls: 'The secret number in fewer guesses', sugoroku: 'First to Kyoto',
@@ -1173,6 +1188,7 @@ export const NOTES = {
   nim: 'At Sharp the Scribe plays Bouton\'s rule exactly: it leaves the heaps with an even count in every binary column (the nim-sum zero), and near the misère end it leaves an odd number of single counters. Gentle and Fair play the rule some of the time.',
   kayles: 'At Sharp the Scribe adds up the Grundy values of the runs of pins (the theory Guy and Smith worked out in 1956) and knocks down the pin or pair that leaves zero, whenever it can. Gentle and Fair do so some of the time.',
   sprouts: 'The Scribe looks only at which spots can still reach which. That makes the whole game small enough to search to the end, even from five spots, so at Sharp it always draws a winning line when there is one. Fair does so seven times in ten and Gentle three, and otherwise they draw any line.',
+  karuta: 'The Scribe decides when it would reach the card as soon as a poem begins, and you race against that. Sharp knows every poem by its first syllables, and fewer of them as the match goes on and fewer poems are left. Fair knows about a third of them before the closing words; for the rest it has to find the card, as a learner does. Gentle always waits for the closing words. All of them now and then touch a wrong card. In the unhurried match the Scribe gives you seven seconds more, and then some.',
   hares: 'The board is small enough to work out completely, and Sharp has: as the hounds it always wins, and as the hare it wins if you let a hound slip once. Fair makes a chance move about one time in six, Gentle one in two.',
   dablot: 'The Scribe looks ahead, further the longer it is given to think. It counts the pieces by rank, those it could take next, and how well its men keep together. When one side has the better of it and the board has thinned out, it hunts the pieces that are left. Gentle now and then moves a piece at random.',
   sahkku: 'Before each throw is used, the Scribe weighs every way of spending the three dice: soldiers taken and woken, the king won or lost, and which of its men could be hit next. Sharp also tries its best few plans against a dozen throws of yours. Gentle often settles for less than the best.',

@@ -53,6 +53,7 @@ const sfx = (() => {
   const api = {
     get on() { return on; },
     unlock() { if (on) startRoom(); },
+    slap(clean) { if (!ready()) return; burst(0, { dur: 0.05, freq: 900, q: 1.2, gain: 0.55 }); burst(0.004, { dur: 0.09, freq: 260, q: 1, gain: 0.5 }); if (clean) burst(0.05, { dur: 0.16, freq: 3200, q: 0.8, gain: 0.12 }); }, // a hand on the mat, and the card that flies
     set(v) { on = v; store.sound = v; save(); if (v) startRoom(); else stopRoom(); },
     // Senet's throwing sticks clatter; dice rattle and settle.
     roll(g) {

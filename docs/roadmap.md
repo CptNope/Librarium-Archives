@@ -51,12 +51,13 @@ timeline
     0.96 : The Game of Hope
     0.97 : Crokinole · Carrom
     0.98 : Hare and Hounds · Dablot · Sáhkku · Komikan
+    0.99 : Karuta
 ```
 
 ```mermaid
 pie showData
     title Exhibits
-    "Playable" : 141
+    "Playable" : 142
     "On display" : 4
 ```
 
@@ -70,6 +71,7 @@ pie showData
 
 ## Done
 
+- [x] 0.99: Karuta, the race for the hundred poems, with every poem read, printed and put into English; the last game on the list of proposed exhibits
 - [x] 0.98: from the far north, and a hunt: Hare and Hounds (the French Military Game), Dablot prejjesne and Sáhkku from the Sámi, and komikan at the Adugo table
 - [x] 0.97.1: Wing VII has music of its own, and Wing VI's second piece no longer stops at a minute
 - [x] 0.97: games of touch: Crokinole and Carrom, with discs that slide, collide and drop, and a finger that is never quite steady
