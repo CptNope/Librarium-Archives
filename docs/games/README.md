@@ -2,7 +2,7 @@
 
 # Game by game
 
-One page for each of the hall's **142 exhibits**, 138 of them playable, in the order you walk them. Each page has the placard's history, a diagram of a turn, the rules as the table plays them and where they come from, what the table offers (the Scribe, a friend, Undo, Hint, saved games), how the Scribe plays and how strong it is, and the files that make it.
+One page for each of the hall's **145 exhibits**, 141 of them playable, in the order you walk them. Each page has the placard's history, a diagram of a turn, the rules as the table plays them and where they come from, what the table offers (the Scribe, a friend, Undo, Hint, saved games), how the Scribe plays and how strong it is, and the files that make it.
 
 The pages are written from the code and the other guides by `tools/build-docs.mjs`, so they change when the games do. For the reasoning behind the rule choices see [the exhibits guide](../exhibits.md); for the AI, [the Scribe](../scribe.md).
 
@@ -25,6 +25,7 @@ mindmap
       ludo["Ludo"]
       yut["Yut Nori"]
       tab["Tâb"]
+      sahkku["Sáhkku"]
       zohnahl["Zohn Ahl"]
       puluc["Puluc (Bul)"]
     f1["Roll and move on a printed track"]
@@ -64,6 +65,7 @@ mindmap
       tablut["Tablut"]
       foxgeese["Fox and Geese"]
       asalto["Asalto"]
+      hares["Hare and Hounds"]
       baghchal["Bagh-chal (Tigers and Goats)"]
       adugo["Adugo (Jaguar and Dogs)"]
     f5["Capture games"]
@@ -77,6 +79,7 @@ mindmap
       fanorona["Fanorona"]
       konane["Kōnane"]
       surakarta["Surakarta"]
+      dablot["Dablot Prejjesne"]
     f6["Alignment, connection and blocking"]
       morris["Nine Men's Morris"]
       noughts["Noughts and Crosses"]
@@ -176,7 +179,7 @@ mindmap
 
 Dice or sticks decide how far; the first home wins, or the first round the circle often enough.
 
-[Senet](senet.md) · [Mehen](mehen.md) · [The Royal Game of Ur](ur.md) · [Hounds and Jackals](hounds.md) · [Liubo](liubo.md) · [Ludus Duodecim Scriptorum](xii.md) · [Patolli](patolli.md) · [Tables](tables.md) · [Nard](nard.md) · [Pachisi (Chaupar)](pachisi.md) · [Ludo](ludo.md) · [Yut Nori](yut.md) · [Tâb](tab.md) · [Zohn Ahl](zohnahl.md) · [Puluc](puluc.md)
+[Senet](senet.md) · [Mehen](mehen.md) · [The Royal Game of Ur](ur.md) · [Hounds and Jackals](hounds.md) · [Liubo](liubo.md) · [Ludus Duodecim Scriptorum](xii.md) · [Patolli](patolli.md) · [Tables](tables.md) · [Nard](nard.md) · [Pachisi (Chaupar)](pachisi.md) · [Ludo](ludo.md) · [Yut Nori](yut.md) · [Tâb](tab.md) · [Sáhkku](sahkku.md) · [Zohn Ahl](zohnahl.md) · [Puluc](puluc.md)
 
 ### Roll and move on a printed track
 
@@ -200,13 +203,13 @@ Armies with a king (or general) to trap, and their cousins: a den to reach, a fl
 
 Unequal sides: a king escaping a larger army, or hunters against a flock.
 
-[Brandubh](brandubh.md) · [Hnefatafl](hnefatafl.md) · [Tablut](tablut.md) · [Fox and Geese](foxgeese.md) · [Asalto](asalto.md) · [Bagh-chal](baghchal.md) · [Adugo](adugo.md)
+[Brandubh](brandubh.md) · [Hnefatafl](hnefatafl.md) · [Tablut](tablut.md) · [Fox and Geese](foxgeese.md) · [Asalto](asalto.md) · [Hare and Hounds](hares.md) · [Bagh-chal](baghchal.md) · [Adugo](adugo.md)
 
 ### Capture games
 
 Equal armies that take by jumping or by trapping between two.
 
-[Petteia](petteia.md) (display) · [Ludus Latrunculorum](latrunculi.md) · [Seega](seega.md) · [Sixteen Soldiers](sholo.md) · [Alquerque](alquerque.md) · [Draughts](draughts.md) · [International Draughts](idraughts.md) · [Fanorona](fanorona.md) · [Kōnane](konane.md) · [Surakarta](surakarta.md)
+[Petteia](petteia.md) (display) · [Ludus Latrunculorum](latrunculi.md) · [Seega](seega.md) · [Sixteen Soldiers](sholo.md) · [Alquerque](alquerque.md) · [Draughts](draughts.md) · [International Draughts](idraughts.md) · [Fanorona](fanorona.md) · [Kōnane](konane.md) · [Surakarta](surakarta.md) · [Dablot Prejjesne](dablot.md)
 
 ### Alignment, connection and blocking
 
@@ -278,9 +281,9 @@ No dice and nothing hidden: take away, knock down or draw, with a theory that sa
 
 ```mermaid
 pie showData
-    title Rules status of the 142 exhibits
-    "Still played" : 63
-    "Rules survive in print" : 24
+    title Rules status of the 145 exhibits
+    "Still played" : 64
+    "Rules survive in print" : 26
     "Rules reconstructed" : 7
     "Rules survive in writing" : 7
     "Modern reconstruction" : 7
@@ -315,8 +318,8 @@ pie showData
 xychart-beta
     title "Playable tables with each feature"
     x-axis ["Scribe", "Pass-and-play", "Online", "Undo", "Hint", "Saved", "Pack"]
-    y-axis "Tables" 0 --> 138
-    bar [131, 130, 132, 56, 90, 108, 24]
+    y-axis "Tables" 0 --> 141
+    bar [134, 133, 135, 58, 92, 110, 24]
 ```
 
 ## Wing I: The Dawn of Play
@@ -454,11 +457,11 @@ flowchart TB
     end
     subgraph r7[" "]
         direction LR
-        snakes["Snakes and Ladders<br/>18th–19th century CE"] --> bezique["Bézique<br/>1847 CE"] --> baccarat["Baccarat<br/>1847 CE"] --> ludo["Ludo<br/>1896 CE"] --> mahjong["Mahjong<br/>mid-1800s CE"]
+        snakes["Snakes and Ladders<br/>18th–19th century CE"] --> bezique["Bézique<br/>1847 CE"] --> baccarat["Baccarat<br/>1847 CE"] --> hares["Hare and Hounds<br/>1886 CE"] --> ludo["Ludo<br/>1896 CE"]
     end
     subgraph r8[" "]
         direction LR
-        out(["On to Wing V"])
+        mahjong["Mahjong<br/>mid-1800s CE"] --> out(["On to Wing V"])
     end
     r0 --> r1
     r1 --> r2
@@ -509,6 +512,7 @@ flowchart TB
 | [Snakes and Ladders](snakes.md) | 18th–19th century CE | Still played today | ✓ | ✓ | ✓ | · | · | · |
 | [Bézique](bezique.md) | 1847 CE | Still played | ✓ | ✓ | ✓ | · | · | ✓ |
 | [Baccarat](baccarat.md) | 1847 CE | Still played | ✓ | ✓ | ✓ | · | ✓ | ✓ |
+| [Hare and Hounds](hares.md) | 1886 CE | Rules survive in print | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | [Ludo](ludo.md) | 1896 CE | Still played | ✓ | ✓ | ✓ | · | ✓ | · |
 | [Mahjong](mahjong.md) | mid-1800s CE | Still played today | ✓ | ✓ | ✓ | · | · | ✓ |
 
@@ -622,7 +626,7 @@ flowchart TB
     end
     subgraph r7[" "]
         direction LR
-        toguz["Toguz Korgool<br/>traditional"] --> out(["The lectern"])
+        toguz["Toguz Korgool<br/>traditional"] --> dablot["Dablot Prejjesne<br/>recorded in 1921"] --> sahkku["Sáhkku<br/>by 1841 CE"] --> out(["The lectern"])
     end
     r0 --> r1
     r1 --> r2
@@ -670,6 +674,8 @@ flowchart TB
 | [Tâb](tab.md) | recorded in the 1820s | Rules survive in writing | ✓ | ✓ | ✓ | · | ✓ | · |
 | [Nard](nard.md) | traditional | Still played | ✓ | ✓ | ✓ | · | ✓ | · |
 | [Toguz Korgool](toguz.md) | traditional | Still played | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| [Dablot Prejjesne](dablot.md) | recorded in 1921 | Rules survive in print | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| [Sáhkku](sahkku.md) | by 1841 CE | Still played | ✓ | ✓ | ✓ | · | · | · |
 
 ## Wing VII: Games of Reason
 

@@ -373,7 +373,7 @@ const multiScores = (val, tail) => (play.game.names ? [...play.game.seatList().m
 function renderDice(g, r, shaking = false) {
   const d = $('#lm-dice'); d.innerHTML = ''; d.classList.toggle('shake', shaking);
   d.classList.toggle('rows2', g.id === 'bellhammer'); // eight dice: two rows of four, so the message keeps its room
-  const faces = r ? r.faces : g.pipDice ? (g.oneDie ? [1] : [1, 1]) : g.sticks ? Array(g.sticks).fill(0) : g.id === 'patolli' ? [0, 0, 0, 0, 0] : g.id === 'bellhammer' ? [0, 0, 0, 0, 0, 0, 0, 0] : [0, 0, 0, 0]; // (g.sticks: how many a table throws, where not four)
+  const faces = r ? r.faces : g.pipDice ? (g.oneDie ? [1] : [1, 1]) : g.id === 'sahkku' ? [0, 0, 0] : g.sticks ? Array(g.sticks).fill(0) : g.id === 'patolli' ? [0, 0, 0, 0, 0] : g.id === 'bellhammer' ? [0, 0, 0, 0, 0, 0, 0, 0] : [0, 0, 0, 0]; // (g.sticks: how many a table throws, where not four)
   faces.forEach((f, i) => {
     const ns = 'http://www.w3.org/2000/svg';
     const svg = document.createElementNS(ns, 'svg'); svg.setAttribute('viewBox', '0 0 30 30');
@@ -415,6 +415,9 @@ function renderDice(g, r, shaking = false) {
       const e = document.createElementNS(ns, 'path'); e.setAttribute('d', 'M15 4 C22 4 24 12 22 19 C20 25 17 27 15 27 C13 27 10 25 8 19 C6 12 8 4 15 4 Z');
       e.setAttribute('fill', r && f ? '#1a1410' : '#e8b830'); e.setAttribute('stroke', '#a8977a'); e.setAttribute('stroke-width', '1.2'); svg.appendChild(e);
       if (!(r && f)) { const l = document.createElementNS(ns, 'path'); l.setAttribute('d', 'M15 8 Q13 15 15 23'); l.setAttribute('stroke', '#c8962a'); l.setAttribute('stroke-width', '1.4'); l.setAttribute('fill', 'none'); svg.appendChild(l); }
+    } else if (g.id === 'sahkku') { // a stick die: X, II, III or a blank
+      const p = document.createElementNS(ns, 'path'); p.setAttribute('d', 'M15 1 L21 6 L21 24 L15 29 L9 24 L9 6 Z'); p.setAttribute('fill', '#ecdfc3'); p.setAttribute('stroke', '#a8977a'); p.setAttribute('stroke-width', '1.2'); svg.appendChild(p);
+      const l = document.createElementNS(ns, 'path'); l.setAttribute('d', !r || !f ? '' : f === 1 ? 'M11.5 11 L18.5 19 M18.5 11 L11.5 19' : f === 2 ? 'M11 13 H19 M11 17 H19' : 'M11 11 H19 M11 15 H19 M11 19 H19'); l.setAttribute('stroke', '#1d140c'); l.setAttribute('stroke-width', '1.8'); l.setAttribute('fill', 'none'); svg.appendChild(l);
     } else if (g.id === 'ur') {
       const p = document.createElementNS(ns, 'path'); p.setAttribute('d', 'M15 3 L27 26 L3 26 Z');
       p.setAttribute('fill', '#2a2018'); p.setAttribute('stroke', '#a8977a'); p.setAttribute('stroke-width', '1.4'); svg.appendChild(p);

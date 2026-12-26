@@ -4,7 +4,7 @@
 
 **Wing IV · Printed Boards and Parlour Tables** · 1847 CE · France · chemin de fer
 
-[← Bézique](bezique.md) · [All games](README.md) · [Ludo →](ludo.md)
+[← Bézique](bezique.md) · [All games](README.md) · [Hare and Hounds →](hares.md)
 
 | | |
 | --- | --- |

@@ -20,23 +20,25 @@
   const AD_DOG = 1, AD_JAG = 2;
   const ADUGO = {
     id: 'adugo', name: 'Adugo', dice: false, ADJ: AD_ADJ, LINES: AD_LINES,
-    variants: [{ id: 'dogs', label: 'You lead the dogs' }, { id: 'jaguar', label: 'You play the jaguar' }], variant: 'dogs', variantLabel: 'Side',
-    setVariant(id) { this.variant = id === 'jaguar' ? 'jaguar' : 'dogs'; this.jagPl = this.variant === 'jaguar' ? 0 : 1; },
+    variants: [{ id: 'dogs', label: 'You lead the dogs' }, { id: 'jaguar', label: 'You play the jaguar' }, { id: 'kdogs', label: 'Komikan: you lead the dogs' }, { id: 'kpuma', label: 'Komikan: you play the puma' }], variant: 'dogs', variantLabel: 'Side',
+    setVariant(id) { this.variant = ['jaguar', 'kdogs', 'kpuma'].includes(id) ? id : 'dogs'; this.jagPl = this.variant === 'jaguar' || this.variant === 'kpuma' ? 0 : 1; },
+    get puma() { return this.variant[0] === 'k'; }, get cat() { return this.puma ? 'puma' : 'jaguar'; }, // Komikan, of the Mapuche: twelve dogs and a puma
     jagPl: 1,
     get first() { return this.jagPl; },
     get rules() {
+      const cat = this.cat, n = this.puma ? 'twelve' : 'fourteen';
       return [
-        `${this.jagPl === 1 ? 'You lead the fourteen dogs and the Scribe plays the jaguar' : 'You play the jaguar and the Scribe leads the fourteen dogs'}. You can swap sides above. The jaguar starts in the middle of the square, the dogs on the half of it away from the den, and the jaguar moves first.`,
+        `${this.jagPl === 1 ? `You lead the ${n} dogs and the Scribe plays the ${cat}` : `You play the ${cat} and the Scribe leads the ${n} dogs`}. You can change sides, or games, above. ${this.puma ? 'Komikan is the Mapuche game on the same board: the puma starts beyond the middle of the square, and there are two dogs fewer' : 'The jaguar starts in the middle of the square, the dogs on the half of it away from the den'}. The ${cat} moves first.`,
         'Pieces move along a line to the next empty point, the den\'s lines included. Diagonals run only through some points.',
-        'The jaguar takes a dog by jumping over it along a line to the empty point just beyond, and may go on jumping, taking a dog with each jump, as long as it can. Taking is never compulsory, and the jaguar may stop whenever it likes. Dogs never take.',
-        'The jaguar wins by taking five dogs. The dogs win by hemming the jaguar in, so that it has no move.',
+        `The ${cat} takes a dog by jumping over it along a line to the empty point just beyond, and may go on jumping, taking a dog with each jump, as long as it can. Taking is never compulsory, and the ${cat} may stop whenever it likes. Dogs never take.`,
+        `The ${cat} wins by taking five dogs. The dogs win by hemming the ${cat} in, so that it has no move.`,
         'After a hundred moves each without a result, the game is drawn.'
       ];
     },
-    source: 'Adugo as the Bororo and other peoples of Brazil play it, after Wikipedia, the Ludii game database and the Brazilian school rules of the jogo da onça: one jaguar and fourteen dogs, the jaguar first, jumps that may go on, five dogs to win. The draw after a hundred moves each is our house rule.',
+    source: 'Adugo as the Bororo and other peoples of Brazil play it, after Wikipedia, the Ludii game database and the Brazilian school rules of the jogo da onça: one jaguar and fourteen dogs, the jaguar first, jumps that may go on, five dogs to win. The draw after a hundred moves each is our house rule. Komikan is after Matus (1918–19) and the Ludii game database, with the dogs free to move any way, as it is played now; Matus has the puma take every dog; here five are enough, as at Adugo.',
     init() {
-      this.b = new Int8Array(AD_N); for (let i = 0; i < 15; i++) if (i !== 12) this.b[i] = AD_DOG;
-      this.b[12] = AD_JAG; this.jag = 12; this.taken = 0; this.plies = 0; this.over = null;
+      this.b = new Int8Array(AD_N); for (let i = 0; i < 15; i++) if (i !== 12 && !(this.puma && (i === 11 || i === 13))) this.b[i] = AD_DOG;
+      this.jag = this.puma ? 17 : 12; this.b[this.jag] = AD_JAG; this.taken = 0; this.plies = 0; this.over = null;
     },
     side(pl) { return pl === this.jagPl ? AD_JAG : AD_DOG; },
     dogs() { let n = 0; for (const v of this.b) if (v === AD_DOG) n++; return n; },
@@ -78,8 +80,8 @@
         for (const c of m.caps) b[c] = 0;
         this.taken += m.caps.length; res.caps = m.caps.slice();
         const n = m.caps.length, what = n === 1 ? 'a dog' : `${n} dogs`;
-        res.note = me ? `Your jaguar takes ${what} (${this.taken} of ${AD_WIN}).` : `The jaguar takes ${n === 1 ? 'one of your dogs' : what} (${this.taken} of ${AD_WIN}).`;
-        if (this.taken >= AD_WIN) this.over = { winner: this.jagPl, text: me ? 'Your jaguar has taken five dogs.' : 'The jaguar has taken five of your dogs.' };
+        res.note = me ? `Your ${this.cat} takes ${what} (${this.taken} of ${AD_WIN}).` : `The ${this.cat} takes ${n === 1 ? 'one of your dogs' : what} (${this.taken} of ${AD_WIN}).`;
+        if (this.taken >= AD_WIN) this.over = { winner: this.jagPl, text: me ? `Your ${this.cat} has taken five dogs.` : `The ${this.cat} has taken five of your dogs.` };
       }
       return res;
     },
@@ -88,7 +90,7 @@
       if (this.over) return this.over;
       if (!this.legal(pl).length) {
         const jag = this.side(pl) === AD_JAG;
-        return { winner: 1 - pl, text: jag ? (pl === 0 ? 'The dogs have hemmed your jaguar in.' : 'Your dogs have hemmed the jaguar in.') : (pl === 0 ? 'Your dogs have no move left.' : 'The dogs have no move left.') };
+        return { winner: 1 - pl, text: jag ? (pl === 0 ? `The dogs have hemmed your ${this.cat} in.` : `Your dogs have hemmed the ${this.cat} in.`) : (pl === 0 ? 'Your dogs have no move left.' : 'The dogs have no move left.') };
       }
       if (this.plies >= AD_CAP) return { winner: -1, text: 'A hundred moves each with no result. The game is drawn.' };
       return null;

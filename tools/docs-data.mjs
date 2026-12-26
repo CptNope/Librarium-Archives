@@ -4,12 +4,12 @@
 
 // Each exhibit (by its stop id) in one family. Display-only exhibits are included.
 export const FAMILIES = [
-  ['Race games', 'Dice or sticks decide how far; the first home wins, or the first round the circle often enough.', ['senet', 'mehen', 'ur', 'hounds', 'liubo', 'xii', 'patolli', 'tables', 'nard', 'pachisi', 'ludo', 'yut', 'tab', 'zohnahl', 'puluc']],
+  ['Race games', 'Dice or sticks decide how far; the first home wins, or the first round the circle often enough.', ['senet', 'mehen', 'ur', 'hounds', 'liubo', 'xii', 'patolli', 'tables', 'nard', 'pachisi', 'ludo', 'yut', 'tab', 'sahkku', 'zohnahl', 'puluc']],
   ['Roll and move on a printed track', 'One counter each on a printed course, with squares that help or hinder.', ['goose', 'hope', 'sugoroku', 'snakes', 'mansion', 'lifegame', 'landlord']],
   ['Dice games', 'The dice themselves, betting and bluffing on them, and filling a card with them.', ['basur', 'dice', 'bellhammer', 'dudo', 'generala', 'shutbox', 'pig']],
   ['The chess family', 'Armies with a king (or general) to trap, and their cousins: a den to reach, a flag to take.', ['chaturanga', 'shatranj', 'xiangqi', 'chaturaji', 'lewis', 'courier', 'fourseasons', 'newqueen', 'shogi', 'makruk', 'janggi', 'jungle', 'lattaque', 'rithmo']],
-  ['Hunt and tafl games', 'Unequal sides: a king escaping a larger army, or hunters against a flock.', ['brandubh', 'hnefatafl', 'tablut', 'foxgeese', 'asalto', 'baghchal', 'adugo']],
-  ['Capture games', 'Equal armies that take by jumping or by trapping between two.', ['petteia', 'latrunculi', 'seega', 'sholo', 'alquerque', 'draughts', 'idraughts', 'fanorona', 'konane', 'surakarta']],
+  ['Hunt and tafl games', 'Unequal sides: a king escaping a larger army, or hunters against a flock.', ['brandubh', 'hnefatafl', 'tablut', 'foxgeese', 'asalto', 'hares', 'baghchal', 'adugo']],
+  ['Capture games', 'Equal armies that take by jumping or by trapping between two.', ['petteia', 'latrunculi', 'seega', 'sholo', 'alquerque', 'draughts', 'idraughts', 'fanorona', 'konane', 'surakarta', 'dablot']],
   ['Alignment, connection and blocking', 'Make a line, join two edges, or leave the other side with no move.', ['morris', 'noughts', 'morabaraba', 'dara', 'gomoku', 'fourrow', 'hex', 'agon', 'mutorere']],
   ['Territory and enclosure', 'Surround, close in or flip to own the most of the board.', ['go', 'dotsboxes', 'reversi']],
   ['Hidden positions', 'Each side keeps something secret and finds out the other\'s by firing at it, or by trying moves against an umpire.', ['salvo', 'bulls', 'kriegspiel']],
@@ -25,6 +25,7 @@ export const FAMILIES = [
 
 // Other names an exhibit goes by in docs/exhibits.md and docs/scribe.md, beyond its title and its engine's name.
 export const ALIASES = {
+  hares: ['Hare and Hounds', 'The French Military Game', 'Le jeu militaire'], dablot: ['Dablot Prejjesne', 'Dablot', 'Daabloe', 'Dábllo'], sahkku: ['Sáhkku', 'Sahkku'],
   crokinole: ['Crokinole'], carrom: ['Carrom', 'Karom', 'Carroms'],
   hope: ['The Game of Hope', 'Das Spiel der Hoffnung', 'Das Spiel der Hofnung', 'Lenormand'],
   asalto: ['Asalto', 'Assault', 'German Tactics', 'Officers and Sepoys'], agon: ['Agon', 'Queen\'s Guard', 'Queen\'s Guards'], fourrow: ['Four in a Row', 'Captain\'s Mistress'], bulls: ['Bulls and Cows', 'MOO'], sugoroku: ['Sugoroku', 'E-sugoroku', '双六'],
@@ -235,6 +236,42 @@ export const FLOWS = {
     S(["Two to five spots on a sheet"]) --> M{"Can you draw a line that crosses nothing, between spots with a life left?"}
     M -->|yes| L["Draw it, and put a new spot on it"] --> O["The other player's turn"] --> M
     M -->|no| X(["You lose: whoever drew the last line wins"])`,
+  hares: `flowchart TD
+    S(["The hounds move first"]) --> H["Move one hound along a line, forwards or sideways"]
+    H --> B{"Can the hare move?"}
+    B -->|"no"| W(["The hounds win"])
+    B -->|"yes"| T{"Ten hound moves without going forwards?"}
+    T -->|"yes"| X(["The hare wins"])
+    T -->|"no"| R["Move the hare along a line, any way"]
+    R --> P{"Is any hound still behind the hare?"}
+    P -->|"no"| X
+    P -->|"yes"| H`,
+  dablot: `flowchart TD
+    S(["Your turn"]) --> C{"Can one of your pieces jump an equal, or a piece below it?"}
+    C -->|"no"| M["Move a piece one step along a line, any way"]
+    C -->|"yes"| J["Jump it to the empty point beyond"]
+    J --> A{"Can the same piece jump again?"}
+    A -->|"yes, and you want to"| J
+    A -->|"no, or stop here"| K{"Was the king taken?"}
+    K -->|"yes, and that is the goal"| W(["You win"])
+    K -->|"no, or take everyone"| E{"Has the other side a piece that can move?"}
+    M --> E
+    E -->|"yes"| O["The other side"] --> S
+    E -->|"no"| W`,
+  sahkku: `flowchart TD
+    S(["Throw the three stick dice"]) --> D{"A die left that you can use?"}
+    D -->|"no"| O["The other side throws"] --> S
+    D -->|"X"| X["Wake a soldier and move it one place, or move a woken piece one place"]
+    D -->|"II or III"| M["Move a woken soldier, or your king, that many places"]
+    X --> L{"Where did it land?"}
+    M --> L
+    L -->|"on a woken enemy"| T["Take it"]
+    L -->|"a soldier, on the king"| K["The king serves you"]
+    L -->|"anywhere else"| D
+    K --> D
+    T --> E{"Any enemy soldiers left?"}
+    E -->|"yes"| D
+    E -->|"no"| W(["You win"])`,
   crokinole: `flowchart TD
     S(["Your turn: set a disc on the outer line, and flick"]) --> O{"Has the other side a disc on the board?"}
     O -->|"yes"| H{"Did you hit one?"}
@@ -1116,6 +1153,7 @@ export const WIN = {
   makruk: 'Checkmate', yut: 'All four pieces home (at four, your team\'s)', janggi: 'Checkmate', fanorona: 'Every enemy stone taken', nard: 'All fifteen borne off',
   tab: 'Every Scribe piece taken', chaturanga: 'Checkmate, stalemate, or a bare raja',
   nim: 'The last counter (in the misère game, the Scribe takes it)', kayles: 'The last pin knocked down', sprouts: 'The last line drawn', sim: 'The Scribe closes a triangle of its own colour',
+  hares: 'The hare hemmed in, or past the hounds', dablot: 'The enemy king taken, or everyone', sahkku: 'Every enemy soldier taken',
   crokinole: 'The better count of rings and twenties', carrom: 'All nine men in, and the queen covered',
   hope: 'First to the Anchor of Hope, on 35', asalto: 'The fortress filled, or held', agon: 'Your queen on the throne, with six guards round her', fourrow: 'Four of your balls in a row', bulls: 'The secret number in fewer guesses', sugoroku: 'First to Kyoto',
   belote: 'First side to 500, or 1,000', canasta: 'The higher score after one hand, or first to 5,000', teenpatti: 'The most chips after ten deals, or twenty', doudizhu: 'The most points after four deals, or eight',
@@ -1135,6 +1173,9 @@ export const NOTES = {
   nim: 'At Sharp the Scribe plays Bouton\'s rule exactly: it leaves the heaps with an even count in every binary column (the nim-sum zero), and near the misère end it leaves an odd number of single counters. Gentle and Fair play the rule some of the time.',
   kayles: 'At Sharp the Scribe adds up the Grundy values of the runs of pins (the theory Guy and Smith worked out in 1956) and knocks down the pin or pair that leaves zero, whenever it can. Gentle and Fair do so some of the time.',
   sprouts: 'The Scribe looks only at which spots can still reach which. That makes the whole game small enough to search to the end, even from five spots, so at Sharp it always draws a winning line when there is one. Fair does so seven times in ten and Gentle three, and otherwise they draw any line.',
+  hares: 'The board is small enough to work out completely, and Sharp has: as the hounds it always wins, and as the hare it wins if you let a hound slip once. Fair makes a chance move about one time in six, Gentle one in two.',
+  dablot: 'The Scribe looks ahead, further the longer it is given to think. It counts the pieces by rank, those it could take next, and how well its men keep together. When one side has the better of it and the board has thinned out, it hunts the pieces that are left. Gentle now and then moves a piece at random.',
+  sahkku: 'Before each throw is used, the Scribe weighs every way of spending the three dice: soldiers taken and woken, the king won or lost, and which of its men could be hit next. Sharp also tries its best few plans against a dozen throws of yours. Gentle often settles for less than the best.',
   crokinole: 'The Scribe tries shots in its head, from several places on the line and at several speeds, and plays the best of them again with a shaking finger before it chooses. Sharp tries hundreds, Gentle fourteen. Every finger shakes: Sharp\'s as much as yours, Fair\'s twice as much, and Gentle\'s four times.',
   carrom: 'The Scribe lines each of its men up with each pocket and works back to where the striker must stand, then tries the best few again with a shaking finger. A man behind its own base line it goes for off the cushions. Sharp\'s finger is as steady as yours; Gentle\'s shakes most.',
   hope: 'Only the Rod and the Heart ask for a decision. The Scribe has worked out how many turns are still to come, on average, from every card, and picks the shorter road; Gentle tosses a coin. The cards decide the rest.',

@@ -106,6 +106,7 @@ build-parlour.js
 build-national.js
 build-boards.js
 build-discs.js
+build-north.js
 hope-art.js
 build-hope.js
 table-foxgeese.js
@@ -206,6 +207,7 @@ table-parlour.js
 table-national.js
 table-boards.js
 table-discs.js
+table-north.js
 table-hope.js
 table-registry.js
 13-camera.js

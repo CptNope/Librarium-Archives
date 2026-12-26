@@ -341,9 +341,9 @@ const STOPS = [
     eyebrow: 'Wing IV · Librarium Archives', status: null, begin: 'foxgeese',
     body: [
       'Printing changed how people played. Rules were set down in books, boards were sold as printed sheets, and court games became family games at the kitchen table. This wing follows chess\'s new queen and the rise of draughts, and games that travelled from India and China into parlours around the world.',
-      'Thirty-seven tables are open: Fox and Geese, where you play the fox; modern chess, at the New Queen; Draughts; Primero, the ancestor of poker; International draughts on its board of a hundred squares; Pachisi; the Game of the Goose; Vingt-et-un; Ombre, at its three-cornered table; Cribbage; Faro, against the bank; Peg Solitaire, a puzzle for one; Dominoes; Scopa; Briscola; Tablut; Pope Joan, on its board of eight compartments; Whist, with a Scribe as your partner; Nain Jaune, the yellow dwarf; Lotto, the ancestor of bingo; Patience, played alone; Cassino; Roulette, on the wheel of Homburg or of Paris; the Game of Hope, whose cards became a fortune-teller\'s; Durak, where only the fool loses; Craps, the child of Hazard; Skat; Bell and Hammer, with its auction of five cards; Crown and Anchor; Old Maid; Asalto, where two officers hold a fortress; Écarté; Snakes and Ladders; Bézique; Baccarat, at chemin de fer; Ludo; and Mahjong, with three Scribes.'
+      'Thirty-eight tables are open: Fox and Geese, where you play the fox; modern chess, at the New Queen; Draughts; Primero, the ancestor of poker; International draughts on its board of a hundred squares; Pachisi; the Game of the Goose; Vingt-et-un; Ombre, at its three-cornered table; Cribbage; Faro, against the bank; Peg Solitaire, a puzzle for one; Dominoes; Scopa; Briscola; Tablut; Pope Joan, on its board of eight compartments; Whist, with a Scribe as your partner; Nain Jaune, the yellow dwarf; Lotto, the ancestor of bingo; Patience, played alone; Cassino; Roulette, on the wheel of Homburg or of Paris; the Game of Hope, whose cards became a fortune-teller\'s; Durak, where only the fool loses; Craps, the child of Hazard; Skat; Bell and Hammer, with its auction of five cards; Crown and Anchor; Old Maid; Asalto, where two officers hold a fortress; Écarté; Snakes and Ladders; Bézique; Baccarat, at chemin de fer; Hare and Hounds, the French officers\' game; Ludo; and Mahjong, with three Scribes.'
     ],
-    facts: [['Tables', 'Fox and Geese, Chess, Draughts, Primero, International draughts, Pachisi, the Goose, Vingt-et-un, Ombre, Cribbage, Faro, Peg Solitaire, Dominoes, Scopa, Briscola, Tablut, Pope Joan, Whist, Nain Jaune, Lotto, Patience, Cassino, Roulette, the Game of Hope, Durak, Craps, Skat, Bell and Hammer, Crown and Anchor, Old Maid, Asalto, Écarté, Snakes and Ladders, Bézique, Baccarat, Ludo, Mahjong']],
+    facts: [['Tables', 'Fox and Geese, Chess, Draughts, Primero, International draughts, Pachisi, the Goose, Vingt-et-un, Ombre, Cribbage, Faro, Peg Solitaire, Dominoes, Scopa, Briscola, Tablut, Pope Joan, Whist, Nain Jaune, Lotto, Patience, Cassino, Roulette, the Game of Hope, Durak, Craps, Skat, Bell and Hammer, Crown and Anchor, Old Maid, Asalto, Écarté, Snakes and Ladders, Bézique, Baccarat, Hare and Hounds, Ludo, Mahjong']],
   },
   { id: 'foxgeese', wing: 4, title: 'Fox and Geese', date: 'by c. 1300 CE', rail: 'Fox and Geese',
     eyebrow: 'Northern Europe · Middle Ages', status: ['known', 'Rules survive in tradition'], game: 'foxgeese',
@@ -689,6 +689,16 @@ const STOPS = [
     ],
     facts: [['Players', 'Two, or a table round one bank'], ['Cards', 'One pack here; six in a casino'], ['Best hand', 'Nine, on two cards'], ['The edge', 'A little with the bank']],
     build: buildBaccarat },
+  { id: 'hares', wing: 4, title: 'Hare and Hounds', short: 'Hare and Hounds', date: '1886 CE', rail: 'Hare and Hounds',
+    eyebrow: 'France · le jeu militaire', status: ['known', 'Rules survive in print'], game: 'hares',
+    body: [
+      'Three hounds, one hare, eleven points. The hounds can only go forwards, so a careless one is out of the hunt for good; the hare needs just one gap. In France it was the Military Game: the officers\' own journal wrote about it in August 1886, as a lesson in how three brigades might cut an army off.',
+      'The next year the mathematician Édouard Lucas took it up in the magazine La Nature. He credited the design to Louis Dyen, a retired officer, and claimed that the side with three could always win within twelve moves. In 2021 a computer went through every line of play and agreed.',
+      'The idea is older than that. Hare games on several boards were played in Scandinavia and the Baltic, and some old boards of the same kind may be medieval, though nobody knows the rules that went with them.'
+    ],
+    facts: [['Board', 'Eleven points, twenty-two lines'], ['Sides', 'Three hounds, one hare'], ['Hounds win', 'Hemming the hare in'], ['Hare wins', 'Getting past them all']],
+    note: 'Lucas has a tower for each hound and an army corps for the hare. The animals here are the hall\'s.',
+    build: buildHares },
   { id: 'ludo', wing: 4, title: 'Ludo', date: '1896 CE', rail: 'Ludo',
     eyebrow: 'England, from India', status: ['known', 'Still played'], game: 'ludo',
     body: [
@@ -984,9 +994,9 @@ const STOPS = [
     eyebrow: 'Wing VI · Librarium Archives', status: null, begin: 'mutorere',
     body: [
       'The other wings follow one long road, from Egypt and Mesopotamia through Europe to the shop shelf. But play has many homelands. This wing gathers games from the Pacific, Africa, Asia and the Americas: some ancient, some first written down by visitors, most still played today.',
-      'All thirty-five tables are open: Mū tōrere from Aotearoa New Zealand, Shogi, Gomoku, Sugoroku and Hanafuda from Japan, Ganjifa from Mughal India, Ma Diao, Tien Gow, Sic Bo, Dou Dizhu and Jungle from China, Teen Patti and Carrom from India, Zohn Ahl from the Kiowa, Puluc from the Maya, Liar\'s Dice from the Andes, Generala from Latin America, Truco from Argentina and Uruguay, Adugo from the Bororo of Brazil, Nard from Iran and the Caucasus, Toguz Korgool from Kyrgyzstan, Makruk from Thailand, Bagh-chal from Nepal, Sixteen Soldiers from Sri Lanka and Bangladesh, Sungka from the Philippines, Surakarta from Java, Kōnane from Hawaiʻi, Yut Nori and Janggi from Korea, Fanorona from Madagascar, Bao from the Swahili coast, Morabaraba from southern Africa, Dara from Nigeria and Niger, and Seega and Tâb from Egypt.'
+      'All thirty-seven tables are open: Mū tōrere from Aotearoa New Zealand, Shogi, Gomoku, Sugoroku and Hanafuda from Japan, Ganjifa from Mughal India, Ma Diao, Tien Gow, Sic Bo, Dou Dizhu and Jungle from China, Teen Patti and Carrom from India, Zohn Ahl from the Kiowa, Puluc from the Maya, Liar\'s Dice from the Andes, Generala from Latin America, Truco from Argentina and Uruguay, Adugo from the Bororo of Brazil, Nard from Iran and the Caucasus, Toguz Korgool from Kyrgyzstan, Makruk from Thailand, Bagh-chal from Nepal, Sixteen Soldiers from Sri Lanka and Bangladesh, Sungka from the Philippines, Surakarta from Java, Kōnane from Hawaiʻi, Yut Nori and Janggi from Korea, Fanorona from Madagascar, Bao from the Swahili coast, Morabaraba from southern Africa, Dara from Nigeria and Niger, Seega and Tâb from Egypt, and Dablot and Sáhkku from the Sámi of the far north.'
     ],
-    facts: [['Tables', 'Mū tōrere, Shogi, Gomoku, Sugoroku, Hanafuda, Ganjifa, Ma Diao, Tien Gow, Sic Bo, Teen Patti, Carrom, Dou Dizhu, Jungle, Zohn Ahl, Puluc, Liar\'s Dice, Truco, Generala, Adugo, Nard, Toguz Korgool, Makruk, Bagh-chal, Sixteen Soldiers, Sungka, Surakarta, Kōnane, Yut Nori, Janggi, Fanorona, Bao, Morabaraba, Dara, Seega, Tâb']],
+    facts: [['Tables', 'Mū tōrere, Shogi, Gomoku, Sugoroku, Hanafuda, Ganjifa, Ma Diao, Tien Gow, Sic Bo, Teen Patti, Carrom, Dou Dizhu, Jungle, Zohn Ahl, Puluc, Liar\'s Dice, Truco, Generala, Adugo, Nard, Toguz Korgool, Makruk, Bagh-chal, Sixteen Soldiers, Sungka, Surakarta, Kōnane, Yut Nori, Janggi, Fanorona, Bao, Morabaraba, Dara, Seega, Tâb, Dablot Prejjesne, Sáhkku']],
   },
   { id: 'mutorere', wing: 6, title: 'Mū tōrere', date: 'first described in 1917', rail: 'Mū tōrere',
     eyebrow: 'Aotearoa New Zealand · Māori', status: ['known', 'Still played'], game: 'mutorere',
@@ -1186,7 +1196,7 @@ const STOPS = [
     body: [
       'Adugo, "jaguar" in the Bororo language, is a hunt game from Brazil: one jaguar against fourteen dogs. It has been reported among the Bororo of Mato Grosso and other peoples of Brazil, the Pareci and the Guaraní among them, and in Portuguese it is the jogo da onça, the jaguar game. The board is usually scratched into the earth and played with stones.',
       'The board is an alquerque square of five by five points with a triangle on one side, the jaguar\'s den. The jaguar takes dogs by jumping them, as in draughts, and may take several in one turn; the dogs cannot take at all, and must hem the jaguar in. Five dogs taken wins for the jaguar.',
-      'The alquerque board is thought to have come to the Americas with the Spanish, and hunt games on it are played across South America: komikan, played by the Mapuche of Chile, may be the same game. Bagh-chal, the tiger game of Nepal in this wing, is a cousin on the same board.'
+      'The alquerque board is thought to have come to the Americas with the Spanish, and hunt games on it are played across South America. Komikan, played by the Mapuche of Chile with a puma and twelve dogs, may be the same game, and you can choose it here. Bagh-chal, the tiger game of Nepal in this wing, is a cousin on the same board.'
     ],
     facts: [['Board', 'The alquerque square and the den: 31 points'], ['Sides', 'One jaguar, fourteen dogs'], ['Jaguar wins', 'Taking five dogs'], ['Dogs win', 'Leaving it no move']],
     build: buildAdugo },
@@ -1304,6 +1314,26 @@ const STOPS = [
     ],
     facts: [['Holes', 'Nine a side, nine stones in each'], ['Stones', '162'], ['Take', 'An even number on the other side'], ['Win', 'More than 81 stones']],
     build: buildToguz },
+  { id: 'dablot', wing: 6, title: 'Dablot Prejjesne', short: 'Dablot Prejjesne', date: 'recorded in 1921', rail: 'Dablot Prejjesne',
+    eyebrow: 'Sápmi · Frostviken', status: ['known', 'Rules survive in print'], game: 'dablot',
+    body: [
+      'Dablot is a Sámi word for a board game, and this is the grandest of the family: two armies of thirty on a plank scored with squares and diagonals. One side is the Sámi, with a king, a prince and twenty-eight soldiers. The other is the settled farmers: a landowner, his son and twenty-eight tenants.',
+      'It moves like draughts, with a difference that says a good deal. No piece is ever promoted, and nobody can take anyone above their own rank: a soldier cannot touch a prince, nor a prince a king.',
+      'Nils Keyland saw it at Frostviken, in the Swedish mountains, and published the rules in 1921, with drawings of a set carved in wood: yellow soldiers and red, the princes marked with two rings and the kings with three. Smaller boards were used elsewhere in Sápmi, some with no prince. By 2010 the game was thought to have died out, but since 2018 a network of players in Norway has been making sets for it again.'
+    ],
+    facts: [['Board', 'Thirty squares, 72 points'], ['Each side', '28 soldiers, a prince, a king'], ['Takes', 'Only its equals and those below'], ['Name', 'From the Latin tabula, a board']],
+    note: 'The set follows Keyland\'s description of the colours and rings. Taking the king to win is an agreement noted by Wiklund in 1892, for a smaller board. The longer game can be chosen.',
+    build: buildDablot },
+  { id: 'sahkku', wing: 6, title: 'Sáhkku', date: 'by 1841 CE', rail: 'Sáhkku',
+    eyebrow: 'Sápmi · the Arctic coast', status: ['known', 'Still played'], game: 'sahkku',
+    body: [
+      'Two rows of soldiers face each other across a long board, all asleep. A die marked with a cross, the sáhkku, wakes them one by one, and they set off round the three rows, taking whoever they land on. In the middle stands a king who belongs to nobody, until a soldier reaches him. Then he fights for that side, until the other side gets to him.',
+      'It was played along the far north of Sápmi, from Lyngen to Pechenga. The first written mention is from 1841 and the oldest board to survive from 1876, though a book of 1673 already describes dice like these. Preachers condemned it as sinful. When the coast was burned in 1944 and 1945, hardly anything the Sámi there owned was left, and few sets older than that are known outside museums.',
+      'In the 1960s it was still played here and there, often in secret. Copies of old boards were made in the 1970s and 1980s, and since 2018 there have been open cups at Oslo and Unjárga. Every district had rules of its own; this table uses one of them.'
+    ],
+    facts: [['Board', 'Three rows of fifteen'], ['Dice', 'Three sticks: X, III, II and blank'], ['The king', 'Serves whoever reached him last'], ['Win', 'Take all the soldiers']],
+    note: 'The rules are those Alan Borvo published in 2001. The board, the standing figures and the dice are the hall\'s own.',
+    build: buildSahkku },
   { id: 'wing7', wing: 7, title: 'Games of Reason', short: 'Wing VII', date: 'c. 1813 – 1969 CE', rail: 'Wing VII',
     eyebrow: 'Wing VII · Librarium Archives', status: null, begin: 'tangram',
     body: [

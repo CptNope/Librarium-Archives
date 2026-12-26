@@ -30,7 +30,7 @@ const errors = [];
 
 // Held keys are tested by how far they move, with slack: headless frames are slow, and the loop caps each one at 0.05 s.
 // Every table a test touches is marked as seen, so its rules panel stays shut; the Scribe plays Gentle to keep it quick.
-const SEEN = ['crokinole', 'carrom', 'hope', 'asalto', 'agon', 'fourrow', 'bulls', 'sugoroku', 'belote', 'canasta', 'teenpatti', 'doudizhu', 'oldmaid', 'eights', 'briscola', 'truco', 'craps', 'crown', 'sicbo', 'pig', 'baccarat', 'noughts', 'shutbox', 'roulette', 'lotto', 'sprouts', 'tangram', 'icosian', 'nim', 'kayles', 'sim', 'hanoi', 'fifteen', 'xiangqi', 'janggi', 'jungle', 'hnefatafl', 'generala', 'tiengow', 'kriegspiel', 'newqueen', 'chess', 'dotsboxes', 'ur', 'snakes', 'tables', 'zohnahl', 'chinese', 'chaturaji', 'gin', 'touring', 'bao', 'scopa', 'patience', 'cassino', 'faro', 'bridge', 'euchre', 'puluc', 'salvo', 'poker', 'mehen', 'surakarta', 'vingtun', 'liubo', 'pegs', 'dudo', 'dara', 'adugo', 'toguz', 'sholo', 'sungka', 'durak'];
+const SEEN = ['hares', 'dablot', 'sahkku', 'crokinole', 'carrom', 'hope', 'asalto', 'agon', 'fourrow', 'bulls', 'sugoroku', 'belote', 'canasta', 'teenpatti', 'doudizhu', 'oldmaid', 'eights', 'briscola', 'truco', 'craps', 'crown', 'sicbo', 'pig', 'baccarat', 'noughts', 'shutbox', 'roulette', 'lotto', 'sprouts', 'tangram', 'icosian', 'nim', 'kayles', 'sim', 'hanoi', 'fifteen', 'xiangqi', 'janggi', 'jungle', 'hnefatafl', 'generala', 'tiengow', 'kriegspiel', 'newqueen', 'chess', 'dotsboxes', 'ur', 'snakes', 'tables', 'zohnahl', 'chinese', 'chaturaji', 'gin', 'touring', 'bao', 'scopa', 'patience', 'cassino', 'faro', 'bridge', 'euchre', 'puluc', 'salvo', 'poker', 'mehen', 'surakarta', 'vingtun', 'liubo', 'pegs', 'dudo', 'dara', 'adugo', 'toguz', 'sholo', 'sungka', 'durak'];
 async function open(path = 'index.html') {
   page = await browser.newPage({ viewport: { width: 900, height: 560 } });
   page.on('pageerror', e => errors.push(String(e).slice(0, 300)));
@@ -995,6 +995,32 @@ test('Wing VI\'s newest: Dara places then moves, Adugo\'s jaguar moves first, To
   assert.equal(total, 162);
   assert.ok(await page.evaluate(() => window.__archives.play.game.kazan[0] >= 10), 'nine from your ninth hole take the ten in the Scribe\'s eighth');
   await leave();
+});
+
+test('from the far north: Hare and Hounds, Dablot, Sáhkku and Komikan', { timeout: LONG * 3 }, async () => {
+  const pick = f => page.evaluate(f => { const M = window.__archives, m = M.play.moves.find(eval(f)); if (!m) throw new Error('no move ' + f + ' in ' + JSON.stringify(M.play.moves.slice(0, 4))); M.choose(m); }, f);
+  const game = f => page.evaluate(f => eval(f)(window.__archives.play.game), f), setUp = f => page.evaluate(f => { const M = window.__archives, P = M.play; eval(f)(P.game); P.P.setup(P.ex); return true; }, f);
+  // Hare and Hounds: a hound steps up and the hare answers; each piece stands on its own point.
+  await sit('hares'); await sleep(1500); await yourTurn(); await pick('m => m.to === 2'); await sleep(600); await yourTurn();
+  assert.ok(await page.evaluate(() => { const P = window.__archives.play, G = P.game, on = i => P.P.cell[i] && P.P.cell[i].position.distanceTo(P.P.pos(i)) < 1e-6; return G.hare !== 10 && G.hounds.every(on) && on(G.hare); })); await leave();
+  // Dablot: a soldier jumps two in one turn, and both are set down beside the plank.
+  await sit('dablot'); await sleep(1500); await yourTurn();
+  const at = '((r, x) => G.AT.findIndex(p => p[0] === r && p[1] === x))';
+  await setUp(`G => { const at = ${at}; G.b.fill(0); [[4, 4, 1], [5, 5, -1], [7, 7, -1], [0, 0, 3], [12, 0, -3], [12, 10, -1]].forEach(([r, x, k]) => { G.b[at(r, x)] = k; }); }`);
+  await page.evaluate(() => { const M = window.__archives, G = M.play.game; M.choose(G.legal(0).find(m => m.caps && m.caps.length === 2)); });
+  await page.waitForFunction(() => window.__archives.play.game.count(1) === 2, null, { polling: 200, timeout: LONG }); await sleep(1500); await yourTurn();
+  assert.ok(await page.evaluate(() => { const P = window.__archives.play, G = P.game; return [...G.b].every((v, i) => !v === !P.P.cell[i]); }), 'the men stand where the rules say'); await leave();
+  // Sáhkku: an X wakes the last soldier in the row, who gets up; then the III takes him on.
+  await sit('sahkku'); await sleep(1500); await page.waitForFunction(() => window.__archives.play.phase === 'throw' && window.__archives.play.cur === 0, null, { polling: 300, timeout: LONG });
+  assert.ok(await page.evaluate(() => Math.abs(window.__archives.play.P.men[14].rotation.x) > 1.5), 'asleep, lying down');
+  await page.evaluate(() => { const M = window.__archives, G = M.play.game, was = G.roll; G.roll = () => { G.roll = was; return { faces: [1, 0, 3], value: 4 }; }; M.humanThrow(); });
+  await page.waitForFunction(() => window.__archives.play.phase === 'choose' && window.__archives.play.cur === 0, null, { polling: 300, timeout: LONG });
+  await pick('m => m.i === 14 && m.wake'); await page.waitForFunction(() => window.__archives.play.phase === 'choose' && window.__archives.play.moves.every(m => m.die === 3), null, { polling: 200, timeout: LONG });
+  assert.ok(/Still to use: III/.test(await page.evaluate(() => document.getElementById('lm-msg').textContent))); assert.equal(await page.evaluate(() => window.__archives.play.P.men[14].rotation.x), 0, 'awake, standing');
+  await pick('m => m.i === 14'); await page.waitForFunction(() => { const G = window.__archives.play.game; return G.cell(G.pc[14]) === 26; }, null, { polling: 200, timeout: LONG }); await leave();
+  // Komikan: thirteen pieces on Adugo's board, and the two dogs over are put away.
+  await page.evaluate(() => window.LibrariumRules.adugo.setVariant('kdogs')); await sit('adugo'); await sleep(1500); await yourTurn();
+  assert.equal(await page.evaluate(() => Object.values(window.__archives.play.ex.pieces).flat().filter(m => m.visible).length), 13); assert.ok(/twelve/.test((await game('G => G.rules')).join(' '))); await leave(); await page.evaluate(() => window.LibrariumRules.adugo.setVariant('dogs'));
 });
 
 test('newer still: Sixteen Soldiers moves, Sungka opens at once and sows, Durak attacks and defends', { timeout: LONG * 3 }, async () => {

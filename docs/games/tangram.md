@@ -4,7 +4,7 @@
 
 **Wing VII · Games of Reason** · by 1813 CE · China · then the world
 
-[← Toguz Korgool](toguz.md) · [All games](README.md) · [The Icosian Game →](icosian.md)
+[← Sáhkku](sahkku.md) · [All games](README.md) · [The Icosian Game →](icosian.md)
 
 | | |
 | --- | --- |

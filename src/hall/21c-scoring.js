@@ -22,7 +22,7 @@ function scSideways(key, img, thumb) {
   g.translate(cv.width, 0); g.rotate(Math.PI / 2); g.drawImage(img, 0, 0);
   const t = { image: cv, thumb }; SC_PIC.set(key, t); return t;
 }
-const SC_STICK = { sticks: ['#efe4c8', '#2a1d14'], hounds: ['#e6d3a8', '#3a2414'], yut: ['#e8d8b0', '#5a3a1c'], tab: ['#d9c78f', '#3e5a2a'], staves: ['#d8b880', '#7a5228'] };
+const SC_STICK = { sticks: ['#efe4c8', '#2a1d14'], hounds: ['#e6d3a8', '#3a2414'], yut: ['#e8d8b0', '#5a3a1c'], tab: ['#d9c78f', '#3e5a2a'], staves: ['#d8b880', '#7a5228'], sahkku: ['#e3cf9f', '#2a1408'] };
 const SC_DIE = '#efe6d2', SC_PIP = '#2a1a10';
 function scThrowPic(id) {
   if (SC_PIC.has(id)) return SC_PIC.get(id);
@@ -47,7 +47,8 @@ function scThrowPic(id) {
       const [light, dark] = SC_STICK[kind];
       g.rotate((i % 2 ? 0.1 : -0.12)); g.fillStyle = up ? light : dark; g.fillRect(-9, -40, 18, 80);
       g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 1.5; g.strokeRect(-9, -40, 18, 80);
-      if (!up) { g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(-2, -38, 4, 76); } // the round back catches the light
+      if (kind === 'sahkku') { g.fillStyle = light; g.fillRect(-9, -40, 18, 80); g.strokeStyle = dark; g.lineWidth = 3; g.beginPath(); if (c === '1') { g.moveTo(-6, -9); g.lineTo(6, 9); g.moveTo(6, -9); g.lineTo(-6, 9); } else for (let k = 0; k < +c; k++) { const y = (k - (c - 1) / 2) * 9; g.moveTo(-6, y); g.lineTo(6, y); } g.stroke(); } // a stick die's mark
+      else if (!up) { g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(-2, -38, 4, 76); } // the round back catches the light
       if (up && kind === 'staves') { g.fillStyle = i === 3 ? '#2a7a4a' : '#b0281a'; g.fillRect(-3, -33, 6, 66); } // the groove; green on the sahe
     } else if (kind === 'cowries') { // mouth up: the toothed slit shows; mouth down: the smooth back
       g.fillStyle = '#f2ead8'; g.beginPath(); g.ellipse(0, 0, 17, 25, 0, 0, TAU); g.fill();
@@ -484,6 +485,17 @@ const SCORING = {
       { name: 'Yut', note: 'all four, the cow; throw again', cards: [scUp('yut', 4, 4)], pts: '4' },
       { name: 'Mo', note: 'none, the horse; throw again', cards: [scUp('yut', 4, 0)], pts: '5' }] }],
     foot: 'Capturing the Scribe\'s pieces earns another throw too.',
+  },
+  sahkku: {
+    face: scThrowPic,
+    title: 'What a throw counts at Sáhkku',
+    intro: 'Three stick dice, each marked on its four sides. Each die moves one piece; use them in any order.',
+    sections: [{ rows: [
+      { name: 'X, the sáhkku', note: 'one place; wakes a sleeping soldier, moving it one place, or moves a soldier already awake, or your king', cards: ['sahkku:1'], pts: '1' },
+      { name: 'II', cards: ['sahkku:2'], pts: '2' },
+      { name: 'III', cards: ['sahkku:3'], pts: '3' },
+      { name: 'Blank', note: 'nothing', cards: ['sahkku:0'], pts: '0' }] }],
+    foot: 'A die you can use, you must.',
   },
   tab: {
     face: scThrowPic,

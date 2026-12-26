@@ -4,7 +4,7 @@
 
 **Wing IV · Printed Boards and Parlour Tables** · 1896 CE · England, from India
 
-[← Baccarat](baccarat.md) · [All games](README.md) · [Mahjong →](mahjong.md)
+[← Hare and Hounds](hares.md) · [All games](README.md) · [Mahjong →](mahjong.md)
 
 | | |
 | --- | --- |
