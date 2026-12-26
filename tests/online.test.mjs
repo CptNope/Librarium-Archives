@@ -45,7 +45,7 @@ function playOut(id, { maxActions = 1500, repackEvery = 37, settings = {} } = {}
     }
     // Moving the other player's piece, or out of turn, is refused (at a table for more, another person's).
     assert.ok(ref.seats.includes(seat), `${id}: only a person is asked to move`);
-    assert.throws(() => ref.choose(ref.seats.find(s => s !== seat), 0), /not your turn/);
+    if (!ref.engine.both) assert.throws(() => ref.choose(ref.seats.find(s => s !== seat), 0), /not your turn/);
     seen(ref.choose(seat, anyMove(ref.moves)));
   }
   return { ref, actions, moves, matched };
@@ -67,7 +67,7 @@ test('the page offers the tables the server plays, and lays out the card tables 
   // (Faro keeps its box secret, but every punter sits on the layout's near side: its presenter says so, oneSide.
   // Sungka's view hides only the hole each side chooses for the opening; its board is a board, the second player
   // in the far seat.)
-  assert.deepEqual([...list('SEAT_LAID')].sort(), Object.keys(VIEWS_).filter(id => id !== 'faro' && id !== 'sungka').sort());
+  assert.deepEqual([...list('SEAT_LAID')].sort(), Object.keys(VIEWS_).filter(id => id !== 'faro' && id !== 'sungka').concat('karuta').sort()); // Karuta hides nothing in its state, but each player's cards lie nearest them
 });
 
 test('the referee refuses tables that cannot be played online', () => {
@@ -166,6 +166,62 @@ function cardsAt(st, paths) { const out = []; for (const p of paths) { const x =
 // At a table for three or four, the four games are played with two people as partners, two as opponents, three,
 // and four; the Scribe plays the other seats on the server.
 const SEATINGS = [{ players: 2, partners: true }, { players: 2, partners: false }, { players: 3 }, { players: 4 }];
+// Karuta: a poem read on two devices. The clock is ours here, so that every word comes when we say.
+test('Karuta: the first hand by its own clock wins, however late its word comes, and nobody is told before it is settled', () => {
+  const real = Date.now; let clock = 1e6; Date.now = () => clock;
+  try {
+    const at = (ms, fn) => { clock = 1e6 + ms; return fn(); }, only = (evs, ref, seat) => ref.eventsFor(seat, evs), kinds = evs => evs.map(e => e.type + (e.move ? ':' + e.move.kind : ''));
+    const begin = (poem, mats = [[0, 1, 2], [10, 11, 12]]) => { clock = 1e6; const ref = new Referee(R, 'karuta', { variant: 'short' }); ref.start(); ref.g.mat = mats.map(m => m.slice()); ref.g.dead = 10; assert.equal(ref.movesFor(0).length, 1); assert.equal(ref.movesFor(1).length, 1);
+      ref.choose(1, 0); assert.equal(ref.movesFor(1).length, 0); assert.throws(() => ref.choose(1, 0), /not your turn/); ref.choose(0, 0); const g = ref.g; assert.equal(g.stage, 'read'); if (g.side(g.poem) < 0) g.dead++; g.poem = poem; g.read = [poem]; return ref; };
+    const say = (ref, seat, word) => ref.choose(seat, 0, false, Object.assign({ at: ref.g.at }, word));
+    // Seat 0 touches at 3.0 s. Seat 1 is asked, and is told a time but no card; its own touch, at 2.9 s, arrives later and wins.
+    let ref = begin(10), ev = at(3050, () => say(ref, 0, { card: 10, t: 3000 }));
+    assert.deepEqual(kinds(ev), ['ask']); assert.deepEqual(only(ev, ref, 0), []); assert.deepEqual(only(ev, ref, 1), [{ type: 'ask', seat: 1, t: 3040 }]); assert.ok(!/10|card/.test(JSON.stringify(ref.snapshotFor(1).race)));
+    ref = Referee.unpack(R, ref.pack()); ev = at(3400, () => say(ref, 1, { card: 10, t: 2900 }));
+    assert.equal(ev[0].move.kind, 'race'); assert.equal(ref.g.taken[1], 1); assert.match(ev[0].note, /0\.10 seconds/); assert.equal(ref.g.count(1), 2); assert.equal(ref.g.stage, 'after');
+    // The same, but seat 1 had done nothing: the card is seat 0's, and seat 0 chooses one to send.
+    ref = begin(10); at(3050, () => say(ref, 0, { card: 10, t: 3000 })); ev = at(3300, () => say(ref, 1, { still: 3040 })); assert.equal(ref.g.taken[0], 1); assert.equal(ref.g.stage, 'send'); assert.equal(ref.cur, 0); assert.throws(() => ref.choose(1, 0), /not your turn/);
+    assert.equal(only(ev, ref, 1).find(e => e.type === 'turn').moves, undefined); ev = ref.choose(0, 1); assert.equal(ev[0].move.card, 1); assert.equal(ref.g.side(1), 1); assert.equal(ref.g.stage, 'after'); assert.equal(ref.movesFor(0).length + ref.movesFor(1).length, 2);
+    // Touches within a twenty-fifth of a second: the side the card lies on.
+    ref = begin(10); at(3050, () => say(ref, 0, { card: 10, t: 3000 })); ev = at(3100, () => say(ref, 1, { card: 10, t: 3030 })); assert.equal(ref.g.taken[1], 1); assert.match(ev[0].note, /together/);
+    // A friend whose connection is gone: after five seconds the touch stands. A word that late is taken as made five seconds ago.
+    ref = begin(0); at(2000, () => say(ref, 0, { card: 0, t: 1950 })); assert.deepEqual(kinds(at(6000, () => say(ref, 0, {}))), ['ask'], 'asked again'); at(7100, () => say(ref, 0, {})); assert.equal(ref.g.taken[0], 1);
+    ref = begin(0); at(9000, () => say(ref, 1, { card: 0, t: 100 })); assert.equal(ref.race.acts[1][0].t, 4000);
+    ref = begin(0); at(500, () => say(ref, 1, { card: 0, t: 90000 })); assert.equal(ref.race.acts[1][0].t, 500, 'nor in the time to come');
+    // A fault on a live poem: only the one who made it hears of it, and the card is still to be had. Then both ways cancel out.
+    ref = begin(10); ev = at(1000, () => say(ref, 1, { card: 1, t: 950 })); assert.deepEqual(only(ev, ref, 0), []); assert.deepEqual(only(ev, ref, 1).map(e => e.type), ['turn']); at(1500, () => say(ref, 1, { card: 2, t: 1450 })); at(3000, () => say(ref, 1, { card: 10, t: 2950 })); ev = at(3100, () => say(ref, 0, { still: 2990 }));
+    assert.deepEqual(ev[0].move.acts.map(a => [a.pl, a.card]), [[1, 1], [1, 10]]); assert.equal(ref.g.stage, 'send'); assert.equal(ref.g.giver, 0); assert.deepEqual([ref.g.count(0), ref.g.count(1)], [3, 2]);
+    // A poem not on the mat: a touch is a fault, and the other player sends a card. Two still hands, and it goes by.
+    ref = begin(50); at(1000, () => say(ref, 0, { card: 0, t: 900 })); at(1100, () => say(ref, 1, { pass: 1 })); assert.equal(ref.g.stage, 'send'); assert.equal(ref.g.giver, 1); assert.equal(ref.cur, 1); ref.choose(1, 0); assert.deepEqual([ref.g.count(0), ref.g.count(1)], [4, 2]);
+    ref = begin(50); at(1000, () => say(ref, 0, { pass: 1 })); assert.equal(ref.movesFor(0).length, 0); at(1100, () => say(ref, 1, { pass: 1 })); assert.equal(ref.g.stage, 'after'); assert.ok(ref.g.read.includes(50));
+    // A card nobody takes is read again another time. A word that comes too late, or for another poem, changes nothing.
+    ref = begin(0); const n = ref.g.at; at(1000, () => say(ref, 0, { pass: 1 })); ev = at(1100, () => say(ref, 1, { pass: 1 })); assert.match(ev[0].note, /read again/); assert.ok(!ref.g.read.includes(0)); assert.equal(ref.g.side(0), 0);
+    const was = JSON.stringify(ref.pack()); assert.deepEqual(ref.choose(0, 0, false, { at: n, card: 0, t: 900 }), []); assert.equal(JSON.stringify(ref.pack()), was);
+    // The last card, taken: the game is over. And a saved game reads its poem from the start.
+    ref = begin(0, [[0], [10, 11]]); at(1000, () => say(ref, 0, { card: 0, t: 950 })); ev = at(1100, () => say(ref, 1, { still: 990 })); assert.equal(ref.phase, 'over'); assert.equal(ref.result.winner, 0);
+    ref = begin(0); clock += 9e8; ref = Referee.unpack(R, ref.pack()).rewind(); assert.equal(ref.snapshotFor(0).race.gone, 0);
+  } finally { Date.now = real; }
+});
+test('Karuta: whole matches between two readers of different quickness end, and the pages keep in step', () => {
+  const real = Date.now; let clock = 5e6; Date.now = () => clock; const wins = [0, 0];
+  try {
+    for (let n = 0; n < 60; n++) {
+      let ref = new Referee(R, 'karuta', { variant: n % 3 ? 'short' : 'full' }), k = 0; ref.start(); const page = Object.create(R.karuta); page.setVariant(ref.settings.variant); page.init(); Object.assign(page, R.unpackState(ref.state()));
+      const see = evs => { for (const e of evs) if (e.type === 'move') { page.apply(Object.assign({}, e.move)); assert.deepEqual(R.packState(stateOf(page)), e.state); } };
+      while (ref.phase !== 'over') {
+        assert.ok(k++ < 4000); const g = ref.g; if (k % 11 === 0) ref = Referee.unpack(R, ref.pack());
+        if (g.stage !== 'read') { see(ref.choose(ref.cur, (Math.random() * ref.moves.length) | 0)); continue; }
+        const start = clock, live = g.side(g.poem), hands = [0, 1].map(s => ({ s, t: live < 0 ? (Math.random() < 0.1 ? 3000 : 0) : 2000 + s * 400 + Math.random() * 3000 })), poem = g.at; let evs = [];
+        for (const h of hands.sort((a, b) => (a.t || 9000) - (b.t || 9000))) { if (ref.g.at !== poem || ref.g.stage !== 'read') break; clock = Math.max(clock, start + (h.t || 9000) + Math.random() * 300); evs = ref.choose(h.s, 0, false, h.t ? { at: poem, card: live < 0 ? ref.g.mat[0].find(c => c !== null) : ref.g.poem, t: h.t } : { at: poem, pass: 1 }); see(evs); const ask = evs.find(e => e.type === 'ask'); if (ask && Math.random() < 0.7) { const o = hands.find(x => x.s === ask.seat); clock += 60; see(ref.choose(ask.seat, 0, false, o.t && o.t <= ask.t ? { at: poem, card: live < 0 ? ref.g.mat[0].find(c => c !== null) : ref.g.poem, t: o.t } : { at: poem, still: ask.t })); } }
+        clock += 6000; if (ref.phase !== 'over' && ref.g.at === poem && ref.g.stage === 'read') see(ref.choose(0, 0, false, { at: poem }));
+        if (ref.phase !== 'over' && ref.g.at === poem && ref.g.stage === 'read') for (const s of [0, 1]) if (ref.g.stage === 'read' && ref.g.at === poem) see(ref.choose(s, 0, false, { at: poem, pass: 1 }));
+      }
+      wins[ref.result.winner]++;
+    }
+  } finally { Date.now = real; }
+  assert.ok(wins[0] > wins[1], `the quicker reader wins more often (${wins})`);
+});
+
 test('Gin: when both pass on the upcard, the one who passed is not told the card the other drew blind', () => {
   // Play on until a hand opens with each seat first in turn, and pass twice there.
   const name = c => R.gin.cardName(c);

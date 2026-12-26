@@ -23,7 +23,7 @@
 
 // The tables two people can play online: those that seat two at one screen, and the card tables that have a
 // view (VIEWS, below) keeping each player's hidden cards from the other.
-export const ONLINE = new Set(['hares', 'dablot', 'sahkku', 'crokinole', 'carrom', 'hope', 'asalto', 'agon', 'fourrow', 'bulls', 'sugoroku', 'belote', 'canasta', 'teenpatti', 'doudizhu', 'oldmaid', 'eights', 'briscola', 'truco', 'craps', 'crown', 'sicbo', 'pig', 'baccarat', 'noughts', 'shutbox', 'roulette', 'lotto', 'nim', 'kayles', 'sprouts', 'sim', 'go', 'morris', 'dara', 'adugo', 'toguz', 'sholo', 'sungka', 'oware', 'brandubh', 'shatranj', 'draughts', 'reversi', 'dotsboxes', 'halma', 'alquerque', 'xiangqi', 'mutorere', 'konane', 'surakarta', 'fanorona', 'chess', 'shogi', 'bao', 'hex', 'gomoku', 'tablut', 'makruk', 'kalah', 'morabaraba', 'janggi', 'chaturanga', 'seega', 'baghchal', 'latrunculi', 'rithmo', 'jungle', 'lewischess', 'courier', 'idraughts', 'hnefatafl', 'foxgeese', 'lattaque', 'salvo', 'kriegspiel',
+export const ONLINE = new Set(['karuta', 'hares', 'dablot', 'sahkku', 'crokinole', 'carrom', 'hope', 'asalto', 'agon', 'fourrow', 'bulls', 'sugoroku', 'belote', 'canasta', 'teenpatti', 'doudizhu', 'oldmaid', 'eights', 'briscola', 'truco', 'craps', 'crown', 'sicbo', 'pig', 'baccarat', 'noughts', 'shutbox', 'roulette', 'lotto', 'nim', 'kayles', 'sprouts', 'sim', 'go', 'morris', 'dara', 'adugo', 'toguz', 'sholo', 'sungka', 'oware', 'brandubh', 'shatranj', 'draughts', 'reversi', 'dotsboxes', 'halma', 'alquerque', 'xiangqi', 'mutorere', 'konane', 'surakarta', 'fanorona', 'chess', 'shogi', 'bao', 'hex', 'gomoku', 'tablut', 'makruk', 'kalah', 'morabaraba', 'janggi', 'chaturanga', 'seega', 'baghchal', 'latrunculi', 'rithmo', 'jungle', 'lewischess', 'courier', 'idraughts', 'hnefatafl', 'foxgeese', 'lattaque', 'salvo', 'kriegspiel',
   'ur', 'senet', 'tables', 'goose', 'snakes', 'yut', 'pachisi', 'ludo', 'tab', 'hounds', 'patolli', 'mansion', 'lifegame', 'nard', 'xii', 'hazard', 'landlord', 'chinese', 'bellhammer', 'zohnahl', 'puluc', 'mehen', 'liubo',
   // Card tables, each with a view below that keeps the other hand and the stock face down.
   'gin', 'touring', 'ecarte', 'scopa', 'cassino', 'conquian', 'piquet', 'dominoes', 'koikoi', 'tarocchi', 'cribbage', 'primero', 'bezique', 'pinochle', 'faro',
@@ -68,6 +68,8 @@ function engineState(R, g) {
   }
   return R.packState(out);
 }
+// A race on the clock (Karuta): how late a page's word may come, in thousandths of a second, and still be taken as it stands.
+const RACE_LAG = 5000, RACE_NEVER = 1e9;
 const plain = v => JSON.parse(JSON.stringify(v === undefined ? null : v));
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
@@ -99,6 +101,7 @@ export class Referee {
     if (this.n > 2) this.settings.players = this.seats.length;
     this.people = this.n > 2 ? Array.from({ length: this.n }, (_, s) => this.seats.includes(s)) : null;
     this.phase = 'idle'; this.cur = 0; this.moves = []; this.roll = null; this.result = null; this.turns = 0;
+    this.race = null; // a poem being read: when it began, and what each hand has done (report)
     this.aliases = {}; // card backs: for each deal, a random number for every card (see aliasFor)
   }
   get engine() { return this.g; }
@@ -146,11 +149,48 @@ export class Referee {
       ev.push({ type: 'turn', seat: pl, phase: 'throw' });
       return;
     }
+    if (g.both) return this.offerBoth(ev);
     const moves = g.legal(pl);
     // A move the rules make for the player (auto: a draw from the wall, say) is played at once.
     if (moves.length === 1 && moves[0].auto && depth < 8) { ev.push(...this.play(pl, plain(moves[0]), true, depth + 1)); return; }
     return this.offer(moves, ev);
   }
+  /* A time when both may act (an engine's both: Karuta, while cards are looked over, a poem is read, or the next is waited
+   * for). Each seat is offered its own moves (movesFor); cur is one that still has something to do. */
+  movesFor(seat) {
+    if (this.phase !== 'choose') return [];
+    if (!this.g.both) return seat === this.cur ? this.moves : [];
+    const r = this.race; if (this.g.stage === 'read' && r && (r.upto[seat] >= RACE_NEVER || r.final[seat])) return [];
+    return this.g.legal(seat).map(plain);
+  }
+  offerBoth(ev, only) {
+    const g = this.g; this.phase = 'choose';
+    if (g.stage === 'read' && !(this.race && this.race.at === g.at)) this.race = { at: g.at, start: Date.now(), acts: [[], []], upto: [0, 0], final: [false, false] };
+    const s = [0, 1].find(x => this.movesFor(x).length); this.cur = s === undefined ? 0 : s; this.moves = this.movesFor(this.cur);
+    ev.push({ type: 'turn', seat: this.cur, phase: 'choose', both: true, only, moves: this.moves, canPass: false, note: '', prompt: '' });
+  }
+  /* A page's word on the poem being read: a touch { card, t }, t by its own clock; still: it had done nothing more up to then;
+   * pass: it will not touch; or nothing, only to have the time looked at again. A touch is settled when what the other hand
+   * did up to that moment is known: the other page is asked (ask), and what it has not said RACE_LAG later it can no longer
+   * say, so a lost connection holds nothing up. Nobody is told what the other did until then. */
+  report(seat, a) {
+    const g = this.g, r = this.race;
+    if (this.phase !== 'choose' || !g.race || g.stage !== 'read' || !r || a.at !== g.at || r.at !== g.at) return []; // a word that came after the poem was settled
+    const now = Date.now() - r.start, ev = []; for (const s of [0, 1]) r.upto[s] = Math.max(r.upto[s], now - RACE_LAG);
+    const open = !r.final[seat] && r.upto[seat] < RACE_NEVER;
+    if (open && Number.isInteger(a.card) && g.side(a.card) >= 0) {
+      const t = Math.round(Math.min(now, Math.max(r.upto[seat], +a.t || 0))), live = g.side(g.poem); r.upto[seat] = t;
+      if (a.card === g.poem || live < 0) { r.acts[seat].push({ card: a.card, t }); r.final[seat] = true; }
+      else { if (g.side(a.card) !== live && !r.acts[seat].length) r.acts[seat].push({ card: a.card, t }); this.offerBoth(ev, seat); }
+    } else if (open && a.pass) r.upto[seat] = RACE_NEVER;
+    else if (open && a.still) r.upto[seat] = Math.max(r.upto[seat], Math.min(now, +a.still || 0));
+    const v = g.judge(r); if (v && v.move) { this.race = null; return this.play(v.move.pl, plain(v.move), false); }
+    if (v) ev.push({ type: 'ask', seat: v.ask, t: v.t });
+    const s = [0, 1].find(x => this.movesFor(x).length); if (s !== undefined) { this.cur = s; this.moves = this.movesFor(s); }
+    return ev;
+  }
+  // A saved game carried on: the poem that was being read is read again from its start.
+  rewind() { if (this.race) this.race = { at: this.g.at, start: Date.now(), acts: [[], []], upto: [0, 0], final: [false, false] }; return this; }
   // note: what just happened, in the rules' words; prompt: what to do now, addressed to the player choosing.
   offer(moves, ev, note, prompt) {
     this.phase = 'choose'; this.moves = moves.map(plain);
@@ -187,7 +227,12 @@ export class Referee {
   // The player whose turn it is chooses a move: by its place in the list offered, or a pass where the game
   // lets a player pass at any time (the hall's Pass button).
   choose(seat, index, pass, aim) {
+    if (this.g.race && aim && typeof aim === 'object') return this.report(seat, aim);
     if (this.phase !== 'choose') throw new Error('not a time to move');
+    if (this.g.both) {
+      const m = this.movesFor(seat)[pass ? 0 : index]; if (!m) throw new Error('not your turn');
+      return this.g.stage === 'read' ? this.report(seat, m.kind === 'pass' ? { at: this.g.at, pass: true } : { at: this.g.at, card: m.card, t: Date.now() - this.race.start }) : this.play(seat, m, false);
+    }
     if (seat !== this.cur) throw new Error('not your turn');
     let m;
     if (pass) {
@@ -303,12 +348,17 @@ export class Referee {
   snapshotFor(seat) {
     const s = this.snapshot();
     s.state = this.redact(seat, s.state);
+    if (this.g.both) { // each seat's own moves, and how far the reading has got
+      s.moves = this.movesFor(seat); s.cur = s.moves.length ? seat : 1 - seat;
+      if (this.race) { const v = this.g.judge(this.race); s.race = { at: this.race.at, gone: Date.now() - this.race.start, ask: v && v.ask === seat ? v.t : 0 }; }
+    }
     if (s.cur !== seat) s.moves = []; // the other player's choices are theirs
     return s;
   }
   eventsFor(seat, events) {
     const spec = VIEWS[this.id];
-    return events.map(e => {
+    return events.filter(e => !(e.type === 'ask' && e.seat !== seat) && !(e.type === 'turn' && e.only !== undefined && e.only !== seat)).map(e => {
+      if (e.type === 'turn' && e.both) { const moves = this.movesFor(seat); return Object.assign({}, e, { seat: moves.length ? seat : 1 - seat, moves }); }
       if (e.type === 'turn' && e.seat !== seat) { const o = Object.assign({}, e); delete o.moves; return o; }
       if (e.type !== 'move') return e;
       const o = Object.assign({}, e); delete o.publicNote;
@@ -335,7 +385,7 @@ export class Referee {
     });
   }
   // Packed for the room's storage, and back.
-  pack() { return plain({ id: this.id, settings: this.settings, phase: this.phase, cur: this.cur, moves: this.moves, roll: this.roll, result: this.result, turns: this.turns, aliases: this.aliases, state: this.state() }); }
+  pack() { return plain({ id: this.id, settings: this.settings, phase: this.phase, cur: this.cur, moves: this.moves, roll: this.roll, result: this.result, turns: this.turns, aliases: this.aliases, race: this.race || null, state: this.state() }); }
   static unpack(R, d) {
     const ref = new Referee(R, d.id, d.settings);
     const g = ref.g;
@@ -345,7 +395,7 @@ export class Referee {
     if (g.human) g.human = [true, true];
     ref.nameSeats();
     Object.assign(g, R.unpackState(d.state));
-    Object.assign(ref, { phase: d.phase, cur: d.cur, moves: d.moves, roll: d.roll, result: d.result, turns: d.turns || 0, aliases: d.aliases || {} });
+    Object.assign(ref, { phase: d.phase, cur: d.cur, moves: d.moves, roll: d.roll, result: d.result, turns: d.turns || 0, aliases: d.aliases || {}, race: d.race || null });
     return ref;
   }
   // Does the engine come back from its packed state as it was? (Used by the tests for every online game.)

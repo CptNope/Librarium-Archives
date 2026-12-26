@@ -22,7 +22,7 @@ function moveText(g, m) {
   if (m.label) return m.label;
   // Kriegspiel: only one's own moves, and never at one screen shared by two (the list is seen by both).
   if (g.id === 'kriegspiel' && (m.hidden || m.pl !== ME() || (play.hotseat && !play.online))) return 'a move, unseen';
-  if (g.id === 'karuta') return m.kind === 'late' ? 'the Scribe is first' : (m.kind === 'send' ? 'sends ' : '') + g.POEMS[m.card].read[3];
+  if (g.id === 'karuta') return m.kind === 'late' ? 'the Scribe is first' : m.kind === 'race' ? (m.acts.some(a => a.card === g.poem) ? 'takes ' : 'nobody takes ') + g.POEMS[g.poem].read[3] : (m.kind === 'send' ? 'sends ' : '') + g.POEMS[m.card].read[3];
   if (m.pass) return 'Pass';
   if (g.id === 'idraughts') return [m.from, ...m.path].map(idNumber).join(m.caps.length ? '×' : '–') + (m.crown ? ', crowned' : ''); // the board's own numbers, as the FMJD writes them
   if (g.id === 'hex') { const n = g.n; return 'abcdefghijk'[m.at % n] + (((m.at / n) | 0) + 1); }

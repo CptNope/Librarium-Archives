@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.99.1: Karuta for two
+
+- **Karuta online**: race a friend for the cards, each on your own device. A touch is timed by the reading on the device where it was made, so a slow connection makes nobody late, and a close one says how close it was. What a hand did is told to the other only when the poem is settled.
+- The next poem is drawn when it is needed, so nothing on the page says what is coming. A game of Karuta saved with 0.99.0 carries on.
+- The test of Salvo's Scribe no longer fails by bad luck now and then.
+
 ## 0.99.0: the hundred poems
 
 - **Karuta** (Wing VI), the Japanese race to take cards by their poems. A poem is read a syllable at a time, and the first to touch the card with its closing words takes it. Ten cards each, ten without the hurry, or the full twenty-five.

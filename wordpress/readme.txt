@@ -61,6 +61,9 @@ Online play is off unless you set the shortcode's online attribute (or the widge
 
 == Changelog ==
 
+= 0.99.1 =
+* Karuta can be played online by two people, each touch timed on the player's own device (the game server needs this version too).
+
 = 0.99.0 =
 * Karuta, the Japanese race for the hundred poems, in Wing VI (start value karuta): touch the card with a poem's closing words before the Scribe does. Every poem is given in Japanese, as it is read, and in English. With 200 cards to print.
 * Agon: a side shut in with no move passes; the game used to stop there.

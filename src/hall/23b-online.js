@@ -11,13 +11,13 @@
  * (?join=CODE). Each seat has a token, kept in this browser, so a dropped connection or a reload comes back to
  * the same seat. */
 // The tables the server will play: the same list as server/referee.mjs (a test keeps the two in step).
-const ONLINE_GAMES = new Set(['hares', 'dablot', 'sahkku', 'crokinole', 'carrom', 'hope', 'asalto', 'agon', 'fourrow', 'bulls', 'sugoroku', 'belote', 'canasta', 'teenpatti', 'doudizhu', 'oldmaid', 'eights', 'briscola', 'truco', 'craps', 'crown', 'sicbo', 'pig', 'baccarat', 'noughts', 'shutbox', 'roulette', 'lotto', 'nim', 'kayles', 'sprouts', 'sim', 'go', 'morris', 'dara', 'adugo', 'toguz', 'sholo', 'sungka', 'oware', 'brandubh', 'shatranj', 'draughts', 'reversi', 'dotsboxes', 'halma', 'alquerque', 'xiangqi', 'mutorere', 'konane', 'surakarta', 'fanorona', 'chess', 'shogi', 'bao', 'hex', 'gomoku', 'tablut', 'makruk', 'kalah', 'morabaraba', 'janggi', 'chaturanga', 'seega', 'baghchal', 'latrunculi', 'rithmo', 'jungle', 'lewischess', 'courier', 'idraughts', 'hnefatafl', 'foxgeese', 'lattaque', 'salvo', 'kriegspiel',
+const ONLINE_GAMES = new Set(['karuta', 'hares', 'dablot', 'sahkku', 'crokinole', 'carrom', 'hope', 'asalto', 'agon', 'fourrow', 'bulls', 'sugoroku', 'belote', 'canasta', 'teenpatti', 'doudizhu', 'oldmaid', 'eights', 'briscola', 'truco', 'craps', 'crown', 'sicbo', 'pig', 'baccarat', 'noughts', 'shutbox', 'roulette', 'lotto', 'nim', 'kayles', 'sprouts', 'sim', 'go', 'morris', 'dara', 'adugo', 'toguz', 'sholo', 'sungka', 'oware', 'brandubh', 'shatranj', 'draughts', 'reversi', 'dotsboxes', 'halma', 'alquerque', 'xiangqi', 'mutorere', 'konane', 'surakarta', 'fanorona', 'chess', 'shogi', 'bao', 'hex', 'gomoku', 'tablut', 'makruk', 'kalah', 'morabaraba', 'janggi', 'chaturanga', 'seega', 'baghchal', 'latrunculi', 'rithmo', 'jungle', 'lewischess', 'courier', 'idraughts', 'hnefatafl', 'foxgeese', 'lattaque', 'salvo', 'kriegspiel',
   'ur', 'senet', 'tables', 'goose', 'snakes', 'yut', 'pachisi', 'ludo', 'tab', 'hounds', 'patolli', 'mansion', 'lifegame', 'nard', 'xii', 'hazard', 'landlord', 'chinese', 'bellhammer', 'zohnahl', 'puluc', 'mehen', 'liubo',
   'gin', 'touring', 'ecarte', 'scopa', 'cassino', 'conquian', 'piquet', 'dominoes', 'koikoi', 'tarocchi', 'cribbage', 'primero', 'bezique', 'pinochle', 'faro',
   'hearts', 'spades', 'whist', 'euchre', 'bridge', 'karnoffel', 'madiao', 'popejoan', 'poker', 'vingtun', 'dudo', 'durak', 'nainjaune', 'skat', 'ombre', 'ganjifa', 'chaturaji', 'fourseasons', 'mahjong', 'generala', 'tiengow']);
 // The tables laid out from the seat at this screen (ME()): each player's own hand is always the near one, so
 // the second player's view stays on the near side, where a board game's turns round to the far side.
-const SEAT_LAID = new Set(['bulls', 'belote', 'canasta', 'teenpatti', 'doudizhu', 'oldmaid', 'eights', 'briscola', 'truco', 'baccarat', 'lattaque', 'salvo', 'gin', 'touring', 'ecarte', 'scopa', 'cassino', 'conquian', 'piquet', 'dominoes', 'koikoi', 'tarocchi', 'cribbage', 'primero', 'bezique', 'pinochle', 'hearts', 'spades', 'whist', 'euchre', 'bridge', 'karnoffel', 'madiao', 'popejoan', 'poker', 'vingtun', 'dudo', 'durak', 'nainjaune', 'skat', 'ombre', 'ganjifa', 'mahjong', 'tiengow', 'kriegspiel']);
+const SEAT_LAID = new Set(['karuta', 'bulls', 'belote', 'canasta', 'teenpatti', 'doudizhu', 'oldmaid', 'eights', 'briscola', 'truco', 'baccarat', 'lattaque', 'salvo', 'gin', 'touring', 'ecarte', 'scopa', 'cassino', 'conquian', 'piquet', 'dominoes', 'koikoi', 'tarocchi', 'cribbage', 'primero', 'bezique', 'pinochle', 'hearts', 'spades', 'whist', 'euchre', 'bridge', 'karnoffel', 'madiao', 'popejoan', 'poker', 'vingtun', 'dudo', 'durak', 'nainjaune', 'skat', 'ombre', 'ganjifa', 'mahjong', 'tiengow', 'kriegspiel']);
 // The seat at this screen: 0 against the Scribe, or online the seat this player took. A card table shows this
 // seat's hand face up, and the other face down (online, as card backs: the page is never sent those cards).
 // At this screen it is 0, or at a card table with friends here, the seat whose turn it is (play.view, changed
@@ -439,6 +439,7 @@ function onlineSeated() {
 }
 function onlineTurnFrom(snap, first) {
   if (snap.phase === 'over') return;
+  race.resume = snap.race || null; // a poem being read: how far it has got
   onlineTurn({ seat: snap.cur, phase: snap.phase, moves: snap.moves, canPass: snap.canPass, note: '', first });
 }
 function seatWho(seat) { return seat === play.online.seat ? 'You' : seatName(seat); }
@@ -457,12 +458,12 @@ function onlineTurn(e) {
   const note = (net.lastNote ? net.lastNote + ' ' : '') + (e.note ? forSeat(e.note) + ' ' : ''); net.lastNote = '';
   const greet = MULTI() ? play.online.greet || '' : '';
   if (greet && e.seat === me) play.online.greet = '';
-  const hello = MULTI() ? greet : !e.first ? '' : (play.online.hello != null ? play.online.hello : me === 0 ? 'Your friend has joined. ' : SEAT_LAID.has(g.id) ? 'You have joined your friend\'s table: your hand is the near one. ' : 'You have joined your friend\'s table, in the far seat. ');
+  const hello = MULTI() ? greet : !e.first ? '' : (play.online.hello != null ? play.online.hello : me === 0 ? 'Your friend has joined. ' : SEAT_LAID.has(g.id) ? g.race ? 'You have joined your friend\'s table. ' : 'You have joined your friend\'s table: your hand is the near one. ' : 'You have joined your friend\'s table, in the far seat. ');
   if (e.seat !== me) {
     play.phase = 'remote'; play.moves = []; clearHighlights();
     $('#lm-choices').hidden = true; $('#lm-throwBtn').disabled = true; $('#lm-passBtn').disabled = true;
     const who = seatName(e.seat);
-    setMsg(`${who}'s turn`, hello + mergeText(note, e.phase === 'throw' ? `${who} is about to throw.` : `Waiting for ${MULTI() ? who : 'your friend'} to move…`), true);
+    setMsg(`${who}'s turn`, hello + mergeText(note, e.phase === 'throw' ? `${who} is about to throw.` : P.waiting ? P.waiting() : `Waiting for ${MULTI() ? who : 'your friend'} to move…`), true);
     return;
   }
   if (e.phase === 'throw') {
@@ -482,6 +483,7 @@ async function onlineEvent(e) {
   if (!play.online || mode !== 'play') return;
   const g = play.game, P = play.P, me = play.online.seat, tok = play.token;
   if (e.type === 'turn') return onlineTurn(e);
+  if (e.type === 'ask') { race.ask = e.t; return; } // a race: what had this hand done by then? (23e-race.js)
   if (e.type === 'roll') {
     play.phase = 'rolling'; $('#lm-throwBtn').disabled = true; clearHighlights();
     if (!(await showRoll(e.roll))) return;
@@ -534,6 +536,7 @@ function onlineLeave() {
 }
 // The player's own turn goes to the server instead of the table.
 function onlineChoose(m) {
+  if (play.game.race && play.game.stage === 'read') { raceSend(m.kind === 'pass' ? { pass: 1 } : { card: m.card, t: m.t }); return; }
   const i = play.moves.indexOf(m);
   play.phase = 'sent'; clearHighlights(); $('#lm-choices').hidden = true; $('#lm-passBtn').disabled = true;
   if (!netSend(m.free ? { t: 'choose', i: 0, aim: { p: m.p, d: m.d, v: m.v } } : i >= 0 ? { t: 'choose', i } : { t: 'pass' })) { play.phase = 'choose'; highlight(play.moves); if (m.free) flickStart(m); }

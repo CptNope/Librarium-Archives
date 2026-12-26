@@ -3920,11 +3920,10 @@ test('Salvo: the second player fires the round out; both sunk in one round is a 
 });
 test('Salvo: every Scribe finishes, follows up its hits, and Sharp beats Gentle', () => {
   const play = (lvl0, lvl1) => { SV.init(); while (!SV.over) { const pl = SV.toMove; rules.setLevel(pl ? lvl1 : lvl0); const [m] = SV.aiPlan(pl); SV.apply(m); } return SV.over.winner; };
-  let wins = 0;
-  // Sharp wins about two games in three; 55 of 100 is far enough below that for chance alone to miss it seldom
-  // (60 games and 32 wins failed in CI once in a while).
-  for (let g = 0; g < 100; g++) { const s = g % 2, w = play(s ? 'gentle' : 'sharp', s ? 'sharp' : 'gentle'); if (w === s) wins++; }
-  assert.ok(wins >= 55, `Sharp won ${wins} of 100`);
+  // Sharp wins about 64 games in 100 (575 of 900, measured). Play until it is twenty games ahead: that takes about seventy
+  // games, and with up to 300 to do it in, chance alone hardly ever fails it (55 of 100 failed about once in forty runs).
+  let ahead = 0, g = 0; for (; g < 300 && ahead < 20; g++) { const s = g % 2, w = play(s ? 'gentle' : 'sharp', s ? 'sharp' : 'gentle'); ahead += w === s ? 1 : -1; }
+  assert.ok(ahead >= 20, `Sharp was only ${ahead} ahead after ${g} games`);
   // After a hit not yet sunk, the next shot is beside it.
   SV.init(); SV.fleet = [svFleet(0, SV_A), svFleet(1, SV_A)]; SV.apply({ pl: 0, kind: 'ready' }); SV.apply({ pl: 1, kind: 'ready' });
   for (const lvl of ['gentle', 'fair', 'sharp']) { rules.setLevel(lvl); const was = SV.shots[0]; SV.shots[0] = [{ q: 44, hit: 1, ship: 4, sunk: 0 }]; assert.ok([43, 45, 34, 54].includes(SV.aim(0)), lvl); SV.shots[0] = was; }
@@ -5329,8 +5328,8 @@ test('Karuta: a hundred poems whose readings agree with their kana, told apart a
   for (const p of [0, 57]) { let was = 0; for (let k = 1; k <= G.length(p); k++) { const t = G.moment(p, k); assert.ok(t > was); assert.equal(G.heard(p, t), k); assert.equal(G.heard(p, t - 1), k - 1); was = t; } }
 });
 test('Karuta: who was first, faults, what cancels out, and the end', () => {
-  const G = rules.karuta, set = (a, b, poem, foe = []) => { G.setVariant('short'); G.init(); G.mat = [a.slice(), b.slice()]; G.order = [poem, ...Array.from({ length: 40 }, (_, i) => 50 + i)]; G.at = 0; G.poem = poem; G.stage = 'read'; G.foe = foe.map(([t, card]) => ({ t, card })); }, touch = (card, t) => G.apply({ pl: 0, kind: 'touch', card, t }), n = () => [G.count(0), G.count(1)];
-  G.setVariant('full'); G.init(); assert.deepEqual([G.count(0), G.count(1), G.order.length], [25, 25, 100]); G.setVariant('short'); G.init(); assert.deepEqual([G.count(0), G.count(1), G.order.length], [10, 10, 30]); assert.ok(G.mat.flat().every(c => G.order.includes(c)));
+  const G = rules.karuta, set = (a, b, poem, foe = []) => { G.setVariant('short'); G.init(); G.mat = [a.slice(), b.slice()]; G.read = [poem]; G.dead = 10; G.at = 0; G.poem = poem; G.stage = 'read'; G.foe = foe.map(([t, card]) => ({ t, card })); }, touch = (card, t) => G.apply({ pl: 0, kind: 'touch', card, t }), n = () => [G.count(0), G.count(1)];
+  G.setVariant('full'); G.init(); assert.deepEqual([G.count(0), G.count(1), G.dead], [25, 25, 50]); G.setVariant('short'); G.init(); assert.deepEqual([G.count(0), G.count(1), G.dead], [10, 10, 10]);
   set([1, 2, 3], [4, 5, 6], 1, [[5000, 1]]); touch(1, 4000); assert.deepEqual(n(), [2, 3]); assert.equal(G.stage, 'after');
   set([1, 2, 3], [4, 5, 6], 1, [[4000, 1]]); let r = touch(1, 4300); assert.deepEqual(n(), [3, 2], 'the Scribe first, and a card sent to you'); assert.equal(r.sent.length, 1); assert.equal(G.side(1), -1);
   set([1, 2, 3], [4, 5, 6], 1, [[4000, 1]]); touch(1, 4030); assert.equal(G.taken[0], 1, 'together, on your side: yours'); set([1, 2, 3], [4, 5, 6], 4, [[4000, 4]]); touch(4, 3980); assert.equal(G.taken[1], 1, 'together, on the Scribe\'s: the Scribe\'s');
@@ -5339,8 +5338,9 @@ test('Karuta: who was first, faults, what cancels out, and the end', () => {
   set([1, 2, 3], [4, 5, 6], 9); touch(2, 100); assert.deepEqual(n(), [4, 2], 'its card is not on the mat'); set([1, 2, 3], [4, 5, 6], 9, [[500, 5]]); G.apply({ pl: 0, kind: 'pass' }); assert.equal(G.stage, 'send', 'a fault of the Scribe\'s');
   set([1, 2, 3], [4, 5, 6], 1, [[500, 5], [900, 1]]); r = G.apply({ pl: 0, kind: 'late', t: 600 }); assert.equal(G.fault[1], 1); assert.ok(r.followUp); G.apply({ pl: 0, kind: 'late', t: 950 }); assert.deepEqual(n(), [2, 3], 'taken by the Scribe from your side, less its fault'); assert.equal(G.stage, 'after');
   set([1], [4, 5, 6], 1); touch(1, 100); assert.equal(G.result(0).winner, 0); set([1, 2], [4], 4, [[100, 4]]); G.apply({ pl: 0, kind: 'late', t: 150 }); assert.equal(G.result(0).winner, 1); set([1], [4, 5], 4); touch(4, 100); G.apply(G.legal(0)[0]); assert.equal(G.result(0).winner, 0, 'the last card sent across');
-  for (const v of ['short', 'calm', 'full']) for (const lv of ['gentle', 'fair', 'sharp']) { rules.setLevel(lv); G.setVariant(v); G.init(); let k = 0; while (!G.over) { assert.ok(k++ < 900); const all = new Set(G.mat.flat().filter(c => c !== null)); assert.equal(all.size, G.count(0) + G.count(1)); G.apply(G.aiPlan(0)[0]); } }
-  G.order = Array.from({ length: 100 }, (_, i) => i); G.at = 0; assert.equal(G.decides(16), 3 - 1); G.order = [16]; assert.equal(G.decides(16), 1, 'fewer syllables as fewer poems are left'); G.setVariant('short'); rules.setLevel('fair');
+  for (const v of ['short', 'calm', 'full']) for (const lv of ['gentle', 'fair', 'sharp']) { rules.setLevel(lv); G.setVariant(v); G.init(); let k = 0; while (!G.over) { assert.ok(k++ < 900); const all = new Set(G.mat.flat().filter(c => c !== null)); assert.equal(all.size, G.count(0) + G.count(1)); assert.equal(new Set(G.read).size, G.read.length, 'no poem is read twice'); assert.ok(G.dead >= 0); G.apply(G.aiPlan(0)[0]); } }
+  G.read = []; assert.equal(G.decides(16), 2); G.read = Array.from({ length: 100 }, (_, i) => i).filter(i => i !== 16); assert.equal(G.decides(16), 1, 'fewer syllables as fewer poems are left');
+  G.init(); const old = G.mat.flat().concat([90, 91, 92].filter(c => G.side(c) < 0)); G.order = old; G.at = 1; const gone = old.slice(0, 2); G.mat[0][0] = null; G.mat[0][1] = null; G.draw(); assert.equal(G.order, undefined); assert.deepEqual(G.read.slice(0, 2), gone, 'a game saved by 0.99.0 goes on'); G.init(); G.setVariant('short'); rules.setLevel('fair');
 });
 test('the counts on the front page agree with the hall', async () => {
   const { readFileSync } = await import('node:fs'), read = f => readFileSync(new URL('../' + f, import.meta.url), 'utf8');

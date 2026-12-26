@@ -320,7 +320,7 @@ xychart-beta
     title "Playable tables with each feature"
     x-axis ["Scribe", "Pass-and-play", "Online", "Undo", "Hint", "Saved", "Pack"]
     y-axis "Tables" 0 --> 142
-    bar [135, 133, 135, 58, 93, 111, 24]
+    bar [135, 133, 136, 58, 93, 111, 24]
 ```
 
 ## Wing I: The Dawn of Play
@@ -645,7 +645,7 @@ flowchart TB
 | [Gomoku](gomoku.md) | named renju in 1899 | Still played | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | [Sugoroku](sugoroku.md) | by c. 1700 CE | Still played | ✓ | ✓ | ✓ | · | · | · |
 | [Hanafuda](koikoi.md) | by 1816 CE (Edo period) | Still played | ✓ | ✓ | ✓ | · | ✓ | · |
-| [Karuta](karuta.md) | competitions since 1904 CE | Still played | ✓ | · | · | · | ✓ | ✓ |
+| [Karuta](karuta.md) | competitions since 1904 CE | Still played | ✓ | · | ✓ | · | ✓ | ✓ |
 | [Ganjifa](ganjifa.md) | 16th century CE | Rules partly reconstructed | ✓ | ✓ | ✓ | · | · | ✓ |
 | [Ma Diao](madiao.md) | by c. 1600 CE | Rules partly reconstructed | ✓ | ✓ | ✓ | · | · | ✓ |
 | [Tien Gow](tiengow.md) | rules written c. 1610 CE | Still played | ✓ | ✓ | ✓ | · | ✓ | ✓ |

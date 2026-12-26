@@ -161,6 +161,42 @@ test('online, as guest: join an Ur room by its link, sit across the table, throw
   assert.deepEqual(page.errors, []);
 });
 
+test('online, Karuta: two readings on two devices, the first hand by its own clock, and your cards nearest you', { timeout: LONG * 3 }, async t => {
+  t.after(closeAll);
+  const r = await fetch(ONLINE + '/rooms', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ game: 'karuta' }) }).then(x => x.json());
+  const f = friend(r.code, r.token); f.auto = false;
+  const page = await newPage(`${base}/index.html?debug&join=${r.code}`), go = (fn, a) => page.evaluate(fn, a);
+  await waitOn(page, () => { const P = window.__archives.play; return P.online && P.phase === 'choose' && P.game.stage === 'study'; }, null, { polling: 300, timeout: LONG });
+  assert.equal((await state(page)).seat, 1);
+  assert.ok(await go(() => { const P = window.__archives.play, z = c => P.P.card.get(c).position.z; return P.game.mat[1].every(c => z(c) > 0) && P.game.mat[0].every(c => z(c) < 0); }), 'the guest\'s own cards are the near ones');
+  assert.ok(/both pressed Ready/.test((await state(page)).msg));
+  const word = w => f.send({ t: 'choose', i: 0, aim: Object.assign({ at: f.state.at }, w) }), side = c => (f.state.mat[0].includes(c) ? 0 : f.state.mat[1].includes(c) ? 1 : -1);
+  const settled = () => waitOn(page, () => { const P = window.__archives.play; return P.phase === 'over' || (P.game.stage === 'after' && P.phase === 'choose') || (P.game.stage === 'send' && ['choose', 'remote'].includes(P.phase)); }, null, { polling: 100, timeout: LONG });
+  const same = async () => { const ours = JSON.parse(await engine(page)); for (const k of Object.keys(f.state)) assert.deepEqual(ours[k], f.state[k], `the page's game is the server's (${k})`); };
+  let mine = 0, theirs = 0, dead = 0, sentBy = [0, 0];
+  for (let n = 0; n < 24 && !(mine && theirs && dead && sentBy[0] && sentBy[1]) && f.phase !== 'over'; n++) {
+    f.inbox.length = 0; f.send({ t: 'choose', i: 0 }); await go(() => { const A = window.__archives; A.choose(A.play.moves[0]); });
+    await waitOn(page, () => window.__archives.play.game.stage === 'read' && window.__archives.play.phase === 'choose', null, { polling: 60, timeout: LONG });
+    const poem = await go(() => window.__archives.play.game.poem); while (f.state.poem !== poem) await page.waitForTimeout(40);
+    const live = side(poem), take = live >= 0 && (theirs <= mine ? 0 : 1);
+    if (live < 0) { if (dead) word({ pass: 1 }); else { word({ pass: 1 }); await waitOn(page, () => window.__archives.race.gone > 600, null, { polling: 60, timeout: LONG }); } await go(() => { const A = window.__archives; A.choose(A.play.moves[0]); }); dead++; }
+    else if (take === 0) { // the friend touches first, by its own clock: the page is asked, answers by itself, and learns of it only then
+      await waitOn(page, () => window.__archives.race.gone > 1500, null, { polling: 60, timeout: LONG }); word({ card: poem, t: 1400 }); theirs++;
+    } else { // the page touches; the friend is asked, and had done nothing
+      await waitOn(page, () => window.__archives.race.gone > 1200, null, { polling: 60, timeout: LONG }); await go(c => { const A = window.__archives, q = A.play.P.card.get(c).getWorldPosition(A.play.P.card.get(c).position.clone()).project(A.camera), b = document.querySelector('#lm-app canvas').getBoundingClientRect(); document.querySelector('#lm-app canvas').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 1, pointerType: 'mouse', button: 0, buttons: 1, clientX: b.left + (q.x + 1) / 2 * b.width, clientY: b.top + (1 - q.y) / 2 * b.height })); }, poem);
+      const ask = (await f.wait(m => m.t === 'events' && m.events.some(e => e.type === 'ask'))).events.find(e => e.type === 'ask'); assert.ok(!('card' in ask)); word({ still: ask.t }); mine++;
+    }
+    await settled(); const took = f.state.last && f.state.last.who; assert.equal(took, live < 0 ? -1 : take, `poem ${poem}`); await same();
+    if (f.state.stage === 'send') { const g = f.state.giver; sentBy[g]++; if (g) await go(() => { const A = window.__archives; A.choose(A.play.moves[0]); }); else { while (f.cur !== f.me) await page.waitForTimeout(40); f.send({ t: 'choose', i: 0 }); } await waitOn(page, () => window.__archives.play.game.stage !== 'send' && ['choose', 'over'].includes(window.__archives.play.phase), null, { polling: 100, timeout: LONG }); await same(); }
+    if (n === 0) await page.screenshot({ path: join(OUT, 'online-karuta.png'), clip: { x: 0, y: 0, width: 760, height: 520 }, timeout: LONG, animations: 'disabled' });
+  }
+  assert.ok(mine && theirs, `both took cards (${mine}, ${theirs})`); assert.ok(sentBy[0] + sentBy[1] > 0, 'and a card was sent');
+  // Back after a reload, at the same seat, and the table is set as it was.
+  await page.reload({ timeout: LONG, waitUntil: 'domcontentloaded' });
+  await waitOn(page, () => { const P = window.__archives && window.__archives.play; return P && P.online && P.online.seat === 1 && ['choose', 'remote', 'over'].includes(P.phase); }, null, { polling: 500, timeout: LONG }); await same();
+  f.close(); assert.deepEqual(page.errors, []);
+});
+
 test('online cards: join a gin room in the second seat; the other hand and the stock are only ever card backs here', { timeout: LONG * 3 }, async t => {
   t.after(closeAll);
   const r = await fetch(ONLINE + '/rooms', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ game: 'gin' }) }).then(x => x.json());

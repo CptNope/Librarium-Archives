@@ -104,7 +104,7 @@ export class Room extends DurableObject {
   // What one seat is shown of the game: the referee's view for that seat (the other hand face down).
   snapshotFor(seat) { const s = this.ref.snapshotFor(this.gs(seat)); s.you = this.gs(seat); return s; }
   eventsFor(seat, events) { return this.ref.eventsFor(this.gs(seat), events); }
-  broadcast(events) { for (const seat of this.everyone()) this.sendTo(seat, { t: 'events', events: this.eventsFor(seat, events) }); }
+  broadcast(events) { for (const seat of this.everyone()) { const mine = this.eventsFor(seat, events); if (mine.length) this.sendTo(seat, { t: 'events', events: mine }); } }
   // The suggestion on the table, as the players see it: who made it (room seat), the game and its settings,
   // and for a saved game, when it was saved and how far it had got.
   proposalView() { const p = this.meta.proposal; return p ? { by: p.by, game: p.game, settings: p.settings, resume: p.resume || null } : null; }
@@ -114,7 +114,7 @@ export class Room extends DurableObject {
   // seat for people.
   async begin(game, settings, first, packed) {
     let events;
-    if (packed) { this.ref = Referee.unpack(R, packed); events = []; } else { this.ref = new Referee(R, game, settings); events = this.ref.start(); }
+    if (packed) { this.ref = Referee.unpack(R, packed).rewind(); events = []; } else { this.ref = new Referee(R, game, settings); events = this.ref.start(); }
     Object.assign(this.meta, { game, settings: this.ref.settings, first, proposal: null, flip: false });
     this.meta.seatMap = this.mapSeats(first);
     await this.ctx.storage.delete('pending');

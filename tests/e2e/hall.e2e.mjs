@@ -1029,7 +1029,7 @@ test('Karuta: a touch in time takes the card, a fault brings one, and the reader
   const spot = c => page.evaluate(c => { const M = window.__archives, m = M.play.P.card.get(c), r = document.querySelector('#lm-app canvas').getBoundingClientRect(), v = m.getWorldPosition(m.position.clone()).project(M.camera); return { x: r.left + (v.x + 1) / 2 * r.width, y: r.top + (1 - v.y) / 2 * r.height }; }, c);
   // Set the mat out so that what is read, and where its card lies, is known: 0-9 yours, 10-19 the Scribe's, 20 not there.
   await sit('karuta'); await sleep(1800); await stage('study');
-  await go(() => { const M = window.__archives, G = M.play.game; G.mat = [[0, 1, 2, 3, 4, 5, 6, 7, 8, 9], [10, 11, 12, 13, 14, 15, 16, 17, 18, 19]]; G.order = [16, 3, 20, 11, 5, 7, 12]; M.play.P.setup(M.play.ex); G.reach = () => []; });
+  await go(() => { const M = window.__archives, G = M.play.game; G.mat = [[0, 1, 2, 3, 4, 5, 6, 7, 8, 9], [10, 11, 12, 13, 14, 15, 16, 17, 18, 19]]; const next = [16, 3, 20, 11, 5, 7, 12], draw = G.draw; G.draw = () => draw.call(G, next.shift()); M.play.P.setup(M.play.ex); G.reach = () => []; });
   let q = await spot(3); await page.mouse.click(q.x, q.y); assert.ok(/Fuji/.test(await go(() => document.getElementById('lm-verse').textContent)), 'a card looked at shows what it says'); assert.equal(await G('G => G.stage'), 'study');
   // Poem 17 lies on the Scribe's side: taken with a click, and a card goes across.
   await go(() => { const M = window.__archives; M.choose(M.play.moves[0]); }); await stage('read'); const yet = () => go(() => [...document.querySelectorAll('#lm-verse .yet')].reduce((a, e) => a + e.textContent.length, 0)), before = await yet(); await page.waitForFunction(() => window.__archives.race.gone > 2500, null, { polling: 100, timeout: LONG }); assert.ok(await yet() < before && await yet() > 0, 'the words come as they are read');
@@ -1043,7 +1043,7 @@ test('Karuta: a touch in time takes the card, a fault brings one, and the reader
   await page.keyboard.press('Enter'); await stage('read'); await go(() => { document.getElementById('lm-rules').hidden = false; }); await sleep(300); const t0 = await go(() => window.__archives.race.gone); await sleep(700); assert.equal(await go(() => window.__archives.race.gone), t0); await go(() => { document.getElementById('lm-rules').hidden = true; window.__archives.race.gone = 20000; }); await stage('after'); assert.deepEqual(await G('G => [G.count(0), G.count(1)]'), [9, 9]);
   // The Scribe, when its moment comes, takes a card of its own.
   await go(() => { const G = window.__archives.play.game; G.reach = p => [{ t: 1200, card: p }]; }); await page.keyboard.press('Enter'); await page.waitForFunction(() => window.__archives.play.game.taken[1] === 1, null, { polling: 100, timeout: LONG }); await stage('after'); assert.deepEqual(await G('G => [G.count(0), G.count(1), G.side(11)]'), [9, 8, -1]);
-  await go(() => { delete window.__archives.play.game.reach; }); await leave(); assert.equal(await go(() => document.getElementById('lm-verse').hidden), true);
+  await go(() => { delete window.__archives.play.game.reach; delete window.__archives.play.game.draw; }); await leave(); assert.equal(await go(() => document.getElementById('lm-verse').hidden), true);
 });
 
 test('newer still: Sixteen Soldiers moves, Sungka opens at once and sows, Durak attacks and defends', { timeout: LONG * 3 }, async () => {
