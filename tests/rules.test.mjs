@@ -5313,6 +5313,11 @@ test('Sáhkku: sleeping and waking, the round, taking, and the king who changes 
 test('Komikan: a puma beyond the middle, twelve dogs, and five to win', () => {
   const G = rules.adugo; for (const v of ['kdogs', 'kpuma']) { G.setVariant(v); G.init(); assert.equal(G.b.filter(x => x === 1 || x === 2).length, 13); assert.ok(/puma/.test(G.rules.join(' ')) && !/The jaguar/.test(G.rules.join(' '))); } G.setVariant('dogs'); G.init(); assert.ok(/fourteen/.test(G.rules[0]));
 });
+test('Agon: a side with no move passes, and no game stops for want of one', () => {
+  const G = rules.agon, at = (q, r) => G.CELLS.findIndex(c => c[0] === q && c[1] === r); G.setVariant('set'); G.init(); G.b.fill(0); G.b[at(0, 0)] = 2; [[1, 0], [0, 1], [-1, 1], [-1, 0], [0, -1], [1, -1]].forEach(([q, r]) => { G.b[at(q, r)] = 3; });
+  const L = G.legal(0); assert.deepEqual(L.map(m => [m.kind, m.pass]), [['pass', true]], 'a queen on the throne steps nowhere'); G.apply(L[0]); assert.deepEqual([G.ply, G.quiet], [1, 1]);
+  for (let g = 0; g < 600; g++) { G.setVariant(g % 2 ? 'place' : 'set'); G.init(); let pl = 0, n = 0; while (!G.result(pl)) { assert.ok(n++ < 300); const ms = G.legal(pl); assert.ok(ms.length); G.apply(ms[(Math.random() * ms.length) | 0]); pl = 1 - pl; } } G.setVariant('set');
+});
 test('Karuta: a hundred poems whose readings agree with their kana, told apart as players tell them', () => {
   const P = rules.karuta.POEMS, G = rules.karuta; assert.equal(P.length, 100); const n = {};
   P.forEach((p, i) => {

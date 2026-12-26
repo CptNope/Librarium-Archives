@@ -68,7 +68,7 @@ flowchart TD
 3. A piece is captured when two enemy pieces stand on opposite sides of it, all three in a straight line. You may not move a piece of your own into such a place.
 4. A captured piece is not lost, but its owner must spend a turn putting it back: a guard on any empty hexagon of the outer ring, a queen on any empty hexagon at all. If several are captured they come back one a turn, the queen first.
 5. If your six guards surround the throne and your queen is not on it, you lose at once, for then nobody could ever finish.
-6. Under Options you can start with the queens alone and place the guards by turns, anywhere but the throne, as the first rules also allowed. House rule: the game is drawn after forty turns each with nobody moving inwards and nobody captured, or after a hundred and twenty turns each.
+6. Under Options you can start with the queens alone and place the guards by turns, anywhere but the throne, as the first rules also allowed. House rule: the game is drawn after forty turns each with nobody moving inwards and nobody captured, or after a hundred and twenty turns each. A side with no move passes.
 
 **Source:** Agon, or the Queen's Guards, first printed by Thomas Sherwin in London in 1842, as described by Wikipedia and Tabletop Gaming magazine (2021). The starting places are as the Ludii project records them. That a piece put back can itself make a capture, and the draw, are the hall's readings.
 

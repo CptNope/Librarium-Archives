@@ -15506,6 +15506,7 @@ const AGON_P = {
     const G = GAMES.agon, s = ME();
     if (G.hand[s]) return `Place a guard: ${G.hand[s]} to go.`;
     if (G.out[s].length) { const q = G.out[s].some(i => i >= 0 && (G.b[i] === 2 || G.b[i] === 4)); return q ? 'Your queen is captured. Put her back on any ring.' : `${G.out[s].length > 1 ? `${G.out[s].length} of your guards are` : 'Your guard is'} captured. Put ${G.out[s].length > 1 ? 'one' : 'it'} back on the outer ring.`; }
+    if (play.moves && play.moves.length === 1 && play.moves[0].pass) return 'You are shut in, with no move: press Pass.';
     return 'Choose a piece, then a ring: one step inwards or round.';
   },
   choosePrompt() { return this.prompt(); },
@@ -15522,9 +15523,10 @@ const AGON_P = {
     const G = GAMES.agon; this.cell.forEach((m, i) => { if (!m) return; const lean = G.out[0].includes(i) || G.out[1].includes(i) ? 0.62 : 0, a = m.rotation.z; if (Math.abs(a - lean) < 0.01) return; const lift = x => { m.rotation.z = x; m.position.y = G.surface + Math.sin(x) * 0.022; }; if (now) lift(lean); else tween(0.3, k => lift(a + (lean - a) * k)); });
   },
   meshesFor(m) { return m.from !== undefined ? [this.cell[m.from]] : []; },
-  ringFor(m) { return this.pos(m.to); },
+  ringFor(m) { return m.pass ? null : this.pos(m.to); },
   fromFor(m) { return m.from !== undefined ? this.pos(m.from) : null; },
   async play(m) {
+    if (m.pass) return GAMES.agon.apply(m);
     const G = GAMES.agon, res = G.apply(m), man = m.kind === 'place' ? this.spare[m.pl].pop() : this.cell[m.from];
     if (m.from !== undefined) this.cell[m.from] = null; this.cell[m.to] = man; man.rotation.z = 0;
     await hop(man, this.pos(m.to), m.kind ? 0.5 : 0.28, m.kind ? 0.16 : 0.025); this.tip(); if (res.caps.length) await wait(300);

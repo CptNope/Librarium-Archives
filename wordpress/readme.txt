@@ -63,6 +63,7 @@ Online play is off unless you set the shortcode's online attribute (or the widge
 
 = 0.99.0 =
 * Karuta, the Japanese race for the hundred poems, in Wing VI (start value karuta): touch the card with a poem's closing words before the Scribe does. Every poem is given in Japanese, as it is read, and in English. With 200 cards to print.
+* Agon: a side shut in with no move passes; the game used to stop there.
 
 = 0.98.0 =
 * Three new tables: Hare and Hounds, the French Military Game, in Wing IV; Dablot prejjesne and Sáhkku, from the Sámi, in Wing VI, with print and play, and online (start values hares, dablot, sahkku).

@@ -7,6 +7,7 @@
 - Beginners can wait for the closing words, which are printed on the cards in our letters. The Labels switch takes those away and leaves the kana.
 - Faults, sending cards and what cancels out follow the All Japan Karuta Association.
 - Print and play: a hundred cards to take and a hundred to read from.
+- **Agon** no longer stops dead when a side is shut in with no move at all: it passes.
 - The test of Teen Patti no longer fails when every Scribe packs before your turn.
 
 ## 0.98.0: hounds, dablot and sáhkku
