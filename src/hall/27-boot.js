@@ -2,6 +2,7 @@
 const bootTimes = {}; // how long the exhibits took to build (read with ?debug)
 function buildExhibit(s) {
   if (!s || !s.build || s.built) return;
+  delete s.group.updateMatrixWorld; // out of sight, its plinth is held still (cullFar): it must move again while things are set on it, or they are merged in the wrong place
   s.built = true; s.surface = s.build(s.group); s.group.updateMatrixWorld(true);
   mergeExhibit(s);
 }
@@ -60,7 +61,7 @@ async function boot() {
 // Inspect the live state from the console with ?debug in the address.
 if (/[?&]debug\b/.test(location.search)) {
   window.__archives = { race, flick, flickXY, crFace, art: printArt, pieceMoves: PIECE_MOVES, components: COMPONENTS,
-    renderer, scene, RES, mergeStats, play, GAMES, PRES, STOPS, cam, view, joy, camera, choose, humanThrow, startGame, leaveGame, goStop, scribe, bootTimes, select, music, store, openVault, setControls, keys,
+    renderer, scene, RES, mergeStats, play, GAMES, PRES, STOPS, cam, view, joy, camera, choose, humanThrow, PACE, wake, startGame, leaveGame, goStop, scribe, bootTimes, select, music, store, openVault, setControls, keys,
     // Put the camera at an exhibit straight away, without the glide (for slow test machines).
     jump(id) {
       const i = STOPS.findIndex(x => x.id === id); goStop(i, false); showPlacard(false);
@@ -71,7 +72,7 @@ if (/[?&]debug\b/.test(location.search)) {
     snap(w = 360) { step(); const c = document.createElement('canvas'); c.width = w; c.height = Math.round(w * canvas.height / canvas.width); c.getContext('2d').drawImage(canvas, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', 0.55); },
   };
   // Keep the scene ticking when the browser starves animation frames (a hidden pane or tab).
-  setInterval(() => { if (performance.now() - lastStep > 120) step(); }, 40);
+  setInterval(() => { if (performance.now() - lastStep > 120 + PACE.gap) step(); }, 40);
 }
 boot();
 })();

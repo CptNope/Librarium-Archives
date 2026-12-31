@@ -554,7 +554,8 @@ function updateLights(dt, time) {
     slot.light.intensity = 1.25 * f * fade(c.pos.distanceTo(cam.pos)) * hallDim;
   }
   for (const slot of POOL.spot) slot.light.intensity = slot.src ? 2.6 * fade(slot.src.pos.distanceTo(cam.pos)) * hallDim : 0;
-  if (!reduceMotion) for (const c of candles) {
+  if (!reduceMotion && PACE.state !== 'resting') for (const c of candles) {
+    if (Math.abs(c.pos.z - cam.pos.z) > 50) continue; // past the fog
     const f = 0.82 + 0.1 * Math.sin(time * 11 + c.seed) + 0.08 * Math.sin(time * 23.7 + c.seed * 2);
     c.flame.scale.set(0.15 * f, 0.26 * (0.9 + 0.2 * f), 1); c.halo.material.opacity = 0.3 * f;
   }
@@ -7341,10 +7342,62 @@ const R = window.LibrariumRules;
 const GAMES = { karuta: R.karuta, hares: R.hares, dablot: R.dablot, sahkku: R.sahkku, crokinole: R.crokinole, carrom: R.carrom, hope: R.hope, asalto: R.asalto, agon: R.agon, fourrow: R.fourrow, bulls: R.bulls, sugoroku: R.sugoroku, belote: R.belote, canasta: R.canasta, teenpatti: R.teenpatti, doudizhu: R.doudizhu, oldmaid: R.oldmaid, eights: R.eights, briscola: R.briscola, truco: R.truco, craps: R.craps, crown: R.crown, sicbo: R.sicbo, pig: R.pig, baccarat: R.baccarat, noughts: R.noughts, shutbox: R.shutbox, roulette: R.roulette, lotto: R.lotto, sprouts: R.sprouts, tangram: R.tangram, icosian: R.icosian, nim: R.nim, kayles: R.kayles, sim: R.sim, hanoi: R.hanoi, fifteen: R.fifteen, ur: UR, senet: SENET, morris: R.morris, oware: R.oware, brandubh: R.brandubh, tables: R.tables, shatranj: R.shatranj, foxgeese: R.foxgeese, draughts: R.draughts, goose: R.goose, reversi: R.reversi, dotsboxes: R.dotsboxes, halma: R.halma, go: R.go, alquerque: R.alquerque, xiangqi: R.xiangqi, snakes: R.snakes, tarocchi: R.tarocchi, mutorere: R.mutorere, konane: R.konane, fanorona: R.fanorona, chess: R.chess, shogi: R.shogi, yut: R.yut, pachisi: R.pachisi, mahjong: R.mahjong, bao: R.bao, landlord: R.landlord, chinese: R.chinese, hex: R.hex, gomoku: R.gomoku, dominoes: R.dominoes, tablut: R.tablut, makruk: R.makruk, kalah: R.kalah, cribbage: R.cribbage, morabaraba: R.morabaraba, ludo: R.ludo, janggi: R.janggi, chaturaji: R.chaturaji, seega: R.seega, tab: R.tab, baghchal: R.baghchal, fourseasons: R.fourseasons, hounds: R.hounds, latrunculi: R.latrunculi, patolli: R.patolli, mansion: R.mansion, lifegame: R.lifegame, jungle: R.jungle, chaturanga: R.chaturanga, whist: R.whist, rithmo: R.rithmo, lewischess: R.lewischess, courier: R.courier, hazard: R.hazard, piquet: R.piquet, bezique: R.bezique, scopa: R.scopa, euchre: R.euchre, patience: R.patience, karnoffel: R.karnoffel, ombre: R.ombre, conquian: R.conquian, cassino: R.cassino, hearts: R.hearts, pinochle: R.pinochle, skat: R.skat, nard: R.nard, xii: R.xii, koikoi: R.koikoi, idraughts: R.idraughts, hnefatafl: R.hnefatafl, primero: R.primero, madiao: R.madiao, popejoan: R.popejoan, nainjaune: R.nainjaune, bellhammer: R.bellhammer, lattaque: R.lattaque, ganjifa: R.ganjifa, zohnahl: R.zohnahl, faro: R.faro, ecarte: R.ecarte, gin: R.gin, spades: R.spades, bridge: R.bridge, touring: R.touring, puluc: R.puluc, salvo: R.salvo, poker: R.poker, mehen: R.mehen, surakarta: R.surakarta, vingtun: R.vingtun, liubo: R.liubo, pegs: R.pegs, dudo: R.dudo, dara: R.dara, adugo: R.adugo, toguz: R.toguz, sholo: R.sholo, sungka: R.sungka, durak: R.durak, generala: R.generala, tiengow: R.tiengow, kriegspiel: R.kriegspiel };
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
 
+/* ---------------------------------------------------------------- pace
+ * How often the hall is drawn. A still picture drawn sixty times a second (a hundred and twenty on many phones)
+ * empties a battery for nothing, so:
+ *   moving   anything is happening: a touch, a key, walking, a glide, a piece on its way. Every frame, though a
+ *            touch screen that refreshes faster than 90 times a second is drawn at every other refresh.
+ *   looking  the visitor stands still, and only the candles and the dust move: 15 a second on a touch screen,
+ *            30 elsewhere.
+ *   resting  nobody has touched a touch screen for 20 seconds, or a panel covers the hall, or nothing would move
+ *            anyway (reduced motion): twice a second, with the candles and the dust held where they are.
+ * The page scrolled so that none of the hall shows (embedded in another page) is not drawn at all.
+ * Whatever changes the picture is seen at the next draw in any case; wake() only makes that at once, and every
+ * tween calls it, so a move by the Scribe or a friend online starts promptly. */
+const PACE = { moving: 0, view: 0, touched: performance.now(), state: 'moving', timer: 0, raf: 0, gap: 0, drew: 0, fresh: false, covered: false, looked: 0, onScreen: true, last: '', quiet: false, onQuiet: [] };
+const PACE_REST = 20000; // ms without a touch before a touch screen rests
+function wake(ms = 1200) {
+  PACE.moving = Math.max(PACE.moving, performance.now() + ms);
+  if (!PACE.timer) return;
+  clearTimeout(PACE.timer); PACE.timer = 0; PACE.gap = 0; PACE.fresh = true;
+  if (!PACE.raf) PACE.raf = requestAnimationFrame(frame);
+}
+// The visitor did something. Scrolling a panel that covers the hall needs no redraw; a click there may close it, so
+// what covers the hall is looked at again.
+function touchPace(e) {
+  PACE.touched = performance.now(); if (PACE.quiet) setQuiet(false);
+  if (PACE.covered && /move|wheel/.test(e.type)) return;
+  PACE.looked = 0; wake();
+}
+function setQuiet(v) { PACE.quiet = v; for (const fn of PACE.onQuiet) fn(v); }
+for (const e of ['pointerdown', 'pointermove', 'pointerup', 'wheel', 'touchmove', 'keydown', 'keyup', 'click']) root.addEventListener(e, touchPace, { capture: true, passive: true });
+document.addEventListener('keydown', touchPace, { capture: true, passive: true });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { PACE.touched = performance.now(); PACE.fresh = true; if (PACE.timer) wake(); else if (!PACE.raf) PACE.raf = requestAnimationFrame(frame); } });
+if (window.IntersectionObserver) new IntersectionObserver(es => { PACE.onScreen = es[es.length - 1].isIntersecting; if (PACE.onScreen) wake(300); }).observe(canvas);
+// Is a panel over the whole hall? Five points of the picture are looked at, four times a second at most.
+function lookCovered(now) {
+  if (now - PACE.looked < 250) return; PACE.looked = now;
+  const r = canvas.getBoundingClientRect(); if (!r.width) return;
+  PACE.covered = [[0.5, 0.2], [0.2, 0.35], [0.8, 0.35], [0.5, 0.5], [0.5, 0.75]].every(([x, y]) => { const e = document.elementFromPoint(r.left + r.width * x, r.top + r.height * y); return e && e !== canvas && root.contains(e); });
+}
+// What the hall should be doing now. The camera and the lamp are compared with the last draw, so whatever moves them counts.
+function paceOf(now) {
+  lookCovered(now);
+  const at = [cam.pos.x, cam.pos.y, cam.pos.z, cam.yaw, cam.pitch, view.zoom, view.panX, view.panY, viewShift, lamp.k].map(v => v.toFixed(4)).join();
+  if (at !== PACE.last) { PACE.last = at; PACE.view = now + 200; }
+  const idle = now - PACE.touched > PACE_REST;
+  if (touchUI && idle !== PACE.quiet && (idle || PACE.quiet)) setQuiet(idle);
+  if (tweens.length || now < PACE.view) return 'moving'; // (even behind a panel: a phone shows a strip of the hall above the placard)
+  if (PACE.covered) return 'resting';
+  if (now < PACE.moving || keys.size || joy.id !== null) return 'moving';
+  return reduceMotion || (touchUI && idle) ? 'resting' : 'looking';
+}
+const paceGap = state => (state === 'moving' ? 0 : state === 'resting' ? 500 : touchUI ? 66 : 33);
 /* --------------------------------------------------------- tweens */
 const tweens = [];
 const ease = k => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
 function tween(dur, fn, e = ease) {
+  wake();
   return new Promise(res => tweens.push({ t: 0, dur: reduceMotion ? dur * 0.35 : dur, fn, e, res }));
 }
 // Finish every running animation at once, so a table rebuilt from its state is not pulled about afterwards.
@@ -16224,7 +16277,17 @@ const sfx = (() => {
     const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     return ctx;
   }
-  function ready() { if (!on) return false; if (!ctx && !make()) return false; if (ctx.state === 'suspended') ctx.resume(); return true; }
+  function ready() { if (!on) return false; if (!ctx && !make()) return false; if (ctx.state === 'suspended') ctx.resume(); if (hushed) nap(); return true; }
+  // At rest (10b-pace.js) the room's hush fades and the audio channel closes, as an open one keeps a phone awake.
+  // A sound in the meantime (a friend's move, a message) opens it again for as long as it lasts.
+  let hushed = false, napping = 0;
+  function nap() { clearTimeout(napping); napping = setTimeout(() => { if (hushed && ctx) ctx.suspend(); }, 2500); }
+  PACE.onQuiet.push(v => {
+    hushed = v; clearTimeout(napping); if (!ctx) return;
+    if (!v && on && !document.hidden) ctx.resume();
+    if (room) { const g = room.g.gain, at = ctx.currentTime; g.cancelScheduledValues(at); g.setValueAtTime(v ? 0.05 : 0, at); g.linearRampToValueAtTime(v ? 0 : 0.05, at + 1.5); }
+    if (v) nap();
+  });
   // A filtered burst of noise: knocks, clicks and rattles.
   function burst(t, { dur = 0.05, freq = 2000, q = 3, gain = 0.4, type = 'bandpass' } = {}) {
     const src = ctx.createBufferSource(); src.buffer = noiseBuf;
@@ -16253,7 +16316,7 @@ const sfx = (() => {
     room = { src, g };
     const tick = () => {
       if (!room) return;
-      if (on && !document.hidden) { const n = 1 + ((Math.random() * 3) | 0); for (let k = 0; k < n; k++) burst(k * 0.03 + Math.random() * 0.02, { dur: 0.02, freq: 2500 + Math.random() * 2500, q: 1, gain: 0.025 }); }
+      if (on && !document.hidden && !hushed) { const n = 1 + ((Math.random() * 3) | 0); for (let k = 0; k < n; k++) burst(k * 0.03 + Math.random() * 0.02, { dur: 0.02, freq: 2500 + Math.random() * 2500, q: 1, gain: 0.025 }); }
       crackle = setTimeout(tick, 900 + Math.random() * 3200);
     };
     tick();
@@ -16691,7 +16754,7 @@ const music = (() => {
     set(v) {
       on = v; store.music = v; save();
       if (!unlocked || broken) { changed(); return; }
-      if (!v) { for (const d of decks) d.el.pause(); changed(); return; }
+      if (!v) { for (const d of decks) d.el.pause(); if (ctx) ctx.suspend(); changed(); return; } // a silent audio channel left open keeps a phone awake
       run();
       if (cur) { const p = cur.el.play(); if (p && p.catch) p.catch(() => {}); changed(); }
       else fromSet(rolling ? 'credits' : follow ? zone() : 'lobby');
@@ -20727,20 +20790,26 @@ let t = 0;
 let lastStep = 0;
 // Beyond 46 m the fog has swallowed 97% of an exhibit, so it is not drawn at all; the hall is a corridor, so
 // distance along it is enough. The camera's far plane is 60 m, where the fog is total.
-const CULL = 46; let cullClock = 0;
+// A touch screen stops a little sooner, at 38 m, where 92% is gone and what is left is a few points high.
+const CULL = coarse ? 38 : 46; let cullClock = 0;
+const still = () => {}; // a hidden exhibit's matrices are not gone through either: hidden, it stays as it is
 function cullFar(dt) {
   cullClock -= dt; if (cullClock > 0) return; cullClock = 0.2;
   const z = camera.position.z;
   for (const s of STOPS) {
     const g = s.group; if (!g) continue;
     const near = (mode === 'play' && play.ex === s) || Math.abs(g.position.z - z) < CULL;
-    if (g.visible !== near) g.visible = near;
+    if (g.visible !== near || (!near && g.updateMatrixWorld !== still)) {
+      g.visible = near;
+      if (near) delete g.updateMatrixWorld; else { delete g.updateMatrixWorld; g.updateMatrixWorld(true); g.updateMatrixWorld = still; }
+    }
   }
 }
 const fwd = new THREE.Vector3(), side = new THREE.Vector3(); // reused every frame, not allocated
 /* Adaptive resolution. Shading cost grows with the square of the pixel ratio, so when frames run slow (under
- * about 45 a second, over two seconds) the ratio steps down, as far as 0.75; when they run fast again for six
- * seconds it steps back up, but never above a ratio that was too slow before. ?fixedres turns it off. */
+ * about 45 a second, over two seconds) the ratio steps down, as far as 0.75; when they keep up again (57 a second,
+ * which is all a 60 Hz screen can show) for six seconds it steps back up, but never again to a ratio that was too
+ * slow. Only frames drawn while the hall is moving are judged (10b-pace.js). ?fixedres turns it off. */
 const RES = { max: renderer.getPixelRatio(), min: 0.75, now: renderer.getPixelRatio(), ceil: renderer.getPixelRatio(), ema: 16.7, last: 0, judged: 0, fastFor: 0, off: /[?&]fixedres\b/.test(location.search) };
 function adaptRes(now) {
   if (RES.off) return;
@@ -20749,20 +20818,31 @@ function adaptRes(now) {
   RES.ema += (gap - RES.ema) * 0.05;
   if (now - RES.judged < 2000) return;
   RES.judged = now;
-  if (RES.ema > 22 && RES.now > RES.min) { RES.ceil = RES.now; RES.now = Math.max(RES.min, +(RES.now - 0.15).toFixed(2)); RES.fastFor = 0; }
-  else if (RES.ema < 14 && RES.now < Math.min(RES.max, RES.ceil)) { RES.fastFor += 2000; if (RES.fastFor >= 6000) { RES.now = Math.min(RES.max, RES.ceil, +(RES.now + 0.1).toFixed(2)); RES.fastFor = 0; } else return; }
+  if (RES.ema > 22 && RES.now > RES.min) { RES.ceil = RES.now - 0.05; RES.now = Math.max(RES.min, +(RES.now - 0.15).toFixed(2)); RES.fastFor = 0; }
+  else if (RES.ema < 17.5 && RES.now < Math.min(RES.max, RES.ceil)) { RES.fastFor += 2000; if (RES.fastFor >= 6000) { RES.now = Math.min(RES.max, RES.ceil, +(RES.now + 0.1).toFixed(2)); RES.fastFor = 0; } else return; }
   else { RES.fastFor = 0; return; }
   renderer.setPixelRatio(RES.now); // keeps the canvas's size; only the drawing buffer changes
 }
-function frame(now) {
-  requestAnimationFrame(frame);
-  if (document.hidden) { RES.last = 0; return; }
-  adaptRes(now || performance.now());
+function frame() {
+  PACE.raf = 0;
+  if (document.hidden) { RES.last = 0; return; } // the page coming back starts it again
+  const now = performance.now();
+  // A touch screen of 120 Hz or more: every other refresh is plenty, and half the work.
+  if (touchUI && PACE.state === 'moving' && now - PACE.drew < 9.5) { PACE.raf = requestAnimationFrame(frame); return; }
+  PACE.drew = now;
+  const was = PACE.state; PACE.state = paceOf(now);
+  if (PACE.state === 'moving' && was === 'moving') adaptRes(now); else RES.last = 0;
   step();
+  // A move begun in this very frame is drawn at full speed from the next one.
+  PACE.gap = paceGap(tweens.length ? 'moving' : PACE.state);
+  if (!PACE.gap) PACE.raf = requestAnimationFrame(frame);
+  else PACE.timer = setTimeout(() => { PACE.timer = 0; PACE.raf = requestAnimationFrame(frame); }, PACE.gap - 6);
 }
 function step() {
   lastStep = performance.now();
-  const raw = clock.getDelta(), dt = Math.min(0.05, raw); t += dt;
+  let raw = clock.getDelta(); if (PACE.fresh) { PACE.fresh = false; raw = Math.min(raw, 0.017); } // woken: the wait before is not part of what begins now
+  const dt = Math.min(0.05, raw);
+  if (PACE.state !== 'resting') t += Math.min(0.1, raw); // the candles, the dust and the marks' glow; held at rest
   // Animations keep to the clock (up to a quarter second a frame), so a slow machine plays a move in about the
   // same time as a fast one rather than stretching it over many slow frames. The walking still steps at most 0.05.
   const tdt = Math.min(0.25, raw);
@@ -20818,9 +20898,21 @@ function step() {
   }
   pitTip.draw();
   cullFar(raw);
-  renderer.render(scene, camera);
+  if (PACE.onScreen) { renderer.render(scene, camera); PACE.drawn = (PACE.drawn || 0) + 1; }
 }
 
+/* --------------------------------------------------------------- speed
+ * ?speed in the address: a small readout of how often the hall is drawn and what a draw costs, for trying it on a
+ * real phone. The state is the pace's (10b-pace.js): moving, looking or resting. */
+if (/[?&]speed\b/.test(location.search)) {
+  const box = document.createElement('div'); box.className = 'speedbox'; box.setAttribute('aria-hidden', 'true'); root.appendChild(box);
+  let was = 0, at = performance.now();
+  setInterval(() => {
+    const now = performance.now(), n = (PACE.drawn || 0) - was, r = renderer.info.render; was = PACE.drawn || 0;
+    box.textContent = `${Math.round(n * 1000 / (now - at))} draws a second \u00b7 ${PACE.state}${PACE.covered ? ' (covered)' : ''}\n${r.calls} calls \u00b7 ${Math.round(r.triangles / 1000)}k triangles \u00b7 ${canvas.width}\u00d7${canvas.height}`;
+    at = now;
+  }, 1000);
+}
 /* Print and play. The link on each playable placard to its PDF, and (for tools/build-pnp.mjs, which makes the
  * PDFs) the hall's own card, tile and square art, drawn at print size.
  * In ?debug only, as window.__archives.art(kind, args, scale, type), which returns { url, w, h }: a data URL (JPEG unless type says) and its size in pixels. Each kind draws
@@ -20865,6 +20957,7 @@ function printLinks(s) {
 const bootTimes = {}; // how long the exhibits took to build (read with ?debug)
 function buildExhibit(s) {
   if (!s || !s.build || s.built) return;
+  delete s.group.updateMatrixWorld; // out of sight, its plinth is held still (cullFar): it must move again while things are set on it, or they are merged in the wrong place
   s.built = true; s.surface = s.build(s.group); s.group.updateMatrixWorld(true);
   mergeExhibit(s);
 }
@@ -20923,7 +21016,7 @@ async function boot() {
 // Inspect the live state from the console with ?debug in the address.
 if (/[?&]debug\b/.test(location.search)) {
   window.__archives = { race, flick, flickXY, crFace, art: printArt, pieceMoves: PIECE_MOVES, components: COMPONENTS,
-    renderer, scene, RES, mergeStats, play, GAMES, PRES, STOPS, cam, view, joy, camera, choose, humanThrow, startGame, leaveGame, goStop, scribe, bootTimes, select, music, store, openVault, setControls, keys,
+    renderer, scene, RES, mergeStats, play, GAMES, PRES, STOPS, cam, view, joy, camera, choose, humanThrow, PACE, wake, startGame, leaveGame, goStop, scribe, bootTimes, select, music, store, openVault, setControls, keys,
     // Put the camera at an exhibit straight away, without the glide (for slow test machines).
     jump(id) {
       const i = STOPS.findIndex(x => x.id === id); goStop(i, false); showPlacard(false);
@@ -20934,7 +21027,7 @@ if (/[?&]debug\b/.test(location.search)) {
     snap(w = 360) { step(); const c = document.createElement('canvas'); c.width = w; c.height = Math.round(w * canvas.height / canvas.width); c.getContext('2d').drawImage(canvas, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', 0.55); },
   };
   // Keep the scene ticking when the browser starves animation frames (a hidden pane or tab).
-  setInterval(() => { if (performance.now() - lastStep > 120) step(); }, 40);
+  setInterval(() => { if (performance.now() - lastStep > 120 + PACE.gap) step(); }, 40);
 }
 boot();
 })();

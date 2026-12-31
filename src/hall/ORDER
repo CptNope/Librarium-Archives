@@ -87,6 +87,7 @@ build-games-desk.js
 build-lobby-desks.js
 09-exhibit-data.js
 10-games.js
+10b-pace.js
 11-tweens.js
 12-presenters.js
 table-oware.js
@@ -238,5 +239,6 @@ table-registry.js
 25-touch-zoom.js
 25b-controls.js
 26-loop.js
+26c-speed.js
 26b-print-art.js
 27-boot.js

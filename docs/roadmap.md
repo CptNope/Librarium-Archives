@@ -71,6 +71,7 @@ pie showData
 
 ## Done
 
+- [x] 0.100.1: the hall drawn only as often as it needs to be, for phones' batteries
 - [x] 0.100: twenty-one new pieces of music for the entrance hall, the Merchanary and Wings I to IV, picked by Alexander Massar
 - [x] 0.99.1: Karuta online for two people, timed on each player's own device
 - [x] 0.99: Karuta, the race for the hundred poems, with every poem read, printed and put into English; the last game on the list of proposed exhibits

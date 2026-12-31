@@ -1186,6 +1186,45 @@ test('the soundtrack: the entrance hall at the first click, the music of the win
   await page.waitForFunction(() => document.querySelector('#lm-musicBtn').hidden, null, { timeout: LONG });
 });
 
+// Exhibits are built a few at a time, most of them while they are out of sight: every part must still land on its own table.
+test('every exhibit, once built, stands whole at its own place', { timeout: LONG * 2 }, async () => {
+  await page.close(); await open(); await page.waitForFunction(() => window.__archives.bootTimes.all > 0, null, { timeout: LONG });
+  const lost = await page.evaluate(() => { const A = window.__archives, out = [], box = new THREE.Box3(), at = new THREE.Vector3();
+    for (const s of A.STOPS) { if (!s.build || !s.group) continue; A.jump(s.id); A.renderer.render(A.scene, A.camera); at.setFromMatrixPosition(s.group.matrixWorld);
+      s.group.traverse(o => { if (!o.isMesh || !o.geometry.attributes.position) return; if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); box.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld); if (Math.abs(box.min.x - at.x) > 2.6 || Math.abs(box.max.x - at.x) > 2.6 || Math.abs(box.min.z - at.z) > 2.6 || Math.abs(box.max.z - at.z) > 2.6) out.push(s.id); }); }
+    return [...new Set(out)]; });
+  assert.deepEqual(lost, []);
+});
+
+// A phone's battery: the hall is drawn at full speed only while something moves (src/hall/10b-pace.js).
+test('the pace: a still hall is drawn seldom on a phone, a resting one hardly at all, and a touch or a glide wakes it', { timeout: LONG * 2 }, async () => {
+  await page.close(); // nothing else drawing beside it: the test measures how often this page draws
+  const ctx = await browser.newContext({ viewport: { width: 412, height: 780 }, isMobile: true, hasTouch: true }), p = await ctx.newPage(); p.on('pageerror', e => errors.push(String(e).slice(0, 300)));
+  await p.addInitScript(() => {
+    const set = window.setInterval; window.setInterval = (f, ms, ...a) => (ms === 40 && /lastStep/.test(String(f)) ? 0 : set(f, ms, ...a)); // without the debug build's keep-alive: the pace a visitor gets
+    const AC = window.AudioContext; window.__ctx = []; window.AudioContext = class extends AC { constructor(...a) { super(...a); window.__ctx.push(this); } };
+  });
+  if (existsSync(join(ROOT, 'vendor/three.min.js'))) await p.route('**/three.min.js', r => r.fulfill({ path: join(ROOT, 'vendor/three.min.js'), contentType: 'text/javascript' }));
+  await p.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
+  await p.goto(`${base}/index.html?debug&fixedres`, { timeout: LONG }); await p.waitForFunction(() => window.__archives && document.querySelector('#lm-loader.done'), null, { timeout: LONG });
+  const inState = s => p.waitForFunction(s => window.__archives.PACE.state === s, s, { timeout: LONG, polling: 50 });
+  const draws = async (ms = 3000) => { const n = await p.evaluate(() => window.__archives.PACE.drawn), at = Date.now(); await sleep(ms); return (await p.evaluate(() => window.__archives.PACE.drawn) - n) * 1000 / (Date.now() - at); };
+  await p.evaluate(() => { window.__archives.jump('merchanary'); document.querySelector('#lm-closeP').click(); });
+  await p.evaluate(() => document.querySelector('#lm-app').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))); await p.waitForFunction(() => window.__ctx.length && window.__ctx[0].state === 'running', null, { timeout: LONG }); // the first touch, which starts the sound
+  await inState('looking'); assert.ok(await draws() <= 17, 'looking: about fifteen a second at most');
+  // Long untouched: hardly drawn, the candles held, the sound effects' audio channel closed.
+  await p.evaluate(() => { window.__archives.PACE.touched -= 30000; }); await inState('resting'); assert.ok(await draws() <= 3, 'resting: twice a second');
+  await p.waitForFunction(() => window.__ctx.length && window.__ctx[0].state === 'suspended', null, { timeout: LONG });
+  // A glide wakes it by itself, and arrives.
+  await p.evaluate(() => window.__archives.goStop(window.__archives.STOPS.findIndex(s => s.id === 'senet'))); await inState('moving');
+  await p.waitForFunction(() => { const A = window.__archives; return Math.abs(A.cam.pos.z - A.STOPS.find(s => s.id === 'senet').z) < 2.5; }, null, { timeout: LONG });
+  // A touch brings everything back; a panel over the hall puts it to rest, and closing it wakes it.
+  await p.evaluate(() => document.querySelector('#lm-closeP').click()); await inState('looking'); await p.waitForFunction(() => window.__ctx[0].state === 'running', null, { timeout: LONG });
+  await p.evaluate(() => window.__archives.openVault(true)); await inState('resting'); assert.ok(await draws() <= 3);
+  await p.evaluate(() => document.querySelector('#lm-vaultClose').click()); await inState('looking');
+  await ctx.close();
+});
+
 test('the single-file build loads and its Scribe thinks in a worker too', { timeout: LONG * 2 }, async () => {
   if (!existsSync(join(ROOT, 'dist/artifact.html'))) return; // built by npm run build:artifact
   await page.close(); await open('artifact.html');

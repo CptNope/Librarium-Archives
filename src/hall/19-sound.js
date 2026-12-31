@@ -15,7 +15,17 @@ const sfx = (() => {
     const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     return ctx;
   }
-  function ready() { if (!on) return false; if (!ctx && !make()) return false; if (ctx.state === 'suspended') ctx.resume(); return true; }
+  function ready() { if (!on) return false; if (!ctx && !make()) return false; if (ctx.state === 'suspended') ctx.resume(); if (hushed) nap(); return true; }
+  // At rest (10b-pace.js) the room's hush fades and the audio channel closes, as an open one keeps a phone awake.
+  // A sound in the meantime (a friend's move, a message) opens it again for as long as it lasts.
+  let hushed = false, napping = 0;
+  function nap() { clearTimeout(napping); napping = setTimeout(() => { if (hushed && ctx) ctx.suspend(); }, 2500); }
+  PACE.onQuiet.push(v => {
+    hushed = v; clearTimeout(napping); if (!ctx) return;
+    if (!v && on && !document.hidden) ctx.resume();
+    if (room) { const g = room.g.gain, at = ctx.currentTime; g.cancelScheduledValues(at); g.setValueAtTime(v ? 0.05 : 0, at); g.linearRampToValueAtTime(v ? 0 : 0.05, at + 1.5); }
+    if (v) nap();
+  });
   // A filtered burst of noise: knocks, clicks and rattles.
   function burst(t, { dur = 0.05, freq = 2000, q = 3, gain = 0.4, type = 'bandpass' } = {}) {
     const src = ctx.createBufferSource(); src.buffer = noiseBuf;
@@ -44,7 +54,7 @@ const sfx = (() => {
     room = { src, g };
     const tick = () => {
       if (!room) return;
-      if (on && !document.hidden) { const n = 1 + ((Math.random() * 3) | 0); for (let k = 0; k < n; k++) burst(k * 0.03 + Math.random() * 0.02, { dur: 0.02, freq: 2500 + Math.random() * 2500, q: 1, gain: 0.025 }); }
+      if (on && !document.hidden && !hushed) { const n = 1 + ((Math.random() * 3) | 0); for (let k = 0; k < n; k++) burst(k * 0.03 + Math.random() * 0.02, { dur: 0.02, freq: 2500 + Math.random() * 2500, q: 1, gain: 0.025 }); }
       crackle = setTimeout(tick, 900 + Math.random() * 3200);
     };
     tick();
