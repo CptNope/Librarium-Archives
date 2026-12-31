@@ -5200,6 +5200,7 @@ test('Agon: the rings, captures and their return, the throne', () => {
   clear(); G.b[id(0, 1)] = 3; G.b[id(0, 3)] = 3; G.b[id(1, 2)] = 1; assert.ok(!G.legal(0).some(m => m.to === id(0, 2)), 'not between two enemies');
   for (const throne of [2, 0, 4]) { clear(); G.INNER.slice(1).forEach(i => { G.b[i] = 1; }); G.b[G.THRONE] = throne; const [q, s] = G.CELLS[G.INNER[0]], from = id(2 * q, 2 * s); G.b[from] = 1; if (throne !== 2) G.b[id(5, 0)] = 2; G.apply({ pl: 0, from, to: G.INNER[0] }); assert.equal(G.result(1).winner, throne === 2 ? 0 : 1); }
   G.setVariant('place'); G.init(); assert.equal(G.b.filter(Boolean).length, 2); for (let k = 0; k < 12; k++) { const m = G.legal(k % 2); assert.ok(m.every(x => x.kind === 'place' && x.to !== G.THRONE)); G.apply(m[k * 3]); } assert.deepEqual(G.hand, [0, 0]); assert.ok(G.legal(0).every(m => !m.kind));
+  for (const lvl of ['gentle', 'fair', 'sharp']) { rules.setLevel(lvl); clear(); G.b[id(0, 3)] = 1; for (let k = 0; k < 12; k++) { assert.deepEqual(G.aiPlan(1, 2).map(m => m.kind), ['pass'], 'a Scribe with no move passes'); assert.equal(G.aiPlan(0, 3).length, 1, 'and is thought about'); } }
   const whole = g => assert.deepEqual([1, 2, 3, 4].map(v => g.b.filter(x => x === v).length), [6, 1, 6, 1]); for (let k = 0; k < 6; k++) { G.setVariant('set'); runOut(G, [['gentle', 'fair'], ['fair', 'gentle']][k % 2], 400, whole); }
 });
 test('Four in a Row: the fall, the lines, and a Scribe that finishes', () => {

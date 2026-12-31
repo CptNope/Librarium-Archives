@@ -52,8 +52,8 @@ const credits = (() => {
 
     const mu = block('The soundtrack');
     const pieces = el('ul', 'crpieces', null, mu);
-    for (const t of MUSIC_TRACKS) if (t.take === 'First take') el('li', null, t.title, pieces);
-    el('p', 'crnote', 'Two takes of each, made for Librarium Games', mu); // made on a paid Suno plan, which asks for no credit (docs/soundtrack.md)
+    for (const t of MUSIC_TRACKS) if (t.own || t.under === 'First take') el('li', null, t.title, pieces);
+    el('p', 'crnote', 'Made for Librarium Games', mu); // made on a paid Suno plan, which asks for no credit (docs/soundtrack.md)
 
     const tools = block('Built with');
     pair(tools, 'The hall', 'three.js', 'https://threejs.org/');

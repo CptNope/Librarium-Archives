@@ -246,6 +246,7 @@ erDiagram
         string level "gentle, fair or sharp"
         bool sound "false when muted"
         bool music "false when the soundtrack is off"
+        object musicNext "the next piece in each place"
     }
     STORE ||--o{ OPPONENT : "opponent[game id]"
     STORE ||--o{ SAVE : "saves[game id]"
@@ -277,4 +278,4 @@ erDiagram
 
 Every sound effect is synthesised on the spot with the Web Audio API (the `sfx` module): sticks, dice, pieces, stones, cards, and a low room tone with the odd candle crackle. There are no files for these. Nothing plays until the visitor's first click, tap or key, the speaker button mutes the effects and is remembered, and sound pauses while the tab is hidden.
 
-The soundtrack is the one set of audio files: eighteen pieces in `music/`, streamed by the `music` module (`19b-music.js`), with its own button and a panel to pick, skip and seek. The entrance hall's music fades in at the first click, then each place's two pieces in turn, crossfading as the visitor walks between wings and dropping while they sit at a table. The credits (`19c-credits.js`) roll over the hall with the main theme. See [The soundtrack](soundtrack.md).
+The soundtrack is the one set of audio files: thirty-nine pieces in `music/`, streamed by the `music` module (`19b-music.js`), with its own button and a panel to pick, skip and seek. The entrance hall's music fades in at the first click, then each place's two pieces in turn, crossfading as the visitor walks between wings and dropping while they sit at a table. The credits (`19c-credits.js`) roll over the hall with the main theme. See [The soundtrack](soundtrack.md).
