@@ -16506,7 +16506,7 @@ helpBtn.addEventListener('click', () => { if (mode === 'gallery') showHelp(helpP
 
 /* ------------------------------------------------------------- music
  * The soundtrack: two takes of a piece for the entrance hall and for each wing, more pieces with names of their
- * own in the places that have them, and the main theme, which plays under the credits, all made for the
+ * own in the places that have them, a song for the Merchanary's stall, and the main theme, which plays under the credits, all made for the
  * Archives (docs/soundtrack.md). The entrance hall's music fades in at the
  * visitor's first click, tap or key, as browsers require. Each place's pieces take turns, carrying on at the next visit, and walking into
  * another wing, or back to the entrance, crossfades to its music once the visitor has been there a moment, so
@@ -16519,17 +16519,18 @@ helpBtn.addEventListener('click', () => { if (mode === 'gallery') showHelp(helpP
  * button goes away. */
 const MUSIC_WINGS = ['The First Boards', 'Strategy Takes the Table', 'Kings, Cards and Courts', 'Printed Boards and Parlour Tables', 'The Modern Board Game', 'Games of the World', 'Games of Reason'];
 // Every piece in list order, with its length (seconds) so the list can show it before anything has loaded.
-// Each piece's set: 'lobby' (the entrance hall), 'w0' to 'w6' (the wings), or 'credits'. A piece with a name of
+// Each piece's set: 'lobby' (the entrance hall), 'merchanary' (the stall in it), 'w0' to 'w6' (the wings), or 'credits'. A piece with a name of
 // its own gives it third; the rest are the first and second takes of their place's piece.
 const MUSIC_TRACKS = [
   ['lobby-a', 215], ['lobby-b', 208],
   ['lobby-long-corridor', 203, 'The Long Corridor'], ['lobby-keepers-keys', 195, 'The Keeper\'s Keys'], ['lobby-across-the-threshold', 212, 'Across the Threshold'], ['lobby-old-atlas', 218, 'The Old Atlas'],
+  ['merchanary-honey-seller', 155, 'Honey Seller'],
   ['wing1-a', 103], ['wing1-b', 139],
-  ['wing1-tell-of-the-ancients', 210, 'Tell of the Ancients'], ['wing1-market-at-babylon', 187, 'Market at Babylon'], ['wing1-scribes-hour', 220, 'The Scribe\'s Hour'], ['wing1-lapis-and-shell', 210, 'Lapis and Shell'], ['wing1-honey-seller', 155, 'Honey Seller'],
+  ['wing1-tell-of-the-ancients', 210, 'Tell of the Ancients'], ['wing1-market-at-babylon', 187, 'Market at Babylon'], ['wing1-scribes-hour', 220, 'The Scribe\'s Hour'], ['wing1-lapis-and-shell', 210, 'Lapis and Shell'],
   ['wing2-a', 174], ['wing2-b', 188],
   ['wing2-falling-petals', 204, 'Falling Petals'], ['wing2-lotus-pond', 212, 'Lotus Pond'], ['wing2-harbour-of-alexandria', 199, 'Harbour of Alexandria'], ['wing2-red-cliff', 202, 'The Red Cliff'],
   ['wing3-a', 158], ['wing3-b', 152],
-  ['wing3-bishops-diagonal', 207, 'The Bishop\'s Diagonal'], ['wing3-court-of-the-sun', 180, 'Court of the Sun'], ['wing3-tavern-of-the-four-suits', 184, 'Tavern of the Four Suits'],
+  ['wing3-bishops-diagonal', 207, 'The Bishop\'s Diagonal'], ['wing3-chess-for-a-duchess', 205, 'Chess for a Duchess'], ['wing3-court-of-the-sun', 180, 'Court of the Sun'], ['wing3-tavern-of-the-four-suits', 184, 'Tavern of the Four Suits'],
   ['wing4-a', 135], ['wing4-b', 127],
   ['wing4-last-dance-of-vienna', 214, 'The Last Dance of Vienna'], ['wing4-wax-seal', 204, 'The Wax Seal'], ['wing4-letters-by-post', 218, 'Letters by Post'], ['wing4-lisbon-lottery', 213, 'Lisbon Lottery'],
   ['wing5-a', 145], ['wing5-b', 149],
@@ -16538,7 +16539,7 @@ const MUSIC_TRACKS = [
   ['credits-a', 107], ['credits-b', 98]]
   .map(([name, len, own]) => {
     const kind = name.replace(/-.*$/, ''), w = kind.startsWith('wing') ? +kind[4] - 1 : -1;
-    const place = kind === 'lobby' ? 'The Entrance Hall' : kind === 'credits' ? 'Librarium (Main Theme)' : `Wing ${ROMAN_WINGS[w + 1]}: ${MUSIC_WINGS[w]}`;
+    const place = kind === 'lobby' ? 'The Entrance Hall' : kind === 'merchanary' ? 'The Merchanary' : kind === 'credits' ? 'Librarium (Main Theme)' : `Wing ${ROMAN_WINGS[w + 1]}: ${MUSIC_WINGS[w]}`;
     const take = name.endsWith('-a') ? 'First take' : 'Second take';
     // title and under: the two lines of what is playing; label: its line in the list, under its place.
     return { name, len, set: w >= 0 ? 'w' + w : kind, own: !!own, title: own || place, under: own ? place : take, label: own || take };
@@ -16579,7 +16580,12 @@ const music = (() => {
     if (AC) { try { ctx = new AC(); } catch (e) { ctx = null; } }
     decks = [deck(), deck()];
   }
-  const zone = () => { const w = wingOf(cam.pos.z); return w === 0 ? 'lobby' : 'w' + Math.min(6, w - 1); }; // Hall L has the entrance hall's music
+  // Where the visitor is. Hall L has the entrance hall's music, except at the Merchanary, whose stall has its own:
+  // it starts for whoever stops there (tick waits SETTLE before it changes, so walking by does nothing) and holds
+  // until they are well away, so shuffling about in front of the stall does not chop it.
+  const STALL = 1.3, STALL_AWAY = 1.9; // metres along the hall from the stall
+  const atStall = () => Math.abs(cam.pos.z - (HALL.zNear + LOBBY_DESKS.merchanary.z)) < (playing === 'merchanary' ? STALL_AWAY : STALL);
+  const zone = () => { const w = wingOf(cam.pos.z); return w > 0 ? 'w' + Math.min(6, w - 1) : atStall() ? 'merchanary' : 'lobby'; };
   // Start one piece, crossfading from the last.
   function play(name, { quick = false } = {}) {
     if (broken || !on || !unlocked) return;
@@ -16763,8 +16769,8 @@ if (musicBtn && musicPanel) {
     if (!groups[t.set]) {
       const li = document.createElement('li'), h = document.createElement('h3'), r = document.createElement('span'), n = document.createElement('span'), ul = document.createElement('ul');
       const w = t.set[0] === 'w' ? +t.set[1] : -1;
-      r.className = 'r'; r.textContent = w >= 0 ? ROMAN_WINGS[w + 1] : t.set === 'lobby' ? '⌂' : '★'; r.setAttribute('aria-hidden', 'true');
-      n.textContent = w >= 0 ? `Wing ${ROMAN_WINGS[w + 1]}: ${MUSIC_WINGS[w]}` : t.set === 'lobby' ? 'The Entrance Hall' : 'Credits: Librarium (Main Theme)';
+      r.className = 'r'; r.textContent = w >= 0 ? ROMAN_WINGS[w + 1] : { lobby: '⌂', merchanary: '❖' }[t.set] || '★'; r.setAttribute('aria-hidden', 'true');
+      n.textContent = w >= 0 ? `Wing ${ROMAN_WINGS[w + 1]}: ${MUSIC_WINGS[w]}` : { lobby: 'The Entrance Hall', merchanary: 'The Merchanary' }[t.set] || 'Credits: Librarium (Main Theme)';
       h.append(r, n); li.append(h, ul); list.appendChild(li); groups[t.set] = ul;
     }
     const li = document.createElement('li'), b = document.createElement('button');

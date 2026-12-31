@@ -1132,8 +1132,8 @@ test('the soundtrack: the entrance hall at the first click, the music of the win
   // The panel: every piece listed, the one playing marked.
   await click('#lm-musicBtn');
   assert.equal(await page.evaluate(() => !document.getElementById('lm-music').hidden), true);
-  assert.equal(await page.evaluate(() => document.querySelectorAll('#lm-musicList button').length), 38);
-  assert.deepEqual(await page.evaluate(() => [...document.querySelector('#lm-musicList [data-track="wing3-b"]').closest('ul').querySelectorAll('.tk')].map(e => e.textContent)), ['First take', 'Second take', 'The Bishop\'s Diagonal', 'Court of the Sun', 'Tavern of the Four Suits']);
+  assert.equal(await page.evaluate(() => document.querySelectorAll('#lm-musicList button').length), 39);
+  assert.deepEqual(await page.evaluate(() => [...document.querySelector('#lm-musicList [data-track="wing3-b"]').closest('ul').querySelectorAll('.tk')].map(e => e.textContent)), ['First take', 'Second take', 'The Bishop\'s Diagonal', 'Chess for a Duchess', 'Court of the Sun', 'Tavern of the Four Suits']);
   assert.equal(await page.evaluate(() => document.querySelector('#lm-musicList [aria-current]').dataset.track), 'wing3-b');
   // Pause keeps the place; Play picks up there.
   await page.waitForFunction(() => window.__archives.music.time > 1, null, { timeout: LONG });
@@ -1165,11 +1165,14 @@ test('the soundtrack: the entrance hall at the first click, the music of the win
   await page.keyboard.press('Escape');
   assert.equal(await page.evaluate(() => document.getElementById('lm-credits').hidden), true);
   await until(() => /^wing3-/.test(window.__archives.music.track) && window.__archives.music.follow && !window.__archives.music.rolling);
+  // The Merchanary's stall has a song of its own; a step away, the entrance hall's music comes back.
+  await page.evaluate(() => window.__archives.jump('merchanary')); await until(() => window.__archives.music.track === 'merchanary-honey-seller');
+  await page.evaluate(() => window.__archives.jump('cardinal')); await until(() => window.__archives.music.track === 'lobby-b');
   // The next visit carries on where this one left off, rather than starting every place from its first piece.
   await page.reload({ timeout: LONG });
   await page.waitForFunction(() => window.__archives && document.querySelector('#lm-loader.done'), null, { timeout: LONG });
   await page.mouse.click(450, 200);
-  await until(() => window.__archives.music.track === 'lobby-b');
+  await until(() => window.__archives.music.track === 'lobby-long-corridor');
   // Without the files (a build that leaves them out), the button goes away.
   await page.close(); page = null;
   page = await browser.newPage({ viewport: { width: 900, height: 560 } });

@@ -1,10 +1,11 @@
 # Changelog
 
-## 0.100.0: twenty new pieces
+## 0.100.0: twenty-one new pieces
 
-- **Twenty new pieces of music**, picked by Alexander Massar: four for the entrance hall, five for Wing I, four for Wing II, three for Wing III and four for Wing IV. Each has a name of its own in the soundtrack panel and the credits. All the music that was here stays.
+- **Twenty-one new pieces of music**, picked by Alexander Massar: four each for the entrance hall and Wings I to IV, and one for the Merchanary. Each has a name of its own in the soundtrack panel and the credits. All the music that was here stays.
+- **The Merchanary has a song of its own**, Honey Seller. It plays while you stand at the stall, and the entrance hall's music comes back when you step away.
 - **Each place carries on where it left off.** Walk back into a wing, today or next week, and you hear the piece after the last one, instead of the same first piece every time.
-- The music is now 74 MB in all, but a visitor only fetches the piece that is playing, about 2 MB. The WordPress plugin, which carries all of it, grows to match.
+- The music is now 76 MB in all, but a visitor only fetches the piece that is playing, about 2 MB. The WordPress plugin, which carries all of it, grows to match.
 
 ## 0.99.1: Karuta for two
 

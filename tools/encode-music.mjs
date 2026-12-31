@@ -6,7 +6,7 @@
 // The masters are the MP3s downloaded from Suno, renamed to the names below (lobby-a.mp3, wing1-a.mp3 and
 // so on); any that are missing are skipped, so one piece can be added or replaced on its own. They are
 // about 190 kbps; the hall's copies are VBR MP3 at LAME's -V 7 (about 100 kbps), which halves the size (all
-// thirty-eight come to about 74 MB) without anything you would hear through laptop speakers. Each track is first measured
+// thirty-nine come to about 76 MB) without anything you would hear through laptop speakers. Each track is first measured
 // and then turned up or down to the same loudness, so walking from one wing into the next never jumps in
 // volume. The entrance hall's music sits a decibel lower, as quiet as the room it plays in; the main theme,
 // which plays under the credits, a decibel hotter. Needs ffmpeg on the PATH.
@@ -37,16 +37,17 @@ const TRACKS = [
   ['lobby-keepers-keys', 'The Keeper\'s Keys', -17],
   ['lobby-across-the-threshold', 'Across the Threshold', -17],
   ['lobby-old-atlas', 'The Old Atlas', -17],
+  ['merchanary-honey-seller', 'Honey Seller', -17],
   ['wing1-tell-of-the-ancients', 'Tell of the Ancients', -16],
   ['wing1-market-at-babylon', 'Market at Babylon', -16],
   ['wing1-scribes-hour', 'The Scribe\'s Hour', -16],
   ['wing1-lapis-and-shell', 'Lapis and Shell', -16],
-  ['wing1-honey-seller', 'Honey Seller', -16],
   ['wing2-falling-petals', 'Falling Petals', -16],
   ['wing2-lotus-pond', 'Lotus Pond', -16],
   ['wing2-harbour-of-alexandria', 'Harbour of Alexandria', -16],
   ['wing2-red-cliff', 'The Red Cliff', -16],
   ['wing3-bishops-diagonal', 'The Bishop\'s Diagonal', -16, 1.2],
+  ['wing3-chess-for-a-duchess', 'Chess for a Duchess', -16],
   ['wing3-court-of-the-sun', 'Court of the Sun', -16],
   ['wing3-tavern-of-the-four-suits', 'Tavern of the Four Suits', -16],
   ['wing4-last-dance-of-vienna', 'The Last Dance of Vienna', -16],

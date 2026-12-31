@@ -42,7 +42,7 @@ tools/build-wp.mjs            Builds the WordPress plugin into dist/librarium-ar
 tools/build-pnp.mjs           Print and play: a PDF per playable table, Letter and A4, into dist/print/ (tools/pnp/ holds the games)
 tools/encode-music.mjs        Re-encodes the soundtrack's masters into music/ (needs ffmpeg)
 tools/layout/                 The hall's layout as data, its blueprints (docs/blueprints/) and its glTF export (docs/drawings.md)
-music/                        The soundtrack: 38 MP3 files (docs/soundtrack.md)
+music/                        The soundtrack: 39 MP3 files (docs/soundtrack.md)
 wordpress/                    Plugin PHP, Elementor widget and readme.txt
 embed-demo.html               A stand-in WordPress page that embeds the Archives
 docs/                         This documentation
