@@ -79,7 +79,8 @@ function updateLights(dt, time) {
     slot.light.intensity = 1.25 * f * fade(c.pos.distanceTo(cam.pos)) * hallDim;
   }
   for (const slot of POOL.spot) slot.light.intensity = slot.src ? 2.6 * fade(slot.src.pos.distanceTo(cam.pos)) * hallDim : 0;
-  if (!reduceMotion) for (const c of candles) {
+  if (!reduceMotion && PACE.state !== 'resting') for (const c of candles) {
+    if (Math.abs(c.pos.z - cam.pos.z) > 50) continue; // past the fog
     const f = 0.82 + 0.1 * Math.sin(time * 11 + c.seed) + 0.08 * Math.sin(time * 23.7 + c.seed * 2);
     c.flame.scale.set(0.15 * f, 0.26 * (0.9 + 0.2 * f), 1); c.halo.material.opacity = 0.3 * f;
   }

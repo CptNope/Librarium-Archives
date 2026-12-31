@@ -105,10 +105,19 @@ flowchart LR
     res --> draw["renderer.render"]
 ```
 
+- **Drawing only when it is needed** (`src/hall/10b-pace.js`). The largest saving, above all for a phone's battery. The hall is always in one of three states:
+
+  | State | When | Draws a second |
+  | --- | --- | --- |
+  | moving | a touch or key in the last 1.2 seconds, walking, any tween, the camera or the lamp changing | every refresh (every other one on a touch screen above 90 Hz) |
+  | looking | standing still, with only the candles and dust moving | 15 on a touch screen, 30 elsewhere |
+  | resting | a touch screen untouched for 20 seconds, a panel over the whole hall, or reduced motion with nothing moving | 2, with the candles and dust held |
+
+  `tween()` calls `wake()`, so moves by the Scribe or a friend online start at once. Code that changes the picture without a tween is seen at the next draw, half a second later at most; call `wake()` if that is too slow. Embedded in a page and scrolled out of sight, the hall is not drawn at all. At rest on a touch screen the sound effects' audio channel closes too. Add `?speed` to the address to see the state, the draws a second and their cost.
 - **Merging static geometry** (`src/hall/04b-merge.js`). After an exhibit is built, every mesh nothing can reach again is baked into one mesh per material look, placed by its matrix. Left alone: anything the build keeps a handle on in `group.userData` (pits, pegs, the board), cards (the Pack switch repaints their faces), meshes with `userData` of their own, transparent meshes, and meshes with several materials. The display set, hidden while a game is played, is merged separately and the display list is rewritten to match. Merged meshes get `matrixAutoUpdate = false` and their own copy of the material, so a piece that glows when it can be picked never lights up a merged wall. The hall's own furniture is merged the same way, in 12 m stretches so frustum culling still works.
-- **Hiding far exhibits** (`cullFar` in `26-loop.js`). Five times a second, every exhibit 46 m or more along the hall from the camera is hidden, except the table being played. By then the fog has hidden all but 2 per cent of it.
+- **Hiding far exhibits** (`cullFar` in `26-loop.js`). Five times a second, every exhibit 46 m or more along the hall from the camera (38 m on a touch screen) is hidden, except the table being played. By then the fog has hidden all but 2 per cent of it (8 at 38 m). A hidden exhibit's objects, about three quarters of the scene, are left out of the matrix update as well; `buildExhibit` lifts that first, since an exhibit is often built while it is out of sight.
 - **A shorter camera** (`02-renderer.js`). The far plane is 60 m, where the fog is total.
-- **Fill rate** (`adaptRes`). The pixel ratio starts at the device's (at most 2) and steps down by 0.15 when frames average more than 22 ms, to no lower than 0.75; it steps back up after six seconds under 14 ms.
+- **Fill rate** (`adaptRes`). The pixel ratio starts at the device's (at most 2) and steps down by 0.15 when frames average more than 22 ms, to no lower than 0.75; it steps back up after six seconds at full speed, though never again to a ratio that was too slow.
 - **No work the GPU can do.** The dust drifts in its vertex shader instead of being moved point by point on the CPU, and the walk reuses its vectors instead of making new ones each frame.
 - **Narrow picking.** Clicks are tested only against the hit boxes of the exhibits and the pieces that can move, never the whole scene. The hit boxes' material is invisible, so they cost no draw calls.
 

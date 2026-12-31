@@ -592,3 +592,7 @@
 #lm-app.lm-dialog .joy{display:none}
 #lm-app .coach.aside{display:none}
 #lm-app.lm-compact .hudmore{max-height:var(--hud-free,70vh)}
+/* ?speed: the readout of how often the hall is drawn */
+#lm-app .speedbox{position:absolute;top:calc(74px + env(safe-area-inset-top,0px));left:16px;z-index:20;pointer-events:none;padding:7px 11px;background:rgba(11,9,7,.88);border:1px solid var(--line);color:var(--parchment);font-size:12px;line-height:1.45;white-space:pre-line;font-variant-numeric:tabular-nums}
+/* A blur behind a panel is worked out again at every draw of the hall: a phone's battery is worth more. */
+@media (pointer:coarse){#lm-app .placard{backdrop-filter:none;background:rgba(17,13,10,.96)}}

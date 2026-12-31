@@ -4,20 +4,26 @@ let t = 0;
 let lastStep = 0;
 // Beyond 46 m the fog has swallowed 97% of an exhibit, so it is not drawn at all; the hall is a corridor, so
 // distance along it is enough. The camera's far plane is 60 m, where the fog is total.
-const CULL = 46; let cullClock = 0;
+// A touch screen stops a little sooner, at 38 m, where 92% is gone and what is left is a few points high.
+const CULL = coarse ? 38 : 46; let cullClock = 0;
+const still = () => {}; // a hidden exhibit's matrices are not gone through either: hidden, it stays as it is
 function cullFar(dt) {
   cullClock -= dt; if (cullClock > 0) return; cullClock = 0.2;
   const z = camera.position.z;
   for (const s of STOPS) {
     const g = s.group; if (!g) continue;
     const near = (mode === 'play' && play.ex === s) || Math.abs(g.position.z - z) < CULL;
-    if (g.visible !== near) g.visible = near;
+    if (g.visible !== near || (!near && g.updateMatrixWorld !== still)) {
+      g.visible = near;
+      if (near) delete g.updateMatrixWorld; else { delete g.updateMatrixWorld; g.updateMatrixWorld(true); g.updateMatrixWorld = still; }
+    }
   }
 }
 const fwd = new THREE.Vector3(), side = new THREE.Vector3(); // reused every frame, not allocated
 /* Adaptive resolution. Shading cost grows with the square of the pixel ratio, so when frames run slow (under
- * about 45 a second, over two seconds) the ratio steps down, as far as 0.75; when they run fast again for six
- * seconds it steps back up, but never above a ratio that was too slow before. ?fixedres turns it off. */
+ * about 45 a second, over two seconds) the ratio steps down, as far as 0.75; when they keep up again (57 a second,
+ * which is all a 60 Hz screen can show) for six seconds it steps back up, but never again to a ratio that was too
+ * slow. Only frames drawn while the hall is moving are judged (10b-pace.js). ?fixedres turns it off. */
 const RES = { max: renderer.getPixelRatio(), min: 0.75, now: renderer.getPixelRatio(), ceil: renderer.getPixelRatio(), ema: 16.7, last: 0, judged: 0, fastFor: 0, off: /[?&]fixedres\b/.test(location.search) };
 function adaptRes(now) {
   if (RES.off) return;
@@ -26,20 +32,31 @@ function adaptRes(now) {
   RES.ema += (gap - RES.ema) * 0.05;
   if (now - RES.judged < 2000) return;
   RES.judged = now;
-  if (RES.ema > 22 && RES.now > RES.min) { RES.ceil = RES.now; RES.now = Math.max(RES.min, +(RES.now - 0.15).toFixed(2)); RES.fastFor = 0; }
-  else if (RES.ema < 14 && RES.now < Math.min(RES.max, RES.ceil)) { RES.fastFor += 2000; if (RES.fastFor >= 6000) { RES.now = Math.min(RES.max, RES.ceil, +(RES.now + 0.1).toFixed(2)); RES.fastFor = 0; } else return; }
+  if (RES.ema > 22 && RES.now > RES.min) { RES.ceil = RES.now - 0.05; RES.now = Math.max(RES.min, +(RES.now - 0.15).toFixed(2)); RES.fastFor = 0; }
+  else if (RES.ema < 17.5 && RES.now < Math.min(RES.max, RES.ceil)) { RES.fastFor += 2000; if (RES.fastFor >= 6000) { RES.now = Math.min(RES.max, RES.ceil, +(RES.now + 0.1).toFixed(2)); RES.fastFor = 0; } else return; }
   else { RES.fastFor = 0; return; }
   renderer.setPixelRatio(RES.now); // keeps the canvas's size; only the drawing buffer changes
 }
-function frame(now) {
-  requestAnimationFrame(frame);
-  if (document.hidden) { RES.last = 0; return; }
-  adaptRes(now || performance.now());
+function frame() {
+  PACE.raf = 0;
+  if (document.hidden) { RES.last = 0; return; } // the page coming back starts it again
+  const now = performance.now();
+  // A touch screen of 120 Hz or more: every other refresh is plenty, and half the work.
+  if (touchUI && PACE.state === 'moving' && now - PACE.drew < 9.5) { PACE.raf = requestAnimationFrame(frame); return; }
+  PACE.drew = now;
+  const was = PACE.state; PACE.state = paceOf(now);
+  if (PACE.state === 'moving' && was === 'moving') adaptRes(now); else RES.last = 0;
   step();
+  // A move begun in this very frame is drawn at full speed from the next one.
+  PACE.gap = paceGap(tweens.length ? 'moving' : PACE.state);
+  if (!PACE.gap) PACE.raf = requestAnimationFrame(frame);
+  else PACE.timer = setTimeout(() => { PACE.timer = 0; PACE.raf = requestAnimationFrame(frame); }, PACE.gap - 6);
 }
 function step() {
   lastStep = performance.now();
-  const raw = clock.getDelta(), dt = Math.min(0.05, raw); t += dt;
+  let raw = clock.getDelta(); if (PACE.fresh) { PACE.fresh = false; raw = Math.min(raw, 0.017); } // woken: the wait before is not part of what begins now
+  const dt = Math.min(0.05, raw);
+  if (PACE.state !== 'resting') t += Math.min(0.1, raw); // the candles, the dust and the marks' glow; held at rest
   // Animations keep to the clock (up to a quarter second a frame), so a slow machine plays a move in about the
   // same time as a fast one rather than stretching it over many slow frames. The walking still steps at most 0.05.
   const tdt = Math.min(0.25, raw);
@@ -95,6 +112,6 @@ function step() {
   }
   pitTip.draw();
   cullFar(raw);
-  renderer.render(scene, camera);
+  if (PACE.onScreen) { renderer.render(scene, camera); PACE.drawn = (PACE.drawn || 0) + 1; }
 }
 

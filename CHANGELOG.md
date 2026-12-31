@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.100.1: easier on the battery
+
+- **A phone's battery lasts longer.** The hall used to be drawn at every refresh of the screen, up to 120 times a second, even with nothing happening. Now it is drawn at full speed only while something moves: 15 times a second while you stand and look (30 on a computer), and twice a second when a phone has not been touched for 20 seconds or a panel covers the hall. A touch, a move or a glide wakes it at once.
+- Phones that refresh faster than 90 times a second are drawn at every other refresh while moving.
+- Each draw costs less: hidden exhibits are no longer gone through, a phone draws a little less far into the dark, and the blur behind the placard is gone on touch screens.
+- The sound channels close when they have nothing to play, as an open one keeps a phone awake.
+- The picture sharpens again after a slow spell on ordinary 60 Hz screens; before, it could stay soft for the rest of the visit.
+- `?speed` in the address shows how often the hall is being drawn.
+
 ## 0.100.0: twenty-one new pieces
 
 - **Twenty-one new pieces of music**, picked by Alexander Massar: four each for the entrance hall and Wings I to IV, and one for the Merchanary. Each has a name of its own in the soundtrack panel and the credits. All the music that was here stays.

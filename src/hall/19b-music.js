@@ -185,7 +185,7 @@ const music = (() => {
     set(v) {
       on = v; store.music = v; save();
       if (!unlocked || broken) { changed(); return; }
-      if (!v) { for (const d of decks) d.el.pause(); changed(); return; }
+      if (!v) { for (const d of decks) d.el.pause(); if (ctx) ctx.suspend(); changed(); return; } // a silent audio channel left open keeps a phone awake
       run();
       if (cur) { const p = cur.el.play(); if (p && p.catch) p.catch(() => {}); changed(); }
       else fromSet(rolling ? 'credits' : follow ? zone() : 'lobby');
