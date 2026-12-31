@@ -1198,6 +1198,7 @@ test('every exhibit, once built, stands whole at its own place', { timeout: LONG
 
 // A phone's battery: the hall is drawn at full speed only while something moves (src/hall/10b-pace.js).
 test('the pace: a still hall is drawn seldom on a phone, a resting one hardly at all, and a touch or a glide wakes it', { timeout: LONG * 2 }, async () => {
+  await page.close(); // nothing else drawing beside it: the test measures how often this page draws
   const ctx = await browser.newContext({ viewport: { width: 412, height: 780 }, isMobile: true, hasTouch: true }), p = await ctx.newPage(); p.on('pageerror', e => errors.push(String(e).slice(0, 300)));
   await p.addInitScript(() => {
     const set = window.setInterval; window.setInterval = (f, ms, ...a) => (ms === 40 && /lastStep/.test(String(f)) ? 0 : set(f, ms, ...a)); // without the debug build's keep-alive: the pace a visitor gets
