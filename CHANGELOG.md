@@ -5,6 +5,7 @@
 - **Twenty-one new pieces of music**, picked by Alexander Massar: four each for the entrance hall and Wings I to IV, and one for the Merchanary. Each has a name of its own in the soundtrack panel and the credits. All the music that was here stays.
 - **The Merchanary has a song of its own**, Honey Seller. It plays while you stand at the stall, and the entrance hall's music comes back when you step away.
 - **Each place carries on where it left off.** Walk back into a wing, today or next week, and you hear the piece after the last one, instead of the same first piece every time.
+- **Agon**: the Scribe no longer stops the game when either side is shut in and has to pass.
 - The music is now 76 MB in all, but a visitor only fetches the piece that is playing, about 2 MB. The WordPress plugin, which carries all of it, grows to match.
 
 ## 0.99.1: Karuta for two

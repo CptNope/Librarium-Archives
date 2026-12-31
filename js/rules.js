@@ -20369,7 +20369,8 @@
     },
     turns(pl) {
       let ms = this.legal(pl); const b = this.b;
-      if (this.hand[pl]) ms = ms.filter(m => AGN_RING[m.to] < 3); // while placing, only the middle is worth a thought
+      if (ms[0].pass) return [ms]; // shut in: nothing to weigh
+      if (this.hand[pl]) { const near = ms.filter(m => AGN_RING[m.to] < 3); if (near.length) ms = near; } // while placing, only the middle is worth a thought
       else if (this.out[pl].length && agnQueen(b[ms.length ? ms[0].from : 0])) { const near = ms.filter(m => AGN_RING[m.to] < 3); if (near.length) ms = near; }
       const key = m => { const nb = AGN_NB[m.to]; let k = m.from === undefined ? 0 : (AGN_RING[m.from] - AGN_RING[m.to]) * 2; for (let d = 0; d < 6; d++) { const j = nb[d]; if (j >= 0 && agnSide(b[j]) === 1 - pl) { const e = AGN_NB[j][d]; if (e >= 0 && e !== m.from && agnSide(b[e]) === pl) k += 8; } } return k; };
       return ms.map(m => [key(m), m]).sort((x, y) => y[0] - x[0]).map(x => [x[1]]);

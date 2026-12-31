@@ -63,6 +63,7 @@ Online play is off unless you set the shortcode's online attribute (or the widge
 
 = 0.100.0 =
 * Twenty-one new pieces of music, for the entrance hall and Wings I to IV, each with a name of its own in the soundtrack panel. One belongs to the Merchanary, the print-and-play stall in the lobby, and plays while you stand there. Every place now carries on from the last piece heard there, so a returning visitor hears something new.
+* Agon: the Scribe no longer stops the game when a side has to pass.
 * The plugin is larger, about 80 MB, because the music ships with it. If your host limits uploads to less, ask it to raise the limit or copy the plugin's folder over by SFTP.
 
 = 0.99.1 =
