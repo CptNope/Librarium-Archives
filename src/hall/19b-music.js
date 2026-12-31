@@ -1,7 +1,8 @@
 /* ------------------------------------------------------------- music
- * The soundtrack: two pieces for the entrance hall, two for each wing, and the main theme, which plays under
- * the credits, all made for the Archives (docs/soundtrack.md). The entrance hall's music fades in at the
- * visitor's first click, tap or key, as browsers require. Each place's two pieces take turns, and walking into
+ * The soundtrack: two takes of a piece for the entrance hall and for each wing, more pieces with names of their
+ * own in the places that have them, and the main theme, which plays under the credits, all made for the
+ * Archives (docs/soundtrack.md). The entrance hall's music fades in at the
+ * visitor's first click, tap or key, as browsers require. Each place's pieces take turns, carrying on at the next visit, and walking into
  * another wing, or back to the entrance, crossfades to its music once the visitor has been there a moment, so
  * passing an arch does not chop and change. That is "Follow the hall". The credits play the main theme, and
  * closing them goes back to the music of where the visitor stands. The music button opens the soundtrack
@@ -12,15 +13,29 @@
  * button goes away. */
 const MUSIC_WINGS = ['The First Boards', 'Strategy Takes the Table', 'Kings, Cards and Courts', 'Printed Boards and Parlour Tables', 'The Modern Board Game', 'Games of the World', 'Games of Reason'];
 // Every piece in list order, with its length (seconds) so the list can show it before anything has loaded.
-// Each piece's set: 'lobby' (the entrance hall), 'w0' to 'w6' (the wings), or 'credits'.
-const MUSIC_TRACKS = [['lobby-a', 215], ['lobby-b', 208], ['wing1-a', 103], ['wing1-b', 139], ['wing2-a', 174], ['wing2-b', 188],
-  ['wing3-a', 158], ['wing3-b', 152], ['wing4-a', 135], ['wing4-b', 127], ['wing5-a', 145], ['wing5-b', 149], ['wing6-a', 166], ['wing6-b', 195],
+// Each piece's set: 'lobby' (the entrance hall), 'w0' to 'w6' (the wings), or 'credits'. A piece with a name of
+// its own gives it third; the rest are the first and second takes of their place's piece.
+const MUSIC_TRACKS = [
+  ['lobby-a', 215], ['lobby-b', 208],
+  ['lobby-long-corridor', 203, 'The Long Corridor'], ['lobby-keepers-keys', 195, 'The Keeper\'s Keys'], ['lobby-across-the-threshold', 212, 'Across the Threshold'], ['lobby-old-atlas', 218, 'The Old Atlas'],
+  ['wing1-a', 103], ['wing1-b', 139],
+  ['wing1-tell-of-the-ancients', 210, 'Tell of the Ancients'], ['wing1-market-at-babylon', 187, 'Market at Babylon'], ['wing1-scribes-hour', 220, 'The Scribe\'s Hour'], ['wing1-lapis-and-shell', 210, 'Lapis and Shell'], ['wing1-honey-seller', 155, 'Honey Seller'],
+  ['wing2-a', 174], ['wing2-b', 188],
+  ['wing2-falling-petals', 204, 'Falling Petals'], ['wing2-lotus-pond', 212, 'Lotus Pond'], ['wing2-harbour-of-alexandria', 199, 'Harbour of Alexandria'], ['wing2-red-cliff', 202, 'The Red Cliff'],
+  ['wing3-a', 158], ['wing3-b', 152],
+  ['wing3-bishops-diagonal', 207, 'The Bishop\'s Diagonal'], ['wing3-court-of-the-sun', 180, 'Court of the Sun'], ['wing3-tavern-of-the-four-suits', 184, 'Tavern of the Four Suits'],
+  ['wing4-a', 135], ['wing4-b', 127],
+  ['wing4-last-dance-of-vienna', 214, 'The Last Dance of Vienna'], ['wing4-wax-seal', 204, 'The Wax Seal'], ['wing4-letters-by-post', 218, 'Letters by Post'], ['wing4-lisbon-lottery', 213, 'Lisbon Lottery'],
+  ['wing5-a', 145], ['wing5-b', 149],
+  ['wing6-a', 166], ['wing6-b', 195],
   ['wing7-a', 152], ['wing7-b', 155],
   ['credits-a', 107], ['credits-b', 98]]
-  .map(([name, len]) => {
-    const kind = name.replace(/-.$/, ''), w = kind.startsWith('wing') ? +kind[4] - 1 : -1;
-    return { name, len, set: w >= 0 ? 'w' + w : kind, take: name.endsWith('-a') ? 'First take' : 'Second take',
-      title: kind === 'lobby' ? 'The Entrance Hall' : kind === 'credits' ? 'Librarium (Main Theme)' : `Wing ${ROMAN_WINGS[w + 1]}: ${MUSIC_WINGS[w]}` };
+  .map(([name, len, own]) => {
+    const kind = name.replace(/-.*$/, ''), w = kind.startsWith('wing') ? +kind[4] - 1 : -1;
+    const place = kind === 'lobby' ? 'The Entrance Hall' : kind === 'credits' ? 'Librarium (Main Theme)' : `Wing ${ROMAN_WINGS[w + 1]}: ${MUSIC_WINGS[w]}`;
+    const take = name.endsWith('-a') ? 'First take' : 'Second take';
+    // title and under: the two lines of what is playing; label: its line in the list, under its place.
+    return { name, len, set: w >= 0 ? 'w' + w : kind, own: !!own, title: own || place, under: own ? place : take, label: own || take };
   });
 const trackOf = name => MUSIC_TRACKS.find(t => t.name === name);
 const clockOf = s => { s = Math.max(0, Math.round(s || 0)); return `${(s / 60) | 0}:${String(s % 60).padStart(2, '0')}`; };
@@ -30,7 +45,9 @@ const music = (() => {
   const SETS = {};
   for (const t of MUSIC_TRACKS) (SETS[t.set] = SETS[t.set] || []).push(t.name);
   const VOL = 0.5, SEATED = 0.45, READING = 0.35, FADE = 2.5, QUICK = 0.6, SETTLE = 2.5;
-  const turn = {}; // the next take to play from each set
+  // The next piece to play from each set, by name. It is kept between visits, so a place's later pieces are heard
+  // too, and not only its first. The credits always open with the main theme's first take.
+  const turn = Object.assign({}, store.musicNext);
   let on = store.music !== false, unlocked = false, broken = false, follow = true, rolling = false, followAfter = true;
   let ctx = null, decks = [], cur = null, playing = null, want = null, wantSince = 0, timer = 0, fade = FADE;
   const listeners = [];
@@ -67,12 +84,13 @@ const music = (() => {
     d.mix = 0; d.to = 1;
     const p = d.el.play(); if (p && p.catch) p.catch(() => {});
     cur = d; playing = t.set;
-    turn[t.set] = (SETS[t.set].indexOf(name) + 1) % SETS[t.set].length;
+    turn[t.set] = SETS[t.set][(SETS[t.set].indexOf(name) + 1) % SETS[t.set].length];
+    if (t.set !== 'credits') { store.musicNext = Object.assign({}, store.musicNext, { [t.set]: turn[t.set] }); save(); }
     mixNow(); changed();
   }
-  const fromSet = (set, opts) => play(SETS[set][turn[set] || 0], opts);
+  const fromSet = (set, opts) => play(SETS[set].includes(turn[set]) ? turn[set] : SETS[set][0], opts);
   // A piece ended. Under the credits: the main theme's other take. In order: the next in the list. Following
-  // the hall: the other take of where the visitor is.
+  // the hall: the next piece of where the visitor is.
   function ended() {
     if (rolling) fromSet('credits');
     else if (!follow) step(1, false);
@@ -152,7 +170,7 @@ const music = (() => {
       if (v === rolling || broken) return;
       rolling = v;
       if (v) {
-        followAfter = follow; follow = false; unlocked = true; turn.credits = 0;
+        followAfter = follow; follow = false; unlocked = true; turn.credits = 'credits-a';
         if (on) { run(); fromSet('credits', { quick: true }); } else changed();
       } else if (followAfter) api.setFollow(true);
       else changed();
@@ -206,12 +224,12 @@ function renderMusicBtn() {
   const t = music.track && trackOf(music.track);
   musicBtn.classList.toggle('off', !music.on);
   musicBtn.setAttribute('aria-label', 'Soundtrack: ' + (!music.on ? 'paused' : t ? t.title : 'on'));
-  musicBtn.title = !music.on ? 'Soundtrack (paused)' : t ? `${t.title} · ${t.take.toLowerCase()}` : 'Soundtrack';
+  musicBtn.title = !music.on ? 'Soundtrack (paused)' : t ? `${t.title} · ${t.own ? t.under : t.under.toLowerCase()}` : 'Soundtrack';
 }
 function renderMusicNow() {
   const t = music.track && trackOf(music.track), len = music.length, at = music.time;
   $('#lm-musicNow').textContent = t ? t.title : 'Nothing playing yet';
-  $('#lm-musicTake').textContent = t ? t.take : 'Press play, or pick a piece below';
+  $('#lm-musicTake').textContent = t ? t.under : 'Press play, or pick a piece below';
   const seek = $('#lm-musicSeek');
   if (document.activeElement !== seek || !seek.dataset.drag) seek.value = len ? Math.round(1000 * at / len) : 0;
   seek.disabled = !t;
@@ -246,10 +264,10 @@ if (musicBtn && musicPanel) {
     const li = document.createElement('li'), b = document.createElement('button');
     b.type = 'button'; b.dataset.track = t.name;
     const eq = document.createElement('span'); eq.className = 'eq'; eq.setAttribute('aria-hidden', 'true'); eq.append(document.createElement('i'), document.createElement('i'), document.createElement('i'));
-    const name = document.createElement('span'); name.className = 'tk'; name.textContent = t.take;
+    const name = document.createElement('span'); name.className = 'tk'; name.textContent = t.label;
     const len = document.createElement('span'); len.className = 'len'; len.textContent = clockOf(t.len);
     b.append(eq, name, len);
-    b.setAttribute('aria-label', `${t.title}, ${t.take.toLowerCase()}, ${clockOf(t.len)}`);
+    b.setAttribute('aria-label', `${t.title}, ${t.own ? t.under : t.under.toLowerCase()}, ${clockOf(t.len)}`);
     b.addEventListener('click', () => music.choose(t.name));
     li.appendChild(b); groups[t.set].appendChild(li);
   }

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.100.0: twenty new pieces
+
+- **Twenty new pieces of music**, picked by Alexander Massar: four for the entrance hall, five for Wing I, four for Wing II, three for Wing III and four for Wing IV. Each has a name of its own in the soundtrack panel and the credits. All the music that was here stays.
+- **Each place carries on where it left off.** Walk back into a wing, today or next week, and you hear the piece after the last one, instead of the same first piece every time.
+- The music is now 74 MB in all, but a visitor only fetches the piece that is playing, about 2 MB. The WordPress plugin, which carries all of it, grows to match.
+
 ## 0.99.1: Karuta for two
 
 - **Karuta online**: race a friend for the cards, each on your own device. A touch is timed by the reading on the device where it was made, so a slow connection makes nobody late, and a close one says how close it was. What a hand did is told to the other only when the poem is settled.

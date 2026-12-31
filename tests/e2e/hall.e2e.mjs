@@ -1128,23 +1128,26 @@ test('the soundtrack: the entrance hall at the first click, the music of the win
   await page.evaluate(() => window.__archives.jump('tables')); // into Wing III: its music follows after a moment
   await until(() => window.__archives.music.track === 'wing3-a');
   await page.evaluate(() => window.__archives.jump('nim')); await until(() => window.__archives.music.track === 'wing7-a'); // Wing VII has its own
-  await page.evaluate(() => window.__archives.jump('tables')); await until(() => /^wing3-/.test(window.__archives.music.track)); await page.evaluate(() => { const m = window.__archives.music; if (m.track !== 'wing3-a') m.skip(); }); await until(() => window.__archives.music.track === 'wing3-a');
+  await page.evaluate(() => window.__archives.jump('tables')); await until(() => window.__archives.music.track === 'wing3-b'); // back in Wing III, which carries on with its next piece
   // The panel: every piece listed, the one playing marked.
   await click('#lm-musicBtn');
   assert.equal(await page.evaluate(() => !document.getElementById('lm-music').hidden), true);
-  assert.equal(await page.evaluate(() => document.querySelectorAll('#lm-musicList button').length), 18);
-  assert.equal(await page.evaluate(() => document.querySelector('#lm-musicList [aria-current]').dataset.track), 'wing3-a');
+  assert.equal(await page.evaluate(() => document.querySelectorAll('#lm-musicList button').length), 38);
+  assert.deepEqual(await page.evaluate(() => [...document.querySelector('#lm-musicList [data-track="wing3-b"]').closest('ul').querySelectorAll('.tk')].map(e => e.textContent)), ['First take', 'Second take', 'The Bishop\'s Diagonal', 'Court of the Sun', 'Tavern of the Four Suits']);
+  assert.equal(await page.evaluate(() => document.querySelector('#lm-musicList [aria-current]').dataset.track), 'wing3-b');
   // Pause keeps the place; Play picks up there.
   await page.waitForFunction(() => window.__archives.music.time > 1, null, { timeout: LONG });
   await click('#lm-musicPlay');
-  assert.deepEqual(await music(), { track: 'wing3-a', on: false, follow: true });
+  assert.deepEqual(await music(), { track: 'wing3-b', on: false, follow: true });
   const at = await page.evaluate(() => window.__archives.music.time);
   await click('#lm-musicPlay');
   await until(() => window.__archives.music.on);
   assert.ok(await page.evaluate(() => window.__archives.music.time) >= at);
   // Next, or a piece picked from the list, plays the list in order.
   await click('#lm-musicNext');
-  assert.deepEqual(await music(), { track: 'wing3-b', on: true, follow: false });
+  assert.deepEqual(await music(), { track: 'wing3-bishops-diagonal', on: true, follow: false }); // a piece with a name of its own
+  assert.deepEqual(await page.evaluate(() => ['lm-musicNow', 'lm-musicTake'].map(id => document.getElementById(id).textContent)), ['The Bishop\'s Diagonal', 'Wing III: Kings, Cards and Courts']);
+  await page.waitForFunction(() => window.__archives.music.decks.some(d => d.name === 'wing3-bishops-diagonal' && d.time > 0.5), null, { timeout: LONG });
   assert.equal(await page.evaluate(() => document.getElementById('lm-musicOrder').getAttribute('aria-pressed')), 'true');
   await click('#lm-musicList [data-track="credits-b"]');
   await until(() => window.__archives.music.track === 'credits-b' && window.__archives.music.time > 0.5);
@@ -1162,6 +1165,11 @@ test('the soundtrack: the entrance hall at the first click, the music of the win
   await page.keyboard.press('Escape');
   assert.equal(await page.evaluate(() => document.getElementById('lm-credits').hidden), true);
   await until(() => /^wing3-/.test(window.__archives.music.track) && window.__archives.music.follow && !window.__archives.music.rolling);
+  // The next visit carries on where this one left off, rather than starting every place from its first piece.
+  await page.reload({ timeout: LONG });
+  await page.waitForFunction(() => window.__archives && document.querySelector('#lm-loader.done'), null, { timeout: LONG });
+  await page.mouse.click(450, 200);
+  await until(() => window.__archives.music.track === 'lobby-b');
   // Without the files (a build that leaves them out), the button goes away.
   await page.close(); page = null;
   page = await browser.newPage({ viewport: { width: 900, height: 560 } });

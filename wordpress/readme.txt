@@ -26,7 +26,7 @@ Visitors walk a candlelit library hall in seven wings, read the history of each 
 
 The hall ends at a lectern of Librarium's own games.
 
-The Archives have their own soundtrack: quiet music for the entrance hall, music for each wing, and an orchestral main theme under the credits, from the visitor's first click; its own button opens a panel to pause, skip or pick any piece. The music files (about 25 MB) ship with the plugin and stream from it as they play.
+The Archives have their own soundtrack: quiet music for the entrance hall, music for each wing, and an orchestral main theme under the credits, from the visitor's first click; its own button opens a panel to pause, skip or pick any piece. The music files (about 74 MB) ship with the plugin and stream from it as they play.
 
 Visitors walk with the arrow keys or WASD, or on phones and tablets with an on-screen joystick or by tapping the floor, and pinch to zoom. The Scribe plays at three levels. Friends can play each other on one screen at most tables, from two players up to eight at the biggest card tables, dice and card games included (each hand stays hidden behind a hand-off screen), and games are saved as they go. Visitor progress (exhibits visited, records at each table, saved games) is kept in the visitor's own browser only; the plugin stores nothing on the server.
 
@@ -60,6 +60,10 @@ Online play is off unless you set the shortcode's online attribute (or the widge
 (A development build made without the bundled files falls back to three.js from cdnjs.cloudflare.com and the fonts from fonts.googleapis.com.)
 
 == Changelog ==
+
+= 0.100.0 =
+* Twenty new pieces of music, for the entrance hall and Wings I to IV, each with a name of its own in the soundtrack panel. Every place now carries on from the last piece heard there, so a returning visitor hears something new.
+* The plugin is larger, about 80 MB, because the music ships with it. If your host limits uploads to less, ask it to raise the limit or copy the plugin's folder over by SFTP.
 
 = 0.99.1 =
 * Karuta can be played online by two people, each touch timed on the player's own device (the game server needs this version too).

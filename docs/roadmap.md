@@ -71,6 +71,7 @@ pie showData
 
 ## Done
 
+- [x] 0.100: twenty new pieces of music for the entrance hall and Wings I to IV, picked by Alexander Massar
 - [x] 0.99.1: Karuta online for two people, timed on each player's own device
 - [x] 0.99: Karuta, the race for the hundred poems, with every poem read, printed and put into English; the last game on the list of proposed exhibits
 - [x] 0.98: from the far north, and a hunt: Hare and Hounds (the French Military Game), Dablot prejjesne and Sáhkku from the Sámi, and komikan at the Adugo table
